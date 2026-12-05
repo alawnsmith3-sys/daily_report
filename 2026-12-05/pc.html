@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雷达前沿技术日报｜2026-12-05（电脑精读版）</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm: #ea580c;
+      --warm-soft: #fff7ed;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: #111b2e;
+      --surface-soft: #1a2740;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #23334f;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --warm: #fb923c;
+      --warm-soft: #2c1810;
+      --green: #4ade80;
+      --green-soft: #0f291e;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 16px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .layout {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 24px 60px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: 6px 0; }
+    .sidebar a { color: var(--text); display: block; padding: 4px 8px; border-radius: 6px; }
+    .sidebar a:hover { background: var(--surface-soft); text-decoration: none; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero-summary {
+      border-left: 5px solid var(--accent);
+      background: var(--surface);
+    }
+    .hero-summary h1 { margin: 0 0 8px; font-size: 24px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 16px; font-size: 13.5px; color: var(--muted); }
+    .tag {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    h2.sec-title {
+      font-size: 18px;
+      margin: 28px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .callout-blue { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    .callout-warm { background: var(--warm-soft); border-left: 4px solid var(--warm); }
+    .callout-green { background: var(--green-soft); border-left: 4px solid var(--green); }
+    .figure-box {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
+    .figure-caption { font-size: 13.5px; color: #475569; margin-top: 10px; text-align: left; }
+    .mermaid-box {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    .formula-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      background: var(--surface-soft);
+    }
+    .formula-math {
+      background: var(--surface);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      text-align: center;
+      margin: 10px 0;
+    }
+    table.symbol-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    table.symbol-table th, table.symbol-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    table.symbol-table th { background: var(--surface); }
+    .bilingual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 14px 0;
+    }
+    .lang-pane {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      font-size: 14.5px;
+    }
+    .lang-pane h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .bilingual-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">📡 雷达前沿技术日报</span>
+      <span class="pill">2026-12-05｜电脑精读版</span>
+      <span style="font-size: 13px; color: var(--muted);">预计阅读 12 分钟</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">📚 归档首页</a>
+      <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
+      <button class="btn" onclick="toggleTheme()" id="themeBtn">🌙 护眼暗色</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>📑 本期精读大纲</h4>
+      <ul>
+        <li><a href="#summary">今日主线概览</a></li>
+        
+        <li><a href="#deep-1">精讲 1：不完整标签监督下背景引导的智能雷达目标检测器训练方法</a></li>
+        <li><a href="#intuition-1">↳ 大白话直觉</a></li>
+        <li><a href="#visual-1">↳ 图形化演示</a></li>
+        <li><a href="#example-1">↳ 手算小例子</a></li>
+        <li><a href="#formula-1">↳ 公式与符号拆解</a></li>
+        <li><a href="#translate-1">↳ 中英对照翻译</a></li>
+        <li><a href="#connect-1">↳ 雷达研究结合点</a></li>
+        
+        <li><a href="#quick-reads">前沿速览（3 篇）</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <section class="card hero-summary" id="summary">
+        <h1>弱标注低信杂比雷达检测与“去硬门限/稀疏状态空间”新范式</h1>
+        <div class="meta-row">
+          <span>📅 日期：2026-12-05</span>
+          <span>🧠 深度精讲：1 篇</span>
+          <span>⚡ 前沿速览：3 篇</span>
+        </div>
+      </section>
+
+      
+      <article class="card" id="deep-1">
+        <div class="meta-row">
+          <span class="pill">深度精讲 1</span>
+          <span class="tag">相关度 ★★★★★</span>
+          <span class="tag">重要性 ★★★★★</span>
+          
+          <span class="tag">雷达目标检测</span>
+          
+          <span class="tag">弱监督学习</span>
+          
+          <span class="tag">海杂波抑制</span>
+          
+          <span class="tag">白化残差</span>
+          
+          <span class="tag">多尺度CNN+Transformer</span>
+          
+        </div>
+
+        <h1 style="margin: 6px 0 4px; font-size: 24px;">不完整标签监督下背景引导的智能雷达目标检测器训练方法</h1>
+        <p style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Background-Guided Training of Intelligent Radar Target Detectors Under Incomplete Label Supervision</p>
+        <div class="meta-row">
+          <span>👤 Chuanfei Zang, Yiru Lin, Yumiao Wang, Xingyu Chen 等</span>
+          <span>🗓️ 2026-11-29</span>
+          <a href="https://arxiv.org/abs/2611.39495" target="_blank" rel="noopener">🔗 原文链接</a>
+          
+          <a href="https://arxiv.org/pdf/2611.39495.pdf" target="_blank" rel="noopener">📄 PDF 下载</a>
+          
+        </div>
+
+        <div class="callout callout-blue">
+          <strong>🎯 为什么今天精讲这篇：</strong>实测雷达回波里标注“目标精确在第几号距离单元”极其昂贵且易出错，但标注“这一段回波里有没有目标”很容易。本文解决了低信杂比（SCR）下弱监督网络自激错标背景的痛点，在实测海杂波数据上平均降低所需 SCR 超 13 dB，对雷达检测标注降本与低 SCR 鲁棒性研究极具直接参考价值。
+        </div>
+
+        <h2 class="sec-title" id="intuition-1">💡 一、大白话建立直觉</h2>
+        
+        <p>想象你在一条嘈杂的火车站站台（杂波背景）里找一个轻声说话的人（低 SCR 弱目标）。如果我们只有一张很粗糙的线索——“第 3 节车厢附近一定有这个人”，却不知道他具体站在哪块地砖（哪个距离单元）上，AI 模型该怎么学会精准定位？</p>
+        
+        <p>作者以前的做法（RID-CGL）是让刚入学的新手检测器自己猜：“我觉得声最大的地方就是目标，下次就拿它当标准答案继续练！”结果背景噪音一大，新手第一轮猜错了某块大喇叭地砖，后面越练越把噪音当目标，彻底学歪。</p>
+        
+        <p>这篇文章最聪明的地方在于请来了一位“老保安”（多元统计背景模型）：老保安平时只看空站台（纯背景回波），把每块地砖平时正常的噪声大小以及相邻地砖之间的联动规律背得滚瓜烂熟。等有目标的回波进来时，老保安不做最终抓人决定（因为单靠老保安自己抓人检测率只有 1.65%），但他能算出每块地砖“偏离正常背景多少”（白化残差和异常得分），给新手画出几处最可疑的候选地砖作为“老师指导软标签”，再配上多尺度放大镜（宽度 1/3/7/11 的并行卷积）和全局注意力，让新手在“既有位置线索、又有段级总目标兜底”的双重监督下快速成长。</p>
+        
+        <ul>
+          
+          <li>解耦伪标签生成：用纯背景回波拟合带协方差收缩的统计背景模型，通过 Cholesky 白化残差与异常得分生成位置伪标签，独立于检测器自身输出，切断低 SCR 下的错误自激循环。</li>
+          
+          <li>物理一致的复数回波线性叠加增广：直接把两段单目标复数回波相加造出多目标样本（破除单目标偏差），把背景段与目标段叠加制造更低 SCR 的难样本。</li>
+          
+          <li>背景感知 + 多尺度并行卷积 + 全局注意力：把归一化回波、白化残差、对数异常得分共同喂入宽度为 [1, 3, 7, 11] 的并行卷积层，兼顾窄目标峰形与宽域杂波起伏。</li>
+          
+          <li>多层级联合损失：即使某段里伪标签位置有点偏差，段级“是否存在目标”的可靠硬标签仍能通过全局分类 token 提供正确监督信号。</li>
+          
+        </ul>
+
+        <h2 class="sec-title" id="visual-1">🗺️ 二、图形化流程与原理演示</h2>
+        <div class="mermaid-box">
+          <div style="font-size: 13px; color: #64748b; margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
+          <pre class="mermaid">flowchart LR
+  A["纯背景回波段 (H0)"] --> B["拟合背景均值与收缩协方差"]
+  C["含目标段 (仅段级标签)"] --> D["计算条件估计残差 r_res"]
+  B --> D
+  D --> E["Cholesky 白化 e_i 与异常得分 s_i"]
+  E --> F["生成距离单元软伪标签 q(n)"]
+  C --> G["线性复数回波叠加增广"]
+  E --> H["拼接输入: 回波 + 白化残差 + 对数异常分"]
+  G --> H
+  H --> I["并行多尺度卷积 (1, 3, 7, 11) + 全局注意力"]
+  F --> J["多层级损失: 位置伪标签 + 段级存在标签"]
+  I --> J</pre>
+        </div>
+
+        
+        <div class="figure-box">
+          <img src="figures/fig1_whitening_pipeline.png" alt="教学示意：强相关性背景杂波下白化异常得分如何凸显弱目标" />
+          <div class="figure-caption"><strong>图 1｜教学示意：强相关性背景杂波下白化异常得分如何凸显弱目标：</strong>上方为原始回波幅度（第 12 号单元为弱目标，但邻近 4~7 号单元存在起伏强杂波，极易误导自我猜测型模型）；下方为经背景模型白化并计算异常得分后的响应，强杂波因符合历史背景相关性而被抑制，目标位置形成清晰尖峰。</div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/fig2_ablation_insight.png" alt="论文实测结论示意：背景模型直检 vs 解耦训练后的检测率 (Sea State 5)" />
+          <div class="figure-caption"><strong>图 2｜论文实测结论示意：背景模型直检 vs 解耦训练后的检测率 (Sea State 5)：</strong>取自论文第 IV-F 节表 VI 核心发现：统计背景模型自己直接当检测器时最高 Pd 仅 1.65%，但它作为“伪标签老师”与神经网络解耦协作后，在最严苛条件下的最低 Pd 仍跃升至 91.39%，说明核心增益来自解耦监督与特征融合。</div>
+        </div>
+        
+
+        <h2 class="sec-title" id="example-1">🧮 三、极简手算小例子（把数字代入跑一遍）</h2>
+        <div class="callout callout-warm">
+          <h3 style="margin-top: 0;">手算 3 步走：为什么“白化残差”比“直接看残差大小”更懂抓弱目标？</h3>
+          <p><strong>场景设定：</strong>假设在某距离单元上，老保安（背景模型）预测出背景的 I/Q 分量均值是 (0, 0)，实际观测减去预测均值得到二维残差 r_res = [I_err, Q_err]。已知该单元平时 I 路杂波抖动很大（标准差 2.0），Q 路非常安静（标准差 0.5），且 I/Q 暂近似不相关，于是白化矩阵的逆 A^{-1} = diag(1/2.0, 1/0.5) = diag(0.5, 2.0)。</p>
+          <ol>
+            
+            <li>第 1 步（情况 A：大摇大摆的背景抖动）：某次纯杂波产生残差 r_res_A = [1.8, 0.1]，直接看欧氏模长平方 = 1.8^2 + 0.1^2 = 3.25，看起来“特别大”。但做白化后：e_A = [1.8 × 0.5, 0.1 × 2.0] = [0.9, 0.2]，异常得分 s_A = 0.9^2 + 0.2^2 = 0.85（很温和，因为 I 路平时本来就抖得厉害）。</li>
+            
+            <li>第 2 步（情况 B：藏在安静方向上的弱目标）：微弱目标产生残差 r_res_B = [0.2, 1.0]，表面模长平方 = 0.2^2 + 1.0^2 = 1.04，只有刚才的三分之一！但做白化后：e_B = [0.2 × 0.5, 1.0 × 2.0] = [0.1, 2.0]，异常得分 s_B = 0.1^2 + 2.0^2 = 4.01。</li>
+            
+            <li>第 3 步（得出结论）：不做白化时 3.25 > 1.04，弱目标会被错认不如杂波明显；白化后 s_B = 4.01 远大于 s_A = 0.85，异常得分立刻把隐蔽在低噪声正交分量上的弱目标揪了出来！</li>
+            
+          </ol>
+          <p style="margin-bottom: 0;"><strong>✅ 算完这步你该记住的直觉：</strong>白化残差的本质就是“按每个通道/分量的历史波动尺度做标准化并去掉相关性”，让在安静维度上冒头的弱小目标不再被高方差通道掩盖。</p>
+        </div>
+
+        <h2 class="sec-title" id="formula-1">📐 四、核心公式逐符号拆解</h2>
+        
+        <div class="formula-card">
+          <strong>1. 实数化 I/Q 复数回波表示</strong>
+          <div class="formula-math">$$ X^{(n)} = [\mathrm{Re}(x^{(n)}), \mathrm{Im}(x^{(n)})] \in \mathbb{R}^{K \times 2} $$</div>
+          <p>把一维复数回波拆成两列实数表，方便后续同时计算 I/Q 通道内与跨距离单元之间的协同统计规律。</p>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 22%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td>$x^{(n)}$</td><td>第 n 条复数基带回波段，含 K 个连续距离单元</td></tr>
+              
+              <tr><td>$\mathrm{Re}(\cdot), \mathrm{Im}(\cdot)$</td><td>分别取复信号的同相（In-phase）和正交（Quadrature）两路实部序列</td></tr>
+              
+              <tr><td>$K \times 2$</td><td>矩阵维度：K 行距离单元 × 2 列实数通道</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <strong>2. 估计残差与 Cholesky 白化异常得分</strong>
+          <div class="formula-math">$$ S_i = A_i A_i^\top, \quad e_i(\bar{X}^{(n)}) = A_i^{-1} r_{\mathrm{res},i}(\bar{X}^{(n)}), \quad s_i(\bar{X}^{(n)}) = e_i^\top e_i $$</div>
+          <p>先把每个距离单元的实际回波减去“根据周围背景猜出来的正常值”，再除以正常波动的标准尺度并消除 I/Q 相关性，最后求平方和得到该处有多“反常”。</p>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 22%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td>$r_{\mathrm{res},i}$</td><td>第 i 个距离单元实测 I/Q 与邻域条件均值预测 $\mu_i$ 的 2×1 差值向量</td></tr>
+              
+              <tr><td>$S_i$</td><td>正则化后的 2×2 条件协方差矩阵，刻画该处背景残差自身的方差和 I/Q 相关性</td></tr>
+              
+              <tr><td>$A_i$</td><td>$S_i$ 经 Cholesky 分解得到的下三角矩阵</td></tr>
+              
+              <tr><td>$e_i, s_i$</td><td>白化后的标准正交残差（2×1）与最终标量异常得分</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="translate-1">📖 五、原文核心段落中英对照翻译</h2>
+        <div class="bilingual-grid">
+          <div class="lang-pane">
+            <h4>English Abstract</h4>
+            <p>Intelligent radar target detectors based on deep learning can outperform conventional detectors in complex environments, but the range-cell labels typically required for training are difficult to obtain because each target must be localized to a specific range cell. To reduce this annotation burden, we propose a background-guided training method that requires only segment-level labels. These labels provide incomplete supervision for range-cell detection because they indicate whether an echo segment contains a target without specifying the target's range cell. Firstly, we learn the statistical distribution of the background clutter by fitting a background model to target-free echo segments. For each echo segment containing a target, we use the background model to identify likely target locations and generate refined range-cell pseudo-labels. Secondly, we construct a multilevel loss that combines location supervision from these pseudo-labels with target presence supervision from the incomplete labels, guiding the detector to enhance target responses and suppress background false alarms. Finally, we design a background-aware detector whose input combines the echo signal with whitened residuals and anomaly scores generated by the background model, allowing the detector to make fuller use of background information. In addition, it extracts local features at multiple scales using parallel convolutions and then uses attention to fuse local target features with global background information, further improving its ability to distinguish targets from the background. Experiments on publicly available measured radar echoes show that the proposed method reduces the required signal-to-clutter ratio by more than 13 dB on average relative to our previous method and approaches the performance of a detector trained with accurate range-cell labels.</p>
+          </div>
+          <div class="lang-pane">
+            <h4>中文精译摘要</h4>
+            <p>基于深度学习的智能雷达目标检测器在复杂环境下能够超越传统检测器，但训练所需的距离单元级精确标签往往极难获取——因为每个目标都必须精准对应到具体的离散距离单元。为降低标注负担，我们提出了一种仅需“段级标签”的背景引导训练方法：段级标签仅表明一段回波中是否包含目标，而不指出目标所在的具体距离单元（属于距离单元检测的不完整监督）。首先，我们利用无目标回波段拟合统计背景模型以学习背景杂波分布；针对含目标回波段，利用背景模型识别可能的目标位置并生成精细化距离单元伪标签。其次，构造多层级损失函数，将伪标签提供的定位监督与不完整标签提供的目标存在监督结合，引导检测器增强目标响应并抑制背景虚警。最后，设计了一种背景感知检测器，将原始回波与背景模型生成的白化残差及异常得分拼接作为输入，并用并行多尺度卷积提取局部特征，再经注意力机制融合局部目标特征与全局背景信息。在公开实测雷达回波上的实验表明，该方法相比我们此前的方法平均降低了超过 13 dB 的所需信杂比（SCR），并逼近使用精确距离单元标签训练的检测器性能。</p>
+          </div>
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 1：Introduction / 为什么前作低 SCR 会学歪</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">When the signal-to-clutter ratio (SCR) is low or background fluctuations are strong, a background range cell may produce the highest response in an echo segment containing a target. In this case, the background range cell is mislabeled as the target, and the true target range cell is labeled as background.</div>
+            <div class="lang-pane">当信杂比（SCR）较低或背景起伏剧烈时，含目标回波段中的某个纯背景距离单元可能会产生最高响应。此时，该背景单元会被误标为目标，而真正的目标距离单元反被标为背景。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>signal-to-clutter ratio (SCR)（信杂比）：目标信号功率与环境杂波功率之比 ｜ cell under test (CUT)（待检测单元）：当前正在判断是否含有目标的那个距离/多普勒单元
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 2：Method / 物理一致的复数回波增广</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">By linearly superimposing the complex echoes from two single-target segments, we can generate training examples with multiple targets in the same segment to improve the detector's performance in multitarget scenarios.</div>
+            <div class="lang-pane">通过线性叠加两条单目标回波段的复数信号，我们能够在同一回波段内生成包含多个目标的训练样本，从而提升检测器在多目标场景下的性能。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>complex echoes（复数回波）：保留了幅度与相位信息的基带 I/Q 信号，满足线性叠加物理原理
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 3：Ablation / 多尺度卷积宽度选择规律</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">The proposed detector extracts local features in parallel using convolutional kernels of widths 1, 3, 7, and 11. Pd increases as the kernel width increases from 1 to 3 and then to 7, but decreases when the width increases further to 11.</div>
+            <div class="lang-pane">所提检测器使用宽度为 1、3、7 和 11 的卷积核并行提取局部特征。检测概率 Pd 随卷积核宽度从 1 增至 3 再到 7 而提升，但继续增至 11 时出现下降（因为过宽的卷积核在捕获大范围杂波变化时会模糊窄目标的精细结构）。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>parallel convolutions（并行多尺度卷积）：类比 CFAR 里同时看紧邻保护区与较宽参考窗的局部-全局感受野
+          </div>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="connect-1">🔬 六、和我的雷达目标检测研究怎么结合？</h2>
+        <div class="callout callout-green">
+          <p><strong>直接关联点：</strong>与你当前的雷达目标检测研究高度契合：无论是做复数回波/Range-Doppler 深度学习检测，还是海杂波/强背景下的低 SCR 弱目标检测，都可以直接引入“纯背景段学习统计协方差白化特征 + 并行多尺度卷积 + 复数叠加增广”。</p>
+          <p><strong>模块迁移改造思路：</strong></p>
+          <ul>
+            
+            <li>把“白化残差 + 对数异常得分”作为物理先验通道拼进现有网络输入（例如和原始复数通道或 RD 谱通道并联），在低 SCR 区间比纯端到端网络更抗杂波漂移。</li>
+            
+            <li>在训练数据稀缺或多目标场景不足时，采用文中“复数域线性叠加”方式：用纯杂波背景段 + 已知低幅目标回波在线合成不同 SCR 梯度与多目标训练样本。</li>
+            
+            <li>借鉴“并行多尺度卷积（1/3/7/11）+ 全局自注意力”替代单一感受野卷积，既保住点目标的尖峰定位精度，又能感知全局杂波分布变化。</li>
+            
+          </ul>
+          <p><strong>复现 / 对比基线踩坑提醒：</strong>注意两个工程边界：1）文章实验主要针对单脉冲距离维一维回波，如果要迁移到多脉冲 Range-Doppler（2D）数据，二维协方差矩阵尺寸会随局部邻域平方增长，必须控制参考邻域窗口大小并保留协方差收缩；2）实测与仿真回波对齐时要确保复数增益与相位标定一致再做线性叠加。</p>
+          <p style="margin-bottom: 0;"><strong>🚀 1 小时最小验证小实验：</strong>取手头一小批无目标纯杂波帧与含弱目标帧，用 Python 仅花 ~50 行代码对纯背景帧算每个距离单元邻域的均值与收缩协方差、输出白化残差与异常得分图，肉眼对比“原始幅度图 vs 白化异常得分图”在低 SCR 弱目标处的信杂比提升。</p>
+        </div>
+      </article>
+      
+
+      <section class="card" id="quick-reads">
+        <h2 style="margin-top: 0;">⚡ 今日前沿速览（3 篇）</h2>
+        <div class="quick-grid">
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <span class="pill">经典检测/CFAR改进</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 5/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">SA-GLRT-D：面向调频连续波雷达的旁瓣感知广义似然比检测器</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">SA-GLRT-D: Sidelobe-Aware GLRT-Based Detector for FMCW Radar</div>
+            <p style="font-size: 14px; margin: 6px 0;">针对多目标场景下强目标旁瓣泄漏污染参考单元导致的漏检/虚警，作者放弃“先滤波再 CFAR”的割裂流程，将单点检测扩展到局部区域，在统一 GLRT 假设检验框架内联合完成旁瓣抑制与检测统计量构造。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>如果你的检测场景存在强弱目标邻近（弱目标淹没在强目标旁瓣里），这种“局部区域联合建模旁瓣”的思想比传统 CA/OS-CFAR 更治本。</p>
+            <a href="https://arxiv.org/abs/2611.30008" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2611.30008)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <span class="pill">雷达信号表示与DL输入</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 5/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">奥卡姆雷达：面向统一雷达感知的松弛谱点云表示</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Occam's Radar: Relaxed Spectral Point Clouds for Unified Radar Perception</div>
+            <p style="font-size: 14px; margin: 6px 0;">对比了稠密雷达张量与传统 CFAR 点云的利弊，发现传统 CFAR 硬门限把弱目标线索全丢了。在 K-Radar 和 RADIal 上实验证明：Range-Doppler 维完全不要设阈值，角度维只需保留 Top-k，存储比稠密张量省 5~29 倍且指标刷新 SOTA。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>直接回答了“深度学习检测前到底该不该先做 CFAR 截断？”——结论是保留未阈值化的 RD 信息让网络自己挑特征，对后续多帧与跨雷达泛化极有启发。</p>
+            <a href="https://arxiv.org/abs/2612.03962" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.03962)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <span class="pill">前沿深度学习 / Mamba</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">面向信息稀疏 SAR 图像的线性时间复杂度基础模型预训练（SARVim）</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Pretraining Linear-Time Foundation Models on Information-Thin SAR Images</div>
+            <p style="font-size: 14px; margin: 6px 0;">指出雷达 SAR 图像与自然图像不同，属于“大面积均匀杂波 + 极稀疏目标”的信号稀疏场景，用 O(N^2) 全局 Transformer 既浪费算力又易过拟合散斑噪声。作者提出双向 Mamba-3 编码器 SARVim，在 2048 尺度下每 token 开销几乎不变，在 7/8 个基准上超越同类大模型。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>非常契合把前沿 Mamba（状态空间模型）引入大尺寸高分辨率雷达回波检测：用固定大小递推状态顺便总结平稳杂波统计，把算力留给稀疏散射目标。</p>
+            <a href="https://arxiv.org/abs/2611.40319" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2611.40319)</a>
+          </div>
+          
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  </script>
+  <script>
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 亮色模式' : '🌙 护眼暗色';
+      localStorage.setItem('radar_digest_theme', next);
+    }
+    (function () {
+      const saved = localStorage.getItem('radar_digest_theme');
+      if (saved === 'dark') toggleTheme();
+    })();
+  </script>
+</body>
+</html>
