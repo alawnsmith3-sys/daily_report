@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>雷达前沿技术日报｜2026-12-05（电脑精读版）</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -172,31 +172,91 @@
     }
     .formula-card {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin: 14px 0;
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 18px 0;
       background: var(--surface-soft);
+    }
+    .formula-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .formula-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .formula-lead {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      margin: 8px 0 12px;
     }
     .formula-math {
       background: var(--surface);
-      padding: 14px;
-      border-radius: 8px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 20px 24px;
+      border-radius: 10px;
       overflow-x: auto;
       text-align: center;
-      margin: 10px 0;
+      margin: 12px 0 14px;
+      font-size: 1.24em;
+      line-height: 1.9;
+    }
+    .formula-math .katex-display { margin: 0.2em 0; }
+    .step-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.85;
+    }
+    .step-badge {
+      flex-shrink: 0;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-top: 3px;
     }
     table.symbol-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 14px;
-      margin-top: 10px;
+      font-size: 14.5px;
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
     }
     table.symbol-table th, table.symbol-table td {
       border: 1px solid var(--border);
-      padding: 8px 10px;
+      padding: 10px 12px;
       text-align: left;
+      vertical-align: middle;
     }
-    table.symbol-table th { background: var(--surface); }
+    table.symbol-table th { background: var(--surface-soft); font-weight: 700; }
+    .sym-chip {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 1.06em;
+      white-space: nowrap;
+    }
     .bilingual-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -238,6 +298,7 @@
     </div>
     <div class="topbar-actions">
       <a class="btn" href="../index.html">📚 归档首页</a>
+      <a class="btn" href="../kb.html">🔍 知识库</a>
       <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
       <button class="btn" onclick="toggleTheme()" id="themeBtn">🌙 护眼暗色</button>
     </div>
@@ -357,35 +418,47 @@
         <h2 class="sec-title" id="example-1">🧮 三、极简手算小例子（把数字代入跑一遍）</h2>
         <div class="callout callout-warm">
           <h3 style="margin-top: 0;">手算 3 步走：为什么“白化残差”比“直接看残差大小”更懂抓弱目标？</h3>
-          <p><strong>场景设定：</strong>假设在某距离单元上，老保安（背景模型）预测出背景的 I/Q 分量均值是 (0, 0)，实际观测减去预测均值得到二维残差 r_res = [I_err, Q_err]。已知该单元平时 I 路杂波抖动很大（标准差 2.0），Q 路非常安静（标准差 0.5），且 I/Q 暂近似不相关，于是白化矩阵的逆 A^{-1} = diag(1/2.0, 1/0.5) = diag(0.5, 2.0)。</p>
-          <ol>
+          <p><strong>场景设定：</strong>假设在某距离单元上，老保安（背景模型）预测出背景的 I/Q 分量均值是 $(0, 0)$，实际观测减去预测均值得到二维残差 $\mathbf{r}_{\mathrm{res}} = [I_{\mathrm{err}},\, Q_{\mathrm{err}}]^\top$。已知该单元平时 I 路杂波抖动很大（标准差 $\sigma_I = 2.0$），Q 路非常安静（标准差 $\sigma_Q = 0.5$），且 I/Q 暂近似不相关，于是白化矩阵的逆为 $\mathbf{A}^{-1} = \mathrm{diag}(1/2.0,\; 1/0.5) = \mathrm{diag}(0.5,\; 2.0)$。</p>
+          <div class="step-list">
             
-            <li>第 1 步（情况 A：大摇大摆的背景抖动）：某次纯杂波产生残差 r_res_A = [1.8, 0.1]，直接看欧氏模长平方 = 1.8^2 + 0.1^2 = 3.25，看起来“特别大”。但做白化后：e_A = [1.8 × 0.5, 0.1 × 2.0] = [0.9, 0.2]，异常得分 s_A = 0.9^2 + 0.2^2 = 0.85（很温和，因为 I 路平时本来就抖得厉害）。</li>
+            <div class="step-card">
+              <span class="step-badge">Step 1</span>
+              <div style="flex: 1;">情况 A（大摇大摆的背景抖动）：某次纯杂波产生残差 $\mathbf{r}_{\mathrm{res},A} = [1.8,\, 0.1]^\top$，直接看欧氏模长平方是 $1.8^2 + 0.1^2 = 3.25$，看起来“特别大”。但做白化后：$\mathbf{e}_A = [1.8 \times 0.5,\; 0.1 \times 2.0]^\top = [0.9,\, 0.2]^\top$，异常得分 $s_A = 0.9^2 + 0.2^2 = 0.85$（很温和，因为 I 路平时本来就抖得厉害）。</div>
+            </div>
             
-            <li>第 2 步（情况 B：藏在安静方向上的弱目标）：微弱目标产生残差 r_res_B = [0.2, 1.0]，表面模长平方 = 0.2^2 + 1.0^2 = 1.04，只有刚才的三分之一！但做白化后：e_B = [0.2 × 0.5, 1.0 × 2.0] = [0.1, 2.0]，异常得分 s_B = 0.1^2 + 2.0^2 = 4.01。</li>
+            <div class="step-card">
+              <span class="step-badge">Step 2</span>
+              <div style="flex: 1;">情况 B（藏在安静方向上的弱目标）：微弱目标产生残差 $\mathbf{r}_{\mathrm{res},B} = [0.2,\, 1.0]^\top$，表面模长平方是 $0.2^2 + 1.0^2 = 1.04$，只有刚才的三分之一！但做白化后：$\mathbf{e}_B = [0.2 \times 0.5,\; 1.0 \times 2.0]^\top = [0.1,\, 2.0]^\top$，异常得分 $s_B = 0.1^2 + 2.0^2 = 4.01$。</div>
+            </div>
             
-            <li>第 3 步（得出结论）：不做白化时 3.25 > 1.04，弱目标会被错认不如杂波明显；白化后 s_B = 4.01 远大于 s_A = 0.85，异常得分立刻把隐蔽在低噪声正交分量上的弱目标揪了出来！</li>
+            <div class="step-card">
+              <span class="step-badge">Step 3</span>
+              <div style="flex: 1;">对比结论：不做白化时 $3.25 > 1.04$，弱目标会被错认不如杂波明显；白化后 $s_B = 4.01 \gg s_A = 0.85$，异常得分立刻把隐蔽在低噪声正交分量上的弱目标揪了出来！</div>
+            </div>
             
-          </ol>
+          </div>
           <p style="margin-bottom: 0;"><strong>✅ 算完这步你该记住的直觉：</strong>白化残差的本质就是“按每个通道/分量的历史波动尺度做标准化并去掉相关性”，让在安静维度上冒头的弱小目标不再被高方差通道掩盖。</p>
         </div>
 
         <h2 class="sec-title" id="formula-1">📐 四、核心公式逐符号拆解</h2>
         
         <div class="formula-card">
-          <strong>1. 实数化 I/Q 复数回波表示</strong>
-          <div class="formula-math">$$ X^{(n)} = [\mathrm{Re}(x^{(n)}), \mathrm{Im}(x^{(n)})] \in \mathbb{R}^{K \times 2} $$</div>
-          <p>把一维复数回波拆成两列实数表，方便后续同时计算 I/Q 通道内与跨距离单元之间的协同统计规律。</p>
+          <div class="formula-head">
+            <span class="formula-title">1. 实数化 I/Q 复数回波矩阵</span>
+            <span class="pill">公式 1</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>把一维复数回波拆成两列实数表，方便后续同时计算 I/Q 通道内与跨距离单元之间的协同统计规律。</div>
+          <div class="formula-math">$$ X^{(n)} = \big[\mathrm{Re}(x^{(n)}),\; \mathrm{Im}(x^{(n)})\big] \in \mathbb{R}^{K \times 2} $$</div>
           
           <table class="symbol-table">
-            <thead><tr><th style="width: 22%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
             <tbody>
               
-              <tr><td>$x^{(n)}$</td><td>第 n 条复数基带回波段，含 K 个连续距离单元</td></tr>
+              <tr><td><span class="sym-chip">$x^{(n)}$</span></td><td>第 $n$ 条复数基带回波段，含 $K$ 个连续距离单元</td></tr>
               
-              <tr><td>$\mathrm{Re}(\cdot), \mathrm{Im}(\cdot)$</td><td>分别取复信号的同相（In-phase）和正交（Quadrature）两路实部序列</td></tr>
+              <tr><td><span class="sym-chip">$\mathrm{Re}(\cdot),\; \mathrm{Im}(\cdot)$</span></td><td>分别取复信号的同相（In-phase）和正交（Quadrature）两路实部序列</td></tr>
               
-              <tr><td>$K \times 2$</td><td>矩阵维度：K 行距离单元 × 2 列实数通道</td></tr>
+              <tr><td><span class="sym-chip">$K \times 2$</span></td><td>矩阵维度：$K$ 行距离单元 $\times$ $2$ 列实数通道</td></tr>
               
             </tbody>
           </table>
@@ -393,21 +466,66 @@
         </div>
         
         <div class="formula-card">
-          <strong>2. 估计残差与 Cholesky 白化异常得分</strong>
-          <div class="formula-math">$$ S_i = A_i A_i^\top, \quad e_i(\bar{X}^{(n)}) = A_i^{-1} r_{\mathrm{res},i}(\bar{X}^{(n)}), \quad s_i(\bar{X}^{(n)}) = e_i^\top e_i $$</div>
-          <p>先把每个距离单元的实际回波减去“根据周围背景猜出来的正常值”，再除以正常波动的标准尺度并消除 I/Q 相关性，最后求平方和得到该处有多“反常”。</p>
+          <div class="formula-head">
+            <span class="formula-title">2. 邻域条件估计残差</span>
+            <span class="pill">公式 2</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>先让老保安用周围地砖的情况预测第 i 块地砖正常应该是什么样，再用实测回波减去预测值，得到“多出来的陌生部分”。</div>
+          <div class="formula-math">$$ r_{\mathrm{res},i}(\bar{X}^{(n)}) = \big(\bar{X}^{(n)}_{i,:}\big)^\top - \mu_i(\bar{X}^{(n)}) $$</div>
           
           <table class="symbol-table">
-            <thead><tr><th style="width: 22%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
             <tbody>
               
-              <tr><td>$r_{\mathrm{res},i}$</td><td>第 i 个距离单元实测 I/Q 与邻域条件均值预测 $\mu_i$ 的 2×1 差值向量</td></tr>
+              <tr><td><span class="sym-chip">$\bar{X}^{(n)}_{i,:}$</span></td><td>归一化后第 $i$ 个距离单元的实测 I/Q 行向量（$1 \times 2$）</td></tr>
               
-              <tr><td>$S_i$</td><td>正则化后的 2×2 条件协方差矩阵，刻画该处背景残差自身的方差和 I/Q 相关性</td></tr>
+              <tr><td><span class="sym-chip">$\mu_i(\bar{X}^{(n)})$</span></td><td>背景模型根据两侧参考邻域猜出的该单元正常背景均值（$2 \times 1$）</td></tr>
               
-              <tr><td>$A_i$</td><td>$S_i$ 经 Cholesky 分解得到的下三角矩阵</td></tr>
+              <tr><td><span class="sym-chip">$r_{\mathrm{res},i}$</span></td><td>实测值减去正常预测值后的 $2 \times 1$ 残差向量，值越大越可疑</td></tr>
               
-              <tr><td>$e_i, s_i$</td><td>白化后的标准正交残差（2×1）与最终标量异常得分</td></tr>
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">3. 条件协方差 Cholesky 分解与残差白化</span>
+            <span class="pill">公式 3</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>不同单元、I 路和 Q 路平时的波动脾气不一样，用 $A_i^{-1}$ 除以各自的标准差并去掉相关性，让两路误差站到同一把尺子上比高低。</div>
+          <div class="formula-math">$$ \begin{aligned} S_i &= A_i A_i^\top \\[4pt] e_i(\bar{X}^{(n)}) &= A_i^{-1} r_{\mathrm{res},i}(\bar{X}^{(n)}) \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$S_i$</span></td><td>正则化后的 $2 \times 2$ 条件协方差矩阵，刻画此处背景残差本身的方差与 I/Q 相关性</td></tr>
+              
+              <tr><td><span class="sym-chip">$A_i$</span></td><td>$S_i$ 经 Cholesky 分解得到的 $2 \times 2$ 下三角矩阵（相当于矩阵版“标准差”）</td></tr>
+              
+              <tr><td><span class="sym-chip">$e_i$</span></td><td>白化后的标准正交残差（$2 \times 1$），I/Q 两路波动尺度已被拉齐且去相关</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">4. 白化后的单点异常得分</span>
+            <span class="pill">公式 4</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>把白化后两路标准残差求平方和，变成一个清爽好排序的“反常分数”，后续就靠全段所有单元的 $s_i$ 来生成软伪标签并喂给神经网络。</div>
+          <div class="formula-math">$$ s_i(\bar{X}^{(n)}) = e_i(\bar{X}^{(n)})^\top e_i(\bar{X}^{(n)}) = \|e_i\|_2^2 $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$e_i$</span></td><td>第 $i$ 个距离单元的 $2 \times 1$ 白化残差向量</td></tr>
+              
+              <tr><td><span class="sym-chip">$s_i$</span></td><td>标量异常得分（非负实数），得分越高代表越可能藏着目标</td></tr>
               
             </tbody>
           </table>
@@ -531,9 +649,23 @@
     </main>
   </div>
 
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
