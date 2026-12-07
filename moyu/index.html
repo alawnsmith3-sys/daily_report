@@ -4,6 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>摸鱼日报｜往期归档</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
   <style>
     :root {
       --bg: #fffbf5;
@@ -14,6 +31,21 @@
       --border: #f3e4d2;
       --accent: #ea580c;
       --accent-soft: #ffedd5;
+      --hero-bg: linear-gradient(135deg, #ea580c, #d97706);
+      --hero-border: transparent;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --card: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --hero-bg: linear-gradient(135deg, #2a190e, #3d2413);
+      --hero-border: #4a2f1c;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,12 +55,40 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       line-height: 1.7;
     }
+    a { color: var(--accent); }
+    code {
+      background: var(--soft);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.9em;
+    }
     .hero {
-      background: linear-gradient(135deg, #ea580c, #d97706);
+      background: var(--hero-bg);
       color: #ffffff;
       padding: 28px 20px;
+      border-bottom: 1px solid var(--hero-border);
     }
     .hero-inner { max-width: 920px; margin: 0 auto; }
+    .hero-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .theme-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
     .hero h1 { margin: 0 0 6px; font-size: 26px; }
     .hero p { margin: 0; opacity: 0.92; font-size: 14.5px; }
     .wrap { max-width: 920px; margin: 24px auto; padding: 0 18px 60px; }
@@ -86,7 +146,10 @@
 <body>
   <header class="hero">
     <div class="hero-inner">
-      <h1>🐟 摸鱼日报</h1>
+      <div class="hero-row">
+        <h1>🐟 摸鱼日报</h1>
+        <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
       <p>外网一手信源整合 · AI 模型资讯与独立锐评</p>
     </div>
   </header>
@@ -111,5 +174,42 @@
         </div>
       </article>
   </main>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
 </body>
 </html>

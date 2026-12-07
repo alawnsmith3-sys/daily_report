@@ -1,9 +1,26 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>摸鱼日报｜2026-12-06（电脑版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
   <style>
     :root {
       --bg: #fffbf5;
@@ -22,19 +39,20 @@
       --shadow: 0 4px 18px rgba(234, 88, 12, 0.07);
     }
     [data-theme="dark"] {
-      --bg: #15120f;
-      --surface: #1e1915;
-      --soft: #2a221c;
-      --text: #f3ede6;
-      --muted: #b0a499;
-      --border: #3a2f26;
-      --accent: #fb923c;
-      --accent-soft: #3a2212;
-      --teal: #2dd4bf;
-      --teal-soft: #12312e;
-      --fresh: #4ade80;
-      --fresh-soft: #132c1d;
-      --slate-soft: #26201a;
+      color-scheme: dark;
+      --bg: #120f0d;
+      --surface: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --slate-soft: #221c18;
       --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
     * { box-sizing: border-box; }
@@ -206,7 +224,7 @@
     <div class="actions">
       <a class="btn" href="../index.html">📚 往期归档</a>
       <a class="btn btn-primary" href="mobile.html">📱 手机版</a>
-      <button class="btn" onclick="toggleTheme()" id="themeBtn">🌙 护眼暗色</button>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
     </div>
   </header>
 
@@ -403,16 +421,41 @@
   </div>
 
   <script>
-    function toggleTheme() {
-      const root = document.documentElement;
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 亮色模式' : '🌙 护眼暗色';
-      localStorage.setItem('moyu_digest_theme', next);
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
     }
-    (function () {
-      if (localStorage.getItem('moyu_digest_theme') === 'dark') toggleTheme();
-    })();
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
   </script>
 </body>
 </html>
