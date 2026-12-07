@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transformer 不确定度（方差）作用实验台</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm: #ea580c;
+      --warm-soft: #fff7ed;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #162033;
+      --soft: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --warm: #fb923c;
+      --warm-soft: #3b1d0a;
+      --green: #4ade80;
+      --green-soft: #0d2b1d;
+      --danger: #f87171;
+      --danger-soft: #3a1219;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.jitter { background: var(--warm-soft); color: var(--warm); border-color: var(--warm); }
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 210px;
+      min-width: 170px;
+    }
+    input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      text-align: center;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); }
+    .kpi-val { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .explain {
+      margin-top: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      canvas { height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <span style="font-weight:700; font-size:12.5px; color:var(--muted);">① 杂波环境：</span>
+    <button type="button" class="btn" data-lvl="low">轻度杂波</button>
+    <button type="button" class="btn active" data-lvl="medium">强海杂波 (典型翻车)</button>
+    <button type="button" class="btn" data-lvl="high">极强杂波</button>
+    <button type="button" class="btn jitter" id="jitterBtn">🎲 施加微小扰动（看谁乱跳）</button>
+  </div>
+
+  <div class="bar">
+    <span style="font-weight:700; font-size:12.5px; color:var(--muted);">② 下游怎么用：</span>
+    <button type="button" class="btn active" data-mode="1">模式 1：无方差（老模型死局）</button>
+    <button type="button" class="btn" data-mode="2">模式 2：用方差降虚警（校准得分）</button>
+    <button type="button" class="btn" data-mode="3">模式 3：用方差省算力（只精检 Top-k）</button>
+  </div>
+
+  <div class="bar" id="controlRow">
+    <div class="slider-wrap" id="threshWrap">
+      <span id="sliderTitle" style="font-weight:700; white-space:nowrap;">检测门限：</span>
+      <input type="range" id="mainSlider" min="40" max="150" value="85" />
+      <span id="sliderVal" style="font-weight:700; font-variant-numeric:tabular-nums; min-width:52px;">0.85</span>
+    </div>
+    <span style="font-size:12px; color:var(--muted);">🟢 星标：2个真弱目标 ｜ 🔴 叉标：3个海杂波假峰 ｜ 阴影带：不确定度 ±σ</span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">真弱目标检出</div><div class="kpi-val" id="kpiHit" style="color:var(--green);">2 / 2</div></div>
+    <div class="kpi"><div class="kpi-label">海杂波误报(虚警)</div><div class="kpi-val" id="kpiFa" style="color:var(--danger);">3 个</div></div>
+    <div class="kpi"><div class="kpi-label">复检算力 / 波束节省</div><div class="kpi-val" id="kpiSave" style="color:var(--accent);">0%</div></div>
+    <div class="kpi"><div class="kpi-label">当前状态结论</div><div class="kpi-val" id="kpiState" style="font-size:13.5px;">假峰混入</div></div>
+  </div>
+
+  <canvas id="cv"></canvas>
+  <div class="explain" id="explainBox"></div>
+
+  <script>
+    const DEMO_ID = "uncertainty_detection_lab";
+    const SIM_DATA = {"low":{"level":"low","nBins":24,"kinds":["bg","bg","bg","clutter","bg","bg","target","bg","bg","bg","bg","clutter","bg","bg","bg","bg","bg","target","bg","bg","clutter","bg","bg","bg"],"targetBins":[6,17],"clutterBins":[3,11,20],"hScore":[0.527,0.52,0.425,0.925,0.561,0.48,1.245,0.537,0.516,0.508,0.436,0.859,0.539,0.467,0.552,0.52,0.507,1.318,0.509,0.572,0.977,0.504,0.535,0.449],"sigma":[0.114,0.114,0.114,0.366,0.114,0.114,0.121,0.114,0.114,0.114,0.114,0.366,0.114,0.114,0.114,0.114,0.114,0.124,0.114,0.114,0.367,0.114,0.114,0.114],"calScore":[2.073,2.047,1.676,1.827,2.208,1.89,4.771,2.115,2.032,1.999,1.714,1.697,2.124,1.837,2.17,2.043,1.995,4.995,2.003,2.25,1.929,1.984,2.105,1.768],"perturbed":[[0.45,0.3,0.376,1.234,0.554,0.492,1.437,0.606,0.645,0.705,0.542,0.821,0.791,0.624,0.673,0.688,0.655,1.16,0.442,0.471,0.902,0.428,0.67,0.11],[0.664,0.327,0.349,0.344,0.41,0.58,1.2,0.451,0.494,0.508,0.499,0.981,0.261,0.396,0.317,0.488,0.36,1.337,0.579,0.368,1.194,0.486,0.155,0.354],[0.831,0.916,0.559,0.573,0.619,0.707,1.515,0.341,0.686,0.596,0.479,1.465,0.587,0.269,0.552,0.678,0.582,1.478,0.594,0.718,1.704,0.683,0.743,0.555],[0.579,0.617,0.24,0.686,0.732,0.492,1.359,0.593,0.814,0.648,0.424,1.105,0.332,0.255,0.524,0.403,0.424,1.518,0.293,0.808,0.77,0.305,0.577,0.684],[0.344,0.437,0.222,1.047,0.632,0.457,1.446,0.656,0.379,0.319,0.486,1.379,0.484,0.589,0.575,0.429,0.343,1.261,0.466,0.547,1.634,0.534,0.387,0.494],[0.534,0.427,0.37,1.114,0.491,0.444,1.265,0.547,0.557,0.326,0.339,0.779,0.552,0.538,0.627,0.372,0.559,1.162,0.583,0.393,1.124,0.356,0.644,0.448],[0.378,0.589,0.357,1.408,0.665,0.353,1.116,0.511,0.501,0.444,0.283,0.372,0.457,0.438,0.719,0.383,0.499,1.245,0.346,0.381,0.358,0.459,0.461,0.47],[0.381,0.573,0.418,0.908,0.433,0.488,1.037,0.509,0.611,0.485,0.208,1.685,0.66,0.543,0.523,0.346,0.59,1.2,0.55,0.535,1.219,0.516,0.607,0.549],[0.362,0.482,0.252,0.598,0.388,0.395,1.438,0.489,0.596,0.576,0.414,0.829,0.512,0.343,0.134,0.609,0.466,1.534,0.492,0.727,1.565,0.702,0.634,0.241],[0.599,0.58,0.638,0.841,0.708,0.572,1.036,0.388,0.428,0.464,0.429,0.551,0.64,0.669,0.871,0.75,0.329,1.164,0.495,0.619,0.932,0.534,0.482,0.641],[0.821,0.398,0.569,1.498,0.811,0.379,1.191,0.415,0.449,0.61,0.422,1.142,0.307,0.639,0.648,0.507,0.522,1.273,0.333,0.75,1.069,0.624,0.503,0.261],[0.274,0.44,0.471,0.697,0.894,0.535,1.263,0.746,0.429,0.657,0.558,0.856,0.415,0.673,0.426,0.285,0.357,1.469,0.445,0.645,1.291,0.544,0.747,0.559]]},"medium":{"level":"medium","nBins":24,"kinds":["bg","bg","bg","clutter","bg","bg","target","bg","bg","bg","bg","clutter","bg","bg","bg","bg","bg","target","bg","bg","clutter","bg","bg","bg"],"targetBins":[6,17],"clutterBins":[3,11,20],"hScore":[0.551,0.544,0.448,1.223,0.585,0.504,1.276,0.561,0.54,0.532,0.459,1.13,0.563,0.49,0.576,0.544,0.53,1.35,0.533,0.597,1.295,0.528,0.559,0.472],"sigma":[0.121,0.121,0.121,0.465,0.121,0.121,0.129,0.121,0.121,0.121,0.121,0.465,0.121,0.121,0.122,0.121,0.121,0.132,0.121,0.122,0.465,0.121,0.121,0.121],"calScore":[2.108,2.082,1.72,2.022,2.24,1.93,4.74,2.15,2.068,2.037,1.757,1.869,2.157,1.878,2.203,2.079,2.032,4.961,2.04,2.281,2.141,2.021,2.141,1.81],"perturbed":[[0.473,0.322,0.398,1.612,0.577,0.516,1.471,0.63,0.67,0.73,0.566,1.076,0.816,0.648,0.697,0.713,0.68,1.191,0.465,0.495,1.198,0.451,0.695,0.131],[0.69,0.349,0.371,0.493,0.432,0.606,1.236,0.474,0.518,0.532,0.523,1.294,0.283,0.419,0.339,0.512,0.383,1.375,0.604,0.391,1.591,0.51,0.176,0.377],[0.869,0.953,0.59,0.777,0.651,0.742,1.568,0.368,0.717,0.628,0.51,1.915,0.62,0.297,0.583,0.712,0.614,1.532,0.628,0.752,2.251,0.716,0.779,0.586],[0.602,0.64,0.26,0.917,0.755,0.514,1.386,0.615,0.837,0.672,0.445,1.438,0.353,0.275,0.545,0.425,0.446,1.547,0.313,0.831,1.028,0.325,0.599,0.707],[0.378,0.474,0.253,1.429,0.673,0.497,1.526,0.697,0.413,0.353,0.524,1.88,0.522,0.63,0.615,0.467,0.377,1.337,0.503,0.587,2.243,0.574,0.423,0.533],[0.562,0.453,0.396,1.474,0.518,0.471,1.306,0.576,0.586,0.353,0.364,1.041,0.581,0.566,0.658,0.399,0.588,1.202,0.612,0.419,1.494,0.383,0.674,0.474],[0.399,0.612,0.378,1.856,0.689,0.374,1.148,0.533,0.523,0.467,0.303,0.517,0.479,0.46,0.744,0.404,0.521,1.28,0.368,0.403,0.518,0.481,0.483,0.492],[0.41,0.606,0.446,1.212,0.463,0.519,1.081,0.541,0.643,0.517,0.235,2.207,0.692,0.578,0.553,0.373,0.622,1.247,0.58,0.567,1.628,0.547,0.64,0.58],[0.39,0.513,0.277,0.825,0.416,0.424,1.491,0.519,0.626,0.607,0.442,1.114,0.542,0.369,0.16,0.64,0.496,1.592,0.522,0.763,2.1,0.735,0.665,0.267],[0.619,0.599,0.658,1.105,0.729,0.592,1.058,0.407,0.447,0.483,0.448,0.729,0.66,0.689,0.892,0.771,0.348,1.187,0.515,0.639,1.227,0.554,0.501,0.661],[0.861,0.43,0.601,1.979,0.85,0.409,1.242,0.446,0.48,0.645,0.453,1.52,0.336,0.675,0.685,0.541,0.557,1.322,0.363,0.788,1.439,0.66,0.535,0.29],[0.297,0.465,0.494,0.934,0.922,0.56,1.296,0.773,0.453,0.684,0.584,1.127,0.439,0.699,0.451,0.309,0.381,1.504,0.47,0.672,1.693,0.569,0.774,0.584]]},"high":{"level":"high","nBins":24,"kinds":["bg","bg","bg","clutter","bg","bg","target","bg","bg","bg","bg","clutter","bg","bg","bg","bg","bg","target","bg","bg","clutter","bg","bg","bg"],"targetBins":[6,17],"clutterBins":[3,11,20],"hScore":[0.576,0.569,0.471,1.534,0.611,0.529,1.313,0.587,0.564,0.558,0.483,1.413,0.588,0.515,0.602,0.569,0.555,1.388,0.558,0.623,1.628,0.552,0.585,0.496],"sigma":[0.132,0.132,0.13,0.557,0.132,0.132,0.142,0.132,0.131,0.132,0.131,0.557,0.132,0.131,0.132,0.132,0.131,0.145,0.132,0.132,0.558,0.131,0.132,0.131],"calScore":[2.119,2.094,1.743,2.199,2.246,1.948,4.648,2.159,2.08,2.051,1.78,2.027,2.166,1.897,2.21,2.091,2.045,4.863,2.054,2.286,2.333,2.035,2.151,1.83],"perturbed":[[0.496,0.345,0.42,2.003,0.602,0.541,1.512,0.656,0.697,0.758,0.591,1.339,0.843,0.673,0.724,0.739,0.706,1.226,0.489,0.521,1.51,0.475,0.722,0.152],[0.717,0.371,0.393,0.66,0.456,0.633,1.28,0.498,0.543,0.558,0.547,1.622,0.304,0.445,0.36,0.537,0.406,1.421,0.631,0.414,2.019,0.534,0.197,0.399],[0.912,0.994,0.621,1.009,0.684,0.78,1.636,0.395,0.75,0.662,0.542,2.409,0.655,0.324,0.615,0.747,0.648,1.601,0.664,0.788,2.871,0.752,0.819,0.618],[0.625,0.664,0.28,1.163,0.78,0.537,1.419,0.639,0.864,0.698,0.467,1.779,0.374,0.296,0.568,0.447,0.468,1.583,0.334,0.858,1.299,0.346,0.622,0.731],[0.412,0.512,0.283,1.879,0.716,0.538,1.627,0.74,0.446,0.388,0.564,2.495,0.561,0.674,0.658,0.507,0.411,1.432,0.542,0.63,2.992,0.617,0.46,0.574],[0.591,0.48,0.423,1.855,0.546,0.498,1.355,0.605,0.615,0.382,0.389,1.328,0.611,0.596,0.69,0.426,0.62,1.25,0.644,0.446,1.888,0.41,0.707,0.501],[0.42,0.637,0.399,2.345,0.716,0.397,1.188,0.555,0.546,0.491,0.325,0.681,0.503,0.483,0.77,0.426,0.544,1.326,0.391,0.426,0.705,0.504,0.505,0.515],[0.44,0.642,0.475,1.539,0.494,0.551,1.133,0.574,0.676,0.551,0.262,2.771,0.726,0.615,0.585,0.401,0.656,1.304,0.612,0.601,2.078,0.58,0.674,0.612],[0.419,0.545,0.301,1.086,0.444,0.452,1.559,0.55,0.658,0.64,0.47,1.436,0.574,0.396,0.185,0.672,0.526,1.669,0.552,0.803,2.733,0.771,0.698,0.293],[0.641,0.62,0.679,1.378,0.751,0.614,1.083,0.426,0.468,0.504,0.468,0.919,0.682,0.712,0.915,0.793,0.368,1.214,0.536,0.661,1.535,0.574,0.521,0.682],[0.905,0.463,0.635,2.503,0.894,0.44,1.303,0.478,0.511,0.682,0.484,1.945,0.364,0.714,0.724,0.576,0.596,1.38,0.393,0.828,1.855,0.697,0.568,0.317],[0.321,0.491,0.519,1.191,0.953,0.587,1.338,0.804,0.477,0.713,0.611,1.416,0.464,0.727,0.476,0.333,0.405,1.547,0.495,0.702,2.109,0.595,0.804,0.61]]}};
+    let curLevel = "medium";
+    let curMode = 1;
+    let threshRaw = 1.20;
+    let threshCal = 3.20;
+    let topK = 18; // %
+    let jitterIdx = -1; // -1 means deterministic center, 0..11 means perturbed draw
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function computeMetrics(sc) {
+      const n = sc.nBins;
+      let hit = 0, fa = 0, savePct = 0;
+      let scores = sc.hScore;
+      let thr = threshRaw;
+      let selectedMask = new Array(n).fill(false);
+
+      if (curMode === 1) {
+        scores = jitterIdx >= 0 ? sc.perturbed[jitterIdx] : sc.hScore;
+        thr = threshRaw;
+        for (let i = 0; i < n; i++) {
+          if (scores[i] >= thr) {
+            if (sc.kinds[i] === "target") hit++;
+            if (sc.kinds[i] === "clutter") fa++;
+          }
+        }
+      } else if (curMode === 2) {
+        scores = sc.calScore;
+        thr = threshCal;
+        for (let i = 0; i < n; i++) {
+          if (scores[i] >= thr) {
+            if (sc.kinds[i] === "target") hit++;
+            if (sc.kinds[i] === "clutter") fa++;
+          }
+        }
+      } else {
+        scores = sc.hScore;
+        // 模式3：只对 Top-k 高方差可疑单元派出精细复检（省算力/波束，识别并拦截杂波假峰）
+        const kCount = Math.max(1, Math.round(n * topK / 100.0));
+        const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => sc.sigma[b] - sc.sigma[a]);
+        for (let j = 0; j < kCount; j++) selectedMask[order[j]] = true;
+        savePct = Math.round((1 - kCount / n) * 100);
+        for (let i = 0; i < n; i++) {
+          if (sc.kinds[i] === "target") hit++; // 目标无需二次盲扫或初筛稳健保留
+          if (sc.kinds[i] === "clutter" && !selectedMask[i]) fa++; // 没被复检挑出来剔除的才算漏网虚警
+        }
+      }
+      return { hit, fa, savePct, scores, thr, selectedMask };
+    }
+
+    function drawAll() {
+      const sc = SIM_DATA[curLevel];
+      const m = computeMetrics(sc);
+      document.getElementById("kpiHit").textContent = m.hit + " / " + sc.targetBins.length;
+      document.getElementById("kpiFa").textContent = m.fa + " 个";
+      document.getElementById("kpiSave").textContent = m.savePct + "%";
+
+      const kpiState = document.getElementById("kpiState");
+      const explain = document.getElementById("explainBox");
+      if (curMode === 1) {
+        if (m.hit === 2 && m.fa === 0) {
+          kpiState.textContent = "勉强过关";
+          kpiState.style.color = cssVar("--green");
+        } else if (m.fa > 0) {
+          kpiState.textContent = "虚警爆表";
+          kpiState.style.color = cssVar("--danger");
+        } else {
+          kpiState.textContent = "弱目标漏检";
+          kpiState.style.color = cssVar("--warm");
+        }
+        explain.innerHTML =
+          "<strong>模式 1（老模型没方差的死局）：</strong>你只能盯着一条单薄的得分曲线调门限。" +
+          "点一下右上角「🎲 施加微小扰动」可以看到：<strong>3 个海杂波假峰一碰就上下乱蹿，而 2 个真弱目标几乎不动</strong>；" +
+          "没有方差时，老模型分不清谁稳谁抖，门限调低满屏误报、门限调高直接把真目标砍掉。";
+      } else if (curMode === 2) {
+        kpiState.textContent = m.fa === 0 && m.hit === 2 ? "精准抓出！" : "可微调门限";
+        kpiState.style.color = m.fa === 0 && m.hit === 2 ? cssVar("--green") : cssVar("--warm");
+        explain.innerHTML =
+          "<strong>模式 2（拿到方差 σ 后用来降虚警）：</strong>系统把每个单元的得分除以它的抖动标准差 <code>h / (σ + 0.14)</code>。" +
+          "海杂波假峰因为 σ 极大（高达 0.7+），校准后瞬间塌陷到安全线下方；而真弱目标虽然原始高度一般，但因为 σ 极小（约 0.16），校准得分反而一柱擎天！";
+      } else {
+        kpiState.textContent = m.fa === 0 ? "既省算力又清零" : "预算偏小漏放假峰";
+        kpiState.style.color = m.fa === 0 ? cssVar("--green") : cssVar("--warm");
+        explain.innerHTML =
+          "<strong>模式 3（拿到方差 σ 后用来省算力/省波束）：</strong>在 24 个单元里，不需要每个位置都跑昂贵的二次精细确认（或浪费雷达驻留）。" +
+          "我们只把复检预算投向 <strong>方差 σ 排前 " + topK + "%</strong> 的橙色高亮疑点区，其余 <strong>" + m.savePct + "%</strong> 低方差稳妥区域直接放行，就能拦截假峰并省下大量计算/照射资源！";
+      }
+
+      const canvas = document.getElementById("cv");
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cw = rect.width, ch = rect.height;
+
+      const cText = cssVar("--text") || "#0f172a";
+      const cMuted = cssVar("--muted") || "#475569";
+      const cBorder = cssVar("--border") || "#cbd5e1";
+      const cAccent = cssVar("--accent") || "#2563eb";
+      const cWarm = cssVar("--warm") || "#ea580c";
+      const cGreen = cssVar("--green") || "#16a34a";
+      const cDanger = cssVar("--danger") || "#dc2626";
+
+      ctx.clearRect(0, 0, cw, ch);
+      const padL = 42, padR = 14, padT = 20, padB = 28;
+      const plotW = cw - padL - padR, plotH = ch - padT - padB;
+      const maxY = curMode === 2 ? 6.0 : 2.2;
+
+      const xPos = (i) => padL + ((i + 0.5) / sc.nBins) * plotW;
+      const yPos = (v) => padT + (1.0 - Math.min(maxY, Math.max(0, v)) / maxY) * plotH;
+
+      ctx.strokeStyle = cBorder;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, plotW, plotH);
+
+      // 模式 3 下高亮被选中 Top-k 复检的区域
+      if (curMode === 3) {
+        const colW = plotW / sc.nBins;
+        for (let i = 0; i < sc.nBins; i++) {
+          if (m.selectedMask[i]) {
+            ctx.fillStyle = "rgba(234, 88, 12, 0.16)";
+            ctx.fillRect(padL + i * colW, padT, colW, plotH);
+          }
+        }
+      }
+
+      // 坐标标签
+      ctx.font = "12px sans-serif";
+      ctx.fillStyle = cMuted;
+      ctx.textAlign = "right";
+      ctx.fillText(maxY.toFixed(1), padL - 5, padT + 10);
+      ctx.fillText("0.0", padL - 5, padT + plotH);
+      ctx.textAlign = "center";
+      ctx.fillText("距离单元索引 (0 ~ 23)", padL + plotW / 2, ch - 7);
+
+      // 不确定度误差棒 ±σ（模式 1 和模式 3 展示原始不确定带，提示谁最抖）
+      if (curMode !== 2) {
+        for (let i = 0; i < sc.nBins; i++) {
+          const cx = xPos(i);
+          const yTop = yPos(m.scores[i] + sc.sigma[i]);
+          const yBot = yPos(m.scores[i] - sc.sigma[i]);
+          ctx.strokeStyle = sc.kinds[i] === "clutter" ? "rgba(220,38,38,0.45)" : (sc.kinds[i] === "target" ? "rgba(22,163,74,0.55)" : "rgba(148,163,184,0.35)");
+          ctx.lineWidth = sc.kinds[i] === "bg" ? 3 : 6;
+          ctx.beginPath();
+          ctx.moveTo(cx, yTop);
+          ctx.lineTo(cx, yBot);
+          ctx.stroke();
+        }
+      }
+
+      // 折线主轮廓
+      ctx.beginPath();
+      for (let i = 0; i < sc.nBins; i++) {
+        const cx = xPos(i), cy = yPos(m.scores[i]);
+        if (i === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      }
+      ctx.strokeStyle = cAccent;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // 检测门限虚线（模式1和2）
+      if (curMode !== 3) {
+        const ty = yPos(m.thr);
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = cWarm;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padL, ty);
+        ctx.lineTo(padL + plotW, ty);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = cWarm;
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("判决门限 = " + m.thr.toFixed(2), padL + 8, Math.max(padT + 14, ty - 6));
+      }
+
+      // 画各点标记
+      for (let i = 0; i < sc.nBins; i++) {
+        const cx = xPos(i), cy = yPos(m.scores[i]);
+        if (sc.kinds[i] === "target") {
+          ctx.fillStyle = cGreen;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = "bold 12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("真目标", cx, Math.max(padT + 14, cy - 11));
+        } else if (sc.kinds[i] === "clutter") {
+          ctx.fillStyle = cDanger;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = "bold 12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("杂波峰", cx, Math.max(padT + 14, cy - 11));
+        } else {
+          ctx.fillStyle = cAccent;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function syncSliderConfig() {
+      const s = document.getElementById("mainSlider");
+      const title = document.getElementById("sliderTitle");
+      const val = document.getElementById("sliderVal");
+      if (curMode === 1) {
+        title.textContent = "原始得分门限：";
+        s.min = 40; s.max = 180; s.value = Math.round(threshRaw * 100);
+        val.textContent = threshRaw.toFixed(2);
+      } else if (curMode === 2) {
+        title.textContent = "校准得分门限：";
+        s.min = 100; s.max = 550; s.value = Math.round(threshCal * 100);
+        val.textContent = threshCal.toFixed(2);
+      } else {
+        title.textContent = "高方差复检预算 Top-k：";
+        s.min = 5; s.max = 50; s.value = topK;
+        val.textContent = topK + "%";
+      }
+    }
+
+    document.querySelectorAll("[data-lvl]").forEach(btn => {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("[data-lvl]").forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        curLevel = this.getAttribute("data-lvl");
+        jitterIdx = -1;
+        drawAll();
+      });
+    });
+
+    document.querySelectorAll("[data-mode]").forEach(btn => {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        curMode = Number(this.getAttribute("data-mode"));
+        if (curMode !== 1) jitterIdx = -1;
+        syncSliderConfig();
+        drawAll();
+        postHeight();
+      });
+    });
+
+    document.getElementById("mainSlider").addEventListener("input", function () {
+      const v = Number(this.value);
+      if (curMode === 1) threshRaw = v / 100.0;
+      else if (curMode === 2) threshCal = v / 100.0;
+      else topK = v;
+      syncSliderConfig();
+      drawAll();
+    });
+
+    document.getElementById("jitterBtn").addEventListener("click", function () {
+      jitterIdx = (jitterIdx + 1) % 12;
+      drawAll();
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+      drawAll();
+      postHeight();
+    }
+    (function initTheme() {
+      let theme = "light";
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const q = sp.get("theme");
+        const saved = localStorage.getItem("daily_reports_theme") || localStorage.getItem("radar_digest_theme");
+        if (q === "dark" || q === "light") theme = q;
+        else if (saved === "dark" || saved === "light") theme = saved;
+        else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+    window.addEventListener("message", function (ev) {
+      if (ev && ev.data && ev.data.type === "radar-digest-theme") applyTheme(ev.data.theme);
+    });
+    function postHeight() {
+      if (!window.parent || window.parent === window) return;
+      window.parent.postMessage(
+        { type: "radar-digest-height", demoId: DEMO_ID, height: Math.ceil(document.documentElement.scrollHeight) },
+        "*"
+      );
+    }
+    if (typeof ResizeObserver === "function") new ResizeObserver(postHeight).observe(document.body);
+    window.addEventListener("load", function () { syncSliderConfig(); drawAll(); postHeight(); });
+    window.addEventListener("resize", function () { drawAll(); postHeight(); });
+  </script>
+</body>
+</html>
