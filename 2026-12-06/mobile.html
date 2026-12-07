@@ -4,6 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>雷达日报 2026-12-06｜手机竖屏版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
   <link rel="stylesheet" href="../assets/katex/katex.min.css" />
   <style>
     :root {
@@ -17,8 +34,29 @@
       --accent-soft: #eff6ff;
       --warm-soft: #fff7ed;
       --warm: #c2410c;
+      --warm-border: #fed7aa;
       --green-soft: #f0fdf4;
       --green: #15803d;
+      --header-bg: linear-gradient(135deg, #1d4ed8, #2563eb);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --card: #131a27;
+      --soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm-soft: #2a1d14;
+      --warm: #f09c5a;
+      --warm-border: #5a3822;
+      --green-soft: #12281e;
+      --green: #58c987;
+      --header-bg: linear-gradient(135deg, #111c33, #172747);
+      --nav-bg: rgba(19, 26, 39, 0.94);
     }
     * { box-sizing: border-box; }
     html, body {
@@ -31,6 +69,7 @@
       font-size: 17px;
       line-height: 1.75;
     }
+    a { color: var(--accent); }
     .progress-wrap {
       position: fixed;
       top: 0;
@@ -47,9 +86,10 @@
       transition: width 0.1s ease-out;
     }
     .header {
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      background: var(--header-bg);
       color: #ffffff;
       padding: 18px 16px 20px;
+      border-bottom: 1px solid var(--border);
     }
     .header-top {
       display: flex;
@@ -58,14 +98,22 @@
       font-size: 13px;
       opacity: 0.92;
       margin-bottom: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
-    .header-top a {
+    .header-top a,
+    .header-top .theme-btn {
       color: #ffffff;
       background: rgba(255, 255, 255, 0.18);
       padding: 4px 10px;
       border-radius: 999px;
       text-decoration: none;
       font-size: 12.5px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
     }
     .header h1 {
       margin: 0 0 6px;
@@ -129,23 +177,26 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
-      background: #ffffff;
+      background: var(--card);
       margin: 12px 0;
     }
+    [data-theme="dark"] .fig-card { background: var(--soft); }
     .fig-card img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    [data-theme="dark"] .fig-card img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
     .fig-cap { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
     .mermaid-scroll {
       overflow-x: auto;
-      background: #ffffff;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
       margin: 10px 0;
     }
+    [data-theme="dark"] .mermaid-scroll { background: var(--soft); }
     .math-scroll {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      background: #ffffff;
+      background: var(--card);
       border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
       border-radius: 10px;
@@ -178,7 +229,7 @@
       line-height: 1.65;
     }
     .sym-item {
-      background: #ffffff;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 11px;
@@ -195,8 +246,8 @@
     }
     .sym-desc { font-size: 15px; color: var(--text); line-height: 1.6; }
     .m-step-card {
-      background: #ffffff;
-      border: 1px solid #fed7aa;
+      background: var(--card);
+      border: 1px solid var(--warm-border);
       border-radius: 10px;
       padding: 10px 12px;
       margin: 8px 0;
@@ -230,6 +281,7 @@
       justify-content: space-between;
       align-items: center;
       background: var(--card);
+      color: var(--text);
     }
     details.fold-card summary::after {
       content: "展开 ▾";
@@ -250,7 +302,7 @@
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 14.5px;
-      color: #334155;
+      color: var(--muted);
       margin: 8px 0;
     }
     .check-row {
@@ -268,7 +320,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255, 255, 255, 0.96);
+      background: var(--nav-bg);
       backdrop-filter: blur(8px);
       border-top: 1px solid var(--border);
       display: flex;
@@ -293,10 +345,11 @@
   <header class="header">
     <div class="header-top">
       <span>📡 2026-12-06 · 约 14 分钟</span>
-      <div style="display: flex; gap: 8px;">
+      <div style="display: flex; gap: 6px; align-items: center;">
         <a href="../index.html">归档</a>
         <a href="../kb.html">🔍 知识库</a>
         <a href="pc.html">💻 电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
       </div>
     </div>
     <h1>免重训不确定性传播赋能表征校准，联动强干扰抑制、波形规则审计与时空动静分离</h1>
@@ -715,7 +768,64 @@
   </script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
   </script>
   <script>
     window.addEventListener('scroll', () => {

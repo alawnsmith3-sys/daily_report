@@ -4,26 +4,98 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>个人雷达前沿每日技术日报｜归档中心</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
   <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --hero-bg: linear-gradient(135deg, #1e3a8a, #2563eb);
+      --hero-shadow: 0 10px 26px rgba(37, 99, 235, 0.22);
+      --btn-mobile-bg: #ffffff;
+      --btn-mobile-fg: #1d4ed8;
+      --pill-border: #cbd5e1;
+      --pill-primary-fg: #1d4ed8;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --card: #131a27;
+      --soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --accent-border: #2c436b;
+      --hero-bg: linear-gradient(135deg, #111c33, #172747);
+      --hero-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      --btn-mobile-bg: #1b2436;
+      --btn-mobile-fg: #93c5fd;
+      --pill-border: #2e3d57;
+      --pill-primary-fg: #93c5fd;
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: #f8fafc;
-      color: #0f172a;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       line-height: 1.7;
     }
+    a { color: var(--accent); }
     .wrap { max-width: 960px; margin: 0 auto; padding: 28px 18px 60px; }
     .hero {
-      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      background: var(--hero-bg);
       color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 18px;
       padding: 26px 24px;
       margin-bottom: 24px;
-      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.22);
+      box-shadow: var(--hero-shadow);
+    }
+    .hero-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .hero h1 { margin: 0 0 8px; font-size: 24px; }
     .hero p { margin: 0 0 16px; opacity: 0.92; }
+    .theme-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
     .btn {
       display: inline-block;
@@ -33,11 +105,11 @@
       font-weight: 700;
       font-size: 15px;
     }
-    .btn-mobile { background: #ffffff; color: #1d4ed8; }
+    .btn-mobile { background: var(--btn-mobile-bg); color: var(--btn-mobile-fg); border: 1px solid transparent; }
     .btn-pc { background: rgba(255, 255, 255, 0.16); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.4); }
     .item {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 18px 20px;
       margin-bottom: 14px;
@@ -48,24 +120,28 @@
       flex-wrap: wrap;
     }
     .item h3 { margin: 4px 0; font-size: 18px; }
-    .meta { font-size: 13.5px; color: #475569; }
+    .meta { font-size: 13.5px; color: var(--muted); }
     .links { display: flex; gap: 8px; }
     .link-pill {
       padding: 6px 12px;
       border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--pill-border);
+      background: var(--soft);
       text-decoration: none;
-      color: #0f172a;
+      color: var(--text);
       font-size: 13.5px;
       font-weight: 600;
     }
-    .link-pill.primary { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .link-pill.primary { background: var(--accent-soft); color: var(--pill-primary-fg); border-color: var(--accent-border); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <section class="hero">
-      <h1>📡 个人雷达前沿每日技术日报</h1>
+      <div class="hero-head">
+        <h1>📡 个人雷达前沿每日技术日报</h1>
+        <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
       <p>聚焦雷达目标检测、雷达信号处理与前沿深度学习算法——每天 1 篇零门槛精讲 + 3 篇前沿速览</p>
       
       <div style="margin-bottom: 14px; font-size: 15px;">
@@ -123,5 +199,42 @@
     </div>
     
   </div>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
 </body>
 </html>

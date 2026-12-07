@@ -1,9 +1,26 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>雷达前沿技术日报｜2026-12-06（电脑精读版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
   <link rel="stylesheet" href="../assets/katex/katex.min.css" />
   <style>
     :root {
@@ -22,19 +39,20 @@
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
     [data-theme="dark"] {
-      --bg: #0b1220;
-      --surface: #111b2e;
-      --surface-soft: #1a2740;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --border: #23334f;
-      --accent: #60a5fa;
-      --accent-soft: #172554;
-      --warm: #fb923c;
-      --warm-soft: #2c1810;
-      --green: #4ade80;
-      --green-soft: #0f291e;
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+      --bg: #0c111b;
+      --surface: #131a27;
+      --surface-soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm: #f09c5a;
+      --warm-soft: #2a1d14;
+      --green: #58c987;
+      --green-soft: #12281e;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
     * { box-sizing: border-box; }
     body {
@@ -151,25 +169,28 @@
     .callout-warm { background: var(--warm-soft); border-left: 4px solid var(--warm); }
     .callout-green { background: var(--green-soft); border-left: 4px solid var(--green); }
     .figure-box {
-      background: #ffffff;
-      color: #0f172a;
+      background: var(--surface);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
       margin: 16px 0;
       text-align: center;
     }
+    [data-theme="dark"] .figure-box { background: var(--surface-soft); }
     .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
-    .figure-caption { font-size: 13.5px; color: #475569; margin-top: 10px; text-align: left; }
+    [data-theme="dark"] .figure-box img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .figure-caption { font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: left; }
     .mermaid-box {
-      background: #ffffff;
-      color: #0f172a;
+      background: var(--surface);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
       margin: 14px 0;
       overflow-x: auto;
     }
+    [data-theme="dark"] .mermaid-box { background: var(--surface-soft); }
     .formula-card {
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -300,7 +321,7 @@
       <a class="btn" href="../index.html">📚 归档首页</a>
       <a class="btn" href="../kb.html">🔍 知识库</a>
       <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
-      <button class="btn" onclick="toggleTheme()" id="themeBtn">🌙 护眼暗色</button>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
     </div>
   </header>
 
@@ -390,7 +411,7 @@
 
         <h2 class="sec-title" id="visual-1">🗺️ 二、图形化流程与原理演示</h2>
         <div class="mermaid-box">
-          <div style="font-size: 13px; color: #64748b; margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
+          <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
           <pre class="mermaid">flowchart LR
   A["含噪隐变量 x_sigma 与当前干净估计 x_hat_0"] --> B["构造 K=4 个高斯微扰候选"]
   B --> C["前 b 层 Transformer 浅层前向"]
@@ -740,20 +761,64 @@
   </script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
-    function toggleTheme() {
-      const root = document.documentElement;
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ 亮色模式' : '🌙 护眼暗色';
-      localStorage.setItem('radar_digest_theme', next);
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
     }
-    (function () {
-      const saved = localStorage.getItem('radar_digest_theme');
-      if (saved === 'dark') toggleTheme();
-    })();
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
   </script>
 </body>
 </html>
