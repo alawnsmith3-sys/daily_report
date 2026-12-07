@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L02｜FP16、BF16 与 TF32 的三角博弈——动态范围重要，还是尾数分辨率重要？ - 深度学习第一性原理与底层机理微课</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1e1b4b;
+      --body-text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --indigo-mid: #312e81;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f5f5f4;
+      --sandpit-bg: #18181b;
+      --sandpit-fg: #f4f4f5;
+      --topbar-bg: linear-gradient(135deg, #1e1b4b, #312e81 65%, #3730a3);
+      --topbar-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #e2e8f0;
+      --body-text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --indigo-mid: #7c8cf8;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --sandpit-bg: #0a0d16;
+      --sandpit-fg: #dce3ee;
+      --topbar-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --topbar-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--body-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.8;
+    }
+    a { color: var(--indigo); }
+    .topbar {
+      background: var(--topbar-bg);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-bottom: 4px solid var(--topbar-border);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .kicker {
+      font-size: 13px;
+      color: #fed7aa;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .topbar h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+    .nav-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+    }
+    .pill.accent { background: #c2410c; border-color: #c2410c; }
+    .layout {
+      max-width: 1240px;
+      margin: 26px auto 64px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .sidebar h3 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .toc-item {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--body-text);
+      text-decoration: none;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .toc-item:hover { background: var(--soft); color: var(--terra); }
+    .meta-card {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(30, 27, 75, 0.03);
+    }
+    .section-card.sec-sandpit { border-left: 5px solid #4338ca; }
+    .section-card.sec-radar { border-left: 5px solid #c2410c; background: var(--terra-soft); }
+    .section-card.sec-question { border-left: 5px solid #0f766e; }
+    .section-card h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .section-body p { margin: 10px 0; }
+    .section-body code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9em;
+    }
+    .code-sandpit {
+      background: var(--sandpit-bg);
+      color: var(--sandpit-fg);
+      padding: 16px 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      margin: 14px 0;
+      padding: 10px 14px;
+      background: var(--soft);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    blockquote {
+      margin: 12px 0;
+      padding: 12px 16px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 10px 10px 0;
+    }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .pager a {
+      text-decoration: none;
+      color: var(--body-text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块一：硅片上的有限算术——浮点表示、舍入误差与混合精度暗礁</div>
+        <h1>第 2 讲：FP16、BF16 与 TF32 的三角博弈——动态范围重要，还是尾数分辨率重要？</h1>
+        <div style="font-size:13.5px;color:#e0e7ff;">
+          第 2 / 45 讲 · 发布日期 2026-12-07 · 约 12 分钟（4813 字）
+        </div>
+      </div>
+      <div class="nav-pills">
+        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
+        <a class="pill" href="../index.html">🏫 课程总首页</a>
+        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h3>本讲六大板块</h3>
+      
+      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      
+      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      
+      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      
+      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      
+      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      
+      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      
+
+      <div class="meta-card">
+        <div><strong>一句话带走</strong></div>
+        <p style="margin:6px 0 10px;">指数位决定防溢出的全局量程，尾数位决定约 6.02p dB 的同阶分辨力；TF32 默认截断 FP32 尾数至 10 位。</p>
+        <div><strong>前置依赖讲次</strong></div>
+        <p style="margin:4px 0 0;">第 1 讲</p>
+      </div>
+    </aside>
+
+    <div>
+      
+      <section id="sec-1" class="section-card ">
+        <h2>【上期回扣 · 30 秒揭秘】</h2>
+        <div class="section-body"><p>线性幅度相差 <code>54 dB</code> 对应 <span class="math-inline">$10^{54/20} \approx 501$</span> 倍量级差，恰好卡在 <span class="math-inline">$2^8 = 256$</span> 与 <span class="math-inline">$2^{11} = 2048$</span> 的夹缝之间。<code>BF16</code> 仅有 <code>1+7=8</code> 位有效尾数，同阶加法跨度超 <code>256</code> 倍（约 <code>48.2 dB</code>）弱目标即在对阶右移时被抹零；而 <code>FP16</code> 拥有 <code>1+10=11</code> 位有效尾数，可容忍至 <code>2048</code> 倍（约 <code>66.2 dB</code>）。因此“绝不溢出”的 <code>BF16</code> 并非死于量程，而是死于局部刻度太粗，这正是今天要拆解的精度三角博弈。</p></div>
+      </section>
+      
+      <section id="sec-2" class="section-card ">
+        <h2>【案发现场 · 诡异现象】</h2>
+        <div class="section-body"><p>你在训练一个雷达回波重构与微弱目标检测网络，开启混合精度（AMP）选了 <code>FP16</code>。前一百步风平浪静，突然遇到一帧强角反射器回波，特征平方和瞬间冲破上限爆出 <code>Inf</code>，反向传播全图沦陷为 <code>NaN</code>。听说 <code>BF16</code> 动态范围与 <code>FP32</code> 一致、号称“永不上溢”，你立刻把精度改成 <code>BF16</code>——果然再也不报 <code>NaN</code> 了，但 Loss 降到一半就像撞上钢板一样死死横在高位！更邪门的是，当你彻底关掉混合精度退回默认 <code>float32</code>，在现代 GPU 上跑杂波对消层，微弱目标依然莫名消失。盲目调学习率毫无意义：<strong>在固定硅片字长下，动态范围与尾数分辨率是一场残酷的零和博弈，甚至连默认 <code>FP32</code> 矩阵乘都在背后偷偷截断你的尾数。</strong></p></div>
+      </section>
+      
+      <section id="sec-3" class="section-card ">
+        <h2>【白板拆解 · 第一性原理】</h2>
+        <div class="section-body"><p>把浮点数想象成一把<strong>“两级变速卡尺”</strong>：<strong>指数位</strong>相当于粗调档位（类似雷达接收机的自动增益控制 AGC），决定卡尺能伸到多远而不越界；<strong>尾数位</strong>则是当前档位内的精细刻线，决定你能分辨多微小的局部起伏。</p>
+<p>根据 <strong>【硬件规范】IEEE 754 与 GPU 张量核标准</strong>，设浮点数含 <code>1</code> 位符号位 <span class="math-inline">$s$</span>、<span class="math-inline">$k$</span> 位偏置指数位 <span class="math-inline">$E$</span> 与 <span class="math-inline">$m$</span> 位显式尾数位 <span class="math-inline">$M$</span>（有效尾数精度 <span class="math-inline">$p = m + 1$</span>），规格化数表示为：</p>
+<p><div class="math-block">$$
+x = (-1)^s \times (1.M)_2 \times 2^{e}, \quad \text{ULP}(2^e) = 2^{e - m}, \quad \varepsilon_{\text{rel}} = 2^{-m}
+$$</div></p>
+<p>其中真实指数 <span class="math-inline">$e = E - \text{bias}$</span>。这组公式锁死了两个正交的物理控制维度：
+1. <strong>指数位宽 <span class="math-inline">$k$</span> 管控“生死边界”（防上下溢）</strong>：指数跨度 <span class="math-inline">$e \in [2 - 2^{k-1},\; 2^{k-1} - 1]$</span> 决定最大有限值 <span class="math-inline">$x_{\max} = (2 - 2^{-m}) \cdot 2^{e_{\max}}$</span>。激活值或平方能量一旦越界即刻打出 <code>Inf</code>，与尾数多寡无关。
+2. <strong>尾数位宽 <span class="math-inline">$m$</span> 管控“同阶分辨力”（防吞噬停滞）</strong>：<strong>【严格数学推论】</strong> 在二进制阶梯区间 <span class="math-inline">$[2^e, 2^{e+1})$</span> 内，绝对刻度间距恒为 <span class="math-inline">$2^{e-m}$</span>。按最近偶数舍入（RNE），当叠加在基数 <span class="math-inline">$2^e$</span> 上的微小增量满足 <span class="math-inline">$|\delta| / 2^e \le 2^{-(m+1)} = 2^{-p}$</span> 时，硬件运算严格退化为 <span class="math-inline">$2^e \oplus \delta = 2^e$</span>。折算为<strong>线性幅度分贝</strong>（<span class="math-inline">$20\log_{10} 2 \approx 6.02\text{ dB}$</span>），每多 <code>1 bit</code> 尾数才换来 <code>6.02 dB</code> 的局部动态分辨力，同阶可分辨幅度差上限约为 <span class="math-inline">$6.02p\text{ dB}$</span>（随尾数 <span class="math-inline">$1.M \in [1,2)$</span> 在 <code>6.02p ~ 6.02(p+1) dB</code> 间微调）。</p>
+<p>由此看穿三大训练精度的底牌：
+- <strong><code>FP16</code>（<code>1+5+10</code>，<span class="math-inline">$p=11$</span>）——保刻度弃量程</strong>：<code>10</code> 位尾数提供 <span class="math-inline">$\varepsilon_{\text{rel}} \approx 0.098\%$</span>（局部线性幅度分辨约 <code>66.2 dB</code>），但 <code>5</code> 位指数令 <span class="math-inline">$e_{\max} = 15$</span>、天花板仅 <strong><code>65,504</code></strong>；单点数值刚满 <code>256</code>，一做平方（<span class="math-inline">$256^2 = 65,536$</span>）当场上溢为 <code>Inf</code>。
+- <strong><code>BF16</code>（<code>1+8+7</code>，<span class="math-inline">$p=8$</span>）——保量程砍刻度</strong>：直接砍掉 <code>FP32</code> 低 <code>16</code> 位尾数，保留 <code>8</code> 位指数使上限达 <span class="math-inline">$3.39 \times 10^{38}$</span>，彻底免疫常规溢出；代价是尾数仅剩 <code>7</code> 位，<span class="math-inline">$\varepsilon_{\text{rel}} \approx 0.78\%$</span>（局部线性幅度分辨暴跌至 <strong><code>48.2 dB</code></strong>）。若直接用纯 <code>BF16</code> 存权重，一旦单步更新比 <span class="math-inline">$|\eta g| / |w| \le 1/256$</span>，参数便永久冻结；即便保留 <code>FP32</code> 主权重，前向残差分支 <span class="math-inline">$x + f(x)$</span> 中低于主干 <span class="math-inline">$1/256$</span> 的细节也会被直接抹平，引发 Loss 高位假死。
+- <strong><code>TF32</code>（<code>1+8+10</code>，<code>19 bits</code> 计算态，<span class="math-inline">$p=11$</span>）——隐式截断的折中者</strong>：<strong>【硬件规范】</strong> 它是现代 GPU Tensor Core 执行默认 <code>FP32</code> 矩阵乘与卷积时的<strong>内部入口格式</strong>（非内存存储类型）。硬件在乘法器门口悄悄将 <code>FP32</code> 输入的 <code>23</code> 位尾数舍入至 <code>10</code> 位（保住 <code>8</code> 位指数），乘积再用 <code>FP32</code> 累加。它虽兼顾了防溢出量程与 <code>FP16</code> 级刻度，却在你自以为使用纯 <code>FP32</code> 时，暗中把输入信号的局部线性幅度分辨力从 <code>144.5 dB</code>（<span class="math-inline">$p=24$</span>）腰斩到了 <code>66.2 dB</code>！</p></div>
+      </section>
+      
+      <section id="sec-4" class="section-card sec-sandpit">
+        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+        <div class="section-body"><p>我们只用三个精确二进制数，同时还原前向吃数、平方爆表与反向权重冻结三大现场。设相邻两采样点含背景杂波 <span class="math-inline">$x_1 = 256.0 = 2^8$</span>，目标点为 <span class="math-inline">$x_2 = 256.0 + \delta$</span>，用差分核 <span class="math-inline">$h = [-1.0,\; 1.0]^T$</span> 提取目标真值 <span class="math-inline">$h^T x = \delta$</span>，并同步核算单点能量 <span class="math-inline">$x_1^2 = 65,536$</span>：</p>
+<ol>
+<li><strong>前向算例 A（取 <span class="math-inline">$\delta_1 = 0.5 = 2^{-1}$</span>）</strong>：正向展开 <span class="math-inline">$x_2 = 256.5 = (1 + 2^{-9}) \times 2^8$</span>，目标有效位恰好落在小数点后<strong>第 9 位</strong>（反向核验：<span class="math-inline">$2^8 + 2^{-9}\cdot 2^8 = 256 + 0.5$</span>）。
+   - <strong><code>BF16</code></strong>：在 <span class="math-inline">$2^8$</span> 档位步长 <span class="math-inline">$\text{ULP} = 2^{8-7} = 2.0$</span>，半步舍入门槛为 <code>1.0</code>。因 <span class="math-inline">$0.5 &lt; 1.0$</span>，<span class="math-inline">$256.5$</span> 入场即退化为 <code>256.0</code>，差分输出 <span class="math-inline">$256.0 - 256.0 = \mathbf{0.0}$</span>（目标全灭，但能量 <span class="math-inline">$65,536$</span> 未溢出）。
+   - <strong><code>FP16</code></strong>：步长 <span class="math-inline">$\text{ULP} = 2^{8-10} = 0.25$</span>，<span class="math-inline">$256.5$</span> 无损保留，差分输出 <strong><span class="math-inline">$\mathbf{0.5}$</span></strong>！但一算能量 <span class="math-inline">$256.0^2 = 65,536 &gt; 65,504$</span>，当场爆出 <strong><code>+Inf</code></strong>，再做能量差即变 <strong><code>NaN</code></strong>。</li>
+<li><strong>前向算例 B（取 <span class="math-inline">$\delta_2 = 0.0625 = 2^{-4}$</span>）</strong>：<span class="math-inline">$x_2 = 256.0625 = (1 + 2^{-12}) \times 2^8$</span>，有效位落在<strong>第 12 位</strong>并存入 <code>float32</code> 张量。严格 <code>FP32</code>（<code>23</code> 位尾数）精确算出差分 <strong><span class="math-inline">$\mathbf{0.0625}$</span></strong>；而默认 <code>TF32</code> 入口仅留 <code>10</code> 位尾数（半步门槛 <span class="math-inline">$2^{8-11} = 0.125 &gt; 0.0625$</span>），进乘法器前就把 <span class="math-inline">$x_2$</span> 削回 <code>256.0</code>，后续哪怕用 <code>FP32</code> 累加，结果依然是 <strong><span class="math-inline">$\mathbf{0.0}$</span></strong>！</li>
+<li><strong>反向冻结验算</strong>：设纯 <code>BF16</code> 权重 <span class="math-inline">$w = 1.5 = 1.1_2 \times 2^0$</span>（双侧步长均为 <span class="math-inline">$2^{-7} \approx 0.00781$</span>，半步门槛 <span class="math-inline">$2^{-8} \approx 0.00391$</span>），取常规学习率 <span class="math-inline">$\eta = 10^{-3}$</span>、梯度 <span class="math-inline">$g = 2.0$</span>。单步更新量 <span class="math-inline">$\eta g = 0.002 &lt; 0.00391$</span>，硬件执行 <span class="math-inline">$1.5 \ominus 0.002 = \mathbf{1.5}$</span>，训练十万步参数纹丝不动！</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">输入 x = (1.b1 b2 b3 b4 b5 b6 b7 | b8 b9 b10 | b11 b12 ... b23)_2 × 2^8
+            &lt;--- BF16 (7 bits) -&gt;|           |
+            &lt;----- FP16 / TF32 (10 bits) ---&gt;|
+            &lt;-------------- IEEE FP32 (23 bits) --------------&gt;
+
+算例A (256.5, b9=1)    : BF16 截在 b7 -&gt; 变 256.0 (差分=0) | FP16 保住 b9 -&gt; 差分=0.5 (但 x^2 爆 Inf!)
+算例B (256.0625, b12=1): TF32 截在 b10-&gt; 变 256.0 (差分=0) | 严格 FP32 保住 b12 -&gt; 差分=0.0625!
+反向更新 (w=1.5, Δw=0.002 &lt; 2^-8) : 纯 BF16 更新 1.5 - 0.002 -&gt; 严格退回 1.5 (Loss 横盘假死!)</code></pre></p></div>
+      </section>
+      
+      <section id="sec-5" class="section-card sec-radar">
+        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+        <div class="section-body"><p>为什么大模型与视觉界把 <code>BF16</code> 和 <code>TF32</code> 奉为圭臬，雷达信号处理直接照搬却屡屡翻车？</p>
+<ol>
+<li><strong>视觉与语义模型的容错公理</strong>：自然图像经归一化与 <code>LayerNorm</code> 后激活值温和聚拢在 <span class="math-inline">$\mathcal{O}(1)$</span>，分类与生成依赖数百通道的宏观向量夹角。<strong>【工程经验启发律】</strong> 只要主权重用 <code>FP32</code> 维护，<code>BF16</code> 前向约 <code>48.2 dB</code> 的局部信噪比已追平 8-bit 图像自身的量化底噪（<span class="math-inline">$20\log_{10} 255 \approx 48.1\text{ dB}$</span>），微小舍入反而充当了隐式正则化噪声。</li>
+<li><strong>雷达物理场的双重精度红线</strong>：
+   - <strong>高杂信比（CSR）对消红线</strong>：海杂波或地物主瓣线性幅度常高出慢速微弱目标 <strong><code>50 ~ 80 dB</code></strong>（约 <span class="math-inline">$316 \sim 10^4$</span> 倍）。在未完成杂波抑制前送入 <code>BF16</code>（上限 <code>48.2 dB</code>）甚至默认 <code>TF32</code> 线性层（上限 <code>66.2 dB</code>），叠加在强杂波基座上的弱目标回波在第一层入口就会被格点直接抹平。
+   - <strong>阵列干涉测角与病态求逆红线</strong>：雷达单脉冲或超分辨测角依赖相邻阵元微小的正交相位差。在一般象限角（如 <span class="math-inline">$\phi \approx 45^\circ$</span>，<span class="math-inline">$I, Q \approx 0.707$</span>）或直接回归弧度值（<span class="math-inline">$\phi \sim 1\text{ rad}$</span>）时，<code>BF16</code> 的最小刻度跨度高达 <span class="math-inline">$2^{-8} \sim 2^{-7}\text{ rad}$</span>（折合角度台阶 <strong><code>0.22° ~ 0.45°</code></strong>），直接摧毁亚度级测角精度；而在空时自适应处理（STAP）协方差矩阵 <span class="math-inline">$R = X X^H$</span>（功率条件数常超 <span class="math-inline">$10^5$</span>）上，<code>TF32</code> 的入口截断会直接击穿弱特征值子空间。</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-6" class="section-card sec-question">
+        <h2>【老司机排障清单 & 30 秒思考题】</h2>
+        <div class="section-body"><p><strong>工程排查动作</strong>：
+1. <strong>查更新比 <span class="math-inline">$\|\eta \Delta w\| / \|w\|$</span></strong>：低于 <span class="math-inline">$3.9 \times 10^{-3}$</span> 且 Loss 横盘 → 命中纯 <code>BF16</code> 参数停滞 → 必须开启 <code>FP32</code> 主权重备份更新。
+2. <strong>查 GPU <code>float32</code> 与 CPU <code>float64</code> 残差</strong>：高杂信比弱目标过线性层后蒸发 → 命中默认 <code>TF32</code> 截断 → 在前端对消与求逆算子中显式禁用 <code>TF32</code>。
+3. <strong>查 <code>FP16</code> 最大模值</strong>：幅值逼近 <code>256</code> 且下游含平方归约 → 命中 <code>65,504</code> 上溢悬崖 → 局部升维至 <code>FP32</code> 求平方并启用 <code>GradScaler</code>。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>在纯 <code>FP16</code>（上限 <code>65,504</code>）下实现朴素两类 <code>Softmax</code>：<span class="math-inline">$p_1 = \frac{e^{z_1}}{e^{z_1} + e^{z_2}}$</span>。当输入温和得分 <span class="math-inline">$z = [12.0,\; 11.0]$</span>（提示：<span class="math-inline">$e^3 \approx 20.1$</span>）时，<code>p_1</code> 当场报 <code>NaN</code>！请心算解释为何仅 <code>12.0</code> 就会击穿 <code>FP16</code> 上限？若严禁换精度，只对分子分母做一步恒等变形，怎么救活它？（答案下期揭晓！）</p>
+</blockquote></div>
+      </section>
+      
+
+      <div class="pager">
+        <div>
+          <a href="../L01/pc.html">← 上一讲 (L01)</a>
+        </div>
+        <div>
+          <a href="../index.html">返回课程首页 →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>

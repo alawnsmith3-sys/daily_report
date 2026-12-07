@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>L01｜大数吃小数——为什么浮点加法的结合律失效比乘法危险百倍？ - 手机精读版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f3f4f6;
+      --header-bg: linear-gradient(135deg, #1e1b4b, #312e81);
+      --header-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --header-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --header-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.78;
+    }
+    a { color: var(--indigo); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 50; }
+    .progress-bar { height: 100%; width: 0%; background: var(--terra); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 3px solid var(--header-border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 19.5px; line-height: 1.4; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 76px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 15px;
+      margin-bottom: 12px;
+    }
+    .card.radar { background: var(--terra-soft); border-left: 4px solid var(--terra); }
+    .card.sandpit { border-left: 4px solid #4338ca; }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .card code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 0.88em;
+    }
+    .code-sandpit {
+      background: #18181b;
+      color: #f4f4f5;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      background: var(--soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    blockquote {
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 8px 8px 0;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .footer-nav a {
+      text-decoration: none;
+      color: var(--indigo);
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>第 1 / 45 讲 · 12 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a href="pc.html">💻 电脑版</a>
+        <a href="../index.html">🏫 首页</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>第 1 讲：大数吃小数——为什么浮点加法的结合律失效比乘法危险百倍？</h1>
+    <div style="font-size:13px;color:#e0e7ff;">模块一：硅片上的有限算术——浮点表示、舍入误差与混合精度暗礁</div>
+  </header>
+
+  <main class="container">
+    
+    <section class="card ">
+      <h2>【上期回扣 · 30 秒揭秘】</h2>
+      <div><p>开刊首期，本栏轮空。从明天第 2 讲起，这里将用 3 句话准时揭晓本期文末留下的 30 秒硬核心算题。</p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【案发现场 · 诡异现象】</h2>
+      <div><p>你在调试一个雷达距离-多普勒（RD）图弱目标检测网络：单卡显存不够，于是把原本 <code>BatchSize = 32</code> 的一步更新，改成 <code>BatchSize = 1</code> 连续做 32 次 <code>loss.backward()</code> 梯度累加；或者仅仅把全局特征求和的维度顺序换了一下。按实数数学，加法满足交换律与结合律，两者的数学表达式一字不差。但跑起来却发现：几百步后两条 Loss 曲线彻底分道扬镳，小目标通道的梯度甚至悄无声息地变成了纯 <code>0</code>。很多人的第一反应是去调学习率或怀疑梯度消失，却没意识到：<strong>真凶根本不在微积分链式法则里，而在硅片加法器的移位寄存器里。</strong></p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【白板拆解 · 第一性原理】</h2>
+      <div><p>实数轴是连续稠密的，但计算机里的浮点数是在实数轴上打出的<strong>非均匀对数格点</strong>。根据 <strong>【硬件规范】IEEE 754 标准</strong>，单精度浮点数 <code>FP32</code> 由 <code>1</code> 位符号位 <span class="math-inline">$s$</span>、<code>8</code> 位偏置指数位 <span class="math-inline">$E$</span>（真实指数 <span class="math-inline">$e = E - 127$</span>）和 <code>23</code> 位显式尾数位 <span class="math-inline">$M$</span> 组成，规格化数自带一个隐含前导 <code>1</code>，实际有效尾数精度为 <strong><span class="math-inline">$p = 24\text{ bits}$</span></strong>：</p>
+<p><div class="math-block">$$
+x = (-1)^s \times (1.M)_2 \times 2^{e}
+$$</div></p>
+<p>这组结构决定了相邻两个可表示浮点数的间距（<code>1 ULP</code>，最低有效位步长）不是常数，而是随数值本身水涨船高：<span class="math-inline">$\text{ULP}(2^e) = 2^{e - 23}$</span>。数值越大，格点越稀疏！由此引出浮点算术最反直觉的分水岭——<strong>乘法天生安全，加法暗藏杀机</strong>：</p>
+<ol>
+<li><strong>为什么乘法不怕量级悬殊？</strong>
+   计算 <span class="math-inline">$x_1 \times x_2$</span> 时，硬件将<strong>指数直接相加</strong>（<span class="math-inline">$e_1 + e_2$</span>），将两个 <code>24 bits</code> 有效尾数直接相乘得到 <code>48 bits</code> 中间积，再舍入回 <code>24 bits</code>。只要结果指数不越界（不上溢为 <code>Inf</code>、不下溢为 <code>0</code>），无论两个数相差一亿倍还是一万亿倍，<strong>完全不需要对齐小数点</strong>！单次乘法的相对误差严格锁死在机器半精度上限 <span class="math-inline">$u = 2^{-24} \approx 5.96 \times 10^{-8}$</span> 以内。</li>
+<li><strong>为什么加法一遇量级差就“吃数”？</strong>
+   硬件无法直接把 <span class="math-inline">$1.0_2 \times 2^{24}$</span> 和 <span class="math-inline">$1.0_2 \times 2^0$</span> 的尾数相加——就像不能把“千米”和“毫米”的字面数字直接相加一样。加法器必须执行三步铁律：<strong>求阶差 <span class="math-inline">$\Delta e = e_{\text{大}} - e_{\text{小}}$</span> → 将小数的有效尾数向右移位 <span class="math-inline">$\Delta e$</span> 格（对阶） → 同阶尾数相加并舍入</strong>。
+   致命暗礁就在第二步：<strong>【严格数学推论】</strong> 一旦大小两数的量级比超过 <span class="math-inline">$2^p$</span>（在 <code>FP32</code> 中为 <span class="math-inline">$2^{24} = 16,777,216$</span> 倍，在 <code>FP16</code> 中仅为 <span class="math-inline">$2^{11} = 2048$</span> 倍！），小数的全部有效比特在右移对阶过程中被整体推出 <code>24 bits</code> 尾数窗与舍入保护位之外，硬件相加结果严格退回大数本身：<span class="math-inline">$A \oplus b = A$</span>。这就是<strong>对阶截断（Absorption / 大数吃小数）</strong>，也是浮点加法结合律 <span class="math-inline">$(A \oplus b) \oplus b \neq A \oplus (b \oplus b)$</span> 彻底破产的物理根源。</li>
+</ol></div>
+    </section>
+    
+    <section class="card sandpit">
+      <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+      <div><p>拿出一张草稿纸，我们用 <code>FP32</code> 算两个极简数：设大数 <span class="math-inline">$A = 16,777,216.0 = 2^{24}$</span>，再取 8 个完全相同的小数 <span class="math-inline">$b_i = 0.5 = 2^{-1}$</span>。真值总和显然是 <span class="math-inline">$16,777,216 + 8 \times 0.5 = 16,777,220$</span>。</p>
+<p>先心算 <span class="math-inline">$A = 2^{24}$</span> 处的浮点刻度台阶：<span class="math-inline">$\text{ULP}(2^{24}) = 2^{24 - 23} = 2.0$</span>。这意味着在 <code>16,777,216</code> 附近，硬件只能表示偶数 <code>...16.0</code>、<code>...18.0</code>、<code>...20.0</code>，半个台阶的舍入门槛是 <code>1.0</code>。现在对比两种求和结合顺序：</p>
+<p><pre class="code-sandpit"><code class="language-text">【顺序一：逐个往大数上累加】 ((((A + 0.5) + 0.5) + ...) + 0.5)
+  A = 1.00000000000000000000000 × 2^24   [24 bits 有效窗]
++ b = 0.00000000000000000000000 | 01 × 2^24  &lt;-- 阶差 Δe = 24-(-1) = 25！
+                                ^ 悬崖边界      有效位 &#x27;1&#x27; 右移 25 格跌出窗外且不足半台阶
+----------------------------------------------------------------------
+单步舍入结果 = 16,777,216.0 （增量 0.5 被 100% 吞噬！循环加 8 次、甚至加 1 亿次结果仍不变）
+
+【顺序二：先同阶聚拢小数，最后合入大数】 A + ((0.5 + 0.5) + ... + 0.5)
+第 1 步：8 个 0.5 同阶相加 -&gt; 4.0 = 1.000...0 × 2^2 （阶差为 0，零精度损失）
+第 2 步：2^24 + 2^2 -&gt; 阶差 Δe = 22 &lt;= 23，小数 &#x27;1&#x27; 右移 22 格稳稳落在尾数倒数第 2 位！
+最终结果 = 16,777,220.0 （误差严格为 0！）
+
+【对比乘法】 A × 0.5 = (1.0 × 1.0) × 2^(24 + (-1)) = 2^23 = 8,388,608.0 （无需移位，零损失！）</code></pre></p>
+<p>完全相同的 9 个浮点数，仅仅改变括号位置，一个精确命中真值，另一个丢失了 <code>100%</code> 的增量信号。</p></div>
+    </section>
+    
+    <section class="card radar">
+      <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+      <div><p>为什么这套机制在自然图像 CV 实验里极少爆雷，一到雷达信号处理就频频翻车？我们算一笔硬账：</p>
+<ol>
+<li><strong>自然图像的天然安全垫</strong>：8-bit RGB 图像像素取值 <code>0 ~ 255</code>，归一化后非零最小值为 <span class="math-inline">$1/255 \approx 3.92 \times 10^{-3}$</span>，最大值为 <code>1.0</code>。全图最大与最小非零幅值之比至多 <strong>255 倍</strong>（约 <span class="math-inline">$2^8$</span>），平方能量比至多 <span class="math-inline">$6.5 \times 10^4$</span> 倍（约 <span class="math-inline">$2^{16}$</span>），远低于 <code>FP32</code> 的 <span class="math-inline">$2^{24}$</span> 截断红线，连 <code>FP16</code> 都能轻松兜住。</li>
+<li><strong>雷达回波的量级鸿沟</strong>：雷达回波动态范围普遍横跨 <strong><code>60 ~ 100 dB</code></strong>。注意分贝量纲：若在线性功率/能量域（如平方检波 <span class="math-inline">$|z|^2$</span>、空时协方差矩阵累加或能量损失求和）存在 <code>75 dB</code> 强地物/海杂波主瓣，其单点功率就是微弱点目标的 <span class="math-inline">$10^{75/10} \approx 3.16 \times 10^7 &gt; 2^{24}$</span> 倍！哪怕在线性幅度域做全局池化或百万网格背景负样本梯度累加（<span class="math-inline">$10^6$</span> 个负样本梯度之和对比单个稀疏目标梯度），大数与小数的量级差也会轻易击穿尾数位宽，使弱目标的前向能量贡献或反向梯度在对阶移位时被直接抹零。</li>
+</ol></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【老司机排障清单 & 30 秒思考题】</h2>
+      <div><p><strong>工程排查动作</strong>：
+1. <strong>查归约算子精度</strong>：凡涉及跨整帧距离-多普勒网格的 <code>sum / mean / norm</code>、协方差估计或全局 Loss 汇总，检查输入是否已被强制升维至 <code>float32/float64</code> 归约（严禁在 <code>float16/bfloat16</code> 下直接对百万级网格做顺序累加）。
+2. <strong>查正负梯度分桶求和</strong>：在极度稀疏点目标检测中，观测正样本与负样本各自梯度范数之比；若负样本总梯度超正样本 <span class="math-inline">$10^4$</span> 倍以上，先对正、负样本子集<strong>分别独立求和归一化</strong>，最后再做同量级合并（人工复刻沙盘中的“顺序二”）。
+3. <strong>查幅度/功率预处理域</strong>：避免未做杂波抑制或非线性压缩前，直接将跨 <code>70 dB</code> 的线性功率张量送入大感受野空间求和池化层。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>假设你在 GPU 上跑一个雷达前端实数卷积层（输入已缩放至 <code>1000</code> 以内，完全没有 <code>Inf</code> 上溢风险）。你把混合精度从 <code>FP16</code>（1 位符号 + 5 位指数 + 10 位显式尾数）切换成号称“动态范围与 FP32 一致、训练更稳”的 <code>BF16</code>（1 位符号 + 8 位指数 + 7 位显式尾数）后，强杂波旁一个<strong>线性幅度比杂波低 <code>54 dB</code></strong>（幅度比约 <span class="math-inline">$1:501$</span>）的弱目标在卷积求和后突然彻底消失了，而在 <code>FP16</code> 下却能存活。请不用查表，心算解释为什么“不溢出的 BF16”反而杀死了这个目标？（答案下期开头 3 句话揭晓！）</p>
+</blockquote></div>
+    </section>
+    
+
+    <div class="footer-nav">
+      <a href="../syllabus.html">🗺️ 课程大纲</a>
+      <a href="../L02/mobile.html">下一讲 →</a>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, (doc.scrollTop / max) * 100) : 0;
+      document.getElementById("pbar").style.width = pct + "%";
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
