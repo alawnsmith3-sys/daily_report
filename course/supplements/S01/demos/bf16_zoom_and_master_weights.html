@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>浮点自动变焦卡尺与 FP32 主权重双账本实验台</title>
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #0f2942;
+      --body-text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warm: #d97706;
+      --warm-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --grid: #e2ddd3;
+    }
+    [data-theme="dark"] {
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #e2e8f0;
+      --body-text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --accent: #2dd4bf;
+      --accent-soft: #112a2b;
+      --warm: #f59e0b;
+      --warm-soft: #291e10;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.16);
+      --grid: #2b354f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 10px;
+      background: var(--bg);
+      color: var(--body-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .panel-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--body-text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    [data-theme="dark"] .btn.active { color: #0f172a; }
+    .btn.preset {
+      background: var(--card);
+      font-weight: 500;
+    }
+    .btn.preset.active {
+      background: var(--warm);
+      color: #ffffff;
+      border-color: var(--warm);
+    }
+    [data-theme="dark"] .btn.preset.active { color: #0f172a; }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .ctrl-box {
+      background: var(--soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .ctrl-val {
+      font-family: Consolas, "Courier New", monospace;
+      color: var(--accent);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .metric {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+    }
+    .metric-label {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .metric-val {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .status-banner {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+    }
+    .status-ok { background: var(--ok-soft); color: var(--ok); }
+    .status-bad { background: var(--danger-soft); color: var(--danger); }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <!-- 模块 A：自动变焦显微镜 vs 大象细菌同框卡尺 -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>🔬 实验一：自动变焦显微镜（独享特写 vs 大象细菌同框死区）</span>
+        <span class="badge" id="fmtSpecBadge">BF16 · 1+8+7 (p=8, 分辨 ≈ 1/128)</span>
+      </div>
+
+      <div class="btn-row" id="fmtGroup">
+        <button class="btn active" data-fmt="bf16" type="button">BF16 (1+8+7)</button>
+        <button class="btn" data-fmt="fp16" type="button">FP16 (1+5+10)</button>
+        <button class="btn" data-fmt="tf32" type="button">TF32 (1+8+10)</button>
+        <button class="btn" data-fmt="fp32" type="button">FP32 (1+8+23)</button>
+      </div>
+
+      <div class="btn-row" id="presetGroup">
+        <button class="btn preset active" data-preset="radar_fwd" type="button">预设1：雷达前向同框 (256.0 + 0.5)</button>
+        <button class="btn preset" data-preset="weight_freeze" type="button">预设2：反向权重冻结 (1.5 − 0.002)</button>
+        <button class="btn preset" data-preset="solo_grad" type="button">预设3：小梯度独享镜头 (0 + 1e-6)</button>
+        <button class="btn preset" data-preset="tf32_trap" type="button">预设4：TF32 入口截断 (256.0 + 0.0625)</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl-box">
+          <div class="ctrl-head">
+            <span>基数模式 A（大象）</span>
+            <span class="ctrl-val" id="baseLabel">A = 256.0</span>
+          </div>
+          <div class="btn-row" style="margin-bottom:4px;">
+            <button class="btn" id="modeToggleBtn" type="button">当前：同框加减 A ⊕ δ</button>
+          </div>
+          <input id="baseExpSlider" type="range" min="-2" max="10" step="1" value="8" />
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+            <span>A = 0.25</span><span>A = 1.5</span><span>A = 256</span><span>A = 1024</span>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <div class="ctrl-head">
+            <span>微调 / 弱目标增量 δ（细菌）</span>
+            <span class="ctrl-val" id="deltaLabel">δ = +0.5</span>
+          </div>
+          <input id="deltaLogSlider" type="range" min="-8" max="2" step="0.05" value="-0.301" />
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+            <span>10⁻⁸</span><span>10⁻⁵</span><span>10⁻³</span><span>10⁻¹</span><span>10²</span>
+          </div>
+          <div class="btn-row" style="margin-top:6px;margin-bottom:0;">
+            <button class="btn active" id="signPosBtn" type="button">+δ（加法）</button>
+            <button class="btn" id="signNegBtn" type="button">−δ（减法更新）</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="caliperBanner" class="status-banner status-bad">正在初始化…</div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-label">有效档位 e ([2ᵉ, 2ᵉ⁺¹))</div>
+          <div class="metric-val" id="mExp">e = 8</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">硬件刻度间距 ULP</div>
+          <div class="metric-val" id="mUlp">2.0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">半格死区门槛 ULP/2</div>
+          <div class="metric-val" id="mHalf">1.0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">同框比例 |δ|/|A| (dB)</div>
+          <div class="metric-val" id="mRatio">1:512 (-54.2 dB)</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">硬件输出 fl(A + δ)</div>
+          <div class="metric-val" id="mOut">256.0</div>
+        </div>
+      </div>
+
+      <canvas id="caliperCanvas" height="215"></canvas>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#dc2626;opacity:0.45;"></span>半格舍入死区 [A−ULP/2, A+ULP/2]（落入即被吃回 A）</span>
+        <span class="legend-item"><span class="swatch" style="background:#0f766e;"></span>数学真值 A + δ</span>
+        <span class="legend-item"><span class="swatch" style="background:#d97706;"></span>硬件实际落地刻度 fl(A + δ)</span>
+      </div>
+    </div>
+
+    <!-- 模块 B：纯 16 位冻结 vs FP32 主权重双账本 20 步轨迹 -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>📒 实验二：更新比与 FP32 主权重“攒零破整” 20 步演化</span>
+        <span class="badge" id="trajSummaryBadge">首跳步数：第 2 步</span>
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl-box">
+          <div class="ctrl-head">
+            <span>初始权重 w₀</span>
+            <span class="ctrl-val" id="w0Label">1.5</span>
+          </div>
+          <div class="btn-row" style="margin-bottom:0;">
+            <button class="btn active" data-w0="1.5" type="button">w₀ = 1.5（第2讲沙盘）</button>
+            <button class="btn" data-w0="6.0" type="button">w₀ = 6.0（更粗档位）</button>
+            <button class="btn" data-w0="12.0" type="button">w₀ = 12.0</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <div class="ctrl-head">
+            <span>单步微调量 η·g</span>
+            <span class="ctrl-val" id="stepLabel">0.0020</span>
+          </div>
+          <input id="stepSlider" type="range" min="0.0005" max="0.012" step="0.0005" value="0.002" />
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+            <span>0.0005</span><span>0.0020</span><span>0.0060</span><span>0.0120</span>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="trajCanvas" height="230"></canvas>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span>实数理想线 w₀ − t·(ηg)</span>
+        <span class="legend-item"><span class="swatch" style="background:#dc2626;"></span>无主权重纯 BF16 更新（未过半格即横盘冻结）</span>
+        <span class="legend-item"><span class="swatch" style="background:#0f766e;"></span>AMP 后台 FP32 主权重（逐拍攒零钱）</span>
+        <span class="legend-item"><span class="swatch" style="background:#d97706;"></span>AMP 前台 BF16 工作权重（攒满半格咔哒跳格）</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const buf = new ArrayBuffer(4);
+      const dv = new DataView(buf);
+
+      function toFP32Bits(x) {
+        dv.setFloat32(0, x, true);
+        return dv.getUint32(0, true);
+      }
+      function fromFP32Bits(u) {
+        dv.setUint32(0, u >>> 0, true);
+        return dv.getFloat32(0, true);
+      }
+
+      function roundFP32(x) {
+        return Math.fround(x);
+      }
+
+      function roundBF16(x) {
+        if (!Number.isFinite(x)) return x;
+        if (x === 0) return 0;
+        const u = toFP32Bits(Math.fround(x));
+        const exp = (u >>> 23) & 0xFF;
+        if (exp === 0xFF) return fromFP32Bits(u);
+        const lsb = (u >>> 16) & 1;
+        const rounded = (u + 0x7FFF + lsb) >>> 0;
+        return fromFP32Bits(rounded & 0xFFFF0000);
+      }
+
+      function roundTF32(x) {
+        if (!Number.isFinite(x)) return x;
+        if (x === 0) return 0;
+        const u = toFP32Bits(Math.fround(x));
+        const exp = (u >>> 23) & 0xFF;
+        if (exp === 0xFF) return fromFP32Bits(u);
+        const lsb = (u >>> 13) & 1;
+        const rounded = (u + 0x0FFF + lsb) >>> 0;
+        return fromFP32Bits(rounded & 0xFFFFE000);
+      }
+
+      function roundFP16(x) {
+        if (Number.isNaN(x)) return NaN;
+        if (x === 0) return 0;
+        const sign = x < 0 ? -1 : 1;
+        const ax = Math.abs(Math.fround(x));
+        if (!Number.isFinite(ax)) return sign * Infinity;
+        const u = toFP32Bits(ax);
+        const exp32 = (u >>> 23) & 0xFF;
+        const frac32 = u & 0x7FFFFF;
+        if (exp32 === 0) return 0;
+        const e = exp32 - 127;
+        if (e < -25) return 0;
+        if (e >= -14) {
+          const lsb = (frac32 >>> 13) & 1;
+          const rounded = (u + 0x0FFF + lsb) >>> 0;
+          const newExp = ((rounded >>> 23) & 0xFF) - 127;
+          if (newExp > 15) return sign * Infinity;
+          return sign * fromFP32Bits(rounded & 0xFFFFE000);
+        }
+        // 非规格化区间 [-25, -15]
+        const m32 = (1 << 23) | frac32;
+        const shift = -1 - e; // 14 .. 24
+        let main = m32 >>> shift;
+        const halfBit = (m32 >>> (shift - 1)) & 1;
+        const stickyMask = (1 << (shift - 1)) - 1;
+        const sticky = (m32 & stickyMask) !== 0 ? 1 : 0;
+        if (halfBit && (sticky || (main & 1))) {
+          main += 1;
+        }
+        return sign * main * Math.pow(2, -24);
+      }
+
+      const FORMATS = {
+        bf16: { name: "BF16", bits: "1+8+7", m: 7, p: 8, minNormalExp: -126, maxVal: 3.38953139e38, round: roundBF16 },
+        fp16: { name: "FP16", bits: "1+5+10", m: 10, p: 11, minNormalExp: -14, maxVal: 65504, round: roundFP16 },
+        tf32: { name: "TF32", bits: "1+8+10", m: 10, p: 11, minNormalExp: -126, maxVal: 3.40282347e38, round: roundTF32 },
+        fp32: { name: "FP32", bits: "1+8+23", m: 23, p: 24, minNormalExp: -126, maxVal: 3.40282347e38, round: roundFP32 }
+      };
+
+      const state = {
+        fmt: "bf16",
+        soloMode: false,
+        baseVal: 256.0,
+        deltaMag: 0.5,
+        deltaSign: 1,
+        w0: 1.5,
+        etaG: 0.002
+      };
+
+      const BASE_CANDIDATES = {
+        "-2": 0.25, "-1": 0.5, "0": 1.0, "1": 1.5, "2": 4.0, "3": 8.0,
+        "4": 16.0, "5": 32.0, "6": 64.0, "7": 128.0, "8": 256.0, "9": 512.0, "10": 1024.0
+      };
+
+      function fmtNum(v) {
+        if (!Number.isFinite(v)) return v > 0 ? "+Inf" : "-Inf";
+        if (v === 0) return "0.0";
+        const av = Math.abs(v);
+        if (av >= 1e-3 && av < 1e5) {
+          return Number(v.toPrecision(7)).toString();
+        }
+        return v.toExponential(4);
+      }
+
+      function computeUlp(val, fmtObj) {
+        const av = Math.abs(val);
+        if (av === 0) return Math.pow(2, fmtObj.minNormalExp - fmtObj.m);
+        let e = Math.floor(Math.log2(av));
+        if (e < fmtObj.minNormalExp) {
+          return Math.pow(2, fmtObj.minNormalExp - fmtObj.m);
+        }
+        return Math.pow(2, e - fmtObj.m);
+      }
+
+      function effectiveExp(val, fmtObj) {
+        const av = Math.abs(val);
+        if (av === 0) return fmtObj.minNormalExp;
+        const e = Math.floor(Math.log2(av));
+        return Math.max(e, fmtObj.minNormalExp);
+      }
+
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function setupCanvas(canvas, cssHeight) {
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(280, Math.floor(canvas.clientWidth || canvas.parentElement.clientWidth - 28));
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(cssHeight * dpr);
+        canvas.style.height = cssHeight + "px";
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h: cssHeight };
+      }
+
+      function drawCaliper() {
+        const fmtObj = FORMATS[state.fmt];
+        const delta = state.deltaSign * state.deltaMag;
+        const A = state.soloMode ? 0 : state.baseVal;
+        const trueSum = A + delta;
+        const hwA = fmtObj.round(A);
+        const hwOut = fmtObj.round(trueSum);
+
+        // 在 A 附近做加减时，死区由主档位 A 决定；独享模式由 delta 自己所在档位决定
+        const anchor = state.soloMode ? Math.abs(delta) : Math.max(Math.abs(A), Math.abs(trueSum));
+        const e = effectiveExp(anchor, fmtObj);
+        const ulp = computeUlp(anchor, fmtObj);
+        const halfUlp = ulp / 2;
+
+        // 更新顶部文本
+        const resDb = (20 * Math.log10(2) * fmtObj.p).toFixed(1);
+        document.getElementById("fmtSpecBadge").textContent =
+          fmtObj.name + " · " + fmtObj.bits + " (p=" + fmtObj.p + ", 同阶分辨 ≈ " + resDb + " dB)";
+        document.getElementById("baseLabel").textContent = state.soloMode ? "A = 0 (独享特写)" : ("A = " + fmtNum(A));
+        document.getElementById("deltaLabel").textContent = "δ = " + (state.deltaSign > 0 ? "+" : "−") + fmtNum(state.deltaMag);
+        document.getElementById("modeToggleBtn").textContent = state.soloMode ? "当前：独享镜头 0 ⊕ δ（点击切回同框）" : "当前：同框加减 A ⊕ δ（点击切独享）";
+
+        document.getElementById("mExp").textContent = "e = " + e + (Math.abs(anchor) > 0 && Math.floor(Math.log2(Math.abs(anchor))) < fmtObj.minNormalExp ? " (非规格化)" : "");
+        document.getElementById("mUlp").textContent = fmtNum(ulp);
+        document.getElementById("mHalf").textContent = fmtNum(halfUlp);
+        if (state.soloMode || A === 0) {
+          document.getElementById("mRatio").textContent = "独享特写 (无大数)";
+        } else {
+          const ratio = Math.abs(delta) / Math.abs(A);
+          const db = 20 * Math.log10(Math.max(ratio, 1e-18));
+          document.getElementById("mRatio").textContent = "1:" + Math.round(1 / Math.max(ratio, 1e-12)) + " (" + db.toFixed(1) + " dB)";
+        }
+        document.getElementById("mOut").textContent = fmtNum(hwOut);
+
+        const banner = document.getElementById("caliperBanner");
+        if (!Number.isFinite(hwOut)) {
+          banner.className = "status-banner status-bad";
+          banner.textContent = "💥 上溢 Inf：超出 " + fmtObj.name + " 最大上限 (" + fmtNum(fmtObj.maxVal) + ")！";
+        } else if (state.soloMode) {
+          if (hwOut === 0 && delta !== 0) {
+            banner.className = "status-banner status-bad";
+            banner.textContent = "🕳️ 独享镜头也下溢归零：" + fmtObj.name + " 指数档位拧不到 e=" + Math.floor(Math.log2(Math.abs(delta))) + "，小信号跌出下界！";
+          } else {
+            const relErr = Math.abs(hwOut - delta) / Math.abs(delta) * 100;
+            banner.className = "status-banner status-ok";
+            banner.textContent = "✅ 自动变焦成功（细菌独享镜头）：显微镜已推近至 e=" + e + " 档，ULP 缩细到 " + fmtNum(ulp) + "，相对误差仅 " + relErr.toFixed(3) + "%！";
+          }
+        } else {
+          if (hwOut === hwA && delta !== 0) {
+            banner.className = "status-banner status-bad";
+            banner.textContent = "❌ 跌入半格死区被大数吞噬：|δ|=" + fmtNum(Math.abs(delta)) + " ≤ ULP/2 (" + fmtNum(halfUlp) + ")，显微镜迁就 A=" + fmtNum(A) + "，硬件输出退回 " + fmtNum(hwA) + "！";
+          } else {
+            banner.className = "status-banner status-ok";
+            banner.textContent = "✅ 跨越半格门槛存活：|δ| 跨出 A±ULP/2，硬件从 " + fmtNum(hwA) + " 成功跳至 " + fmtNum(hwOut) + "！";
+          }
+        }
+
+        const canvas = document.getElementById("caliperCanvas");
+        const { ctx, w, h } = setupCanvas(canvas, 215);
+        const colBg = cssVar("--card");
+        const colText = cssVar("--text");
+        const colMuted = cssVar("--muted");
+        const colGrid = cssVar("--grid");
+        const colAccent = cssVar("--accent");
+        const colWarm = cssVar("--warm");
+        const colDanger = cssVar("--danger");
+
+        ctx.fillStyle = colBg;
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 44, padR = 44;
+        const axisY = 122;
+        const plotW = w - padL - padR;
+
+        // 确定数轴显示窗口：以 center 为中心，左右各跨度 span
+        let center = state.soloMode ? delta : A;
+        let span = ulp * 3.2;
+        if (!state.soloMode && Math.abs(delta) > ulp * 2.4) {
+          span = Math.abs(delta) * 1.35;
+        }
+        if (state.soloMode && Math.abs(delta) < ulp * 1.5) {
+          span = Math.max(ulp * 3.0, Math.abs(delta) * 2.5);
+        }
+        const xMin = center - span;
+        const xMax = center + span;
+        const toX = (v) => padL + ((v - xMin) / (xMax - xMin)) * plotW;
+
+        // 若同框且在显示范围，高亮半格死区 [A - ULP/2, A + ULP/2]
+        if (!state.soloMode) {
+          const dzL = Math.max(padL, toX(hwA - halfUlp));
+          const dzR = Math.min(w - padR, toX(hwA + halfUlp));
+          if (dzR > dzL) {
+            ctx.fillStyle = "rgba(220, 38, 38, 0.16)";
+            ctx.fillRect(dzL, axisY - 46, dzR - dzL, 92);
+            ctx.strokeStyle = colDanger;
+            ctx.setLineDash([4, 3]);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(dzL, axisY - 46); ctx.lineTo(dzL, axisY + 46);
+            ctx.moveTo(dzR, axisY - 46); ctx.lineTo(dzR, axisY + 46);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = colDanger;
+            ctx.font = "600 11px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("半格舍入死区 (±ULP/2)", (dzL + dzR) / 2, axisY - 52);
+          }
+        }
+
+        // 画主数轴
+        ctx.strokeStyle = colMuted;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(padL, axisY);
+        ctx.lineTo(w - padR, axisY);
+        ctx.stroke();
+
+        // 画出视野内真实 ULP 硬件刻度格点（最多画 24 条避免过密）
+        const approxTicks = (xMax - xMin) / ulp;
+        if (approxTicks <= 28) {
+          const kStart = Math.ceil(xMin / ulp);
+          const kEnd = Math.floor(xMax / ulp);
+          for (let k = kStart; k <= kEnd; k++) {
+            const tickRaw = k * ulp;
+            const tx = toX(tickRaw);
+            ctx.strokeStyle = colGrid;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(tx, axisY - 12);
+            ctx.lineTo(tx, axisY + 12);
+            ctx.stroke();
+            if (approxTicks <= 10 || k % 2 === 0) {
+              ctx.fillStyle = colMuted;
+              ctx.font = "11px Consolas, monospace";
+              ctx.textAlign = "center";
+              ctx.fillText(fmtNum(tickRaw), tx, axisY + 26);
+            }
+          }
+        } else {
+          // FP32 等超密刻度提示
+          ctx.fillStyle = colAccent;
+          ctx.font = "11.5px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("刻度密度极高（约 " + Math.round(approxTicks) + " 条 ULP 格线，每格宽 " + fmtNum(ulp) + "）", w / 2, axisY + 24);
+        }
+
+        // 标注基数 A
+        if (!state.soloMode) {
+          const ax = toX(hwA);
+          ctx.fillStyle = colText;
+          ctx.beginPath();
+          ctx.arc(ax, axisY, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = "700 12px Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("基数 A=" + fmtNum(hwA), ax, axisY + 46);
+        } else {
+          ctx.fillStyle = colMuted;
+          ctx.font = "600 11.5px sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText("独享模式：显微镜自动缩放至 e=" + e + " 特写档（1 ULP = " + fmtNum(ulp) + "）", padL, 24);
+        }
+
+        // 标注数学真值 A + delta
+        const txTrue = Math.max(padL, Math.min(w - padR, toX(trueSum)));
+        ctx.strokeStyle = colAccent;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(txTrue, axisY - 34);
+        ctx.lineTo(txTrue, axisY + 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = colAccent;
+        ctx.beginPath();
+        ctx.arc(txTrue, axisY - 34, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "700 11.5px Consolas, monospace";
+        ctx.textAlign = txTrue > w * 0.72 ? "right" : (txTrue < w * 0.28 ? "left" : "center");
+        ctx.fillText("数学真值: " + fmtNum(trueSum), txTrue, axisY - 43);
+
+        // 标注硬件实际落地值 fl(A + delta)
+        if (Number.isFinite(hwOut)) {
+          const txHw = Math.max(padL, Math.min(w - padR, toX(hwOut)));
+          ctx.fillStyle = colWarm;
+          ctx.beginPath();
+          ctx.arc(txHw, axisY, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 如果真值和硬件值有明显偏移，画吸附箭头
+          if (Math.abs(txHw - txTrue) > 4) {
+            ctx.strokeStyle = colWarm;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(txTrue, axisY - 18);
+            ctx.lineTo(txHw, axisY - 6);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = colWarm;
+          ctx.font = "700 12px Consolas, monospace";
+          ctx.textAlign = txHw > w * 0.72 ? "right" : (txHw < w * 0.28 ? "left" : "center");
+          ctx.fillText("硬件落地: " + fmtNum(hwOut), txHw, axisY + 66);
+        }
+      }
+
+      function drawTrajectory() {
+        const steps = 20;
+        const w0 = state.w0;
+        const etaG = state.etaG;
+
+        const ideal = [w0];
+        const pureBF16 = [roundBF16(w0)];
+        const masterFP32 = [Math.fround(w0)];
+        const ampWorkBF16 = [roundBF16(w0)];
+
+        let firstJumpStep = -1;
+        for (let t = 1; t <= steps; t++) {
+          ideal.push(w0 - t * etaG);
+          pureBF16.push(roundBF16(pureBF16[t - 1] - etaG));
+          const nextMaster = Math.fround(masterFP32[t - 1] - etaG);
+          masterFP32.push(nextMaster);
+          const nextWork = roundBF16(nextMaster);
+          ampWorkBF16.push(nextWork);
+          if (firstJumpStep === -1 && nextWork !== ampWorkBF16[0]) {
+            firstJumpStep = t;
+          }
+        }
+
+        document.getElementById("w0Label").textContent = w0.toFixed(1);
+        document.getElementById("stepLabel").textContent = etaG.toFixed(4);
+        const pureMoved = pureBF16[steps] !== pureBF16[0];
+        const badge = document.getElementById("trajSummaryBadge");
+        if (!pureMoved && firstJumpStep > 0) {
+          badge.textContent = "纯 BF16 全程冻死 · AMP 主权重第 " + firstJumpStep + " 步首次跳格！";
+        } else if (pureMoved) {
+          badge.textContent = "步长已跨过半格门槛（纯 BF16 也能单步跳变）";
+        } else {
+          badge.textContent = "更新量过小：20 步内仍未攒满半格 (需 " + Math.ceil((computeUlp(w0, FORMATS.bf16) / 2) / etaG) + " 步)";
+        }
+
+        const canvas = document.getElementById("trajCanvas");
+        const { ctx, w, h } = setupCanvas(canvas, 230);
+        const colBg = cssVar("--card");
+        const colMuted = cssVar("--muted");
+        const colGrid = cssVar("--grid");
+        const colAccent = cssVar("--accent");
+        const colWarm = cssVar("--warm");
+        const colDanger = cssVar("--danger");
+
+        ctx.fillStyle = colBg;
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 68, padR = 22, padT = 22, padB = 34;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        const allVals = [...ideal, ...pureBF16, ...masterFP32, ...ampWorkBF16];
+        const vMinRaw = Math.min(...allVals);
+        const vMaxRaw = Math.max(...allVals);
+        const ulp = computeUlp(w0, FORMATS.bf16);
+        const vMin = Math.min(vMinRaw, w0 - ulp * 1.15) - ulp * 0.15;
+        const vMax = Math.max(vMaxRaw, w0 + ulp * 0.25) + ulp * 0.15;
+
+        const toX = (t) => padL + (t / steps) * plotW;
+        const toY = (v) => padT + ((vMax - v) / (vMax - vMin)) * plotH;
+
+        // 画出 BF16 在 w0 附近的真实刻度横线与半格分界线
+        const kStart = Math.ceil(vMin / ulp);
+        const kEnd = Math.floor(vMax / ulp);
+        for (let k = kStart; k <= kEnd; k++) {
+          const yVal = k * ulp;
+          const yy = toY(yVal);
+          ctx.strokeStyle = colGrid;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, yy);
+          ctx.lineTo(w - padR, yy);
+          ctx.stroke();
+          ctx.fillStyle = colMuted;
+          ctx.font = "10.5px Consolas, monospace";
+          ctx.textAlign = "right";
+          ctx.fillText(yVal.toFixed(5), padL - 6, yy + 3.5);
+        }
+
+        // 画出第一道半格分界线 (w0 - ULP/2)
+        const halfLine = pureBF16[0] - ulp / 2;
+        if (halfLine >= vMin && halfLine <= vMax) {
+          const hy = toY(halfLine);
+          ctx.strokeStyle = colDanger;
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(padL, hy);
+          ctx.lineTo(w - padR, hy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = colDanger;
+          ctx.font = "600 10.5px sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText("半格跳变分界线 (" + halfLine.toFixed(5) + ")", padL + 6, hy - 5);
+        }
+
+        // X 轴刻度
+        for (let t = 0; t <= steps; t += 5) {
+          const xx = toX(t);
+          ctx.fillStyle = colMuted;
+          ctx.font = "11px Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("Step " + t, xx, h - 10);
+        }
+
+        // 1. 实数理想线
+        ctx.strokeStyle = "#94a3b8";
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ideal.forEach((v, i) => {
+          const x = toX(i), y = toY(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 2. 纯 BF16（无主权重）
+        ctx.strokeStyle = colDanger;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        pureBF16.forEach((v, i) => {
+          const x = toX(i), y = toY(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // 3. AMP 后台 FP32 主权重
+        ctx.strokeStyle = colAccent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        masterFP32.forEach((v, i) => {
+          const x = toX(i), y = toY(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // 4. AMP 前台 BF16 工作权重（阶梯线）
+        ctx.strokeStyle = colWarm;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ampWorkBF16.forEach((v, i) => {
+          const x = toX(i), y = toY(v);
+          if (i === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, toY(ampWorkBF16[i - 1]));
+            ctx.lineTo(x, y);
+          }
+        });
+        ctx.stroke();
+
+        if (firstJumpStep > 0) {
+          const jx = toX(firstJumpStep);
+          const jy = toY(ampWorkBF16[firstJumpStep]);
+          ctx.fillStyle = colWarm;
+          ctx.beginPath();
+          ctx.arc(jx, jy, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = "700 11px sans-serif";
+          ctx.textAlign = firstJumpStep > 14 ? "right" : "left";
+          ctx.fillText("第 " + firstJumpStep + " 步跳格→" + ampWorkBF16[firstJumpStep].toFixed(5), jx + (firstJumpStep > 14 ? -6 : 6), jy + 14);
+        }
+      }
+
+      window.drawAll = function () {
+        drawCaliper();
+        drawTrajectory();
+      };
+
+      // 绑定格式切换
+      document.querySelectorAll("#fmtGroup .btn").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#fmtGroup .btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.fmt = btn.getAttribute("data-fmt");
+          drawCaliper();
+          postHeight();
+        });
+      });
+
+      // 绑定预设
+      function applyPreset(key) {
+        document.querySelectorAll("#presetGroup .btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-preset") === key);
+        });
+        if (key === "radar_fwd") {
+          state.fmt = "bf16"; state.soloMode = false; state.baseVal = 256.0; state.deltaMag = 0.5; state.deltaSign = 1;
+          document.getElementById("baseExpSlider").value = "8";
+          document.getElementById("deltaLogSlider").value = Math.log10(0.5).toFixed(3);
+        } else if (key === "weight_freeze") {
+          state.fmt = "bf16"; state.soloMode = false; state.baseVal = 1.5; state.deltaMag = 0.002; state.deltaSign = -1;
+          document.getElementById("baseExpSlider").value = "1";
+          document.getElementById("deltaLogSlider").value = Math.log10(0.002).toFixed(3);
+        } else if (key === "solo_grad") {
+          state.fmt = "bf16"; state.soloMode = true; state.deltaMag = 1e-6; state.deltaSign = 1;
+          document.getElementById("deltaLogSlider").value = "-6";
+        } else if (key === "tf32_trap") {
+          state.fmt = "tf32"; state.soloMode = false; state.baseVal = 256.0; state.deltaMag = 0.0625; state.deltaSign = 1;
+          document.getElementById("baseExpSlider").value = "8";
+          document.getElementById("deltaLogSlider").value = Math.log10(0.0625).toFixed(3);
+        }
+        document.querySelectorAll("#fmtGroup .btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-fmt") === state.fmt);
+        });
+        document.getElementById("signPosBtn").classList.toggle("active", state.deltaSign > 0);
+        document.getElementById("signNegBtn").classList.toggle("active", state.deltaSign < 0);
+        drawCaliper();
+        postHeight();
+      }
+
+      document.querySelectorAll("#presetGroup .btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-preset")));
+      });
+
+      document.getElementById("modeToggleBtn").addEventListener("click", () => {
+        state.soloMode = !state.soloMode;
+        document.querySelectorAll("#presetGroup .btn").forEach((b) => b.classList.remove("active"));
+        drawCaliper();
+        postHeight();
+      });
+
+      document.getElementById("baseExpSlider").addEventListener("input", (e) => {
+        state.soloMode = false;
+        state.baseVal = BASE_CANDIDATES[e.target.value] || 256.0;
+        document.querySelectorAll("#presetGroup .btn").forEach((b) => b.classList.remove("active"));
+        drawCaliper();
+      });
+
+      document.getElementById("deltaLogSlider").addEventListener("input", (e) => {
+        state.deltaMag = Math.pow(10, parseFloat(e.target.value));
+        document.querySelectorAll("#presetGroup .btn").forEach((b) => b.classList.remove("active"));
+        drawCaliper();
+      });
+
+      document.getElementById("signPosBtn").addEventListener("click", () => {
+        state.deltaSign = 1;
+        document.getElementById("signPosBtn").classList.add("active");
+        document.getElementById("signNegBtn").classList.remove("active");
+        drawCaliper();
+      });
+      document.getElementById("signNegBtn").addEventListener("click", () => {
+        state.deltaSign = -1;
+        document.getElementById("signNegBtn").classList.add("active");
+        document.getElementById("signPosBtn").classList.remove("active");
+        drawCaliper();
+      });
+
+      document.querySelectorAll("[data-w0]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-w0]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.w0 = parseFloat(btn.getAttribute("data-w0"));
+          drawTrajectory();
+        });
+      });
+
+      document.getElementById("stepSlider").addEventListener("input", (e) => {
+        state.etaG = parseFloat(e.target.value);
+        drawTrajectory();
+      });
+    })();
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+      if (typeof window.drawAll === "function") window.drawAll();
+      postHeight();
+    }
+    (function initTheme() {
+      let t = "light";
+      try {
+        const saved = localStorage.getItem("daily_reports_theme") || localStorage.getItem("dl_course_theme");
+        if (saved === "dark" || saved === "light") t = saved;
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+    window.addEventListener("message", function (ev) {
+      if (ev && ev.data && (ev.data.type === "dl-course-theme" || ev.data.type === "radar-digest-theme")) {
+        applyTheme(ev.data.theme);
+      }
+    });
+    function postHeight() {
+      if (!window.parent || window.parent === window) return;
+      const h = Math.ceil(document.documentElement.scrollHeight);
+      window.parent.postMessage({ type: "dl-course-height", height: h }, "*");
+    }
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(postHeight).observe(document.body);
+    }
+    window.addEventListener("load", function () {
+      if (typeof window.drawAll === "function") window.drawAll();
+      postHeight();
+    });
+    window.addEventListener("resize", function () {
+      if (typeof window.drawAll === "function") window.drawAll();
+      postHeight();
+    });
+  </script>
+</body>
+</html>

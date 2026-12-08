@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>答疑补充子刊专栏｜深度学习第一性原理与底层机理微课</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#0f2942" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1e2f' : '#0f2942');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --header-bg: linear-gradient(135deg, #0f2942, #115e59 70%, #0f766e);
+      --header-border: #d97706;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --teal: #2dd4bf;
+      --teal-soft: #112a2b;
+      --amber: #f59e0b;
+      --amber-soft: #291e10;
+      --header-bg: linear-gradient(135deg, #0b1e2f, #0f3b3a);
+      --header-border: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.7;
+    }
+    a { color: var(--teal); }
+    .header {
+      background: var(--header-bg);
+      color: #fff;
+      padding: 26px 22px;
+      border-bottom: 4px solid var(--header-border);
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .header a,
+    .header .theme-btn {
+      color: #fff;
+      text-decoration: none;
+      font-size: 13.5px;
+      background: rgba(255,255,255,0.16);
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.24);
+      display: inline-block;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    main { max-width: 1080px; margin: 24px auto 64px; padding: 0 20px; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .controls input, .controls select {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14.5px;
+      background: var(--card);
+      color: var(--text);
+    }
+    .controls input { flex: 1; min-width: 240px; }
+    .sup-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--teal);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .sup-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      margin-right: 6px;
+    }
+    .badge.teal { background: var(--teal-soft); color: var(--teal); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .links a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      background: #0f766e;
+      padding: 6px 12px;
+      border-radius: 8px;
+      margin-left: 6px;
+      display: inline-block;
+    }
+    .links a.m { background: #d97706; }
+    .empty-guide {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .prompt-sample {
+      background: var(--soft);
+      border-left: 4px solid var(--amber);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      font-family: Consolas, "PingFang SC", monospace;
+      font-size: 14px;
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <h1 style="margin:0 0 6px;font-size:26px;">🔍 答疑补充子刊专栏（已归档 1 期）</h1>
+      <p style="margin:0;color:#ccfbf1;">不定期按需制作：针对主刊卡点深度追问，附真实机理图解与结尾实战应用巩固题。</p>
+      <div class="header-actions">
+        <a href="index.html">🏫 返回课程总首页</a>
+        <a href="syllabus.html">🗺️ 全 45 讲大纲</a>
+        <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    
+    <div class="controls">
+      <input id="q" type="search" placeholder="搜索子刊关键词（如：BF16、对阶、Softmax、CFAR）..." />
+      <select id="lecFilter">
+        <option value="">全部关联主刊</option>
+        
+        <option value="1">关联第 1 讲</option>
+        
+        <option value="2">关联第 2 讲</option>
+        
+      </select>
+    </div>
+
+    <div id="list">
+      
+      <article class="sup-card" data-lectures="2,1" data-text="S01 从梯度传播到 AMP 双账本——为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？ 不清楚梯度如何反向传播、与网格单元格求和及更新比有何关系；不理解 AMP 混合精度与主权重机制，以及为何 BF16 既不会下溢成 0 却连 256 旁的 0.5 都保不住。 指数管自动变焦（小梯度独享不归零），尾数管同框分辨（大数加减吃小数）；主权重能救后台更新，救不了前向入口截断。">
+        <div class="sup-head">
+          <div style="flex:1;min-width:240px;">
+            <div style="margin-bottom:4px;">
+              <span class="badge teal">S01 · 2026-12-08</span>
+              
+              <span class="badge">关联第 2 讲</span>
+              
+              <span class="badge">关联第 1 讲</span>
+              
+              
+              <span class="badge amber">🔬 交互机理图解</span>
+              
+              <span class="badge">📝 3 道巩固题</span>
+            </div>
+            <strong style="font-size:18px;">从梯度传播到 AMP 双账本——为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</strong>
+          </div>
+          <div class="links">
+            <a href="supplements/S01/pc.html">💻 电脑版</a>
+            <a class="m" href="supplements/S01/mobile.html">📱 手机版</a>
+          </div>
+        </div>
+        <div style="font-size:14px;margin-top:6px;"><strong>💬 原问题：</strong>不清楚梯度如何反向传播、与网格单元格求和及更新比有何关系；不理解 AMP 混合精度与主权重机制，以及为何 BF16 既不会下溢成 0 却连 256 旁的 0.5 都保不住。</div>
+        <div style="font-size:14px;color:var(--muted);margin-top:4px;"><strong>💡 一句话带走：</strong>指数管自动变焦（小梯度独享不归零），尾数管同框分辨（大数加减吃小数）；主权重能救后台更新，救不了前向入口截断。</div>
+      </article>
+      
+    </div>
+    
+  </main>
+
+  <script>
+    (function () {
+      var q = document.getElementById("q");
+      var lf = document.getElementById("lecFilter");
+      if (!q || !lf) return;
+      var cards = document.querySelectorAll("#list .sup-card");
+      function filter() {
+        var kw = (q.value || "").toLowerCase().trim();
+        var lid = lf.value;
+        cards.forEach(function (el) {
+          var lecs = (el.getAttribute("data-lectures") || "").split(",");
+          var okL = !lid || lecs.indexOf(lid) !== -1;
+          var okQ = !kw || (el.getAttribute("data-text") || "").toLowerCase().indexOf(kw) !== -1;
+          el.style.display = (okL && okQ) ? "" : "none";
+        });
+      }
+      q.addEventListener("input", filter);
+      lf.addEventListener("change", filter);
+    })();
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '☀️ 日间模式' : '🌙 夜间模式';
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1e2f' : '#0f2942');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+</body>
+</html>

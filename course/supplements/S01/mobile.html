@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>S01｜从梯度传播到 AMP 双账本——为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？ - 手机精读版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#0f2942" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1e2f' : '#0f2942');
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --code-bg: #f3f4f6;
+      --header-bg: linear-gradient(135deg, #0f2942, #115e59);
+      --header-border: #d97706;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --teal: #2dd4bf;
+      --amber: #f59e0b;
+      --amber-soft: #291e10;
+      --code-bg: #1e2538;
+      --header-bg: linear-gradient(135deg, #0b1e2f, #0f3b3a);
+      --header-border: #b45309;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.78;
+    }
+    a { color: var(--teal); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 50; }
+    .progress-bar { height: 100%; width: 0%; background: var(--amber); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 3px solid var(--header-border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 19.5px; line-height: 1.4; }
+    .rel-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .rel-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #fef3c7;
+      background: rgba(217, 119, 6, 0.28);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      text-decoration: none;
+    }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 76px; }
+    .question-banner {
+      background: var(--amber-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 15px;
+      margin-bottom: 12px;
+    }
+    .card.visual { border-left: 4px solid var(--teal); }
+    .card.quiz { background: var(--amber-soft); border-left: 4px solid var(--amber); }
+    .card.answer { border-left: 4px solid #4338ca; }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--teal);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .card.quiz h2 { color: var(--amber); }
+    .card img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 10px auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      padding: 4px;
+    }
+    .card code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 0.88em;
+    }
+    .code-sandpit {
+      background: #18181b;
+      color: #f4f4f5;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      background: var(--soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    blockquote {
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-left: 4px solid var(--teal);
+      border-radius: 0 8px 8px 0;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    .interactive-lab-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--soft);
+      padding: 10px;
+      margin: 10px 0;
+    }
+    .interactive-lab-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .interactive-lab-badge {
+      background: var(--teal);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    [data-theme="dark"] .interactive-lab-badge { color: #0f172a; }
+    .interactive-lab-title { font-size: 14px; flex: 1; }
+    .interactive-lab-open {
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .interactive-lab-caption { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+    .mechanism-demo-frame {
+      width: 100%;
+      height: 520px;
+      border: none;
+      border-radius: 8px;
+      background: var(--card);
+      display: block;
+    }
+    details.solution-drawer {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    details.solution-drawer summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--teal);
+      font-size: 15px;
+    }
+    details.solution-drawer[open] summary {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .footer-nav a {
+      text-decoration: none;
+      color: var(--teal);
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>答疑子刊 S01 · 15 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <a href="pc.html">💻 电脑版</a>
+        <a href="../../supplements.html">🗂️ 子刊</a>
+        <a href="../../index.html">🏫 首页</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>S01：从梯度传播到 AMP 双账本——为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</h1>
+    <div style="font-size:12.5px;color:#ccfbf1;">2026-12-08 · 含 3 道实战巩固题与解析</div>
+    <div class="rel-pills">
+      
+      <a class="rel-pill" href="../../L02/mobile.html">📖 第 2 讲</a>
+      
+      <a class="rel-pill" href="../../L01/mobile.html">📖 第 1 讲</a>
+      
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="question-banner">
+      <div style="font-weight:700;color:var(--amber);margin-bottom:4px;">💬 本期解决的核心疑问</div>
+      <div>不清楚梯度如何反向传播、与网格单元格求和及更新比有何关系；不理解 AMP 混合精度与主权重机制，以及为何 BF16 既不会下溢成 0 却连 256 旁的 0.5 都保不住。</div>
+    </div>
+
+    
+    <section class="card ">
+      <h2>【追问溯源 · 卡点定位】</h2>
+      
+      <div><p>在学习 <a href="../../L01/pc.html">第 1 讲</a> 与 <a href="../../L02/pc.html">第 2 讲</a> 时，许多刚接触底层数值机制的同学虽然看懂了“浮点加法对阶右移导致大数吃小数”，却被后半段接连抛出的工程概念卡住了脖子：
+1. <strong>梯度到底是怎么算出并反向传播的</strong>？它和雷达距离-多普勒（RD）图的“单元格求和”以及“更新比”有什么关系？
+2. <strong>AMP 自动混合精度与 <code>FP32</code> 主权重（Master Weights）</strong> 到底是怎么分工协作的？
+3. <strong>一个最反直觉的悖论</strong>：既然第 2 讲说 <code>BF16</code> 连 <code>256.0</code> 旁的 <code>0.5</code> 都保不住，为什么又说 <code>BF16</code> 计算微小梯度时“永不下溢成 <code>0</code>”？难道 <code>BF16</code> 会随着数值变小而精度上升吗？</p>
+<p><strong>三句话直球结论</strong>：
+1. 梯度就是“误差对旋钮的敏感度导数”，反向传播沿着连乘链把总误差的责任分摊到每个旋钮；而<strong>百万单元格梯度累加</strong>与<strong>最后一步参数更新 <span class="math-inline">$w - \eta g$</span></strong>，恰好各自踩中一次浮点加减法的“大数吃小数”。
+2. <strong>浮点数的绝对刻度确实随数值缩小而指数级变细（自动变焦），相对分辨率则恒定锁死在尾数位宽</strong>；反向乘法算出的孤立小梯度“独享镜头”绝不归零，但加减法强迫大小数“同框对阶”时，小数就会被吞没。
+3. AMP 利用 <strong><code>FP32</code> 主权重双账本</strong> 救活了后台“攒零破整”的参数更新，却救不活在第一层卷积入口处就已“物理同框”的高杂信比雷达弱目标。</p>
+<hr></div>
+      
+    </section>
+    
+    <section class="card ">
+      <h2>【层层剥笋 · 机理深潜】</h2>
+      
+      <div><h4>一、梯度与反向传播：从“拧旋钮打靶”看连乘追责与单元格求和</h4>
+<p>把神经网络看作一台带可调旋钮的雷达滤波器：权重 <span class="math-inline">$w$</span> 是旋钮当前刻度，前向计算把输入 <span class="math-inline">$x$</span> 变成预测值 <span class="math-inline">$\hat{y}$</span>，再与真值 <span class="math-inline">$y$</span> 比对得到总误差（Loss，记为 <span class="math-inline">$L$</span>）。</p>
+<p>用最极简的单旋钮模型算一次手算核验：设输入 <span class="math-inline">$x = 2.0$</span>，当前权重 <span class="math-inline">$w = 1.5$</span>，真值 <span class="math-inline">$y = 2.0$</span>，采用平方误差 <span class="math-inline">$L = \frac{1}{2}(\hat{y} - y)^2$</span>：
+- <strong>前向算误差</strong>：<span class="math-inline">$\hat{y} = w \cdot x = 1.5 \times 2.0 = 3.0$</span>，误差 <span class="math-inline">$L = \frac{1}{2}(3.0 - 2.0)^2 = 0.5$</span>。
+- <strong>求梯度 <span class="math-inline">$g$</span></strong>：问“旋钮 <span class="math-inline">$w$</span> 往大拧一点点，误差 <span class="math-inline">$L$</span> 会变化多少倍？”——即偏导数：
+  <div class="math-block">$$
+g = \frac{\partial L}{\partial w} = (\hat{y} - y) \cdot x = (3.0 - 2.0) \times 2.0 = +2.0
+$$</div>
+  <strong>正负号指方向</strong>（<span class="math-inline">$g &gt; 0$</span> 说明拧大 <span class="math-inline">$w$</span> 会让误差变大，下一步必须把 <span class="math-inline">$w$</span> 往小拧），<strong>绝对值看陡峭度</strong>（<span class="math-inline">$|g|$</span> 越大，误差对该旋钮越敏感）。</p>
+<p>在多层深网中，前一层旋钮 <span class="math-inline">$w_1$</span> 通过中间激活 <span class="math-inline">$h$</span> 影响输出 <span class="math-inline">$\hat{y}$</span>。<strong>反向传播（Backpropagation）</strong> 遵循微积分链式法则，本质是一条从末端误差出发的<strong>连乘分账链</strong>：若 <span class="math-inline">$w_1$</span> 动 <span class="math-inline">$1$</span> 格引起 <span class="math-inline">$h$</span> 动 <span class="math-inline">$2$</span> 格、<span class="math-inline">$h$</span> 动 <span class="math-inline">$1$</span> 格引起 <span class="math-inline">$\hat{y}$</span> 动 <span class="math-inline">$3$</span> 格、<span class="math-inline">$\hat{y}$</span> 动 <span class="math-inline">$1$</span> 格引起 <span class="math-inline">$L$</span> 动 <span class="math-inline">$5$</span> 格，则倒乘追责得到 <span class="math-inline">$\frac{\partial L}{\partial w_1} = 5 \times 3 \times 2 = 30$</span>。这也直接解释了为何第 2 讲前向某点平方爆出 <code>+Inf</code> 后全图会瞬间沦陷为 <code>NaN</code>——因为一旦 <code>+Inf</code> 混入反向<strong>连乘链</strong>，只要任意分支梯度为 <code>0</code>，硬件立刻算出不定式 <code>0 × Inf = NaN</code> 并沿计算图倒灌全部层。</p>
+<p>那么这跟雷达图里的<strong>“单元格求和”</strong>有什么关系？因为卷积核旋钮 <span class="math-inline">$w$</span> 是全图权值共享的：面对一张含 <span class="math-inline">$N = 1000 \times 1000 = 10^6$</span> 个距离-多普勒（RD）单元格的特征图，总误差由全部单元格累加而来，旋钮 <span class="math-inline">$w$</span> 收到的总梯度也等于全图所有单元格“修改意见”的总和：</p>
+<p><div class="math-block">$$
+g_{\text{total}} = \sum_{i=1}^{N} g_i = \underbrace{\sum_{i \in \text{杂波背景}} g_i}_{\text{999,999 格累加的大数}} + \underbrace{g_{\text{目标}}}_{\text{1 个弱目标格的小数}}
+$$</div></p>
+<p><strong>第一道“大数吃小数”暗礁就在这里引爆</strong>：假定 999,999 个杂波背景格累加后的大梯度达 <code>+10,000.0</code>，而仅有的 1 个微弱目标格贡献梯度 <code>-0.1</code>（量级差 <span class="math-inline">$10^5$</span> 倍）。在仅能分辨约 <span class="math-inline">$256$</span> 倍同阶跨度的 <code>BF16</code> 下直接顺序求和，目标梯度在加法对阶右移时瞬间清零，旋钮彻底听不到弱目标的呼声。</p>
+<hr>
+<h4>二、“自动变焦显微镜”破除悖论：为什么 BF16 既不归零，又保不住 256 旁的 0.5？</h4>
+<p>要解开“连 <code>0.5</code> 都保不住，为何小梯度永不下溢成 <code>0</code>”的看似矛盾，必须分清<strong>绝对刻度（<span class="math-inline">$\text{ULP}$</span>）</strong>与<strong>相对分辨力（<span class="math-inline">$\varepsilon_{\text{rel}}$</span>）</strong>。</p>
+<p><strong>【硬件规范】</strong> 依据 IEEE 754 浮点编码结构，设格式含 <span class="math-inline">$k$</span> 位偏置指数与 <span class="math-inline">$m$</span> 位显式尾数（有效精度 <span class="math-inline">$p = m + 1$</span>）。对 <code>BF16</code>（<code>1+8+7</code>，<span class="math-inline">$p=8$</span>），任意二进制档位区间 <span class="math-inline">$[2^e, 2^{e+1})$</span> 都被均匀划分为 <span class="math-inline">$2^7 = 128$</span> 个小格：
+<div class="math-block">$$
+\text{ULP}_{\text{BF16}}(2^e) = 2^{e - 7}, \qquad \frac{\text{ULP}_{\text{BF16}}(2^e)}{2^e} = 2^{-7} \approx 0.78\%
+$$</div></p>
+<p>把 <code>BF16</code> 想象成一台<strong>目镜上只刻死了 128 条网格的“自动变焦显微镜”</strong>：
+- <strong>8 位指数 <span class="math-inline">$e \in [-126, 127]$</span> 是变焦档位旋钮</strong>：随着数值变小，显微镜自动把镜头推向更精细的特写档，<strong>绝对刻度 <span class="math-inline">$\text{ULP}$</span> 确实跟着指数级缩细（绝对精度疯狂上升）</strong>！
+- <strong>7 位尾数锁死视野格数</strong>：无论推到哪个档位，视野永远只有 <code>128</code> 格（相对精度恒为 <code>1/128</code>）。</p>
+<p>我们在 <code>BF16</code> 的三个真实档位上做一次定量核对：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">存入场景</th>
+<th style="text-align: left;">显微镜自动切到的档位 <span class="math-inline">$[2^e, 2^{e+1})$</span></th>
+<th style="text-align: left;">该档绝对格宽 <span class="math-inline">$\text{ULP} = 2^{e-7}$</span></th>
+<th style="text-align: left;">硬件实际表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>256.5</code></strong>（基数 <code>256</code> 旁带 <code>0.5</code>）</td>
+<td style="text-align: left;"><span class="math-inline">$e = 8$</span> 档 <span class="math-inline">$[256, 512)$</span></td>
+<td style="text-align: left;"><span class="math-inline">$2^{8-7} = \mathbf{2.0}$</span></td>
+<td style="text-align: left;">半步门槛 <code>1.0</code>，<code>0.5 &lt; 1.0</code> 被削成 <code>256.0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>单独存 <code>0.5</code></strong></td>
+<td style="text-align: left;"><span class="math-inline">$e = -1$</span> 档 <span class="math-inline">$[0.5, 1.0)$</span></td>
+<td style="text-align: left;"><span class="math-inline">$2^{-1-7} = \mathbf{0.00391}$</span></td>
+<td style="text-align: left;">误差严格为 <strong>0</strong>，连 <code>0.5039</code> 都能分辨</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>单独存微弱梯度 <span class="math-inline">$10^{-7}$</span></strong></td>
+<td style="text-align: left;"><span class="math-inline">$e = -24$</span> 档 <span class="math-inline">$[5.96\times 10^{-8}, 1.19\times 10^{-7})$</span></td>
+<td style="text-align: left;"><span class="math-inline">$2^{-24-7} \approx \mathbf{4.66\times 10^{-10}}$</span></td>
+<td style="text-align: left;">格宽细到百亿分之四点七，稳存不归零</td>
+</tr>
+</tbody>
+</table>
+<p>由此提炼出一条通杀前两讲的<strong>“大象与细菌同框定律”</strong>：
+- <strong>反向乘法算出的微弱梯度是“细菌独享镜头”</strong>：如第 1 讲所述，乘法只做指数相加，不需要对齐小数点。哪怕梯度缩到 <span class="math-inline">$10^{-7}$</span> 甚至 <span class="math-inline">$10^{-20}$</span>，<code>BF16</code> 凭借 8 位指数（下限至 <span class="math-inline">$1.18\times 10^{-38}$</span>）自动推近特写档，细菌占满画面、绝不下溢归零；相比之下，只有 5 位指数的 <code>FP16</code> 在 <span class="math-inline">$2^{-14} \approx 6.1\times 10^{-5}$</span> 就拧完规格化旋钮，跌破 <span class="math-inline">$2^{-25} \approx 2.98\times 10^{-8}$</span> 直接全黑归零。
+- <strong>加减法对阶是强迫“大象与细菌同框合影”</strong>：一旦要把大数 <span class="math-inline">$A$</span> 与小数 <span class="math-inline">$\delta$</span> 相加减，显微镜被迫拉远焦距迁就大象 <span class="math-inline">$A$</span>，128 个网格摊在大视野上变得极粗，旁边的细菌 <span class="math-inline">$\delta$</span> 小于半个格宽（<span class="math-inline">$|\delta| \le \text{ULP}(A)/2$</span>）就会当场蒸发。</p>
+<hr>
+<h4>三、更新比与 FP32 主权重双账本：救活反向最后一步“攒零破整”</h4>
+<p>即使梯度的计算与累加全部安然无恙，参数更新公式依然是一次<strong>大象（当前权重 <span class="math-inline">$w$</span>）与细菌（单步微调量 <span class="math-inline">$\eta g$</span>）的同框减法</strong>：
+<div class="math-block">$$
+w_{\text{new}} = w_{\text{old}} - \eta \cdot g
+$$</div></p>
+<p>工程上用<strong>更新比（Update Ratio）</strong> 衡量这一步迈得多大（注意：主刊第 2 讲正文里的 <span class="math-inline">$|\eta g|/|w|$</span>、沙盘里的 <span class="math-inline">$\Delta w / w$</span> 与排障清单中的 <span class="math-inline">$\|\eta \Delta w\|/\|w\|$</span>，均指单步实际更新步长与权重幅值之比）。</p>
+<p><strong>【严格数学推论】</strong> 沿用第 2 讲沙盘：取权重 <span class="math-inline">$w = 1.5 \in [1, 2)$</span>（<span class="math-inline">$e = 0$</span>）、学习率 <span class="math-inline">$\eta = 10^{-3}$</span>、梯度 <span class="math-inline">$g = 2.0$</span>，单步更新量 <span class="math-inline">$\eta g = 0.002$</span>，更新比为 <span class="math-inline">$0.002 / 1.5 \approx 1.33\times 10^{-3}$</span>。
+- <strong>在纯 <code>BF16</code> 下</strong>：<span class="math-inline">$e = 0$</span> 档的格宽 <span class="math-inline">$\text{ULP} = 2^{-7} = 0.0078125$</span>，<code>1.5</code> 左侧紧邻的下一个合法刻度是 <code>1.4921875</code>，<strong>半格舍入分界线在 <code>1.5 - 0.00390625 = 1.49609375</code></strong>（对应相对阈值 <span class="math-inline">$2^{-8} \approx 3.91\times 10^{-3}$</span>）。硬件算出真值 <code>1.498 &gt; 1.49609375</code>，松手后按最近偶数舍入（RNE）直接弹回 <strong><code>1.5</code></strong>，跑十万步旋钮纹丝不动！
+- <strong>救星：FP32 主权重（Master Weights）双账本</strong>：给每个参数在优化器后台维护一份 <code>FP32</code> 真身底账（半格门槛细至 <span class="math-inline">$2^{-24} \approx 5.96\times 10^{-8}$</span>），前台只留一份四舍五入复印出来的 <code>BF16</code> 便签干活：
+  - 第 1 步后：后台 <code>FP32</code> 底账精确记下 <span class="math-inline">$1.5 - 0.002 = \mathbf{1.498}$</span>（前台复印件暂仍为 <code>1.5</code>）；
+  - 第 2 步后：后台 <code>FP32</code> 底账蓄水至 <span class="math-inline">$1.498 - 0.002 = \mathbf{1.496} &lt; 1.49609375$</span>，跌破半格分界线！复印给前台的 <code>BF16</code> 工作权重立刻“咔哒”跳至 <strong><code>1.4921875</code></strong>，完成“攒零破整”。</p>
+<blockquote>
+<p><strong>为什么多存一份 <code>FP32</code> 主权重依然大幅省显存？</strong>
+<strong>【工程经验启发律】</strong> 训练显存的 <code>70% ~ 85%</code> 往往被每一层前向保留下来等待反向求导的<strong>中间特征图（激活值）</strong> 吃掉，而非权重本身。权重多存一份 <code>FP32</code> 只增加极小比例的静态开销，却换来全网激活值显存减半与 Tensor Core 翻倍算力。</p>
+</blockquote>
+<hr>
+<h4>四、AMP 黑白名单全景与雷达前端的“致命盲区”</h4>
+<p>现代框架的 <strong>AMP（Automatic Mixed Precision）</strong> 正是把上述分工自动化：</p>
+<p><pre class="code-sandpit"><code class="language-text">  [后台 FP32 主权重] ──① 复印成16位──&gt; [16位工作权重]
+         ▲                                    │
+         │ ④ 转回 FP32 更新 w_主 - η·g         ▼ ② 前向 autocast 黑白名单分流：
+         │                                    ├── 🟢 白名单 (Conv/Linear) -&gt; 16位飙车
+         │                                    └── 🔴 黑名单 (平方/sum/Softmax/Loss) -&gt; 自动升 FP32 保命
+         └────────── ③ 反向连乘求梯度 ─────────┘
+             (FP16 需 GradScaler 放大 Loss 防下溢；BF16 无需 GradScaler)</code></pre></p>
+<ul>
+<li><strong>为什么 <code>FP16</code> 配 <code>GradScaler</code> 而 <code>BF16</code> 不用？</strong> <code>FP16</code> 只有 5 位指数，微弱梯度在反向通道里极易跌破 <span class="math-inline">$6.1\times 10^{-5}$</span> 甚至下溢归零，因此出发前先把 <code>Loss</code> 放大 <span class="math-inline">$S$</span> 倍（如 <code>65536</code>）强行把所有梯度右移托举出非规格化零区，进后台 <code>FP32</code> 更新前再除以 <span class="math-inline">$S$</span> 还原；<code>BF16</code> 拥有 8 位指数，小梯度独享镜头不下溢，故无需 <code>GradScaler</code>。</li>
+<li><strong>落回雷达物理现实：为什么开了 <code>BF16-AMP + FP32 主权重</code>，弱目标依然可能阵亡？</strong>
+  因为海杂波或地物杂波（<code>256.0</code>）与低信杂比点目标（<code>+0.5</code>，线性幅度差约 <code>-54.2 dB</code>）<strong>在雷达天线采样进显卡前就已经物理叠加、同框存在</strong>了！当这帧数据跨入第 1 层被 AMP 放行进🟢白名单的 <code>BF16</code> 卷积核时，接口类型强转的瞬间 <code>256.5</code> 就已被粗刻度削平为 <code>256.0</code>。后台的 <code>FP32</code> 主权重救得了第 ④ 步，却救不活死在第 ② 步门口的目标——甚至如第 2 讲所示，连默认开启的 <code>TF32</code> 也会在第 1 层乘法器门口把 <code>23</code> 位尾数腰斩到 <code>10</code> 位。</li>
+</ul>
+<hr></div>
+      
+    </section>
+    
+    <section class="card visual">
+      <h2>【直观图解 · 机理透视】</h2>
+      
+      <div><p>下方交互式实验台内置了 <strong>IEEE 754 硬件级最近偶数舍入（RNE）仿真引擎</strong>（严格对齐 <code>BF16 / FP16 / TF32 / FP32</code> 的规格化与非规格化边界）：
+- <strong>实验一</strong>可直接对比“细菌独享特写”与“大象细菌同框半格死区”：点击四大预设或拖动滑块，观察红色半格死区随指数档位 <span class="math-inline">$e$</span> 与尾数位宽 <span class="math-inline">$m$</span> 的实时伸缩；
+- <strong>实验二</strong>在选定初始权重 <span class="math-inline">$w_0$</span> 与单步更新量 <span class="math-inline">$\eta g$</span> 后，同屏绘出 20 步内“纯 <code>BF16</code> 横盘冻结”与“<code>FP32</code> 主权重攒零破整触发前台跳格”的精确阶梯轨迹。</p>
+<h2><div class="interactive-lab-box"><div class="interactive-lab-head"><span class="interactive-lab-badge">🔬 可交互机理图解</span><strong class="interactive-lab-title">浮点自动变焦卡尺与 FP32 主权重双账本实验台</strong><a class="interactive-lab-open" href="demos/bf16_zoom_and_master_weights.html" target="_blank" rel="noopener">↗ 独立窗口打开</a></div><p class="interactive-lab-caption">点击“BF16 / FP16 / TF32 / FP32”按钮与四大场景预设，观察独享特写与同框半格死区如何决定信号生死；并在下方拖动单步更新量 η·g，验证 FP32 主权重首次破整跳格的精确步数。</p><iframe class="mechanism-demo-frame" data-demo-src="demos/bf16_zoom_and_master_weights.html" src="demos/bf16_zoom_and_master_weights.html" title="浮点自动变焦卡尺与 FP32 主权重双账本实验台" loading="lazy"></iframe></div></h2></div>
+      
+    </section>
+    
+    <section class="card quiz">
+      <h2>【实战应用巩固题】</h2>
+      
+      <div><h4>实战题 1：稀疏点目标 RD 图跨单元格梯度归约的“顺序吞噬”</h4>
+<p>某雷达距离-多普勒（RD）点目标检测网络在反向传播归约共享卷积核 <code>w</code> 的全图梯度时，前方大批杂波背景单元格已经累加出阶段性梯度和 <span class="math-inline">$S_{\text{bg}} = +98,304.0$</span>（提示：<span class="math-inline">$98,304 = 1.5 \times 2^{16}$</span>）。紧接着在特征图末尾扫到某弱目标主瓣对应的 <code>3</code> 个目标单元格，每个单元格各自产生梯度 <span class="math-inline">$g_{\text{tgt}} = -100.0$</span>。</p>
+<p>假设归约器处于纯 <code>BF16</code>（<code>1+8+7</code>，RNE 舍入）模式下，请定量计算以下三种归约策略最终得到的总梯度数值，并解释为何单看并不算小的 <code>-100.0</code> 梯度在第一种策略下会凭空消失：
+1. <strong>逐格顺序合入</strong>：<span class="math-inline">$(((S_{\text{bg}} \oplus (-100.0)) \oplus (-100.0)) \oplus (-100.0))$</span>；
+2. <strong>正负样本分桶先聚拢再合入</strong>：<span class="math-inline">$S_{\text{bg}} \oplus ((-100.0) \oplus (-100.0) \oplus (-100.0))$</span>；
+3. <strong>强制升维至 <code>FP32</code> 归约</strong>。</p>
+<h4>实战题 2：更新比核算与 FP32 主权重首次“破整跳格”步数预测</h4>
+<p>调试某一层权重时，当前权重初值为 <span class="math-inline">$w_0 = 6.0$</span>，采用无动量的标准梯度下降 <span class="math-inline">$w \leftarrow w - \eta g$</span>，学习率 <span class="math-inline">$\eta = 10^{-3}$</span>，且连续多步反向传播到该权重的梯度均稳定为 <span class="math-inline">$g = +3.0$</span>。</p>
+<p>请计算并回答：
+1. 当前单步更新比 <span class="math-inline">$|\eta g| / |w_0|$</span> 是多少？若不使用主权重、全程以纯 <code>BF16</code> 存储并更新，连续训练 10,000 步后该权重最终停留在多少？
+2. 若开启 AMP 的 <code>FP32</code> 主权重双账本机制，请算出 <code>BF16</code> 在 <code>6.0</code> 左侧紧邻的合法刻度值与半格舍入分界线，并精准预测：<strong>在第几步更新完成后</strong>，复印给前台的 <code>BF16</code> 工作权重会发生<strong>第一次跳变</strong>？跳变后的值是多少？</p>
+<h4>实战题 3：雷达杂波对消网络“BF16-AMP + GradScaler”无效排障</h4>
+<p>同事在训练高杂信比雷达杂波对消与弱目标检测网络时，开启了 <code>torch.amp.autocast(&#x27;cuda&#x27;, dtype=torch.bfloat16)</code> 并搭配了带 <code>FP32</code> 主权重的优化器，但弱目标召回率始终为 <code>0%</code>。同事打印了某一层某个微弱梯度值为 <span class="math-inline">$1.0 \times 10^{-6}$</span>，怀疑“<code>BF16</code> 尾数太粗导致小梯度下溢成 <code>0</code>”，于是给训练脚本加上了 <code>GradScaler(init_scale=65536.0)</code>，重跑后召回率依然为 <code>0%</code>。</p>
+<p>已知送入第 1 层卷积的某个强杂波旁目标采样点，由强杂波基座 <code>512.0</code> 与叠加其上的弱目标增量 <code>+1.5</code> 组成（总采样幅值为 <code>513.5</code>）。请结合硬件数值机理回答：
+1. 计算 <code>BF16</code> 单独存放 <span class="math-inline">$1.0 \times 10^{-6}$</span> 时所处的指数档位与 <code>ULP</code> 量级，评判同事的诊断及加 <code>GradScaler</code> 的做法是否合理；
+2. 定量算出采样点 <code>513.5</code> 跨入第 1 层 <code>BF16</code> 卷积核时的硬件实存数值，指出召回率归零的真正病灶；
+3. 若同事一怒之下直接关掉 AMP 退回 GPU 默认 <code>float32</code>（未修改任何后端标志），面对更微弱的目标采样点 <code>512.0 + 0.2 = 512.2</code> 时能否救活？请给出彻底保真的 PyTorch 修复写法。</p>
+<hr></div>
+      
+    </section>
+    
+    <section class="card answer">
+      <h2>【参考答案与深度解析】</h2>
+      
+      <details class="solution-drawer">
+        <summary>🔑 点击展开 / 收起结尾详细解析（建议先独立思考上方 3 道实战巩固题）</summary>
+        <div style="margin-top:8px;"><h4>实战题 1 解析</h4>
+<ol>
+<li><strong>破题切入点</strong>：看见“超大背景梯度和 + 末尾少量目标梯度 + 改变加法括号顺序”，立即定位为 <strong>第 1 讲“浮点加法结合律破产 / 跨单元格梯度归约吞噬”</strong>，先算 <span class="math-inline">$S_{\text{bg}}$</span> 在 <code>BF16</code> 下的 <code>ULP</code> 与半格门槛。</li>
+<li><strong>定量/机理推演</strong>：
+   - 定位大数档位：<span class="math-inline">$S_{\text{bg}} = 98,304.0 = 1.5 \times 2^{16} = 1.1_2 \times 2^{16}$</span>，稳居 <span class="math-inline">$[2^{16}, 2^{17})$</span> 档内（非边界幂次，左右两侧步长相同）。
+   - 计算 <code>BF16</code> 刻度：<span class="math-inline">$\text{ULP} = 2^{16 - 7} = 2^9 = \mathbf{512.0}$</span>，半格舍入死区门槛为 <span class="math-inline">$\text{ULP}/2 = \mathbf{256.0}$</span>。
+   - <strong>策略 ①（逐格顺序合入）</strong>：单格目标梯度绝对值 <span class="math-inline">$100.0 &lt; 256.0$</span>，未跨过半格门槛。第一步 <span class="math-inline">$98,304.0 \oplus (-100.0)$</span> 硬件算出 <span class="math-inline">$98,204.0$</span> 后直接四舍五入退回 <code>98,304.0</code>；后面两次同样退回。最终结果 <strong><code>98,304.0</code></strong>，3 个目标单元格的梯度信号 <strong>100% 被大数吃光</strong>！
+   - <strong>策略 ②（分桶先聚拢再合入）</strong>：先同量级合并 3 个目标梯度：<span class="math-inline">$(-100.0) \oplus (-100.0) \oplus (-100.0) = -300.0$</span>（位于 <span class="math-inline">$[-512, -256)$</span> 档，<span class="math-inline">$\text{ULP} = 2^{8-7} = 2.0$</span>，零损失）；再与大数相加 <span class="math-inline">$98,304.0 \oplus (-300.0)$</span>，真值 <code>98,004.0</code> 距 <code>98,304.0</code> 偏离了 <code>300.0 &gt; 256.0</code>，跨过半格分界线，吸附到左侧紧邻 <code>BF16</code> 刻度 <span class="math-inline">$98,304.0 - 512.0 = \mathbf{97,792.0}$</span>（虽然有舍入量化误差，但成功保住了目标方向！）。
+   - <strong>策略 ③（升维至 <code>FP32</code> 归约）</strong>：<code>FP32</code> 在 <span class="math-inline">$2^{16}$</span> 档的 <span class="math-inline">$\text{ULP} = 2^{16 - 23} = 2^{-7} = 0.0078125$</span>，精确输出真值 <strong><code>98,004.0</code></strong>。</li>
+<li><strong>工程落地与避坑提示</strong>：在点目标占全图比例低于 <span class="math-inline">$10^{-4}$</span> 的雷达检测损失函数（如 Focal Loss / BCE）中，<strong>严禁</strong>在 <code>bf16/fp16</code> 张量上直接对空间维做 <code>.sum()</code> 或 <code>.mean()</code> 归约；应先将 logits 与目标掩码显式 <code>.float()</code> 升至 <code>FP32</code> 计算损失，或对正样本单元格与负样本单元格<strong>分别独立归约后再合并</strong>。</li>
+</ol>
+<h4>实战题 2 解析</h4>
+<ol>
+<li><strong>破题切入点</strong>：抓住关键词“无主权重纯 <code>BF16</code> 更新”与“双账本首次跳变步数”，直接核算权重 <span class="math-inline">$w_0$</span> 所在二进制档位的半格分界线。</li>
+<li><strong>定量/机理推演</strong>：
+   - 单步更新量：<span class="math-inline">$\eta g = 10^{-3} \times 3.0 = \mathbf{0.003}$</span>。
+   - <strong>更新比</strong>：<span class="math-inline">$\frac{|\eta g|}{|w_0|} = \frac{0.003}{6.0} = \mathbf{5.0 \times 10^{-4}}$</span>。
+   - 定位 <code>BF16</code> 档位：<span class="math-inline">$6.0 = 1.5 \times 2^2 \in [4.0, 8.0)$</span>，即指数 <span class="math-inline">$e = 2$</span>。该档位下 <span class="math-inline">$\text{ULP} = 2^{2 - 7} = 2^{-5} = \mathbf{0.03125}$</span>，半格舍入门槛为 <span class="math-inline">$\text{ULP}/2 = \mathbf{0.015625}$</span>（对应相对更新比门槛 <span class="math-inline">$0.015625 / 6.0 \approx 2.60 \times 10^{-3}$</span>）。
+   - <strong>纯 <code>BF16</code> 结局</strong>：由于更新比 <span class="math-inline">$5.0 \times 10^{-4} &lt; 2.60 \times 10^{-3}$</span>（即 <span class="math-inline">$0.003 &lt; 0.015625$</span>），每步 <code>6.0 - 0.003 = 5.997</code> 均弹回 <code>6.0</code>，跑 10,000 步权重依然是 <strong><code>6.0</code></strong>。
+   - <strong>双账本跳变预测</strong>：<code>6.0</code> 左侧紧邻合法 <code>BF16</code> 刻度为 <span class="math-inline">$6.0 - 0.03125 = \mathbf{5.96875}$</span>，半格舍入分界线为 <span class="math-inline">$6.0 - 0.015625 = \mathbf{5.984375}$</span>。<ul>
+<li>累计减去的量需要<strong>严格超过 <code>0.015625</code></strong>（因为当差值恰好等于分界线时，需看偶数位奇偶性；此处 <span class="math-inline">$0.015625 / 0.003 \approx 5.208$</span> 步）：</li>
+<li>第 5 步后：<code>FP32</code> 主权重为 <span class="math-inline">$6.0 - 5 \times 0.003 = 5.985 &gt; 5.984375$</span>，前台复印仍为 <code>6.0</code>；</li>
+<li><strong>第 6 步后</strong>：<code>FP32</code> 主权重降至 <span class="math-inline">$6.0 - 6 \times 0.003 = 5.982 &lt; 5.984375$</span>，首次跨过半格分界线！复印给前台的 <code>BF16</code> 工作权重<strong>第一次跳变为 <code>5.96875</code></strong>。</li>
+</ul>
+</li>
+<li><strong>工程落地与避坑提示</strong>：权重数值越大（如深层未归一化的大权重或较大的 Bias），在相同更新步长 <span class="math-inline">$\eta g$</span> 下的<strong>绝对 <span class="math-inline">$\text{ULP}$</span> 越粗、更新比越小</strong>，越容易陷入更新停滞。任何 <code>BF16</code> / <code>FP16</code> 混合精度训练，优化器内部状态与参数更新必须驻留在 <code>FP32</code> 主权重上。</li>
+</ol>
+<h4>实战题 3 解析</h4>
+<ol>
+<li><strong>破题切入点</strong>：同时考察“独享小梯度是否下溢”与“前向物理同框入口截断 + Tensor Core 默认 <code>TF32</code> 暗礁”。</li>
+<li><strong>定量/机理推演</strong>：
+   - <strong>① 评判同事诊断与 <code>GradScaler</code></strong>：<span class="math-inline">$1.0 \times 10^{-6}$</span> 落在 <span class="math-inline">$[2^{-20}, 2^{-19})$</span> 区间（<span class="math-inline">$2^{-20} \approx 9.54 \times 10^{-7}$</span>，<span class="math-inline">$e = -20$</span>），远高于 <code>BF16</code> 最小规格化指数 <code>-126</code>。在此特写档位下，<span class="math-inline">$\text{ULP}_{\text{BF16}} = 2^{-20 - 7} = 2^{-27} \approx \mathbf{7.45 \times 10^{-9}}$</span>，独享存储精度高达约 <code>0.7%</code>，<strong>既没有下溢也没有被截断成 <code>0</code></strong>。同事把前向吞噬误诊为梯度下溢，对 <code>BF16</code> 加 <code>GradScaler</code> 属于对症错位，自然完全无效。
+   - <strong>② 真正死因（前向第 1 层入口同框吞噬）</strong>：采样点 <code>513.5</code> 位于 <span class="math-inline">$[512, 1024) = [2^9, 2^{10})$</span> 档（<span class="math-inline">$e = 9$</span>）。<code>BF16</code> 在该档 <span class="math-inline">$\text{ULP} = 2^{9-7} = \mathbf{4.0}$</span>，半格死区门槛 <span class="math-inline">$\mathbf{2.0}$</span>。弱目标增量 <code>1.5 &lt; 2.0</code>，在跨进第 1 层 <code>BF16</code> 卷积大门的瞬间就被硬件削平为 <strong><code>512.0</code></strong>！目标信号在入口即已物理蒸发，后端优化器就算有 <code>FP32</code> 主权重也无计可施。
+   - <strong>③ 关掉 AMP 后 <code>512.2</code> 的结局</strong>：在 Ampere 及更新架构的 GPU 上，直接退回默认 <code>float32</code> 会静默触发 Tensor Core 的 <strong><code>TF32</code>（<code>1+8+10</code>）</strong> 计算态！在 <span class="math-inline">$e = 9$</span> 档位，10 位尾数的 <code>TF32</code> 格宽为 <span class="math-inline">$\text{ULP}_{\text{TF32}} = 2^{9-10} = \mathbf{0.5}$</span>，半格门槛 <strong><code>0.25</code></strong>。对于 <code>512.2</code>（增量 <code>0.2 &lt; 0.25</code>），<code>TF32</code> 在乘法器入口同样把它削回 <strong><code>512.0</code></strong>，<strong>依然救不活！</strong></li>
+<li><strong>工程落地与避坑提示</strong>：针对高杂信比雷达前端杂波对消与特征提取层，必须双管齐下锁死严格 IEEE <code>FP32</code>（甚至前端滤波用 <code>FP64</code>）：</li>
+<li>在前端杂波抑制模块上显式局部关闭混合精度：<code>with torch.amp.autocast(&#x27;cuda&#x27;, enabled=False): out = frontend(x.float())</code>；</li>
+<li>在程序初始化入口彻底禁用 <code>TF32</code> 隐式截断：
+      <code>torch.backends.cuda.matmul.allow_tf32 = False</code> 与 <code>torch.backends.cudnn.allow_tf32 = False</code>（或调用 <code>torch.set_float32_matmul_precision(&quot;highest&quot;)</code>）。</li>
+</ol></div>
+      </details>
+      
+    </section>
+    
+
+    <div class="footer-nav">
+      <a href="../../supplements.html">🗂️ 子刊专栏</a>
+      <a href="../../L02/mobile.html">📖 主刊第 2 讲</a>
+    </div>
+  </main>
+
+  <script src="../../assets/katex/katex.min.js"></script>
+  <script src="../../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      syncAllDemosTheme(document.documentElement.getAttribute('data-theme') || 'light');
+    });
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, (doc.scrollTop / max) * 100) : 0;
+      document.getElementById("pbar").style.width = pct + "%";
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncAllDemosTheme(theme) {
+      var frames = document.querySelectorAll('.mechanism-demo-frame');
+      frames.forEach(function (fr) {
+        if (fr.contentWindow) {
+          fr.contentWindow.postMessage({ type: 'dl-course-theme', theme: theme }, '*');
+          fr.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+        }
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data) return;
+      if (ev.data.type === 'dl-course-height' || ev.data.type === 'radar-digest-height') {
+        var h = Number(ev.data.height || 0);
+        if (h > 120 && h < 3000) {
+          var frames = document.querySelectorAll('.mechanism-demo-frame');
+          frames.forEach(function (fr) {
+            if (fr.contentWindow === ev.source) {
+              fr.style.height = (h + 12) + 'px';
+            }
+          });
+        }
+      }
+    });
+    document.querySelectorAll('.mechanism-demo-frame').forEach(function (fr) {
+      fr.addEventListener('load', function () {
+        syncAllDemosTheme(document.documentElement.getAttribute('data-theme') || 'light');
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1e2f' : '#0f2942');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      syncAllDemosTheme(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+</body>
+</html>
