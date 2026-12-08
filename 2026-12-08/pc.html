@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雷达前沿技术日报｜2026-12-08（电脑精读版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm: #ea580c;
+      --warm-soft: #fff7ed;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --surface: #131a27;
+      --surface-soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm: #f09c5a;
+      --warm-soft: #2a1d14;
+      --green: #58c987;
+      --green-soft: #12281e;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 16px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .layout {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 24px 60px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: 6px 0; }
+    .sidebar a { color: var(--text); display: block; padding: 4px 8px; border-radius: 6px; }
+    .sidebar a:hover { background: var(--surface-soft); text-decoration: none; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero-summary {
+      border-left: 5px solid var(--accent);
+      background: var(--surface);
+    }
+    .hero-summary h1 { margin: 0 0 8px; font-size: 24px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 16px; font-size: 13.5px; color: var(--muted); }
+    .tag {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    h2.sec-title {
+      font-size: 18px;
+      margin: 28px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .callout-blue { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    .callout-warm { background: var(--warm-soft); border-left: 4px solid var(--warm); }
+    .callout-green { background: var(--green-soft); border-left: 4px solid var(--green); }
+    .figure-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    [data-theme="dark"] .figure-box { background: var(--surface-soft); }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
+    [data-theme="dark"] .figure-box img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .figure-caption { font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: left; }
+    .mermaid-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--surface-soft); }
+    .formula-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 18px 0;
+      background: var(--surface-soft);
+    }
+    .formula-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .formula-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .formula-lead {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      margin: 8px 0 12px;
+    }
+    .formula-math {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 20px 24px;
+      border-radius: 10px;
+      overflow-x: auto;
+      text-align: center;
+      margin: 12px 0 14px;
+      font-size: 1.24em;
+      line-height: 1.9;
+    }
+    .formula-math .katex-display { margin: 0.2em 0; }
+    .step-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.85;
+    }
+    .step-badge {
+      flex-shrink: 0;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+    table.symbol-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table.symbol-table th, table.symbol-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.symbol-table th { background: var(--surface-soft); font-weight: 700; }
+    .sym-chip {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 1.06em;
+      white-space: nowrap;
+    }
+    .bilingual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 14px 0;
+    }
+    .lang-pane {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      font-size: 14.5px;
+    }
+    .lang-pane h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
+    }
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+    .takeaway-cell {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .takeaway-cell .tk-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .takeaway-cell.tk-pain .tk-label { color: var(--warm); }
+    .takeaway-cell.tk-gain .tk-label { color: var(--green); }
+    .primer-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .glossary-term {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .glossary-cue {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 3px 8px;
+      display: inline-block;
+    }
+    .demo-card {
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 16px 0 22px;
+      background: var(--surface-soft);
+    }
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .demo-guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0 12px;
+      font-size: 14px;
+    }
+    .demo-guide ol {
+      margin: 4px 0 0;
+      padding-left: 20px;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      display: block;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .vc-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      background: var(--surface-soft);
+    }
+    .vc-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .vc-what {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .vc-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .bilingual-grid { grid-template-columns: 1fr; }
+      .takeaway-grid { grid-template-columns: 1fr; }
+      .vc-compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">📡 雷达前沿技术日报</span>
+      <span class="pill">2026-12-08｜电脑精读版</span>
+      <span style="font-size: 13px; color: var(--muted);">预计阅读 14 分钟</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">📚 归档首页</a>
+      <a class="btn" href="../kb.html">🔍 知识库</a>
+      <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>📑 本期精读大纲</h4>
+      <ul>
+        <li><a href="#summary">今日主线概览</a></li>
+        
+        <li><a href="#deep-1">精讲 1：RaDiGen：基于多通道条件扩散的雷达数据生成框架与复数回波反演分析</a></li>
+        
+        <li><a href="#takeaway-1">↳ 30秒先抓重点</a></li>
+        
+        
+        <li><a href="#primer-1">↳ 零基础场景补课</a></li>
+        
+        <li><a href="#visual-1">↳ 交互仿真与图解</a></li>
+        
+        <li><a href="#value-1">↳ 拿到怎么用（闭环）</a></li>
+        
+        <li><a href="#intuition-1">↳ 深入机理直觉</a></li>
+        <li><a href="#example-1">↳ 对照小算例</a></li>
+        <li><a href="#connect-1">↳ 雷达研究结合点</a></li>
+        <li><a href="#formula-1">↳ 公式与符号拆解</a></li>
+        <li><a href="#translate-1">↳ 中英对照翻译</a></li>
+        
+        <li><a href="#quick-reads">前沿速览（3 篇）</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <section class="card hero-summary" id="summary">
+        <h1>分距离门多通道扩散生成雷达回波，并定量揭示跨门相位模糊与汉明窗反演放大陷阱</h1>
+        <div class="meta-row">
+          <span>📅 日期：2026-12-08</span>
+          <span>🧠 深度精讲：1 篇</span>
+          <span>⚡ 前沿速览：3 篇</span>
+        </div>
+      </section>
+
+      
+      <article class="card" id="deep-1">
+        <div class="meta-row">
+          <span class="pill">深度精讲 1</span>
+          <span class="tag">相关度 ★★★★★</span>
+          <span class="tag">重要性 ★★★★☆</span>
+          
+          <span class="tag">雷达数据生成</span>
+          
+          <span class="tag">多通道条件扩散</span>
+          
+          <span class="tag">微多普勒</span>
+          
+          <span class="tag">FMCW复数回波</span>
+          
+          <span class="tag">相位恢复</span>
+          
+        </div>
+
+        <h1 style="margin: 6px 0 4px; font-size: 24px;">RaDiGen：基于多通道条件扩散的雷达数据生成框架与复数回波反演分析</h1>
+        <p style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">RaDiGen: Radar Data Generation via Multi-Channel Conditional Diffusion</p>
+        <div class="meta-row">
+          <span>👤 Anming Bai, Wei Ren, Huageng Liu, Shaoqiang Chang 等</span>
+          <span>🗓️ 2026-12-04</span>
+          <a href="https://arxiv.org/abs/2612.07217" target="_blank" rel="noopener">🔗 原文链接</a>
+          
+          <a href="https://arxiv.org/pdf/2612.07217.pdf" target="_blank" rel="noopener">📄 PDF 下载</a>
+          
+        </div>
+
+        <div class="callout callout-blue">
+          <strong>🎯 为什么今天精讲这篇：</strong>深度学习做雷达目标检测与人体感知最大的拦路虎是「实采复数数据太贵、长尾工况（弱目标/罕见视角/不同距离速度）凑不齐」。传统生成方法陷入两难：直接生成原始复数回波太难、满屏伪影；只生成压扁后的单张微多普勒图又丢光了距离信息、没法反演回原始回波。今天这篇来自北京理工大学与香港城市大学的工作，用「分距离门 STFT + 16 通道联合扩散」打通了高保真生成，更难得的是在复数回波反演实验里毫不掩饰地算清了「跨距离门相对相位模糊」和「汉明窗端点除法放大」两大物理雷区——对任何想用生成式 AI 做雷达增广或复数信号建模的研究生来说，这是一堂不可多得的信号处理与扩散模型交叉示范课。
+        </div>
+
+        
+        <h2 class="sec-title" id="takeaway-1">⚡ 30 秒先抓重点（因果一眼看懂）</h2>
+        <div class="takeaway-grid">
+          <div class="takeaway-cell tk-pain">
+            <span class="tk-label">1. 老方法卡在哪里（痛点现场）</span>
+            <div>直接生成原始复数雷达回波太难、满屏伪影；把所有距离压成一张微多普勒图虽好画，却把目标在哪一米彻底丢光。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">2. 这篇加了什么关键动作（核心加料）</span>
+            <div>先对每个距离门分别算微多普勒谱并叠成 16 通道张量，再用单个条件扩散 U-Net（2 步 DDIM）联合生成全部距离门。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">3. 拿到输出后下游怎么用</span>
+            <div>拿到 16 通道张量可直接定向补齐稀缺距离、速度与视角样本；若要反演原始复数波形，必须补跨门相位约束并规避窗函数端点放大。</div>
+          </div>
+          <div class="takeaway-cell tk-gain">
+            <span class="tk-label">4. 最终换来的直观收益</span>
+            <div>比直接生成复数回波的 SSIM 从 0.3005 跃升至 0.8149（2.7 倍），线性幅度相对 L2 误差骤降 8.2 倍。</div>
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="primer-1">🛰️ 零基础场景补课：先看懂现场：一台 FMCW 雷达吐出来的「原始复数回波」到底长什么样？</h2>
+        <div class="primer-box">
+          
+          <p style="margin: 0 0 10px;">想象一台 24 GHz 调频连续波（FMCW）雷达正对着一名走路的行人连续发射线性扫频电磁波（Chirp）。每发完一束扫频波并混频去斜，接收机在极短时间内采下 16 个复数点——这叫「快时间（Fast Time）」，它里面藏着目标离雷达有多远；接着雷达在 1 秒多钟里连续发 1065 束这样的波——这叫「慢时间（Slow Time）」，相邻波束之间微小的相位变化藏着人体躯干和四肢摆动的速度。把这 16×1065 个带实部（I）和虚部（Q）的复数排成一张二维矩阵，就是雷达的「原始复数回波」。它是所有下游任务的源头：往左一算能出距离-多普勒（RD）谱和 CFAR 检测，往右一算能出微多普勒步态图或呼吸心跳相位。</p>
+          
+          <p style="margin: 0 0 10px;">要从这张原始复数矩阵里看清人在哪、怎么动，雷达信号处理分两步走：第一步先沿快时间乘一个两头低中间高的「汉明窗」（压低距离旁瓣）再做 16 点 FFT，把空间切成 16 个「距离门」（论文带宽 30 MHz，每门宽 5 米，例如第 5 门对应 20~25 米）；第二步在每个距离门里沿慢时间滑窗做短时傅里叶变换（STFT），就能看见像心电图一样的亮色曲线——这就是「微多普勒脊线」（左脚迈步时速度猛冲上去、落地时掉下来，画出一道道拱门）。</p>
+          
+          <p style="margin: 0 0 10px;">现在问题来了：训练雷达深度学习检测/识别模型缺数据，我们想让扩散模型按条件标签（比如「身高 1.7m、距离 20m、左脚」）批量生成逼真的雷达数据。老办法有两种翻车路线：路线一让神经网络直接吐出 16×1065 的原始复数 I/Q 矩阵，可 I/Q 是高速振荡的复数波，网络稍微学歪一点相位，算出来的微多普勒图就满屏竖条噪点；路线二把 16 个距离门粗暴相加压成 1 张普通二维图片来画，画起来是轻松了，但目标究竟在第 5 门还是第 12 门的信息被彻底抹平，再也回不到多距离门或原始复数域。</p>
+          
+          
+          <div class="glossary-grid">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">距离门（Range Bin）</div>
+              <div>雷达按距离切出来的等宽「抽屉」（本文每门 5 米，共 16 门），目标走到哪一米，回波能量就主要落在对应编号的抽屉里。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台「阶段 A」左侧柱状图里的 1~16 号柱子，点击任意一根就能切换看那一门的微多普勒图</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">微多普勒时频脊线（Micro-Doppler Ridge）</div>
+              <div>人体四肢摆动或旋翼转动引起的瞬时速度随时间起伏的亮带曲线，横轴是时间、纵轴是径向速度。</div>
+              
+              <div class="glossary-cue">👀 对应「阶段 A」右侧热力图里亮黄色的周期拱形亮带（左脚剧烈起伏、头部几乎平直）</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">跨距离门相对相位模糊（Cross-Bin Phase Ambiguity）</div>
+              <div>只看每个距离门的 STFT 幅度图时，给不同距离门各自乘上任意常数旋转相位，幅度图纹丝不动，但拼回快时间复数波形时会严重错乱。</div>
+              
+              <div class="glossary-cue">👀 对应「阶段 B」拖动 ±Δφ 滑块时：左视窗幅度谱完全不变，右视窗蓝红两条复数波形却迅速撕裂</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">汉明窗端点逆放大（Inverse Hamming Amplification）</div>
+              <div>正变换加汉明窗时把首尾两个快时间点压到了 0.08 倍；反演做除法去窗时，这两个点上只要混进一点相位残差，就会被猛放大 12.5 倍（能量 156 倍）。</div>
+              
+              <div class="glossary-cue">👀 对应「阶段 B」右上柱状图里最左 0 号和最右 15 号冲天飙红的柱子</div>
+              
+            </div>
+            
+          </div>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="visual-1">🧪 动手看懂：交互仿真演示与原理图解</h2>
+        
+        <div class="demo-card">
+          <div class="demo-head">
+            <div>
+              <span class="pill">机理实验台 + 物理反演对照</span>
+              <strong style="font-size: 16.5px; margin-left: 8px;">RaDiGen 两阶段仿真实验台：16 距离门多通道生成 × 跨门相位与汉明窗爆炸诊断</strong>
+            </div>
+            <a class="btn" href="demos/radigen_pipeline_lab.html" target="_blank" rel="noopener">⛶ 新窗口全屏演练</a>
+          </div>
+          <div style="font-size: 14.5px; color: var(--muted);">基于论文 Table II 真实 24 GHz FMCW 参数（16 距离门、Hamming 窗、Kaiser STFT、32 步独立 Griffin-Lim）驱动，先交互对比三种正向生成路线，再亲手拖动跨门相位失配滑块与逆汉明窗开关，看清为何幅度谱几乎完美、复数回波却会爆炸。</div>
+          <div class="demo-guide">
+            <strong>👀 推荐按这几步观察：</strong>
+            <ol>
+              
+              <li>在「阶段 A」依次切换 P1 左脚 / P4 右前臂 / P6 头部，观察为什么运动最剧烈的左脚最难生成（论文 SSIM 0.7397），平稳的头部最容易（0.8946）。</li>
+              
+              <li>在「阶段 A」点击左侧 16 距离门柱状图中的空白门（如 #12）与主能量门（如 #6），对比 RaDiGen 精准输出弱底噪 vs 老方法2（距离聚合单图）永远吐出同一张混杂图。</li>
+              
+              <li>切到「阶段 B」，先点击「① 参考相位」，再慢慢向右拖动 ±Δφ 滑块到 180°：盯住左图 STFT 幅度误差始终为 0.0000，而右图首尾端点柱子（k=0, 15）疯狂飙红。</li>
+              
+              <li>最后点击「③ 独立 Griffin-Lim + 逆汉明窗」，并反复切换「逆汉明窗补偿 D_w⁻¹ 开/关」，亲眼目睹 1/0.08 = 12.5× 除法如何把首尾能量从 30% 瞬间引爆到 68% 以上。</li>
+              
+            </ol>
+          </div>
+          <iframe
+            class="demo-frame"
+            data-demo-id="radigen_pipeline_lab"
+            src="demos/radigen_pipeline_lab.html"
+            title="RaDiGen 两阶段仿真实验台：16 距离门多通道生成 × 跨门相位与汉明窗爆炸诊断"
+            style="height: 660px;"
+            loading="eager"
+          ></iframe>
+        </div>
+        
+
+        
+        <div class="figure-box">
+          <img src="figures/sim_multichannel_pipeline.png" alt="Python 数值仿真：RaDiGen 多通道距离-微多普勒表征 vs 传统路线对比（教学示意）" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 1｜Python 数值仿真：RaDiGen 多通道距离-微多普勒表征 vs 传统路线对比（教学示意）：</strong>在 24 GHz FMCW（ΔR=5 m, 16 距离门）真实信号链路仿真上对比三种生成路线：(a)-(c) 展示主距离门微多普勒谱，直接复数生成易产生竖条伪影与低对比度，而 RaDiGen 保留了清晰的步态拱形脊线；(d) 展示 16 距离门能量占比，证明分距离门多通道避免了传统聚合单图（橙虚线）丢失距离维的硬伤；(e) 对比三个部位的径向速度剧烈度，直观解释论文 Table IV 中 P6(0.8946) > P4(0.8104) > P1(0.7397) 的难度排序。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/sim_phase_hamming_explosion.png" alt="Python 数值仿真：跨距离门相位模糊 × 汉明窗逆补偿端点放大效应（教学示意）" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 2｜Python 数值仿真：跨距离门相位模糊 × 汉明窗逆补偿端点放大效应（教学示意）：</strong>真实复现论文 Section V-B 与 VII-D 的反演物理机理：(a) 随着跨门随机相位失配 ±Δφ 增至 180°，重算分门 STFT 幅度误差始终贴着 0 轴（绿线完全隐身），但复数回波相对 L2 误差在开启逆汉明窗后飙升至 2.89；(b) 运行 32 步独立分门 Griffin-Lim 后，去窗前首尾快时间点占比已抬升至 30.3%，再除以汉明窗边缘系数 0.08（幅度放大 12.5 倍）后，0 号与 15 号点瞬间吞噬 68.3% 能量，复数误差从 1.36 炸至 5.07（与论文实测 1.53→7.45 同理）。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/fig1_paper_backbone_ssim.png" alt="论文原实验数据：基础测试集生成质量 SSIM 对比（Tables III & V）" />
+          <div class="figure-caption">
+            
+            <strong>图 3｜论文原实验数据：基础测试集生成质量 SSIM 对比（Tables III & V）：</strong>严格摘自论文 Table III 与 Table V（基础测试集 90 个样本、统一 50,000 步训练与 2 步 DDIM 采样）：直接生成原始复数回波的 SSIM 仅 30.05%，转为分距离门多通道微多普勒张量后全面飙升；在同规模三种扩散去噪骨干中，U-Net（81.49%）大幅领先 ResNet（62.06%）与 DiT（54.35%）。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/fig2_paper_interp_matrix.png" alt="论文原实验数据：扩展集无插值与 5 组单参数插值 SSIM 对比（Table VII）" />
+          <div class="figure-caption">
+            
+            <strong>图 4｜论文原实验数据：扩展集无插值与 5 组单参数插值 SSIM 对比（Table VII）：</strong>严格摘自论文 Table VII（扩展数据集：无插值 250 场景 + 5 组单参数插值各 60 场景）：RaDiGen 在全部 6 组测试中场景级 SSIM 全面超过训练集最近邻检索（Retrieval），其中在最考验动态泛化的步行速度插值组领先幅度最大（0.5676 vs 0.3357）。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="value-1">⚙️ 核心闭环：为什么加它？拿到之后到底怎么用？</h2>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作一：按物理条件定向「造血」，补齐稀缺距离/速度/视角下的雷达训练样本</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>一个只需 2 步 DDIM 采样、支持连续物理条件向量 c（身高、步速、初始距离、观测视角、雷达高度、部位类别）的多通道微多普勒生成器，直接输出形状为 (16, 80, 106) 的完整距离-时频张量。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>面对实采雷达数据集里的「长尾空白」（例如没采过 18.75 m 距离、37.5° 斜角或 0.9 m/s 慢走的人体/目标），只能用最近邻检索硬凑旧样本，或用传统单图 GAN 盲目画图，结果频谱结构严重失真（检索在步速插值组 SSIM 仅 0.3357、活跃门幅度误差高达 0.6667）。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>将缺失的物理工况参数送入条件编码器，通过 2 步确定性 DDIM 批量合成对应 16 通道张量并按比例混入训练集，用来扩充微多普勒分类器或跨距离门检测网络的训练分布。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>在扩展数据集全部 6 组（含 5 组未见参数插值）评测中，RaDiGen 的场景级 SSIM 全面压过训练集检索（无插值 0.7423 vs 0.5904；步速插值 0.5676 vs 0.3357，活跃门幅度误差从 0.6667 压低至 0.1311），且 2 步采样推理极快。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作二：保留完整 16 距离门通道结构，直接对接下游多距离门联合感知与距离-多普勒任务</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>各距离门共享统一全局 dB 归一化尺度的多通道张量，既保留每个距离门内的清晰微多普勒脊线，又精确保留了跨 16 个距离门的目标能量分配剖面（全测试集能量占比 L1 误差仅 0.0737）。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>传统雷达生成方法把全部距离门累加聚合成单张微多普勒图片，一旦压扁就永久失去了「目标在第几距离门、是否跨距离门迁徙、主门与邻门信杂比落差多少」的全部距离维信息，无法服务距离感知检测或跨门跟踪。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>把生成张量经式 (12) 逆映射回线性幅度后，可直接按通道维统计距离剖面、提取活跃距离门能量特征，或拼接成「距离 × 多普勒 × 慢时间」三维立方体送入 3D-CNN / Range-Doppler 检测头。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>相比直接生成复数回波路线，线性 STFT 幅度相关系数高达 0.9962、相对 L2 误差由 0.7689 骤降至 0.0935，能准确再现目标跨距离门移动时的能量转移趋势（如论文 Fig. 10 在 25 m 处第 4 门能量衰减、第 3 门上升）。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作三：用论文的「双陷阱诊断」为复数回波反演链路排雷，避免被低幅度误差误导</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>论文严格证明了跨距离门相位模糊定理（式 15–17）与汉明窗边缘除法放大机理，并用对照实验量化了「参考相位（误差 0.1514）」与「独立分门 Griffin-Lim（误差 7.0274）」之间的断崖差异。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>很多雷达工程实践者看到「生成谱图 SSIM 很高、Griffin-Lim 重算 STFT 幅度误差只有 0.14」，就误以为反演出来的原始复数回波 X 已经可以放心喂给相干脉冲积累、波束形成或 CFAR 复数检测器，结果快时间首尾端点暗藏 91.4% 畸变能量，导致下游相干处理全线崩盘。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>下游若只需要幅度/能量谱（如微多普勒识别、非相干检测），直接在多通道张量域消费，完全跳过复数反演；若必须重建原始复数回波 X，则必须在生成阶段引入跨距离门相位差约束（或联合预测复数实虚部/相位差），并在逆加窗时改用正则化逆窗或避免硬除以极小边缘窗系数。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>彻底避免将伪劣反演复数数据污染下游相干雷达算法，同时指明了下一代「相位感知多通道雷达扩散模型」最精准的工程改进靶点。</div>
+        </div>
+        
+        
+
+        <h2 class="sec-title" id="intuition-1">💡 深入机理直觉与架构流图</h2>
+        
+        <p>RaDiGen 的核心设计哲学非常像「给音频做分轨多通道制作，而不是直接手绘声波波形」。原始 FMCW 去斜复数回波 $X \in \mathbb{C}^{16 \times 1065}$ 就像一段把 16 个不同距离层里的声音全部混在一起的高频振荡波形——距离信息和多普勒速度信息以乘性复指数紧紧缠绕，让扩散模型直接去噪原始实部和虚部，相当于让画家闭着眼睛靠手抖画声波，结果稍微偏一点点相位，变换回频域就糊成竖条噪点（SSIM 暴跌到 0.3005）。</p>
+        
+        <p>RaDiGen 的聪明之处在于「拆得恰到好处」：它先用标准的雷达距离维加窗 FFT 把混合回波干净地拆成 16 个距离门（类似把交响乐拆成 16 条独立乐器音轨），再对每一条距离门单独做慢时间 STFT 变成二维时频图，并把这 16 张图原封不动地堆成 16 个通道（加上 2 个坐标位置通道共 18 通道）喂给同一个 U-Net 扩散模型。这样一来，高难度的复数振荡变成了平滑直观的亮色轨迹，U-Net 借助卷积与瓶颈自注意力，能同时看清「主脊线怎么摆」以及「能量怎么在相邻距离门之间同步搬家」，配合 $v$-预测目标和 $L_1 + L_{\mathrm{SSIM}} + L_{\mathrm{grad}}$ 结构损失，竟然只用 2 步 DDIM 就能把 16 通道张量画到 SSIM = 0.8149！</p>
+        
+        <p>更令人佩服的是作者的科学诚实度：把 16 通道幅度张量造漂亮之后，他们并没有含糊宣称「反变换回去就能完美得到原始复数雷达回波」，而是像法医一样做了严格的消融解剖。他们发现：只要借用真实参考相位，生成的幅度张量反演出的复数回波误差只有 0.1514；可一旦在真实推理时没有参考相位、改用传统的分距离门 Griffin-Lim 迭代猜相位，尽管反演回波再算一次 STFT 幅度误差只有 0.1392（看起来几乎完美），真正的复数波形误差却瞬间飙到 7.0274！罪魁祸首正是两大物理效应叠加：第一，各距离门独立猜相位各自差了一个任意常数相角 $e^{j\phi_r}$，单门 STFT 幅度完全看不出这个相位差，可做逆 Range-FFT 跨门叠加时就会互相打架；第二，正变换时为了压旁瓣乘了汉明窗（首尾端点系数只有 0.08），反演做逆加窗除法 $D_w^{-1}$ 时，把跨门相位打架泄露到快时间首尾两点的残差直接放大了 12.5 倍（能量放大 156 倍），直接把 91.4% 的能量挤爆在首尾两个采样点上！</p>
+        
+        <ul>
+          
+          <li>【分距离门多通道微多普勒张量】对去斜 FMCW 回波先做快时间汉明加窗 Range-FFT，再对 16 个距离门各自独立做慢时间 Kaiser-STFT 并采用全局分位点归一化，彻底消除传统距离聚合导致的距离信息丢失。</li>
+          
+          <li>【共享条件 16 通道联合扩散 + 2 步 DDIM】把 16 个距离门谱图拼接多普勒/慢时间归一化坐标通道送入 U-Net 去噪器，所有通道共享同一物理条件嵌入 $c=(p,g)$，采用 $v$-预测配合 $L_1 + L_{\mathrm{SSIM}} + L_{\mathrm{grad}}$ 复合损失，仅需 2 步确定性 DDIM 即可一次生成全通道（基线 SSIM 0.8149，显著领先同规模 ResNet 0.6206 与 DiT 0.5435）。</li>
+          
+          <li>【五维物理参数解耦泛化评测】在扩展数据集上解耦身高、步速、初始距离、观测视角、雷达高度 5 个独立变量，证明 RaDiGen 在全部 5 组未见单参数插值中 SSIM 均优于训练集检索，同时诚实指出初始距离插值存在较明显的活跃门幅度衰减（0.4264）。</li>
+          
+          <li>【复数反演双物理陷阱的严格证明与量化】理论证明分距离门 STFT 幅度存在跨距离门相对相位模糊矩阵 $P_\phi$（式 15–17），并定量揭示独立 Griffin-Lim 叠加热汉明窗逆补偿 $D_w^{-1}$ 会使快时间首尾端点能量由 75.1% 飙升至 91.4%、复数相对 $\ell_2$ 误差由 1.5250 炸至 7.4464。</li>
+          
+        </ul>
+        <div class="mermaid-box">
+          <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
+          <pre class="mermaid">flowchart LR
+  A["去斜复数回波 X (16x1065)"] --> B["快时间汉明加窗与 Range-FFT (Y)"]
+  B --> C["16距离门独立慢时间 Kaiser-STFT"]
+  C --> D["对数压缩与全局分位裁剪 U (16x80x106)"]
+  E["物理条件 c (部位/身高/速度/距离/视角)"] --> F["16通道 U-Net 条件扩散 (v-预测 + 2步DDIM)"]
+  D -.->|"训练监督"| F
+  F --> G["生成张量 U_hat (16x80x106)"]
+  G --> H["逆归一化得线性幅度 A_hat"]
+  H --> I["相位估计/提供 Phi_hat (跨门模糊雷区!)"]
+  I --> J["分门 ISTFT -> 逆 Range-FFT -> 逆汉明窗 D_w^-1"]
+  J --> K["重建复数回波 X_hat (16x1065)"]</pre>
+        </div>
+
+        <h2 class="sec-title" id="example-1">🧮 对照小算例（同一组数字跑两遍）</h2>
+        <div class="callout callout-warm">
+          <h3 style="margin-top: 0;">对照小算例：4 个快时间点走两遍，10 秒看懂「幅度零误差，复数却炸出 816% 误差」</h3>
+          <p><strong>场景设定：</strong>把 16 点快时间简化成 4 点极简回波：设真实快时间复数信号为 $X = [1,\,1,\,1,\,1]^T$，采用与汉明窗端点系数一致的 4 点窗向量 $w = [0.08,\,1.00,\,1.00,\,0.08]^T$（对应矩阵 $D_w = \mathrm{diag}(w)$）。正向先加窗得 $D_w X = [0.08,\,1.00,\,1.00,\,0.08]^T$，再做 4 点 DFT 得 4 个距离门信号 $Y = F_4(D_w X) = [2.16,\,-0.92-0.92j,\,0,\,-0.92+0.92j]^T$。现在用这同一组 $Y$ 的幅度分别走两条反演路线：</p>
+          <div class="step-list">
+            
+            <div class="step-card">
+              <span class="step-badge">Step 1</span>
+              <div style="flex: 1;">第 1 步（理想对照：保留跨门相对相位 $\phi = [0,0,0,0]$）：直接对 $Y$ 做 4 点逆 DFT 精确还原出加窗信号 $\hat{X}_w = [0.08,\,1.00,\,1.00,\,0.08]^T$；再除以汉明窗 $D_w^{-1}$ 得 $\hat{X} = [0.08/0.08,\,1/1,\,1/1,\,0.08/0.08]^T = [1,\,1,\,1,\,1]^T$，复数误差为 $0.0000$，首尾两点与中间两点能量完全均衡。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 2</span>
+              <div style="flex: 1;">第 2 步（老方法翻车起点：独立分门 Griffin-Lim 只看幅度 $|Y_r|$）：由于第 0 号距离门只能看到自身幅度 $|Y_0| = 2.16$，假设独立相位估计仅仅把第 0 门的符号猜反了 $180^\circ$（即乘以跨门相位矩阵 $P_\phi = \mathrm{diag}(-1, 1, 1, 1)$），得到 $Y_\phi = [-2.16,\,-0.92-0.92j,\,0,\,-0.92+0.92j]^T$。注意此时每个距离门的幅度满足 $|Y_{\phi,r}| = |Y_r|$，幅度误差是完美的 $0.0000$！</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 3</span>
+              <div style="flex: 1;">第 3 步（逆 Range-FFT 打破窗包络）：对 $Y_\phi$ 做 4 点逆 DFT，跨门干涉发生剧烈反转，得到去窗前信号 $\hat{X}_w = F_4^{-1} Y_\phi = [-1.00,\,-0.08,\,-0.08,\,-1.00]^T$——原本应该被汉明窗压到 $0.08$ 的首尾两点，瞬间换成了高达 $-1.00$ 的幅值，此时去窗前相对 $\ell_2$ 误差已达 $1.2969$。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 4</span>
+              <div style="flex: 1;">第 4 步（除以汉明窗 $D_w^{-1}$ 引爆端点）：最后一步除以 $w = [0.08,\,1.00,\,1.00,\,0.08]^T$，得到最终重建复数回波 $\hat{X} = [-1.00/0.08,\,-0.08/1,\,-0.08/1,\,-1.00/0.08]^T = [-12.50,\,-0.08,\,-0.08,\,-12.50]^T$！即便做最优全局相位对齐（整体取反得 $[12.50,\,0.08,\,0.08,\,12.50]^T$），复数相对 $\ell_2$ 误差仍从 $1.2969$ 暴涨至 $8.1577$（$816\%$），且首尾两点吞噬了 $99.99\%$ 的总能量！</div>
+            </div>
+            
+          </div>
+          <p style="margin-bottom: 0;"><strong>✅ 算完这步你该记住的直觉：</strong>这就是论文 Table VIII 中「STFT 幅度误差仅 0.1519，复数回波误差却高达 7.4464、首尾端点占 91.4% 能量」的底层物理真相：只要跨距离门相位不对齐，逆 FFT 就会把能量泄到快时间两端，再一除以汉明窗边缘系数 $0.08$，端点残差立刻被放大 $12.5$ 倍（能量 $156$ 倍）！</p>
+        </div>
+
+        <h2 class="sec-title" id="connect-1">🔬 和我的雷达目标检测研究怎么结合？</h2>
+        <div class="callout callout-green">
+          <p><strong>直接关联点：</strong>与你主攻的「低 SNR/低 SCR 弱小目标检测、Range-Doppler/复数基带雷达信号处理、前沿扩散模型迁移」高度契合。弱小目标（如强海杂波中的微弱无人机/漂浮物）最缺覆盖不同信杂比、多普勒速度与距离门迁移的标注样本；RaDiGen 的「分距离门多通道扩散」直接提供了一条保留距离维物理结构的低成本数据增广范式，而它揭露的「跨门相位模糊 + 窗函数端点放大」更是复数雷达深度学习（Complex-valued DL）极易踩坑的经典信号处理红线。</p>
+          <p><strong>模块迁移改造思路：</strong></p>
+          <ul>
+            
+            <li>【迁移点 1：低 SCR 弱目标-强杂波条件合成增广】把 RaDiGen 的条件标签 $c$ 改成（目标 SNR/SCR、距离门位置、径向速度、海况/杂波等级），在分距离门时频张量或 Range-Doppler 谱空间用 2 步 DDIM 批量生成逼真的「强杂波 + 弱目标」配对样本，用来训练抗虚警的 DL-CFAR 检测器。</li>
+            
+            <li>【迁移点 2：把 U-Net 拓展为「幅度 + 跨距离门相位差」双分支生成】针对论文暴露的复数重建瓶颈，不要只生成 log 幅度 $|S_r|$，可以在输入/输出通道中额外并入相邻距离门相位差 $\Delta\Phi_r = \angle(S_{r+1} S_r^*)$（或归一化实虚部残差），让模型直接学会跨距离门的相干相位关系，再结合带 Tikhonov 正则化的逆窗 $(D_w^2 + \gamma I)^{-1} D_w$ 彻底根治端点爆炸。</li>
+            
+            <li>【迁移点 3：检测前跟踪（TBD）多帧能量连续性先验】RaDiGen 用单网络联合生成 16 个距离门并配合 $L_{\mathrm{grad}}$ 梯度损失来保证跨时间-跨距离能量演进平滑，这一多通道联合扩散 + 梯度正则思路可直接迁移到多帧 RD 立方体的弱小目标轨迹生成与去噪。</li>
+            
+          </ul>
+          <p><strong>复现 / 对比基线踩坑提醒：</strong>拿来复现或二次改进时务必警惕 4 个坑：(1) 原文全部数据来自 MATLAB 行人散射仿真，尚未验证强非高斯海杂波/地杂波和真实多径下的效果，且缺乏「扩充数据后下游检测/识别指标是否提升」的闭环实验；(2) 扩展集初始距离插值时活跃门幅度误差骤增至 0.4264，说明跨通道平移等变性仍是卷积通道堆叠的短板（通道维未显式做距离平移卷积）；(3) 百分位裁剪 $[d_{\min}, d_{\max}]$ 虽仅带来 $1.356\times 10^{-3}$ 复数误差，但在强杂波与微弱目标共存的大动态范围场景（如动态范围 > 80 dB）下，如果硬裁下界可能直接抹掉弱目标；(4) 绝对不要对仅生成幅度谱的雷达信号直接套独立分门 Griffin-Lim + 硬逆汉明窗来喂给相干雷达处理链路。</p>
+          <p style="margin-bottom: 0;"><strong>🚀 1 小时最小验证小实验：</strong>1~2 小时最小验证实验：用今日已写好的 sim.py（24 GHz FMCW 物理链路）扩展两项对照测试——(1) 在复数反演阶段将硬逆汉明窗 $1/w_k$ 替换为正则化维纳逆窗 $w_k/(w_k^2 + \gamma)$（扫 $\gamma \in \{10^{-4}, 10^{-2}, 10^{-1}\}$），观察端点能量占比与整体复数误差的折中拐点；(2) 给独立 Griffin-Lim 加入「已知相邻距离门相位差约束」或「快时间汉明窗支撑约束（在每次迭代回投时把快时间乘回汉明包络再重做 FFT）」，验证只需增加这一行跨门联合投影，能否把复数相对 $\ell_2$ 误差从 ~5.0 压回 1.0 以下！</p>
+        </div>
+
+        <h2 class="sec-title" id="formula-1">📐 核心公式逐符号拆解</h2>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">预处理链：快时间加窗距离变换与分距离门 STFT（Eq. 2–3）</span>
+            <span class="pill">公式 1</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>先给快时间套汉明窗做 FFT 拆出 16 个独立距离门，再在每个距离门里单独滑窗算时频谱并叠成 16×80×106 张量，既把高速振荡变成平滑脊线，又完好保留了距离维坐标。</div>
+          <div class="formula-math">$$ \begin{aligned} Y &= F_{N_f} D_w X \in \mathbb{C}^{N_f \times N_s} \\ S_r(m, n) &= \sum_{\ell} Y_r(\ell) g(\ell - nH) \exp\!\left(-j\frac{2\pi m \ell}{N_{\mathrm{FFT}}}\right) \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$X \in \mathbb{C}^{N_f \times N_s}$</span></td><td>去斜后的原始 FMCW 复数回波矩阵（本文 $N_f=16$ 快时间采样点，$N_s=1065$ 慢时间脉冲）</td></tr>
+              
+              <tr><td><span class="sym-chip">$D_w = \mathrm{diag}(w)$</span></td><td>$N_f$ 点汉明窗对角矩阵，用于压低距离维旁瓣，首尾元素 $w_0 = w_{15} = 0.08$</td></tr>
+              
+              <tr><td><span class="sym-chip">$F_{N_f}$</span></td><td>$N_f$ 点离散傅里叶变换（DFT）矩阵，将快时间转换为 $N_f$ 个距离门信号 $Y$</td></tr>
+              
+              <tr><td><span class="sym-chip">$S_r(m, n)$</span></td><td>第 $r$ 个距离门在第 $m$ 个多普勒单元、第 $n$ 个慢时间帧处的复数 STFT 系数（Kaiser 窗长 $M=20, \beta=6$，步长 $H=10, N_{\mathrm{FFT}}=80$）</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">多通道条件扩散的 v-预测与物理结构复合损失（Eq. 8–11）</span>
+            <span class="pill">公式 2</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>U-Net 不直接猜噪声也不直接猜原图，而是猜混合速度目标 $v_t$，同时把每步反推回来的干净张量拉去做幅度、局部结构和边缘梯度三重校验，从而用极少的 2 步 DDIM 就能稳住微多普勒主脊锐度。</div>
+          <div class="formula-math">$$ \begin{aligned} v_t &= \sqrt{\bar{\alpha}_t}\,\epsilon - \sqrt{1 - \bar{\alpha}_t}\,x_0 \\ \mathcal{L} &= \mathbb{E}\!\left[\|v_t - v_\theta(x_t, t, c)\|_2^2\right] + \lambda_1 \mathcal{L}_1 + \lambda_s \mathcal{L}_{\mathrm{SSIM}} + \lambda_g \mathcal{L}_{\mathrm{grad}} \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$x_0 \in [-1, 1]^{16 \times 80 \times 106}$</span></td><td>将归一化对数微多普勒张量 $U \in [0,1]$ 线性映射到 $[-1,1]$ 后的干净样本</td></tr>
+              
+              <tr><td><span class="sym-chip">$\bar{\alpha}_t$</span></td><td>扩散步 $t \in \{1,\dots,100\}$ 的余弦噪声调度累积系数</td></tr>
+              
+              <tr><td><span class="sym-chip">$v_\theta(x_t, t, c)$</span></td><td>共享物理条件嵌入 $c=(p,g)$ 的 16 通道 U-Net 去噪器输出</td></tr>
+              
+              <tr><td><span class="sym-chip">$(\lambda_1, \lambda_s, \lambda_g)$</span></td><td>分别加在重构干净张量上的 $L_1$ 幅度损失、$7\times 7$ 局部 SSIM 结构损失与时频一阶差分梯度损失权重 $(0.05, 0.05, 0.025)$</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">逆向复数雷达回波重建链（Eq. 12–14）</span>
+            <span class="pill">公式 3</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>把生成的 0~1 张量逆还原成线性幅度，贴上相位后逐门做逆 STFT、再跨门做逆 Range-FFT 并除以汉明窗，即可得到与原始雷达采样同维度的复数回波估计 $\hat{X}$。</div>
+          <div class="formula-math">$$ \begin{aligned} \hat{A} &= \max\!\left(10^{(\hat{U}(d_{\max}-d_{\min})+d_{\min})/20} - \epsilon_{\mathrm{num}},\, 0\right) \\ \hat{X} &= C_{N_s}\!\left(D_w^{-1} F_{N_f}^{-1} \,\mathrm{ISTFT}\!\left(\hat{A} \odot e^{j\hat{\Phi}}\right)\right) \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$d_{\min}, d_{\max}$</span></td><td>独立归一化场景集统计的第 1 与 99.5 百分位对数幅度上下界（基础集为 $-177.6125$ 与 $-71.2175\,\mathrm{dB}$）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\hat{\Phi}$</span></td><td>每个距离门估计（32 步 Griffin-Lim）或对照提供的 STFT 相位张量</td></tr>
+              
+              <tr><td><span class="sym-chip">$D_w^{-1}$</span></td><td>汉明窗逆矩阵，对快时间首尾端点施加 $1/0.08 = 12.5$ 倍幅值乘法</td></tr>
+              
+              <tr><td><span class="sym-chip">$C_{N_s}$</span></td><td>将补零到 1070 点的慢时间维裁回原始 $N_s = 1065$ 脉冲的裁剪算子</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">跨距离门相对相位模糊定理（Eq. 15–17）</span>
+            <span class="pill">公式 4</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>哪怕每个距离门的幅度谱都 100% 精确，给各门随便加不同的常数相角在 STFT 幅度上完全看不出来，可逆变换回快时间域时却会变成无数个无法靠单一全局相位对齐的错误波形——纯幅度表征数学上就不唯一。</div>
+          <div class="formula-math">$$ \begin{aligned} \left|\mathrm{STFT}\!\left(e^{j\phi_r} Y_r\right)\right| &= \left|\mathrm{STFT}(Y_r)\right|, \quad \forall r \in \{1,\dots,N_f\} \\ X_\phi &= D_w^{-1} F_{N_f}^{-1} P_\phi F_{N_f} D_w X \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$P_\phi = \mathrm{diag}(e^{j\phi_1}, \dots, e^{j\phi_{N_f}})$</span></td><td>给每个距离门 $r$ 独立附加任意常数相位因子 $e^{j\phi_r}$ 的对角酉矩阵</td></tr>
+              
+              <tr><td><span class="sym-chip">$Y_r$</span></td><td>第 $r$ 个距离门的慢时间复数信号</td></tr>
+              
+              <tr><td><span class="sym-chip">$X_\phi$</span></td><td>经过不同距离门相移再逆变换回原采样域后得到的等价幅度但波形截然不同的复数回波</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="translate-1">📖 原文核心段落中英对照翻译</h2>
+        <div class="bilingual-grid">
+          <div class="lang-pane">
+            <h4>English Abstract</h4>
+            <p>Data-driven methods for radar applications such as human sensing need data across diverse targets and environments, and the cost of collecting these data motivates research on raw complex radar data generation. Existing approaches mainly fall into two categories: direct generation of raw complex radar data and generation of intermediate representations. Direct generation involves learning the relationship between target conditions and the high-dimensional physical information in complex radar data. Intermediate representations, however, may omit information needed to reconstruct the original data. The challenge is to reduce learning task complexity while preserving as much of the physical information in the raw data as possible. To address this challenge, we propose RaDiGen, a radar data generation framework based on multi-channel conditional diffusion. The framework uses a domain transformation to facilitate learning. It also investigates the conditions for recovering data in the original signal domain. It consists of three modules: preprocessing, conditional generation, and complex radar data reconstruction. First, preprocessing applies the short-time Fourier transform (STFT) along slow time separately in each range bin to preserve range information in the intermediate representation. Then, a multi-channel conditional diffusion model with a U-Net denoiser jointly generates data for all range channels under a shared condition label. Finally, the reconstruction module uses inverse transforms to estimate complex radar data and examines the information needed for recovery. On human motion data, the generated intermediate representations achieve a mean structural similarity index (SSIM) of 0.8149. This work offers a new approach to radar data generation, with potential to supplement measured data for underrepresented target conditions.</p>
+          </div>
+          <div class="lang-pane">
+            <h4>中文精译摘要</h4>
+            <p>人体感知等数据驱动型雷达应用需要覆盖多样化目标与环境的数据，而高昂的数据采集成本推动了原始复数雷达数据生成的研究。现有方法主要分为两类：直接生成原始复数雷达数据，以及生成中间表征。直接生成需要学习目标条件与复数雷达数据中高维物理信息之间的复杂映射关系；而中间表征则可能遗漏重建原始数据所需的关键信息。核心挑战在于：如何在降低学习任务复杂度的同时，尽可能多地保留原始数据中的物理信息。为此，本文提出 RaDiGen——一种基于多通道条件扩散的雷达数据生成框架。该框架借助域变换降低学习难度，同时深入探讨了在原始采样信号域恢复数据的理论条件。系统由预处理、条件生成与复数雷达数据重建三个模块构成：首先，预处理阶段在每个距离门内分别沿慢时间执行短时傅里叶变换（STFT），从而在中间表征中完整保留距离信息；随后，采用带 U-Net 去噪器的多通道条件扩散模型，在共享条件标签下联合生成全部距离通道的数据；最后，重建模块通过逆变换估计复数雷达数据，并分析恢复所需的相位与数值条件。在人体运动数据上，生成的中间表征达到了 0.8149 的平均结构相似度（SSIM）。该工作为雷达数据生成提供了新路径，有望为代表性不足的目标工况补充实测数据。</p>
+          </div>
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 1：Section I-A & I-C / 研究问题与技术挑战</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">How can an intermediate representation reduce the complexity of the learning task while retaining as much physical information as possible for complex radar data reconstruction? ... Processing the data separately for each range bin avoids information loss caused by range aggregation.</div>
+            <div class="lang-pane">中间表征如何在降低学习任务复杂度的同时，尽可能多地保留用于复数雷达数据重建的物理信息？……对每个距离门分别处理数据，避免了距离聚合所造成的信息丢失。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>intermediate representation（中间表征）：介于原始复数回波与最终感知结果之间的变换域特征，如分距离门 STFT 张量 ｜ range aggregation（距离聚合）：把所有距离门求和或平均成单通道的做法，会永久擦除目标所在的距离维信息
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 2：Section V-B / 跨距离门相位模糊定理</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">Applying different phase factors to two nonzero range-bin signals produces a different relative phase between those bins. Since the range transform is invertible, the resulting complex signals cannot be aligned by a single global phase. Thus, magnitude-only recovery is nonunique without additional constraints on the phases across bins.</div>
+            <div class="lang-pane">对两个非零距离门信号施加不同的相位因子，会改变这两个距离门之间的相对相位。由于距离变换是可逆的，所得复数信号无法通过单一全局相位对齐。因此，如果没有额外的跨距离门相位约束，仅凭幅度的恢复是不唯一的。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>relative phase between bins（跨距离门相对相位）：相邻距离门复数回波之间的相位差，决定逆 Range-FFT 后的快时间波形包络 ｜ nonunique recovery（非唯一恢复）：无穷多组不同的复数回波可以对应完全相同的分距离门幅度谱
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 3：Section VII-D / 汉明窗逆补偿端点放大效应</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">Window compensation further amplifies errors at the fast-time endpoints. For the reference-magnitude Griffin–Lim control, the mean complex error is already 1.5250 relative to the windowed reference before compensation, with the first and last fast-time samples accounting for 75.1% of reconstructed energy. Dividing by the small Hamming coefficients increases their energy share to 91.4% and the complex error to 7.4464.</div>
+            <div class="lang-pane">窗函数补偿进一步放大了快时间端点处的误差。在采用参考幅度的 Griffin–Lim 对照实验中，逆加窗补偿前相对于加窗参考信号的平均复数误差就已达到 1.5250，且首尾两个快时间采样点占据了 75.1% 的重建能量；除以极小的汉明窗系数后，其能量占比飙升至 91.4%，复数误差随之增至 7.4464。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>window compensation（窗函数逆补偿）：在逆变换中乘以 $D_w^{-1}$ 以抵消正变换时的汉明窗加权，极易放大边缘噪声 ｜ fast-time endpoints（快时间端点）：每个 chirp 采样的第一个和最后一个点，正是汉明窗幅值最低（0.08）的位置
+          </div>
+          
+        </div>
+        
+      </article>
+      
+
+      <section class="card" id="quick-reads">
+        <h2 style="margin-top: 0;">⚡ 今日前沿速览（3 篇）</h2>
+        <div class="quick-grid">
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <span class="pill">毫米波雷达世界模型 / JEPA</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 5/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">PhysRF-WorldJEPA：将异构大语言模型改造为流形解耦的毫米波雷达世界模型</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">PhysRF-WorldJEPA: Transforming Heterogeneous Large Language Models into Manifold-Decoupled Millimeter-Wave Radar World Models</div>
+            <p style="font-size: 14px; margin: 6px 0;">针对把毫米波雷达直接指令微调进 LLM 时易在传感器中断期发生物理状态漂移、且联合对比学习排斥梯度会撕裂连续物理流形的痛点，本文提出流形解耦的 JEPA 架构：用双尺度射频编码器 + 两步状态空间 EMA-JEPA 预测未来 +3.0 秒连续物理状态，再用 stop-gradient 对齐头做跨模态检索。在 77/60.25/60 GHz 三频段 4,541 窗口评测中，强杂波无人机高度估计误差达 1.89 m（RF 前端 1.19 m），穿墙非视距测距误差 2.04 m，断连 3 秒躯干倾角误差仅 3.37°（R²=0.961）。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>「物理状态预测主干与语义对齐头梯度解耦」的范式对多帧雷达目标关联与短时遮挡/漏检状态推演（TBD）极具启发——连续运动流形绝不能被分类/对比排斥损失破坏。</p>
+            <a href="https://arxiv.org/abs/2611.32113" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2611.32113)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <span class="pill">毫米波雷达检测 / 跨域泛化</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 5/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">HOMER：基于双线阵雷达的未见房间多人姿态与边界框估计</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">HOMER: Multi-Person Pose and Box Estimation from Dual Linear-Array Radar in Unseen Rooms</div>
+            <p style="font-size: 14px; margin: 6px 0;">毫米波雷达跨房间部署常因多径背景变化导致泛化骤降，HOMER 抓住两条在任意房间都成立的物理不变性：一是单人回波响应半径不超过半身宽加一个角度分辨单元（据此做响应半径单峰抑制并逐层收缩局部精修窗口）；二是相机标签仅覆盖可见局部而雷达穿透感知全身（据此先按物理尺度估计全身，再用独立解耦读出头对齐可见框底边）。在 MMVR 数据集 P2S2 划分的未见房间测试中，HOMER 边界框 AP 达 25.3，比 REXO（19.1）大幅高出 6.2 个百分点。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>用「目标物理尺寸 + 雷达分辨单元」构造跨域不变的峰值抑制半径与逐层收缩检索窗，思路极轻巧，可直接迁移到低信杂比场景下的扩展目标聚类与抗旁瓣虚警抑制。</p>
+            <a href="https://arxiv.org/abs/2611.36809" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2611.36809)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <span class="pill">前沿时空状态空间模型 / Mamba</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">流等变状态空间模型（Flow-SSM）：沿运动轨迹搬运循环记忆的时空 Mamba</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Flow Equivariant State Space Model</div>
+            <p style="font-size: 14px; margin: 6px 0;">Mamba 等选择性状态空间模型虽然高效，但其隐藏状态固定在静止空间坐标上更新，运动目标跨像素移动时特征证据会在错误位置被冲淡。Flow-SSM 将循环记忆提升到多个候选运动流分支，每次选择性更新前先把隐藏状态沿对应光流/运动速度场搬运对齐，并进一步提出粗到细的多尺度层次结构（Hierarchical Flow-SSM），在 Moving/Rotating MNIST、UCF-101 以及雷达气象序列 SEVIR 预测任务上显著优于标准 SSM。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>「按候选速度分支搬运隐藏状态再做选择性记忆累积」在数学上几乎就是深度神经网络版的雷达检测前跟踪（TBD / 多假设速度滤波），非常适合直接迁移到多帧 Range-Doppler 弱小目标跨单元迁徙积累！</p>
+            <a href="https://arxiv.org/abs/2612.07622" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.07622)</a>
+          </div>
+          
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
