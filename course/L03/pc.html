@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L03｜Log-Sum-Exp 与 Softmax 的数值悬崖——为什么分子分母同乘常数能救命？ - 深度学习第一性原理与底层机理微课</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1e1b4b;
+      --body-text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --indigo-mid: #312e81;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f5f5f4;
+      --sandpit-bg: #18181b;
+      --sandpit-fg: #f4f4f5;
+      --topbar-bg: linear-gradient(135deg, #1e1b4b, #312e81 65%, #3730a3);
+      --topbar-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #e2e8f0;
+      --body-text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --indigo-mid: #7c8cf8;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --sandpit-bg: #0a0d16;
+      --sandpit-fg: #dce3ee;
+      --topbar-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --topbar-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--body-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.8;
+    }
+    a { color: var(--indigo); }
+    .topbar {
+      background: var(--topbar-bg);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-bottom: 4px solid var(--topbar-border);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .kicker {
+      font-size: 13px;
+      color: #fed7aa;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .topbar h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+    .nav-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+    }
+    .pill.accent { background: #c2410c; border-color: #c2410c; }
+    .layout {
+      max-width: 1240px;
+      margin: 26px auto 64px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .sidebar h3 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .toc-item {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--body-text);
+      text-decoration: none;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .toc-item:hover { background: var(--soft); color: var(--terra); }
+    .meta-card {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(30, 27, 75, 0.03);
+    }
+    .section-card.sec-sandpit { border-left: 5px solid #4338ca; }
+    .section-card.sec-radar { border-left: 5px solid #c2410c; background: var(--terra-soft); }
+    .section-card.sec-question { border-left: 5px solid #0f766e; }
+    .section-card h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .section-body p { margin: 10px 0; }
+    .section-body code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9em;
+    }
+    .code-sandpit {
+      background: var(--sandpit-bg);
+      color: var(--sandpit-fg);
+      padding: 16px 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      margin: 14px 0;
+      padding: 10px 14px;
+      background: var(--soft);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    blockquote {
+      margin: 12px 0;
+      padding: 12px 16px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 10px 10px 0;
+    }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .pager a {
+      text-decoration: none;
+      color: var(--body-text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块一：硅片上的有限算术——浮点表示、舍入误差与混合精度暗礁</div>
+        <h1>第 3 讲：Log-Sum-Exp 与 Softmax 的数值悬崖——为什么分子分母同乘常数能救命？</h1>
+        <div style="font-size:13.5px;color:#e0e7ff;">
+          第 3 / 45 讲 · 发布日期 2026-12-08 · 约 12 分钟（5421 字）
+        </div>
+      </div>
+      <div class="nav-pills">
+        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
+        <a class="pill" href="../index.html">🏫 课程总首页</a>
+        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
+        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h3>本讲六大板块</h3>
+      
+      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      
+      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      
+      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      
+      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      
+      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      
+      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      
+
+      <div class="meta-card">
+        <div><strong>一句话带走</strong></div>
+        <p style="margin:6px 0 10px;">平移钉死最大项 e^0=1 化上溢为无害下溢；融合 LSE 代数消去对数指数根除零下溢。</p>
+        <div><strong>前置依赖讲次</strong></div>
+        <p style="margin:4px 0 0;">第 1、2 讲</p>
+        
+      </div>
+    </aside>
+
+    <div>
+      
+      <section id="sec-1" class="section-card ">
+        <h2>【上期回扣 · 30 秒揭秘】</h2>
+        <div class="section-body"><p>由 <span class="math-inline">$e^3 \approx 20.1$</span> 可心算得 <span class="math-inline">$e^{12} = (e^3)^4 &gt; 20^4 = 160,000 &gt; 65,504$</span>，直接击穿 <code>FP16</code> 天花板爆出 <code>+Inf</code>，而 <span class="math-inline">$e^{11} \approx 59,874$</span> 尚在界内。朴素公式随即算出分子 <code>+Inf</code> 除以分母 <code>+Inf + 59,874 = +Inf</code>，当场触发不定式 <code>Inf / Inf = NaN</code>。只需对分子分母同乘常数 <span class="math-inline">$e^{-12}$</span> 恒等变形为 <span class="math-inline">$\frac{1}{1 + e^{-1}} \approx 0.731$</span>，把最大指数项死死钉在 <span class="math-inline">$e^0 = 1$</span>，即可在纯 <code>FP16</code> 下零溢出救活计算——这正是今天要拆透的指数平移与算子融合法则。</p></div>
+      </section>
+      
+      <section id="sec-2" class="section-card ">
+        <h2>【案发现场 · 诡异现象】</h2>
+        <div class="section-body"><p>你在调试一个混合精度注意力层或分类检测头，前几百步收敛平稳；可一旦未归一化的 <code>logits</code> 刚涨到 <code>90</code>，哪怕你在算指数前特意转成 <code>FP32</code>，输出仍在瞬间全图爆出 <code>NaN</code>（而在纯 <code>FP16</code> 下刚过 <code>11.1</code> 就已暴毙）。你赶紧给自定义 <code>Softmax</code> 加上“减最大值”防上溢补丁，概率输出终于恢复正常；谁知紧接着用它手写交叉熵 <span class="math-inline">$-\sum_k y_k \ln p_k$</span> 时，模型越准越邪门——偏偏在那些<strong>极度确信绝非目标</strong>的干净背景负样本（<span class="math-inline">$y_k = 0$</span>）上，损失突然又炸出 <code>NaN</code>！盲目降学习率或加梯度裁剪毫无意义：<strong>第一刀死于指数映射对浮点上溢边界的暴力击穿，第二刀则死于概率零下溢触发 <code>0 * (-Inf)</code> 的硬件算术陷阱。</strong></p></div>
+      </section>
+      
+      <section id="sec-3" class="section-card ">
+        <h2>【白板拆解 · 第一性原理】</h2>
+        <div class="section-body"><p>指数映射 <span class="math-inline">$y = e^z$</span> 本质上是一台<strong>“把线性加法差值暴力拉伸为乘法量级比”的动态范围放大器</strong>：输入 <span class="math-inline">$z$</span> 每增加 <span class="math-inline">$\ln 10 \approx 2.303$</span>，输出就暴涨 <code>10</code> 倍。然而根据 <strong>【硬件规范】IEEE 754 浮点标准</strong>，硅片指数位所能承载的 <code>exp(z)</code> 非零有限存活窗口极其狭窄：
+- <strong><code>FP16</code> 存活窄缝</strong>：上限 <code>65,504</code> 对应上溢悬崖 <span class="math-inline">$\ln(65,504) \approx \mathbf{11.09}$</span>；最小非规格化正数半步归零门槛 <span class="math-inline">$2^{-25} \approx 2.98 \times 10^{-8}$</span> 对应零下溢悬崖 <span class="math-inline">$-25\ln 2 \approx \mathbf{-17.33}$</span>，安全总宽度不足 <code>29</code>！
+- <strong><code>FP32 / BF16</code> 存活窄缝</strong>：上限 <span class="math-inline">$\approx 3.40 \times 10^{38}$</span> 对应上溢悬崖 <span class="math-inline">$128\ln 2 \approx \mathbf{88.72}$</span>，零下溢悬崖为 <span class="math-inline">$-150\ln 2 \approx \mathbf{-103.97}$</span>。一旦 <code>logits</code> 涨到 <code>90</code>，连 <code>FP32</code> 朴素指数也会当场击穿！</p>
+<p>跨越两侧悬崖依赖两道 <strong>【严格数学恒等式】</strong>——取极值锚点 <span class="math-inline">$m = \max_{1 \le j \le K} z_j$</span>，构建平移 <code>Softmax</code> 与融合 <strong>Log-Sum-Exp（<code>LSE</code>）</strong> 对数概率算子：</p>
+<p><div class="math-block">$$
+p_i = \frac{e^{-m} e^{z_i}}{e^{-m} \sum_{j=1}^K e^{z_j}} = \frac{e^{z_i - m}}{\sum_{j=1}^K e^{z_j - m}}, \qquad \text{LSE}(z) \triangleq \ln \sum_{j=1}^K e^{z_j} = m + \ln \sum_{j=1}^K e^{z_j - m}
+$$</div></p>
+<p><div class="math-block">$$
+\ln p_i = z_i - \text{LSE}(z) = (z_i - m) - \ln \sum_{j=1}^K e^{z_j - m}
+$$</div></p>
+<p>逐项剖析这组恒等式在硅片上的三大物理控制机理：
+1. <strong>最大项锚定 <code>1</code>（把致命上溢转化为无害下溢）</strong>：概率分布仅取决于相对势能差 <span class="math-inline">$z_i - z_j$</span>，与零点平移无关。取平移常数 <span class="math-inline">$c = m$</span>（而非均值或零），可强制所有指数输入 <span class="math-inline">$z_j - m \le 0$</span>，将分子全部锁进 <span class="math-inline">$[0, 1]$</span>，彻底封死 <code>+Inf</code>；同时必有最大项 <span class="math-inline">$e^{m - m} = e^0 = \mathbf{1}$</span>，把分母死死钉在良态区间 <span class="math-inline">$[1, K]$</span> 内，永不除零。此时极负项 <span class="math-inline">$z_j - m \ll 0$</span> 即使下溢成 <code>0.0</code>，按第 1 讲“大数吃小数”原理，相对于主项 <code>1.0</code> 低于 <span class="math-inline">$2^{-p}$</span> 的尾数本就无法改变分母求和，下溢在分母端完全无害。
+2. <strong>分离式 <code>log(softmax)</code> 的二次坠崖</strong>：平移虽救活了分母，却救不了<strong>弱势类别的独立分子</strong>。当极确定负类满足 <span class="math-inline">$z_k - m &lt; -17.33$</span>（<code>FP16</code>）或 <span class="math-inline">$&lt; -103.97$</span>（<code>FP32</code>）时，中间概率 <span class="math-inline">$p_k$</span> 在内存中直接下溢为精确的 <code>0.0</code>。紧接着单独调用 <span class="math-inline">$\ln(p_k)$</span> 吐出 <code>-Inf</code>，再乘上独热标签 <span class="math-inline">$y_k = 0.0$</span>，当场触发 <strong>【硬件规范】IEEE 754 无效运算</strong> <code>0.0 * (-Inf) = NaN</code>（若该类恰为被误判的正样本 <span class="math-inline">$y_k = 1$</span>，损失则直接爆 <code>+Inf</code>）。
+3. <strong>融合算子的代数消去</strong>：融合式 <span class="math-inline">$\ln p_i = (z_i - m) - \ln \sum e^{z_j - m}$</span> 在踏入硬件指数器前，先从代数上将 <span class="math-inline">$\ln(e^{z_i - m})$</span> 直接对消还原为<strong>线性减法</strong> <span class="math-inline">$(z_i - m)$</span>，彻底绕开“先压成零再取对数”的死路（二元交叉熵将两类视作 <span class="math-inline">$[0, z]$</span>，同理化为 <span class="math-inline">$\max(z,0) - zy + \ln(1+e^{-|z|})$</span>）。后半项有 <code>1.0</code> 托底使 <span class="math-inline">$\ln \sum e^{z_j - m} \in [0, \ln K]$</span>（故 <span class="math-inline">$m \le \text{LSE}(z) \le m + \ln K$</span>，本质是 <code>max</code> 函数的光滑凸近似）；即便某类远在 <span class="math-inline">$z_i - m = -1000$</span>，对数概率也仅温和退化为线性惩罚 <span class="math-inline">$\approx -1000$</span>，反向梯度 <span class="math-inline">$p_i - y_i \in [-1, 1]$</span> 始终平滑有界。</p></div>
+      </section>
+      
+      <section id="sec-4" class="section-card sec-sandpit">
+        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+        <div class="section-body"><p>我们在纯 <code>FP16</code> 下取三分类精确整数得分 <span class="math-inline">$z = [90.0,\; 89.0,\; 60.0]$</span>（二进制尾数零舍入误差），配独热真值标签 <span class="math-inline">$y = [1,\; 0,\; 0]$</span>（第 3 类为高置信背景负样本），双向闭合核验三条计算路径：</p>
+<ol>
+<li><strong>路径一（朴素 <code>Softmax</code>）</strong>：因 <span class="math-inline">$90.0 &gt; 88.72 &gt; 11.09$</span>，无论在纯 <code>FP16</code> 还是临时升维至 <code>FP32</code> 计算指数，<span class="math-inline">$e^{90}$</span> 与 <span class="math-inline">$e^{89}$</span> 均越界爆出 <code>+Inf</code>，分子除以分母算得 <code>+Inf / +Inf = NaN</code>，前向当场崩溃。</li>
+<li><strong>路径二（平移 <code>Softmax</code> + 分离交叉熵 <span class="math-inline">$-\sum y_i \ln p_i$</span>）</strong>：分子分母同乘常数 <span class="math-inline">$e^{-90}$</span>，指数输入平移为 <span class="math-inline">$[0.0,\; -1.0,\; -30.0]$</span>。在 <code>FP16</code> 下，主项 <span class="math-inline">$e^0 = 1.0$</span>，次项 <span class="math-inline">$e^{-1}$</span> 在 <span class="math-inline">$[0.25, 0.5)$</span> 档位（步长 <span class="math-inline">$2^{-12}$</span>）精确舍入为 <span class="math-inline">$1507/4096 \approx 0.3679$</span>；而末项心算 <span class="math-inline">$e^{-30} = (e^3)^{-10} &lt; 20^{-10} \approx 9.77 \times 10^{-14} \ll 2^{-25}$</span>，在硬件中严格归零为 <strong><code>0.0</code></strong>。分母求和 <span class="math-inline">$S = 1.0 + 0.3679 + 0.0$</span> 落格在 <span class="math-inline">$1401/1024 \approx 1.368$</span>，成功救活概率 <span class="math-inline">$p \approx [0.731,\; 0.269,\; \mathbf{0.0}]$</span>。谁知下一步手写 <span class="math-inline">$\ln p$</span> 算出 <span class="math-inline">$[-0.313,\; -1.313,\; \mathbf{-\infty}]$</span>，与标签 <span class="math-inline">$y = [1, 0, 0]$</span> 做内积时，第 3 项背景类当场触发 <strong><code>0.0 * (-Inf) = NaN</code></strong>，前功尽弃！（即便换成按索引抽第 3 类的难例正样本，也会算出 <span class="math-inline">$-\ln 0 = +\infty$</span>。）</li>
+<li><strong>路径三（融合 <code>LogSoftmax</code>）</strong>：跳过中间概率，直接在线性域算 <span class="math-inline">$(z_i - 90) - \ln(1401/1024)$</span>。对数项 <span class="math-inline">$\ln(1.368) \approx 321/1024 \approx 0.3135$</span>，三类对数概率稳稳算出 <span class="math-inline">$[-0.3135,\; -1.3135,\; -30.3135]$</span>（末项在 <code>FP16</code> 的 <span class="math-inline">$[-32,-16)$</span> 档位按步长 <span class="math-inline">$2^{-6}$</span> 落格为精确有限值 <strong><code>-30.3125</code></strong>）。无论做独热内积（<code>0.0 * (-30.3125) = 0.0</code>）还是抽难例，损失均平滑有界；反向核验概率和 <span class="math-inline">$\exp(-0.3133) + \exp(-1.3133) + \exp(-30.3133) = 1.0000$</span> 与梯度 <span class="math-inline">$p - y \approx [-0.269,\; 0.269,\; 0.0]$</span> 严丝合缝！</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">输入 z = [90.0, 89.0, 60.0], 真值标签 y = [1, 0, 0]  (纯 FP16 沙盘)
+  │
+  ├─[路径1: 朴素 exp(z)]──────&gt; [ +Inf,  +Inf,  +Inf ] ──&gt; +Inf / +Inf ──────────&gt; NaN (上溢暴毙!)
+  │
+  ├─[路径2: 乘 e^-90 后分离 log]
+  │    exp(z-90) ──&gt; [ 1.0, 0.368, 0.0(下溢) ] ──&gt; p = [0.731, 0.269, 0.0]
+  │    y * ln(p) ──&gt; [ 1*(-0.313), 0*(-1.313), 0.0 * (-Inf) ] ───────────────────&gt; NaN (下溢陷阱!)
+  │
+  └─[路径3: 融合 (z-90) - ln(1 + e^-1 + 0)]
+       代数消去  ──&gt; ln(p) = [ -0.3135, -1.3135, -30.3125 ] ──&gt; Loss = 0.3135 ───&gt; 全程零溢出存活!</code></pre></p></div>
+      </section>
+      
+      <section id="sec-5" class="section-card sec-radar">
+        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+        <div class="section-body"><p>为什么视觉分类随手写损失偶尔能蒙混过关，雷达检测与注意力网络却一碰就炸？</p>
+<ol>
+<li><strong>自然图像的温和激活公理</strong>：8-bit 图像归一化像素受限于 <span class="math-inline">$[0, 1]$</span>（线性幅度范围仅 <span class="math-inline">$20\log_{10} 255 \approx 48.1\text{ dB}$</span>），经归一化层与 <span class="math-inline">$1/\sqrt{d_k}$</span> 缩放后，<strong>【工程经验启发律】</strong> 常规 <code>logits</code> 大多温和聚拢在 <span class="math-inline">$[-15, +15]$</span>，只要调用内置平移 <code>Softmax</code> 并按真值索引取负对数，极少触碰双侧悬崖。</li>
+<li><strong>雷达物理场的双侧悬崖夹击</strong>：
+   - <strong>未限幅强散射引爆指数上溢</strong>：雷达回波动态范围横跨 <code>60 ~ 100 dB</code>。严守分贝量纲：以底噪 <span class="math-inline">$\sigma_n = 1$</span> 归一化保微弱目标时，高出底噪 <strong><code>60 dB</code></strong> 的舰船或角反射器<strong>线性幅度</strong>达 <span class="math-inline">$10^{60/20} = 10^3$</span> 倍（平方检波后<strong>线性功率</strong>达 <span class="math-inline">$10^{60/10} = 10^6$</span> 倍）。因硬限幅会制造旁瓣伪影掩盖邻近弱目标，强回波直入自定义核注意力或低温对比损失（<span class="math-inline">$z/\tau$</span>）时 <code>logits</code> 瞬间飙至数百，即使转 <code>FP32</code> 也会引爆朴素指数。
+   - <strong>极低虚警与强目标饱和引爆手写 <code>BCE / Focal Loss</code></strong>：单帧百万网格（<span class="math-inline">$10^6$</span>）距离-多普勒（RD）图要求虚警率 <span class="math-inline">$P_{\text{fa}} \le 10^{-6}$</span>，迫使网络输出极端正负得分。在 <code>FP16</code> 下，只要强目标得分 <span class="math-inline">$z &gt; \ln(4095) \approx \mathbf{8.32}$</span>（纯 <code>FP16</code> 算 <span class="math-inline">$1 + e^{-z}$</span> 更在 <span class="math-inline">$11\ln 2 \approx \mathbf{7.63}$</span> 即吃数），概率 <span class="math-inline">$p = \sigma(z)$</span> 就会越过 <span class="math-inline">$1 - 2^{-12}$</span> 门槛舍入为精确的 <strong><code>1.0</code></strong>！此时非融合项 <span class="math-inline">$-(1-y)\ln(1-p)$</span> 遇到任何强目标（<span class="math-inline">$y=1, p=1.0$</span>），当场算出 <code>0.0 * ln(0.0) = NaN</code>！</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-6" class="section-card sec-question">
+        <h2>【老司机排障清单 & 30 秒思考题】</h2>
+        <div class="section-body"><p><strong>工程排查动作</strong>：
+1. <strong>查自定义指数核</strong>：<code>max(|logits|)</code> 超 <code>11</code>（<code>FP16</code>）或 <code>88</code>（<code>FP32</code>）报 <code>NaN</code> → 命中朴素 <code>exp</code> 上溢 → 统一改调平移版 <code>logsumexp</code>。
+2. <strong>查损失入口张量</strong>：准确率越高越易突发 <code>NaN</code> 且含手写 <code>log(p)</code> → 命中 <span class="math-inline">$p$</span> 或 <span class="math-inline">$1-p$</span> 零下溢 → 删掉前置 <code>Softmax/Sigmoid</code>，改用基于 <code>logits</code> 的融合算子。
+3. <strong>查注意力掩码值</strong>：<code>FP16</code> 填 <code>-1e9</code> 或整行全掩码爆 <code>NaN</code> → 越界或全 <code>-Inf</code> 行触发 <code>(-Inf) - (-Inf)</code> → 改填 <code>-1e4</code> 并保每行至少一有效位。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>融合 <code>LSE</code> 治好了雷达 <code>1000 × 1000</code>（<span class="math-inline">$N = 10^6$</span> 网格）RD 图检测头的前向 <code>NaN</code>。设全图仅 <code>1</code> 个点目标（<span class="math-inline">$p = 0.5, y = 1$</span>），全局损失取均值 <span class="math-inline">$\mathcal{L} = \frac{1}{N}\sum \mathcal{L}_n$</span>，反向梯度存为 <code>FP16</code>（最小规格化数 <span class="math-inline">$6.1 \times 10^{-5}$</span>，半步归零门槛 <span class="math-inline">$2^{-25} \approx 2.98 \times 10^{-8}$</span>）：
+1. 单点导数 <span class="math-inline">$p - y = -0.5$</span> 经全局平均后，再反传乘一层权值 <code>0.05</code> 的卷积核，梯度在 <code>FP16</code> 下会变什么？
+2. 若改用求和保住梯度 <span class="math-inline">$g = -0.2$</span>，以 <span class="math-inline">$\eta = 10^{-3}$</span> 更新纯 <code>FP16</code> 权重 <span class="math-inline">$w = 1.0$</span>（右侧 <span class="math-inline">$\text{ULP} = 2^{-10} \approx 9.77 \times 10^{-4}$</span>），<span class="math-inline">$w - \eta g$</span> 算出什么？（答案下期揭晓！）</p>
+</blockquote></div>
+      </section>
+      
+
+      
+
+      <div class="pager">
+        <div>
+          <a href="../L02/pc.html">← 上一讲 (L02)</a>
+        </div>
+        <div>
+          <a href="../index.html">返回课程首页 →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
