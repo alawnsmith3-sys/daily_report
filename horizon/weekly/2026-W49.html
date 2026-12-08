@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>周度 Idea 碰撞复盘 2026-W49｜世界视野晚报</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#0f3d3e" />
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('daily_reports_theme'); } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --soft: #f3f1ec;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e2d8;
+      --primary: #0f3d3e;
+      --primary-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #991b1b;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --header-bg: linear-gradient(135deg, #312e81, #0f3d3e);
+      --header-border: #d97706;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111312;
+      --card: #181c1a;
+      --soft: #222825;
+      --text: #e2ded6;
+      --muted: #9c988e;
+      --border: #2c3531;
+      --primary: #52b8a8;
+      --primary-soft: #142c28;
+      --amber: #e6a24c;
+      --amber-soft: #2b2114;
+      --red: #f08a8a;
+      --red-soft: #2e1718;
+      --red-border: #5c2a2c;
+      --header-bg: linear-gradient(135deg, #1b1a36, #132b2c);
+      --header-border: #9a5b13;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--primary); }
+    .header {
+      background: var(--header-bg);
+      color: #fff;
+      padding: 26px 22px;
+      border-bottom: 3px solid var(--header-border);
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .header h1 { margin: 0 0 8px; font-size: 25px; }
+    .header-nav { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .header-nav a,
+    .header-nav .theme-btn {
+      color: #fff;
+      text-decoration: none;
+      font-size: 13.5px;
+      background: rgba(255,255,255,0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    main { max-width: 960px; margin: 24px auto 60px; padding: 0 18px; }
+    h2 {
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 6px;
+      margin: 26px 0 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .exp-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      margin-top: 10px;
+    }
+    .kill-card {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    .kill-card strong { color: var(--red); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <div style="font-size:13px;color:#fde68a;">2026-W49 · 2026-11-30 ~ 2026-12-06 · 2 条吐槽碎片 · 1 期晚报</div>
+      <h1>⚡ 周度 Idea 碰撞实验室复盘</h1>
+      <p style="margin:0;color:#e7e5e4;">本周碎片痛点直指“高动态范围弱目标被强杂波与浅层归一化吞没”及“CV模块硬搬无壁垒”，结合今日晚报的极端非对称架构与GPU位打包穷举机制，撞出2个可直接跑30分钟合成数据证伪的机理级方向。</p>
+      <div class="header-nav">
+        <a href="../ideas.html">💡 返回灵感实验室</a>
+        <a href="../index.html">📚 返回晚报首页</a>
+        <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h2>🧩 一、本周痛点与异常现象聚类</h2>
+    
+    <div class="card">
+      <h3 style="margin:0 0 8px;">高动态范围物理信号与常规视觉归一化/低精度算术的失配</h3>
+      <ul style="margin:0 0 8px;padding-left:20px;">
+        <li>60-100dB 对数雷达图里，强海杂波旁瓣让邻近弱小目标在浅层归一化或 FP16 累加时被压没</li><li>照搬 YOLO/ResNet 模块离线涨点但换杂波分布即崩</li>
+      </ul>
+      <div style="color:var(--primary);"><strong>底层共因判断：</strong>自然图像亮度有界、局部平稳且近线性；而雷达信号存在极端孤立强峰值与非平稳重尾背景，全局统计归一化与普通对称卷积会把强杂波的方差直接转嫁为弱目标的抑制。</div>
+    </div>
+    
+
+    <h2>💡 二、跨界 Idea 碰撞（强制带 30 分钟最小证伪实验）</h2>
+    
+    <div class="card">
+      <h3 style="margin:0 0 10px;color:var(--amber);">1. 非对称双尺度前段：强杂波孤立通道保护 + 局部线性残差输入</h3>
+      <p style="margin:6px 0;"><strong>借用的他山之石机制：</strong>借鉴今日晚报里量化领域对极少数 Outlier 通道单独保留高精度通道、不跟普通通道一起压扁的思想，以及 misa77 放弃对称设计而极端偏斜优化高频瓶颈的取舍。</p>
+      <p style="margin:6px 0;"><strong>瞄准的真实卡点：</strong>单通道 dB 图像喂给通用 CNN/BN 时，强杂波峰值拉高整个特征图尺度或导致 FP16 对阶吃掉弱目标梯度。</p>
+      <p style="margin:6px 0;"><strong>为什么不是显而易见的平庸组合：</strong>主流做法总想用一种“万能归一化（LN/BN/InstanceNorm）”或者全局 log1p 把输入压进 [0,1]，结果无论怎么调都在“保留强杂波几何”与“保住弱目标对比度”之间两头受气。</p>
+      <div class="exp-box">
+        <strong>🧪 30 分钟 Toy 证伪实验：</strong>用 200 行 NumPy/PyTorch 生成 64x64 距离-多普勒合成数据（含 50dB 起伏的K分布强杂波带 + -5dB 弱点目标）：对比 (A) 全局 dB 归一化输入 与 (B) 将高幅值杂波门限剥离为掩膜通道 + 局部邻域线性/秩分位残差通道的双流输入，在 FP16 下训练轻量 4 层卷积 30 epoch。证伪判据：如果在分布外杂波强度切换下，(B) 对强杂波旁瓣附近的弱目标召回率相对 (A) 提升不足 5% 或 FP 同步上升，立刻放弃该方向。
+      </div>
+    </div>
+    
+    <div class="card">
+      <h3 style="margin:0 0 10px;color:var(--amber);">2. 用 GPU 位打包（Bit-Packed）穷举多帧离散轨迹假设替代端到端盲检测</h3>
+      <p style="margin:6px 0;"><strong>借用的他山之石机制：</strong>借鉴今日 Show HN 项目 Warpspec 把上亿个离散状态压缩成定长位向量丢给 GPU 暴力展开，实现 4600 倍加速的机制。</p>
+      <p style="margin:6px 0;"><strong>瞄准的真实卡点：</strong>单帧极低信噪比下点目标几乎淹没在噪声里，端到端视觉网络只能靠强行背下训练集杂波纹理作弊，换场景必崩。</p>
+      <p style="margin:6px 0;"><strong>为什么不是显而易见的平庸组合：</strong>大家默认跨帧联合检测（TBD/多假设检验）算力爆炸只能做近似或先硬阈值截断，因而全转向端到端黑箱模型；却忽略了把离散速度/航向假设编码为定长位图/张量掩膜在 GPU 上并行打分的计算成本在现代显卡上已微乎其微。</p>
+      <div class="exp-box">
+        <strong>🧪 30 分钟 Toy 证伪实验：</strong>构造 8 帧连续合成切片（每帧含 -2dB 点目标且有跨单元走动），预先枚举 64 组离散速度矢量做成固定卷积核/索引 Gather 在 GPU 上一次并行积累，再在其输出响应图上做极简 2 层分类头；对比直接把 8 帧当 8 通道喂给 3D CNN。证伪判据：若固定物理轨迹积累层在跨分布杂波测试集上的虚警控制与召回率没有显著优于端到端 3D CNN，则证伪。
+      </div>
+    </div>
+    
+
+    <h2>🪓 三、毒舌 Kill List（建议直接枪毙的方向）</h2>
+    
+    <div class="kill-card">
+      <div><strong>❌ 把最新顶会视觉 Attention/Mamba 模块直接替换进雷达检测器 Backbone 刷涨点</strong></div>
+      <div style="margin-top:6px;">AI 写这类结构拼接脚本只需 3 分钟，毫无研究壁垒；而且只要输入依然是失配的全局归一化 dB 图、缺乏物理约束，离线涨 0.5 个点极大概率只是过拟合了特定模拟器的杂波纹理。</div>
+    </div>
+    
+
+    <h2>📡 四、下周值得盯紧的观察雷达</h2>
+    <div class="card">
+      <ul style="margin:0;padding-left:20px;">
+        <li>留意医学超声、射电天文学等同样存在乘性斑点噪声与高动态范围的领域如何处理前端表征</li><li>把每次做实验时遇到的诡异数值现象（梯度为 NaN、特定区域固定漏检）继续顺手扔进吐槽箱，不要只记‘涨点没’</li>
+      </ul>
+    </div>
+  </main>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('daily_reports_theme', next); } catch (e) {}
+      updateThemeUI(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
