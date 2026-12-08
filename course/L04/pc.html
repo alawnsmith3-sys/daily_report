@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L04｜梯度缩放与主权重驻留——为什么参数更新量会在最后一步“凭空蒸发”？ - 深度学习第一性原理与底层机理微课</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1e1b4b;
+      --body-text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --indigo-mid: #312e81;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f5f5f4;
+      --sandpit-bg: #18181b;
+      --sandpit-fg: #f4f4f5;
+      --topbar-bg: linear-gradient(135deg, #1e1b4b, #312e81 65%, #3730a3);
+      --topbar-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #e2e8f0;
+      --body-text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --indigo-mid: #7c8cf8;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --sandpit-bg: #0a0d16;
+      --sandpit-fg: #dce3ee;
+      --topbar-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --topbar-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--body-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.8;
+    }
+    a { color: var(--indigo); }
+    .topbar {
+      background: var(--topbar-bg);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-bottom: 4px solid var(--topbar-border);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .kicker {
+      font-size: 13px;
+      color: #fed7aa;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .topbar h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+    .nav-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+    }
+    .pill.accent { background: #c2410c; border-color: #c2410c; }
+    .layout {
+      max-width: 1240px;
+      margin: 26px auto 64px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .sidebar h3 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .toc-item {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--body-text);
+      text-decoration: none;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .toc-item:hover { background: var(--soft); color: var(--terra); }
+    .meta-card {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(30, 27, 75, 0.03);
+    }
+    .section-card.sec-sandpit { border-left: 5px solid #4338ca; }
+    .section-card.sec-radar { border-left: 5px solid #c2410c; background: var(--terra-soft); }
+    .section-card.sec-question { border-left: 5px solid #0f766e; }
+    .section-card h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .section-body p { margin: 10px 0; }
+    .section-body code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9em;
+    }
+    .code-sandpit {
+      background: var(--sandpit-bg);
+      color: var(--sandpit-fg);
+      padding: 16px 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      margin: 14px 0;
+      padding: 10px 14px;
+      background: var(--soft);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    blockquote {
+      margin: 12px 0;
+      padding: 12px 16px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 10px 10px 0;
+    }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .pager a {
+      text-decoration: none;
+      color: var(--body-text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块一：硅片上的有限算术——浮点表示、舍入误差与混合精度暗礁</div>
+        <h1>第 4 讲：梯度缩放与主权重驻留——为什么参数更新量会在最后一步“凭空蒸发”？</h1>
+        <div style="font-size:13.5px;color:#e0e7ff;">
+          第 4 / 45 讲 · 发布日期 2026-12-08 · 约 12 分钟（4855 字）
+        </div>
+      </div>
+      <div class="nav-pills">
+        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
+        <a class="pill" href="../index.html">🏫 课程总首页</a>
+        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
+        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h3>本讲六大板块</h3>
+      
+      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      
+      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      
+      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      
+      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      
+      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      
+      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      
+
+      <div class="meta-card">
+        <div><strong>一句话带走</strong></div>
+        <p style="margin:6px 0 10px;">FP16 低于 6.1e-5 即坠入非规格化区剥落精度，需动态 Loss 缩放左移指数；更新步长防蒸发必须靠 FP32 主权重驻留。</p>
+        <div><strong>前置依赖讲次</strong></div>
+        <p style="margin:4px 0 0;">第 1、2 讲</p>
+        
+      </div>
+    </aside>
+
+    <div>
+      
+      <section id="sec-1" class="section-card ">
+        <h2>【上期回扣 · 30 秒揭秘】</h2>
+        <div class="section-body"><p>单点导数 <code>-0.5</code> 经 <span class="math-inline">$10^6$</span> 网格全局平均稀释为 <span class="math-inline">$-5 \times 10^{-7}$</span>（已跌穿 <code>FP16</code> 最小规格化数 <span class="math-inline">$6.10 \times 10^{-5}$</span> 坠入非规格化区），再乘 <code>0.05</code> 缩至 <span class="math-inline">$-2.5 \times 10^{-8}$</span>，低于半步归零门槛 <span class="math-inline">$2^{-25} \approx 2.98 \times 10^{-8}$</span> 后在 <code>FP16</code> 下静默归零为 <code>0.0</code>。即便改用求和保住梯度 <span class="math-inline">$g = -0.2$</span>，单步更新量 <span class="math-inline">$-\eta g = +2 \times 10^{-4}$</span> 仍小于 <span class="math-inline">$w = 1.0$</span> 右侧的半步门槛 <span class="math-inline">$2^{-11} \approx 4.88 \times 10^{-4}$</span>，纯 <code>FP16</code> 计算 <span class="math-inline">$1.0 \oplus 0.0002$</span> 舍入后严格退回 <code>1.0</code>。这组“中途梯度下溢归零”与“终点减法蒸发”的双重暗礁，正是今天要拆透的动态损失缩放与 <code>FP32</code> 主权重驻留法则。</p></div>
+      </section>
+      
+      <section id="sec-2" class="section-card ">
+        <h2>【案发现场 · 诡异现象】</h2>
+        <div class="section-body"><p>修好了前向 <code>Log-Sum-Exp</code> 的 <code>NaN</code> 悬崖后，你继续用 <code>FP16</code> 混合精度（或手写无主权重备份的低精度训练循环）跑雷达距离-多普勒（RD）弱目标检测网络。这一次前向 Loss 稳得毫无波澜，打印主干层的梯度也明明非零且绝无 <code>NaN</code>，但跑了几千步却发现：一半权重数值纹丝不动，而稀疏前景检测头的梯度干脆静默变成了纯 <code>0</code>！很多人以为是网络退化去猛调学习率，结果背景通道第一步就震荡炸毁。<strong>真凶不在激活函数饱和，而在微弱梯度在 <code>FP16</code> 非规格化地板上的“渐进剥落”，以及更新步长在最后一步减法中的“尾数舍入蒸发”。</strong></p></div>
+      </section>
+      
+      <section id="sec-3" class="section-card ">
+        <h2>【白板拆解 · 第一性原理】</h2>
+        <div class="section-body"><p>低精度反向更新是一场必须连闯两关的接力赛：<strong>途中防小梯度跌破指数地板（动态损失缩放左移指数），终点防微调步长被权重自身吃掉（<code>FP32</code> 主权重驻留蓄水）。</strong></p>
+<ol>
+<li><strong>第一关：【硬件规范】<code>FP16</code> 的非规格化渐进塌方区（Subnormal Underflow）</strong>：
+   IEEE 754 <code>FP16</code>（<code>1+5+10</code>）的最小规格化正数为 <span class="math-inline">$x_{\text{norm,min}} = 1.0_2 \times 2^{-14} \approx 6.10 \times 10^{-5}$</span>。一旦梯度 <span class="math-inline">$|g| &lt; 2^{-14}$</span>，5 位指数拧到底卡死，隐含前导 <code>1</code> 被迫熄灭，硬件退化为固定步长 <span class="math-inline">$2^{-24} \approx 5.96 \times 10^{-8}$</span> 的非规格化表示：
+   <div class="math-block">$$
+x_{\text{sub}} = (-1)^s \times (0.M)_2 \times 2^{-14} = k \times 2^{-24}, \quad k \in \{1, 2, \dots, 1023\}
+$$</div>
+   在此区间内，梯度每缩小一半，有效尾数就活生生剥落 <code>1 bit</code>；一旦跌至半步门槛 <span class="math-inline">$|g| \le 2^{-25} \approx 2.98 \times 10^{-8}$</span>，硬件按最近偶数舍入（RNE）直接归零为 <code>0.0</code>。</li>
+<li><strong>第二关：【严格数学推论】动态损失缩放（Dynamic Loss Scaling）的指数左移</strong>：
+   利用求导线性齐次性 <span class="math-inline">$\nabla_w (S \cdot \mathcal{L}) = S \cdot \nabla_w \mathcal{L}$</span>，在反向传播起点乘缩放因子 <span class="math-inline">$S = 2^q$</span>（如 <span class="math-inline">$2^{16} = 65,536$</span>），等价于将沿途所有梯度的二进制指数<strong>无损左移 <span class="math-inline">$+q$</span> 档</strong>，把坠入 <span class="math-inline">$[2^{-25}, 2^{-14})$</span> 塌方区甚至零死区的梯度整体托举回满 <code>11 bits</code> 精度的规格化区；抵达优化器入口转 <code>FP32</code> 后再乘 <span class="math-inline">$2^{-q}$</span> 精确还原。由于梯度峰值随训练演化，动态 <code>GradScaler</code> 采用<strong>“慢升快降”闭环状态机</strong>：连续 <span class="math-inline">$N$</span> 步无 <code>Inf/NaN</code> 则试探升档 <span class="math-inline">$S \leftarrow 2S$</span>；一旦某步检出 <code>Inf/NaN</code>，立刻<strong>拦截跳过当步更新</strong>并紧急折半退档 <span class="math-inline">$S \leftarrow S/2$</span>。</li>
+<li><strong>第三关：【严格数学推论】终点减法死区与 <code>FP32</code> 主权重（Master Weights）驻留</strong>：
+   梯度安全抵达终点后，更新式 <span class="math-inline">$w \leftarrow w - \eta g$</span> 强迫大数 <span class="math-inline">$w$</span> 与小数 <span class="math-inline">$\eta g$</span> 同框对阶。在有效精度 <span class="math-inline">$p = m + 1$</span> 的格式下，只要单步更新比坠入死区 <span class="math-inline">$\frac{|\eta g|}{|w|} \le 2^{-p}$</span>（<code>BF16</code> 约 <span class="math-inline">$3.91 \times 10^{-3}$</span>，<code>FP16</code> 约 <span class="math-inline">$4.88 \times 10^{-4}$</span>），硬件减法必退化为 <span class="math-inline">$w \ominus \eta g = w$</span>。因此无论 <code>FP16</code> 还是免缩放的 <code>BF16</code>，优化器内的主权重及动量状态都必须驻留在 <strong><code>FP32</code>（<span class="math-inline">$p=24$</span>，半步相对死区低至 <span class="math-inline">$5.96 \times 10^{-8}$</span>）</strong> 蓄水累加，每步再向下投射出 16 位工作副本供张量核调用。</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-4" class="section-card sec-sandpit">
+        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+        <div class="section-body"><p>用两个精确二进制数分别直击“途中削尾”与“终点蒸发”现场：</p>
+<ol>
+<li><strong>算例一（非规格化削尾 vs <span class="math-inline">$S = 2^{16}$</span> 左移满精度救活）</strong>：设稀疏通道真实梯度含 <code>4</code> 位有效比特：<span class="math-inline">$g = 1.101_2 \times 2^{-24} = 1.625 \times 2^{-24} \approx 9.686 \times 10^{-8}$</span>（正向核验：<span class="math-inline">$13 \times 2^{-27} \approx 9.686 \times 10^{-8}$</span>）。
+   - <strong>未开缩放（纯 <code>FP16</code>）</strong>：落入非规格化底端，相邻刻度仅剩 <span class="math-inline">$1 \times 2^{-24}$</span> 与 <span class="math-inline">$2 \times 2^{-24}$</span>。因 <span class="math-inline">$1.625 &gt; 1.5$</span>，硬件舍入为 <span class="math-inline">$2^{-23} \approx 1.192 \times 10^{-7}$</span>——低 <code>3</code> 位尾数 <code>101</code> 全军覆没，单步相对畸变高达 <strong><code>+23.1%</code></strong>；若梯度再小 <code>4</code> 倍至 <span class="math-inline">$1.625 \times 2^{-26} &lt; 2^{-25}$</span>，硬件直接抹成 <strong><code>0.0</code></strong>！
+   - <strong>开启 <span class="math-inline">$S = 2^{16} = 65,536$</span> 缩放</strong>：放大后 <span class="math-inline">$\tilde{g} = 1.101_2 \times 2^{-8} \approx 6.348 \times 10^{-3}$</span>，稳居规格化区（<span class="math-inline">$e = -8 &gt; -14$</span>），<code>11</code> 位有效尾数完整保留 <code>1.1010000000_2</code>；进后台转 <code>FP32</code> 乘 <span class="math-inline">$2^{-16}$</span> 后<strong>零误差</strong>还原真值！</li>
+<li><strong>算例二（终点蒸发 vs <code>FP32</code> 主权重蓄水破整）</strong>：设权重 <span class="math-inline">$w_0 = 3.0 = 1.1_2 \times 2^1 \in [2, 4)$</span>，学习率 <span class="math-inline">$\eta = 2^{-10}$</span>，梯度 <span class="math-inline">$g = 0.5$</span>，单步更新量 <span class="math-inline">$\eta g = 2^{-11} \approx 4.88 \times 10^{-4}$</span>。在 <span class="math-inline">$[2, 4)$</span> 档 <code>FP16</code> 步长 <span class="math-inline">$\text{ULP} = 2^{1-10} = 2^{-9}$</span>，半步门槛 <span class="math-inline">$2^{-10}$</span>。纯 <code>FP16</code> 执行 <span class="math-inline">$3.0 \ominus 2^{-11} = \mathbf{3.0}$</span> 永久冻结；驻留 <code>FP32</code> 主权重（步长 <span class="math-inline">$2^{-22}$</span>）后，第 1 步记 <code>3.0 - 2^{-11}</code>，第 2 步恰压在半步分界线 <code>3.0 - 2^{-10}</code>（RNE 取偶仍投射 <code>3.0</code>），<strong>第 3 步</strong>降至 <code>3.0 - 3×2^{-11}</code> 跨过门槛，驱动前台 <code>FP16</code> 工作权重首次跳格至 <span class="math-inline">$3.0 - 2^{-9} = \mathbf{2.9980469}$</span>！</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">【途中：FP16 指数轴与 Loss Scaling 左移托举】
+  零死区 (&lt;=2^-25)   非规格化塌方区 [2^-24, 2^-14)     规格化安全区 [2^-14 ≈ 6.1e-5, 65504]
+  ──────|──────────────────|──────────────────────────────|─────────────────────────────&gt;
+       0.0           g = 1.101×2^-24 (仅剩 1 bit 畸变)   g~ = 1.101×2^-8 (11 bits 满血保真!)
+                           └────── 乘 S = 2^16 无损左移 +16 档 ─────┘
+
+【终点：w0=3.0 处的 FP32 主权重 3 步蓄水跳格】
+  下格 2.9980469        半步线 (3.0 - 2^-10)         初值 w0 = 3.0000000 (LSB=0)
+       |------------------------+--------------------------|
+       ▲                 ◄── 步3 ◄── 步2(压线取偶) ◄── 步1 (FP32 后台逐拍蓄水，步3破整跳格！)</code></pre></p></div>
+      </section>
+      
+      <section id="sec-5" class="section-card sec-radar">
+        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+        <div class="section-body"><p>为什么视觉检测的混合精度脚本一跑就通，雷达点目标一开 <code>FP16</code> 却频频梯度蒸发？</p>
+<ol>
+<li><strong>视觉检测的前景密度安全垫</strong>：自然图像中的猫狗车辆往往占画面 <code>1% ~ 10%</code> 像素。执行默认空间平均损失 <span class="math-inline">$\mathcal{L} = \frac{1}{N}\sum_{i=1}^N \ell_i$</span> 时，前景单像素 <span class="math-inline">$\mathcal{O}(1)$</span> 的原始导数仅被稀释 <span class="math-inline">$10 \sim 100$</span> 倍（落在 <span class="math-inline">$10^{-2} \sim 10^{-1}$</span>），离 <code>FP16</code> 规格化地板 <span class="math-inline">$6.10 \times 10^{-5}$</span> 尚有上千倍安全余量。</li>
+<li><strong>雷达 RD 图 <span class="math-inline">$10^{-6}$</span> 极稀疏前景的静默暴毙</strong>：一张 <span class="math-inline">$1024 \times 1024 \approx 10^6$</span> 单元格的雷达距离-多普勒图上，远距点目标通常仅占 <strong><code>1 ~ 4</code> 个单元格</strong>（占空比 <span class="math-inline">$\approx 10^{-6}$</span>）。照搬视觉代码在 <code>FP16</code> 下对全图做 <code>.mean()</code>，<strong>哪怕背景杂波已完全对消、没有任何大数吃小数</strong>，反向传播入口的 <span class="math-inline">$\frac{1}{N}$</span> 平均因子也会瞬间把健康单点导数（如 <code>0.5</code>）一口气稀释 <span class="math-inline">$10^6$</span> 倍压至 <strong><span class="math-inline">$5 \times 10^{-7}$</span></strong>——直接砸穿 <span class="math-inline">$6.10 \times 10^{-5}$</span> 地板坠入非规格化剥落区，往浅层再传两步乘上小于 <code>0.1</code> 的链式雅可比系数即跌破 <span class="math-inline">$2.98 \times 10^{-8}$</span> <strong>彻底归零</strong>！更隐蔽的是，若数据中同时混有未限幅强杂波尖峰频频触发前向或反向 <code>Inf</code>，会把 <code>GradScaler</code> 的动态倍数 <span class="math-inline">$S$</span> 一路逼退到极低档位，使托举保护彻底失效。</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-6" class="section-card sec-question">
+        <h2>【老司机排障清单 & 30 秒思考题】</h2>
+        <div class="section-body"><p><strong>工程排查动作</strong>：
+1. <strong>查损失分母与 <code>GradScaler.get_scale()</code></strong>：稀疏目标在 <code>FP16</code> 下梯度归零 → 命中 <code>.mean()</code> 百万倍稀释下溢 → 升 <code>FP32</code> 计算损失并改按<strong>正样本锚点数 <span class="math-inline">$\max(N_{\text{pos}}, 1)$</span></strong> 归一化；同时监控 <code>scale</code> 是否因未限幅强尖峰而被迫退档至 <code>&lt; 128</code>。
+2. <strong>查逐层更新比 <span class="math-inline">$\|\eta \Delta w\|_2 / \|w\|_2$</span></strong>：指标低于 <span class="math-inline">$10^{-4}$</span> 且 16 位权重长期零跳变 → 命中终点尾数蒸发 → 强制优化器主权重与动量缓冲驻留 <code>FP32</code>。
+3. <strong>查低精度下的梯度平方与范数</strong>：自适应步长或裁剪算子报 <code>Inf/NaN</code> → 命中 <code>FP16</code> 平方提前下溢 → 凡求 <span class="math-inline">$g^2$</span> 或 <span class="math-inline">$\|\mathbf{g}\|_2$</span> 必先 <code>.float()</code> 升维。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>开启 <code>FP32</code> 主权重与 <code>GradScaler</code> 稳住混合精度更新后，你在含距离选通盲区（存在严格零切片 <span class="math-inline">$I = 0.0,\; Q = 0.0$</span>）的雷达回波上，升维到纯 <code>FP32</code> 手写复数包络模值算子 <span class="math-inline">$r = \sqrt{I^2 + Q^2} + \epsilon$</span>（注意平滑项 <span class="math-inline">$\epsilon = 10^{-6}$</span> 写在了<strong>根号外面</strong>）。前向输出 <span class="math-inline">$r = 10^{-6} &gt; 0$</span> 看似绝无除零风险；为什么一调 <code>loss.backward()</code>，全网梯度仍当场爆出 <code>NaN</code> 并把 <code>GradScaler</code> 的缩放因子一路逼退死锁？把 <span class="math-inline">$\epsilon$</span> 挪进<strong>根号里面</strong>改成 <span class="math-inline">$\sqrt{I^2 + Q^2 + \epsilon}$</span> 为什么就能救命？（提示：对 <span class="math-inline">$I$</span> 求偏导看分母！答案下期揭晓！）</p>
+</blockquote></div>
+      </section>
+      
+
+      
+
+      <div class="pager">
+        <div>
+          <a href="../L03/pc.html">← 上一讲 (L03)</a>
+        </div>
+        <div>
+          <a href="../index.html">返回课程首页 →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>

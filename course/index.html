@@ -96,7 +96,7 @@
     .bar-fill {
       height: 100%;
       background: #fb923c;
-      width: 6.7%;
+      width: 8.9%;
     }
     .btns { display: flex; flex-wrap: wrap; gap: 10px; }
     .btn {
@@ -202,16 +202,16 @@
 
       <div class="progress-box">
         <div style="display:flex;justify-content:space-between;font-size:14px;">
-          <span>连载总进度：<strong>3 / 45 讲</strong></span>
-          <span>下一待讲：第 4 讲</span>
+          <span>连载总进度：<strong>4 / 45 讲</strong></span>
+          <span>下一待讲：第 5 讲</span>
         </div>
         <div class="bar-bg"><div class="bar-fill"></div></div>
       </div>
 
       <div class="btns">
         
-        <a class="btn primary" href="L03/pc.html">💻 阅读最新讲（第 3 讲 电脑版）</a>
-        <a class="btn" href="L03/mobile.html">📱 最新手机竖屏版</a>
+        <a class="btn primary" href="L04/pc.html">💻 阅读最新讲（第 4 讲 电脑版）</a>
+        <a class="btn" href="L04/mobile.html">📱 最新手机竖屏版</a>
         
         <a class="btn" href="syllabus.html">🗺️ 全 45 讲大纲检索页</a>
         <a class="btn" href="supplements.html">🔍 答疑子刊专栏（1）</a>
@@ -223,8 +223,8 @@
   <main>
     
     <div class="carry-card">
-      <div style="font-weight:700;color:var(--terra);margin-bottom:4px;">❓ 上期留题（来自第 3 讲 · 下期开头 3 句话揭秘）</div>
-      <div>融合 LSE 治好了雷达 1000 × 1000（N = 10^6 网格）RD 图检测头的前向 NaN。设全图仅 1 个点目标（p = 0.5, y = 1），全局损失取均值 L = (1/N) sum L_n，反向梯度存为 FP16（最小规格化数 6.1e-5，半步归零门槛 2^-25 ≈ 2.98e-8）：(1) 单点导数 p - y = -0.5 经全局平均后，再反传乘一层权值 0.05 的卷积核，梯度在 FP16 下会变什么？(2) 若改用求和保住梯度 g = -0.2，以 eta = 1e-3 更新纯 FP16 权重 w = 1.0（右侧 ULP = 2^-10 ≈ 9.77e-4），w - eta*g 算出什么？</div>
+      <div style="font-weight:700;color:var(--terra);margin-bottom:4px;">❓ 上期留题（来自第 4 讲 · 下期开头 3 句话揭秘）</div>
+      <div>开启 FP32 主权重与 GradScaler 稳住混合精度更新后，你在含距离选通盲区（存在严格零切片 I = 0.0, Q = 0.0）的雷达回波上，升维到纯 FP32 手写复数包络模值算子 r = sqrt(I^2 + Q^2) + eps（平滑项 eps = 10^{-6} 写在根号外面）。前向输出 r = 10^{-6} > 0 看似绝无除零风险；为什么一调 loss.backward()，全网梯度仍当场爆出 NaN 并把 GradScaler 缩放因子逼退死锁？把 eps 挪进根号里面改成 sqrt(I^2 + Q^2 + eps) 为什么就能救命？</div>
     </div>
     
 
@@ -334,20 +334,23 @@
         </div>
       </div>
       
-      <div class="lec-row pending">
+      <div class="lec-row pub">
         <div style="flex:1;min-width:260px;">
           <div>
-            <span class="badge ">
-              待连载
+            <span class="badge pub">
+              已发布 · 2026-12-08
             </span>
             <strong>第 4 讲：梯度缩放与主权重驻留——为什么参数更新量会在最后一步“凭空蒸发”？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：反向传播打印出来的梯度明明非零也无 NaN，模型权重却连续几千步纹丝不动。
+            💡 FP16 低于 6.1e-5 即坠入非规格化区剥落精度，需动态 Loss 缩放左移指数；更新步长防蒸发必须靠 FP32 主权重驻留。
           </div>
           
         </div>
         <div class="links">
+          
+          <a href="L04/pc.html">💻 电脑版</a>
+          <a class="m" href="L04/mobile.html">📱 手机版</a>
           
         </div>
       </div>
