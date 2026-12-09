@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logit 实数轴上的 BCE 融合损失、梯度与浮点爆炸临界实验台</title>
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #0f2942;
+      --body-text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warm: #d97706;
+      --warm-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --grid: #e2ddd3;
+    }
+    [data-theme="dark"] {
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #e2e8f0;
+      --body-text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --accent: #2dd4bf;
+      --accent-soft: #112a2b;
+      --warm: #f59e0b;
+      --warm-soft: #291e10;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.16);
+      --grid: #2b354f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 10px;
+      background: var(--bg);
+      color: var(--body-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .panel-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .badge.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .badge.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+    .controls-top {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .ctrl-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--body-text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12.2px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    [data-theme="dark"] .btn.active { color: #0f172a; }
+    .btn.preset.active {
+      background: var(--warm);
+      color: #ffffff;
+      border-color: var(--warm);
+    }
+    [data-theme="dark"] .btn.preset.active { color: #0f172a; }
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .slider-wrap input[type="range"] {
+      flex: 1 1 240px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .z-pill {
+      font-size: 14px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      min-width: 110px;
+      text-align: center;
+    }
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .canvas-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .canvas-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 8px;
+      background: var(--card);
+    }
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 10px;
+    }
+    .track-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--soft);
+    }
+    .track-card.danger-card {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .track-card.ok-card {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+    .track-head {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 12.5px;
+    }
+    .step-row:last-child { border-bottom: none; }
+    .step-name { color: var(--muted); }
+    .step-val {
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+    .step-val.alert { color: var(--danger); font-weight: 700; }
+    .step-val.good { color: var(--ok); font-weight: 700; }
+    .note-bar {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12.2px;
+      color: var(--body-text);
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div class="panel">
+      <div class="panel-title">
+        <span>BCEWithLogits 数值悬崖与无界 Logit 实数轴实验台</span>
+        <span class="badge" id="statusBadge">IEEE 754 RNE 硬件级仿真</span>
+      </div>
+
+      <div class="controls-top">
+        <div class="ctrl-box">
+          <div class="ctrl-label">
+            <span>1. 真值二分类标签 y</span>
+            <span class="mono" id="labelHint">正样本：希望 z 越大越好</span>
+          </div>
+          <div class="btn-row" id="labelGroup">
+            <button class="btn active" data-y="1">正样本 y = 1</button>
+            <button class="btn" data-y="0">负样本 y = 0</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <div class="ctrl-label">
+            <span>2. 硬件浮点精度格式</span>
+            <span class="mono" id="threshHint">p→1.0 门槛 z ≥ 7.63</span>
+          </div>
+          <div class="btn-row" id="fmtGroup">
+            <button class="btn" data-fmt="BF16">BF16 (1+8+7)</button>
+            <button class="btn active" data-fmt="FP16">FP16 (1+5+10)</button>
+            <button class="btn" data-fmt="FP32">FP32 (1+8+23)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-box" style="margin-bottom: 10px;">
+        <div class="ctrl-label">
+          <span>3. 一键经典案发现场预设</span>
+          <span class="mono">点击直达关键临界点</span>
+        </div>
+        <div class="btn-row" id="presetGroup">
+          <button class="btn preset" data-preset="init_bias">初始稀疏偏置 (y=1, z=-4.5, FP32)</button>
+          <button class="btn preset active" data-preset="fp16_nan">强目标命中炸 NaN (y=1, z=+12, FP16)</button>
+          <button class="btn preset" data-preset="fp32_sat">FP32 也难逃饱和 (y=1, z=+20, FP32)</button>
+          <button class="btn preset" data-preset="false_alarm">极端误报线性拉回 (y=0, z=+20, FP16)</button>
+        </div>
+      </div>
+
+      <div class="ctrl-box">
+        <div class="ctrl-label">
+          <span>4. 拖动模型原始输出无界实数 logit (z)</span>
+          <span class="mono" id="probReadout">理想概率 σ(z) = 0.999994</span>
+        </div>
+        <div class="slider-wrap">
+          <input id="zSlider" type="range" min="-25" max="25" step="0.1" value="12.0" />
+          <span class="z-pill mono" id="zValueDisplay">z = +12.0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="canvas-grid">
+        <div class="canvas-card">
+          <div class="canvas-caption">
+            <span><strong>图 A：融合损失地形 L(z, y) = max(z,0) − zy + ln(1+e⁻|z|)</strong>（红区 = 朴素 sigmoid + BCE 饱和/下溢崩溃禁区）</span>
+            <span class="mono" id="mainGraphLegend">y=1 | FP16</span>
+          </div>
+          <canvas id="lossCanvas" height="235"></canvas>
+        </div>
+
+        <div class="canvas-card">
+          <div class="canvas-caption">
+            <span><strong>图 B：反向传播梯度 ∂L/∂z = σ(z) − y</strong>（无论 z 多极端，梯度恒被锁死在 [−1, +1]）</span>
+            <span class="mono" id="gradReadout">∂L/∂z = −0.000006</span>
+          </div>
+          <canvas id="gradCanvas" height="155"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>底层硬件双轨计算账本对照（逐算子真实 RNE 舍入追踪）</span>
+        <span class="mono" style="font-size: 12px; color: var(--muted);" id="compareSummary"></span>
+      </div>
+      <div class="tracks-grid">
+        <div class="track-card" id="naiveCard">
+          <div class="track-head">
+            <span>❌ 朴素两步法：sigmoid(z) + 手写 BCE</span>
+            <span class="badge danger" id="naiveStatus">崩溃</span>
+          </div>
+          <div class="step-row"><span class="step-name">① exp(−z)</span><span class="step-val mono" id="nExp"></span></div>
+          <div class="step-row"><span class="step-name">② 1 + exp(−z)（大数吃小数口）</span><span class="step-val mono" id="nDenom"></span></div>
+          <div class="step-row"><span class="step-name">③ 概率 p = 1 / (1 + exp(−z))</span><span class="step-val mono" id="nProb"></span></div>
+          <div class="step-row"><span class="step-name">④ 1 − p</span><span class="step-val mono" id="nOneMinusP"></span></div>
+          <div class="step-row"><span class="step-name">⑤ y · ln(p)</span><span class="step-val mono" id="nTerm1"></span></div>
+          <div class="step-row"><span class="step-name">⑥ (1 − y) · ln(1 − p)</span><span class="step-val mono" id="nTerm2"></span></div>
+          <div class="step-row"><span class="step-name">⑦ 最终输出 Loss</span><span class="step-val mono" id="nLoss"></span></div>
+        </div>
+
+        <div class="track-card ok-card" id="fusedCard">
+          <div class="track-head">
+            <span>✅ 融合算子：BCEWithLogits(z, y)</span>
+            <span class="badge ok">全程稳态</span>
+          </div>
+          <div class="step-row"><span class="step-name">① max(z, 0)（正端线性托底）</span><span class="step-val mono" id="fMaxZ"></span></div>
+          <div class="step-row"><span class="step-name">② −z · y（标签线性项）</span><span class="step-val mono" id="fMinusZY"></span></div>
+          <div class="step-row"><span class="step-name">③ exp(−|z|)（恒落 (0, 1]，永不上溢）</span><span class="step-val mono" id="fExpAbs"></span></div>
+          <div class="step-row"><span class="step-name">④ ln(1 + exp(−|z|))（恒落 [0, ln2]）</span><span class="step-val mono" id="fLogTerm"></span></div>
+          <div class="step-row"><span class="step-name">⑤ 最终融合 Loss（与理想数学一致）</span><span class="step-val mono good" id="fLoss"></span></div>
+          <div class="step-row"><span class="step-name">⑥ 反向梯度 ∂L/∂z = σ(z) − y</span><span class="step-val mono" id="fGrad"></span></div>
+          <div class="step-row"><span class="step-name">⑦ 梯度物理方向</span><span class="step-val" id="fGradDir"></span></div>
+        </div>
+      </div>
+      <div class="note-bar" id="diagnosisBar"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const FORMATS = {
+        BF16: {
+          name: "BF16",
+          expBits: 8,
+          mantBits: 7,
+          zPosLimit: 8 * Math.LN2,      // ~5.545: 1 + exp(-z) rounds to 1.0
+          zNegLimit: -134 * Math.LN2,   // ~-92.88: exp(z) underflows to 0.0
+        },
+        FP16: {
+          name: "FP16",
+          expBits: 5,
+          mantBits: 10,
+          zPosLimit: 11 * Math.LN2,     // ~7.625: 1 + exp(-z) rounds to 1.0
+          zNegLimit: -25 * Math.LN2,    // ~-17.329: exp(z) underflows to 0.0
+        },
+        FP32: {
+          name: "FP32",
+          expBits: 8,
+          mantBits: 23,
+          zPosLimit: 24 * Math.LN2,     // ~16.636: 1 + exp(-z) rounds to 1.0
+          zNegLimit: -150 * Math.LN2,   // ~-103.97: exp(z) underflows to 0.0
+        },
+      };
+
+      const PRESETS = {
+        init_bias: { y: 1, z: -4.5, fmt: "FP32" },
+        fp16_nan: { y: 1, z: 12.0, fmt: "FP16" },
+        fp32_sat: { y: 1, z: 20.0, fmt: "FP32" },
+        false_alarm: { y: 0, z: 20.0, fmt: "FP16" },
+      };
+
+      const state = {
+        y: 1,
+        z: 12.0,
+        fmt: "FP16",
+      };
+
+      // IEEE 754 Round-to-Nearest-Even (RNE) exact hardware simulator
+      function roundHalfToEven(val) {
+        const fl = Math.floor(val);
+        const frac = val - fl;
+        if (frac < 0.5) return fl;
+        if (frac > 0.5) return fl + 1;
+        return (fl % 2 === 0) ? fl : fl + 1;
+      }
+
+      function quantizeFloat(x, expBits, mantBits) {
+        if (Number.isNaN(x)) return NaN;
+        if (!Number.isFinite(x)) return x;
+        if (x === 0) return 0;
+
+        const sign = x < 0 ? -1 : 1;
+        const ax = Math.abs(x);
+        const bias = (1 << (expBits - 1)) - 1;
+        const eMax = (1 << expBits) - 2 - bias;
+        const eMin = 1 - bias;
+        const maxNorm = (2 - Math.pow(2, -mantBits)) * Math.pow(2, eMax);
+        const overflowThresh = (2 - Math.pow(2, -(mantBits + 1))) * Math.pow(2, eMax);
+
+        if (ax >= overflowThresh) return sign * Infinity;
+
+        const minNorm = Math.pow(2, eMin);
+        if (ax >= minNorm) {
+          const e = Math.floor(Math.log2(ax));
+          const ulp = Math.pow(2, e - mantBits);
+          const q = roundHalfToEven(ax / ulp) * ulp;
+          if (q > maxNorm) return sign * Infinity;
+          return sign * q;
+        } else {
+          const subUlp = Math.pow(2, eMin - mantBits);
+          const q = roundHalfToEven(ax / subUlp) * subUlp;
+          return sign * q;
+        }
+      }
+
+      function sigmoidIdeal(z) {
+        if (z >= 0) {
+          const e = Math.exp(-z);
+          return 1 / (1 + e);
+        } else {
+          const e = Math.exp(z);
+          return e / (1 + e);
+        }
+      }
+
+      function fusedLossIdeal(z, y) {
+        return Math.max(z, 0) - z * y + Math.log(1 + Math.exp(-Math.abs(z)));
+      }
+
+      function computeNaiveHardware(z, y, fmtKey) {
+        const cfg = FORMATS[fmtKey];
+        const q = (v) => quantizeFloat(v, cfg.expBits, cfg.mantBits);
+
+        const zq = q(z);
+        const expNegZ = q(Math.exp(-zq));
+        const denom = q(1 + expNegZ);
+        const p = q(1 / denom);
+        const oneMinusP = q(1 - p);
+
+        // Preserve IEEE 754: 0 * (-Infinity) = NaN!
+        const lnP = Math.log(p);
+        const lnOneMinusP = Math.log(oneMinusP);
+        const term1 = q(y * lnP);
+        const term2 = q((1 - y) * lnOneMinusP);
+        const loss = q(-(q(term1 + term2)));
+
+        return {
+          zq,
+          expNegZ,
+          denom,
+          p,
+          oneMinusP,
+          term1,
+          term2,
+          loss,
+        };
+      }
+
+      function computeFused(z, y) {
+        const maxZ = Math.max(z, 0);
+        const minusZY = -z * y;
+        const expAbs = Math.exp(-Math.abs(z));
+        const logTerm = Math.log(1 + expAbs);
+        const loss = maxZ + minusZY + logTerm;
+        const pIdeal = sigmoidIdeal(z);
+        const grad = pIdeal - y;
+        return {
+          maxZ,
+          minusZY,
+          expAbs,
+          logTerm,
+          loss,
+          pIdeal,
+          grad,
+        };
+      }
+
+      function fmtNum(v) {
+        if (Number.isNaN(v)) return "NaN";
+        if (v === Infinity) return "+Inf";
+        if (v === -Infinity) return "−Inf";
+        if (Object.is(v, -0)) return "0.0";
+        if (v === 0) return "0.0";
+        const av = Math.abs(v);
+        if (av >= 1e5 || (av > 0 && av < 1e-4)) {
+          return v.toExponential(4);
+        }
+        if (av >= 100) return v.toFixed(3);
+        if (av >= 1) return v.toFixed(5);
+        return v.toFixed(6);
+      }
+
+      function getCssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function setupCanvas(canvas, logicalH) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(300, Math.floor(rect.width));
+        const h = logicalH;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.height = h + "px";
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawLossCanvas() {
+        const canvas = document.getElementById("lossCanvas");
+        const { ctx, w, h } = setupCanvas(canvas, 235);
+
+        const cBg = getCssVar("--card");
+        const cGrid = getCssVar("--grid");
+        const cText = getCssVar("--text");
+        const cMuted = getCssVar("--muted");
+        const cAccent = getCssVar("--accent");
+        const cWarm = getCssVar("--warm");
+        const cDanger = getCssVar("--danger");
+        const cDangerSoft = getCssVar("--danger-soft");
+
+        ctx.fillStyle = cBg;
+        ctx.fillRect(0, 0, w, h);
+
+        const pad = { l: 46, r: 18, t: 18, b: 28 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        const zMin = -25;
+        const zMax = 25;
+        const yMin = 0;
+        const yMax = 26;
+
+        const xOf = (z) => pad.l + ((z - zMin) / (zMax - zMin)) * pw;
+        const yOf = (val) => pad.t + (1 - (val - yMin) / (yMax - yMin)) * ph;
+
+        // Grid
+        ctx.strokeStyle = cGrid;
+        ctx.lineWidth = 1;
+        ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
+        ctx.fillStyle = cMuted;
+
+        for (let zTick = -25; zTick <= 25; zTick += 5) {
+          const x = xOf(zTick);
+          ctx.beginPath();
+          ctx.moveTo(x, pad.t);
+          ctx.lineTo(x, pad.t + ph);
+          ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.fillText(zTick > 0 ? "+" + zTick : String(zTick), x, h - 8);
+        }
+
+        for (let lTick = 0; lTick <= 25; lTick += 5) {
+          const y = yOf(lTick);
+          ctx.beginPath();
+          ctx.moveTo(pad.l, y);
+          ctx.lineTo(pad.l + pw, y);
+          ctx.stroke();
+          ctx.textAlign = "right";
+          ctx.fillText(String(lTick), pad.l - 6, y + 4);
+        }
+
+        // Danger zones where naive sigmoid rounds to 1.0 or 0.0
+        const fmtCfg = FORMATS[state.fmt];
+        const posStart = Math.max(zMin, Math.min(zMax, fmtCfg.zPosLimit));
+        if (posStart < zMax) {
+          const rx = xOf(posStart);
+          ctx.fillStyle = cDangerSoft;
+          ctx.fillRect(rx, pad.t, xOf(zMax) - rx, ph);
+          ctx.strokeStyle = cDanger;
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(rx, pad.t);
+          ctx.lineTo(rx, pad.t + ph);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = cDanger;
+          ctx.font = "bold 11px sans-serif";
+          ctx.textAlign = "left";
+          const posLabel = state.y === 1 ? "p→1.0 炸 NaN 禁区" : "p→1.0 炸 +Inf 禁区";
+          const labelX = Math.min(rx + 6, pad.l + pw - 115);
+          ctx.fillText(posLabel, labelX, pad.t + 16);
+        }
+
+        if (fmtCfg.zNegLimit > zMin) {
+          const lx = xOf(fmtCfg.zNegLimit);
+          ctx.fillStyle = cDangerSoft;
+          ctx.fillRect(pad.l, pad.t, lx - pad.l, ph);
+          ctx.strokeStyle = cDanger;
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(lx, pad.t);
+          ctx.lineTo(lx, pad.t + ph);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = cDanger;
+          ctx.font = "bold 11px sans-serif";
+          ctx.textAlign = "left";
+          const negLabel = state.y === 0 ? "p→0 炸 NaN" : "p→0 炸 +Inf";
+          ctx.fillText(negLabel, pad.l + 4, pad.t + 16);
+        }
+
+        // Zero axis highlight
+        ctx.strokeStyle = cMuted;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(xOf(0), pad.t);
+        ctx.lineTo(xOf(0), pad.t + ph);
+        ctx.stroke();
+
+        // Plot the inactive label curve softly as reference
+        const otherY = 1 - state.y;
+        ctx.strokeStyle = cMuted;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        for (let i = 0; i <= 250; i++) {
+          const z = zMin + (i / 250) * (zMax - zMin);
+          const lossVal = fusedLossIdeal(z, otherY);
+          const px = xOf(z);
+          const py = yOf(Math.min(yMax, lossVal));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+
+        // Plot active fused loss curve
+        ctx.strokeStyle = cAccent;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 300; i++) {
+          const z = zMin + (i / 300) * (zMax - zMin);
+          const lossVal = fusedLossIdeal(z, state.y);
+          const px = xOf(z);
+          const py = yOf(Math.min(yMax, lossVal));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Current z crosshair and point
+        const curLoss = fusedLossIdeal(state.z, state.y);
+        const cx = xOf(state.z);
+        const cy = yOf(Math.min(yMax, curLoss));
+
+        ctx.strokeStyle = cWarm;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, pad.t);
+        ctx.lineTo(cx, pad.t + ph);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = cWarm;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = cBg;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Point tag
+        ctx.font = "bold 11.5px ui-monospace, Menlo, Consolas, monospace";
+        ctx.fillStyle = cText;
+        const tag = "L=" + fmtNum(curLoss);
+        const tagAlignRight = cx > pad.l + pw - 100;
+        ctx.textAlign = tagAlignRight ? "right" : "left";
+        ctx.fillText(tag, tagAlignRight ? cx - 9 : cx + 9, Math.max(pad.t + 26, cy - 8));
+      }
+
+      function drawGradCanvas() {
+        const canvas = document.getElementById("gradCanvas");
+        const { ctx, w, h } = setupCanvas(canvas, 155);
+
+        const cBg = getCssVar("--card");
+        const cGrid = getCssVar("--grid");
+        const cText = getCssVar("--text");
+        const cMuted = getCssVar("--muted");
+        const cAccent = getCssVar("--accent");
+        const cWarm = getCssVar("--warm");
+
+        ctx.fillStyle = cBg;
+        ctx.fillRect(0, 0, w, h);
+
+        const pad = { l: 46, r: 18, t: 14, b: 24 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        const zMin = -25;
+        const zMax = 25;
+        const gMin = -1.15;
+        const gMax = 1.15;
+
+        const xOf = (z) => pad.l + ((z - zMin) / (zMax - zMin)) * pw;
+        const yOf = (g) => pad.t + (1 - (g - gMin) / (gMax - gMin)) * ph;
+
+        ctx.strokeStyle = cGrid;
+        ctx.lineWidth = 1;
+        ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
+        ctx.fillStyle = cMuted;
+
+        for (let zTick = -25; zTick <= 25; zTick += 5) {
+          const x = xOf(zTick);
+          ctx.beginPath();
+          ctx.moveTo(x, pad.t);
+          ctx.lineTo(x, pad.t + ph);
+          ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.fillText(zTick > 0 ? "+" + zTick : String(zTick), x, h - 6);
+        }
+
+        [-1, -0.5, 0, 0.5, 1].forEach((gTick) => {
+          const y = yOf(gTick);
+          ctx.strokeStyle = gTick === 0 ? cMuted : cGrid;
+          ctx.lineWidth = gTick === 0 ? 1.2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.l, y);
+          ctx.lineTo(pad.l + pw, y);
+          ctx.stroke();
+          ctx.textAlign = "right";
+          ctx.fillText(gTick > 0 ? "+" + gTick.toFixed(1) : gTick.toFixed(1), pad.l - 6, y + 4);
+        });
+
+        // Reference other y gradient
+        const otherY = 1 - state.y;
+        ctx.strokeStyle = cMuted;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        for (let i = 0; i <= 250; i++) {
+          const z = zMin + (i / 250) * (zMax - zMin);
+          const g = sigmoidIdeal(z) - otherY;
+          const px = xOf(z);
+          const py = yOf(g);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+
+        // Active gradient curve
+        ctx.strokeStyle = cAccent;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 300; i++) {
+          const z = zMin + (i / 300) * (zMax - zMin);
+          const g = sigmoidIdeal(z) - state.y;
+          const px = xOf(z);
+          const py = yOf(g);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Current point
+        const curG = sigmoidIdeal(state.z) - state.y;
+        const cx = xOf(state.z);
+        const cy = yOf(curG);
+
+        ctx.strokeStyle = cWarm;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, pad.t);
+        ctx.lineTo(cx, pad.t + ph);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = cWarm;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = cBg;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.font = "bold 11.5px ui-monospace, Menlo, Consolas, monospace";
+        ctx.fillStyle = cText;
+        const gLabel = "g=" + (curG >= 0 ? "+" : "") + fmtNum(curG);
+        const rightSide = cx > pad.l + pw - 115;
+        ctx.textAlign = rightSide ? "right" : "left";
+        const ty = curG > 0.4 ? cy + 16 : cy - 8;
+        ctx.fillText(gLabel, rightSide ? cx - 9 : cx + 9, ty);
+      }
+
+      function updateReadouts() {
+        const fmtCfg = FORMATS[state.fmt];
+        const naive = computeNaiveHardware(state.z, state.y, state.fmt);
+        const fused = computeFused(state.z, state.y);
+
+        document.getElementById("labelHint").textContent =
+          state.y === 1 ? "正样本：希望 z 越大越好" : "负样本：希望 z 越负越好";
+        document.getElementById("threshHint").textContent =
+          fmtCfg.zNegLimit > -25
+            ? `p→1 门槛 z≥${fmtCfg.zPosLimit.toFixed(2)} | p→0 门槛 z≤${fmtCfg.zNegLimit.toFixed(2)}`
+            : `p→1 门槛 z≥${fmtCfg.zPosLimit.toFixed(2)} | p→0 门槛 z≤${fmtCfg.zNegLimit.toFixed(1)}`;
+
+        document.getElementById("zValueDisplay").textContent =
+          "z = " + (state.z >= 0 ? "+" : "") + state.z.toFixed(1);
+        document.getElementById("probReadout").textContent =
+          "理想概率 σ(z) = " + (fused.pIdeal * 100).toFixed(4) + "%";
+        document.getElementById("mainGraphLegend").textContent =
+          "y = " + state.y + " | " + state.fmt;
+        document.getElementById("gradReadout").textContent =
+          "∂L/∂z = " + (fused.grad >= 0 ? "+" : "") + fmtNum(fused.grad);
+
+        // Naive track
+        document.getElementById("nExp").textContent = fmtNum(naive.expNegZ);
+        document.getElementById("nDenom").textContent = fmtNum(naive.denom);
+        const nProbEl = document.getElementById("nProb");
+        nProbEl.textContent = fmtNum(naive.p);
+        nProbEl.className = "step-val mono" + (naive.p === 1 || naive.p === 0 ? " alert" : "");
+
+        const nOneMinusEl = document.getElementById("nOneMinusP");
+        nOneMinusEl.textContent = fmtNum(naive.oneMinusP);
+        nOneMinusEl.className = "step-val mono" + (naive.oneMinusP === 0 ? " alert" : "");
+
+        const t1El = document.getElementById("nTerm1");
+        t1El.textContent = Number.isNaN(naive.term1) ? "0 × (−Inf) = NaN" : fmtNum(naive.term1);
+        t1El.className = "step-val mono" + (Number.isNaN(naive.term1) || !Number.isFinite(naive.term1) ? " alert" : "");
+
+        const t2El = document.getElementById("nTerm2");
+        t2El.textContent = Number.isNaN(naive.term2) ? "0 × (−Inf) = NaN" : fmtNum(naive.term2);
+        t2El.className = "step-val mono" + (Number.isNaN(naive.term2) || !Number.isFinite(naive.term2) ? " alert" : "");
+
+        const nLossEl = document.getElementById("nLoss");
+        nLossEl.textContent = fmtNum(naive.loss);
+        const naiveBroken = Number.isNaN(naive.loss) || !Number.isFinite(naive.loss);
+        nLossEl.className = "step-val mono" + (naiveBroken ? " alert" : "");
+
+        const naiveCard = document.getElementById("naiveCard");
+        const naiveStatus = document.getElementById("naiveStatus");
+        if (Number.isNaN(naive.loss)) {
+          naiveCard.className = "track-card danger-card";
+          naiveStatus.className = "badge danger";
+          naiveStatus.textContent = "触发 0×(−Inf)=NaN";
+        } else if (!Number.isFinite(naive.loss)) {
+          naiveCard.className = "track-card danger-card";
+          naiveStatus.className = "badge danger";
+          naiveStatus.textContent = "上溢爆 +Inf";
+        } else if (naive.p === 1 || naive.p === 0) {
+          naiveCard.className = "track-card danger-card";
+          naiveStatus.className = "badge danger";
+          naiveStatus.textContent = "概率已饱和失真";
+        } else {
+          naiveCard.className = "track-card";
+          naiveStatus.className = "badge";
+          naiveStatus.textContent = "暂未崩溃";
+        }
+
+        // Fused track
+        document.getElementById("fMaxZ").textContent = fmtNum(fused.maxZ);
+        document.getElementById("fMinusZY").textContent = fmtNum(fused.minusZY);
+        document.getElementById("fExpAbs").textContent = fmtNum(fused.expAbs);
+        document.getElementById("fLogTerm").textContent = fmtNum(fused.logTerm);
+        document.getElementById("fLoss").textContent = fmtNum(fused.loss);
+        document.getElementById("fGrad").textContent =
+          (fused.grad >= 0 ? "+" : "") + fmtNum(fused.grad);
+
+        let dirText = "已达标，几乎不再推拉";
+        if (Math.abs(fused.grad) > 0.01) {
+          dirText = fused.grad < 0 ? "负梯度 → 推动 z 往大涨" : "正梯度 → 推动 z 往小降";
+        }
+        document.getElementById("fGradDir").textContent = dirText;
+
+        // Summary & diagnosis
+        const sumEl = document.getElementById("compareSummary");
+        const diagEl = document.getElementById("diagnosisBar");
+        if (Number.isNaN(naive.loss)) {
+          sumEl.textContent = "朴素法崩溃 vs 融合法稳态";
+          diagEl.innerHTML =
+            "<strong>机理诊断：</strong>在 <code>" + state.fmt + "</code> 下，" +
+            (naive.p === 1
+              ? "<code>1 + exp(−z)</code> 因大数吃小数被舍入成 <code>1.0</code>，导致 <code>1 − p = 0.0</code>，"
+              : "<code>exp(−z)</code> 溢出或 <code>p</code> 下溢归 <code>0.0</code>，") +
+            "而另一侧乘数为 <code>0</code>，撞上 IEEE 754 的 <code>0 × (−Inf) = NaN</code>。融合公式跳过中间概率 <code>p</code>，直接算出精确有限损失 <code>" +
+            fmtNum(fused.loss) + "</code>。";
+        } else if (!Number.isFinite(naive.loss)) {
+          sumEl.textContent = "朴素法爆 +Inf vs 融合法线性拉回";
+          diagEl.innerHTML =
+            "<strong>机理诊断：</strong>当前处于极端判反区，朴素法由于中间概率饱和成 <code>" + fmtNum(naive.p) +
+            "</code> 触发 <code>−ln(0) = +Inf</code>；而融合算子退化为温和的线性惩罚 <code>Loss = " +
+            fmtNum(fused.loss) + "</code>，梯度有界锁定为 <code>" + (fused.grad >= 0 ? "+" : "") +
+            fmtNum(fused.grad) + "</code>，稳稳把错误分数拉回。";
+        } else {
+          sumEl.textContent = "双轨一致（当前位于安全窗内）";
+          diagEl.innerHTML =
+            "<strong>机理诊断：</strong>当前 <code>z = " + (state.z >= 0 ? "+" : "") + state.z.toFixed(1) +
+            "</code> 尚未越过 <code>" + state.fmt + "</code> 的饱和门槛（正端 <code>" +
+            fmtCfg.zPosLimit.toFixed(2) + "</code>），两轨算出的 Loss 同为 <code>" +
+            fmtNum(fused.loss) + "</code>。向右拖过红色虚线即可亲眼见证 <code>NaN / +Inf</code> 悬崖！";
+        }
+      }
+
+      window.drawAll = function () {
+        updateReadouts();
+        drawLossCanvas();
+        drawGradCanvas();
+      };
+
+      function syncButtons() {
+        document.querySelectorAll("#labelGroup .btn").forEach((btn) => {
+          btn.classList.toggle("active", parseInt(btn.getAttribute("data-y"), 10) === state.y);
+        });
+        document.querySelectorAll("#fmtGroup .btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-fmt") === state.fmt);
+        });
+        document.getElementById("zSlider").value = String(state.z);
+      }
+
+      function clearPresetActive() {
+        document.querySelectorAll("#presetGroup .btn").forEach((b) => b.classList.remove("active"));
+      }
+
+      document.querySelectorAll("#labelGroup .btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.y = parseInt(btn.getAttribute("data-y"), 10);
+          clearPresetActive();
+          syncButtons();
+          window.drawAll();
+          postHeight();
+        });
+      });
+
+      document.querySelectorAll("#fmtGroup .btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fmt = btn.getAttribute("data-fmt");
+          clearPresetActive();
+          syncButtons();
+          window.drawAll();
+          postHeight();
+        });
+      });
+
+      document.querySelectorAll("#presetGroup .btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-preset");
+          const p = PRESETS[key];
+          if (!p) return;
+          state.y = p.y;
+          state.z = p.z;
+          state.fmt = p.fmt;
+          clearPresetActive();
+          btn.classList.add("active");
+          syncButtons();
+          window.drawAll();
+          postHeight();
+        });
+      });
+
+      document.getElementById("zSlider").addEventListener("input", (e) => {
+        state.z = parseFloat(e.target.value);
+        clearPresetActive();
+        window.drawAll();
+      });
+    })();
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+      if (typeof window.drawAll === "function") window.drawAll();
+      postHeight();
+    }
+    (function initTheme() {
+      let t = "light";
+      try {
+        const saved = localStorage.getItem("daily_reports_theme") || localStorage.getItem("dl_course_theme");
+        if (saved === "dark" || saved === "light") t = saved;
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+    window.addEventListener("message", function (ev) {
+      if (ev && ev.data && (ev.data.type === "dl-course-theme" || ev.data.type === "radar-digest-theme")) {
+        applyTheme(ev.data.theme);
+      }
+    });
+    function postHeight() {
+      if (!window.parent || window.parent === window) return;
+      const h = Math.ceil(document.documentElement.scrollHeight);
+      window.parent.postMessage({ type: "dl-course-height", height: h }, "*");
+    }
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(postHeight).observe(document.body);
+    }
+    window.addEventListener("load", function () {
+      if (typeof window.drawAll === "function") window.drawAll();
+      postHeight();
+    });
+    window.addEventListener("resize", function () {
+      if (typeof window.drawAll === "function") window.drawAll();
+      postHeight();
+    });
+  </script>
+</body>
+</html>
