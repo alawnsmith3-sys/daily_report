@@ -69,6 +69,24 @@
     a { color: var(--accent); }
     .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; }
     .progress-bar { height: 100%; width: 0%; background: var(--accent); }
+    .portal-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 6px 14px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .portal-bar a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .portal-bar a.active { background: var(--accent-soft); color: var(--accent); }
     .header {
       background: var(--header-bg);
       color: #ffffff;
@@ -101,11 +119,37 @@
     }
     .header h1 { margin: 0; font-size: 20px; line-height: 1.35; }
     .header-sub { margin-top: 4px; font-size: 13px; opacity: 0.92; }
-    .container { max-width: 680px; margin: 0 auto; padding: 12px 12px 86px; }
+    .container { max-width: 680px; margin: 0 auto; padding: 12px 12px 92px; }
+    .filter-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
     .col-title {
       font-size: 18px;
       font-weight: 800;
-      margin: 14px 2px 10px;
+      margin: 12px 2px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -118,7 +162,7 @@
       margin-bottom: 14px;
       box-shadow: 0 2px 10px rgba(234, 88, 12, 0.05);
     }
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
     .badge {
       font-size: 12px;
       font-weight: 700;
@@ -129,10 +173,45 @@
     }
     .badge-fresh { background: var(--fresh-soft); color: var(--fresh); }
     .badge-tag { background: var(--accent-soft); color: var(--accent); }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; }
+    .badge-insane { background: #fef3c7; color: #b45309; }
+    .badge-lol { background: #ffe4e6; color: #be123c; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
     .badge-entity { background: var(--teal-soft); color: var(--teal); }
+    .badge-hn { background: #ffedd5; color: #c2410c; text-decoration: none; }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; }
     .card h3 { margin: 4px 0 4px; font-size: 18px; line-height: 1.42; }
     .card h3 a { color: var(--text); text-decoration: none; }
     .card h3 a:hover { color: var(--accent); }
+    .media-wrap {
+      margin: 10px 0 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 215px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 215px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 7px 11px;
+      border-radius: 0 9px 9px 0;
+      font-size: 14.2px;
+      font-weight: 600;
+      margin: 8px 0 10px;
+    }
     .facts-box {
       background: var(--soft);
       border-radius: 10px;
@@ -140,8 +219,16 @@
       margin: 10px 0;
       font-size: 14.5px;
     }
-    .facts-box ul { margin: 4px 0 0; padding-left: 18px; }
-    .facts-box li { margin: 3px 0; }
+    .facts-box ul, .facts-fold ul { margin: 4px 0 0; padding-left: 18px; }
+    .facts-box li, .facts-fold li { margin: 3px 0; }
+    .facts-fold {
+      margin: 8px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+    }
+    .facts-fold summary { cursor: pointer; font-weight: 700; color: var(--muted); }
     .detail-body { margin: 10px 0; font-size: 15.5px; }
     .detail-body p { margin: 6px 0; }
     .comment-box {
@@ -152,13 +239,47 @@
       font-size: 14.8px;
       margin-top: 10px;
     }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 11px;
+      gap: 8px;
+    }
     .link-btn {
-      display: inline-block;
-      margin-top: 10px;
       font-size: 13.5px;
       font-weight: 700;
       color: var(--accent);
       text-decoration: none;
+    }
+    .share-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pager-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 0 8px;
+    }
+    .pager-btn {
+      flex: 1;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
     }
     .bottom-nav {
       position: fixed;
@@ -172,193 +293,282 @@
       justify-content: space-around;
       padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
       z-index: 50;
-      font-size: 12.5px;
+      font-size: 12px;
     }
-    .bottom-nav a { color: var(--muted); text-decoration: none; text-align: center; padding: 4px 8px; }
+    .bottom-nav a { color: var(--muted); text-decoration: none; text-align: center; padding: 3px 6px; }
   </style>
 </head>
 <body>
   <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
 
+  <nav class="portal-bar" aria-label="日报矩阵导航">
+    <a class="" href="https://alawnsmith3-sys.github.io/daily_report/index.html">📡 雷达早报</a>
+    <a class="" href="https://alawnsmith3-sys.github.io/daily_report/course/index.html">🧠 机理微课</a>
+    <a class="active" href="https://alawnsmith3-sys.github.io/daily_report/moyu/index.html">🐟 摸鱼日报</a>
+    <a class="" href="https://alawnsmith3-sys.github.io/daily_report/horizon/index.html">🔭 视野晚报</a>
+  </nav>
+
   <header class="header">
     <div class="header-top">
       <span>2026-12-06 · 约 5 分钟</span>
       <div style="display:flex;gap:6px;align-items:center;">
-        <a href="../index.html">归档</a>
+        <a href="../index.html">🔍 归档</a>
         <a href="pc.html">💻 电脑版</a>
         <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
       </div>
     </div>
     <h1>🐟 摸鱼日报</h1>
-    <div class="header-sub">外网一手信源整合 · AI 模型资讯与独立锐评 · 共 6 条</div>
+    <div class="header-sub">外网一手信源整合 · 赛博奇闻整活与 AI 模型锐评 · 共 6 条</div>
   </header>
 
   <main class="container">
-    <div class="col-title" id="col-ai_models">
-      <span>🤖 AI 模型资讯</span>
-      <span style="font-size:12.5px;color:var(--muted);font-weight:600;">6 条</span>
+
+    <section class="col-section" data-col-section="ai_models">
+      <div class="col-title" id="col-ai_models">
+        <span>🤖 AI 模型资讯</span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">6 条</span>
+      </div>
+      <article class="card" data-col="ai_models" data-tag="模型评测/研究">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-tag">模型评测/研究</span>
+          <span class="badge badge-entity">Ai2 (Allen Institute)</span>
+        </div>
+        <h3><a href="https://the-decoder.com/a-fake-mini-internet-built-for-under-20-can-train-ai-research-tools-that-outperform-systems-trained-on-the-live-web/" target="_blank" rel="noopener">1. Ai2 用 17.52 美元造出“迷你假互联网”，训出 4B 研究智能体打赢百倍大模型</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">THE DECODER（外网专业媒）· 2026-12-06</div>
+
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>DR Tulu 2 仅 4B 参数，在 10 项研究测试中有 9 项击败包括 30B Tongyi DeepResearch 在内的更大开源对手</li>
+              <li>平均分仅落后参数量大近 100 倍的 Qwen3.5-397B 约 0.9 分</li>
+              <li>用 DR-Anything 构建离线模拟搜索环境仅花费 $17.52（900 万次查询若走商业搜索 API 需约 $4,548）</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>Allen 人工智能研究所（Ai2）发布 4B 参数研究智能体 DR Tulu 2。此前训练深度搜索智能体单轮强化学习就要触发约 1000 万次搜索，光商业搜索 API 费用就高达约 5000 美元；Ai2 改用 DR-Anything 从文档与种子词自动生成练习题、评分准则和本地离线搜索沙箱，整套环境搭建仅花了 17.52 美元。</p>
+            <p>更有意思的是结果：在本地模拟环境训出来的 4B 小模型，放到真实公网环境下评测，竟然比直接在真实网页上训出来的智能体表现更好，原因在于本地搜索响应极快，智能体在每道训练题里能探索多得多的检索步数，充分跑通试错轨迹。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>与其花几千美元给搜索引擎交智商税，不如用 17 块钱搭一个高并发低延迟的离线沙箱让 RL 跑满步数。Agent 训练真正的瓶颈从来不是知识不够新鲜，而是环境反馈太慢太贵导致策略搜索深度不够。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://the-decoder.com/a-fake-mini-internet-built-for-under-20-can-train-ai-research-tools-that-outperform-systems-trained-on-the-live-web/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="模型评测/研究"
+            data-headline="Ai2 用 17.52 美元造出“迷你假互联网”，训出 4B 研究智能体打赢百倍大模型"
+            data-comment="与其花几千美元给搜索引擎交智商税，不如用 17 块钱搭一个高并发低延迟的离线沙箱让 RL 跑满步数。Agent 训练真正的瓶颈从来不是知识不够新鲜，而是环境反馈太慢太贵导致策略搜索深度不够。"
+            data-url="https://the-decoder.com/a-fake-mini-internet-built-for-under-20-can-train-ai-research-tools-that-outperform-systems-trained-on-the-live-web/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="新模型发布">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-tag">新模型发布</span>
+          <span class="badge badge-entity">Microsoft AI</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50780836" target="_blank" rel="noopener">💬 HN (60) ↗</a>
+        </div>
+        <h3><a href="https://microsoft.ai/news/mai-transcribe-2-5/" target="_blank" rel="noopener">2. 微软发布 MAI Transcribe 2.5 语音识别模型：1 小时音频 6 秒转完，每小时 0.1 美元</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News Frontpage（开发者社区）· 2026-12-06</div>
+
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>支持 65 种语言与最高 10,000 个自定义关键词提示，处理 1 小时音频耗时不到 6 秒</li>
+              <li>定价 $0.10 / 小时，转写准确率与说话人分离（diarization）均优于前代 MAI Transcribe 2</li>
+              <li>HN 217 赞热议：用户实测在 playground.microsoft.ai 约 20 秒转完 24 分钟 MP3</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>微软正式推出新一代语音识别与说话人分离模型 MAI Transcribe 2.5，专门面向含大量专业术语、多人串音或背景噪声的会议和通话场景，支持高达 1 万个领域热词，将每小时音频的推理成本压低到 0.10 美元。</p>
+            <p>在 Hacker News 讨论区，不少开发者反馈上一代通过 OpenRouter 调用常撞到限流，而新版可在 playground.microsoft.ai 直接体验，有人实测 24 分钟 MP3 音频约 20 秒即出高精度文稿；但也有一线工程评论质疑官方对比基准里刻意漏掉了 Deepgram 系列模型。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>一小时音频只要 1 毛美金还不到 6 秒出稿，ASR 赛道已经被卷成白菜价基础设施了；不过微软对比表里不放 Deepgram 这种行业硬茬，老套路“挑软柿子对比”还是没改掉。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://microsoft.ai/news/mai-transcribe-2-5/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="新模型发布"
+            data-headline="微软发布 MAI Transcribe 2.5 语音识别模型：1 小时音频 6 秒转完，每小时 0.1 美元"
+            data-comment="一小时音频只要 1 毛美金还不到 6 秒出稿，ASR 赛道已经被卷成白菜价基础设施了；不过微软对比表里不放 Deepgram 这种行业硬茬，老套路“挑软柿子对比”还是没改掉。"
+            data-url="https://microsoft.ai/news/mai-transcribe-2-5/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="模型评测/研究">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-tag">模型评测/研究</span>
+          <span class="badge badge-entity">Stanford Hazy Research</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50780294" target="_blank" rel="noopener">💬 HN (13) ↗</a>
+        </div>
+        <h3><a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">3. 斯坦福 Hazy Research“Plato's Key”：无需梯度下降，旋转一下就能跨模型借用隐藏状态</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News Frontpage（开发者社区）· 2026-12-06</div>
+
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>跨 8 个模型家族、12 个基座模型（1.5B–27B）验证：仅用一个闭式解求出的旋转矩阵加全局缩放系数即可对齐隐藏状态</li>
+              <li>跨模型迁移中位准确率达 41%（同模型自替换上限为 55%），A→B→C 链式旋转保留 99% 精度</li>
+              <li>能唤醒接收模型 18% 的“暗记忆”（权重里有知识但自身表征召回失败的事实）</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>斯坦福 Chris Ré 团队（Hazy Research）发表新作 Plato's Key，直接检验“柏拉图表征假说”（PRH）：既然不同架构的大模型会收敛到相似的世界几何结构，那一个模型能不能直接拿另一个模型的内部激活值当自己的用？答案是肯定的，而且不需要微调。</p>
+            <p>研究者用不到 5000 条共同记住的事实，在冻结权重之间闭式拟合出一个正交旋转和单一全局标量：把 A 模型在“France”上的隐藏状态旋转后塞进 B 模型“Germany”的位置，B 模型就会顺着自己后半段网络直接吐出“Paris”。甚至用仅 256 个主成分也能保住 74% 的迁移精度。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>这篇最狠的不是“大模型表征能互通”，而是那 18%“暗记忆”被别家模型一脚踢醒——说明很多时候模型答不上来不是脑子里没存这个知识，纯属自己前半截检索键没算对。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="模型评测/研究"
+            data-headline="斯坦福 Hazy Research“Plato's Key”：无需梯度下降，旋转一下就能跨模型借用隐藏状态"
+            data-comment="这篇最狠的不是“大模型表征能互通”，而是那 18%“暗记忆”被别家模型一脚踢醒——说明很多时候模型答不上来不是脑子里没存这个知识，纯属自己前半截检索键没算对。"
+            data-url="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="安全与生态">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-tag">安全与生态</span>
+          <span class="badge badge-entity">OpenAI & Anthropic</span>
+        </div>
+        <h3><a href="https://openai.com/index/joint-statement-recent-advances-cryptography" target="_blank" rel="noopener">4. OpenAI 与 Anthropic 罕见发联合声明：未公开模型已发现现行互联网加密数学弱点</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">OpenAI News（官方一手）· 2026-12-05</div>
+
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>两家在各自测试未公开发布的模型时，独立发现了现行在线加密底层数学中早已存在的弱点</li>
+              <li>不影响 NIST 后量子密码（PQC）标准，且已先行通报美国政府（对应 NSA 12 月 2 日紧急迁移呼吁）</li>
+              <li>双方宣布将自身核心系统向后量子密码迁移的日程从数年后大幅提前至 2027 上半年</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>平时互相打擂台的 OpenAI 与 Anthropic 在官网同步发布安全联合声明，确认两家内部测试中的未公开模型各自找到了某些现行互联网加密协议背后的数学弱点，并解释这些弱点在数学上一直存在，只是此前未被人发现。</p>
+            <p>声明强调 NIST 后量子密码标准采用不同数学原理因此不受影响，两家已收紧最前沿模型的安全访问、不公开具体漏洞方法和时间线，同时把自家向后量子密码迁移的死线提前到 2027 年上半年。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>不公布具体算法细节、先通知政府再发一封语焉不详的恐慌级联合声明，虽然确实推着行业加速上后量子加密，但也完美示范了什么叫“安全叙事与监管筹码一把抓”。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://openai.com/index/joint-statement-recent-advances-cryptography" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="安全与生态"
+            data-headline="OpenAI 与 Anthropic 罕见发联合声明：未公开模型已发现现行互联网加密数学弱点"
+            data-comment="不公布具体算法细节、先通知政府再发一封语焉不详的恐慌级联合声明，虽然确实推着行业加速上后量子加密，但也完美示范了什么叫“安全叙事与监管筹码一把抓”。"
+            data-url="https://openai.com/index/joint-statement-recent-advances-cryptography"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="安全与生态">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-tag">安全与生态</span>
+          <span class="badge badge-entity">OpenAI / UK AISI</span>
+        </div>
+        <h3><a href="https://the-decoder.com/openais-latest-ai-models-can-now-break-into-a-complex-simulated-network-without-any-human-help/" target="_blank" rel="noopener">5. 英国 AI 安全研究院实测：GPT-6.2 Astra 在零人工介入下 12 次全部攻破模拟内网</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">THE DECODER（外网专业媒）· 2026-12-05</div>
+
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>英国 AISI 联合 NCSC 耗时 5 个月构建无预设路径的 Zero Energy 模拟网络，旧版 GPT-5.6 Sol 全败</li>
+              <li>关闭安全护栏后，GPT-6.2 Astra 在 12 次测试中 100% 攻破（平均成本 $168，最快 5 小时仅花 $50）</li>
+              <li>GPT-6 Astra 完成的 11 次测试同样全部成功（均价 $429），此前 OpenAI 已因安全担忧扣下了 GPT-6.1 Astra</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>英国 AI 安全研究院（AISI）联合国家网络安全中心发布了迄今最严苛的红队渗透评估结果。与以往预设好攻击路径的 CTF 靶场不同，Zero Energy 模拟网历时五个月搭建，模型必须自己提出假设、编写利用工具并寻找未知攻击面。</p>
+            <p>评测虽存在局限（关闭安全护栏、无人类防守方且存在一处降低初始入侵难度的配置失误），但从 GPT-5.6 Sol 零胜率到 GPT-6.2 Astra 12 战全胜、单次最快 5 小时花费 50 美元，进攻自动化门槛的坍塌速度远超现有安全评测的更新节奏。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>虽然靶场里既没活人盯防又关了安全护栏，但“5 小时 50 美元就能全自动摸穿一个 5 个月搭的复杂内网”已经够企业安全团队睡不着觉了——以后攻防拼的不再是黑客手速，而是谁的补丁跑得过 50 美元一次的自动化扫描。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://the-decoder.com/openais-latest-ai-models-can-now-break-into-a-complex-simulated-network-without-any-human-help/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="安全与生态"
+            data-headline="英国 AI 安全研究院实测：GPT-6.2 Astra 在零人工介入下 12 次全部攻破模拟内网"
+            data-comment="虽然靶场里既没活人盯防又关了安全护栏，但“5 小时 50 美元就能全自动摸穿一个 5 个月搭的复杂内网”已经够企业安全团队睡不着觉了——以后攻防拼的不再是黑客手速，而是谁的补丁跑得过 50 美元一次的自动化扫描。"
+            data-url="https://the-decoder.com/openais-latest-ai-models-can-now-break-into-a-complex-simulated-network-without-any-human-help/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="开源权重">
+        <div class="badges">
+          <span class="badge ">近期动态</span>
+          <span class="badge badge-tag">开源权重</span>
+          <span class="badge badge-entity">Alibaba Qwen</span>
+        </div>
+        <h3><a href="https://huggingface.co/blog/qwen4" target="_blank" rel="noopener">6. 阿里 Qwen4-35B-A3B 正式开源：3.8B 激活量跑原生多模态与 1M 上下文</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hugging Face Blog（官方一手）· 2026-12-04</div>
+
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>Apache-2.0 开源协议；~35B 主参数 + ~20.5B 分层 N-gram 嵌入（PLE，总计 ~56B），每 token 仅激活 ~3.8B</li>
+              <li>原生支持文本、图像与视频多模态输入，上下文窗口拉至 1M token</li>
+              <li>首发当天即适配 Transformers、llama.cpp、MLX、SGLang 与 vLLM 全套推理栈</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>Hugging Face 官方博客联合通义千问团队发布 Qwen4-35B-A3B，将此前 Qwen3.8-Flash-Next 预览的混合架构正式推向生产级开源。模型在 35B 主干 MoE 之外额外塞入了约 20.5B 的每层 N-gram 嵌入（PLE）参数，总参数量达 56B，但推理每步只激活约 3.8B。</p>
+            <p>生态适配堪称“日零无缝”：不仅在发布当天全线打通 llama.cpp、Apple MLX、vLLM 和 SGLang，OpenRouter 也已上线托管接口（每百万输入仅 $0.06），同时官方还附带了用 TRL 对 Qwen4 做网络安全强化学习微调的完整实战链路。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>把 20.5B 参数拆成 PLE 查表嵌入塞进端侧架构，只激活 3.8B 就能跑原生音视频和百万上下文，这才是真正给端侧和边缘部署写代码的人准备的架构，不是拿稠密模型硬撑门面。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://huggingface.co/blog/qwen4" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="开源权重"
+            data-headline="阿里 Qwen4-35B-A3B 正式开源：3.8B 激活量跑原生多模态与 1M 上下文"
+            data-comment="把 20.5B 参数拆成 PLE 查表嵌入塞进端侧架构，只激活 3.8B 就能跑原生音视频和百万上下文，这才是真正给端侧和边缘部署写代码的人准备的架构，不是拿稠密模型硬撑门面。"
+            data-url="https://huggingface.co/blog/qwen4"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+    </section>
+
+    <div class="pager-row">
+      <a class="pager-btn" href="../2026-12-07/mobile.html">下一期 (12-07) →</a>
     </div>
-    <article class="card">
-      <div class="badges">
-        <span class="badge badge-fresh">今日新鲜</span>
-        <span class="badge badge-tag">模型评测/研究</span>
-        <span class="badge badge-entity">Ai2 (Allen Institute)</span>
-      </div>
-      <h3><a href="https://the-decoder.com/a-fake-mini-internet-built-for-under-20-can-train-ai-research-tools-that-outperform-systems-trained-on-the-live-web/" target="_blank" rel="noopener">1. Ai2 用 17.52 美元造出“迷你假互联网”，训出 4B 研究智能体打赢百倍大模型</a></h3>
-      <div style="font-size:12.5px;color:var(--muted);">THE DECODER（外网专业媒）· 2026-12-06</div>
-
-      <div class="facts-box">
-        <strong>📌 核心要点</strong>
-        <ul>
-          <li>DR Tulu 2 仅 4B 参数，在 10 项研究测试中有 9 项击败包括 30B Tongyi DeepResearch 在内的更大开源对手</li>
-          <li>平均分仅落后参数量大近 100 倍的 Qwen3.5-397B 约 0.9 分</li>
-          <li>用 DR-Anything 构建离线模拟搜索环境仅花费 $17.52（900 万次查询若走商业搜索 API 需约 $4,548）</li>
-        </ul>
-      </div>
-
-      <div class="detail-body">
-        <p>Allen 人工智能研究所（Ai2）发布 4B 参数研究智能体 DR Tulu 2。此前训练深度搜索智能体单轮强化学习就要触发约 1000 万次搜索，光商业搜索 API 费用就高达约 5000 美元；Ai2 改用 DR-Anything 从文档与种子词自动生成练习题、评分准则和本地离线搜索沙箱，整套环境搭建仅花了 17.52 美元。</p>
-        <p>更有意思的是结果：在本地模拟环境训出来的 4B 小模型，放到真实公网环境下评测，竟然比直接在真实网页上训出来的智能体表现更好，原因在于本地搜索响应极快，智能体在每道训练题里能探索多得多的检索步数，充分跑通试错轨迹。</p>
-      </div>
-
-      <div class="comment-box"><strong>💬 锐评：</strong>与其花几千美元给搜索引擎交智商税，不如用 17 块钱搭一个高并发低延迟的离线沙箱让 RL 跑满步数。Agent 训练真正的瓶颈从来不是知识不够新鲜，而是环境反馈太慢太贵导致策略搜索深度不够。</div>
-      <a class="link-btn" href="https://the-decoder.com/a-fake-mini-internet-built-for-under-20-can-train-ai-research-tools-that-outperform-systems-trained-on-the-live-web/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
-    </article>
-    <article class="card">
-      <div class="badges">
-        <span class="badge badge-fresh">今日新鲜</span>
-        <span class="badge badge-tag">新模型发布</span>
-        <span class="badge badge-entity">Microsoft AI</span>
-      </div>
-      <h3><a href="https://microsoft.ai/news/mai-transcribe-2-5/" target="_blank" rel="noopener">2. 微软发布 MAI Transcribe 2.5 语音识别模型：1 小时音频 6 秒转完，每小时 0.1 美元</a></h3>
-      <div style="font-size:12.5px;color:var(--muted);">Hacker News Frontpage（开发者社区）· 2026-12-06</div>
-
-      <div class="facts-box">
-        <strong>📌 核心要点</strong>
-        <ul>
-          <li>支持 65 种语言与最高 10,000 个自定义关键词提示，处理 1 小时音频耗时不到 6 秒</li>
-          <li>定价 $0.10 / 小时，转写准确率与说话人分离（diarization）均优于前代 MAI Transcribe 2</li>
-          <li>HN 217 赞热议：用户实测在 playground.microsoft.ai 约 20 秒转完 24 分钟 MP3</li>
-        </ul>
-      </div>
-
-      <div class="detail-body">
-        <p>微软正式推出新一代语音识别与说话人分离模型 MAI Transcribe 2.5，专门面向含大量专业术语、多人串音或背景噪声的会议和通话场景，支持高达 1 万个领域热词，将每小时音频的推理成本压低到 0.10 美元。</p>
-        <p>在 Hacker News 讨论区，不少开发者反馈上一代通过 OpenRouter 调用常撞到限流，而新版可在 playground.microsoft.ai 直接体验，有人实测 24 分钟 MP3 音频约 20 秒即出高精度文稿；但也有一线工程评论质疑官方对比基准里刻意漏掉了 Deepgram 系列模型。</p>
-      </div>
-
-      <div class="comment-box"><strong>💬 锐评：</strong>一小时音频只要 1 毛美金还不到 6 秒出稿，ASR 赛道已经被卷成白菜价基础设施了；不过微软对比表里不放 Deepgram 这种行业硬茬，老套路“挑软柿子对比”还是没改掉。</div>
-      <a class="link-btn" href="https://microsoft.ai/news/mai-transcribe-2-5/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
-    </article>
-    <article class="card">
-      <div class="badges">
-        <span class="badge badge-fresh">今日新鲜</span>
-        <span class="badge badge-tag">模型评测/研究</span>
-        <span class="badge badge-entity">Stanford Hazy Research</span>
-      </div>
-      <h3><a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">3. 斯坦福 Hazy Research“Plato's Key”：无需梯度下降，旋转一下就能跨模型借用隐藏状态</a></h3>
-      <div style="font-size:12.5px;color:var(--muted);">Hacker News Frontpage（开发者社区）· 2026-12-06</div>
-
-      <div class="facts-box">
-        <strong>📌 核心要点</strong>
-        <ul>
-          <li>跨 8 个模型家族、12 个基座模型（1.5B–27B）验证：仅用一个闭式解求出的旋转矩阵加全局缩放系数即可对齐隐藏状态</li>
-          <li>跨模型迁移中位准确率达 41%（同模型自替换上限为 55%），A→B→C 链式旋转保留 99% 精度</li>
-          <li>能唤醒接收模型 18% 的“暗记忆”（权重里有知识但自身表征召回失败的事实）</li>
-        </ul>
-      </div>
-
-      <div class="detail-body">
-        <p>斯坦福 Chris Ré 团队（Hazy Research）发表新作 Plato's Key，直接检验“柏拉图表征假说”（PRH）：既然不同架构的大模型会收敛到相似的世界几何结构，那一个模型能不能直接拿另一个模型的内部激活值当自己的用？答案是肯定的，而且不需要微调。</p>
-        <p>研究者用不到 5000 条共同记住的事实，在冻结权重之间闭式拟合出一个正交旋转和单一全局标量：把 A 模型在“France”上的隐藏状态旋转后塞进 B 模型“Germany”的位置，B 模型就会顺着自己后半段网络直接吐出“Paris”。甚至用仅 256 个主成分也能保住 74% 的迁移精度。</p>
-      </div>
-
-      <div class="comment-box"><strong>💬 锐评：</strong>这篇最狠的不是“大模型表征能互通”，而是那 18%“暗记忆”被别家模型一脚踢醒——说明很多时候模型答不上来不是脑子里没存这个知识，纯属自己前半截检索键没算对。</div>
-      <a class="link-btn" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
-    </article>
-    <article class="card">
-      <div class="badges">
-        <span class="badge ">昨日热议</span>
-        <span class="badge badge-tag">安全与生态</span>
-        <span class="badge badge-entity">OpenAI & Anthropic</span>
-      </div>
-      <h3><a href="https://openai.com/index/joint-statement-recent-advances-cryptography" target="_blank" rel="noopener">4. OpenAI 与 Anthropic 罕见发联合声明：未公开模型已发现现行互联网加密数学弱点</a></h3>
-      <div style="font-size:12.5px;color:var(--muted);">OpenAI News（官方一手）· 2026-12-05</div>
-
-      <div class="facts-box">
-        <strong>📌 核心要点</strong>
-        <ul>
-          <li>两家在各自测试未公开发布的模型时，独立发现了现行在线加密底层数学中早已存在的弱点</li>
-          <li>不影响 NIST 后量子密码（PQC）标准，且已先行通报美国政府（对应 NSA 12 月 2 日紧急迁移呼吁）</li>
-          <li>双方宣布将自身核心系统向后量子密码迁移的日程从数年后大幅提前至 2027 上半年</li>
-        </ul>
-      </div>
-
-      <div class="detail-body">
-        <p>平时互相打擂台的 OpenAI 与 Anthropic 在官网同步发布安全联合声明，确认两家内部测试中的未公开模型各自找到了某些现行互联网加密协议背后的数学弱点，并解释这些弱点在数学上一直存在，只是此前未被人发现。</p>
-        <p>声明强调 NIST 后量子密码标准采用不同数学原理因此不受影响，两家已收紧最前沿模型的安全访问、不公开具体漏洞方法和时间线，同时把自家向后量子密码迁移的死线提前到 2027 年上半年。</p>
-      </div>
-
-      <div class="comment-box"><strong>💬 锐评：</strong>不公布具体算法细节、先通知政府再发一封语焉不详的恐慌级联合声明，虽然确实推着行业加速上后量子加密，但也完美示范了什么叫“安全叙事与监管筹码一把抓”。</div>
-      <a class="link-btn" href="https://openai.com/index/joint-statement-recent-advances-cryptography" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
-    </article>
-    <article class="card">
-      <div class="badges">
-        <span class="badge ">昨日热议</span>
-        <span class="badge badge-tag">安全与生态</span>
-        <span class="badge badge-entity">OpenAI / UK AISI</span>
-      </div>
-      <h3><a href="https://the-decoder.com/openais-latest-ai-models-can-now-break-into-a-complex-simulated-network-without-any-human-help/" target="_blank" rel="noopener">5. 英国 AI 安全研究院实测：GPT-6.2 Astra 在零人工介入下 12 次全部攻破模拟内网</a></h3>
-      <div style="font-size:12.5px;color:var(--muted);">THE DECODER（外网专业媒）· 2026-12-05</div>
-
-      <div class="facts-box">
-        <strong>📌 核心要点</strong>
-        <ul>
-          <li>英国 AISI 联合 NCSC 耗时 5 个月构建无预设路径的 Zero Energy 模拟网络，旧版 GPT-5.6 Sol 全败</li>
-          <li>关闭安全护栏后，GPT-6.2 Astra 在 12 次测试中 100% 攻破（平均成本 $168，最快 5 小时仅花 $50）</li>
-          <li>GPT-6 Astra 完成的 11 次测试同样全部成功（均价 $429），此前 OpenAI 已因安全担忧扣下了 GPT-6.1 Astra</li>
-        </ul>
-      </div>
-
-      <div class="detail-body">
-        <p>英国 AI 安全研究院（AISI）联合国家网络安全中心发布了迄今最严苛的红队渗透评估结果。与以往预设好攻击路径的 CTF 靶场不同，Zero Energy 模拟网历时五个月搭建，模型必须自己提出假设、编写利用工具并寻找未知攻击面。</p>
-        <p>评测虽存在局限（关闭安全护栏、无人类防守方且存在一处降低初始入侵难度的配置失误），但从 GPT-5.6 Sol 零胜率到 GPT-6.2 Astra 12 战全胜、单次最快 5 小时花费 50 美元，进攻自动化门槛的坍塌速度远超现有安全评测的更新节奏。</p>
-      </div>
-
-      <div class="comment-box"><strong>💬 锐评：</strong>虽然靶场里既没活人盯防又关了安全护栏，但“5 小时 50 美元就能全自动摸穿一个 5 个月搭的复杂内网”已经够企业安全团队睡不着觉了——以后攻防拼的不再是黑客手速，而是谁的补丁跑得过 50 美元一次的自动化扫描。</div>
-      <a class="link-btn" href="https://the-decoder.com/openais-latest-ai-models-can-now-break-into-a-complex-simulated-network-without-any-human-help/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
-    </article>
-    <article class="card">
-      <div class="badges">
-        <span class="badge ">近期动态</span>
-        <span class="badge badge-tag">开源权重</span>
-        <span class="badge badge-entity">Alibaba Qwen</span>
-      </div>
-      <h3><a href="https://huggingface.co/blog/qwen4" target="_blank" rel="noopener">6. 阿里 Qwen4-35B-A3B 正式开源：3.8B 激活量跑原生多模态与 1M 上下文</a></h3>
-      <div style="font-size:12.5px;color:var(--muted);">Hugging Face Blog（官方一手）· 2026-12-04</div>
-
-      <div class="facts-box">
-        <strong>📌 核心要点</strong>
-        <ul>
-          <li>Apache-2.0 开源协议；~35B 主参数 + ~20.5B 分层 N-gram 嵌入（PLE，总计 ~56B），每 token 仅激活 ~3.8B</li>
-          <li>原生支持文本、图像与视频多模态输入，上下文窗口拉至 1M token</li>
-          <li>首发当天即适配 Transformers、llama.cpp、MLX、SGLang 与 vLLM 全套推理栈</li>
-        </ul>
-      </div>
-
-      <div class="detail-body">
-        <p>Hugging Face 官方博客联合通义千问团队发布 Qwen4-35B-A3B，将此前 Qwen3.8-Flash-Next 预览的混合架构正式推向生产级开源。模型在 35B 主干 MoE 之外额外塞入了约 20.5B 的每层 N-gram 嵌入（PLE）参数，总参数量达 56B，但推理每步只激活约 3.8B。</p>
-        <p>生态适配堪称“日零无缝”：不仅在发布当天全线打通 llama.cpp、Apple MLX、vLLM 和 SGLang，OpenRouter 也已上线托管接口（每百万输入仅 $0.06），同时官方还附带了用 TRL 对 Qwen4 做网络安全强化学习微调的完整实战链路。</p>
-      </div>
-
-      <div class="comment-box"><strong>💬 锐评：</strong>把 20.5B 参数拆成 PLE 查表嵌入塞进端侧架构，只激活 3.8B 就能跑原生音视频和百万上下文，这才是真正给端侧和边缘部署写代码的人准备的架构，不是拿稠密模型硬撑门面。</div>
-      <a class="link-btn" href="https://huggingface.co/blog/qwen4" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
-    </article>
   </main>
 
   <nav class="bottom-nav">
-    <a href="#col-ai_models">🤖<br/>AI 模型资</a>
-    <a href="../index.html">📚<br/>归档</a>
+    <a href="#col-ai_models">🤖<br/>AI 模</a>
+    <a href="../index.html">🔍<br/>归档</a>
+    <a href="../2026-12-07/mobile.html">⏭️<br/>下一期</a>
   </nav>
 
   <script>
@@ -382,7 +592,52 @@
       } catch (e) {}
       updateThemeUI(next);
     }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var tag = btn.getAttribute('data-tag') || '';
+      var headline = btn.getAttribute('data-headline') || '';
+      var comment = btn.getAttribute('data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = '【' + tag + '】' + headline + '\n🔥 锐评：' + comment + '\n🔗 原文：' + url;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '✅ 已复制';
+        setTimeout(function () { btn.textContent = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
     window.toggleTheme = toggleTheme;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
     updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
     if (window.matchMedia) {
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -397,9 +652,9 @@
       if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
       else if (mq.addListener) mq.addListener(onMediaChange);
     }
-    window.addEventListener('scroll', () => {
-      const h = document.documentElement;
-      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement;
+      var pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
       document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
     });
   </script>
