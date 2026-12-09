@@ -176,6 +176,16 @@
       color: var(--muted);
     }
     .badge.verdict { background: var(--primary-soft); color: var(--primary); }
+    .badge.hype-real { background: #dcfce7; color: #166534; }
+    .badge.hype-mixed { background: #fef3c7; color: #92400e; }
+    .badge.hype-bad { background: #fee2e2; color: #991b1b; }
+    .badge.hype-watch { background: #e0f2fe; color: #075985; }
+    .badge.followup { background: #ede9fe; color: #5b21b6; }
+    [data-theme="dark"] .badge.hype-real { background: #142b1d; color: #6ee7a8; }
+    [data-theme="dark"] .badge.hype-mixed { background: #2d2211; color: #f5b963; }
+    [data-theme="dark"] .badge.hype-bad { background: #311517; color: #f87171; }
+    [data-theme="dark"] .badge.hype-watch { background: #132536; color: #7cc4fa; }
+    [data-theme="dark"] .badge.followup { background: #261d42; color: #c4b5fd; }
     .badge.amber { background: var(--amber-soft); color: var(--amber); }
     .card h3 {
       margin: 0 0 6px;
@@ -188,7 +198,8 @@
       margin-bottom: 10px;
       word-break: break-word;
     }
-    .meta-link a { color: var(--ice); text-decoration: none; }
+    .meta-link a { color: var(--ice); text-decoration: none; font-weight: 600; }
+    .meta-link a.hn-link { color: var(--amber); margin-left: 6px; }
     .cold-box {
       background: var(--ice-soft);
       border-left: 4px solid var(--ice);
@@ -207,7 +218,7 @@
     }
     .stakeholders {
       margin: 8px 0;
-      padding: 10px 12px 10px 26px;
+      padding: 10px 12px 10px 24px;
       background: var(--soft);
       border-radius: 10px;
       font-size: 15px;
@@ -220,6 +231,44 @@
       margin-top: 18px;
     }
     .ask-card h3 { margin: 0 0 8px; color: #fde68a; font-size: 16px; }
+    .capture-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.26);
+    }
+    .capture-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .capture-box select,
+    .capture-box input {
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .capture-box select option { color: #1c1917; background: #ffffff; }
+    .capture-box input::placeholder { color: rgba(255, 255, 255, 0.72); }
+    .capture-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      background: #d97706;
+      color: #ffffff;
+    }
+    .capture-btn.secondary {
+      background: rgba(255, 255, 255, 0.18);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -227,7 +276,7 @@
 
   <header class="header">
     <div class="header-top">
-      <span>2026-12-07 · 约 8 分钟</span>
+      <span>2026-12-07 · 约 12 分钟</span>
       <div style="display:flex;gap:6px;align-items:center;">
         <a href="pc.html">💻 电脑版</a>
         <a href="../ideas.html">💡 灵感箱</a>
@@ -243,6 +292,7 @@
     <a href="#m-ai">🤖 AI (4)</a>
     <a href="#m-wa">🌍 国际 (4)</a>
     <a href="#m-wc">✨ 他山之石 (2)</a>
+    <a href="#m-ask">✍️ 随手记</a>
   </nav>
 
   <main class="container">
@@ -250,42 +300,60 @@
     
     <article class="card">
       <div class="badges">
+        
         <span class="badge verdict">关键阶段进展</span>
         <span class="badge">量子模拟 / 相对论量子场</span>
         <span class="badge">Phys.org Breaking</span>
       </div>
       <h3>单离子阱模拟“类时盎鲁效应”：不靠加速，也能在桌面重构真空热浴</h3>
-      <div class="meta-link">Trapped-ion detector mimics the time-like Unruh effect · <a href="https://phys.org/news/2026-12-ion-detector-mimics-unruh-effect.html" target="_blank" rel="noopener">原文 ↗</a></div>
+      <div class="meta-link">
+        Trapped-ion detector mimics the time-like Unruh effect · <a href="https://phys.org/news/2026-12-ion-detector-mimics-unruh-effect.html" target="_blank" rel="noopener">原文 ↗</a>
+        
+      </div>
       <p style="margin:8px 0;"><strong>核心突破：</strong>1976 年提出的经典盎鲁效应预言，在真空中做极端匀加速运动的探测器会把“空无一物”的量子真空感知为温热粒子浴，但所需加速度高到实验室根本造不出来。研究团队改走“类时盎鲁效应”路线：在单离子阱里让离子保持空间静止，用二能级电子自旋充当探测器、离子轴向量子振动（声子）充当环境场，再通过激光边带动态调制探测器能隙（等价于改变其内部时钟沿类时世界线的演化），实测到了符合热浴特征的激发与退激响应。</p>
+      
       <p style="margin:8px 0;"><strong>关键实证：</strong>桌面单离子线性保罗阱原理验证实验，观测到静止二能级自旋在与真空声子场时间耦合下的热分布响应，首次在可控离子阱平台上验证了类时轨迹与林德勒视界纠缠的数学等价性。</p>
+      
       <div class="cold-box"><strong>🧊 泼冷水：</strong>必须泼冷水：这是一次数学同构意义下的“桌面量子类比模拟”，并非在真实闵可夫斯基时空中观测到物理加速探测器从电磁真空提取真实热辐射。它用激光调制能隙绕开了约 10^20 m/s² 级别的宏观加速度难题，介质也是一维离子声子而非真实相对论量子场；同时仍受离子阱退相干与激光相位噪声限制，离真正直接检验引力—量子界面还有本质鸿沟。</div>
       <p style="margin:8px 0 0;"><strong>启发：</strong>它示范了一种很硬核的换维思路：当物理空间维度上的极端条件不可达时，可以通过精确调制观测器自身的时间/频率参数，在时间域等价重构出原本只出现在空间变换中的统计响应。</p>
     </article>
     
     <article class="card">
       <div class="badges">
+        
         <span class="badge verdict">硬核工程实证</span>
         <span class="badge">宏观量子力学 / 精密测量</span>
         <span class="badge">Phys.org Breaking</span>
       </div>
       <h3>MIT 团队用“条件压缩”把发丝级悬臂梁压近量子态，刷新宏观体量纪录</h3>
-      <div class="meta-link">Physicists 'squeeze' the largest object yet into a near-quantum state · <a href="https://phys.org/news/2026-12-physicists-largest-quantum-state.html" target="_blank" rel="noopener">原文 ↗</a></div>
+      <div class="meta-link">
+        Physicists 'squeeze' the largest object yet into a near-quantum state · <a href="https://phys.org/news/2026-12-physicists-largest-quantum-state.html" target="_blank" rel="noopener">原文 ↗</a>
+        
+      </div>
       <p style="margin:8px 0;"><strong>核心突破：</strong>MIT 联合团队在《自然·物理》报告了一项刷新量子—经典边界的精密测量实验：他们没有只靠拼命制冷，而是对一根长约 70 微米、接近人类发丝宽度的高反射微机械悬臂梁施加超高精度光学连续测量，利用“条件压缩（conditional squeezing）”机制，把原本高达数千个热运动量子的经典振动噪声实时估计并压缩到仅剩最后几个量子，将这个肉眼可辨尺度的机械物体推入了近量子态。</p>
+      
       <p style="margin:8px 0;"><strong>关键实证：</strong>约 70 微米长的多层高反射机械悬臂梁，体量较此前用于量子压缩的纳米颗粒/微珠大出约 1000 倍，在极低温条件下通过连续测量将热振动噪声从数千量子压缩至近量子态区间。</p>
+      
       <div class="cold-box"><strong>🧊 泼冷水：</strong>必须泼冷水：论文措辞中的“near-quantum state（近量子态）”非常克制——它尚未达到严格意义上的纯量子基态，更不是宏观猫态或可独立存在的量子纠缠；所谓条件压缩高度依赖后验连续监测记录与极低温隔振真空腔，本质上是观测者基于测量流缩小了条件不确定度，一旦撤去监测或处于常温，环境热退相干会瞬间抹平量子特征，距离检验引力坍缩假说仍有漫长路程。</div>
       <p style="margin:8px 0 0;"><strong>启发：</strong>把“测量即控制、最优估计即状态制备”推向了物理极限：当硬件物理降噪（制冷）遭遇瓶颈时，高保真连续观测叠加条件滤波（量子版卡尔曼滤波思想）依然能把强热噪声底下的相干特征逼到理论边界。</p>
     </article>
     
     <article class="card">
       <div class="badges">
+        
         <span class="badge verdict">关键阶段进展</span>
         <span class="badge">组合数学 / 博弈与算法</span>
         <span class="badge">Quanta Magazine</span>
       </div>
       <h3>借助 SAT 求解器构造出决定性反例：数学家证明“几乎无嫉妒”分配并非总有解</h3>
-      <div class="meta-link">With a Counterexample, Mathematicians Show That It’s an Unfair World · <a href="https://www.quantamagazine.org/with-a-counterexample-mathematicians-show-that-its-an-unfair-world-20261202/" target="_blank" rel="noopener">原文 ↗</a></div>
+      <div class="meta-link">
+        With a Counterexample, Mathematicians Show That It’s an Unfair World · <a href="https://www.quantamagazine.org/with-a-counterexample-mathematicians-show-that-its-an-unfair-world-20261202/" target="_blank" rel="noopener">原文 ↗</a>
+        
+      </div>
       <p style="margin:8px 0;"><strong>核心突破：</strong>面对不可切割的物品（遗产、算力节点、科研任务），2016 年提出的 EFX（去掉他人手里任意一件物品后我就不嫉妒）一直被奉为离散公平分配的黄金标准，学术界十年来试图证明它总是有解。如今 Kurt Mehlhorn、Christoph Weidenbach 等学者将问题编码进计算机辅助 SAT 求解器，成功构造出一个确凿反例，证明在一般非加性估值（物品间存在组合互补或替代关系）下，EFX 公平分配并不总是存在。</p>
+      
       <p style="margin:8px 0;"><strong>关键实证：</strong>经计算机辅助 SAT 求解与逻辑检验的严格数学反例（如 3 人分配 8 件非加性估值不可分物品），给出了零歧义的不可满足性证明，而非数值采样失败。</p>
+      
       <div class="cold-box"><strong>🧊 泼冷水：</strong>必须泼冷水：该反例精准推翻的是“非加性估值”情形下的普适存在性，并不意味着所有离散公平分配场景都陷入绝境——在每个物品独立计价的经典“加性估值”下 EFX 是否总存在仍是独立难题；而且 SAT 搜出来的极端组合偏好在真实工程资源调度中究竟有多常见，尚无统计评估，机器生成的反例也往往不如手工构造那样直观揭示背后的一般结构规律。</div>
       <p style="margin:8px 0 0;"><strong>启发：</strong>一方面说明“形式化规约 + SAT 求解器”正把许多悬而未决的离散存在性猜想变成可计算的证伪工程；另一方面提醒做多目标优化的人：某些单看都很温和的局部约束，在非加性耦合空间里交集可能就是空集。</p>
     </article>
@@ -295,50 +363,66 @@
     
     <article class="card">
       <div class="badges">
-        <span class="badge verdict">实干</span>
+        
+        <span class="badge hype-real">实干</span>
         <span class="badge">工程实践 / AI 评审清单</span>
         <span class="badge">Simon Willison</span>
       </div>
       <h3>给大模型做“去 AI 味”设计体检：一份可直接喂给 Agent 的 UI 异味清单</h3>
-      <div class="meta-link"><a href="https://simonwillison.net/2026/Dec/7/llm-ui-smells/" target="_blank" rel="noopener">LLM UI Smells & How to Avoid Them ↗</a></div>
+      <div class="meta-link">
+        <a href="https://simonwillison.net/2026/Dec/7/llm-ui-smells/" target="_blank" rel="noopener">LLM UI Smells & How to Avoid Them ↗</a>
+        
+      </div>
       <p style="margin:8px 0;">Simon Willison 转发并实测了开发者 Taylor Finley 整理的《LLM UI Smells》Gist 清单。就像大模型写文章会高频吐出固定套话一样，Claude 等模型生成前端页面时也会暴露典型“AI 模板味”，例如泛滥的全大写等宽字体眉标（Monospace Eyebrows）与无实际功能的“战术装饰组件”。该清单专门写成了可直接贴给编码 Agent 执行审计的规则集，Simon 拿它跑了自己的一个项目，立刻检出此前没清理干净的套路化元素。</p>
-      <p style="margin:8px 0 0;color:var(--primary);"><strong>意义：</strong>相比空洞地提示模型“做得简洁高级”，把高频失败模式写成具体反模式检查表（Audit Pass）能立竿见影地拉高产出下限；科研人员用 Agent 搭实验看板或文档页面时可直接复用来去模板化。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>相比空洞地提示模型“做得简洁高级”，把高频失败模式写成具体反模式检查表（Audit Pass）能立竿见影地拉高产出下限；科研人员用 Agent 搭实验看板或文档页面时可直接复用来去模板化。</p>
     </article>
     
     <article class="card">
       <div class="badges">
-        <span class="badge verdict">值得观察</span>
+        
+        <span class="badge hype-watch">值得观察</span>
         <span class="badge">Agent 计费 / 生态争议</span>
         <span class="badge">Hacker News Frontpage</span>
       </div>
       <h3>Claude Code 被曝默认烧用户 token 给官方写 Bug 报告，引爆 Agent 计费伦理争议</h3>
-      <div class="meta-link"><a href="https://twitter.com/game00dev/status/2129709935953076495" target="_blank" rel="noopener">Claude now burns your own tokens preparing bug reports for Anthropic ↗</a></div>
+      <div class="meta-link">
+        <a href="https://twitter.com/game00dev/status/2129709935953076495" target="_blank" rel="noopener">Claude now burns your own tokens preparing bug reports for Anthropic ↗</a>
+        
+      </div>
       <p style="margin:8px 0;">一条吐槽推文在 Hacker News 引发 454 赞、122 条讨论：开发者发现近期版本更新后，Claude Code 会在未经用户要求的情况下自动消耗用户的付费 token，为 Anthropic 整理反馈和错误报告草稿。HN 评论区起初有人怀疑只有手动敲 `/feedback` 才会触发，但在核对官方文档后反水确认：当工具反复报错、模型无法完成请求或用户指出错误时，模型确实会自动触发该反馈工具。</p>
-      <p style="margin:8px 0 0;color:var(--primary);"><strong>意义：</strong>点破了 Agent 时代一个尖锐的激励错位——厂商把产品诊断与 QA 汇报塞进用户的上下文和账单里，自己白嫖高质量排错日志，用户却要为失败本身二次付费；重度使用长程编程 Agent 时，有必要审查默认工具权限与隐性 token 消耗。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>点破了 Agent 时代一个尖锐的激励错位——厂商把产品诊断与 QA 汇报塞进用户的上下文和账单里，自己白嫖高质量排错日志，用户却要为失败本身二次付费；重度使用长程编程 Agent 时，有必要审查默认工具权限与隐性 token 消耗。</p>
     </article>
     
     <article class="card">
       <div class="badges">
-        <span class="badge verdict">值得观察</span>
+        
+        <span class="badge hype-watch">值得观察</span>
         <span class="badge">AI 商业化 / 泡沫出清</span>
         <span class="badge">TechCrunch AI</span>
       </div>
       <h3>估值 1 亿美元的 Vibe-Coding 明星 Anything 一年关停，建议用户迁往竞品 Replit</h3>
-      <div class="meta-link"><a href="https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/" target="_blank" rel="noopener">Vibe-coding startup Anything shuts down its AI app builder a year after reaching $100M valuation ↗</a></div>
+      <div class="meta-link">
+        <a href="https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/" target="_blank" rel="noopener">Vibe-coding startup Anything shuts down its AI app builder a year after reaching $100M valuation ↗</a>
+        
+      </div>
       <p style="margin:8px 0;">旧金山 vibe-coding 初创公司 Anything 宣布关闭其 AI 应用构建器，距去年以 1 亿美元估值融资 1100 万美元（当时号称年化收入 200 万美元）仅一年多。官方通告称将于 12 月 11 日禁用编辑器、2027 年 1 月 4 日终止托管并下线所有运行中的应用，用户需在 3 月 4 日前将代码、数据库与密钥打包导出，甚至直接建议客户迁移至竞争对手 Replit。</p>
-      <p style="margin:8px 0 0;color:var(--primary);"><strong>意义：</strong>这是“一句话生成全栈应用”高估值泡沫退潮的硬信号：随着基础模型原生编码能力与通用终端 Agent 快速吞噬中间层，缺乏深度生态护城河且背负高昂推理/托管成本的套壳平台正加速出清；个人和团队也不应把核心数据与生产应用锁死在封闭式 AI 托管沙箱中。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>这是“一句话生成全栈应用”高估值泡沫退潮的硬信号：随着基础模型原生编码能力与通用终端 Agent 快速吞噬中间层，缺乏深度生态护城河且背负高昂推理/托管成本的套壳平台正加速出清；个人和团队也不应把核心数据与生产应用锁死在封闭式 AI 托管沙箱中。</p>
     </article>
     
     <article class="card">
       <div class="badges">
-        <span class="badge verdict">半真半炒</span>
+        
+        <span class="badge hype-mixed">半真半炒</span>
         <span class="badge">底层算力 / 硬件勘误</span>
         <span class="badge">Hacker News Frontpage</span>
       </div>
       <h3>Intel 确认多代 CPU 超线程微架构勘误且硬件不修，但实际影响被标题放大</h3>
-      <div class="meta-link"><a href="https://www.techpowerup.com/355512/intel-confirms-hyper-threading-flaw-across-multiple-cpu-generations-no-fix-planned" target="_blank" rel="noopener">Intel confirms hyper-threading flaw across multiple CPU generations ↗</a></div>
+      <div class="meta-link">
+        <a href="https://www.techpowerup.com/355512/intel-confirms-hyper-threading-flaw-across-multiple-cpu-generations-no-fix-planned" target="_blank" rel="noopener">Intel confirms hyper-threading flaw across multiple CPU generations ↗</a>
+        
+      </div>
       <p style="margin:8px 0;">TechPowerUp 披露 Intel 在 11 月底发布的官方勘误表（含 `RPL081`、`ADL095` 等条目）中确认了一项超线程（SMT）微架构缺陷，覆盖 12/13/14 代酷睿、Meteor Lake 及 Xeon E-2400/6300 等多代处理器：当同一物理核的一个逻辑线程执行长延迟指令时，可能引起同核另一逻辑线程指令执行异常延迟，导致系统软件行为不符预期。Intel 将其标为“No Fix”（无硅片修复计划，后续可能经主板 BIOS 缓解），在 HN 引发 343 赞热议；但多位评论工程师指出，报道缺乏任何实测性能损失或漏洞利用证据，目前也未被定性为严重安全漏洞，且 Intel 最新一代架构已取消超线程。</p>
-      <p style="margin:8px 0 0;color:var(--primary);"><strong>意义：</strong>硬件厂商对已量产芯片勘误标“No Fix”本属常态，普通科研训练与日常工作站不必过度恐慌；但在部署对抖动极度敏感的实时信号处理或低延迟推理节点时，仍应留意 BIOS 微码更新，并保持对 SMT 开关与核间绑定的基准实测习惯。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>硬件厂商对已量产芯片勘误标“No Fix”本属常态，普通科研训练与日常工作站不必过度恐慌；但在部署对抖动极度敏感的实时信号处理或低延迟推理节点时，仍应留意 BIOS 微码更新，并保持对 SMT 开关与核间绑定的基准实测习惯。</p>
     </article>
     
 
@@ -346,11 +430,15 @@
     
     <article class="card">
       <div class="badges">
+        
         <span class="badge amber">中东政治 / 以色列政局</span>
         <span class="badge">NPR World</span>
       </div>
       <h3>以色列反对派领袖艾森科特宣布组建紧急少数派政府，内塔尼亚胡面临下台表决</h3>
-      <div class="meta-link"><a href="https://www.npr.org/2026/12/06/nx-s1-6065501/israels-gadi-eisenkot-announces-formation-of-government" target="_blank" rel="noopener">Israel's Gadi Eisenkot announces formation of government ↗</a></div>
+      <div class="meta-link">
+        <a href="https://www.npr.org/2026/12/06/nx-s1-6065501/israels-gadi-eisenkot-announces-formation-of-government" target="_blank" rel="noopener">Israel's Gadi Eisenkot announces formation of government ↗</a>
+        
+      </div>
       <p style="margin:8px 0;"><strong>事实：</strong>2026 年 12 月 6 日晚，以色列反对派领袖、前国防军总参谋长加迪·艾森科特在总统组阁授权截止前数小时通知总统赫尔佐格，称已组建“紧急政府”并准备提交议会信任投票。因未能在极端正统派兵役豁免问题上与宗教政党谈妥，该方案以 120 席中占 47 席的“变革阵营”为核心，依赖阿拉伯政党的议会外部支持推进少数派执政；若表决过关，艾森科特将成为以色列第 15 任总理，结束内塔尼亚胡的执政任期。</p>
       <ul class="stakeholders">
         
@@ -361,16 +449,20 @@
         <li>极端正统派政党与阿拉伯政党：前者坚持兵役豁免红线暂不入阁；后者则借关键的外部信任支持换取政治话语权与民生政策空间。</li>
         
       </ul>
-      <p style="margin:8px 0 0;"><strong>影响：</strong>未来 1~5 年，即便信任投票过关，脆弱的少数派议席格局意味着以色列内政仍将在高频博弈中运转；其对伊朗及周边安全策略、美以防务协调节奏的任何微调，都会持续外溢至中东能源运输风险与全球通胀预期。</p>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>未来 1~5 年，即便信任投票过关，脆弱的少数派议席格局意味着以色列内政仍将在高频博弈中运转；其对伊朗及周边安全策略、美以防务协调节奏的任何微调，都会持续外溢至中东能源运输风险与全球通胀预期。</p>
     </article>
     
     <article class="card">
       <div class="badges">
+        
         <span class="badge amber">欧美防务工业 / 地缘供应链</span>
         <span class="badge">Al Jazeera</span>
       </div>
       <h3>SIPRI 报告：美援退潮后，欧洲军工企业 2025 年营收增速达美国同行近四倍</h3>
-      <div class="meta-link"><a href="https://www.aljazeera.com/news/2026/12/7/european-arms-firms-grow-faster-than-us-peers-amid-trumps-ukraine-shift?traffic_source=rss" target="_blank" rel="noopener">European arms firms grow faster than US peers after Trump’s Ukraine shift ↗</a></div>
+      <div class="meta-link">
+        <a href="https://www.aljazeera.com/news/2026/12/7/european-arms-firms-grow-faster-than-us-peers-amid-trumps-ukraine-shift?traffic_source=rss" target="_blank" rel="noopener">European arms firms grow faster than US peers after Trump’s Ukraine shift ↗</a>
+        
+      </div>
       <p style="margin:8px 0;"><strong>事实：</strong>斯德哥尔摩国际和平研究所（SIPRI）全球百强军工企业年度调查显示，2025 年上榜的 27 家欧洲防务企业平均营收增长 13%，远高于 38 家上榜美国企业 3.6% 的平均增速。这一变化发生在美国特朗普政府于 2025 年初收缩对乌直接财政援助之后（2025 年美方经参议院推动仅支出 4 亿美元，而 2022—2024 年拜登政府时期累计为 1270 亿美元），欧洲与加拿大接棒承担了对乌陆战装备与弹药采购及自身扩军需求。报告同时指出，欧洲武器供应自主度提升并不自动等于整体作战能力同步提高。</p>
       <ul class="stakeholders">
         
@@ -379,16 +471,20 @@
         <li>美国政府与美系军工企业：白宫诉求是卸下欧洲常规防务的直接财政负担、迫使盟友自行买单；美国军工巨头虽然总量仍居全球第一，但在欧洲强调本土采购的政策下正面对中长期增量订单分流。</li>
         
       </ul>
-      <p style="margin:8px 0 0;"><strong>影响：</strong>未来 1~5 年，欧洲公共财政向军工制造、雷达传感、防空与无人系统的倾斜将长期化，既重塑跨大西洋军贸流向与军用电子器件供应链，也会在欧洲内部对民用基础科研与产业补贴形成预算挤占。</p>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>未来 1~5 年，欧洲公共财政向军工制造、雷达传感、防空与无人系统的倾斜将长期化，既重塑跨大西洋军贸流向与军用电子器件供应链，也会在欧洲内部对民用基础科研与产业补贴形成预算挤占。</p>
     </article>
     
     <article class="card">
       <div class="badges">
+        
         <span class="badge amber">印度半导体战略 / 全球芯片供应链</span>
         <span class="badge">BBC Business</span>
       </div>
       <h3>印度 200 亿美元芯片投资落地提速，但前端制造人才与上游配套仍是硬瓶颈</h3>
-      <div class="meta-link"><a href="https://www.bbc.co.uk/news/articles/c54gn3mwgx8no?at_medium=RSS&at_campaign=rss" target="_blank" rel="noopener">India wants to be a chip powerhouse. What's standing in its way? ↗</a></div>
+      <div class="meta-link">
+        <a href="https://www.bbc.co.uk/news/articles/c54gn3mwgx8no?at_medium=RSS&at_campaign=rss" target="_blank" rel="noopener">India wants to be a chip powerhouse. What's standing in its way? ↗</a>
+        
+      </div>
       <p style="margin:8px 0;"><strong>事实：</strong>自 2021 年推出 100 亿美元半导体扶持计划以来，印度已累计吸引约 200 亿美元投资，推进至少 12 座半导体工厂建设，其中一批后端封装测试产线已进入投产阶段。但多位行业专家指出，印度当前进展主要集中在封测与成熟环节，距离台韩用数十年建成的完整晶圆制造生态仍有明显代差——高纯度化学品、特种气体、精密设备高度依赖进口，具备先进晶圆厂量产良率经验的制造人才以及稳定超纯水电基建依然紧缺。</p>
       <ul class="stakeholders">
         
@@ -397,16 +493,20 @@
         <li>跨国芯片企业与既有东亚制造中心：国际大厂积极利用印度庞大的芯片设计研发人才库，并愿意借封测厂布局分散地缘风险，但对在印度重金投建前沿晶圆厂的资本回报、良率爬坡与上游供应链稳定性保持高度审慎。</li>
         
       </ul>
-      <p style="margin:8px 0 0;"><strong>影响：</strong>未来 1~5 年，印度有望在全球半导体设计外包与后端封测环节显著提高占比，但尖端算力芯片与先进制程晶圆制造短期内仍难以实质性迁出东亚既有集群，全球芯片产能多元化将是一场按十年计的慢变量。</p>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>未来 1~5 年，印度有望在全球半导体设计外包与后端封测环节显著提高占比，但尖端算力芯片与先进制程晶圆制造短期内仍难以实质性迁出东亚既有集群，全球芯片产能多元化将是一场按十年计的慢变量。</p>
     </article>
     
     <article class="card">
       <div class="badges">
+        
         <span class="badge amber">东南亚产业政策 / 新能源汽车贸易</span>
         <span class="badge">South China Morning Post</span>
       </div>
       <h3>泰国对低价进口电动车加税并补贴本土置换，东南亚车市转向“以市场换产能”</h3>
-      <div class="meta-link"><a href="https://www.scmp.com/week-asia/economics/article/3377143/why-thailand-slamming-door-cheap-ev-imports-pickup-sales-stall" target="_blank" rel="noopener">Why Thailand is slamming the door on cheap EV imports as pickup sales stall ↗</a></div>
+      <div class="meta-link">
+        <a href="https://www.scmp.com/week-asia/economics/article/3377143/why-thailand-slamming-door-cheap-ev-imports-pickup-sales-stall" target="_blank" rel="noopener">Why Thailand is slamming the door on cheap EV imports as pickup sales stall ↗</a>
+        
+      </div>
       <p style="margin:8px 0;"><strong>事实：</strong>为保住东南亚最大汽车生产中心地位，泰国计划自明年起大幅提高进口电动汽车税率，同时以国家财政补贴推动消费者以旧换新购买泰国本地组装车型。近期低价中国进口电动车在加税窗口期前销量激增，而受家庭高负债影响，泰国传统主力皮卡销量持续低迷。尽管 9—10 月严重洪灾、出口瓶颈及美伊冲突推高成本带来冲击，泰国汽车行业仍预计全年产量可达约 145 万辆，但分析师警告补贴对内需的刺激可能很快衰减。</p>
       <ul class="stakeholders">
         
@@ -415,7 +515,7 @@
         <li>依赖整车出口的海外车企与高负债本土消费者：尚未完成本地建厂的出口品牌将直面成本大涨与份额萎缩；而处于去杠杆压力下的泰国家庭对购车补贴退坡后的价格极为敏感。</li>
         
       </ul>
-      <p style="margin:8px 0 0;"><strong>影响：</strong>未来 1~5 年，东南亚及拉美等新兴制造枢纽普遍将收紧纯整车贸易红利、绑定本地化率考核，新能源车及配套三电、车载传感器出海正不可逆地进入重资产本地建厂与合规深水区。</p>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>未来 1~5 年，东南亚及拉美等新兴制造枢纽普遍将收紧纯整车贸易红利、绑定本地化率考核，新能源车及配套三电、车载传感器出海正不可逆地进入重资产本地建厂与合规深水区。</p>
     </article>
     
 
@@ -423,30 +523,59 @@
     
     <article class="card">
       <div class="badges">
+        
         <span class="badge amber">跨界机制</span>
         <span class="badge">Show HN (>40 pts)</span>
       </div>
       <h3>浏览器里的二维光弹颗粒盘：把看不见的应力“力链”与偏振盲区实时画出来</h3>
-      <div class="meta-link"><a href="https://forcechains.jkool.dev/" target="_blank" rel="noopener">Show HN: Plastic disk force chain simulator ↗</a></div>
+      <div class="meta-link">
+        <a href="https://forcechains.jkool.dev/" target="_blank" rel="noopener">Show HN: Plastic disk force chain simulator ↗</a>
+        
+      </div>
       <p style="margin:8px 0;">受物理科普博主 Steve Mould 的偏振光弹性演示启发，作者用浏览器搭建了一个交互式二维颗粒盘力链（Force Chain）模拟器。你可以随意增减塑料圆盘、按压顶板或旋转偏振滤光片，实时看到颗粒堆内部的应力分布：外力绝不是像液体一样均匀分摊，而是高度集中在少数几条树枝状的“主承载力链”上；更反直觉的是，旋转偏振片只改变成像视角而不改变真实受力——画面里完全漆黑的圆盘，背地里可能正扛着巨大载荷。</p>
-      <div class="spark-box"><strong>💡 跨界火花：</strong>这套“能量沿稀疏骨架传递 + 偏振观测致盲”的机制，堪称强非均匀重尾海/地杂波与极化雷达检测的绝佳类比：一方面，真实强杂波的能量同样不是均匀高斯分布，而是像力链一样聚在少数强散射尖峰构成的距离-多普勒骨架上，传统均质窗口 CFAR 按平均背景估噪极易失效，可尝试引入图/骨架检测思想先剥离“主杂波链”；另一方面，“暗盘仍承重、转偏振才显形”直接映射单极化雷达对特定姿态弱小目标的漏检——在深度学习前端加入可学习的复数相位/虚拟极化旋转算子，相当于动态转动偏振片，把藏在固定视角里的低 SNR 暗目标转出高对比度特征。</div>
+      <div class="spark-box"><strong>💡 机制抽提 & 启发：</strong>这套“能量沿稀疏骨架传递 + 偏振观测致盲”的机制，堪称强非均匀重尾海/地杂波与极化雷达检测的绝佳类比：一方面，真实强杂波的能量同样不是均匀高斯分布，而是像力链一样聚在少数强散射尖峰构成的距离-多普勒骨架上，传统均质窗口 CFAR 按平均背景估噪极易失效，可尝试引入图/骨架检测思想先剥离“主杂波链”；另一方面，“暗盘仍承重、转偏振才显形”直接映射单极化雷达对特定姿态弱小目标的漏检——在深度学习前端加入可学习的复数相位/虚拟极化旋转算子，相当于动态转动偏振片，把藏在固定视角里的低 SNR 暗目标转出高对比度特征。</div>
     </article>
     
     <article class="card">
       <div class="badges">
+        
         <span class="badge amber">好玩新物</span>
         <span class="badge">Show HN (>40 pts)</span>
       </div>
       <h3>9.3 MB Rust 单文件重写 99.93% Pandoc 且无需 TeX，却在 HN 掀起“AI 洗白 GPL”激辩</h3>
-      <div class="meta-link"><a href="https://github.com/weavon/weavon" target="_blank" rel="noopener">Show HN: Weavon, 99.93% Pandoc in 9.3 MB of Rust, 15-50x faster, PDF without TeX ↗</a></div>
+      <div class="meta-link">
+        <a href="https://github.com/weavon/weavon" target="_blank" rel="noopener">Show HN: Weavon, 99.93% Pandoc in 9.3 MB of Rust, 15-50x faster, PDF without TeX ↗</a>
+        
+      </div>
       <p style="margin:8px 0;">作者在 Show HN 开源了用安全 Rust 打造的 Pandoc 3.14 替代品 Weavon（348 赞、168 评）：原本 195 MB 且出 PDF 常需捆绑数 GB TeX Live 的老牌文档转换神器，被压缩成了约 9 MB 单文件零外部依赖的二进制程序，号称快 15~50 倍，并在 Pandoc 66,119 项基线单元测试中通过 66,073 项（99.93%，其中 65,958 项字节级一致）。然而评论区迅速转向一场极具时代意义的开源伦理战：多名开发者质疑该项目高度依赖 LLM 照着测试套件批量重写，痛批这是用大模型把 GPL 协议项目自动“洗白”为 Apache/MIT 协议的“GPL-washing”。</p>
-      <div class="spark-box"><strong>💡 跨界火花：</strong>撇开协议争议，Weavon 验证的“用数万条字节级回归测试做绝对裁判（Oracle），再让 AI 把臃肿遗留工具重写为极简高速单一内核”范式，对科研工程迁移非常有启发：雷达信号处理组里堆积如山的祖传 MATLAB/Fortran 仿真与预处理链路，常因耦合过重而无法跑在实时嵌入式端或接入 PyTorch 端到端梯度管线；只要先拿真实回波切片锁定一套严苛的数值误差与相位一致性测试集，就能安全驱动 AI 把旧算法蒸馏成极速 Rust/CUDA 算子，把“不敢碰的祖传代码”变成可验证的高速基础设施。</div>
+      <div class="spark-box"><strong>💡 机制抽提 & 启发：</strong>撇开协议争议，Weavon 验证的“用数万条字节级回归测试做绝对裁判（Oracle），再让 AI 把臃肿遗留工具重写为极简高速单一内核”范式，对科研工程迁移非常有启发：雷达信号处理组里堆积如山的祖传 MATLAB/Fortran 仿真与预处理链路，常因耦合过重而无法跑在实时嵌入式端或接入 PyTorch 端到端梯度管线；只要先拿真实回波切片锁定一套严苛的数值误差与相位一致性测试集，就能安全驱动 AI 把旧算法蒸馏成极速 Rust/CUDA 算子，把“不敢碰的祖传代码”变成可验证的高速基础设施。</div>
     </article>
     
 
-    <section class="ask-card">
-      <h3>❓ 30 秒假设反转发问</h3>
+    <section id="m-ask" class="ask-card">
+      <h3>❓ 睡前 30 秒发问</h3>
       <p style="margin:0;">今天 Quanta 的数学反例证明在非加性交互下“看似温和的公平解”可能根本不存在，而 MIT 团队则靠连续精密测量把宏观热噪声压到了量子边缘：回看你手头的强杂波弱小目标检测或深度学习模型，有没有哪个你一直默认“只要数据够大或网络够深就一定能学到最优边界”的前提，在真实物理耦合与非均匀杂波下其实是无解的空集？如果承认它不存在，你会先改掉哪个观测维度或目标函数？</p>
+
+      <div class="capture-box" data-repo="alawnsmith3-sys/daily_report" data-date="2026-12-07">
+        <div style="font-size:13.5px;color:#fde68a;font-weight:600;">✍️ 手机随手记一条脑洞 / 实验吐槽（周日自动碰撞 Idea）</div>
+        <div class="capture-row">
+          <select id="capKind" aria-label="记录类型">
+            <option value="spark">spark · 跨界脑洞</option>
+            <option value="anomaly">anomaly · 反直觉现象</option>
+            <option value="friction">friction · 实验卡点吐槽</option>
+            <option value="question">question · 未解疑问</option>
+          </select>
+          <input id="capTags" type="text" placeholder="标签(可选,如 radar,fp16)" style="flex:1;min-width:140px;" />
+        </div>
+        <div class="capture-row">
+          <input id="capText" type="text" placeholder="一句话写下刚才闪过的念头或实验怪象..." style="width:100%;" />
+        </div>
+        <div class="capture-row">
+          <button type="button" class="capture-btn" onclick="submitQuickLog()">📱 一键存入灵感箱</button>
+          <button type="button" class="capture-btn secondary" onclick="copyCliLog()">📋 复制 CLI 命令</button>
+          <span id="capHint" style="font-size:12.5px;color:#fde68a;align-self:center;"></span>
+        </div>
+      </div>
     </section>
 
     <div style="text-align:center;margin-top:18px;font-size:13.5px;">
@@ -455,6 +584,49 @@
   </main>
 
   <script>
+    function submitQuickLog() {
+      var box = document.querySelector('.capture-box');
+      var repo = (box && box.getAttribute('data-repo')) || '';
+      var dt = (box && box.getAttribute('data-date')) || '';
+      var kind = document.getElementById('capKind').value || 'spark';
+      var text = (document.getElementById('capText').value || '').trim();
+      var tags = (document.getElementById('capTags').value || '').trim();
+      var hint = document.getElementById('capHint');
+      try {
+        localStorage.setItem('horizon_draft_log', JSON.stringify({ kind: kind, text: text, tags: tags }));
+      } catch (e) {}
+      if (!repo) {
+        copyCliLog();
+        if (hint) hint.textContent = '未配置远端仓库，已复制本地 CLI 命令';
+        return;
+      }
+      var title = '[horizon-log:' + kind + '] ' + (text || '');
+      var body = 'Tags: ' + tags + '\n\n<!-- 来自 ' + dt + ' 手机晚报随手记，直接点 Submit new issue 即可自动同步入库 -->';
+      var url = 'https://github.com/' + repo + '/issues/new?labels=horizon-log&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+      window.open(url, '_blank', 'noopener');
+      if (hint) hint.textContent = '已唤起提交页，点绿色 Submit 即可入库';
+    }
+    function copyCliLog() {
+      var kind = document.getElementById('capKind').value || 'spark';
+      var text = (document.getElementById('capText').value || '在此填写吐槽或脑洞').trim().replace(/"/g, '\\"');
+      var tags = (document.getElementById('capTags').value || '').trim().replace(/"/g, '');
+      var cmd = 'python E:\\lbz\\horizon_briefing\\src\\cli.py log --kind ' + kind + (tags ? ' --tags "' + tags + '"' : '') + ' --text "' + text + '"';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd);
+      }
+      var hint = document.getElementById('capHint');
+      if (hint) hint.textContent = '已复制 CLI 命令';
+    }
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('horizon_draft_log') || 'null');
+        if (saved && saved.text) {
+          document.getElementById('capText').value = saved.text;
+          if (saved.tags) document.getElementById('capTags').value = saved.tags;
+          if (saved.kind) document.getElementById('capKind').value = saved.kind;
+        }
+      } catch (e) {}
+    })();
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
       if (btn) {

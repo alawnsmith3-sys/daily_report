@@ -89,13 +89,45 @@
       font-family: inherit;
     }
     main { max-width: 1050px; margin: 22px auto 60px; padding: 0 18px; }
-    .tip-bar {
+    .quick-panel {
       background: var(--amber-soft);
       border: 1px solid var(--amber-border);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin-bottom: 20px;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+    }
+    .quick-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .quick-panel select,
+    .quick-panel input {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
       font-size: 14.5px;
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+    }
+    .quick-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      background: #d97706;
+      color: #ffffff;
+    }
+    .quick-btn.secondary {
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
     }
     .controls {
       display: flex;
@@ -136,7 +168,7 @@
   <header class="header">
     <div class="wrap">
       <h1>💡 灵感实验室 & 吐槽 / 异常现象箱</h1>
-      <p style="margin:0;color:#e7e5e4;">只记真实的不爽、实验诡异现象与半成品脑洞；每周日自动把它们和本周跨学科新闻撞出可证伪的新 Idea。</p>
+      <p style="margin:0;color:#e7e5e4;">只记真实的不爽、实验诡异现象与半成品脑洞；每周日自动把它们和本周跨学科机制撞出可证伪的新 Idea。</p>
       <div class="header-nav">
         <a href="index.html">📚 晚报首页</a>
         
@@ -149,10 +181,24 @@
   </header>
 
   <main>
-    <div class="tip-bar">
-      <strong>随手投喂方法：</strong>双击 <code>E:\lbz\horizon_briefing\记一条吐槽或脑洞.bat</code>，或运行
-      <code>python E:\lbz\horizon_briefing\src\cli.py log --kind anomaly --tags radar --text "..."</code>
-    </div>
+    <section id="quick-capture" class="quick-panel" data-repo="alawnsmith3-sys/daily_report">
+      <div><strong>✍️ 手机 / 电脑随手投喂一条吐槽或脑洞</strong>（仅限仓库所有者本人账号提交的 Issue 会自动入库，零垃圾注入风险）</div>
+      <div class="quick-row">
+        <select id="capKind" aria-label="记录类型">
+          <option value="spark">spark · 跨界脑洞</option>
+          <option value="anomaly">anomaly · 反直觉现象</option>
+          <option value="friction">friction · 实验吐槽/卡点</option>
+          <option value="question">question · 未解疑问</option>
+        </select>
+        <input id="capTags" type="text" placeholder="标签（可选，如 radar, fp16, dB）" style="width:230px;" />
+        <input id="capText" type="text" placeholder="一句话写下实验怪象、卡点或半成品脑洞..." style="flex:1;min-width:240px;" />
+      </div>
+      <div class="quick-row">
+        <button type="button" class="quick-btn" onclick="submitQuickLog()">📱 一键在线提交 (GitHub Issue)</button>
+        <button type="button" class="quick-btn secondary" onclick="copyCliLog()">📋 复制本地 CLI 命令</button>
+        <span id="capHint" style="font-size:13.5px;color:var(--amber);align-self:center;">本地电脑也可直接双击 <code>记一条吐槽或脑洞.bat</code></span>
+      </div>
+    </section>
 
     <h2 style="color:var(--primary);margin-bottom:12px;">⚡ 周度 Idea 碰撞复盘（1 期）</h2>
     
@@ -196,6 +242,7 @@
         <div style="margin-bottom:6px;">
           <span class="badge kind">friction</span>
           <span class="badge">2026-12-06</span>
+          
           <span class="badge">#demo</span><span class="badge">#idea</span><span class="badge">#cv</span>
         </div>
         <div>[示范] 现在AI写常规YOLO/ResNet改结构脚本太快了，单纯把图像模块硬搬到雷达上完全没壁垒，经常离线涨1个点实测杂波一换就崩。</div>
@@ -205,6 +252,7 @@
         <div style="margin-bottom:6px;">
           <span class="badge kind">anomaly</span>
           <span class="badge">2026-12-06</span>
+          
           <span class="badge">#demo</span><span class="badge">#radar</span><span class="badge">#fp16</span><span class="badge">#db</span>
         </div>
         <div>[示范] 雷达信号是dB对数尺度且动态范围60-100dB，强海杂波旁瓣一出现，邻近弱小目标在浅层归一化或FP16累加时特别容易被压没。</div>
@@ -214,6 +262,35 @@
   </main>
 
   <script>
+    function submitQuickLog() {
+      var panel = document.getElementById('quick-capture');
+      var repo = (panel && panel.getAttribute('data-repo')) || '';
+      var kind = document.getElementById('capKind').value || 'spark';
+      var text = (document.getElementById('capText').value || '').trim();
+      var tags = (document.getElementById('capTags').value || '').trim();
+      var hint = document.getElementById('capHint');
+      if (!repo) {
+        copyCliLog();
+        if (hint) hint.textContent = '未配置远端仓库，已复制本地 CLI 命令';
+        return;
+      }
+      var title = '[horizon-log:' + kind + '] ' + (text || '');
+      var body = 'Tags: ' + tags + '\n\n<!-- 点绿色 Submit new issue 后，每日晚报与周日碰撞任务会自动同步入库 -->';
+      var url = 'https://github.com/' + repo + '/issues/new?labels=horizon-log&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+      window.open(url, '_blank', 'noopener');
+      if (hint) hint.textContent = '已打开 GitHub Issue 提交页，点 Submit 即可自动同步入库';
+    }
+    function copyCliLog() {
+      var kind = document.getElementById('capKind').value || 'spark';
+      var text = (document.getElementById('capText').value || '在此填写吐槽或脑洞').trim().replace(/"/g, '\\"');
+      var tags = (document.getElementById('capTags').value || '').trim().replace(/"/g, '');
+      var cmd = 'python E:\\lbz\\horizon_briefing\\src\\cli.py log --kind ' + kind + (tags ? ' --tags "' + tags + '"' : '') + ' --text "' + text + '"';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd);
+      }
+      var hint = document.getElementById('capHint');
+      if (hint) hint.textContent = '已复制 CLI 命令';
+    }
     (function () {
       var qInput = document.getElementById("q");
       var kindSelect = document.getElementById("kindFilter");
