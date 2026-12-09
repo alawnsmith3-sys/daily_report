@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L05｜方差与范数的数值炸弹——两遍扫描、Welford 递推与 sqrt(0) 的无穷大梯度 - 深度学习第一性原理与底层机理微课</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1e1b4b;
+      --body-text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --indigo-mid: #312e81;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f5f5f4;
+      --sandpit-bg: #18181b;
+      --sandpit-fg: #f4f4f5;
+      --topbar-bg: linear-gradient(135deg, #1e1b4b, #312e81 65%, #3730a3);
+      --topbar-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #e2e8f0;
+      --body-text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --indigo-mid: #7c8cf8;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --sandpit-bg: #0a0d16;
+      --sandpit-fg: #dce3ee;
+      --topbar-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --topbar-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--body-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.8;
+    }
+    a { color: var(--indigo); }
+    .topbar {
+      background: var(--topbar-bg);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-bottom: 4px solid var(--topbar-border);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .kicker {
+      font-size: 13px;
+      color: #fed7aa;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .topbar h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+    .nav-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+    }
+    .pill.accent { background: #c2410c; border-color: #c2410c; }
+    .layout {
+      max-width: 1240px;
+      margin: 26px auto 64px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .sidebar h3 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .toc-item {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--body-text);
+      text-decoration: none;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .toc-item:hover { background: var(--soft); color: var(--terra); }
+    .meta-card {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(30, 27, 75, 0.03);
+    }
+    .section-card.sec-sandpit { border-left: 5px solid #4338ca; }
+    .section-card.sec-radar { border-left: 5px solid #c2410c; background: var(--terra-soft); }
+    .section-card.sec-question { border-left: 5px solid #0f766e; }
+    .section-card h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .section-body p { margin: 10px 0; }
+    .section-body code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9em;
+    }
+    .code-sandpit {
+      background: var(--sandpit-bg);
+      color: var(--sandpit-fg);
+      padding: 16px 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      margin: 14px 0;
+      padding: 10px 14px;
+      background: var(--soft);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    blockquote {
+      margin: 12px 0;
+      padding: 12px 16px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 10px 10px 0;
+    }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .pager a {
+      text-decoration: none;
+      color: var(--body-text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块一：硅片上的有限算术——浮点表示、舍入误差与混合精度暗礁</div>
+        <h1>第 5 讲：方差与范数的数值炸弹——两遍扫描、Welford 递推与 sqrt(0) 的无穷大梯度</h1>
+        <div style="font-size:13.5px;color:#e0e7ff;">
+          第 5 / 45 讲 · 发布日期 2026-12-09 · 约 12 分钟（5984 字）
+        </div>
+      </div>
+      <div class="nav-pills">
+        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
+        <a class="pill" href="../index.html">🏫 课程总首页</a>
+        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
+        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h3>本讲六大板块</h3>
+      
+      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      
+      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      
+      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      
+      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      
+      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      
+      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      
+
+      <div class="meta-card">
+        <div><strong>一句话带走</strong></div>
+        <p style="margin:6px 0 10px;">平方差求方差易相消出负值，须用Welford或中心化；模值须写sqrt(x^2+eps)消零点奇点。</p>
+        <div><strong>前置依赖讲次</strong></div>
+        <p style="margin:4px 0 0;">第 1 讲</p>
+        
+      </div>
+    </aside>
+
+    <div>
+      
+      <section id="sec-1" class="section-card ">
+        <h2>【上期回扣 · 30 秒揭秘】</h2>
+        <div class="section-body"><p>根号外的常数 <span class="math-inline">$+\epsilon$</span> 求导后直接消失，使偏导数 <span class="math-inline">$\frac{\partial r}{\partial I} = \frac{I}{\sqrt{I^2 + Q^2}}$</span> 在雷达盲区零切片 <span class="math-inline">$(I=0, Q=0)$</span> 处撞上 <code>0.0 / 0.0 = NaN</code> 的奇异导数炸弹。由于任何有限倍数乘以 <code>NaN</code> 仍是 <code>NaN</code>，<code>GradScaler</code> 每步都误判为梯度溢出而连续退档直至失灵。将平滑项挪入根号内改为 <span class="math-inline">$\sqrt{I^2 + Q^2 + \epsilon}$</span> 后，原点分母铆死在 <span class="math-inline">$\sqrt{\epsilon} = 10^{-3} &gt; 0$</span>，偏导平滑归零为 <code>0.0</code>，正引出今天要拆解的方差与范数双生炸弹。</p></div>
+      </section>
+      
+      <section id="sec-2" class="section-card ">
+        <h2>【案发现场 · 诡异现象】</h2>
+        <div class="section-body"><p>为了给多通道雷达复数特征提取提速，你手写了一个融合算子：先按教科书单遍公式 <span class="math-inline">$\text{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$</span> 算通道方差做归一化，再用 <span class="math-inline">$r = \sqrt{I^2 + Q^2}$</span> 提取复包络模值。诡异的连环爆雷随之发生：强静止杂波通道刚跑前向就在开方处蹦出 <code>NaN</code>；你赶紧给方差套上非负截断并在根号外加上 <span class="math-inline">$+10^{-6}$</span> 防除零，这下前向 Loss 终于稳如泰山，可一调 <code>loss.backward()</code>，静默盲区通道的梯度瞬间炸出 <code>NaN</code> 并瞬间传染全网！许多人忙着调小学习率或套梯度裁剪 <code>clip_grad_norm_</code>，却不知裁剪算子对含 <code>NaN</code> 张量求范数只会全盘皆墨。<strong>真凶不在优化器超参，而在“平方差公式的灾难性相消”与“开方函数在零点的无穷大导数奇点”。</strong></p></div>
+      </section>
+      
+      <section id="sec-3" class="section-card ">
+        <h2>【白板拆解 · 第一性原理】</h2>
+        <div class="section-body"><p>方差与欧氏范数是深度学习里最基础的二阶统计构件，却在硅片有限精度与微积分边界上埋着两颗截然不同的物理地雷：</p>
+<ol>
+<li>
+<p><strong>第一颗雷：【严格数学恒等式 vs 硬件浮点破产】教科书方差的灾难性相消与负方差幽灵</strong>
+   实数域上 <span class="math-inline">$\sigma^2 = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$</span> 与中心化定义 <span class="math-inline">$\mathbb{E}[(X-\mu)^2]$</span> 恒等。但在有效尾数 <span class="math-inline">$p$</span> 位的浮点硬件上（回扣第 1 讲对阶吃数），若信号呈“强直流均值 + 微弱起伏”（<span class="math-inline">$|\mu| \gg \sigma$</span>），二阶矩 <span class="math-inline">$\mathbb{E}[X^2] = \mu^2 + \sigma^2$</span> 会强迫微弱方差 <span class="math-inline">$\sigma^2$</span> 与平方膨胀后的巨数 <span class="math-inline">$\mu^2$</span> 同框对阶！一旦 <span class="math-inline">$\mu^2 / \sigma^2 \ge 2^p$</span>，即均值标准差之比跨过红线 <span class="math-inline">$|\mu|/\sigma \ge 2^{p/2}$</span>（<code>FP16</code> <span class="math-inline">$p=11$</span> 仅需 <strong><span class="math-inline">$45.3$</span> 倍</strong>，<code>FP32</code> <span class="math-inline">$p=24$</span> 仅需 <strong><span class="math-inline">$4096$</span> 倍</strong>），<span class="math-inline">$\sigma^2$</span> 的有效比特便在对阶右移中灰飞烟灭。更致命的是，<span class="math-inline">$\widehat{\mathbb{E}[X^2]}$</span> 与 <span class="math-inline">$\hat{\mu}^2$</span> 经历不同舍入路径，两巨数相减后高位有效数字同归于尽（灾难性相消），低位舍入误差直接裸露——一旦前者向下舍入、后者向上舍入，就会算出<strong>严格负方差 <span class="math-inline">$\hat{\sigma}^2 &lt; 0$</span></strong>，哪怕根号内加了微小 <span class="math-inline">$\epsilon$</span> 也会在前向开方时直接炸出 <code>NaN</code>！
+   - <strong>【严格数学恒等变形】破局双法</strong>：铁律是<strong>绝不让大均值在平方前参与累加</strong>。显存充裕时用<strong>两遍扫描</strong>，先求 <span class="math-inline">$\mu$</span> 再累加同量级残差平方 <span class="math-inline">$\frac{1}{N}\sum_{i=1}^N (x_i - \mu)^2 \ge 0$</span>；流式或寄存器受限时用 <strong>Welford 单遍在线递推</strong>，同步维护运行均值 <span class="math-inline">$M_k$</span> 与离差平方和 <span class="math-inline">$S_k$</span>：
+   <div class="math-block">$$
+M_k = M_{k-1} + \frac{x_k - M_{k-1}}{k}, \qquad S_k = S_{k-1} + (x_k - M_{k-1})(x_k - M_k)
+$$</div>
+   因新均值更新后恒有 <span class="math-inline">$x_k - M_k = \frac{k-1}{k}(x_k - M_{k-1})$</span>，增量乘积严格等于 <span class="math-inline">$\frac{k-1}{k}(x_k - M_{k-1})^2 \ge 0$</span>，全程锁死在 <span class="math-inline">$\mathcal{O}(\sigma)$</span> 残差量级运算，彻底根除大数相消与负方差。</p>
+</li>
+<li>
+<p><strong>第二颗雷：【严格微积分性质】<span class="math-inline">$\sqrt{z}$</span> 零点垂直切线与圆锥尖顶不可微奇点</strong>
+   开方函数 <span class="math-inline">$f(z) = \sqrt{z}$</span> 在 <span class="math-inline">$z \to 0^+$</span> 时右导数 <span class="math-inline">$\frac{1}{2\sqrt{z}} \to +\infty$</span>。复合到欧氏范数或复包络模值 <span class="math-inline">$r(\mathbf{x}) = \sqrt{\sum_j x_j^2}$</span> 时，其几何曲面是以原点为尖顶的<strong>圆锥面（Cone）</strong>——锥顶 <span class="math-inline">$\mathbf{x}=\mathbf{0}$</span> 处各方向斜率尖锐冲突、不可微。自动微分在 <code>z = 0.0</code> 处回传时，<code>sqrt</code> 节点先产出 <code>1.0 / 0.0 = +Inf</code>，再乘内层平方导数 <code>2 * 0.0</code>，当场触发 <strong>【硬件规范】IEEE 754 不定式 <code>(+Inf) × 0.0 = NaN</code></strong>！
+   - <strong>平滑位置的几何生死线</strong>：根号外加常数 <span class="math-inline">$\sqrt{\|\mathbf{x}\|_2^2} + \epsilon$</span> 仅将圆锥整体上移 <span class="math-inline">$+\epsilon$</span>，锥顶尖角分毫未改，反向照爆 <code>NaN</code>；唯有将 <span class="math-inline">$\epsilon$</span> 写入<strong>根号内部</strong>构成双曲平滑（Charbonnier 范数）：
+   <div class="math-block">$$
+\tilde{r}(\mathbf{x}) = \sqrt{\|\mathbf{x}\|_2^2 + \epsilon} \implies \nabla_{\mathbf{x}} \tilde{r}(\mathbf{x}) = \frac{\mathbf{x}}{\sqrt{\|\mathbf{x}\|_2^2 + \epsilon}}
+$$</div>
+   几何上这把尖锐锥顶打磨成了处处光滑的<strong>旋转双曲面</strong>：当 <span class="math-inline">$\|\mathbf{x}\|_2 \gg \sqrt{\epsilon}$</span> 时梯度渐近退化为单位方向向量；当 <span class="math-inline">$\mathbf{x} \to \mathbf{0}$</span> 时分母锚定在 <span class="math-inline">$\sqrt{\epsilon} &gt; 0$</span>，梯度平滑归零为 <span class="math-inline">$\mathbf{0}$</span>。</p>
+</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-4" class="section-card sec-sandpit">
+        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+        <div class="section-body"><p>用两组手算即可正向反向完全闭合的极简数字，逐比特拆解两颗数值炸弹的引爆与拆弹全过程：</p>
+<ol>
+<li><strong>沙盘一（<code>FP16</code> 下两整数 <code>[65.0, 66.0]</code> 算出 <code>-4.0</code> 负方差 vs Welford 零误差）</strong>：
+   设样本 <span class="math-inline">$x_1 = 65.0,\; x_2 = 66.0$</span>，真值均值 <span class="math-inline">$\mu = 65.5$</span>，真值方差 <span class="math-inline">$\sigma^2 = \frac{(-0.5)^2 + 0.5^2}{2} = \mathbf{0.25}$</span>（均值起伏比 <span class="math-inline">$\mu/\sigma = 131 &gt; 45.3$</span>）。在 <code>FP16</code>（<span class="math-inline">$p=11$</span>）下，<span class="math-inline">$[4096, 8192)$</span> 步长 <span class="math-inline">$\text{ULP} = 4.0$</span>，<span class="math-inline">$[8192, 16384)$</span> 步长 <span class="math-inline">$\text{ULP} = 8.0$</span>：
+   - <strong>教科书公式</strong>：<span class="math-inline">$65^2 = 4225 \xrightarrow{\text{RNE}} 4224.0$</span>，<span class="math-inline">$66^2 = 4356.0$</span>（精确）；求和 <span class="math-inline">$4224 + 4356 = 8580$</span>，恰压在偶数格 <code>8576</code> 与奇数格 <code>8584</code> 中点，RNE 取偶得 <code>8576.0</code>，除 <code>2</code> 得 <span class="math-inline">$\widehat{\mathbb{E}[X^2]} = \mathbf{4288.0}$</span>。另一路 <span class="math-inline">$\hat{\mu} = 65.5$</span>（精确），平方 <span class="math-inline">$65.5^2 = 4290.25$</span> 超半步中点 <code>4290.0</code>，向上舍入为 <span class="math-inline">$\hat{\mu}^2 = \mathbf{4292.0}$</span>。两数相减得 <span class="math-inline">$\hat{\sigma}^2 = 4288.0 - 4292.0 = \mathbf{-4.0}$</span>！哪怕根号内加 <span class="math-inline">$\epsilon = 10^{-5}$</span>，前向 <span class="math-inline">$\sqrt{-3.99999}$</span> 仍当场爆 <strong><code>NaN</code></strong>（<code>FP32</code> 下取 <code>[8194.0, 8195.0]</code> 同理算出 <strong><code>-8.0</code></strong>）。
+   - <strong>Welford 递推</strong>：初值 <span class="math-inline">$M_1 = 65.0, S_1 = 0$</span>；第 2 步残差 <span class="math-inline">$x_2 - M_1 = 1.0$</span>，更新 <span class="math-inline">$M_2 = 65.5$</span>，新残差 <span class="math-inline">$x_2 - M_2 = 0.5$</span>，累加 <span class="math-inline">$S_2 = 0 + 1.0 \times 0.5 = 0.5$</span>，输出方差 <span class="math-inline">$S_2 / 2 = \mathbf{0.25}$</span>，<strong>误差严格为 <code>0</code></strong>！</li>
+<li><strong>沙盘二（零切片 <code>(0.0, 0.0)</code> 与弱目标 <code>(3e-3, 4e-3)</code> 的根号内外 <span class="math-inline">$\epsilon = 10^{-6}$</span> 双向验算）</strong>：
+   - <strong>原点盲区 <span class="math-inline">$(I, Q) = (0.0, 0.0)$</span></strong>：根号外平滑 <span class="math-inline">$r_{\text{out}} = \sqrt{I^2+Q^2} + 10^{-6}$</span> 前向输出 <span class="math-inline">$10^{-6}$</span> 看似正常，但反向传播先在开方节点算出 <span class="math-inline">$\frac{1}{2\sqrt{0.0}} = +\text{Inf}$</span>，再乘内层平方导数 <span class="math-inline">$2I = 0.0$</span>，直接触发 <code>(+Inf) × 0.0 = NaN</code>；改用根号内平滑 <span class="math-inline">$r_{\text{in}} = \sqrt{I^2+Q^2+10^{-6}}$</span> 后，前向输出 <span class="math-inline">$\sqrt{10^{-6}} = 10^{-3}$</span>，反向偏导为 <span class="math-inline">$\frac{0.0}{10^{-3}} = \mathbf{0.0}$</span>，安全静默。
+   - <strong>微弱目标 <span class="math-inline">$(I, Q) = (3\times 10^{-3}, 4\times 10^{-3})$</span></strong>（真实模值 <span class="math-inline">$5\times 10^{-3}$</span>）：代入根号内平滑得 <span class="math-inline">$r_{\text{in}} = \sqrt{(9 + 16 + 1)\times 10^{-6}} = \sqrt{26}\times 10^{-3} \approx 5.099\times 10^{-3}$</span>，反向偏导 <span class="math-inline">$\left(\frac{3}{\sqrt{26}}, \frac{4}{\sqrt{26}}\right) \approx (0.5883, 0.7845)$</span>，平方和 <span class="math-inline">$0.5883^2 + 0.7845^2 \approx 0.9615$</span>，紧贴真实单位相量 <span class="math-inline">$(0.6, 0.8)$</span> 且全程光滑无跳变。</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">【炸弹一：FP16 下 [65.0, 66.0] 平方差相消出负值 vs Welford 残差保真】
+  教科书路径: E[X^2] -&gt; (4224+4356)/2 = 8576/2 = 4288.0 ┐
+              (E[X])^2 -&gt; 65.5^2 = 4290.25 ─RNE─&gt; 4292.0 ┴─&gt; 相减 = -4.0 &lt; 0 (sqrt 前向即爆 NaN!)
+  Welford路径: M1=65.0 ─&gt; Δ=1.0, M2=65.5, Δ&#x27;=0.5 ─&gt; S2 = 1.0×0.5 = 0.5 ─&gt; σ^2 = 0.25 (零误差!)
+
+【炸弹二：原点 (0,0) 处圆锥尖顶 vs 双曲平滑导数】
+  r_out = sqrt(I^2+Q^2) + eps  ==&gt; 尖顶圆锥平移:  dz-&gt;(+Inf) × 2I(0.0) = NaN  (反向引爆!)
+  r_in  = sqrt(I^2+Q^2 + eps)  ==&gt; 双曲面磨圆顶:  I / sqrt(0 + 1e-6)   = 0.0  (处处可微!)</code></pre></p></div>
+      </section>
+      
+      <section id="sec-5" class="section-card sec-radar">
+        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+        <div class="section-body"><p>为什么视觉代码随手写单遍方差与裸开方很少出事，一搬进雷达回波网络就步步惊心？</p>
+<ol>
+<li><strong>自然图像的“暗电流底噪 + 低直流比”天然护栏</strong>：CMOS 传感器自带热暗电流与读出底噪，自然图像极少出现成片严格全零像素；且实数像素在 <span class="math-inline">$[0, 1]$</span> 内均值与标准差同量级（<span class="math-inline">$|\mu|/\sigma$</span> 通常仅 <span class="math-inline">$1 \sim 5$</span>），离 <code>FP16</code> 的 <span class="math-inline">$45.3$</span> 倍和 <code>FP32</code> 的 <span class="math-inline">$4096$</span> 倍方差相消红线有充足余量。</li>
+<li><strong>雷达回波的“强静止杂波基底”与“人工硬零盲区”双重夹击</strong>：
+   - <strong>高直流杂波击穿 <code>FP32</code> 单遍方差</strong>：机载或地基雷达未做动目标显示（MTI）杂波抑制前，零多普勒强地物基底与热噪声起伏的<strong>线性幅度比</strong>常达 <code>75 ~ 85 dB</code>（按幅度分贝 <span class="math-inline">$\Delta\text{dB} = 20\log_{10}(|\mu|/\sigma) = 80\text{ dB}$</span> 计，<span class="math-inline">$|\mu|/\sigma = 10^4 &gt; 4096$</span>；对应<strong>线性功率比</strong> <span class="math-inline">$10\log_{10}(\mu^2/\sigma^2) = 80\text{ dB}$</span>，即 <span class="math-inline">$\mu^2/\sigma^2 = 10^8 &gt; 2^{24}$</span>）！在自定义空时归一化层中若误用 <span class="math-inline">$\mathbb{E}[X^2]-\mu^2$</span>，即便纯 <code>FP32</code> 也会瞬间算出 <code>0.0</code> 或负方差。
+   - <strong>距离选通硬零区引爆复数模相奇点</strong>：脉冲雷达收发切换必须加距离选通门（Range Gating）硬切近距泄漏，叠加波束掩码与脉冲补零，张量内普遍存在成片<strong>严格比特零切片（<span class="math-inline">$I = 0.0,\; Q = 0.0$</span>）</strong>。手写裸模值 <span class="math-inline">$\sqrt{I^2+Q^2}$</span> 在此必爆 <code>0/0 = NaN</code>；更隐蔽的是相位角 <span class="math-inline">$\theta = \operatorname{atan2}(Q, I)$</span>，其解析梯度范数 <span class="math-inline">$\|\nabla\theta\|_2 = \frac{1}{\sqrt{I^2+Q^2}}$</span> 随幅度趋零按 <span class="math-inline">$1/r \to \infty$</span> 奇异发散——一旦残差落入 <span class="math-inline">$0 &lt; |I| \le 10^{-20}$</span>，<code>FP32</code> 下分母 <span class="math-inline">$I^2+Q^2$</span> 先一步下溢归零，反向传播当场炸出 <code>Inf/NaN</code>！</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-6" class="section-card sec-question">
+        <h2>【老司机排障清单 & 30 秒思考题】</h2>
+        <div class="section-body"><p><strong>工程排查动作</strong>：
+1. <strong>查方差算子</strong>：前向开方报 <code>NaN</code> 或方差 <code>&lt;= 0</code> → 命中平方差相消 → 升 <code>FP32</code> 用两遍中心化或内置 Welford 的原生 <code>var / layer_norm</code>。
+2. <strong>查模值与距离</strong>：前向正常但 <code>backward()</code> 首步在 <code>SqrtBackward</code> 爆 <code>NaN</code> → 命中 <span class="math-inline">$\sqrt{0}$</span> 奇点 → 改写为根号内 <span class="math-inline">$\sqrt{\|\mathbf{x}\|_2^2 + \epsilon}$</span> 或用 <code>linalg.vector_norm</code>。
+3. <strong>查相位分支</strong>：掩码区梯度爆 <code>Inf/NaN</code> → 命中 <code>atan2</code> 近零 <span class="math-inline">$1/r$</span> 发散 → 改用单位相量 <span class="math-inline">$(\frac{I}{\tilde{r}}, \frac{Q}{\tilde{r}})$</span> 余弦损失并门控硬零区。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>在纯 <code>FP32</code>（<span class="math-inline">$p = 24\text{ bits}$</span>）下，你改用两遍中心化求一帧超大雷达图（<span class="math-inline">$N = 2^{25} = 33,554,432$</span> 个单元）的方差，设每点残差平方恒为 <span class="math-inline">$\delta_i^2 = 1.0$</span>（真值方差 <span class="math-inline">$\sigma^2 = 1.0$</span>）。若单线程顺序循环 <code>acc += 1.0</code> 累加总和，算出的方差 <span class="math-inline">$\text{acc}/N$</span> 会冻结在多少？若换 GPU 分块归约配 <code>atomicAdd</code> 汇总，锁死全部随机种子后连跑两次为何仍有 <span class="math-inline">$10^{-5}$</span> 随机抖动？（答案下期揭晓！）</p>
+</blockquote></div>
+      </section>
+      
+
+      
+
+      <div class="pager">
+        <div>
+          <a href="../L04/pc.html">← 上一讲 (L04)</a>
+        </div>
+        <div>
+          <a href="../index.html">返回课程首页 →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
