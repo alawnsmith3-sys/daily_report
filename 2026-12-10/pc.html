@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雷达前沿技术日报｜2026-12-10（电脑精读版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm: #ea580c;
+      --warm-soft: #fff7ed;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --surface: #131a27;
+      --surface-soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm: #f09c5a;
+      --warm-soft: #2a1d14;
+      --green: #58c987;
+      --green-soft: #12281e;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 16px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .layout {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 24px 60px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: 6px 0; }
+    .sidebar a { color: var(--text); display: block; padding: 4px 8px; border-radius: 6px; }
+    .sidebar a:hover { background: var(--surface-soft); text-decoration: none; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero-summary {
+      border-left: 5px solid var(--accent);
+      background: var(--surface);
+    }
+    .hero-summary h1 { margin: 0 0 8px; font-size: 24px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 16px; font-size: 13.5px; color: var(--muted); }
+    .tag {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    h2.sec-title {
+      font-size: 18px;
+      margin: 28px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .callout-blue { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    .callout-warm { background: var(--warm-soft); border-left: 4px solid var(--warm); }
+    .callout-green { background: var(--green-soft); border-left: 4px solid var(--green); }
+    .figure-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    [data-theme="dark"] .figure-box { background: var(--surface-soft); }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
+    [data-theme="dark"] .figure-box img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .figure-caption { font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: left; }
+    .mermaid-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--surface-soft); }
+    .formula-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 18px 0;
+      background: var(--surface-soft);
+    }
+    .formula-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .formula-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .formula-lead {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      margin: 8px 0 12px;
+    }
+    .formula-math {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 20px 24px;
+      border-radius: 10px;
+      overflow-x: auto;
+      text-align: center;
+      margin: 12px 0 14px;
+      font-size: 1.24em;
+      line-height: 1.9;
+    }
+    .formula-math .katex-display { margin: 0.2em 0; }
+    .step-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.85;
+    }
+    .step-badge {
+      flex-shrink: 0;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+    table.symbol-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table.symbol-table th, table.symbol-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.symbol-table th { background: var(--surface-soft); font-weight: 700; }
+    .sym-chip {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 1.06em;
+      white-space: nowrap;
+    }
+    .bilingual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 14px 0;
+    }
+    .lang-pane {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      font-size: 14.5px;
+    }
+    .lang-pane h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
+    }
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+    .takeaway-cell {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .takeaway-cell .tk-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .takeaway-cell.tk-pain .tk-label { color: var(--warm); }
+    .takeaway-cell.tk-gain .tk-label { color: var(--green); }
+    .primer-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .glossary-term {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .glossary-cue {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 3px 8px;
+      display: inline-block;
+    }
+    .demo-card {
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 16px 0 22px;
+      background: var(--surface-soft);
+    }
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .demo-guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0 12px;
+      font-size: 14px;
+    }
+    .demo-guide ol {
+      margin: 4px 0 0;
+      padding-left: 20px;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      display: block;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .vc-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      background: var(--surface-soft);
+    }
+    .vc-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .vc-what {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .vc-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 16px 0 22px;
+    }
+    [data-theme="dark"] .critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .critic-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .critic-origin {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .critic-list {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+    }
+    .critic-list li {
+      margin: 6px 0;
+    }
+    .critic-sub {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .pill-gold {
+      background: var(--warm-soft);
+      color: var(--warm);
+      border: 1px solid var(--warm);
+    }
+    .pill-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .bilingual-grid { grid-template-columns: 1fr; }
+      .takeaway-grid { grid-template-columns: 1fr; }
+      .vc-compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">📡 雷达前沿技术日报</span>
+      <span class="pill">2026-12-10｜电脑精读版</span>
+      <span style="font-size: 13px; color: var(--muted);">预计阅读 14 分钟</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">📚 归档首页</a>
+      <a class="btn" href="../kb.html">🔍 知识库</a>
+      <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>📑 本期精读大纲</h4>
+      <ul>
+        <li><a href="#summary">今日主线概览</a></li>
+        
+        <li><a href="#deep-1">精讲 1：面向雷达目标检测协方差估计的归一化信噪比理论与 KL 度量纠偏</a></li>
+        
+        <li><a href="#takeaway-1">↳ 30秒先抓重点</a></li>
+        
+        
+        <li><a href="#critic-1">↳ 🌶️ 二审挑刺泼冷水</a></li>
+        
+        
+        <li><a href="#primer-1">↳ 零基础场景补课</a></li>
+        
+        <li><a href="#visual-1">↳ 交互仿真与图解</a></li>
+        
+        <li><a href="#value-1">↳ 拿到怎么用（闭环）</a></li>
+        
+        <li><a href="#intuition-1">↳ 深入机理直觉</a></li>
+        <li><a href="#example-1">↳ 对照小算例</a></li>
+        <li><a href="#connect-1">↳ 雷达研究结合点</a></li>
+        <li><a href="#formula-1">↳ 公式与符号拆解</a></li>
+        <li><a href="#translate-1">↳ 中英对照翻译</a></li>
+        
+        <li><a href="#quick-reads">前沿速览（3 篇）</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <section class="card hero-summary" id="summary">
+        <h1>雷达自适应检测的协方差度量纠偏：用 KL 散度守住最坏弱目标信噪比</h1>
+        <div class="meta-row">
+          <span>📅 日期：2026-12-10</span>
+          <span>🧠 深度精讲：1 篇</span>
+          <span>⚡ 前沿速览：3 篇</span>
+        </div>
+      </section>
+
+      
+      <article class="card" id="deep-1">
+        <div class="meta-row">
+          <span class="pill">深度精讲 1</span>
+          
+          
+          <span class="pill">Signal Processing (Elsevier)</span>
+          
+          
+          <span class="pill pill-green">💻 含开源代码</span>
+          
+          <span class="tag">相关度 ★★★★★</span>
+          <span class="tag">重要性 ★★★★☆</span>
+          
+          <span class="tag">雷达自适应检测</span>
+          
+          <span class="tag">协方差矩阵估计</span>
+          
+          <span class="tag">KL散度</span>
+          
+          <span class="tag">低信杂比弱目标</span>
+          
+          <span class="tag">统计信号处理</span>
+          
+        </div>
+
+        <h1 style="margin: 6px 0 4px; font-size: 24px;">面向雷达目标检测协方差估计的归一化信噪比理论与 KL 度量纠偏</h1>
+        <p style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Normalized signal-to-noise ratio for covariance estimation in target detection</p>
+        <div class="meta-row">
+          <span>👤 Daniel Busbib, Tzvi Diskin, Ami Wiesel</span>
+          <span>🗓️ 2026-07-07</span>
+          <a href="https://doi.org/10.1016/j.sigpro.2026.110820" target="_blank" rel="noopener">🔗 原文链接</a>
+          
+          <a href="https://arxiv.org/pdf/2409.10896.pdf" target="_blank" rel="noopener">📄 PDF 下载</a>
+          
+        </div>
+
+        <div class="callout callout-blue">
+          <strong>🎯 为什么今天精讲这篇：</strong>无论做传统雷达空时自适应处理（STAP）/自适应匹配滤波（AMF），还是训练神经网络预测杂波协方差矩阵，第一步都要问：“估计出来的协方差矩阵准不准，该拿什么指标评判或当损失函数？”传统工程和大量论文习惯顺手拿平方误差（Frobenius 范数）或谱范数衡量矩阵好坏，却忽略了雷达强杂波环境下“大特征值动辄比底噪高几百倍”的悬殊尺度。这篇发表于 Signal Processing (Elsevier, 2026) 的研究由协方差估计权威 Ami Wiesel 团队完成（说明：2026 期刊正式版由 Daniel Busbib、Tzvi Diskin、Ami Wiesel 署名并新增了 KL-LOOCV 估计器，而当前开放获取的 PDF 文本 `2409.10896.txt` 为其 2024 年 9 月 5 页理论先导版 arXiv v1，由 Tzvi Diskin 与 Ami Wiesel 署名、Daniel Busbib 见致谢，暂不含期刊版新增的 LOOCV 实验表格）。论文从 1974 年 Reed-Mallett-Brennan（RMB）经典信噪比损失定义出发，用 Kantorovich 不等式给出最坏目标信噪比留存的闭式精确解，并严格证明高斯 KL 散度是其紧上界——直接点破“用平方误差调参/训网络会误杀弱小目标”的隐蔽大坑，是打通经典统计检测与现代深度雷达检测的必修底层课。
+        </div>
+
+        
+        <h2 class="sec-title" id="takeaway-1">⚡ 30 秒先抓重点（因果一眼看懂）</h2>
+        <div class="takeaway-grid">
+          <div class="takeaway-cell tk-pain">
+            <span class="tk-label">1. 老方法卡在哪里（痛点现场）</span>
+            <div>强杂波下若按传统矩阵平方误差评估或调参，大能量杂波会绑架优化方向，导致微弱目标信噪比暴跌甚至直接漏检。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">2. 这篇加了什么关键动作（核心加料）</span>
+            <div>推导所有可能目标方向中最差信噪比留存比例的闭式解（仅由比值矩阵条件数决定），并证明高斯相对熵（KL 散度）是其严格上界。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">3. 拿到输出后下游怎么用</span>
+            <div>把传统平方误差替换为 KL 散度去做收缩正则选参（2026 期刊版落地为留一交叉验证）或神经网络训练损失，按相对尺度同时保护弱噪声子空间。</div>
+          </div>
+          <div class="takeaway-cell tk-gain">
+            <span class="tk-label">4. 最终换来的直观收益</span>
+            <div>强低秩杂波下 KL 离线选参最坏信噪比留存显著高于平方误差（arXiv v1 表 IV 已知真协方差标量调参由 0.43 升至 0.75）；但均匀白噪下优势收窄，重尾海杂波下高斯 KL 自身也会退化。</div>
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="critic-1">🌶️ 独立二审挑刺与工程冷水（Red-Team Review）</h2>
+        <div class="critic-box">
+          <div class="critic-head">
+            <span class="critic-badge">审稿定性：理论洞见硬核（强假设前提）</span>
+            <span class="critic-origin">📋 刊物与成色：Signal Processing (Elsevier) 2026 正式发表 · 公开全文仅 arXiv v1 (5页) · 附实数仿真代码 (github.com/tzvid/nsnr)</span>
+          </div>
+          <div><strong>⚠️ 致命局限与审稿人拷问：</strong></div>
+          <ul class="critic-list">
+            
+            <li>硬伤1（实数高斯玩具模型，距离复数 IQ 雷达与重尾海杂波甚远）：公开 arXiv v1 全文与代码全盘停留在 D=10 维实对称矩阵与理想实高斯噪声框架，完全回避了真实雷达复基带 IQ 回波（Hermitian 复协方差与相位敏感性），也未在任何真实雷达海/地杂波实测数据（如 IPIX、CSIR）上验证；一旦进入高海况脉冲/重尾海杂波（低形状参数 K 分布），论文赖以立身的高斯 KL 似然模型本身就会失配退化，不能直接拿高斯 KL-LOOCV 硬扛非高斯杂波。</li>
+            
+            <li>硬伤2（强依赖目标导向矢量精确已知，忽略导向失配与目标自相消）：全篇推导建立在 x = As + n 中目标矢量 s 精确已知的理想假设之上，而真实相控阵/多普勒雷达不可避免存在阵列通道幅相误差、校准残差与距离-多普勒网格偏心（steering mismatch）；实战中若只按 KL/NSNR 追求贴合真实协方差而压低对角加载、不做白噪声增益或鲁棒波束形成约束，微小的导向失配反而会被尖锐自适应零陷放大，引发灾难性目标自相消。</li>
+            
+            <li>硬伤3（NSNR 漏算真实 CFAR 门限估计损失，且 KL 本身缺乏尺度不变性）：NSNR 仅刻画“已知真方差归一化门限”下的线性滤波输出信噪比比值，但在真实雷达 AMF / Kelly GLRT 恒虚警检测器中，分母归一化统计量与门限本身同样用有限样本估计的 C_hat 计算，会叠加显著的额外 CFAR 损失与虚警拖尾；同时 NSNR_min 对整体缩放 α·C_hat 完全不变，但高斯 KL 散度 d_KL(C, α·C_hat) 对标量缩放敏感——若直接把原始 KL 当神经网络损失函数而不做迹归一化或尺度解耦，梯度会被无意义的整体幅值标定白白浪费。</li>
+            
+            <li>硬伤4（arXiv v1 证据单薄，缺高维 STAP 实时算力评估与稳健几何基线对照）：当前公开 arXiv v1 仅 5 页，实验仅覆盖 m=10 的合成协方差相关性与已知真 C 的标量调参（Table IV），既未披露 2026 期刊版 KL-LOOCV 完整表格及在空时自适应处理（STAP 常见 D=64~256）下的 O(D^3) 求逆与多网格留一更新延迟（毫秒级 FPGA/DSP 板卡极易超时），也未与雷达领域成熟的稳健收缩 Tyler 估计器或黎曼仿射不变几何均值（Riemannian / Affine-Invariant）基线正面对比。</li>
+            
+          </ul>
+          <div class="critic-sub">
+            <strong>🧪 仿真诚实度审计：</strong>本期修订后的 sim.py 已采用公平解析 Ledoit-Wolf 与精确 Sherman-Morrison 秩-1 Frob/KL-LOOCV、200 次逐试验蒙特卡洛 Pd 平均、各 λ 公平最坏盲区目标评估及重尾 K(ν=1) 精确 Laplace 门限/虚警对照，但仍保留以下物理理想化简化：① 全程为 D=10 实数合成模型，未计入复数 IQ 相位、阵列通道幅相失配、目标导向矢量失配及参考距离门被邻近目标污染的工况；② 静态图与交互实验台的单边统计量及 Pd 均按“已知真实杂波投影方差 sqrt(w_hat^T C w_hat)”归一化，省略了真实 AMF/Kelly GLRT 恒虚警检测器中用估计协方差 C_hat 构造门限所引入的额外 CFAR 损失；③ 交互演示为避免不同 λ 切换最坏方向时背景随机抖动掩盖信号变化，固定了一组按真实边缘分布（高斯 N(0,1) 或重尾 Laplace(0, 1/sqrt(2))）采样的共享 32 门杂波基底。面对真实高海况非平稳海杂波与通道失配，KL-LOOCV 同样会明显退化，需配合抗野值稳健估计（如收缩 Tyler）与自适应非高斯 CFAR 门限。
+          </div>
+          <div class="critic-sub">
+            <strong>🎯 极简行动指南（白嫖 vs 避坑）：</strong>读这篇只该白嫖它【用比值矩阵条件数诊断最坏信噪比损失，并在训练协方差预测网络或收缩选参时用（尺度归一化后的）KL/对称 KL 替代 Frobenius MSE】的底层第一性原理，千万别照搬它【假定高斯杂波且导向矢量零失配的理想实数模型】和【不做抗野值稳健估计（如收缩 Tyler）与 CFAR 门限重校准就直接把高斯 KL-LOOCV 硬上重尾海杂波实时雷达板卡】。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="primer-1">🛰️ 零基础场景补课：先看懂现场：雷达是怎么靠“杂波协方差矩阵”在强干扰里揪出弱目标的？</h2>
+        <div class="primer-box">
+          
+          <p style="margin: 0 0 10px;">想象你站在一台 10 个接收通道的相控阵雷达（或连续发射 10 个脉冲的多普勒雷达）后面。雷达每次扫描都会收到一串 10 维回波向量：里面既有我们想找的微弱飞机/船只反射，更有铺天盖地的海面、山体、雨云或干扰机杂波。这些杂波在 10 个通道之间并不是杂乱无章的，而是有很强的方向/频率相关性——雷达工程师把“每个通道自身杂波有多强、通道之间有多同步”打包写成一张 10×10 的数字表格，这就是「杂波协方差矩阵」。</p>
+          
+          <p style="margin: 0 0 10px;">拿到这张表后，雷达检测器的工作像一副智能降噪耳机：先用这张表的逆矩阵去乘当前回波，把能量高达 100 倍的强杂波方向狠狠压扁（专业叫“白化”），把原本藏在底层只有 1 倍底噪里的微弱目标相对托举出来，再和目标预期方向做内积打分（这就是「自适应匹配滤波器」）。如果打分冲破恒虚警红线，雷达就报警“发现目标”；如果掉在红线下面，目标就悄无声息地溜走了。</p>
+          
+          <p style="margin: 0 0 10px;">真正要命的困难在于：雷达永远不知道老天爷手里那张“真实杂波协方差矩阵”，只能临时借用目标周围几十个不含目标的距离门（比如 50 个训练样本）去估算一张“估计表”，或者拿历史杂波模板按比例混合修正（收缩正则化）。如果估算出的表格把强杂波通道算得很准、却把底层弱噪声通道估偏了，传统平方误差会夸它“误差很小”，可实际拿去求逆滤波时，微弱目标的信噪比可能瞬间被砍掉 95% 以上！</p>
+          
+          
+          <div class="glossary-grid">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">杂波协方差矩阵 (Covariance Matrix, C)</div>
+              <div>记录雷达各通道/脉冲间杂波能量强弱与相关性的表格，真实雷达中往往一两个主杂波方向能量极大（大特征值），其余弱目标通道能量极小（小特征值）。</div>
+              
+              <div class="glossary-cue">👀 决定下方实验台左上角“强低秩杂波 vs 均匀白噪”两种工况的本质差异。</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">归一化信噪比 (NSNR)</div>
+              <div>用“估计表格”滤波后得到的实际信噪比，除以用“老天爷真实表格”滤波的理想信噪比；满分为 1.0（无损），掉到 0.5 就是信噪比腰斩（-3 dB）。</div>
+              
+              <div class="glossary-cue">👀 对应下方左图最醒目的绿色粗曲线，以及上方第一张绿色数字指标卡。</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">比值矩阵条件数 (κ(Q))</div>
+              <div>拿真实表格和估计表格做相对除法得到 10 个比例柱子（理想全部等于 1.0），最高柱除以最矮柱的倍数就是条件数——差距越悬殊，最坏方向目标掉信噪比越惨。</div>
+              
+              <div class="glossary-cue">👀 对应下方右图底部的 10 根对数刻度柱状图（两端橙色高亮的就是最高柱 q_max 与最矮柱 q_min）。</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">收缩正则系数 (Shrinkage λ)</div>
+              <div>在“当前少量样本估计”和“历史先验杂波模板”之间的混合比例（0 表示全信样本，1 表示全信历史模板），选大了会丢掉本地变化，选小了会被样本噪声淹没。</div>
+              
+              <div class="glossary-cue">👀 对应实验台顶部可拖动的 λ 滑块和左图里随滑块左右移动的黑色竖向游标线。</div>
+              
+            </div>
+            
+          </div>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="visual-1">🧪 动手看懂：交互仿真演示与原理图解</h2>
+        
+        <div class="demo-card">
+          <div class="demo-head">
+            <div>
+              <span class="pill">仿真对比 / 机理实验台</span>
+              <strong style="font-size: 16.5px; margin-left: 8px;">交互实验台：拖动收缩系数 λ，亲眼看 Frobenius 怎样误杀弱目标而 KL 精准救回</strong>
+            </div>
+            <a class="btn" href="demos/nsnr_covariance_lab.html" target="_blank" rel="noopener">⛶ 新窗口全屏演练</a>
+          </div>
+          <div style="font-size: 14.5px; color: var(--muted);">基于 10 通道真实蒙特卡洛仿真（200 次试验），同步展示 4 种雷达工况下 Frob-LOOCV 与 KL-LOOCV 的选参曲线、单边 32 距离门匹配滤波输出（各 λ 公平测试其自身最坏盲区目标，重尾工况同步叠加重尾纹理与真门限对比），以及比值矩阵 Q 的 10 个特征值谱。</div>
+          <div class="demo-guide">
+            <strong>👀 推荐按这几步观察：</strong>
+            <ol>
+              
+              <li>第 1 步（看默认强低秩杂波 N=50）：先点「切到 Frob-LOOCV 选参」，观察滑块跳到 λ≈0.75，右图（对当前 λ 公平测试其自身最坏盲区目标的单边滤波输出 z）中第 18 距离门弱目标峰跌落单边红线 γ=3.72 以下发生漏检，底部 Q 特征值柱子剧烈分化。</li>
+              
+              <li>第 2 步（对比 KL 救场与 SCM 基线）：点击「切到 KL-LOOCV 选参」，滑块自动回到 λ≈0.21 紧贴绿色峰顶，κ(Q) 大幅收敛，第 18 门目标峰重新越过红线检出；再点「无正则 SCM」对比可见其在当前工况略低于 KL 且接近门限边缘。</li>
+              
+              <li>第 3 步（验明真实边界）：依次点击顶部「极少样本 (N=15<2D)」「重尾K杂波 (ν=1)」「均匀白噪」，亲眼观察：极少样本下连 KL 均值 NSNR 也仅 0.37；重尾海杂波下原高斯门限 γ=3.72 实际虚警飙升 26 倍至 2.6×10⁻³、抬高至重尾真门限 γ_K=6.02 后全员漏检；均匀白噪下 Frob 与 KL 差距明显收窄。</li>
+              
+            </ol>
+          </div>
+          <iframe
+            class="demo-frame"
+            data-demo-id="nsnr_covariance_lab"
+            src="demos/nsnr_covariance_lab.html"
+            title="交互实验台：拖动收缩系数 λ，亲眼看 Frobenius 怎样误杀弱目标而 KL 精准救回"
+            style="height: 640px;"
+            loading="eager"
+          ></iframe>
+        </div>
+        
+
+        
+        <div class="figure-box">
+          <img src="figures/sim_fig1_metric_correlation.png" alt="Python 数值仿真复现：强低秩杂波下 4 种协方差度量与最坏 NSNR 距离的相关性及 Theorem 2 上界" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 1｜Python 数值仿真复现：强低秩杂波下 4 种协方差度量与最坏 NSNR 距离的相关性及 Theorem 2 上界：</strong>1000 次蒙特卡洛试验（D=10，N=100，强低秩杂波 C = I + 100 e₁e₁ᵀ，忠实复现论文 Table II 与 Fig. 1 设定）：上排 Frobenius（r=0.101）和谱范数（r=0.096）散成一团几乎无法预测检测信噪比；下排高斯 KL（r=0.833）和对称 KL（r=0.855）与最坏 NSNR 高度线性一致，且 1000 个样本点 100% 落在红色虚线 d_NSNR ≤ d_KL 理论边界下方。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/sim_fig2_shrinkage_detection.png" alt="Python 数值仿真：公平基线收缩选参对比（含重尾 K 杂波边界）与最坏/随机目标检测概率 Pd 曲线" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 2｜Python 数值仿真：公平基线收缩选参对比（含重尾 K 杂波边界）与最坏/随机目标检测概率 Pd 曲线：</strong>基于论文 Eq. (32) 协方差收缩模型的本期 Python 数值仿真（200 次逐试验蒙特卡洛平均，D=10，N=50）：左图显示数据驱动 KL-LOOCV（λ=0.21，NSNR=0.623）紧贴 Oracle 上限（0.650），而 Frob-LOOCV（0.374）与解析 Ledoit-Wolf（0.348）均因过度收缩反不如无正则 SCM（0.556）；紫色虚线诚实展示重尾 K 杂波（ν=1.0）下全员退化（KL 降至 0.477）。右图在高斯已知真方差单边门限 γ=3.719（Pfa=10⁻⁴，省略实际 CFAR 门限估计损失）下，采用 200 次逐试验平均同时对比最坏目标（实线：14 dB 时 KL 59.0% vs SCM 50.4% vs Frob 27.1%）与随机方向目标（虚线：80.8% vs 64.8%，差距明显收窄）。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/fig_paper_table4.png" alt="原 arXiv v1 Table IV 离线度量选参对照：各度量挑选的全局 λ* 与最坏 NSNR_min" />
+          <div class="figure-caption">
+            
+            <strong>图 3｜原 arXiv v1 Table IV 离线度量选参对照：各度量挑选的全局 λ* 与最坏 NSNR_min：</strong>严格摘自开放全文 2409.10896.txt（arXiv v1）第 4 页 Table IV（D=10，N=50，1000 次随机真协方差 C = C₀ + ΔC，收缩估计 Ĉ_λ = (1-λ)S + λE[C]）：注意该表是已知真协方差 C 时在 1000 次样本上离线最小化各度量挑出的全局标量 λ*（并非 2026 期刊版无真值数据驱动的 LOOCV 实验表）。结果显示 Frobenius（λ*=0.38）与谱范数（λ*=0.44）过度收缩致 NSNR_min 仅剩 0.43 与 0.41，而 KL（λ*=0.04，NSNR=0.75）与 symKL（λ*=0.02，NSNR=0.76）几乎复刻 Oracle 最优值（0.76）。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="value-1">⚙️ 核心闭环：为什么加它？拿到之后到底怎么用？</h2>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作一：把自适应检测器的收缩正则选参（LOOCV）从平方误差换成 KL 散度</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>无需知道真实协方差 $C$，仅凭现场 $N$ 个参考距离门样本就能用留一高斯负对数似然（KL-LOOCV）算出最优混合比例 $\lambda^*$。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>使用传统 Frobenius 留一交叉验证或标准 Ledoit-Wolf 解析收缩时，大能量杂波通道的采样起伏统治平方误差，强迫 $\lambda$ 拉高到 0.75~0.81 过度迷信旧先验，导致局部弱噪声子空间失配，最坏目标信噪比反比不正则更差（本期仿真从 0.556 掉到 0.348~0.374）。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>对候选收缩网格 $\lambda \in (0, 1)$，利用 Sherman-Morrison 秩-1 逆矩阵更新快速计算 $\mathcal{L}_{\mathrm{KL}}(\lambda) = \frac{1}{N}\sum_{i=1}^N [\mathbf{x}_i^T \hat{\mathbf{C}}_{-i}(\lambda)^{-1}\mathbf{x}_i + \ln|\hat{\mathbf{C}}_{-i}(\lambda)|]$，选出极小值 $\lambda^*_{\mathrm{KL}}$ 构造 $\hat{\mathbf{C}}_{\lambda^*}$ 送入自适应匹配滤波器 $\hat{\mathbf{w}} = \hat{\mathbf{C}}_{\lambda^*}^{-1}\mathbf{s}$。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>【以下为本期 Python 数值仿真结果，原 arXiv v1 文本未提供 LOOCV 或检测概率 $P_d$ 表格】在强低秩高斯杂波与有限样本（$N=50, D=10$）下，最坏情况信噪比留存由 Frob-LOOCV 的 0.374 提升至 KL-LOOCV 的 0.623；在 14 dB 输入信噪比、单边已知真方差门限 $P_{fa}=10^{-4}$ 条件下，200 次逐试验平均最坏弱目标检测率从 27.1% 升至 59.0%（+31.9 个百分点）。真实边界同样清晰：对随机方向目标差距收窄（64.8% 升至 80.8%），无强杂波脊的均匀白噪下收窄至 0.507 vs 0.603，而进入重尾 K 分布海杂波（$\nu=1.0$）时 KL-LOOCV 自身也会退化至 0.477 且原高斯门限虚警超标 26 倍。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作二：给“深度学习雷达协方差预测网络”直接更换训练损失函数</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>一个严格控制最坏情况检测信噪比下界、且处处可微、无需预先知道目标导向矢量 $\mathbf{s}$ 的闭式训练目标 $d_{\mathrm{KL}}(\mathbf{C}, \hat{\mathbf{C}}_\theta)$。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>许多基于 CNN/Transformer/GNN 的雷达协方差重构网络直接拿 MSE（等价于 Frobenius 范数 $\|\mathbf{C} - \hat{\mathbf{C}}_\theta\|_F^2$）训练：网络为了压低 loss 会把 99% 的梯度用来拟合强杂波主特征值，小特征值哪怕相对错了一倍也几乎不扣分，上线一求逆就炸出满屏虚警或弱目标漏检。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>让网络输出下三角 Cholesky 因子 $\mathbf{L}_\theta$（对角元经 Softplus 保正定），直接用高精度矩阵高斯 KL 损失 $\mathcal{L}(\theta) = \mathrm{Tr}(\mathbf{C}\hat{\mathbf{C}}_\theta^{-1}) - \ln|\mathbf{C}\hat{\mathbf{C}}_\theta^{-1}| - D$（或对称 KL）反向传播替代 MSE。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>天然对所有特征值做尺度归一化（因为只依赖相对比值矩阵 $\mathbf{Q}$ 的特征值），通过 Theorem 2 直接压低最坏情况检测信噪比损失上界，且完全摆脱对未知目标方向 $\mathbf{s}$ 的依赖。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作三：在离线雷达算法评测与在线模板监控中用 $\mathrm{NSNR}_{\min}$ 替代纯矩阵误差</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>一个不挑目标角度/多普勒、单看两个矩阵就能 1 毫秒算清“这套协方差估计最多会让雷达掉多少 dB 信噪比”的诊断体检仪。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>过去测试一个新协方差估计算法要么只报 Frobenius 误差（与真实检测脱节），要么把整个 CFAR+检测全链路跑几万次蒙特卡洛（算力巨贵且结论绑定在特定目标角度上）。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>对任何估计矩阵 $\hat{\mathbf{C}}$ 计算 $\mathbf{Q} = \hat{\mathbf{C}}^{-1/2}\mathbf{C}\hat{\mathbf{C}}^{-1/2}$ 的最大/最小特征值比 $\kappa(\mathbf{Q})$，直接代入 $\mathrm{NSNR}_{\min} = 4\kappa(\mathbf{Q})/(\kappa(\mathbf{Q})+1)^2$ 换算成最坏 dB 损失（$10\log_{10}\mathrm{NSNR}_{\min}$），作为研发选型与消融实验的统一硬门槛。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>零蒙特卡洛开销即可快速筛出“Frobenius 看着很美但实测掉 10 dB 以上”的危险估计器，让算法优化目标与下游雷达检测概率严格对齐。</div>
+        </div>
+        
+        
+
+        <h2 class="sec-title" id="intuition-1">💡 深入机理直觉与架构流图</h2>
+        
+        <p>为什么 Frobenius 范数在雷达里这么容易“睁眼说瞎话”？核心就在于**雷达自适应检测做的是矩阵求逆（$\hat{\mathbf{C}}^{-1}$），而不是矩阵做减法（$\hat{\mathbf{C}} - \mathbf{C}$）**。当海杂波或强干扰能量是底噪的 100 倍甚至 1000 倍时，矩阵里有一个方向的特征值是 100，其余九个安静通道的特征值是 1。Frobenius 范数就像一把只看绝对人民币金额的尺子：大杂波方向差了 10 块钱（其实只偏了 10%），它会警铃大作；某个弱噪声通道从 0.1 元错估成 0.01 元（缩水整整 10 倍！），绝对差值才 0.09 元，Frobenius 根本懒得看一眼。</p>
+        
+        <p>可到了雷达求逆滤波这一步，天翻地覆了——**求逆会把最小的特征值翻到分子上变成最大的放大倍数**！把 0.1 错估成 0.01，滤波权重会瞬间在错误的方向上放大 10 倍，原本该精准抵消杂波的零陷彻底偏位，微弱目标的信噪比直接腰斩再腰斩。论文用了一个极其漂亮的变量替换 $\mathbf{y} = \hat{\mathbf{C}}^{-1/2}\mathbf{s}$，把整个雷达信噪比留存问题浓缩进一个**相对比值矩阵 $\mathbf{Q} = \hat{\mathbf{C}}^{-1/2}\mathbf{C}\hat{\mathbf{C}}^{-1/2}$** 里：如果估得完美，$\mathbf{Q}$ 就是单位阵，所有特征值都是 1；如果某两个方向一个高估了、一个低估了，$\mathbf{Q}$ 的最大特征值与最小特征值之比 $\kappa(\mathbf{Q})$ 就会剧烈拉大，Kantorovich 不等式直接锁死了最坏目标的信噪比只能剩下 $4\kappa / (\kappa+1)^2$。</p>
+        
+        <p>更妙的是，论文紧接着证明了最坏 NSNR 的对数距离 $d_{\mathrm{NSNR}}$ 严格小于等于高斯 KL 散度 $d_{\mathrm{KL}}$。因为 KL 散度天生也是 $\mathbf{Q}$ 的特征值函数 $\frac{1}{2}\sum_i (q_i - 1 - \ln q_i)$，它对 $q_i$ 变大（高估）和 $q_i$ 逼近 0（把小特征值低估得太惨，$ -\ln q_i \to +\infty$）都会狠狠重罚！而且与只盯着最极端两个特征值、不可微的 $\mathrm{NSNR}_{\min}$ 相比，KL 散度处处光滑可微、对全体特征值同时施压，既能直接塞进 PyTorch 当损失函数，也能写成快速留一交叉验证去自动挑正则参数 $\lambda$。</p>
+        
+        <ul>
+          
+          <li>【最坏情况 NSNR 闭式解（Theorem 1）】通过白化换元 $\mathbf{y} = \hat{\mathbf{C}}^{-1/2}\mathbf{s}$ 与经典 Kantorovich 不等式，消除了 1974 年 RMB 归一化信噪比对未知目标矢量 $\mathbf{s}$ 的依赖，证明 $\mathrm{NSNR}_{\min}(\mathbf{C}, \hat{\mathbf{C}}) = 4\kappa(\mathbf{Q})/(\kappa(\mathbf{Q})+1)^2$，且完全具备对称性与尺度不变性。</li>
+          
+          <li>【KL 散度严格上界定理（Theorem 2）】首次用两步初等不等式给出严格证明：$d_{\mathrm{NSNR}}(\mathbf{C}, \hat{\mathbf{C}}) \le d_{\mathrm{KL}}(\mathbf{C}, \hat{\mathbf{C}})$，从信息论与线性代数底层确立了为什么优化 KL（或对称 KL）能直接兜底自适应检测信噪比。</li>
+          
+          <li>【病态条件数反例与多工况相关性证据】构造极简 3×3 对角反例（Example 1）揭示 Frobenius/谱范数趋近于 0 时最坏信噪比仍可暴跌 95% 以上；原文表 II（强低秩杂波 $C = I + 100 e_1 e_1^T$、无正则 SCM、$N=50\sim 200$）验证 Frobenius 相关性跌至 0.08~0.17 而 KL/symKL 稳居 0.81~0.87；同时对照原文表 III（同低秩杂波 $N=200$ 加正则，Frobenius 升至 0.10~0.25，而 Ledoit-Wolf 下 KL 降至 0.76、symKL 降至 0.68）与表 I（单位阵白噪下 Frobenius 达 0.60~0.77），清晰划出了 KL 优势最突出的物理区间。</li>
+          
+          <li>【从评价指标落地为 KL-LOOCV 估计器】2026 年 *Signal Processing* 期刊版进一步将 KL 度量嵌入留一交叉验证（LOOCV）收缩框架，替代经典范数型收缩选参，无需真实协方差即可在强杂波有限样本下逼近 Oracle 最优正则化系数。</li>
+          
+        </ul>
+        <div class="mermaid-box">
+          <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
+          <pre class="mermaid">flowchart LR
+  A["雷达参考距离门样本 (N x D)"] --> B["收缩协方差候选 C_hat(lambda)"]
+  B --> C1["老路径: Frobenius / Ledoit-Wolf 选参"]
+  B --> C2["新路径: 高斯 KL-LOOCV 选参"]
+  C1 --> D1["被大杂波特征值绑架 (lambda 过大)"]
+  D1 --> E1["小特征值失配 -> kappa(Q) 飙升 -> 弱目标漏检"]
+  C2 --> D2["按比值矩阵 Q 相对尺度打分 (保护全子空间)"]
+  D2 --> E2["压缩 d_KL 上界 -> 保住 NSNR_min -> 弱目标稳检"]</pre>
+        </div>
+
+        <h2 class="sec-title" id="example-1">🧮 对照小算例（同一组数字跑两遍）</h2>
+        <div class="callout callout-warm">
+          <h3 style="margin-top: 0;">对照小算例：3 通道雷达协方差估计的“Frobenius 陷阱 vs KL 排雷”（基于论文 Example 1，α = 0.1）</h3>
+          <p><strong>场景设定：</strong>假设 3 通道雷达真实杂波协方差为 $\mathbf{C} = \mathrm{diag}(1,\; 0.1,\; 0.01)$（通道 1 是能量 $1.0$ 的强杂波，通道 2 是 $0.1$ 的残余杂波，通道 3 是 $0.01$ 的安静底噪）。现在有两个候选估计矩阵：$\hat{\mathbf{C}}_A = \mathrm{diag}(1,\; 0.01,\; 0.1)$（强杂波估得完全准确，但把两个弱通道方差估反了）；$\hat{\mathbf{C}}_B = \mathrm{diag}(1.2,\; 0.1,\; 0.01)$（强杂波估偏了 $20\%$，但两个弱通道完全准确）。用同一组数字分别跑传统 Frobenius 范数与本文 KL/NSNR 指标，看谁选对！</p>
+          <div class="step-list">
+            
+            <div class="step-card">
+              <span class="step-badge">Step 1</span>
+              <div style="flex: 1;">第 1 步（❌ 老方法 Frobenius 范数打分，直接踩雷）：对候选 $A$，绝对差为 $\mathrm{diag}(0,\; 0.09,\; -0.09)$，算出 $d_{\mathrm{Frob}}(\mathbf{C}, \hat{\mathbf{C}}_A) = \sqrt{0.09^2 + (-0.09)^2} = \sqrt{0.0162} = 0.1273$（谱范数更只有 $0.0900$）。对候选 $B$，绝对差为 $\mathrm{diag}(-0.2,\; 0,\; 0)$，算出 $d_{\mathrm{Frob}}(\mathbf{C}, \hat{\mathbf{C}}_B) = 0.2000$。因为 $0.1273 < 0.2000$，老方法毫不犹豫地把高分颁给 $\hat{\mathbf{C}}_A$、淘汰了 $\hat{\mathbf{C}}_B$！</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 2</span>
+              <div style="flex: 1;">第 2 步（检验老方法选出的 $\hat{\mathbf{C}}_A$ 实战有多惨）：计算相对比值矩阵 $\mathbf{Q}_A = \hat{\mathbf{C}}_A^{-1/2}\mathbf{C}\hat{\mathbf{C}}_A^{-1/2} = \mathrm{diag}(1/1,\; 0.1/0.01,\; 0.01/0.1) = \mathrm{diag}(1,\; 10,\; 0.1)$，条件数飙升至 $\kappa(\mathbf{Q}_A) = 10 / 0.1 = 100$。代入 Theorem 1 得 $\mathrm{NSNR}_{\min}(\mathbf{C}, \hat{\mathbf{C}}_A) = \frac{4 \times 100}{(100+1)^2} = \frac{400}{10201} \approx 0.0392$（暴跌 $96.1\%$，损失 $-14.07\,\mathrm{dB}$！）。拿具体最坏弱目标 $\mathbf{s} = [0,\; 0.1,\; \sqrt{0.1}]^T$ 实算：理想信噪比 $\mathrm{SNR}_{\mathrm{true}} = \mathbf{s}^T\mathbf{C}^{-1}\mathbf{s} = 0.1 + 10 = 10.1000$，用 $\hat{\mathbf{C}}_A$ 滤波后的实际信噪比却惨跌到 $\mathrm{SNR}_{\mathrm{est}} = 0.3960$（比值正好是 $0.3960 / 10.1000 = 0.0392$）！</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 3</span>
+              <div style="flex: 1;">第 3 步（✅ 新方法高斯 KL 散度排雷）：先算 $\hat{\mathbf{C}}_A$ 的 KL 散度，$d_{\mathrm{KL}}(\mathbf{C}, \hat{\mathbf{C}}_A) = \frac{1}{2}[(1 + 10 + 0.1) - 3 - \ln(1 \times 10 \times 0.1)] = \frac{1}{2}(8.1 - 0) = 4.0500$（高危红灯！且严格满足上界 $d_{\mathrm{NSNR}} = 1.6194 \le 4.0500$）。再算 $\hat{\mathbf{C}}_B$：$\mathbf{Q}_B = \mathrm{diag}(1/1.2,\; 1,\; 1) = \mathrm{diag}(0.8333,\; 1,\; 1)$，条件数仅 $\kappa(\mathbf{Q}_B) = 1.2$，$d_{\mathrm{KL}}(\mathbf{C}, \hat{\mathbf{C}}_B) = \frac{1}{2}[(0.8333 + 1 + 1) - 3 - \ln(0.8333)] = 0.0078$（绿灯通行！）。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 4</span>
+              <div style="flex: 1;">第 4 步（Before vs After 终局对照）：新方法以 $0.0078 \ll 4.0500$ 果断选中 $\hat{\mathbf{C}}_B$，其最坏信噪比留存高达 $\mathrm{NSNR}_{\min}(\mathbf{C}, \hat{\mathbf{C}}_B) = \frac{4 \times 1.2}{(1.2+1)^2} = \frac{4.8}{4.84} \approx 0.9917$（保住 $99.2\%$ 理想信噪比，仅损耗 $-0.036\,\mathrm{dB}$）——把最坏弱目标的信噪比留存从老方法的 $3.9\%$ 一举救回 $99.2\%$！</div>
+            </div>
+            
+          </div>
+          <p style="margin-bottom: 0;"><strong>✅ 算完这步你该记住的直觉：</strong>强杂波通道估偏 20% 对弱目标几乎无伤大雅（保住 99.2% 信噪比），但弱噪声通道估反 10 倍会在求逆时引爆 14 dB 灾难性失配；Frobenius 只看绝对差值会选出定时炸弹，KL 看相对比值一眼排雷。</p>
+        </div>
+
+        <h2 class="sec-title" id="connect-1">🔬 和我的雷达目标检测研究怎么结合？</h2>
+        <div class="callout callout-green">
+          <p><strong>直接关联点：</strong>精准命中你“低信杂比弱小目标检测 + 杂波抑制与统计检测器/深度学习融合”的核心主线：一方面直接解释了雷达 STAP/AMF 协方差正则化为什么不能盲目套用 Ledoit-Wolf（Frobenius 最优），另一方面为你未来设计“神经网络预测复数杂波协方差 + 可微 GLRT/AMF 检测头”提供了第一性原理的损失函数选型依据（用 KL / symKL 替换 MSE）。</p>
+          <p><strong>模块迁移改造思路：</strong></p>
+          <ul>
+            
+            <li>复数 Hermitian 推广与 KL-Loss 协方差网络：把本文实数 KL 上界直接推广到雷达复基带 IQ 回波的 Hermitian 正定协方差 $\mathbf{R} \in \mathbb{C}^{D\times D}$（只需将转置 $^T$ 换为共轭转置 $^H$，令网络输出复下三角 Cholesky 因子 $\mathbf{L}$），用复高斯 KL 散度或对称 KL 替代 MSE 训练空时杂波抑制网络。</li>
+            
+            <li>与稳健重尾估计（Tyler / 复数 M 估计）级联：面对真实海杂波 K 分布尖峰时，先用样本归一化 $\tilde{\mathbf{x}}_i = \mathbf{x}_i / \|\mathbf{x}_i\|_2$ 或 Chen-Wiesel-Hero 收缩 Tyler 迭代压平尖峰野值，再用 KL-LOOCV 联合确定收缩系数 $\lambda$，兼顾抗重尾与保弱子空间。</li>
+            
+            <li>CFAR/AMF 端到端联合训练监控指标：训练阶段除了看最终二分类 BCE/Focal Loss，可在验证集记录 $\mathrm{NSNR}_{\min}$ 与 $d_{\mathrm{KL}}$ 曲线，专门诊断模型是否只在强杂波方向收敛而暗中丢掉了弱目标子空间。</li>
+            
+          </ul>
+          <p><strong>复现 / 对比基线踩坑提醒：</strong>拿本文当基线或做二次迁移时有 4 个必防暗坑：① 尺度不敏感陷阱——$\mathrm{NSNR}_{\min}$ 对整体乘常数 $\alpha\hat{\mathbf{C}}$ 完全不变，但 $d_{\mathrm{KL}}(\mathbf{C}, \alpha\hat{\mathbf{C}})$ 对整体缩放敏感，训练网络时若不做好迹归一化或允许标量缩放，KL 可能会把梯度浪费在追逐整体幅度标定上；② 实数 vs 复数——公开 arXiv v1 文本和代码全部基于实对称矩阵与实高斯噪声，复数雷达应用需改用复数 Wishart/Hermitian 实现；③ 导向矢量失配——本文假设目标矢量 $\mathbf{s}$ 精确已知，实际雷达网格偏移（steering mismatch）会让过度窄零陷变得脆弱，此时需要额外约束白噪声增益或结合鲁棒波束形成；④ 非高斯海杂波——高海况 K 分布重尾杂波不仅会破坏高斯 KL-LOOCV 的似然假设（如本期图 2 紫色曲线所示，NSNR 从 0.623 降至 0.477），更会让原高斯单边门限 $\gamma=3.72$ 的虚警率超标 26 倍至 $2.6\times 10^{-3}$。</p>
+          <p style="margin-bottom: 0;"><strong>🚀 1 小时最小验证小实验：</strong>1 小时最小可行实验：复用 `https://github.com/tzvid/nsnr` 或本期 `sim.py` 的核心函数，将其改写为复数 Hermitian 版本（`D=16` 阵元/脉冲，构造 2 个强海杂波/干扰峰 CNR=25 dB + 热噪声），用 PyTorch 写一个极简 2 层 MLP，输入少量样本协方差特征、输出下三角 Cholesky 因子预测真协方差，固定相同数据与随机种子分别用「Frobenius MSE 损失」与「复数高斯 KL 损失」各训练 30 个 Epoch，对比验证集上的 $\mathrm{NSNR}_{\min}$ 与 $P_{fa}=10^{-4}$ 下的最坏弱目标检测率 $P_d$。</p>
+        </div>
+
+        <h2 class="sec-title" id="formula-1">📐 核心公式逐符号拆解</h2>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">RMB 归一化信噪比（NSNR）定义（论文 Eq. 10）</span>
+            <span class="pill">公式 1</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>衡量用估计矩阵做滤波后，实际得到的输出信噪比还剩下“全知理想滤波器”的几成（范围在 0 到 1 之间，越接近 1 损失越小）。</div>
+          <div class="formula-math">$$ \mathrm{NSNR}(\mathbf{s}; \mathbf{C}, \hat{\mathbf{C}}) = \frac{(\mathbf{s}^T \hat{\mathbf{C}}^{-1} \mathbf{s})^2}{(\mathbf{s}^T \hat{\mathbf{C}}^{-1} \mathbf{C} \hat{\mathbf{C}}^{-1} \mathbf{s})(\mathbf{s}^T \mathbf{C}^{-1} \mathbf{s})} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\mathbf{s}$</span></td><td>目标导向矢量（空域角度或慢时间多普勒特征），维度 $(D,)$</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathbf{C}, \hat{\mathbf{C}}$</span></td><td>真实与估计的正定杂波+噪声协方差矩阵，维度 $(D, D)$</td></tr>
+              
+              <tr><td><span class="sym-chip">$\hat{\mathbf{w}} = \hat{\mathbf{C}}^{-1}\mathbf{s}$</span></td><td>基于估计协方差构造的自适应匹配滤波器权向量，维度 $(D,)$</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">最坏情况 NSNR 闭式解与 Kantorovich 条件数公式（论文 Theorem 1, Eq. 12-13）</span>
+            <span class="pill">公式 2</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>通过换元 $\mathbf{y} = \hat{\mathbf{C}}^{-1/2}\mathbf{s}$ 把未知目标方向彻底消掉：最坏目标到底掉多少信噪比，完全且唯一地由比值矩阵 $\mathbf{Q}$ 的最大最小特征值跨度决定。</div>
+          <div class="formula-math">$$ \begin{aligned} \mathbf{Q} &= \hat{\mathbf{C}}^{-1/2} \mathbf{C} \hat{\mathbf{C}}^{-1/2} \\ \mathrm{NSNR}_{\min}(\mathbf{C}, \hat{\mathbf{C}}) &= \min_{\mathbf{s} \neq \mathbf{0}} \mathrm{NSNR}(\mathbf{s}; \mathbf{C}, \hat{\mathbf{C}}) = \frac{4\kappa(\mathbf{Q})}{(\kappa(\mathbf{Q}) + 1)^2} \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\mathbf{Q}$</span></td><td>真实与估计协方差的相对比值矩阵，若 $\hat{\mathbf{C}} = \mathbf{C}$ 则 $\mathbf{Q} = \mathbf{I}_D$</td></tr>
+              
+              <tr><td><span class="sym-chip">$\kappa(\mathbf{Q}) = q_{\max}/q_{\min}$</span></td><td>矩阵 $\mathbf{Q}$ 的条件数，即最大特征值与最小特征值之比（$\ge 1$）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathrm{NSNR}_{\min}$</span></td><td>遍历所有可能目标方向 $\mathbf{s}$ 后最悲观（兜底）的信噪比留存比例</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">高斯 KL 散度对最坏 NSNR 距离的严格上界定理（论文 Theorem 2, Eq. 21-23）</span>
+            <span class="pill">公式 3</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>把高斯 KL 散度压低，就等于给最坏目标的信噪比损失盖上一道数学天花板；而且 KL 处处光滑可微，比只盯极值特征值的 $d_{\mathrm{NSNR}}$ 更适合做优化目标。</div>
+          <div class="formula-math">$$ \begin{aligned} d_{\mathrm{NSNR}}(\mathbf{C}, \hat{\mathbf{C}}) &= -\frac{1}{2}\ln \mathrm{NSNR}_{\min}(\mathbf{C}, \hat{\mathbf{C}}) \\ &\le \frac{1}{2}\Big(\mathrm{Tr}(\mathbf{Q}) - D - \ln|\mathbf{Q}|\Big) = d_{\mathrm{KL}}(\mathbf{C}, \hat{\mathbf{C}}) \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$d_{\mathrm{NSNR}}$</span></td><td>对数尺度下的最坏信噪比损失距离（与 dB 损失成正比，$\ge 0$）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathrm{Tr}(\mathbf{Q}) = \sum_{i=1}^D q_i$</span></td><td>比值矩阵 $\mathbf{Q}$ 的迹，即全部 $D$ 个特征值之和</td></tr>
+              
+              <tr><td><span class="sym-chip">$\ln|\mathbf{Q}| = \sum_{i=1}^D \ln q_i$</span></td><td>比值矩阵 $\mathbf{Q}$ 行列式的自然对数，小特征值 $q_i \to 0$ 时惩罚趋近正无穷</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="translate-1">📖 原文核心段落中英对照翻译</h2>
+        <div class="bilingual-grid">
+          <div class="lang-pane">
+            <h4>English Abstract</h4>
+            <p>We address the Normalized Signal to Noise Ratio (NSNR) metric defined in the seminal paper by Reed, Mallett, and Brennan on adaptive detection. NSNR is the ratio between the SNR of a linear detector which uses an estimated noise covariance and the SNR of a clairvoyant detector based on the exact unknown covariance. It is not obvious how to evaluate NSNR since it is a function of the target vector. To close this gap, we consider the NSNR associated with the worst target. Using the Kantorovich Inequality, we provide a closed-form solution for the worst-case NSNR. Then, we prove that the classical Gaussian Kullback Leibler (KL) divergence bounds it. Motivated by these results, we derive a simple variant of a classic norm based estimator by incorporating KL in a leave-one-out cross-validation (LOOCV) framework. Numerical experiments with different true covariances and various estimates suggest that the KL metric is more correlated with the NSNR metric than competing norm-based metrics and simply changing the metric in the LOOCV estimator improves KL and NSNR performance.</p>
+          </div>
+          <div class="lang-pane">
+            <h4>中文精译摘要</h4>
+            <p>本文研究了 Reed、Mallett 与 Brennan（RMB）在自适应检测开创性论文中提出的归一化信噪比（Normalized Signal-to-Noise Ratio, NSNR）度量。NSNR 定义为采用估计噪声协方差的线性检测器输出信噪比，与采用精确未知真实协方差的全知检测器输出信噪比之比。由于 NSNR 依赖于具体目标矢量，对其进行统一评估并不直观。为弥补这一缺口，本文转而考察对应最坏目标矢量的最坏情况 NSNR。利用 Kantorovich 不等式，我们给出了最坏情况 NSNR 的闭式解析解，并进一步证明经典高斯 Kullback-Leibler（KL）散度构成其严格上界。受上述理论启发，我们将 KL 散度引入留一交叉验证（LOOCV）框架，推导出一类经典范数型协方差估计器的简洁变体。在多种真实协方差与不同估计方法下的数值实验表明，KL 度量与 NSNR 的相关性显著高于竞争的范数型度量，且仅将 LOOCV 估计器中的度量替换为 KL 即可同时提升 KL 与 NSNR 性能。</p>
+          </div>
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 1：Introduction / 为什么机器学习时代更要重新审视协方差度量（摘自 arXiv v1 第 1 页）</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">The choice of metric regains attention over the last years due to increasing use of machine learning. Originally, metrics were used for performance analysis and comparison of existing algorithms. In machine learning, metrics are also used as loss functions and are an important decision in the design and training of neural networks. In the context of covariance estimation, there are many recent works on covariance prediction. The most common loss functions are the Frobenius norm and KL divergence. It is unclear how these loss functions correlate with the end to end detection performance.</div>
+            <div class="lang-pane">近年来随着机器学习的广泛应用，度量的选择重新受到关注。最初，度量仅用于对现有算法进行性能分析与对比；而在机器学习中，度量还直接充当损失函数，成为神经网络设计与训练中的关键决策。在协方差估计领域，近期涌现出大量协方差预测工作，最常用的损失函数是 Frobenius 范数与 KL 散度，但此前尚不清楚这些损失函数与端到端目标检测性能之间究竟有何关联。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Frobenius norm（Frobenius 范数）：把矩阵所有元素差值的平方加起来再开根号，即矩阵版均方误差（MSE） ｜ End-to-end detection performance（端到端检测性能）：指把估计出的协方差代入后续匹配滤波器与门限判决后，最终实际换来的检测率与虚警表现
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 2：Section IV / 为什么 Frobenius 范数极小也会让最坏信噪比崩盘（摘自 arXiv v1 第 3 页 Example 1）</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">In contrast to Theorem 2, the next counter example demonstrated that small values under these norms do not necessarily lead to good NSNR. ... The Frobenius and the spectral norm are given by d_Frobenius(C, C_hat) = sqrt(2)(alpha - alpha^2), d_Spectral(C, C_hat) = |alpha - alpha^2| and are very small. On the other hand, d_NSNR(C, C_hat) = log((1 + alpha^2) / (2 alpha)) which can be arbitrarily large as alpha approaches zero.</div>
+            <div class="lang-pane">与定理 2 形成鲜明对比，下一个反例表明在这些范数下取得极小误差并不必然带来良好的 NSNR……Frobenius 范数与谱范数分别为 $\sqrt{2}(\alpha - \alpha^2)$ 与 $|\alpha - \alpha^2|$，数值非常小；然而另一方面，$d_{\mathrm{NSNR}}(\mathbf{C}, \hat{\mathbf{C}}) = \ln\frac{1+\alpha^2}{2\alpha}$，当 $\alpha$ 趋近于 0 时可以任意大。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Spectral norm（谱范数）：矩阵差值的最大奇异值（对对称矩阵即最大绝对特征值），同样只对大尺度绝对差敏感 ｜ Condition number（条件数）：矩阵最大特征值与最小特征值之比，雷达强杂波协方差的条件数常高达 100~10000（20~40 dB 杂噪比）
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 3：Section V / 收缩选参实证结论（摘自 arXiv v1 第 4 页）</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">Table IV shows the chosen shrinkage coefficients lambda* and their corresponding worst case NSNR. It can be seen that KL and symKL lead to near optimal regularization, while the other metrics result in suboptimal values and a degradation in detection performance.</div>
+            <div class="lang-pane">表 IV 展示了不同度量所选出的收缩系数 $\lambda^*$ 及其对应的最坏情况 NSNR。可以看出，KL 与对称 KL（symKL）都能得到接近最优的正则化系数，而其他范数型度量会导致次优取值并引发检测性能退化。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Shrinkage coefficient（收缩系数）：样本协方差与先验结构目标矩阵做线性加权平均时的权重 $\lambda$ ｜ Regularization（正则化）：样本数不足或杂波高度相关时，向稳定先验矩阵靠拢以防矩阵求逆发散的数学手段
+          </div>
+          
+        </div>
+        
+      </article>
+      
+
+      <section class="card" id="quick-reads">
+        <h2 style="margin-top: 0;">⚡ 今日前沿速览（3 篇）</h2>
+        
+        <div class="quick-grid">
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">状态空间多模态融合检测跟踪</span>
+              <span class="tag">arXiv Preprint</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 3/5 · 重要 3/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">面向低延迟目标检测与跟踪的帧-事件多模态状态空间（SSM）融合框架</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">A frame-event multimodal sensor-fusion approach for low-latency detection and tracking</div>
+            <p style="font-size: 14px; margin: 6px 0;">针对传统帧相机帧间盲区长、注意力与图融合难以部署在边缘硬件的痛点，作者提出基于状态空间模型（SSM）的帧-事件融合架构，在常规传感器带宽下实现等效 5,000 fps 的连续低延迟更新；即便丢弃一半图像帧仍能保持稳健检测与多目标跟踪，且事件通路可映射至存算一体硬件。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>用线性复杂度 SSM 融合“高刷新异步稀疏观测 + 低刷新稠密帧”且抗半数丢帧的设计，可直接迁移到雷达高重频稀疏点迹与多帧慢时间检测前跟踪（TBD）融合中。</p>
+            <a href="https://arxiv.org/abs/2612.08334" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.08334)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">事件驱动弱小目标低延迟检测</span>
+              <span class="tag">arXiv Preprint</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 3/5 · 重要 3/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">LeDet：面向微弱小目标的超轻量事件级异步低延迟检测器</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">LeDet: Low-Latency Event-Wise Detection of Small Objects</div>
+            <p style="font-size: 14px; margin: 6px 0;">不把异步事件流硬切分回粗粒度时间帧，而是用局部时序编码结合时间感知门控记忆（time-aware gated memory）构建空间稀疏循环网络，每来一个事件即时更新记忆并输出检测；在 EV-UAV 无人机小目标数据上仅用 0.16M 参数取得 88.98% IoU（超最强基线 13.08 个百分点），平均响应延迟仅 22 微秒。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>用超轻量的稀疏时序门控记忆把运动一致性从杂乱背景噪点里累积出来，与雷达极低信噪比下微弱点目标跨脉冲/跨帧能量累积的思想高度同构。</p>
+            <a href="https://arxiv.org/abs/2612.12418" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.12418)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">免重训不确定性校准</span>
+              <span class="tag">arXiv Preprint (20 pages)</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 3/5 · 重要 3/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">带逐轴不确定性缩放的鸟瞰图目标检测场景级共形预测保证</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Scene-Level Conformal Guarantees for Bird's-Eye-View Object Detection with Per-Axis Uncertainty Scales</div>
+            <p style="font-size: 14px; margin: 6px 0;">指出传统目标级共形预测只能保证跨场景平均覆盖率，却在恶劣天气/传感器退化的困难场景集中失守；作者提出免重训后处理框架，将统计覆盖保证提升至“单场景内保证比例”，并用纵向/横向逐轴自适应缩放避免框体过度保守。在 nuScenes 与 Waymo 四类检测器上，达标场景比例提升 15.6–34.8 个百分点，同时外扩面积比中位数降低 18.8–44%。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>雷达距离向与方位向的测量误差天然各向异性，且杂波恶化往往整帧并发；这种“场景级统计保证 + 逐轴不确定性校准”的免重训思路非常适合迁移到雷达检测门限与航迹关联波门自适应缩放。</p>
+            <a href="https://arxiv.org/abs/2612.12332" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.12332)</a>
+          </div>
+          
+        </div>
+        
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
