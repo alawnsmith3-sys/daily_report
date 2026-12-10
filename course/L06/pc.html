@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L06｜Kahan 补偿与并行归约树——为什么锁死随机种子后 GPU 每次算得仍不一样？ - 深度学习第一性原理与底层机理微课</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1e1b4b;
+      --body-text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --indigo-mid: #312e81;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f5f5f4;
+      --sandpit-bg: #18181b;
+      --sandpit-fg: #f4f4f5;
+      --topbar-bg: linear-gradient(135deg, #1e1b4b, #312e81 65%, #3730a3);
+      --topbar-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #e2e8f0;
+      --body-text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --indigo-mid: #7c8cf8;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --sandpit-bg: #0a0d16;
+      --sandpit-fg: #dce3ee;
+      --topbar-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --topbar-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--body-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.8;
+    }
+    a { color: var(--indigo); }
+    .topbar {
+      background: var(--topbar-bg);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-bottom: 4px solid var(--topbar-border);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .kicker {
+      font-size: 13px;
+      color: #fed7aa;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .topbar h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+    .nav-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+    }
+    .pill.accent { background: #c2410c; border-color: #c2410c; }
+    .layout {
+      max-width: 1240px;
+      margin: 26px auto 64px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .sidebar h3 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .toc-item {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--body-text);
+      text-decoration: none;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .toc-item:hover { background: var(--soft); color: var(--terra); }
+    .meta-card {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(30, 27, 75, 0.03);
+    }
+    .section-card.sec-sandpit { border-left: 5px solid #4338ca; }
+    .section-card.sec-radar { border-left: 5px solid #c2410c; background: var(--terra-soft); }
+    .section-card.sec-question { border-left: 5px solid #0f766e; }
+    .section-card h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .section-body p { margin: 10px 0; }
+    .section-body code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9em;
+    }
+    .code-sandpit {
+      background: var(--sandpit-bg);
+      color: var(--sandpit-fg);
+      padding: 16px 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      margin: 14px 0;
+      padding: 10px 14px;
+      background: var(--soft);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    blockquote {
+      margin: 12px 0;
+      padding: 12px 16px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 10px 10px 0;
+    }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .pager a {
+      text-decoration: none;
+      color: var(--body-text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块一：硅片上的有限算术——浮点表示、舍入误差与混合精度暗礁</div>
+        <h1>第 6 讲：Kahan 补偿与并行归约树——为什么锁死随机种子后 GPU 每次算得仍不一样？</h1>
+        <div style="font-size:13.5px;color:#e0e7ff;">
+          第 6 / 45 讲 · 发布日期 2026-12-10 · 约 12 分钟（5866 字）
+        </div>
+      </div>
+      <div class="nav-pills">
+        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
+        <a class="pill" href="../index.html">🏫 课程总首页</a>
+        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
+        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h3>本讲六大板块</h3>
+      
+      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      
+      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      
+      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      
+      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      
+      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      
+      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      
+
+      <div class="meta-card">
+        <div><strong>一句话带走</strong></div>
+        <p style="margin:6px 0 10px;">成对树归约与Kahan补偿可消除顺序吃数；GPU原子抢占与Batch分块重排加法树会破除确定性。</p>
+        <div><strong>前置依赖讲次</strong></div>
+        <p style="margin:4px 0 0;">第 1、5 讲</p>
+        
+      </div>
+    </aside>
+
+    <div>
+      
+      <section id="sec-1" class="section-card ">
+        <h2>【上期回扣 · 30 秒揭秘】</h2>
+        <div class="section-body"><p>单线程 <code>FP32</code> 累加至第 <span class="math-inline">$2^{24}=16,777,216$</span> 项时步长扩为 <span class="math-inline">$\text{ULP}(2^{24})=2.0$</span>，此后每次 <span class="math-inline">$+1.0$</span> 均压在半步中点并按 RNE 取偶退回原值。后半程能量被尽数吞噬，总和死锁在 <span class="math-inline">$2^{24}$</span>，致使方差跌至 <span class="math-inline">$2^{24}/2^{25}=\mathbf{0.5}$</span>（凭空腰斩）。换用 GPU 分块归约配 <code>atomicAdd</code> 虽破除了冻结，但线程抢占会随机改写加法树括号拓扑，正引出今天的归约精度与非确定性之谜。</p></div>
+      </section>
+      
+      <section id="sec-2" class="section-card ">
+        <h2>【案发现场 · 诡异现象】</h2>
+        <div class="section-body"><p>算法定型验收现场，为复现一帧卡在检测门限边缘的远距微弱目标，你锁死了 Python、NumPy 与 GPU 的全部随机种子，关闭 Dropout 并切入 <code>eval()</code> 模式。诡异的一幕发生了：<strong>同一帧测试回波</strong>单独以 <code>Batch = 1</code> 连跑三次，目标置信度竟在 <code>0.5001</code> 与 <code>0.4998</code> 之间随机跳变，点迹忽隐忽现；更邪门的是，将该帧原封不动塞进 <code>Batch = 8</code> 凑批推理，哪怕单卡串行执行，输出跟单跑也恒差 <span class="math-inline">$10^{-4}$</span> 量级！不少人怀疑随机种子漏锁、显存越界踩脏内存，甚至盲目重装驱动或降频显卡。<strong>真凶根本不在伪随机数发生器，而在并行求和归约（Reduction）中“随抢占与分块动态裂变的加法树拓扑”及“累积舍入残差的丢失”。</strong></p></div>
+      </section>
+      
+      <section id="sec-3" class="section-card ">
+        <h2>【白板拆解 · 第一性原理】</h2>
+        <div class="section-body"><p>无论是矩阵乘内积、卷积核跨空间与批次求梯度，还是全局均值池化，底层都在执行 <span class="math-inline">$N$</span> 项浮点归约 <span class="math-inline">$S = \sum_{i=1}^N x_i$</span>。因浮点加法不满足结合律（回扣第 1 讲对阶吃数），<strong>“谁先加谁”的括号树拓扑，直接主宰了误差增长阶与结果确定性</strong>。设硬件相对舍入精度为 <span class="math-inline">$\varepsilon = 2^{-p}$</span>（<code>FP16</code> 为 <span class="math-inline">$2^{-11}\approx 4.88\times 10^{-4}$</span>，<code>FP32</code> 为 <span class="math-inline">$2^{-24}\approx 5.96\times 10^{-8}$</span>）：</p>
+<ol>
+<li>
+<p><strong>三种归约拓扑的误差阶跃迁：从滚雪球吃数到树状均衡与残差捕手</strong>
+   - <strong>顺序累加（单蓄水池滚雪球）</strong>：递推 <span class="math-inline">$s_k = \operatorname{fl}(s_{k-1} + x_k)$</span> 使部分和膨胀至 <span class="math-inline">$\mathcal{O}(k\bar{x})$</span>，后续小增量被迫右移对阶。<strong>【严格数值误差上界】</strong> 其最坏绝对误差满足 <span class="math-inline">$|\hat{S}_{\text{seq}} - S| \le (N-1)\varepsilon\sum_{i=1}^N |x_i| + \mathcal{O}(\varepsilon^2)$</span>，误差阶按 <strong><span class="math-inline">$\mathcal{O}(N\varepsilon)$</span></strong> 线性失控（在 <strong>【带独立零均值舍入假设的统计近似】</strong> 下均方根误差仍按 <span class="math-inline">$\mathcal{O}(\sqrt{N}\varepsilon)$</span> 发散）。
+   - <strong>成对二叉树归约（同量级捉对折半）</strong>：相邻元素两两配对、逐层折半汇总，树高仅 <span class="math-inline">$\lceil\log_2 N\rceil$</span>，每次加法两侧量级均衡。<strong>【严格数值误差上界】</strong> 最坏误差骤降至 <span class="math-inline">$\frac{\lceil\log_2 N\rceil\varepsilon}{1-\lceil\log_2 N\rceil\varepsilon}\sum_{i=1}^N |x_i|$</span>，误差阶被指数压缩为 <strong><span class="math-inline">$\mathcal{O}(\varepsilon\log_2 N)$</span></strong>。
+   - <strong>Kahan 补偿求和（双寄存器残差捕手）</strong>：流式递推无法建树时，引入补偿寄存器 <span class="math-inline">$c$</span>（初值 <span class="math-inline">$0$</span>）拦截每步被截断的低位尾数，并在下一步补回：
+     <div class="math-block">$$
+y_i = x_i - c_{i-1}, \qquad t_i = s_{i-1} + y_i, \qquad c_i = (t_i - s_{i-1}) - y_i, \qquad s_i = t_i
+$$</div>
+     实数域上 <span class="math-inline">$(t_i - s_{i-1}) - y_i \equiv 0$</span>；但在 <strong>【硬件规范】IEEE 754 精确舍入</strong> 下，<span class="math-inline">$t_i$</span> 丢掉了低位比特，而当 <span class="math-inline">$|s_{i-1}| \ge |y_i|$</span> 时，<span class="math-inline">$t_i - s_{i-1}$</span> 精确还原出实际挤进累加器的高位增量，再减去目标增量 <span class="math-inline">$y_i$</span>，恰好把<strong>本次被吞掉的负残差</strong>锁入 <span class="math-inline">$c_i$</span>，留待下一轮 <span class="math-inline">$x_{i+1} - c_i$</span> 聚沙成塔！<strong>【严格数值误差上界】</strong> 其一阶误差与 <span class="math-inline">$N$</span> 解耦，上界铆死在 <strong><span class="math-inline">$(2\varepsilon + \mathcal{O}(N\varepsilon^2))\sum_{i=1}^N |x_i|$</span></strong>（即 <span class="math-inline">$\mathcal{O}(\varepsilon)$</span>）。<strong>【工程编译器红线】</strong> 严禁开启 <code>-ffast-math</code> 激进代数化简，否则编译器会将 <span class="math-inline">$c_i$</span> 按恒等式直接优化为 <code>0</code>，令补偿当场破产！</p>
+</li>
+<li>
+<p><strong>GPU 击穿确定性的两条物理通道（与随机种子毫不相干）</strong>
+   - <strong>连跑抖动（跨块 <code>atomicAdd</code> 纳秒抢占）</strong>：归约跨越多个流多处理器（SM）线程块时，各块算完局部树归约后常向全局显存发硬件原子加 <code>atomicAdd</code>。受时钟微扰、缓存命中与 Warp 调度抢占影响，各块抵达顺序每次随机洗牌——上回算 <span class="math-inline">$((B_1 \oplus B_2) \oplus B_3)$</span>，这回变 <span class="math-inline">$((B_3 \oplus B_1) \oplus B_2)$</span>，括号一换，舍入路径随之漂移。
+   - <strong>单跑 vs 凑 Batch 差异（动态分块重排）</strong>：底层算子库（cuBLAS / cuDNN）随输入形状 <span class="math-inline">$(B, C, H, W)$</span> 动态切换分块（Tiling）内核与 Split-K 切分粒度：<code>Batch = 1</code> 与 <code>Batch = 8</code> 走的是两棵拓扑截然不同的归约树，即便关掉 <code>atomicAdd</code>，单跑与凑批也绝不逐比特一致。</p>
+</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-4" class="section-card sec-sandpit">
+        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+        <div class="section-body"><p>在 <code>FP16</code>（有效尾数 <span class="math-inline">$p=11\text{ bits}$</span>，含 <span class="math-inline">$1$</span> 位隐含整数位与 <span class="math-inline">$10$</span> 位显式小数位）下，取仅含 <strong>3 个精确浮点数</strong>的归约序列 <span class="math-inline">$[2048.0,\; 1.0,\; 1.0]$</span>，真值总和为 <span class="math-inline">$S = \mathbf{2050.0}$</span>。在二进制阶码区间 <span class="math-inline">$[2048, 4096) = [2^{11}, 2^{12})$</span> 内，最小可分辨步长为 <span class="math-inline">$\text{ULP}(2048) = 2^{11-10} = \mathbf{2.0}$</span>：其中 <span class="math-inline">$2048.0 = 2^{11}\times(1.0000000000)_2$</span>（末位为偶 <code>0</code>）与 <span class="math-inline">$2050.0 = 2^{11}\times(1.0000000001)_2$</span>（末位为奇 <code>1</code>）均可精确落格；而增量 <span class="math-inline">$1.0 = 2^{11}\times(0.00000000001)_2$</span> 对阶右移 <span class="math-inline">$11$</span> 位后恰好卡在第 <span class="math-inline">$11$</span> 位保护位（半步中点 <code>2049.0</code>），按 IEEE 754 最近偶数舍入（RNE）规则必被抹零退回 <code>2048.0</code>。现在逐比特双向核验三条路径：</p>
+<ol>
+<li><strong>线程抢占序 A / 单分块顺序累加 <span class="math-inline">$((2048.0 \oplus 1.0) \oplus 1.0)$</span></strong>：
+   大能量线程块先抢到全局累加锁，首步 <span class="math-inline">$2048.0 + 1.0 = 2049.0 \xrightarrow{\text{RNE}} 2048.0$</span>（首个弱目标增量被整口吞没）；次步 <span class="math-inline">$2048.0 + 1.0 \xrightarrow{\text{RNE}} \mathbf{2048.0}$</span>（第二个弱目标增量再度蒸发）。最终输出死锁在 <strong><code>2048.0</code></strong>，绝对误差 <span class="math-inline">$-2.0$</span>，单次归约即产生 <span class="math-inline">$2/2050 \approx \mathbf{9.76\times 10^{-4}}$</span> 的相对漂移。</li>
+<li><strong>线程抢占序 B / 成对二叉树归约 <span class="math-inline">$(2048.0 \oplus (1.0 \oplus 1.0))$</span></strong>：
+   两个弱增量线程块先在子树内同量级配对合并得 <span class="math-inline">$1.0 + 1.0 = 2.0$</span>（恰好攒够一整步 <span class="math-inline">$\text{ULP}$</span>），随后再与大数块汇总 <span class="math-inline">$2048.0 + 2.0 = \mathbf{2050.0}$</span>，<strong>双向核对误差严格为 <code>0</code></strong>！可见同一输入仅因 <code>atomicAdd</code> 次序或 <code>Batch</code> 分块切换，输出就在 <code>2048.0</code> 与 <code>2050.0</code> 间跳变（<code>FP32</code> 下将 <code>2048.0</code> 换为 <span class="math-inline">$2^{24}=16,777,216.0$</span> 即复刻同构的 <code>2.0</code> 跳变）。</li>
+<li><strong>Kahan 残差补偿挽救最差顺序流 <span class="math-inline">$[2048.0,\; 1.0,\; 1.0]$</span></strong>：
+   被迫按最不利的左结合顺序流式输入时，设初值 <span class="math-inline">$s_1 = 2048.0,\; c_1 = 0.0$</span>。第 2 步：<span class="math-inline">$y_2 = 1.0 - 0.0 = 1.0$</span>，主累加 <span class="math-inline">$t_2 = \operatorname{fl}(2048.0+1.0) = 2048.0$</span>，此时残差捕手算出 <span class="math-inline">$c_2 = (2048.0 - 2048.0) - 1.0 = \mathbf{-1.0}$</span>（把主寄存器拒之门外的低位碎屑完整扣留），更新 <span class="math-inline">$s_2 = 2048.0$</span>；第 3 步：新输入先合并历史欠账得 <span class="math-inline">$y_3 = 1.0 - (-1.0) = \mathbf{2.0}$</span>（在触碰巨型蓄水池前先于补偿通道内凑满整步长），再做主累加 <span class="math-inline">$t_3 = \operatorname{fl}(2048.0 + 2.0) = \mathbf{2050.0}$</span>，残差清零 <span class="math-inline">$c_3 = (2050.0 - 2048.0) - 2.0 = 0.0$</span>，<strong>逆风满血找回零误差真值</strong>！</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">【FP16 (p=11, ULP(2048)=2.0) 下三数 [2048.0, 1.0, 1.0] 归约分叉与 Kahan 捕手解剖】
+  抢占序 A (左结合顺序): ((2048.0 ⊕ 1.0) ⊕ 1.0) ─RNE取偶─&gt; 2048.0 ⊕ 1.0 ─RNE─&gt; 2048.0 (丢 2.0!)
+  抢占序 B (成对树归约): (2048.0 ⊕ (1.0 ⊕ 1.0)) ─────────&gt; 2048.0 ⊕ 2.0 ─────&gt; 2050.0 (零误差!)
+  Kahan 补偿流 (逆风局): i=2: t2=2048.0, c2=(2048-2048)-1.0 = -1.0 (截获被吞碎屑!)
+                         i=3: y3=1.0-(-1.0)=2.0 ─&gt; t3=2048.0+2.0 = 2050.0, c3=0.0 (满血复原!)</code></pre></p></div>
+      </section>
+      
+      <section id="sec-5" class="section-card sec-radar">
+        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+        <div class="section-body"><p>为什么视觉模型对 <span class="math-inline">$10^{-5}\sim 10^{-4}$</span> 的 GPU 归约抖动毫无体感，一搬上雷达信号处理链就成了“玄学闪烁”重灾区？</p>
+<ol>
+<li><strong>自然图像的“宽分类裕度 + 良态前向链”缓冲垫</strong>：图像分类靠 <code>argmax</code> 取 Top-1，常规样本头名与次名 Logit 分差普遍在 <span class="math-inline">$0.5 \sim 5.0$</span> 以上，<span class="math-inline">$10^{-4}$</span> 尾数漂移离决策边界差着四个数量级；且标准视觉骨干网不含病态矩阵求逆，微小舍入扰动不会被指数放大。</li>
+<li><strong>雷达回波的“病态协方差求逆放大 + 极低虚警硬刀锋”双重死穴</strong>：
+   - <strong>空时自适应处理（STAP）的百万倍条件数放大</strong>：跨快拍归约估计协方差矩阵 <span class="math-inline">$\hat{\mathbf{R}} = \frac{1}{L}\sum_{\ell=1}^L \mathbf{x}_\ell \mathbf{x}_\ell^H$</span> 时，强地海杂波与热噪底的<strong>线性功率比</strong>常达 <span class="math-inline">$60\text{ dB}$</span>（按功率分贝 <span class="math-inline">$10\log_{10}(\lambda_{\max}/\lambda_{\min}) = 60\text{ dB}$</span>，条件数 <span class="math-inline">$\kappa(\mathbf{R}) = \lambda_{\max}/\lambda_{\min} = 10^6$</span>；对应回波<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}(A_{\text{杂波}}/A_{\text{噪底}}) = 60\text{ dB}$</span> 即 <span class="math-inline">$10^3$</span> 倍）。按 <strong>【带一阶微扰前提的严格矩阵扰动界】</strong>（需 <span class="math-inline">$\kappa\|\Delta\mathbf{R}\|/\|\mathbf{R}\| &lt; 1$</span>），自适应权 <span class="math-inline">$\mathbf{w} \propto \hat{\mathbf{R}}^{-1}\mathbf{s}$</span> 的相对误差上限按 <span class="math-inline">$\kappa(\mathbf{R})\frac{\|\Delta\hat{\mathbf{R}}\|}{\|\hat{\mathbf{R}}\|}$</span> 放大——归约树抖动留下的 <span class="math-inline">$10^{-6}$</span> 微扰，经 <span class="math-inline">$\kappa=10^6$</span> 求逆后直接炸至 <strong><span class="math-inline">$\mathcal{O}(1)$</span>（<span class="math-inline">$100\%$</span> 级畸变）</strong>，瞬间撞歪杂波零陷！
+   - <strong><span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 恒虚警（CFAR）硬门限翻转</strong>：平方律检波下指数噪底满足 <span class="math-inline">$P_{\text{fa}} = e^{-\eta} = 10^{-6}$</span>，归一化功率门限铆死在 <span class="math-inline">$\eta = 6\ln 10 \approx 13.8155$</span>。微弱目标经相参积累后恰卡在门限刀锋上，阶跃判决 <span class="math-inline">$\mathbb{I}(T \ge \eta)$</span> 毫无缓冲：单跑与凑批引起的 <span class="math-inline">$10^{-4}$</span> 归约漂移足以令统计量在 <code>13.8156</code> 与 <code>13.8154</code> 间跳变，直接翻转检出结论！</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-6" class="section-card sec-question">
+        <h2>【老司机排障清单 & 30 秒思考题】</h2>
+        <div class="section-body"><p><strong>工程排查动作</strong>：
+1. <strong>查连跑抖动</strong>：锁死种子连跑仍有 <span class="math-inline">$10^{-6}\sim 10^{-4}$</span> 差异 → 命中 <code>atomicAdd</code> 抢占归约 → 开启确定性算子模式并设 cuBLAS 确定性工作区。
+2. <strong>查凑批闪烁</strong>：<code>Batch=1</code> 与 <code>Batch=8</code> 下临界点迹不一致 → 命中动态分块归约树重排 → 验收与实装强制锁死同一推理 <code>Batch Size</code>。
+3. <strong>查长归约失真</strong>：超长累加或 <span class="math-inline">$\hat{\mathbf{R}}^{-1}$</span> 漂移 → 命中低精度吃数（禁 <code>-ffast-math</code>） → 累加与求逆升 <code>FP64</code> 或用成对树归约 / Kahan 补偿。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>用树归约消除求和误差后，你对一幅雷达空间功率图做 <span class="math-inline">$3\times 3$</span> 均值滤波（共 <span class="math-inline">$9$</span> 单元）：中心为 <span class="math-inline">$1$</span> 个强点目标（线性功率 <span class="math-inline">$P_1 = 10^6$</span>，即功率分贝 <span class="math-inline">$10\log_{10}P_1 = 60\text{ dB}$</span>），周围 <span class="math-inline">$8$</span> 个单元均为热底噪（<span class="math-inline">$P_2\dots P_9 = 1$</span>，即 <span class="math-inline">$0\text{ dB}$</span>）。若先在线性功率域求 <span class="math-inline">$3\times 3$</span> 算术平均再转回 <span class="math-inline">$\text{dB}$</span>（提示：<span class="math-inline">$\log_{10}3 \approx 0.477$</span>），是多少 <span class="math-inline">$\text{dB}$</span>？若直接把 <span class="math-inline">$\text{dB}$</span> 图送进 <code>AvgPool2d(3)</code> 求算术平均，结果会跌到多少 <span class="math-inline">$\text{dB}$</span>？（答案下期揭晓！）</p>
+</blockquote></div>
+      </section>
+      
+
+      
+
+      <div class="pager">
+        <div>
+          <a href="../L05/pc.html">← 上一讲 (L05)</a>
+        </div>
+        <div>
+          <a href="../L12/pc.html">下一讲 (L12) →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
