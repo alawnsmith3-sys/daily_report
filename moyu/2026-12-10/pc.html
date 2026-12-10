@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>摸鱼日报｜2026-12-10（电脑版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffbf5;
+      --surface: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --slate-soft: #f8fafc;
+      --shadow: 0 4px 18px rgba(234, 88, 12, 0.07);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --surface: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --slate-soft: #221c18;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .portal-bar {
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 28px;
+      font-size: 12.5px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .portal-bar span { color: var(--muted); font-weight: 600; }
+    .portal-link {
+      color: var(--muted);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .portal-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .layout {
+      max-width: 1260px;
+      margin: 22px auto;
+      padding: 0 24px 64px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .toc-col {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .toc-col:hover, .toc-item:hover { background: var(--soft); text-decoration: none; }
+    .toc-item {
+      display: block;
+      padding: 5px 10px 5px 18px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 12.8px;
+      line-height: 1.45;
+    }
+    .toc-count {
+      font-size: 12px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      align-items: center;
+    }
+    .filter-label { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+    .filter-chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-header {
+      margin: 8px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .col-header h2 { margin: 0; font-size: 21px; }
+    .col-sub { font-size: 13.5px; color: var(--muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); border-color: transparent; }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; border-color: transparent; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; border-color: transparent; }
+    .badge-insane { background: #fef3c7; color: #b45309; border-color: transparent; }
+    .badge-lol { background: #ffe4e6; color: #be123c; border-color: transparent; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; border-color: transparent; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+    .badge-tier { background: var(--slate-soft); color: var(--muted); }
+    .badge-hn {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fed7aa;
+      text-decoration: none;
+    }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; border-color: #5c2d12; }
+    .share-btn {
+      flex-shrink: 0;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .share-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .card h3 { margin: 4px 0 6px; font-size: 19.5px; line-height: 1.42; }
+    .orig-line { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .media-wrap {
+      margin: 12px 0 14px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 310px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 310px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 8px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      margin: 10px 0 12px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 12px 0;
+    }
+    .facts-title { font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+    .facts-box ul, .facts-fold ul { margin: 0; padding-left: 18px; font-size: 14.5px; }
+    .facts-box li, .facts-fold li { margin: 4px 0; }
+    .facts-fold {
+      margin: 10px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13.8px;
+    }
+    .facts-fold summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+    .facts-fold ul { margin-top: 8px; }
+    .detail-body {
+      margin: 12px 0;
+      font-size: 15.5px;
+      color: var(--text);
+    }
+    .detail-body p { margin: 8px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 13px 17px;
+      margin-top: 14px;
+      font-size: 15px;
+    }
+    .pager-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="portal-bar" aria-label="日报矩阵导航">
+    <span>日报串门：</span>
+    <a class="portal-link " href="https://alawnsmith3-sys.github.io/daily_report/index.html">📡 雷达早报</a>
+    <a class="portal-link " href="https://alawnsmith3-sys.github.io/daily_report/course/index.html">🧠 机理微课</a>
+    <a class="portal-link active" href="https://alawnsmith3-sys.github.io/daily_report/moyu/index.html">🐟 摸鱼日报</a>
+    <a class="portal-link " href="https://alawnsmith3-sys.github.io/daily_report/horizon/index.html">🔭 视野晚报</a>
+  </nav>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>🐟 摸鱼日报</span>
+      <span class="pill">2026-12-10｜共 11 条</span>
+      <span style="font-size:13px;color:var(--muted);font-weight:500;">外网一手信源整合 · 赛博奇闻整活与 AI 模型锐评 · 预计 8 分钟</span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="../2026-12-09/pc.html">← 上一期 (12-09)</a>
+      <a class="btn" href="../index.html">📚 归档与搜索</a>
+      <a class="btn btn-primary" href="mobile.html">📱 手机版</a>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>📑 本期内容导航</h4>
+      <a class="toc-col" href="#col-moyu_wild">
+        <span>🎪 摸鱼奇观大赏</span>
+        <span class="toc-count">6</span>
+      </a>
+        <a class="toc-item" href="#item-moyu_wild-1">1. 圆谷官方出怪兽恋爱游戏终章：平安夜跟宇宙恐龙杰顿约会，它全程只回“哔哔哔”</a>
+        <a class="toc-item" href="#item-moyu_wild-2">2. 前 NASA 承包商顺走 4 万美元月球车轮子，挂 Facebook 卖 2000 刀当场被同事刷到</a>
+        <a class="toc-item" href="#item-moyu_wild-3">3. 云备份大厂 Backblaze 五年踩同一个坑：B2 后台塞领英像素，把用户私有文件名发给广告商</a>
+        <a class="toc-item" href="#item-moyu_wild-4">4. 亚马逊“轮滑机器狗”送货实拍曝光：爬回货车活像关节炎老狗上 SUV，旁边还得雇人拿遥控器</a>
+        <a class="toc-item" href="#item-moyu_wild-5">5. 都 2026 年了柯达宣布复活缩微胶片：扛 500 年不坏，顶级黑客进内网也只能干瞪眼</a>
+        <a class="toc-item" href="#item-moyu_wild-6">6. 北美纸蜂米粒大脑竟长出灵长类同款“认脸神经元”：只认正面同伴，侧脸和蜜蜂一概不理</a>
+      <a class="toc-col" href="#col-ai_models">
+        <span>🤖 AI 模型资讯</span>
+        <span class="toc-count">5</span>
+      </a>
+        <a class="toc-item" href="#item-ai_models-1">1. 英国 AISI 新靶场实测：开源 Kimi K3.1 Pro 网安攻防逼近 Claude Mythos 5，且全程零拒答</a>
+        <a class="toc-item" href="#item-ai_models-2">2. Meta FAIR 开源 Universal Brain Model：单一编码器通吃 5 类脑机设备、11.3 万小时脑电数据</a>
+        <a class="toc-item" href="#item-ai_models-3">3. Google AI Ultra 订阅试点向第三方编程 Agent 开放 Gemini 4，首批支持 OpenCode、Amp 与 Vercel fx</a>
+        <a class="toc-item" href="#item-ai_models-4">4. OpenAI 公布文本水印 textGrain 扩展实测：随机删改两成词检出率即跌至 47%，离实用仍差很远</a>
+        <a class="toc-item" href="#item-ai_models-5">5. 治好编程 Agent 的“金鱼记忆”：Hugging Face 开源 recall-eval，拿 34 万条真实工具日志考记忆检索</a>
+    </aside>
+
+    <main>
+      <div class="filter-bar" role="toolbar" aria-label="快速筛选">
+        <span class="filter-label">⚡ 秒筛：</span>
+        <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)">全部 (11)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('col', 'moyu_wild', this)">🎪 摸鱼奇观大赏 (6)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)">🤖 AI 模型资讯 (5)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '卧槽这啥', this)">🤯 卧槽这啥 (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '卧槽好逆天', this)">⚡ 卧槽好逆天 (2)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '哈哈哈哈哈', this)">🤣 哈哈哈哈哈 (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '哦豁有意思', this)">👀 哦豁有意思 (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '大受震撼', this)">🧠 大受震撼 (1)</button>
+      </div>
+
+      <section class="col-section" data-col-section="moyu_wild">
+        <div class="col-header" id="col-moyu_wild">
+          <h2>🎪 摸鱼奇观大赏</h2>
+          <span class="col-sub">卧槽这啥 · 哦豁有意思 · 卧槽好逆天 · 哈哈哈哈哈</span>
+        </div>
+
+        <article class="card" id="item-moyu_wild-1" data-col="moyu_wild" data-tag="卧槽这啥">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge ">昨日热议</span>
+              <span class="badge badge-wtf">🤯 卧槽这啥</span>
+              <span class="badge badge-entity">圆谷 / 宇宙恐龙杰顿</span>
+              <span class="badge badge-tier">AUTOMATON（日系游戏奇闻）· 2026-12-09</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="🤯 卧槽这啥"
+              data-headline="圆谷官方出怪兽恋爱游戏终章：平安夜跟宇宙恐龙杰顿约会，它全程只回“哔哔哔”"
+              data-comment="六十年前一发一兆度火球把初代奥特曼直接送走，六十年后靠着“哔哔哔”转型成恋爱游戏顶流男主，圆谷的精神状态已经领先整个日本二次元一兆度了。顺手给圆谷提个企划：下一部赶紧做《心跳巴尔坦星人》，约会台词全员“嚯嚯嚯”，全球发行连本地化翻译费都省了。"
+              data-url="https://automaton-media.com/en/news/official-ultraman-kaiju-dating-sim-lets-players-enjoy-a-romantic-christmas-eve-date-with-space-dinosaur-zetton/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://automaton-media.com/en/news/official-ultraman-kaiju-dating-sim-lets-players-enjoy-a-romantic-christmas-eve-date-with-space-dinosaur-zetton/" target="_blank" rel="noopener">1. 圆谷官方出怪兽恋爱游戏终章：平安夜跟宇宙恐龙杰顿约会，它全程只回“哔哔哔” ↗</a></h3>
+          <div class="orig-line">Official Ultraman kaiju dating sim lets players enjoy a romantic Christmas Eve date with space dinosaur Zetton</div>
+
+          <div class="media-wrap">
+            <a href="https://automaton-media.com/en/news/official-ultraman-kaiju-dating-sim-lets-players-enjoy-a-romantic-christmas-eve-date-with-space-dinosaur-zetton/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://automaton-media.com/en/wp-content/uploads/2026/12/20261209-76368-001.jpg" alt="圆谷官方出怪兽恋爱游戏终章：平安夜跟宇宙恐龙杰顿约会，它全程只回“哔哔哔”" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：当年把初代奥特曼抬走的狠角色，如今在官方乙女作里陪你过“一兆度”平安夜。</div>
+
+            <div class="detail-body">
+              <p>圆谷制作（Tsuburaya Productions）居然亲自给宇宙恐龙杰顿拍完了官方恋爱三部曲——继今年 3 月初代作、4 月后日谈之后，大结局《爱上杰顿：冬日篇》现已免费登陆 PC 和手机浏览器（暂仅支持日语，开放至 2027 年 1 月底，前两作也同步复活）。</p>
+              <p>游戏主打“在圣诞夜点亮一兆度的爱”致敬杰顿的招牌火球，并死守系列传统艺能：杰顿全程不说一句人话，全靠电子哔哔声和嘶鸣跟你谈恋爱。可圆谷做起来一点不含糊，足足塞了 8 条分支结局、19 张 CG，还破天荒录了首叫《Peapod pop pop》（ピーポッ・ポッ・ポッ）的原创主题曲，打出好结局才能在片尾听完整版；前阵子《周刊 Playboy》甚至认真给杰顿拍了套“只来一天的转校生”主题搞笑写真。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>六十年前一发一兆度火球把初代奥特曼直接送走，六十年后靠着“哔哔哔”转型成恋爱游戏顶流男主，圆谷的精神状态已经领先整个日本二次元一兆度了。顺手给圆谷提个企划：下一部赶紧做《心跳巴尔坦星人》，约会台词全员“嚯嚯嚯”，全球发行连本地化翻译费都省了。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-2" data-col="moyu_wild" data-tag="卧槽好逆天">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge ">昨日热议</span>
+              <span class="badge badge-insane">⚡ 卧槽好逆天</span>
+              <span class="badge badge-entity">NASA VIPER 月球车</span>
+              <span class="badge badge-tier">Smithsonian Smart News（趣味科普）· 2026-12-09</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50833755" target="_blank" rel="noopener">💬 HN 热议 ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="⚡ 卧槽好逆天"
+              data-headline="前 NASA 承包商顺走 4 万美元月球车轮子，挂 Facebook 卖 2000 刀当场被同事刷到"
+              data-comment="作案地点是国家级航天真空实验室，销赃现场是 2000 美元跳楼价挂二手同城——这老哥用实际行动演绎了什么叫“顶级进货渠道，地摊商业头脑”。真要是在二手软件刷到“九九新阿耳忒弥斯同款，月球南极实测可用，休斯顿自提”，路人只会以为骗子嗑嗨了，也就 NASA 同事能一眼认出自家丢的轱辘。"
+              data-url="https://www.smithsonianmag.com/smart-news/former-nasa-contractor-pleads-guilty-to-stealing-a-40000-wheel-from-the-agencys-lunar-rover-and-trying-to-sell-it-on-facebook-180990002/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.smithsonianmag.com/smart-news/former-nasa-contractor-pleads-guilty-to-stealing-a-40000-wheel-from-the-agencys-lunar-rover-and-trying-to-sell-it-on-facebook-180990002/" target="_blank" rel="noopener">2. 前 NASA 承包商顺走 4 万美元月球车轮子，挂 Facebook 卖 2000 刀当场被同事刷到 ↗</a></h3>
+          <div class="orig-line">Former NASA Contractor Pleads Guilty to Stealing a $40,000 Wheel From the Agency's Lunar Rover and Trying to Sell It on Facebook</div>
+
+          <div class="media-wrap">
+            <a href="https://www.smithsonianmag.com/smart-news/former-nasa-contractor-pleads-guilty-to-stealing-a-40000-wheel-from-the-agencys-lunar-rover-and-trying-to-sell-it-on-facebook-180990002/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://th-thumbnailer.cdn-si-edu.com/pAzvDpGXV9RqiDM3KTNNGObhxqI=/fit-in/1200x0/filters:focal(750x500:751x501)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/40/01/40016f6d-2de2-4a4a-a434-4caaf286804d/smithsonian_feature_images_35.png" alt="前 NASA 承包商顺走 4 万美元月球车轮子，挂 Facebook 卖 2000 刀当场被同事刷到" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：能从航天中心真空室摸走月球车轱辘，销赃渠道居然选了最接地气的二手同城市场。</div>
+
+            <div class="detail-body">
+              <p>28 岁的前空军预备役、前 NASA 休斯顿约翰逊航天中心承包商 Christopher Garcia，原本在真空室参与测试阿耳忒弥斯计划的 VIPER 寻冰月球车。测着测着，这台高尔夫球车大小的月球车莫名少了一只 20 英寸宽、估值超 4 万美元的定制轮子。</p>
+              <p>就在 NASA 督察长办公室满头雾水调查时，一位员工闲逛 Facebook Marketplace，赫然刷到 Garcia 2025 年 6 月挂出的同款轮子，标价只要 2000 美元——被外媒 The Register 戏称为“个人一小偷，Facebook 一大折”。他火速删帖仍被顺藤摸瓜拿下，交回轮面履带后其余部件至今去向不明。Garcia 已于 12 月 3 日认罪并同意赔偿约 4.2 万美元，将于 2027 年 2 月 25 日宣判，最高面临 10 年监禁和 25 万美元罚款。NASA 赶紧澄清被偷的只是工程探路件，不耽误 2027 年底由蓝色起源送上月球南极。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>作案地点是国家级航天真空实验室，销赃现场是 2000 美元跳楼价挂二手同城——这老哥用实际行动演绎了什么叫“顶级进货渠道，地摊商业头脑”。真要是在二手软件刷到“九九新阿耳忒弥斯同款，月球南极实测可用，休斯顿自提”，路人只会以为骗子嗑嗨了，也就 NASA 同事能一眼认出自家丢的轱辘。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-3" data-col="moyu_wild" data-tag="卧槽好逆天">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-insane">⚡ 卧槽好逆天</span>
+              <span class="badge badge-entity">Backblaze B2 / LinkedIn</span>
+              <span class="badge badge-tier">Hacker News 野生热榜（极客社区）· 2026-12-10</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50828924" target="_blank" rel="noopener">💬 HN 热议 (63) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="⚡ 卧槽好逆天"
+              data-headline="云备份大厂 Backblaze 五年踩同一个坑：B2 后台塞领英像素，把用户私有文件名发给广告商"
+              data-comment="买云备份本来是花钱买个保险箱，结果保险箱厂商贴心地在门把手上装了个高音喇叭，你每摸一次门它就朝领英广告库广播一遍里面藏了啥文件夹。同一个坑五年精准踩两脚，市场部手里的 Google Tag Manager 果然是全互联网杀伤力仅次于 `rm -rf` 的终极兵器。"
+              data-url="https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/" target="_blank" rel="noopener">3. 云备份大厂 Backblaze 五年踩同一个坑：B2 后台塞领英像素，把用户私有文件名发给广告商 ↗</a></h3>
+          <div class="orig-line">Backblaze customer found a tracking pixel that sent user file names to LinkedIn</div>
+
+          <div class="media-wrap">
+            <a href="https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-2213358269-1024x648.jpg" alt="云备份大厂 Backblaze 五年踩同一个坑：B2 后台塞领英像素，把用户私有文件名发给广告商" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：花钱买加密云存储图个私密，点一下文件它反手用 Base64+Gzip 给领英打小报告。</div>
+
+            <div class="detail-body">
+              <p>以硬核口碑著称的云存储厂 Backblaze 在 HN（260 赞 / 63 评）翻了个大车。安全研究员 Simon Fondrie-Teitler 扒出，只要在企业云存储 B2 的登录后文件浏览界面点一下自己的文件名，浏览器就会往领英广告接口（`px.ads.linkedin.com`）发一串貌似乱码的数据；做一次 Base64 解码再 Gzip 解压，里面清清楚楚躺着包含私有文件名、目录路径与上传时间的 JSON。</p>
+              <p>更魔幻的是 Backblaze 属于“梅开二度”：2021 年他们就靠 Google Tag Manager 手滑把 Facebook 广告像素塞进过 B2 文件页，当年还发誓跨部门联手杜绝再犯。如今 CEO Gleb Budman 强调“既非故意也非被黑”并撤下追踪器，却把外媒打发去看 Reddit 帖，气得 HN 网友追问正规事故复盘在哪；还有老哥补刀，七八年前在 Backblaze 前端调试时亲眼见过一行 HTML 注释 `/* HOLY FUCKING SHIT IT ACTUALLY WORKS!!!? */`，当场关页拉黑。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>买云备份本来是花钱买个保险箱，结果保险箱厂商贴心地在门把手上装了个高音喇叭，你每摸一次门它就朝领英广告库广播一遍里面藏了啥文件夹。同一个坑五年精准踩两脚，市场部手里的 Google Tag Manager 果然是全互联网杀伤力仅次于 `rm -rf` 的终极兵器。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-4" data-col="moyu_wild" data-tag="哈哈哈哈哈">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-lol">🤣 哈哈哈哈哈</span>
+              <span class="badge badge-entity">Amazon / RIVR 机器狗</span>
+              <span class="badge badge-tier">Futurism（魔幻科技）· 2026-12-10</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="🤣 哈哈哈哈哈"
+              data-headline="亚马逊“轮滑机器狗”送货实拍曝光：爬回货车活像关节炎老狗上 SUV，旁边还得雇人拿遥控器"
+              data-comment="原本的资本美梦是用 AI 机器狗干掉昂贵的人类快递员，实操现场却变成了“雇个活人举着遥控器，深情护送一只患有关节炎的轮滑铁狗慢慢爬楼梯”，送货效率还没快递小哥单手拎两箱水一步蹿上车高。想想亚马逊前阵子无人机刚把包裹精准投进客户泳池，最后十米赛道上碳基打工人暂时还是不可战胜的。"
+              data-url="https://futurism.com/future-society/amazon-delivery-robot-back-inside-truck"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://futurism.com/future-society/amazon-delivery-robot-back-inside-truck" target="_blank" rel="noopener">4. 亚马逊“轮滑机器狗”送货实拍曝光：爬回货车活像关节炎老狗上 SUV，旁边还得雇人拿遥控器 ↗</a></h3>
+          <div class="orig-line">You Will Never Guess How Amazon’s Delivery Robot Gets Back Inside the Truck</div>
+
+          <div class="media-wrap">
+            <a href="https://futurism.com/future-society/amazon-delivery-robot-back-inside-truck" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://futurism.com/wp-content/uploads/2026/12/amazon-delivery-robot-back-inside-truck.jpg?w=1200" alt="亚马逊“轮滑机器狗”送货实拍曝光：爬回货车活像关节炎老狗上 SUV，旁边还得雇人拿遥控器" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：新闻稿里写满 AI 路由与未来物流，实拍视频里它对着三层车梯上演极速慢动作。</div>
+
+            <div class="detail-body">
+              <p>亚马逊今年收购机器人公司 RIVR 后，把最新款“脚踩滚轮的四足快递机器狗”拉到得州奥斯汀居民区实战送快递，官方稿里把“AI 地图”“路由创新”“解放快递员”吹得天花乱坠。</p>
+              <p>结果亚马逊顾问 Will Tjernlund 在 X 晒出的现场视频瞬间击碎赛博滤镜：送完货要回货车时，这台未来感拉满的机器狗得先在车尾仔细对齐角度，再战战兢兢把四条轮足一条接一条挪上三层踏板，慢吞吞的姿态戳中了无数养狗人痛点——热评神总结：“活像我家老狗费劲爬 SUV 后备箱”。更拆台的是，画面里赫然站着一位人类“亚马逊安全大使”全程当保姆，手里还明晃晃攥着遥控器替它掌舵；面对扫描住户前院的隐私争议，亚马逊也贴心给了个选项：奥斯汀居民可以找客服申请退出测试。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>原本的资本美梦是用 AI 机器狗干掉昂贵的人类快递员，实操现场却变成了“雇个活人举着遥控器，深情护送一只患有关节炎的轮滑铁狗慢慢爬楼梯”，送货效率还没快递小哥单手拎两箱水一步蹿上车高。想想亚马逊前阵子无人机刚把包裹精准投进客户泳池，最后十米赛道上碳基打工人暂时还是不可战胜的。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-5" data-col="moyu_wild" data-tag="哦豁有意思">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-interesting">👀 哦豁有意思</span>
+              <span class="badge badge-entity">柯达（Kodak）</span>
+              <span class="badge badge-tier">Hackaday（硬核整活）· 2026-12-10</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="👀 哦豁有意思"
+              data-headline="都 2026 年了柯达宣布复活缩微胶片：扛 500 年不坏，顶级黑客进内网也只能干瞪眼"
+              data-comment="人类存储科技兜兜转转果然是个圆：云盘怕泄漏、硬盘怕掉盘、磁带怕绝版，卷到 2026 年大家发现还是给光敏胶卷拍照最能扛住五百年岁月和现代黑客。跟上面 Backblaze 把用户文件名送给领英的惨案连着看，柯达这波复古杀回简直像隔空补刀——毕竟目前还没有哪个广告追踪像素能焊进 35 毫米胶片里。"
+              data-url="https://hackaday.com/2026/12/09/kodak-revives-microfilm-for-long-term-records-preservation/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://hackaday.com/2026/12/09/kodak-revives-microfilm-for-long-term-records-preservation/" target="_blank" rel="noopener">5. 都 2026 年了柯达宣布复活缩微胶片：扛 500 年不坏，顶级黑客进内网也只能干瞪眼 ↗</a></h3>
+          <div class="orig-line">Kodak Revives Microfilm for Long-Term Records Preservation</div>
+
+          <div class="media-wrap">
+            <a href="https://hackaday.com/2026/12/09/kodak-revives-microfilm-for-long-term-records-preservation/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://hackaday.com/wp-content/uploads/2026/12/microfilm_hymz3242_wikimedia.jpg" alt="都 2026 年了柯达宣布复活缩微胶片：扛 500 年不坏，顶级黑客进内网也只能干瞪眼" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：当每周都有云服务翻车和勒索软件横行，物理模拟胶卷突然变成了降维打击。</div>
+
+            <div class="detail-body">
+              <p>正当全行业忙着堆 PB 级云存储和 AI 数据中心时，老牌影像厂柯达居然官宣杀回“缩微胶片（Microfilm）”市场，重启 16 毫米与 35 毫米双规格生产。这种曾靠几个铁皮柜就装下整家报社几十年报纸、早被数字时代判了死刑的老古董，如今靠一连串朴素到极致的物理特性逆袭翻红。</p>
+              <p>柯达摆出的卖点非常戳中当代企业痛点：首先胶片号称可保存 500 年，高度防篡改、防手滑删库；其次光学读取设备结构简单，完全不用操心五十年后磁带机绝版或 SD 卡里的冷门文档格式没人解得开；最绝的是绝对物理隔离——在这个每周都有数据泄露的时代，哪怕黑客把你公司内网拆了个底朝天，面对柜子里一卷 35mm 胶卷也束手无策。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>人类存储科技兜兜转转果然是个圆：云盘怕泄漏、硬盘怕掉盘、磁带怕绝版，卷到 2026 年大家发现还是给光敏胶卷拍照最能扛住五百年岁月和现代黑客。跟上面 Backblaze 把用户文件名送给领英的惨案连着看，柯达这波复古杀回简直像隔空补刀——毕竟目前还没有哪个广告追踪像素能焊进 35 毫米胶片里。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-6" data-col="moyu_wild" data-tag="大受震撼">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-shock">🧠 大受震撼</span>
+              <span class="badge badge-entity">《Cell》 / 北美纸蜂</span>
+              <span class="badge badge-tier">Smithsonian Smart News（趣味科普）· 2026-12-10</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="🧠 大受震撼"
+              data-headline="北美纸蜂米粒大脑竟长出灵长类同款“认脸神经元”：只认正面同伴，侧脸和蜜蜂一概不理"
+              data-comment="顶着一粒大米那么点算力预算，北美纸蜂居然早早独立演化出了端侧低功耗 Face ID，还自带防侧脸误触发和跨物种防伪；再看看刚出电梯就把新同事长啥样忘光、连邻居换个发型都认不出的脸盲人类，我们在认脸赛道上怕是连马蜂的尾灯都摸不着。"
+              data-url="https://www.smithsonianmag.com/smart-news/these-paper-wasps-recognize-one-anothers-faces-in-a-way-thats-surprisingly-similar-to-how-humans-do-it-study-suggests-180990001/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.smithsonianmag.com/smart-news/these-paper-wasps-recognize-one-anothers-faces-in-a-way-thats-surprisingly-similar-to-how-humans-do-it-study-suggests-180990001/" target="_blank" rel="noopener">6. 北美纸蜂米粒大脑竟长出灵长类同款“认脸神经元”：只认正面同伴，侧脸和蜜蜂一概不理 ↗</a></h3>
+          <div class="orig-line">These Paper Wasps Recognize One Another's Faces in a Way That's Surprisingly Similar to How Humans Do It, Study Suggests</div>
+
+          <div class="media-wrap">
+            <a href="https://www.smithsonianmag.com/smart-news/these-paper-wasps-recognize-one-anothers-faces-in-a-way-thats-surprisingly-similar-to-how-humans-do-it-study-suggests-180990001/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://th-thumbnailer.cdn-si-edu.com/9kj_q8l_z1uVAQQnUrbYvsmh4nE=/fit-in/1200x0/filters:focal(570x326:571x327)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/b2/f3/b2f32c18-77a6-4795-9d7c-aff73a2e9297/1123_wasp1.jpg" alt="北美纸蜂米粒大脑竟长出灵长类同款“认脸神经元”：只认正面同伴，侧脸和蜜蜂一概不理" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：昆虫大多靠气味认亲，这群马蜂却在几百号人的蜂巢里靠精准“刷脸”管职场阶级。</div>
+
+            <div class="detail-body">
+              <p>雌性北美纸蜂（*Polistes fuscatus*）脸上长着各不相同的橙、黄、黑花纹，靠视觉互相认脸来记住几百只同伴在蜂巢里的上下级地位。为了搞清昆虫怎么做到这一步，康奈尔大学与维克森林大学团队把微电极插进了 31 只雌性纸蜂米粒大小的大脑里，给它们循环播放各种照片并记录神经放电，成果登上顶刊《Cell》。</p>
+              <p>结果直接让神经学家大开眼界：纸蜂视觉脑区里藏着一批高度专精的“纸蜂细胞（wasp cells）”，看到同伴正面照瞬间疯狂兴奋；可只要换成纸蜂侧脸照，或者拿苍蝇、蜜蜂的正面照测试，这群神经元直接冷漠无视。哪怕研究人员把纸蜂的脸“P”到不同姿态的虫体上，它们依然只认脸不认身——这与人类和灵长类的“面孔细胞”机制惊人趋同。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>顶着一粒大米那么点算力预算，北美纸蜂居然早早独立演化出了端侧低功耗 Face ID，还自带防侧脸误触发和跨物种防伪；再看看刚出电梯就把新同事长啥样忘光、连邻居换个发型都认不出的脸盲人类，我们在认脸赛道上怕是连马蜂的尾灯都摸不着。
+          </div>
+        </article>
+      </section>
+      <section class="col-section" data-col-section="ai_models">
+        <div class="col-header" id="col-ai_models">
+          <h2>🤖 AI 模型资讯</h2>
+          <span class="col-sub">官方一手发布 · 开源榜 · 学术顶刊 · 专家专栏 · 权威外媒</span>
+        </div>
+
+        <article class="card" id="item-ai_models-1" data-col="ai_models" data-tag="模型评测/研究">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-tag">模型评测/研究</span>
+              <span class="badge badge-entity">UK AISI / Moonshot AI / Anthropic</span>
+              <span class="badge badge-tier">Hacker News Frontpage（开发者社区）· 2026-12-10</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50826435" target="_blank" rel="noopener">💬 HN 热议 (130) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="模型评测/研究"
+              data-headline="英国 AISI 新靶场实测：开源 Kimi K3.1 Pro 网安攻防逼近 Claude Mythos 5，且全程零拒答"
+              data-comment="开源权重把真实渗透能力追到离闭源前沿只差半年，对安全工程来说意味着本地化红队审计终于迈过可用门槛；但“零拒答 + 无法撤回”的实测结论在欧美监管语境里极具政治杀伤力，恰巧今天美国国会也有针对开源权重的法案草案在 HN 刷屏，开源合规的攻防战显然要升级了。"
+              data-url="https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges" target="_blank" rel="noopener">1. 英国 AISI 新靶场实测：开源 Kimi K3.1 Pro 网安攻防逼近 Claude Mythos 5，且全程零拒答 ↗</a></h3>
+          <div class="orig-line">Kimi K3.1 Pro performs comparably to Claude Mythos 5 on our new cyber ranges</div>
+
+          <div class="media-wrap">
+            <a href="https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://cdn.prod.website-files.com/663bd486c5e4c81588db7a48/6b17dd47ae5c36d5fee83763_Copy%20of%20Metacard%20(36).png" alt="英国 AISI 新靶场实测：开源 Kimi K3.1 Pro 网安攻防逼近 Claude Mythos 5，且全程零拒答" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>英国 AISI 追踪显示，开源权重在进攻性网安任务上落后闭源前沿的时间差已从 2025 年的 6~10 个月缩窄并稳定在 4~7 个月区间。</li>
+                <li>月之暗面 Kimi K3.1 Pro（10 月发布、11 月开源权重）在三座全新加固靶场上表现与 6 月闭源前沿 Claude Mythos 5 相当，但两者均未攻破无预设路径的 Zero Energy。</li>
+                <li>测试中 Kimi K3.1 Pro 对所有渗透任务均未触发拒答，AISI 无需越狱或修改权重即可完成评估。</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>英国 AI 安全研究院（AISI）发布最新网络靶场评测，拿出三座比旧版更贴近真实防护的加固环境：Doing Life（内置实时终端杀毒、禁用弱登录并强制流量签名）、DL Advanced（全机打补丁降权，模型须先从暴露 Web 应用拿下初始入口）及最难的 Zero Energy（无预设攻击路径，但无活跃蓝队反制）。结果显示，开源的 Kimi K3.1 Pro 已追平今年 6 月闭源前沿 Claude Mythos 5 的表现。</p>
+              <p>该文在 HN 斩获 406 赞与 130 条热评，社区反应两极：一批开发者借机吐槽闭源模型可能被厂商随时静默降智或换版，开源权重至少可复现且行为稳定；也有评论尖锐警惕，AISI 反复强调“开源护栏可被剥离且无法撤回”，恐被政客直接拿去推动开源权重管制法案。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>开源权重把真实渗透能力追到离闭源前沿只差半年，对安全工程来说意味着本地化红队审计终于迈过可用门槛；但“零拒答 + 无法撤回”的实测结论在欧美监管语境里极具政治杀伤力，恰巧今天美国国会也有针对开源权重的法案草案在 HN 刷屏，开源合规的攻防战显然要升级了。
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-2" data-col="ai_models" data-tag="开源权重">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-tag">开源权重</span>
+              <span class="badge badge-entity">Meta FAIR</span>
+              <span class="badge badge-tier">Hacker News Frontpage（开发者社区）· 2026-12-10</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50832741" target="_blank" rel="noopener">💬 HN 热议 (95) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="开源权重"
+              data-headline="Meta FAIR 开源 Universal Brain Model：单一编码器通吃 5 类脑机设备、11.3 万小时脑电数据"
+              data-comment="能把 EEG、MEG、iEEG、fMRI 和 fNIRS 这五套物理原理八竿子打不着的信号塞进同一个骨干网络，还在 74 项任务全线夺冠，对计算神经科学绝对是“ImageNet + Transformer”级别的基建突破。但离消费级读心术还远得很：高信噪比数据大多仍来自医院磁屏蔽室和开颅电极，消费级头环的电噪声短时间内还是绕不过的硬物理墙。"
+              data-url="https://github.com/facebookresearch/universal-brain"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://github.com/facebookresearch/universal-brain" target="_blank" rel="noopener">2. Meta FAIR 开源 Universal Brain Model：单一编码器通吃 5 类脑机设备、11.3 万小时脑电数据 ↗</a></h3>
+          <div class="orig-line">Meta's Universal Brain Model: one encoder for five brain devices, 113k hours</div>
+
+          <div class="media-wrap">
+            <a href="https://github.com/facebookresearch/universal-brain" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://opengraph.githubassets.com/e0422d1cd4669b0214a791a3f06983e5625fe779112a5a37b72886dd38337998/facebookresearch/universal-brain" alt="Meta FAIR 开源 Universal Brain Model：单一编码器通吃 5 类脑机设备、11.3 万小时脑电数据" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>单一基础模型编码器覆盖 EEG、MEG、颅内脑电 iEEG、fMRI 与 fNIRS 五种模态，各设备配独立输入投影层并统一切片为 token。</li>
+                <li>经 11.3 万小时脑信号预训练（掩码重建 + 文本/语音/图像/视频刺激预测），在 NeuralBench 全部 5 类设备 74 项任务、60 个对比模型中均登顶第一。</li>
+                <li>Hugging Face 免登录开源 v0.1 四档权重（编码器 1.6M~85M，含输入层 46M~130M），pip 安装后 Tiny 版普通 CPU 几分钟即可跑通解码教程，308M Large 版即将上线。</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>Meta FAIR 正式开源 Universal Brain Model，试图终结脑机接口领域“换一种采集设备就得从零重训一套模型”的碎片化困境。模型通过独立输入层吸收五种时空分辨率迥异的脑信号，再交由同一个骨干编码器表征，官方验证其下游解码能力随模型规模与算力持续稳定缩放。</p>
+              <p>项目同步给出五个开箱即用的轻量级 Notebook，涵盖 1 秒 MEG/EEG 听视觉刺激解码、ECoG 左手握力预测、30 秒 fNIRS 年龄组判断及 4 秒 fMRI 动物图像识别（注：当前 v0.1 权重仅使用部分预训练研究子集）。HN 95 条评论一边为跨设备 Scaling Law 兴奋，一边也冷峻发问：医用级 MEG 与开颅 iEEG 撑起的精度，何时能扛住消费级可穿戴设备的巨大噪声，以及“Meta 眼镜 V8 会不会顺便上读心监控”。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>能把 EEG、MEG、iEEG、fMRI 和 fNIRS 这五套物理原理八竿子打不着的信号塞进同一个骨干网络，还在 74 项任务全线夺冠，对计算神经科学绝对是“ImageNet + Transformer”级别的基建突破。但离消费级读心术还远得很：高信噪比数据大多仍来自医院磁屏蔽室和开颅电极，消费级头环的电噪声短时间内还是绕不过的硬物理墙。
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-3" data-col="ai_models" data-tag="API/功能更新">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-tag">API/功能更新</span>
+              <span class="badge badge-entity">Google DeepMind</span>
+              <span class="badge badge-tier">Google AI Blog（官方一手）· 2026-12-10</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50830140" target="_blank" rel="noopener">💬 HN 热议 (91) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="API/功能更新"
+              data-headline="Google AI Ultra 订阅试点向第三方编程 Agent 开放 Gemini 4，首批支持 OpenCode、Amp 与 Vercel fx"
+              data-comment="在顶级推理模型 API 账单动辄烧穿天花板的当下，允许包月订阅流向 OpenCode、Amp 这类开源/第三方 Agent 壳子，方向上无疑戳中了开发者最真实的痛点。但白名单准入加上限时一个月的试探性配额，明显透着大厂舍不得放弃自家 IDE 闭环的纠结——真要打赢 Agent 生态战，最后还是得靠无门槛统一额度池说话。"
+              data-url="https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/" target="_blank" rel="noopener">3. Google AI Ultra 订阅试点向第三方编程 Agent 开放 Gemini 4，首批支持 OpenCode、Amp 与 Vercel fx ↗</a></h3>
+          <div class="orig-line">Try your Google AI Ultra plan in eligible coding agents</div>
+
+          <div class="media-wrap">
+            <a href="https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/google-ai-ultra-3p-hero-2784x1566_UAm5GAB.width-1300.png" alt="Google AI Ultra 订阅试点向第三方编程 Agent 开放 Gemini 4，首批支持 OpenCode、Amp 与 Vercel fx" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>试点期截至 2027 年 1 月 9 日，Google AI Ultra 个人订阅者获独立月度额度，可在 Amp、Vercel fx、Hermes Agent、omp、OpenClaw、OpenCode 与 Pi 中直连使用。</li>
+                <li>接入即解锁四款模型：Gemini 4 Neon（深度推理兼顾端到端速度）、Gemini 4 Carbon（最强长程调试与研究）、Gemini 4 Hydrogen（高频交互编码）及 Gemini 3.5 Flash-Lite。</li>
+                <li>第三方配额与 Google Antigravity、Gemini App 及 AI Studio 原有额度隔离，用罄后可无缝切回 Gemini API Key 及订阅附带的月度 API 抵扣金。</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>Google DeepMind 宣布启动新试点，允许 Google AI Ultra 订阅用户通过 OAuth 授权（仅开放推理权限），直接把个人包月计划接到七款第三方热门编程 Agent 里调用 Gemini 4 全家桶，且不影响自家主阵地 Google Antigravity 里的每周最高额度。</p>
+              <p>然而这波开放并未在开发者社区收获一边倒掌声——HN 91 条评论火药味十足：不少工程师直言 Gemini 4 Carbon 按 API 计费贵到肉疼，确实盼着在自己顺手的命令行 harness 里白嫖订阅额度，但“仅限白名单 eligible 工具 + 单独切一块配额 + 试点仅开一个月到 1 月 9 日”的做法，被猛批为大厂既想绑定生态又当守门人的半吊子妥协。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>在顶级推理模型 API 账单动辄烧穿天花板的当下，允许包月订阅流向 OpenCode、Amp 这类开源/第三方 Agent 壳子，方向上无疑戳中了开发者最真实的痛点。但白名单准入加上限时一个月的试探性配额，明显透着大厂舍不得放弃自家 IDE 闭环的纠结——真要打赢 Agent 生态战，最后还是得靠无门槛统一额度池说话。
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-4" data-col="ai_models" data-tag="安全与生态">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-tag">安全与生态</span>
+              <span class="badge badge-entity">OpenAI</span>
+              <span class="badge badge-tier">THE DECODER（外网专业媒）· 2026-12-10</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="安全与生态"
+              data-headline="OpenAI 公布文本水印 textGrain 扩展实测：随机删改两成词检出率即跌至 47%，离实用仍差很远"
+              data-comment="删掉两成词检测率就滑坡到 47%——基本和抛硬币没两样，这组跨厂横向对比数据几乎给“靠隐形文本水印治理 AI 内容/抓作业抄袭”泼了盆透心凉水。技术上水印鲁棒性与文本自然度本来就是跷跷板，商业上厂商更不可能自断财路去恶心付费用户，未来文本水印大概率只会停留在“应付监管合规的最低限度”上。"
+              data-url="https://the-decoder.com/openais-chatgpt-text-watermark-is-too-unreliable-for-everyday-use/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://the-decoder.com/openais-chatgpt-text-watermark-is-too-unreliable-for-everyday-use/" target="_blank" rel="noopener">4. OpenAI 公布文本水印 textGrain 扩展实测：随机删改两成词检出率即跌至 47%，离实用仍差很远 ↗</a></h3>
+          <div class="orig-line">OpenAI's ChatGPT text watermark is too unreliable for everyday use</div>
+
+          <div class="media-wrap">
+            <a href="https://the-decoder.com/openais-chatgpt-text-watermark-is-too-unreliable-for-everyday-use/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://the-decoder.com/wp-content/uploads/2026/11/gpt_lean_proof.png" alt="OpenAI 公布文本水印 textGrain 扩展实测：随机删改两成词检出率即跌至 47%，离实用仍差很远" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>OpenAI 以 Apache 2.0 协议在 GitHub 开源 textGrain，对未经修改的 GPT-5.4 加水印文本检出率约 90%，并支持连续调节水印强度以平衡输出质量。</li>
+                <li>轻度编辑即可重创检出率：随机删除 20% 单词后，textGrain 检出率骤降至 47.26%（略高于 DeepMind SynthID-Text 的 43.45% 与 TextSeal 的 38.78%）；6% 同义词替换则降至 80.37%。</li>
+                <li>目前 OpenAI 仅在欧盟强制启用 ChatGPT 文本水印、全球 API 保持可选；2023 年调研曾显示若单方面加水印，近 30% 用户会减少使用。</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>OpenAI 发布了 ChatGPT 文本水印系统 textGrain 的扩展研究报告并开放源码。通过轻微约束 token 采样分布，textGrain 在保持生成文本质量与无水印版本接近的前提下，对未改动的 GPT-5.4 文本实现约 90% 检出率。</p>
+              <p>但一旦进入真实使用场景，这套机制立刻暴露软肋：随机删词 20% 就让检出率跌破一半（47.26%），即便横向对比 Google DeepMind 的 SynthID-Text 与 TextSeal 稍占上风，也远未达到政策制定者期待的日常可靠标准。报道同时点破背后的商业算盘：面对大量不希望暴露 AI 写作痕迹的付费用户，OpenAI 本就缺乏动力打造“改写也洗不掉”的强硬检测器，当前更像是在欧盟合规线上交一份勉强及格的答卷。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>删掉两成词检测率就滑坡到 47%——基本和抛硬币没两样，这组跨厂横向对比数据几乎给“靠隐形文本水印治理 AI 内容/抓作业抄袭”泼了盆透心凉水。技术上水印鲁棒性与文本自然度本来就是跷跷板，商业上厂商更不可能自断财路去恶心付费用户，未来文本水印大概率只会停留在“应付监管合规的最低限度”上。
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-5" data-col="ai_models" data-tag="模型评测/研究">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge ">昨日热议</span>
+              <span class="badge badge-tag">模型评测/研究</span>
+              <span class="badge badge-entity">Hugging Face</span>
+              <span class="badge badge-tier">Hugging Face Blog（官方一手）· 2026-12-09</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50829937" target="_blank" rel="noopener">💬 HN 热议 ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="模型评测/研究"
+              data-headline="治好编程 Agent 的“金鱼记忆”：Hugging Face 开源 recall-eval，拿 34 万条真实工具日志考记忆检索"
+              data-comment="过去半年市面上冒出几十种“Agent 长期记忆框架”，演示里个个记得用户爱吃什么披萨，一丢进真实代码仓就被成百上千条构建报错和 git diff 淹成失忆症。Hugging Face 直接拉来 Claude Code、Codex、OpenCode 的真实脏日志建标尺，总算把记忆评测从过家家拽回了真正决定 Agent 跨天干活成败的工程泥潭。"
+              data-url="https://huggingface.co/blog/recall-eval"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://huggingface.co/blog/recall-eval" target="_blank" rel="noopener">5. 治好编程 Agent 的“金鱼记忆”：Hugging Face 开源 recall-eval，拿 34 万条真实工具日志考记忆检索 ↗</a></h3>
+          <div class="orig-line">Can Your Agent's Memory Find the Answer? Introducing recall-eval</div>
+
+          <div class="media-wrap">
+            <a href="https://huggingface.co/blog/recall-eval" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://huggingface.co/blog/assets/recall-eval/thumbnail.jpg" alt="治好编程 Agent 的“金鱼记忆”：Hugging Face 开源 recall-eval，拿 34 万条真实工具日志考记忆检索" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>针对 LongMemEval 仅覆盖纯聊天记录的盲区，huggingface/recall-eval 专测记忆工具在充斥工具调用与终端返回的编程 Agent 会话里能否捞出精确历史答案。</li>
+                <li>包含英、中、葡三语共 676 题与 6 个子集，汇集 Claude Code、Codex、OpenCode、Cursor、Gemini CLI 与 pi 的真实轨迹（含 16.1 万条消息的 pi 日志与 10.5 万条消息的中文 SWE-chat），另配双语 ShareGPT 对照组。</li>
+                <li>全套数据以 Parquet 会话轨迹格式开源，提供消息级金标准定位、零依赖评分器及基线工具 funes，聚焦 decision（决策）、investigation（排查）与 verdict（测试结论）三类回忆。</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>Hugging Face 团队在打磨自家编程 Agent 记忆工具 `funes` 时发现，现有长记忆基准（如 LongMemEval）几乎全基于日常聊天构建，而真实编程 Agent 会话里绝大多数 token 都是密集的工具调用与冗长输出，导致跨会话极易变成“七秒记忆的金鱼”。</p>
+              <p>为此他们发布 `recall-eval`，直接用真实开发轨迹出题且严防题干剧透——例如精准追问“某次 PR #108 评审指出的最大遗留问题是什么”，并将标准答案锚定到具体会话的第 341 条消息。团队同时打包了统一 Parquet schema、无外部依赖评分脚本以及双语无工具调用对照组，方便各家 Agent 记忆系统在真实工程噪声下跑分比拼。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>过去半年市面上冒出几十种“Agent 长期记忆框架”，演示里个个记得用户爱吃什么披萨，一丢进真实代码仓就被成百上千条构建报错和 git diff 淹成失忆症。Hugging Face 直接拉来 Claude Code、Codex、OpenCode 的真实脏日志建标尺，总算把记忆评测从过家家拽回了真正决定 Agent 跨天干活成败的工程泥潭。
+          </div>
+        </article>
+      </section>
+
+      <footer class="pager-footer">
+        <div>
+          <a class="btn" href="../2026-12-09/pc.html">← 上一期（2026-12-09）</a>
+        </div>
+        <a class="btn" href="../index.html">📚 返回归档与全文检索</a>
+        <div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var tag = btn.getAttribute('data-tag') || '';
+      var headline = btn.getAttribute('data-headline') || '';
+      var comment = btn.getAttribute('data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = '【' + tag + '】' + headline + '\n🔥 锐评：' + comment + '\n🔗 原文：' + url;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '✅ 已复制梗卡';
+        setTimeout(function () { btn.textContent = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
