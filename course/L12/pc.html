@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L12｜平移等变性的几何撒谎——极坐标（R-theta）与正弦空间（u-v）上的度规畸变 - 深度学习第一性原理与底层机理微课</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1e1b4b;
+      --body-text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --indigo-mid: #312e81;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f5f5f4;
+      --sandpit-bg: #18181b;
+      --sandpit-fg: #f4f4f5;
+      --topbar-bg: linear-gradient(135deg, #1e1b4b, #312e81 65%, #3730a3);
+      --topbar-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #e2e8f0;
+      --body-text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --indigo-mid: #7c8cf8;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --sandpit-bg: #0a0d16;
+      --sandpit-fg: #dce3ee;
+      --topbar-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --topbar-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--body-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.8;
+    }
+    a { color: var(--indigo); }
+    .topbar {
+      background: var(--topbar-bg);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-bottom: 4px solid var(--topbar-border);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .kicker {
+      font-size: 13px;
+      color: #fed7aa;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .topbar h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+    .nav-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+    }
+    .pill.accent { background: #c2410c; border-color: #c2410c; }
+    .layout {
+      max-width: 1240px;
+      margin: 26px auto 64px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .sidebar h3 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .toc-item {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--body-text);
+      text-decoration: none;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .toc-item:hover { background: var(--soft); color: var(--terra); }
+    .meta-card {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(30, 27, 75, 0.03);
+    }
+    .section-card.sec-sandpit { border-left: 5px solid #4338ca; }
+    .section-card.sec-radar { border-left: 5px solid #c2410c; background: var(--terra-soft); }
+    .section-card.sec-question { border-left: 5px solid #0f766e; }
+    .section-card h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .section-body p { margin: 10px 0; }
+    .section-body code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9em;
+    }
+    .code-sandpit {
+      background: var(--sandpit-bg);
+      color: var(--sandpit-fg);
+      padding: 16px 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      margin: 14px 0;
+      padding: 10px 14px;
+      background: var(--soft);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    blockquote {
+      margin: 12px 0;
+      padding: 12px 16px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 10px 10px 0;
+    }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .pager a {
+      text-decoration: none;
+      color: var(--body-text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块二：物理世界与张量表征——电磁信号统计、复数相位与流形错配</div>
+        <h1>第 12 讲：平移等变性的几何撒谎——极坐标（R-theta）与正弦空间（u-v）上的度规畸变</h1>
+        <div style="font-size:13.5px;color:#e0e7ff;">
+          第 12 / 45 讲 · 发布日期 2026-12-10 · 约 12 分钟（5415 字）
+        </div>
+      </div>
+      <div class="nav-pills">
+        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
+        <a class="pill" href="../index.html">🏫 课程总首页</a>
+        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
+        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h3>本讲六大板块</h3>
+      
+      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      
+      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      
+      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      
+      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      
+      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      
+      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      
+
+      <div class="meta-card">
+        <div><strong>一句话带走</strong></div>
+        <p style="margin:6px 0 10px;">极坐标切向按RΔθ扇形膨胀；相控阵波束仅在正弦(u,v)空间平移不变，(θ,φ)卷积会遭雅可比剪切与外漂。</p>
+        <div><strong>前置依赖讲次</strong></div>
+        <p style="margin:4px 0 0;">无（开篇起点）</p>
+        
+      </div>
+    </aside>
+
+    <div>
+      
+      <section id="sec-1" class="section-card ">
+        <h2>【上期回扣 · 30 秒揭秘】</h2>
+        <div class="section-body"><p>本讲为零前置依赖（<code>dependencies: []</code>）插播专题；第 5 讲留下的方差冻结与归约抖动谜题仍由主线游标保留，将在第 6 讲揭晓。前五讲拆解了有限比特算术，今起进入模块二：把雷达回波装进二维矩阵 <code>X[i, j]</code> 喂给 <code>Conv2d</code> 时，代码已默认格点服从平直欧氏几何——这在 <code>(R, theta)</code> 与 <code>(theta, phi)</code> 网格上是个谎言。</p></div>
+      </section>
+      
+      <section id="sec-2" class="section-card ">
+        <h2>【案发现场 · 诡异现象】</h2>
+        <div class="section-body"><p>你训练了一个相控阵卷积检测与测角网络：在法线 <span class="math-inline">$\theta = 0^\circ$</span> 附近检出极稳、测角达亚度级；波束电扫到 <span class="math-inline">$\theta = 60^\circ$</span> 边缘，漏检率却翻倍且测角系统性外漂 <span class="math-inline">$+2^\circ \sim +3^\circ$</span>。另一边，极坐标 B 显（<span class="math-inline">$R\text{-}\theta$</span> 矩阵）上近距占数百像素的舰船到远距缩成单列；你干脆把原始回波双线性插值成笛卡尔 <code>(x, y)</code> 图像喂网，结果远距单波束点目标全被糊成弯曲“香蕉弧”，虚警暴涨！盲目堆空洞卷积或数据增强收效甚微：<strong>当张量坐标系的物理度规本身在弯曲拉伸时，标准卷积的“平移等变性”早已从根上坍塌。</strong></p></div>
+      </section>
+      
+      <section id="sec-3" class="section-card ">
+        <h2>【白板拆解 · 第一性原理】</h2>
+        <div class="section-body"><p>标准二维离散卷积在全图共享权重模板：<span class="math-inline">$(f * k)[i, j] = \sum_{m, n} f[i - m,\; j - n]\, k[m, n]$</span>。
+<strong>【严格数学定理】</strong> 权重共享等价于要求算子与欧氏平移群 <span class="math-inline">$(\mathbb{R}^2, +)$</span> 交换：无论目标移到何处，局部物理形态与格点跨度必须恒等，即空间度规张量处处平直 <span class="math-inline">$G = I_2$</span>（<span class="math-inline">$ds^2 = dx^2 + dy^2$</span>，面积微元 <span class="math-inline">$dA = dx\,dy$</span>）。一旦映射到弯曲非均匀坐标，卷积核便在拿同一把尺子量两段物理长度截然不同的格子：</p>
+<ol>
+<li>
+<p><strong>极坐标 <span class="math-inline">$(R, \theta)$</span> 的扇形度规扩张（【严格微分几何】）</strong>
+   由 <span class="math-inline">$(x, y) = (R\cos\theta,\; R\sin\theta)$</span> 求全微分，得极坐标弧长与面积微元：
+   <div class="math-block">$$
+ds^2 = dR^2 + R^2\, d\theta^2, \qquad G(R) = \operatorname{diag}(1,\; R^2), \qquad dA = R\, dR\, d\theta
+$$</div>
+   均匀采样矩阵 <span class="math-inline">$(\Delta R, \Delta\theta)$</span> 径向步长 <span class="math-inline">$\Delta R = \frac{c}{2f_s}$</span> 恒定，切向物理步长 <span class="math-inline">$\Delta s_\theta(R) = R\,\Delta\theta$</span> 与单元物理面积均随 <span class="math-inline">$R$</span> 线性暴涨：横向尺寸 <span class="math-inline">$L$</span> 的刚性目标占方位像素数按 <span class="math-inline">$N_\theta(R) = \frac{L}{R\,\Delta\theta} \propto R^{-1}$</span> 坍缩；笛卡尔直线航迹亦弯曲为 <span class="math-inline">$R(\theta) = \frac{R_{\min}}{\cos(\theta - \theta_0)}$</span>，跨距离刚体运动根本不是索引平移。</p>
+</li>
+<li>
+<p><strong>相控阵 <span class="math-inline">$(\theta, \phi)$</span> vs 正弦空间 <span class="math-inline">$(u, v)$</span>（【带显式坐标约定的阵列电磁严格推论】）</strong>
+   设平面阵位于 <span class="math-inline">$x\text{-}y$</span> 面（法线 <span class="math-inline">$+z$</span>），俯仰角 <span class="math-inline">$\phi$</span> 为视线与水平 <span class="math-inline">$x\text{-}z$</span> 面夹角，方位角 <span class="math-inline">$\theta$</span> 为水平投影与 <span class="math-inline">$+z$</span> 夹角，则波矢在阵面双轴的方向余弦（正弦空间）为：
+   <div class="math-block">$$
+u = \sin\theta\cos\phi, \qquad v = \sin\phi \qquad (u^2 + v^2 \le 1\text{ 为可见空间})
+$$</div>
+   平面波在阵元 <span class="math-inline">$(m d_x, n d_y)$</span> 的相位 <span class="math-inline">$\exp\!\big(j\frac{2\pi}{\lambda}(m d_x u + n d_y v)\big)$</span> <strong>仅对 <span class="math-inline">$(u, v)$</span> 严格双线性</strong>！波束扫向 <span class="math-inline">$(u_0, v_0)$</span> 时，阵列方向图严格满足欧氏平移形式：
+   <div class="math-block">$$
+\text{AF}(u, v;\, u_0, v_0) = \sum_{m, n} w_{m, n}\, e^{j\frac{2\pi}{\lambda}[m d_x (u - u_0) + n d_y (v - v_0)]} = H(u - u_0,\; v - v_0)
+$$</div>
+   主副瓣形状与宽度仅在 <span class="math-inline">$(u, v)$</span> 域全局平移不变。若直接在均匀角度网格 <span class="math-inline">$(\theta, \phi)$</span> 卷积，雅可比矩阵与行列式为：
+   <div class="math-block">$$
+J(\theta, \phi) = \frac{\partial(u, v)}{\partial(\theta, \phi)} = \begin{bmatrix} \cos\theta\cos\phi &amp; -\sin\theta\sin\phi \\ 0 &amp; \cos\phi \end{bmatrix}, \qquad \det J = \cos\theta\cos^2\phi
+$$</div>
+   大倾角处波束面积按 <span class="math-inline">$1/\det J = \sec\theta\sec^2\phi$</span> 暴胀、非对角项 <span class="math-inline">$-\sin\theta\sin\phi$</span> 引入对角剪切，且由 <span class="math-inline">$\frac{d^2\theta}{du^2} = \frac{u}{(1 - u^2)^{3/2}} &gt; 0$</span>，<span class="math-inline">$u$</span> 域对称主瓣被拉成<strong>内侧陡峭、外侧长尾</strong>的非对称歪斑，诱发对称核定位外漂；同时据 <strong>【带理想余弦阵元投影假设的近似推导】</strong>，有效口径 <span class="math-inline">$A_{\text{eff}} = A_0\cos\psi$</span>（<span class="math-inline">$\cos\psi = \sqrt{1 - u^2 - v^2}$</span>）使双程回波功率跌落 <span class="math-inline">$20\log_{10}(\cos\psi)\text{ dB}$</span>。</p>
+</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-4" class="section-card sec-sandpit">
+        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+        <div class="section-body"><p>用两套可双向闭合验算的数字，直接量出“度规畸变”到底歪了多少：</p>
+<ol>
+<li><strong>沙盘一（极坐标 <span class="math-inline">$R\text{-}\theta$</span> 的 <code>10 倍</code> 坍缩）</strong>：取 <span class="math-inline">$\Delta R = 10\text{ m}$</span>、<span class="math-inline">$\Delta\theta = 0.01\text{ rad}$</span>，看一艘 <span class="math-inline">$20\text{ m} \times 100\text{ m}$</span> 舰船。近距 <span class="math-inline">$R_1 = 1000\text{ m}$</span> 时 <span class="math-inline">$\Delta s_\theta = 10\text{ m}$</span>（单元面积 <span class="math-inline">$100\text{ m}^2$</span>），船占 <strong><code>2 × 10</code> 像素</strong>；远距 <span class="math-inline">$R_2 = 10000\text{ m}$</span> 时 <span class="math-inline">$\Delta s_\theta = 100\text{ m}$</span>（单元面积 <span class="math-inline">$1000\text{ m}^2$</span>），同艘船骤缩为 <strong><code>2 × 1</code> 单列</strong>（反向核验：<span class="math-inline">$1 \times 100\text{ m} = 100\text{ m}$</span>）。近距 <code>3 × 9</code> 船体核到远距 <code>8/9</code> 权重吞入纯海杂波。</li>
+<li><strong>沙盘二（相控阵 <code>(60°, 30°)</code> 剪切与 <code>60°</code> 扫描 <code>+2.5°</code> 外漂）</strong>：
+   - <strong>二维雅可比求逆</strong>：代入 <span class="math-inline">$(\theta, \phi) = (60^\circ, 30^\circ)$</span> 得：
+     <div class="math-block">$$
+J = \begin{bmatrix} \frac{\sqrt{3}}{4} &amp; -\frac{\sqrt{3}}{4} \\ 0 &amp; \frac{\sqrt{3}}{2} \end{bmatrix}, \quad \det J = \frac{3}{8} = 0.375 \implies J^{-1} = \begin{bmatrix} \frac{4}{\sqrt{3}} &amp; \frac{2}{\sqrt{3}} \\ 0 &amp; \frac{2}{\sqrt{3}} \end{bmatrix} \approx \begin{bmatrix} 2.31 &amp; 1.15 \\ 0 &amp; 1.15 \end{bmatrix}
+$$</div>
+     双向核验 <span class="math-inline">$J \cdot J^{-1} = I_2$</span> 严格闭合！<span class="math-inline">$(u, v)$</span> 对称圆斑在 <span class="math-inline">$(\theta, \phi)$</span> 网格上面积暴胀 <span class="math-inline">$1/0.375 = \mathbf{2.67\text{ 倍}}$</span>、方位拉宽 <strong><code>2.31 倍</code></strong> 并叠加 <strong><code>+1.15 倍</code></strong> 斜向剪切。
+   - <strong>一维水平面（<span class="math-inline">$\phi = 0^\circ$</span>）外漂</strong>：设波束半宽 <span class="math-inline">$\delta_u = 0.10$</span>。法线处边界 <span class="math-inline">$\theta = \pm\arcsin(0.10) \approx \pm 5.74^\circ$</span>（宽 <span class="math-inline">$11.48^\circ$</span> 对称）。扫到 <span class="math-inline">$\theta_0 = 60^\circ$</span>（<span class="math-inline">$u_0 = 0.8660$</span>）时，<span class="math-inline">$u$</span> 域对称边界 <span class="math-inline">$u_\mp = [0.7660,\; 0.9660]$</span> 映射回 <span class="math-inline">$\theta$</span> 域裂变为 <strong><span class="math-inline">$[50.0^\circ,\; 75.0^\circ]$</span></strong>（双向核验：<span class="math-inline">$\sin 50^\circ \approx 0.7660$</span>，<span class="math-inline">$\sin 75^\circ \approx 0.9659$</span>）：总宽暴胀到 <strong><code>25.0°</code></strong>，内半宽 <strong><code>10.0°</code></strong> vs 外半宽 <strong><code>15.0°</code></strong>！对称核中点 <span class="math-inline">$(50.0^\circ + 75.0^\circ)/2 = \mathbf{62.5^\circ}$</span>，<strong>零噪声下硬生生漂出 <code>+2.5°</code> 误差</strong>，且双程功率跌去 <span class="math-inline">$20\log_{10}(\cos 60^\circ) = \mathbf{-6.02\text{ dB}}$</span>（幅度 <span class="math-inline">$1/2$</span>、功率 <span class="math-inline">$1/4$</span>）。</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">【沙盘1: R-θ 10x 坍缩 vs 盲目插值香蕉弧】         【沙盘2: u-v 对称圆斑 -&gt; θ-φ 歪斜与 +2.5° 外漂】
+  近 R=1km (Δsθ=10m) : [■■■■■■■■■■] (2×10 格)        u 域 (Δu=±0.10): 0.766 &lt;--- 0.866 ---&gt; 0.966 (对称)
+  远 R=10km(Δsθ=100m): [■]          (2×1  单列!)         │ arcsin(u) 拉伸 (secθ 暴胀 + d²θ/du² &gt; 0)
+  若前端把回波插值到(x,y): 远距单波束涂成弯弧:           ▼
+      ╭───╮ 1 像素点目标拉成 10+ 格香蕉弧+色噪!      θ 域裂变: 50.0° &lt;--10.0°-- 60°(真) ---15.0°---&gt; 75.0°
+                                                      对称中点 = 62.5° (零噪声外漂 +2.5°! 面积×2.67, 斜切+1.15)</code></pre></p></div>
+      </section>
+      
+      <section id="sec-5" class="section-card sec-radar">
+        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+        <div class="section-body"><p>为什么通用视觉里 <code>Conv2d</code> 的平移等变性几乎无感失效，照搬进雷达却在坐标几何上处处碰壁？</p>
+<ol>
+<li><strong>窄视场针孔相机的平直近似</strong>：常规相机视场半角 <span class="math-inline">$\alpha \le 20^\circ$</span>，透视投影 <span class="math-inline">$x_p = f\tan\alpha$</span> 的微分展宽 <span class="math-inline">$\sec^2 20^\circ \approx 1.13$</span> 倍，切向误差仅 <code>13%</code>；同深度刚体移动近似满足平面平移等变，几百像素级目标的尺度变化也可由多尺度金字塔吸收。</li>
+<li><strong>雷达的双坐标分层铁律</strong>：
+   - <strong>相控阵空域必须在 <span class="math-inline">$(u, v)$</span> 正弦空间卷积定位</strong>：<span class="math-inline">$\pm 60^\circ$</span> 电扫使 <span class="math-inline">$(\theta, \phi)$</span> 网格承受 <code>2 ~ 2.67</code> 倍面积膨胀、斜切与数度外漂。仅将波束网格、卷积与回归头建在均匀 <span class="math-inline">$(u, v)$</span> 平面，才能恢复 <span class="math-inline">$H(u - u_0, v - v_0)$</span> 严格平移等变性，末端再用 <span class="math-inline">$\arcsin$</span> 转回角度。
+   - <strong>极坐标 <span class="math-inline">$R\text{-}\theta$</span> 严禁“前端插值”或“后端忘度规”</strong>：雷达距离跨 <code>1 ~ 100 km</code>（切向度规跨 <strong>100 倍</strong>）。<strong>单帧点目标系统响应与独立热噪声天然在原生 <span class="math-inline">$(R, u)$</span> 传感器网格上保持同宽与独立同分布</strong>——前端把原始回波强行插值到笛卡尔 <code>(x, y)</code>，既把远距单点糊成弯曲香蕉弧，又把白噪声插成空间相关色噪直接击穿 CFAR 假设！反之，<strong>多帧直线航迹与扩展船体</strong>才服从 <code>(x, y)</code> 刚体对称性，必须在 <span class="math-inline">$(R, u)$</span> 抽完点级特征后再投影至 <code>(x, y)</code> BEV（或向核注入 <span class="math-inline">$R\,\Delta\theta$</span> 编码）。</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-6" class="section-card sec-question">
+        <h2>【老司机排障清单 & 30 秒思考题】</h2>
+        <div class="section-body"><p><strong>工程排查动作</strong>：
+1. <strong>按倾角 <span class="math-inline">$|\theta|$</span> 分桶查 <span class="math-inline">$P_d$</span> 与测角残差均值</strong>：<span class="math-inline">$|\theta| &gt; 45^\circ$</span> 后 <span class="math-inline">$P_d$</span> 陡降且测角外漂 → 命中 <span class="math-inline">$(\theta, \phi)$</span> 度规畸变 → 波束形成与卷积迁至均匀 <span class="math-inline">$(u, v)$</span> 网格（加 <span class="math-inline">$u^2+v^2 \le 1$</span> 掩码，末端 <code>arcsin</code> 读出）。
+2. <strong>查坐标变换插入节点</strong>：笛卡尔图远距弧形虚警扎堆，或极坐标图直线航迹/远近舰船掉点 → 命中流形阶段错配 → 前端 <span class="math-inline">$(R, u)$</span> 抽特征，中后端投影至 <code>(x, y)</code> BEV 或显式注入 <span class="math-inline">$R\,\Delta\theta$</span>。
+3. <strong>查空间求和积分测度</strong>：全局能量或概率归一随角度/距离失真 → 漏乘雅可比权重 <span class="math-inline">$R\,dR\,d\theta$</span> 或 <span class="math-inline">$\frac{du\,dv}{\sqrt{1 - u^2 - v^2}}$</span>。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>迁到平移不变正弦空间 <span class="math-inline">$u = \sin\theta$</span> 后，一维无加窗均匀线阵（孔径 <span class="math-inline">$D$</span>）按 <span class="math-inline">$\Delta u_{\text{grid}} = \frac{\lambda}{4D}$</span> 采样，点目标幅度包络为 <span class="math-inline">$|H(\Delta u)| = \left|\frac{\sin(\pi D \Delta u / \lambda)}{\pi D \Delta u / \lambda}\right|$</span>。你用 <span class="math-inline">$3\times 3$</span> 卷积在 <code>12 ~ 15 dB</code> 目标上训练检测头，仅中心 <span class="math-inline">$u_0$</span> 标 <code>1</code>、第一零点外（<span class="math-inline">$|\Delta u| \ge \frac{\lambda}{D}$</span>）硬标 <code>0</code>。实测闯入一艘<strong><code>40 dB</code> 强舰船</strong>时，为何模型会在距中心左右各 <strong><code>6</code> 像素</strong>（<span class="math-inline">$\Delta u = \pm \frac{3\lambda}{2D}$</span>）处报出两个高置信度“伴随假目标”，且比底噪高约多少 <code>dB</code>？（答案下期揭晓！）</p>
+</blockquote></div>
+      </section>
+      
+
+      
+
+      <div class="pager">
+        <div>
+          <a href="../L05/pc.html">← 上一讲 (L05)</a>
+        </div>
+        <div>
+          <a href="../index.html">返回课程首页 →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
