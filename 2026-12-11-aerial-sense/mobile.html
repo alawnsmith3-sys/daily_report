@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>雷达日报 2026-12-11-aerial-sense｜手机竖屏版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm-soft: #fff7ed;
+      --warm: #c2410c;
+      --warm-border: #fed7aa;
+      --green-soft: #f0fdf4;
+      --green: #15803d;
+      --header-bg: linear-gradient(135deg, #1d4ed8, #2563eb);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --card: #131a27;
+      --soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm-soft: #2a1d14;
+      --warm: #f09c5a;
+      --warm-border: #5a3822;
+      --green-soft: #12281e;
+      --green: #58c987;
+      --header-bg: linear-gradient(135deg, #111c33, #172747);
+      --nav-bg: rgba(19, 26, 39, 0.94);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); }
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 60;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s ease-out;
+    }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      opacity: 0.92;
+      margin-bottom: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px 92px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge {
+      font-size: 12.5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .badge-gray {
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .box-blue {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-warm {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-green {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .fig-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--card);
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .fig-card { background: var(--soft); }
+    .fig-card img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    [data-theme="dark"] .fig-card img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .fig-cap { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+    .mermaid-scroll {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    [data-theme="dark"] .mermaid-scroll { background: var(--soft); }
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin: 10px 0 6px;
+      font-size: 1.08em;
+      line-height: 1.85;
+    }
+    .math-scroll .katex-display { margin: 0.15em 0; }
+    .scroll-hint {
+      display: none;
+      text-align: center;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .formula-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .formula-meaning {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 15px;
+      margin: 8px 0;
+      line-height: 1.65;
+    }
+    .sym-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+    .sym-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 1.04em;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .sym-desc { font-size: 15px; color: var(--text); line-height: 1.6; }
+    .m-step-card {
+      background: var(--card);
+      border: 1px solid var(--warm-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+    .m-step-tag {
+      display: inline-block;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    details.fold-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    details.fold-card summary {
+      padding: 15px 16px;
+      font-weight: 700;
+      font-size: 16.5px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      color: var(--text);
+    }
+    details.fold-card summary::after {
+      content: "展开 ▾";
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    details.fold-card[open] summary::after {
+      content: "收起 ▴";
+    }
+    .fold-body {
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 15.5px;
+    }
+    .en-quote {
+      background: var(--soft);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-radius: 10px;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12.5px;
+    }
+    .bottom-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .bottom-nav a:active { background: var(--accent-soft); color: var(--accent); }
+    .m-takeaway-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .m-takeaway-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .m-glossary-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+    .m-glossary-cue {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 8px;
+      display: inline-block;
+    }
+    .m-demo-box {
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0 14px;
+      background: var(--soft);
+    }
+    .m-demo-btn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      display: block;
+      margin-top: 10px;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .m-vc-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .m-vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 14.5px;
+    }
+    .m-critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin: 12px 0 14px;
+      font-size: 15px;
+    }
+    [data-theme="dark"] .m-critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .m-critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .m-critic-sub {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>📡 2026-12-11-aerial-sense · 约 16 分钟</span>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <a href="../index.html">归档</a>
+        <a href="../kb.html">🔍 知识库</a>
+        <a href="pc.html">💻 电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>子刊：英伟达 Aerial Sense 如何用手机的 5G 上行信号探测并跟踪行人和车</h1>
+  </header>
+
+  <main class="container">
+    
+    <section class="card" id="sec-focus">
+      <div class="badges">
+        <span class="badge">深度精讲</span>
+        
+        
+        <span class="badge">NVIDIA Aerial ISAC SDK v1.1.0（2026-11 首个公开版，Apache-2.0）</span>
+        
+        
+        <span class="badge" style="background: var(--green-soft); color: var(--green);">💻 开源代码</span>
+        
+        <span class="badge badge-gray">相关 ★★★★</span>
+        <span class="badge badge-gray">重要 ★★★★</span>
+        
+        <span class="badge badge-gray">ISAC</span>
+        
+        <span class="badge badge-gray">5G SRS</span>
+        
+        <span class="badge badge-gray">距离-多普勒</span>
+        
+        <span class="badge badge-gray">杂波抑制</span>
+        
+        <span class="badge badge-gray">多基地跟踪</span>
+        
+        <span class="badge badge-gray">NeuralMTI</span>
+        
+        <span class="badge badge-gray">开源工具链</span>
+        
+      </div>
+      <h2 style="font-size: 20px; line-height: 1.4;">英伟达 Aerial Sense：用 5G 上行 SRS 做探测与跟踪的开源 ISAC 工具链（SDK + NeuralMTI + 实测数据集）</h2>
+      <div style="font-size: 13.5px; color: var(--muted); margin-bottom: 12px;">NVIDIA Aerial Sense: Aerial ISAC SDK, NeuralMTI and the SRS I/Q dataset</div>
+      <div class="box-blue" style="margin-bottom: 14px;">
+        <strong>🎯 为什么读它：</strong>“用 5G 信号定位物体”这类说法很容易被二手转述放大，本期不引用任何媒体表述。本期直接读官方 GitHub 与 Hugging Face 原文，把“它到底做了什么、实测到什么程度、哪些只是仿真”拆开。它与你的主线直接相关：弱小运动目标藏在强静止杂波里，正是这条链路的核心难题（零多普勒盲区、同步残差、CFAR 虚警）。注意：这是产品与开源工具链，不是论文——没有同行评审，所以本期用模型卡与数据集卡里的自报数字，并明确标注来源与边界。
+      </div>
+
+      
+      <h2>⚡ 30 秒先抓重点</h2>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label" style="color: var(--warm);">1. 老方法卡在哪</span>
+        <div>基站想顺带“看见”行人和车，但在本期仿真设定里静止回波比目标强约 50 dB，慢目标又贴着静止物，一抹杂波就被一起抹掉。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">2. 这篇加了什么关键动作</span>
+        <div>手机照常发上行 SRS 点名信号，基站在 GPU 上算距离-多普勒图、去杂波、检测，再用多条链路交会定位并跟踪。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">3. 拿到输出后下游怎么用</span>
+        <div>拿到带位置和速度的航迹；SDK 面向无人机探测、车辆与行人监测等用例，但官方实测只验证了行人和车，复用已有基站和手机信号。</div>
+      </div>
+      <div class="m-takeaway-item" style="margin-bottom: 12px;">
+        <span class="m-takeaway-label" style="color: var(--green);">4. 直观收益</span>
+        <div>单人“距目标 3 m 内有航迹的时间占比”0.98–1.00（滑窗，晚约 3 s）；实时 EKF 多目标降到 0.67–0.76，标签仅数米精度。</div>
+      </div>
+      
+
+      
+      <h2 id="sec-critic">🌶️ 独立二审挑刺与泼冷水</h2>
+      <div class="m-critic-box">
+        <span class="m-critic-badge">开源扎实·实测验证单薄</span>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">📋 NVIDIA 官方开源 SDK v1.1.0（Apache-2.0）+ HF 数据集（CC BY 4.0）+ NeuralMTI v0.1.0 早期权重 · 非论文、无同行评审 · 所有指标均为厂商自报</div>
+        <div style="font-weight: 700;">⚠️ 审稿人拷问与致命局限：</div>
+        <ul style="padding-left: 18px; margin: 6px 0 8px;">
+          
+          <li style="margin: 5px 0;">硬伤1：实测证据又少又糙。Scene B 只有 5 个带标签的 run（97–218 s），同一园区、单小区、4 部固定在三脚架上的 Pixel 8；检测与跟踪参数（CA-CFAR、report-score 12/8/18/10，车辆还要用 008 空场前 65 s 建杂波图）按场景手配，没有留出集。真值来自相机单应性，两机位各自离融合轨迹中位 1.3–3.9 m（P90 3.1–6.8 m），而“3 m 内算跟上”和 RMSE 0.85–1.2 m 与标签误差同量级——这些数字只能说“大体跟得上”，不能当定位精度。</li>
+          
+          <li style="margin: 5px 0;">硬伤2：头条数字是滑窗估计器的（实验性、晚约 3 s 才报告）。实时 dApp 走的 EKF 在多目标时明显掉：两人 0.722、单车 0.759、人+车 0.671；虚假航迹每帧 003 为 0.30、005 为 0.18–0.23、006 为 0.67–0.72。人+车场景每帧平均近 0.7 条假航迹，直接拿去做无人机/行人预警不可用，只能当“检测故意放低阈值、靠跟踪器兜底”的代价来读。</li>
+          
+          <li style="margin: 5px 0;">硬伤3：NeuralMTI 只有仿真自证。训练和评测都在 Sionna RT 的 SF 8-site 单一场景（O-RU 5 m、UE 13 m），1 m 金属球、直线 2–30 m、3–8.4 m/s，没有任何实测、人、无人机。训练链（40 slot CPI、天线取幅度均值、做了定时/相位校正）与 SDK 检测链（OTA 配置 128 slot、天线功率合并，射线追踪运行里不做校正）不一致，卡片自己承认 SDK 上的度量“待补”。亮眼的 +10~14 dB 来自单个 run 的中位数，合并 50 个窗口后对未训练目标仅 22.8 vs 22.3 dB；不在 dApp 里，也没给任何延迟/算力数字——毫秒级板卡能否跑 1.35M 参数的 Swin 注意力完全未知。</li>
+          
+          <li style="margin: 5px 0;">硬伤4：部署前提比宣传苛刻。跟踪必须知道每部手机的位置（site 文件）和 RNTI→IMSI 映射（要 OAI 解 N2，仅用未隐藏 SUCI 的测试 SIM 验证），所以“手机”实际是已测绘的固定节点；只用路径长度+距离变化率，没有角度，高度靠先验；感知只支持单小区；用本链路自身估杂波的方法在零多普勒留盲区，0.26 m/s 的分辨率下慢行人很容易落进去。</li>
+          
+        </ul>
+        <div class="m-critic-sub"><strong>🧪 仿真诚实度审计：</strong>本期 sim.py/sim_core.py 真跑了物理计算（SRS 信道→慢时间×子载波矩阵→杂波抑制→距离-多普勒→2D CA-CFAR，Monte Carlo 每点 40 次，GDOP 为纯几何），不含 NeuralMTI 复现，NeuralMTI 数字全是模型卡自报。但有大量自设理想化：信噪比（直达径 30 dB、静止杂波 22 dB、目标 −26 dB 单样本）、40 条静止杂波路径且只有 3 个杂波实现轮换、完全静止无风动树木、高斯噪声、点目标匀速、单天线、每 8 个音取 1 个；同步残差是“所有路径共有的相位随机游走+定时随机游走”，三档数值是自选的，没有 NVIDIA 的实测依据（比模型卡训练链的 2°/slot 还小）。尤其是静止信道×公共相位漂移在矩阵里恰好是秩 1，所以“SVD 比去均值稳、k=2 在同步差时优于 k=1”是模型构造的结果；真实 SDK 先做 TA/相位校正，实测配置用加宽的零多普勒陷波和空间零陷，pipeline 默认是 DC 而非 SVD，去均值基线在这里是被削弱的版本；换成真实杂波去相关/风动目标，或加宽陷波基线，这一结论会收窄甚至反转。“命中”要求有目标图在真值 ±2 格检出且无目标图同位置无检出，比常规 Pd 更严，每点 40 次的二项误差最大约 ±0.08；示例图是单次实现；“目标处背景”是无目标图里目标所在格的 CFAR 局部背景（本期算例据此算门限=背景+9.78 dB），“全图残余最大值”主要在直达径处，两者不是一回事。这些都不能当作 NVIDIA 的结论。</div>
+        <div class="m-critic-sub"><strong>🎯 白嫖 vs 避坑：</strong>读这篇只该白嫖它的【SRS→慢时间矩阵→先同步校正再抑制杂波→低阈值 CFAR→多链路跟踪兜底的工程分层、公开的 SRS I/Q 数据集（含空场 008 可建杂波图）和 NeuralMTI“只减不加”+时序统计的输入设计】，千万别照搬【滑窗版 0.98–1.00 的跟踪率（EKF 版两人/车只有 0.67–0.76，且真值只有数米精度）】和【NeuralMTI 的 +13~+26 dB（仅仿真、单场景、金属球、与 SDK 检测链不一致）】，也别指望【本期自设同步漂移模型里的“SVD 完胜去均值”】在真机上成立。</div>
+      </div>
+      
+
+      
+      <h2>🛰️ 零基础补课：先看懂现场：基站没有雷达，怎么靠手机的“点名信号”看见人和车？</h2>
+      
+      <p style="margin: 8px 0;">你的手机平时会隔几毫秒向基站发一个很短的“点名信号”（上行 SRS），让基站知道信道好不好。数据集里是每个手机每秒 400 次，占约 98 MHz 带宽。基站一直在收这个信号，只是以前只拿它调度通信。</p>
+      
+      <p style="margin: 8px 0;">信号从手机到基站有很多条路：直达的一条，加上墙、地面、车棚反射的许多条。这些路都不动，所以每次点名收到的“信道指纹”几乎一模一样；只要有一个人或一辆车在场内移动，就会让其中某几条路的长度逐次变化，指纹随之一点点转动。把几百次点名叠起来看“转得多快”，就得到多普勒（也就是路径长度的变化率）；看“多晚到”，就得到路径长度。把两者画成一张图，就是距离-多普勒图。</p>
+      
+      <p style="margin: 8px 0;">难点有三：第一，静止物的回波通常比目标强得多（本期仿真设定里强约 50 dB），必须先“扣掉”；第二，目标走得慢时，它的多普勒和静止物几乎重合，扣杂波会连它一起扣；第三，一条“手机→基站”的链路只能说“目标在某个椭圆上”（到手机和基站的距离之和固定），要定位必须多部手机的椭圆交会。</p>
+      
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">SRS（探测参考信号）</div>
+        <div>手机定期发给基站的一段已知“点名信号”，本来用来测信道，这里被拿来当探测信号。</div>
+        <div class="m-glossary-cue">👀 实验台①里四张热力图的原始数据，每一张都由 128 次点名叠出来。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">距离-多普勒图</div>
+        <div>横轴是信号多走了多少米（路径长度），纵轴是这个长度变化得多快（多普勒），亮点就是“有东西”。</div>
+        <div class="m-glossary-cue">👀 实验台①热力图：横轴 0–66 m，纵轴 ±3.9 m/s，红圈是真实目标位置。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">零多普勒 / 杂波脊</div>
+        <div>所有静止物的回波都落在纵轴正中一行；慢目标也会落到这附近，所以最难处理。</div>
+        <div class="m-glossary-cue">👀 “不抑制”那张图中间横贯的亮带，以及白色虚线标出的零多普勒行。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">SVD 杂波抑制</div>
+        <div>把 128 次点名的信道指纹排成表，找出“每次都一样、只是整体在漂”的最强成分并减掉；k 是减掉几个成分。</div>
+        <div class="m-glossary-cue">👀 实验台①里“SVD k=1 / k=2”两张图中间亮带消失的程度。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">CA-CFAR</div>
+        <div>拿目标格周围一圈格子的平均亮度当“背景”，比背景高出固定倍数就报“有目标”，让虚警率可控。</div>
+        <div class="m-glossary-cue">👀 热力图上的黄色方框；勾选“画 CFAR 检测框”可开关。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">CPI（相干处理间隔）</div>
+        <div>一次把多少次点名叠起来做一张图；数据集示例是 128 次（slot）、约 0.32 s，叠得越久速度分辨越细。</div>
+        <div class="m-glossary-cue">👀 实验台①每张热力图，都是 128 次点名叠成的一个 CPI。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">O-RU / UE / dApp</div>
+        <div>O-RU 是基站天线端的无线单元，UE 是手机，dApp 是跑在基站旁边、实时读取信号并输出结果的小程序。</div>
+        <div class="m-glossary-cue">👀 实验台②里的蓝色方块（O-RU）和彩色三角（UE）；dApp 对应流程图里“检测/跟踪”的实时部分。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">EKF / 虚假航迹</div>
+        <div>EKF 是常用的实时跟踪滤波器；虚假航迹是跟踪器报出来、但那个位置其实没有目标的轨迹。</div>
+        <div class="m-glossary-cue">👀 本期 EKF 与滑窗的对照柱状图（官方实测表）。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">TCR（目标杂波比）</div>
+        <div>目标峰值比周围残余杂波高多少 dB，越大越容易检出；NeuralMTI 的对比数字用它来衡量。</div>
+        <div class="m-glossary-cue">👀 NeuralMTI 模型卡自报的 dB 数字（本期只引用，没有仿真复现）。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">多链路交会 / GDOP</div>
+        <div>每条手机→基站链路给一个椭圆，多个椭圆相交处是目标；GDOP 衡量交会得“尖不尖”，越小误差放大越少。</div>
+        <div class="m-glossary-cue">👀 实验台②里彩色椭圆和背景颜色（越浅越好）。</div>
+      </div>
+      
+      
+    </section>
+
+    <section class="card" id="sec-visual">
+      <h2>🧪 动手看懂：交互仿真与图解</h2>
+      
+      <div class="m-demo-box">
+        <div class="badges" style="margin-bottom: 6px;">
+          <span class="badge">仿真对比 / 机理实验台</span>
+        </div>
+        <div style="font-weight: 700; font-size: 16px;">交互实验台：同一份 SRS 数据，看杂波处理如何决定慢目标的生死，再看四部手机怎样交会定位</div>
+        <div style="font-size: 14.5px; color: var(--muted); margin-top: 4px;">标签①用自写 Python 仿真（SRS 信道→慢时间×子载波矩阵→四种杂波处理→距离-多普勒→CA-CFAR，Monte Carlo 每点 40 次）比较不抑制、去均值、SVD k=1、SVD k=2；同步残差是本期自设的漂移模型，不是 NVIDIA 的实测。标签②用几何 GDOP 展示 1–4 条链路的定位差别。</div>
+        <div style="font-size: 14px; margin-top: 8px;">
+          <strong>👀 推荐观察步骤：</strong>
+          <ol style="margin: 4px 0 0; padding-left: 20px;">
+            
+            <li>第 1 步（标签①，默认 1.2 m/s、同步较差）：先看“不抑制”那张图，中间横贯一条亮带，目标被盖住；“去均值”仍有残斑，两张“SVD”里目标出现黄框。注意示例图只是一次实现，下面表格才是 40 次 Monte Carlo。</li>
+            
+            <li>第 2 步：把目标速度滑到最左（0.15 m/s），再点“同步较好”。此时 SVD k=1 命中约 0.53、k=2 约 0.23——k=2 把慢目标一并削弱了，这就是零多普勒盲区，物理限制，不是调参问题。</li>
+            
+            <li>第 3 步：回到 0.5 m/s，依次点“理想同步 / 同步较好 / 同步较差”。在本仿真自设的同步漂移模型下，同步越差去均值掉得越厉害，SVD 更稳；看表里“目标处背景”那一列（目标所在格的 CFAR 局部背景）。</li>
+            
+            <li>第 4 步（标签②）：点“2 条”，在场地里点击放置目标，看两个椭圆有两个交点（会有鬼影）；切到“4 条”，椭圆交得更尖，GDOP 明显变小。</li>
+            
+          </ol>
+        </div>
+        <a class="m-demo-btn" href="demos/srs_sensing_lab.html" target="_blank" rel="noopener">⛶ 全屏单独打开演示</a>
+        <iframe
+          class="demo-frame"
+          data-demo-id="srs_sensing_lab"
+          src="demos/srs_sensing_lab.html"
+          title="交互实验台：同一份 SRS 数据，看杂波处理如何决定慢目标的生死，再看四部手机怎样交会定位"
+          style="height: 1000px;"
+          loading="eager"
+        ></iframe>
+      </div>
+      
+
+      
+      <div class="fig-card">
+        <img src="figures/sim_fig1_rd_methods.png" alt="Python 数值仿真：同一份 SRS 数据经四种杂波处理后的距离-多普勒图" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 1｜Python 数值仿真：同一份 SRS 数据经四种杂波处理后的距离-多普勒图：</strong>上排 1.2 m/s、同步较差：不抑制时亮带盖住目标，去均值留有残斑，SVD 两张里黄框落在红圈上。下排 0.15 m/s、同步较好：红圈旁的黄框是零多普勒杂波脊的检测（无目标时同位置也检出，Monte Carlo 不计命中；该格去均值命中率只有 0.10），不能当成“检出了慢目标”。SVD 两张在这一次实现里都没检出，Monte Carlo 命中率 k=1 约 0.53、k=2 约 0.23。这是单次实现，不代表统计结果。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/sim_fig2_pd_vs_speed.png" alt="Python 数值仿真：检测概率随目标速度与同步残差的变化（Monte Carlo）" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 2｜Python 数值仿真：检测概率随目标速度与同步残差的变化（Monte Carlo）：</strong>红带是一个多普勒分辨单元（约 0.26 m/s）以内。“命中”= 真值 ±2 格（约 ±0.26 m/s、±2.4 m）内有 CA-CFAR 检测，且无目标时同位置没有检测，比常规 Pd 更严。每点 40 次、只有 3 个静止杂波实现轮换（二项误差最大约 ±0.08）。同步理想时三种去杂波方法几乎重合；同步较差时，去均值在 0.8 m/s 及以下只有 0.05–0.13，SVD k=2 在 0.3–1.2 m/s 保持 0.88–0.98。最慢一档所有方法都不可靠。同步残差三档是自选值（比模型卡训练链的 2°/slot 更小），不是实测。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/sim_fig3_multistatic_gdop.png" alt="几何计算：1–4 条 UE 链路的水平 GDOP 地图（示意布局）" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 3｜几何计算：1–4 条 UE 链路的水平 GDOP 地图（示意布局）：</strong>颜色越浅，同样的路径长度误差放大成位置误差的倍数越小。2 条链路中位数 2.2、90 分位 10.1（沿基线方向几乎失效）；3 条 1.1 / 1.6；4 条 1.0 / 1.2。布局为按数据集基线长度摆的示意，非真实坐标。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/fig_ota_tracked_window_vs_ekf.png" alt="官方 Scene B 实测：目标被跟上的时间占比，滑窗 vs EKF（examples/ota/README.md）" />
+        <div class="fig-cap">
+          
+          <strong>图 4｜官方 Scene B 实测：目标被跟上的时间占比，滑窗 vs EKF（examples/ota/README.md）：</strong>来源：aerial-isac-sdk 的 examples/ota/README.md 结果表，指标=距目标 3 m 内有航迹的帧占比。每个 run 两根柱：先滑窗（实验性、状态晚约 3 s、不能当实时），后 EKF（实时 dApp 用的估计器）。002 单人走跑 0.976 / 0.995，003 两人 0.878 / 0.722，004 单人 Z 字 1.000 / 0.981，005 单车 0.977 / 0.759，006 车+人 0.995 / 0.671。标签来自相机单应性，只有数米级精度，所以“3 m 内”与标签误差同量级。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/fig_ota_false_tracks.png" alt="同一张官方实测表：每帧虚假航迹数，滑窗 vs EKF（越低越好）" />
+        <div class="fig-cap">
+          
+          <strong>图 5｜同一张官方实测表：每帧虚假航迹数，滑窗 vs EKF（越低越好）：</strong>来源同上。虚假航迹=报出但 3 m 内没有目标的航迹，含鬼影和同一目标的第二条航迹。002 为 0.003 / 0.003，003 两人 0.224 / 0.300，004 为 0.008 / 0.008，005 单车 0.226 / 0.176，006 车+人 0.722 / 0.669。人车同场时平均每帧近 0.7 条虚假航迹，不能直接拿来做预警。
+        </div>
+      </div>
+      
+    </section>
+
+    <section class="card" id="sec-intuition">
+      
+      <h2>⚙️ 为什么加它？拿到怎么用？</h2>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作一：先去杂波再做检测——静止物不扣掉，什么都看不见</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>SDK 的 aerial_isac.sensing 把 SRS 的信道估计做同步校正、杂波抑制（DC / SVD / MTI 等）、加窗、距离-多普勒变换。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>直接做 CA-CFAR：本期仿真里“不抑制”在 1.2 m/s 及以下命中率为 0；目标所在格的 CFAR 局部背景被抬到比噪声高约 30–45 dB，目标过不了门限。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>对每条链路、每个 CPI（数据集示例 128 slot ≈ 0.32 s）先扣杂波再 CA-CFAR；SDK 刻意把阈值设低，由后面的跟踪器剔除虚警。官方 pipeline 默认是 DC 去除（可加宽零多普勒带），SVD 是可选项。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>本期仿真（同步较差、0.5 m/s）：目标处背景 去均值 12.8 dB、SVD k=1 4.0 dB、SVD k=2 0.5 dB（噪声水平），命中率 0.10 / 0.65 / 0.975。该结论依赖本期自设的同步漂移模型；代价是慢目标一并被削弱。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作二：多条手机链路交会，才能得到位置和航迹</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>每条链路只输出“路径长度 + 距离变化率”的观测，不输出位置；位置由跟踪器用各链路几何融合得到。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>单链路只知道目标在椭圆上；两条链路有鬼影且沿基线方向几乎没有精度。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>isac-dapp-002 对每部手机做检测，再用卡方门限 + 全局最近邻关联 + 扩展卡尔曼（EKF）跟踪；官方另有实验性滑窗估计器，状态比数据晚约 3 s，不能当实时。航迹在多条链路一致处起始。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>官方 Scene B 实测（相对相机标签）：单人 002/004 滑窗 0.976/1.000 被跟上、水平 RMSE 0.85/0.87 m；EKF 0.995/0.981、0.90/0.92 m。但两人（003）、单车（005）、车+人（006）时 EKF 只有 0.722 / 0.759 / 0.671，虚假航迹每帧 0.300 / 0.176 / 0.669；RMSE 1.15 / 1.10 / 1.37 m。标签本身（相机单应性、两机位各自距融合轨迹中位 1.3–3.9 m）只有数米精度，这些数字只能说“大体跟得上”，不是定位精度。几何层面，本期示意布局里 4 链路 GDOP 中位数约 1.0，2 链路 2.2。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作三：NeuralMTI 放在 SVD 与 CFAR 之间，当“二次清杂波”用</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>135 万参数的 U-Net + Swin 注意力网络，输入 SVD 后的图、原始图和前 8 个 CPI 的时序统计，输出只能减不能加的 dB 残差图。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>经典 SVD k=2 在没训练过的无人机目标上目标杂波比仅 −0.2 dB（模型卡自报，仿真，仅 SF 8-site 场景的 site00）。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>作为可选的 NeuralMtiStage 接在经典流水线与 CFAR 之间；只在离线流水线可用，实时 dApp 里暂不支持。它的训练链是 40 slot（100 ms）CPI、rank-1 SVD 输入，与 examples/ota 的 128 slot CPI 不同，SDK 会拒绝 CPI 不符的图，OTA 配置不能直接套。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>模型卡自报（仿真、首批数字、非完整评估）：单个 run 的目标杂波比，NeuralMTI +13.2 / +21.7 / +22.5 / +26.5 dB，其中 +21.7、+22.5 是训练过的金属球，+13.2（无人机）和 +26.5（人体模型）是没训练过的目标。Pd=0.9 时每窗假目标数：球体 2.10→0.60，未训练目标 1.33→0.25。但合并 50 个留出窗口后，球体 +23.8 vs +19.0 dB，未训练目标仅 +22.8 vs +22.3 dB（差 0.5 dB）；无目标 run 的最大峰仍高 +27.4 dB（SVD k=2 为 +37.6）。没有实测、没有延迟或算力数字。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作四：先在仿真里验证，再回放同一份轨迹跑实时 dApp</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>Sionna RT 光线追踪场景可导出 E3 回放轨迹，实测数据集本身也是同一种格式。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>每改一次算法都要架基站、找人走一圈。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>仿真 / 数据集 → 离线验证 → 用 E3 Agent Standalone 回放，让 dApp 像处理真实空口数据一样处理。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>把“改算法”从搭台实验变成跑脚本；数据集共 9 段、约 18 分钟，其中 001–006 共 6 段带相机真值（行人、车），007 机器人只有视频无标签、008 空场、009 无标签，机器人段不能做定量对照。</div>
+      </div>
+      
+      <h2 style="margin-top: 16px;">💡 深入机理与纵向流程</h2>
+      
+      
+      <p style="margin: 10px 0;">把基站想成一个一直在听的人，手机是不停“喊名字”的人。喊话声沿许多路径传到基站，墙和地面反射的声音每次都一样，只有会动的东西让某几条路径的长度一点点变化。基站做的事情，就是在 128 次喊话里找“哪一部分在变”。</p>
+      
+      <p style="margin: 10px 0;">杂波抑制的本质是“把不变的那部分减掉”。去均值只能减掉每个频点的平均；SVD 把“整体随时间漂”的最强成分一起拟合掉。在本期仿真自设的同步漂移模型下（所有路径共有的相位漂移加定时漂移，数值是自选的），SVD 更稳——但这是模型构造的直接结果：这种“公共相位漂移”乘上静止信道，在表格里恰好是秩 1。真实 SDK 先做定时/相位校正，实测配置还会用加宽的零多普勒陷波，所以不能把“SVD 完胜去均值”当成 NVIDIA 的结论。无论哪种方法，它们只知道“什么变化慢”，所以走得太慢的目标都会被一起当成杂波。</p>
+      
+      <p style="margin: 10px 0;">多链路的意义是几何：一条链路给一个椭圆，几条椭圆交会才能定位。官方数据集里是 4 部手机加 1 个 O-RU；我们的示意布局计算显示 4 条链路下位置误差放大约 1 倍，而 2 条链路在沿基线方向会失效。NeuralMTI 则是在经典方法之后再加一层学习型清理，但目前只在仿真里验证过。</p>
+      
+      <ul style="padding-left: 20px; margin: 8px 0;">
+        
+        <li style="margin: 6px 0;">把通信里本来就有的上行 SRS 直接当探测信号：多基地（手机发、基站收），不需要专用雷达和全双工。</li>
+        
+        <li style="margin: 6px 0;">同一套传感库在 NumPy 与 GPU（PyTorch）上对齐，dApp、离线流水线、示例脚本跑的是同一份代码。</li>
+        
+        <li style="margin: 6px 0;">两个实时 dApp：isac-dapp-001 做单手机的距离-多普勒与时延谱，isac-dapp-002 对小区内所有手机做多基地检测与实时跟踪。</li>
+        
+        <li style="margin: 6px 0;">NeuralMTI（早期访问）：只减不加的学习型杂波抑制，设计上不会凭空制造目标，但可能漏掉弱目标。</li>
+        
+        <li style="margin: 6px 0;">完整验证链：Sionna RT 仿真 → 离线 → 回放实时 dApp，并配 CC BY 4.0 的 9 段实测数据（其中 6 段带相机真值，约 141 GB）。</li>
+        
+      </ul>
+      <div class="mermaid-scroll">
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">纵向流程示意图</div>
+        <pre class="mermaid">flowchart TD
+  A["手机上行 SRS"] --> B["O-RU 取 I/Q"]
+  B --> C["信道估计 + 同步校正"]
+  C --> D["杂波抑制 DC / SVD"]
+  D --> E["距离-多普勒图"]
+  E --> F["可选 NeuralMTI (离线)"]
+  F --> G["CA-CFAR 检测"]
+  E --> G
+  G --> H["多链路跟踪"]
+  H --> I["航迹: 位置 + 速度"]</pre>
+      </div>
+    </section>
+
+    <section class="card" id="sec-example">
+      <h2>🧮 对照小算例（同一组数字跑两遍）</h2>
+      <div class="box-warm">
+        <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：同一个目标、同一批数据，去均值翻车 vs SVD k=2 救回</div>
+        <p style="margin: 6px 0 10px;"><strong>设定：</strong>取本期仿真的一个格子：距离变化率 $\dot r = 0.5\,\mathrm{m/s}$、同步较差（自设的残余相位漂移 $0.5^\circ$/slot）。单位是“比噪声底高多少 dB”，峰值与背景均取 40 次 Monte Carlo 的中位数（命中率是 40 次里命中的比例）。CA-CFAR 设计 $P_{fa}=10^{-4}$，训练窗扣除保护窗后门限为局部背景再加 $9.78$ dB。目标格峰值：去均值 $18.8$、SVD k=1 $15.7$、SVD k=2 $14.8$；无目标图里目标所在格的 CFAR 局部背景：去均值 $12.8$、SVD k=1 $4.0$、SVD k=2 $0.5$。</p>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 1 步</span>第 1 步（去均值）：门限 $= 12.8 + 9.78 = 22.6$ dB，目标峰值 $18.8$ dB，差 $18.8 - 22.6 = -3.8$ dB，过不了门限；Monte Carlo 命中率 $0.10$。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 2 步</span>第 2 步（SVD k=1）：门限 $= 4.0 + 9.78 = 13.8$ dB，峰值 $15.7$ dB，差 $+1.9$ dB，勉强过线；因为每次试验的峰值和背景都有起伏，命中率 $0.65$。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 3 步</span>第 3 步（SVD k=2）：门限 $= 0.5 + 9.78 = 10.3$ dB，峰值 $14.8$ dB，差 $+4.5$ dB，余量最大，命中率 $0.975$。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 4 步</span>第 4 步（对照慢目标）：把 $\dot r$ 改成 $0.15\,\mathrm{m/s}$（同步较好）。SVD k=1 峰值 $11.4$、门限 $1.5+9.78=11.3$，差 $+0.1$ dB，命中率 $0.525$；SVD k=2 峰值 $9.6$、门限 $0.5+9.78=10.3$，差 $-0.7$ dB，命中率 $0.225$——多扣一个成分把慢目标本身削弱了，k=2 反而更差。
+        </div>
+        
+        <p style="margin: 10px 0 0;"><strong>✅ 核心收获：</strong>多扣一个成分能把目标处背景压到噪声水平，也会削弱慢目标；没有哪个固定的 k 对所有速度都对。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-connect">
+      <h2>🔬 怎么结合我的雷达研究？</h2>
+      <div class="box-green">
+        <p style="margin: 4px 0 8px;"><strong>直接关联：</strong>直接对应你的弱小目标检测主线：慢速运动目标贴着零多普勒杂波脊、同步残差让杂波“漂”开、CFAR 虚警受残余抬高——都在这条 SRS 链路上以工程形式出现，而且有开源代码和实测数据可复现。</p>
+        <p style="margin: 6px 0 4px;"><strong>可迁移点：</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          
+          <li style="margin: 4px 0;">把 aerial_isac.sensing 的 gram 求解器（与 SVD 结果相同、文档称快约一个数量级）搬到你自己的慢时间×通道矩阵杂波抑制里，作为 k 可调的基线。</li>
+          
+          <li style="margin: 4px 0;">用数据集的 run 008（无目标背景）建杂波图，再做检测：官方车辆跟踪就用了这一招（examples/ota）。</li>
+          
+          <li style="margin: 4px 0;">把 NeuralMTI 的输入设计借来：不只喂抑制后的图，再喂“原始图 + 逐 CPI 剪切对齐的时序均值与方差”，让网络利用匀速运动目标的时间一致性。</li>
+          
+        </ul>
+        <p style="margin: 6px 0;"><strong>踩坑提示：</strong>别把模型卡的 +13 至 +26 dB 当成实测增益：全部是仿真、单场景、首批数字；合并窗口后对未训练目标仅 +0.5 dB。训练链（40 slot CPI、天线取幅度均值、做了定时/相位校正）与 SDK 检测链和 examples/ota（128 slot CPI、功率合并）不一致，模型卡自己承认 SDK 上的度量尚在补。另外，本期仿真的“SVD 优于去均值”依赖自设同步漂移模型，实测配置用加宽的零多普勒陷波，DC 基线在真机上更强。</p>
+        <p style="margin: 6px 0 0;"><strong>🚀 1小时小实验：</strong>克隆 aerial-isac-sdk 后安装 measured 额外依赖，从数据集下载一段 run（如 004；单个 trace 约 10–26 GiB，整个数据集约 141 GB，一小时内只够跑一个 run），运行 detect-measured 与 track（examples/ota 命令），对照官方表里的数字，再把杂波抑制从 DC 换成 SVD k=1/2，看慢速目标的变化。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-formula">
+      <h2>📐 核心公式拆步读（2 条）</h2>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">SRS 链路的距离-多普勒分辨率</div>
+        <div class="formula-meaning"><strong>人话：</strong>带宽越大，能分开越近的两个反射；观察越久，能分开越接近的两个速度。目标比约 0.26 m/s 还慢，就和静止杂波挤在同一个多普勒格里。</div>
+        <div class="math-scroll">$$ \begin{aligned}\Delta L &= \frac{c}{B} \\ \Delta \dot r &= \frac{\lambda}{T_{\mathrm{CPI}}}\end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$B$</div>
+          <div class="sym-desc">SRS 占用带宽，数据集：272 PRB×12×30 kHz ≈ 97.9 MHz</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\Delta L$</div>
+          <div class="sym-desc">路径长度分辨率，本期计算 $c/B \approx 3.06\,\mathrm{m}$（加窗后更宽）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\lambda$</div>
+          <div class="sym-desc">载波波长，载频 3.62499 GHz，约 $0.0827\,\mathrm{m}$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$T_{\mathrm{CPI}}$</div>
+          <div class="sym-desc">相干处理间隔，数据集示例 128 slot ÷ 400 slot/s = $0.32\,\mathrm{s}$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\Delta \dot r$</div>
+          <div class="sym-desc">距离变化率分辨率，本期计算 $\approx 0.26\,\mathrm{m/s}$（未加窗）</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">路径长度椭圆与位置 GDOP</div>
+        <div class="formula-meaning"><strong>人话：</strong>一条链路给一个椭圆；椭圆交得越“垂直”，位置越准。GDOP 只反映几何，不含噪声大小、同步偏置和杂波。</div>
+        <div class="math-scroll">$$ \begin{aligned}L_i(\mathbf p) &= \|\mathbf p - \mathbf t_i\| + \|\mathbf p - \mathbf r\| \\ \mathrm{GDOP}(\mathbf p) &= \sqrt{\mathrm{tr}\big((\mathbf J^{\top}\mathbf J)^{-1}\big)}\end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf t_i,\ \mathbf r$</div>
+          <div class="sym-desc">第 i 部手机与基站（O-RU）的位置</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf p$</div>
+          <div class="sym-desc">目标位置（二维）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf J$</div>
+          <div class="sym-desc">各链路路径长度对位置的梯度按行堆叠，第 i 行为 $\frac{\mathbf p-\mathbf t_i}{\|\mathbf p-\mathbf t_i\|}+\frac{\mathbf p-\mathbf r}{\|\mathbf p-\mathbf r\|}$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathrm{GDOP}$</div>
+          <div class="sym-desc">水平位置误差相对路径长度误差的放大倍数（路径长度误差取单位方差）</div>
+        </div>
+        
+      </div>
+      
+    </section>
+
+    <details class="fold-card">
+      <summary>📖 点击展开：英文原文与中英对照翻译</summary>
+      <div class="fold-body">
+        <p><strong>中文精译摘要：</strong>NVIDIA Aerial ISAC SDK 是 NVIDIA AI Aerial 感知平台 Aerial Sense 的一部分，提供面向感知算法的 GPU 开发环境和实时感知 dApp。内容包括：把原始 SRS I/Q 变成实时距离-多普勒图的 ISAC dApp、感知库与检测跟踪流水线、基于 Sionna RT 的仿真环境、实时基准测试，以及带同步视频和真值的 SRS I/Q 实测数据集。（译自 NVIDIA/aerial-isac-sdk 的 README）</p>
+        <div class="en-quote"><strong>English Abstract:</strong><br />The NVIDIA Aerial Integrated Sensing and Communication (ISAC) SDK is part of NVIDIA Aerial Sense, the sensing platform of NVIDIA AI Aerial. The SDK provides a GPU development environment for sensing algorithms alongside real-time sensing dApps. It includes ISAC dApps that turn raw SRS I/Q into real-time Range-Doppler maps, a sensing library and detection-and-tracking pipeline, a Sionna RT simulation environment, real-time benchmarking, and datasets of SRS I/Q captures with synchronized video and ground truth. (README of NVIDIA/aerial-isac-sdk)</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 1（Sensing functionality / 感知功能（SDK README））</strong>
+          <div class="en-quote">The SDK uses a collaborative (multi-static) sensing topology, where the base station senses using a signal transmitted by the UE, so transmitter and receiver are not co-located. Sensing runs on the SRS reference signal, which can be scheduled at regular intervals. [...] The ISAC dApps then detect the SRS signal and form a Least-Squares channel estimate, mitigate RF effects (frequency offset and timing drift), remove static clutter, apply windowing to suppress sidelobes, compute the Range-Doppler maps.</div>
+          <p style="margin: 6px 0;">SDK 采用协作式（多基地）感知拓扑：基站利用手机发射的信号做感知，收发不在同一位置。感知基于可按固定间隔调度的 SRS 参考信号。[……] ISAC dApp 随后检测 SRS 信号并形成最小二乘信道估计，抑制射频影响（频偏与定时漂移），去除静止杂波，加窗压低旁瓣，计算距离-多普勒图。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：multi-static（多基地）：收发多处分置、多条链路联合 ｜ SRS（探测参考信号）：上行信道探测用的已知信号</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 2（Early access, narrow training scope / NeuralMTI 模型卡）</strong>
+          <div class="en-quote">The network was trained on ray-traced simulation only, on one scene, one target type (a metallic sphere) and one kind of trajectory, and has not been tested on captures.</div>
+          <p style="margin: 6px 0;">该网络只在光线追踪仿真上训练，只用了一个场景、一种目标（金属球）和一种轨迹，且未在实测采集数据上测试。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：ray-traced simulation：用光线追踪合成的无线信道仿真</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 3（Known Issues and Limitations / SDK 更新日志）</strong>
+          <div class="en-quote">NeuralMTI v0.1.0 was trained on metallic spheres in one scene; other targets, trajectories, and scenes are untested. It runs in the offline pipeline, not in the dApps. Sensing runs on a single cell.</div>
+          <p style="margin: 6px 0;">NeuralMTI v0.1.0 只在一个场景的金属球上训练；其他目标、轨迹和场景均未测试。它运行在离线流水线中，不在 dApp 里。感知只在单个小区内运行。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：dApp：与 DU 一起运行的分布式应用</div>
+          
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://github.com/NVIDIA/aerial-isac-sdk" target="_blank" rel="noopener">🔗 打开 arXiv 原文</a>
+          
+        </p>
+      </div>
+    </details>
+    
+
+    <section class="card" id="sec-quick">
+      <h2>⚡ 今日前沿速览（0 篇）</h2>
+      
+      <p style="font-size: 15px; color: var(--muted);">今日其余新候选未达质量红线，按“宁缺毋滥”原则轮空速览，把精力留给上方精读。</p>
+      
+
+      <label class="check-row">
+        <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
+        <span>在手机本地标记本期已精读（提示：电脑端运行「标记今日已读.bat」可同步关闭今晚提醒）</span>
+      </label>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="#sec-focus">⚡<br/>重点</a>
+    <a href="#sec-visual">🧪<br/>仿真</a>
+    <a href="#sec-intuition">⚙️<br/>闭环</a>
+    <a href="#sec-connect">🔬<br/>结合</a>
+    <a href="#sec-formula">📐<br/>公式</a>
+    <a href="#sec-quick">📋<br/>速览</a>
+  </nav>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      document.querySelectorAll('.math-scroll').forEach(function (box) {
+        if (box.scrollWidth > box.clientWidth + 2) {
+          var hint = box.nextElementSibling;
+          if (hint && hint.classList.contains('scroll-hint')) {
+            hint.style.display = 'block';
+          }
+        }
+      });
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+    const key = 'radar_digest_read_2026-12-11-aerial-sense';
+    const cb = document.getElementById('localReadCheck');
+    if (localStorage.getItem(key) === '1') cb.checked = true;
+    function saveReadLocal() {
+      localStorage.setItem(key, cb.checked ? '1' : '0');
+    }
+  </script>
+</body>
+</html>
