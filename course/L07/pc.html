@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L07｜对数域与线性域的算术鸿沟——为什么不能在 dB 图上直接做均值滤波和双线性插值？ - 深度学习第一性原理与底层机理微课</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1e1b4b;
+      --body-text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --indigo-mid: #312e81;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f5f5f4;
+      --sandpit-bg: #18181b;
+      --sandpit-fg: #f4f4f5;
+      --topbar-bg: linear-gradient(135deg, #1e1b4b, #312e81 65%, #3730a3);
+      --topbar-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #e2e8f0;
+      --body-text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --indigo-mid: #7c8cf8;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --sandpit-bg: #0a0d16;
+      --sandpit-fg: #dce3ee;
+      --topbar-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --topbar-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--body-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.8;
+    }
+    a { color: var(--indigo); }
+    .topbar {
+      background: var(--topbar-bg);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-bottom: 4px solid var(--topbar-border);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .kicker {
+      font-size: 13px;
+      color: #fed7aa;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .topbar h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+    .nav-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+    }
+    .pill.accent { background: #c2410c; border-color: #c2410c; }
+    .layout {
+      max-width: 1240px;
+      margin: 26px auto 64px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .sidebar h3 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .toc-item {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--body-text);
+      text-decoration: none;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .toc-item:hover { background: var(--soft); color: var(--terra); }
+    .meta-card {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(30, 27, 75, 0.03);
+    }
+    .section-card.sec-sandpit { border-left: 5px solid #4338ca; }
+    .section-card.sec-radar { border-left: 5px solid #c2410c; background: var(--terra-soft); }
+    .section-card.sec-question { border-left: 5px solid #0f766e; }
+    .section-card h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .section-body p { margin: 10px 0; }
+    .section-body code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9em;
+    }
+    .code-sandpit {
+      background: var(--sandpit-bg);
+      color: var(--sandpit-fg);
+      padding: 16px 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      margin: 14px 0;
+      padding: 10px 14px;
+      background: var(--soft);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    blockquote {
+      margin: 12px 0;
+      padding: 12px 16px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 10px 10px 0;
+    }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .pager a {
+      text-decoration: none;
+      color: var(--body-text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块一：硅片上的有限算术——浮点表示、舍入误差与混合精度暗礁</div>
+        <h1>第 7 讲：对数域与线性域的算术鸿沟——为什么不能在 dB 图上直接做均值滤波和双线性插值？</h1>
+        <div style="font-size:13.5px;color:#e0e7ff;">
+          第 7 / 45 讲 · 发布日期 2026-12-13 · 约 12 分钟（6261 字）
+        </div>
+      </div>
+      <div class="nav-pills">
+        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
+        <a class="pill" href="../index.html">🏫 课程总首页</a>
+        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
+        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h3>本讲六大板块</h3>
+      
+      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      
+      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      
+      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      
+      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      
+      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      
+      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      
+
+      <div class="meta-card">
+        <div><strong>一句话带走</strong></div>
+        <p style="margin:6px 0 10px;">对数严格凹致dB域算术平均退化为功率几何连乘，平滑与插值须回线性域或用平移LSE。</p>
+        <div><strong>前置依赖讲次</strong></div>
+        <p style="margin:4px 0 0;">第 1、3 讲</p>
+        
+      </div>
+    </aside>
+
+    <div>
+      
+      <section id="sec-1" class="section-card ">
+        <h2>【上期回扣 · 30 秒揭秘】</h2>
+        <div class="section-body"><p>在线性功率域求 <span class="math-inline">$3\times 3$</span> 算术平均得 <span class="math-inline">$\bar{P} = (10^6 + 8\times 1)/9 = 111,112$</span>，转回功率分贝为 <span class="math-inline">$10\log_{10}(111,112) \approx 60 - 20\log_{10}3 \approx \mathbf{50.46\text{ dB}}$</span>（物理孔径平滑仅正常摊薄 <span class="math-inline">$9.54\text{ dB}$</span>）。若直接将 <span class="math-inline">$\text{dB}$</span> 图送进 <code>AvgPool2d(3)</code> 做算术平均，输出竟暴跌至 <span class="math-inline">$(60 + 8\times 0)/9 \approx \mathbf{6.67\text{ dB}}$</span>，对应等效线性功率仅 <span class="math-inline">$10^{2/3} \approx \mathbf{4.64}$</span>！周围 <span class="math-inline">$8$</span> 个 <span class="math-inline">$0\text{ dB}$</span> 底噪单元凭空吞噬了强目标 <span class="math-inline">$43.79\text{ dB}$</span>（逾 <span class="math-inline">$99.995\%$</span>）的能量，这正是今天要彻底清算的“对数域线性算子”代数灾变。</p></div>
+      </section>
+      
+      <section id="sec-2" class="section-card ">
+        <h2>【案发现场 · 诡异现象】</h2>
+        <div class="section-body"><p>雷达距离-多普勒（RD）谱图动态范围常达 <span class="math-inline">$60\sim 90\text{ dB}$</span>。为防 <code>FP16</code> 上溢并方便看图，不少团队在预处理阶段便将回波转成 <span class="math-inline">$\text{dB}$</span> 图落盘，当成普通灰度图直接喂给视觉流水线做 <code>bilinear</code> 双线性插值缩放或 <code>AvgPool2d</code> 平滑。诡异现象随即爆发：<strong>孤立强目标的峰值莫名缩水数十 <span class="math-inline">$\text{dB}$</span>，主瓣边缘裂开一圈诡异的“视觉暗沟”</strong>；目标仅发生半个单元的亚像素微动，插值峰值竟剧烈闪烁逾 <span class="math-inline">$20\text{ dB}$</span>！许多人怀疑 <code>align_corners</code> 没对齐或抗锯齿核有缺陷。<strong>真凶根本不在采样坐标，而在对数压缩流形上强行施加“加权求和”，从根上篡改了电磁功率叠加的物理法则。</strong></p></div>
+      </section>
+      
+      <section id="sec-3" class="section-card ">
+        <h2>【白板拆解 · 第一性原理】</h2>
+        <div class="section-body"><p>无论是均值池化、高斯平滑，还是双线性插值（按亚像素面积分配权重 <span class="math-inline">$w_i \ge 0,\; \sum_{i=1}^N w_i = 1$</span>），本质都是在局部窗口内执行<strong>凸组合（加权算术平均）</strong>。在非相参强度层面上，电磁波的孔径能量积分与空间重采样服从线性功率守恒：真实物理平滑后的分贝值必须<strong>先在线性功率域加权求和，再取对数</strong>。这里先钉死分贝量纲铁律（设归一化参考功率 <span class="math-inline">$P_0=1$</span>、参考幅度 <span class="math-inline">$A_0=1$</span>）：<strong>线性功率比</strong>对应 <span class="math-inline">$Y_i = 10\log_{10} P_i$</span>，而<strong>线性幅度比</strong>（<span class="math-inline">$A_i = \sqrt{P_i}$</span>）对应 <span class="math-inline">$Y_i = 20\log_{10} A_i$</span>；两者分贝读数一致，但非相参能量守恒的加权平均只能作用在线性功率 <span class="math-inline">$P_i = A_i^2$</span> 上：
+<div class="math-block">$$
+Y_{\text{true}} = 10\log_{10}\!\left(\sum_{i=1}^N w_i P_i\right)
+$$</div></p>
+<ol>
+<li>
+<p><strong>算术平均变几何连乘：加法算子在对数域的“偷梁换柱”</strong>
+   若把线性加权算子直接拍在 <span class="math-inline">$\text{dB}$</span> 张量 <span class="math-inline">$Y_i$</span> 上，由对数恒等式 <span class="math-inline">$\sum w_i \log_{10} P_i = \log_{10}\!\left(\prod P_i^{w_i}\right)$</span>，实际算出的是：
+   <div class="math-block">$$
+Y_{\text{dB-op}} = \sum_{i=1}^N w_i Y_i = 10\log_{10}\!\left(\prod_{i=1}^N P_i^{\,w_i}\right) \;\Longleftrightarrow\; P_{\text{equiv}} = \prod_{i=1}^N P_i^{\,w_i}
+$$</div>
+   物理世界里“强弱能量互补叠加”的<strong>加权算术平均</strong>，在对数域被暗度陈仓篡改成了<strong>加权几何平均（幂次连乘）</strong>！连乘结构犹如“一票否决门”：只要插值邻域混入一个微弱噪底单元，其幂次因子就会将强目标主瓣能量连根拉垮。</p>
+</li>
+<li>
+<p><strong>琴生不等式（Jensen's Inequality）与高信噪比惩罚律</strong>
+   函数 <span class="math-inline">$f(P) = 10\log_{10} P$</span> 在 <span class="math-inline">$(0, +\infty)$</span> 上二阶导数为 <span class="math-inline">$f''(P) = -\frac{10}{\ln 10}P^{-2} &lt; 0$</span>，属于<strong>严格凹函数</strong>。由 <strong>【严格数学定理】严格凹函数琴生不等式</strong>（即加权算术-几何平均不等式），恒有：
+   <div class="math-block">$$
+Y_{\text{dB-op}} \;\le\; Y_{\text{true}}
+$$</div>
+   <strong>当且仅当窗口内所有正权重单元功率全等（<span class="math-inline">$P_1 = \dots = P_N$</span>）时等号成立</strong>——即直接在 <span class="math-inline">$\text{dB}$</span> 图上做任何非平凡插值或均值滤波，输出能量<strong>永远系统性偏低</strong>！考察亏损量 <span class="math-inline">$\Delta Y = Y_{\text{true}} - Y_{\text{dB-op}}$</span> 的两极分化：
+   - <strong>平坦区隐形</strong>：令 <span class="math-inline">$P_i = \bar{P}(1+\delta_i)$</span>（<span class="math-inline">$\sum w_i\delta_i = 0$</span>），在 <strong>【带 <span class="math-inline">$|\delta_i| \ll 1$</span> 前提的二阶泰勒近似】</strong> 下，<span class="math-inline">$\Delta Y \approx \frac{5}{\ln 10}\sum_{i=1}^N w_i\delta_i^2 \approx 2.17\,\operatorname{Var}_w(\delta)$</span>，局部起伏平缓时误差微不足道。
+   - <strong>陡峭边缘崩塌</strong>：设强目标（权重 <span class="math-inline">$w$</span>）与噪底（权重 <span class="math-inline">$1-w$</span>）跨度为 <span class="math-inline">$D = 10\log_{10}(P_{\max}/P_{\min})\text{ dB}$</span>。在 <strong>【带 <span class="math-inline">$w P_{\max} \gg (1-w)P_{\min}$</span> 前提的高信噪比近似】</strong> 下，<span class="math-inline">$Y_{\text{true}} \approx Y_{\max} + 10\log_{10} w$</span>（仅受空间面积正常摊薄），而 <span class="math-inline">$Y_{\text{dB-op}} = Y_{\max} - (1-w)D$</span>，能量黑洞高达 <span class="math-inline">$\Delta Y \approx (1-w)D + 10\log_{10} w$</span>——<strong>信噪比 <span class="math-inline">$D$</span> 越高，边缘塌陷越惨烈！</strong></p>
+</li>
+<li>
+<p><strong>破除 <code>FP16</code> 上溢两难：融合以 10 为底的平移 Log-Sum-Exp</strong>
+   回扣第 1、3 讲：若对 <span class="math-inline">$\text{dB}$</span> 图直接反算 <span class="math-inline">$10^{Y_i/10}$</span>，在 <strong>【硬件规范】<code>FP16</code>（上限 <span class="math-inline">$65504 \approx 48.16\text{ dB}$</span>）</strong> 下遇到 <span class="math-inline">$60\text{ dB}$</span> 目标当场爆 <code>Inf</code>。正确解法是抽出窗口最大值 <span class="math-inline">$M = \max_i Y_i$</span> 做平移安全池化：
+   <div class="math-block">$$
+Y_{\text{true}} = M + 10\log_{10}\!\left(\sum_{i=1}^N w_i \, 10^{(Y_i - M)/10}\right)
+$$</div>
+   指数项 <span class="math-inline">$(Y_i - M)/10 \le 0$</span> 恒落在 <span class="math-inline">$(0, 1]$</span> 内绝不上溢，代数上又零损还原物理功率叠加！</p>
+</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-4" class="section-card sec-sandpit">
+        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+        <div class="section-body"><p>构造仅含 <strong>4 个单元的 <span class="math-inline">$2\times 2$</span> 空间功率网格</strong>：左上角为 <span class="math-inline">$1$</span> 个孤立强点目标，线性功率 <span class="math-inline">$P_{00} = 10^4$</span>（功率分贝 <span class="math-inline">$10\log_{10}(10^4) = 40.0\text{ dB}$</span>，对应回波线性幅度 <span class="math-inline">$A_{00}=100$</span>、幅度分贝 <span class="math-inline">$20\log_{10}(100)=40.0\text{ dB}$</span>），其余 <span class="math-inline">$3$</span> 个相邻分辨单元均为热噪底 <span class="math-inline">$P_{01}=P_{10}=P_{11}=1$</span>（即功率分贝 <span class="math-inline">$0.0\text{ dB}$</span>）。现对该局部网格执行双线性插值空间重采样（取 <span class="math-inline">$\log_{10}2 \approx 0.3010$</span>），正向与反向双向闭合核验两个典型亚像素采样位置：</p>
+<ol>
+<li><strong>水平边缘中点 <span class="math-inline">$(\Delta x = 0.5,\; \Delta y = 0)$</span></strong>（左上与右上单元各分配双线性面积权重 <span class="math-inline">$0.5$</span>）：
+   - <strong>真·物理功率域插值</strong>：先在线性功率域加权求和得 <span class="math-inline">$P_{\text{lin}} = 0.5\times 10^4 + 0.5\times 1 = \mathbf{5000.5}$</span>，再转回功率分贝得 <span class="math-inline">$Y_{\text{true}} = 10\log_{10}(5000.5) \approx 40 - 10\log_{10}2 = \mathbf{36.99\text{ dB}}$</span>（恰好呈现物理半功率点的 <span class="math-inline">$-3.01\text{ dB}$</span> 平滑滚降）。
+   - <strong>直接在 <span class="math-inline">$\text{dB}$</span> 图上插值</strong>：<span class="math-inline">$Y_{\text{dB-op}} = 0.5\times 40.0 + 0.5\times 0.0 = \mathbf{20.00\text{ dB}}$</span>。反向还原其等效线性功率仅为 <span class="math-inline">$10^{20/10} = \mathbf{100} = \sqrt{10^4\times 1}$</span>（恰为几何平均），仅仅横移半步，主瓣肩部便凭空塌陷 <strong><span class="math-inline">$16.99\text{ dB}$</span>（高达 <span class="math-inline">$98.0\%$</span> 的物理功率人间蒸发）</strong>，在目标边缘硬生生凿出一圈暗沟！</li>
+<li><strong>网格几何中心 <span class="math-inline">$(\Delta x = 0.5,\; \Delta y = 0.5)$</span></strong>（四个角点单元权重均等，各占 <span class="math-inline">$w_{ij} = 0.25$</span>，同时等价于一次 <span class="math-inline">$2\times 2$</span> 均值池化）：
+   - <strong>真·物理功率域插值（并用平移 LSE 反向核验）</strong>：取最大值锚点 <span class="math-inline">$M = 40.0$</span>，代入安全公式得 <span class="math-inline">$Y_{\text{true}} = 40.0 + 10\log_{10}(0.25\times 10^0 + 0.75\times 10^{-4}) = 10\log_{10}(2500.75) \approx 40 - 20\log_{10}2 = \mathbf{33.98\text{ dB}}$</span>（物理能量按四分之一孔径面积正常摊薄 <span class="math-inline">$-6.02\text{ dB}$</span>）。
+   - <strong>直接在 <span class="math-inline">$\text{dB}$</span> 图上插值</strong>：<span class="math-inline">$Y_{\text{dB-op}} = 0.25\times 40.0 + 0.75\times 0.0 = \mathbf{10.00\text{ dB}}$</span>，反向还原等效线性功率暴跌至 <span class="math-inline">$(10^4\times 1^3)^{1/4} = \mathbf{10.0}$</span>，较物理真值巨亏 <strong><span class="math-inline">$23.98\text{ dB}$</span>（逾 <span class="math-inline">$99.6\%$</span> 功率蒸发）</strong>！当远距点目标跨分辨网格匀速滑行时，直接对 <span class="math-inline">$\text{dB}$</span> 图缩放会凭空捏造出逾 <span class="math-inline">$20\text{ dB}$</span> 的剧烈幅度呼吸闪烁。</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">【2x2 网格 P=[[10^4, 1], [1, 1]] (40 dB 点目标) 双线性插值两条路径解剖】
+  路径 A (物理功率域线性插值 / 平移 LSE 保真):
+    边缘中点 (0.5, 0)  ─&gt; P_lin = 5000.50 ─10log10─&gt; 36.99 dB (正常半功率 -3.01 dB)
+    网格中心 (0.5,0.5) ─&gt; P_lin = 2500.75 ─10log10─&gt; 33.98 dB (正常四分摊 -6.02 dB)
+
+  路径 B (直接在 dB 图上双线性插值 = 功率几何连乘塌缩):
+    边缘中点 (0.5, 0)  ─&gt; 0.50*40 + 0.50*0 = 20.00 dB &lt;─ 等效功率 100.0 (塌陷 16.99 dB / 丢 98.0%!)
+    网格中心 (0.5,0.5) ─&gt; 0.25*40 + 0.75*0 = 10.00 dB &lt;─ 等效功率  10.0 (塌陷 23.98 dB / 丢 99.6%!)</code></pre></p></div>
+      </section>
+      
+      <section id="sec-5" class="section-card sec-radar">
+        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+        <div class="section-body"><p>既然非线性域插值有偏，为何计算机视觉在 <code>sRGB</code> 伽马编码图上直接做 <code>bilinear</code> 缩放与均值池化却安然无恙？</p>
+<ol>
+<li><strong>自然图像的“窄局部反差 + 缓和幂律 + 相对对比感知”三重缓冲</strong>：
+   普通 8-bit 图像全局动态仅约 <span class="math-inline">$48\text{ dB}$</span>（幅度比 <span class="math-inline">$256:1$</span>），且自然物体反射率连续，相邻像素辐照度比极少超过 <span class="math-inline">$4:1$</span>。更关键的是，<code>sRGB</code> 采用缓和幂律 <span class="math-inline">$V \propto L^{1/2.2}$</span> 而非严苛对数：即便在 <span class="math-inline">$4:1$</span> 边缘中点直接对 <code>sRGB</code> 求均值，反算回线性亮度得 <span class="math-inline">$[(1 + 4^{1/2.2})/2]^{2.2} \approx 2.23$</span>，较真实线性均值 <span class="math-inline">$2.50$</span> 仅偏低约 <strong><span class="math-inline">$11\%$</span>（约 <span class="math-inline">$0.5\text{ dB}$</span>）</strong>，且视觉语义分类不依赖光子数积分严格守恒。</li>
+<li><strong>雷达回波的“点状百万倍悬崖 + 定量测能与恒虚警硬约束”</strong>：
+   - <strong>单分辨单元 <span class="math-inline">$60\sim 80\text{ dB}$</span> 跃变</strong>：脉压后强点目标紧贴热噪底，单步功率比达 <span class="math-inline">$10^6\sim 10^8$</span> 倍，恰踩在 <span class="math-inline">$\Delta Y \approx (1-w)D + 10\log_{10}w$</span> 线性爆表的死穴上，直接摧毁雷达截面积（RCS）反演与亚像素质心测角精度。
+   - <strong>对数恒虚警（Log-CFAR）的 <span class="math-inline">$-2.51\text{ dB}$</span> 门限坍塌</strong>：平方律检波下瑞利噪底的线性功率服从指数分布 <span class="math-inline">$P \sim \operatorname{Exp}(1/\mu)$</span>。由 <strong>【严格数学定理】指数分布对数期望恒等式</strong>，<span class="math-inline">$\mathbb{E}[10\log_{10} P] = 10\log_{10}\mu - \frac{10}{\ln 10}\gamma_{\text{Euler}} \approx 10\log_{10}\mu - \mathbf{2.51\text{ dB}}$</span>（欧拉常数 <span class="math-inline">$\gamma_{\text{Euler}} \approx 0.5772$</span>）。若在 <span class="math-inline">$\text{dB}$</span> 图上直接用 <code>AvgPool</code> 估计背景噪底而不补偿，参考电平恒偏低 <span class="math-inline">$2.51\text{ dB}$</span>（线性门限乘子缩至 <span class="math-inline">$e^{-\gamma_{\text{Euler}}}\approx 0.5615$</span>），标称 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 的实测虚警率将飙升至 <span class="math-inline">$(10^{-6})^{0.5615} \approx \mathbf{4.28\times 10^{-4}}$</span>（暴涨逾 <strong><span class="math-inline">$400$</span> 倍</strong>）！</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-6" class="section-card sec-question">
+        <h2>【老司机排障清单 & 30 秒思考题】</h2>
+        <div class="section-body"><p><strong>工程排查动作</strong>：
+1. <strong>亚像素闪烁与边缘暗沟</strong>：缩放后强点峰值跳变逾 <span class="math-inline">$10\text{ dB}$</span> → 命中 <span class="math-inline">$\text{dB}$</span> 图直接插值 → 退回 <code>FP32</code> 功率域（或复包络域）插值后再转 <span class="math-inline">$\text{dB}$</span>。
+2. <strong><code>FP16</code> 池化上溢</strong>：<span class="math-inline">$\text{dB}$</span> 图反算 <code>10**(Y/10)</code> 爆 <code>Inf</code> → 命中指数上溢 → 改用平移算子 <span class="math-inline">$M + 10\log_{10}\sum w_i 10^{(Y_i-M)/10}$</span>。
+3. <strong>Log-CFAR 虚警暴涨</strong>：<span class="math-inline">$\text{dB}$</span> 参考窗均值致虚警飙升百倍 → 命中 <span class="math-inline">$-2.51\text{ dB}$</span> 琴生负偏置 → 改算线性功率均值或显式补回 <span class="math-inline">$+2.51\text{ dB}$</span>。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>为避开 <span class="math-inline">$\text{dB}$</span> 畸变，你退回基带复数回波 <span class="math-inline">$z = I + jQ$</span>，拆成实向量 <span class="math-inline">$[I, Q]^T$</span> 送入 <code>1x1</code> 层 <span class="math-inline">$\mathbf{y} = \mathbf{W}[I, Q]^T$</span>。训练初相为 <span class="math-inline">$0$</span>（输入 <span class="math-inline">$[1, 0]^T$</span>）时，复数正交矩阵 <span class="math-inline">$\mathbf{W}_{\mathbb{C}} = \begin{bmatrix} 3 &amp; -4 \\ 4 &amp; 3 \end{bmatrix}$</span> 与无约束实矩阵 <span class="math-inline">$\mathbf{W}_{\text{real}} = \begin{bmatrix} 3 &amp; 0 \\ 4 &amp; 0 \end{bmatrix}$</span> 输出功率 <span class="math-inline">$\|\mathbf{y}\|_2^2$</span> 均为 <span class="math-inline">$3^2+4^2=25$</span>。若目标朝雷达微动 <span class="math-inline">$\Delta R = \lambda/8$</span>（双程差 <span class="math-inline">$\lambda/4$</span> 致相位转 <span class="math-inline">$+\pi/2$</span>，输入变 <span class="math-inline">$[0, 1]^T$</span>），两者输出功率 <span class="math-inline">$\|\mathbf{y}\|_2^2$</span> 各变多少？（答案下期揭晓！）</p>
+</blockquote></div>
+      </section>
+      
+
+      
+
+      <div class="pager">
+        <div>
+          <a href="../L06/pc.html">← 上一讲 (L06)</a>
+        </div>
+        <div>
+          <a href="../L12/pc.html">下一讲 (L12) →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
