@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>世界视野晚报 2026-12-13｜手机竖屏版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#0f3d3e" />
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('daily_reports_theme'); } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --soft: #f3f1ec;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e2d8;
+      --primary: #0f3d3e;
+      --primary-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --ice: #0369a1;
+      --ice-soft: #f0f9ff;
+      --header-bg: linear-gradient(135deg, #0b2e2f, #0f3d3e);
+      --header-border: #d97706;
+      --ask-bg: linear-gradient(135deg, #0f3d3e, #155e63);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111312;
+      --card: #181c1a;
+      --soft: #222825;
+      --text: #e2ded6;
+      --muted: #9c988e;
+      --border: #2c3531;
+      --primary: #52b8a8;
+      --primary-soft: #142c28;
+      --amber: #e6a24c;
+      --amber-soft: #2b2114;
+      --ice: #62b6e5;
+      --ice-soft: #132533;
+      --header-bg: linear-gradient(135deg, #0d1d1e, #132b2c);
+      --header-border: #9a5b13;
+      --ask-bg: linear-gradient(135deg, #132829, #18353b);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.75;
+    }
+    a { color: var(--primary); }
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 50;
+      background: transparent;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #d97706;
+    }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 3px solid var(--header-border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.38;
+    }
+    .header p {
+      margin: 0;
+      font-size: 14px;
+      color: #e7e5e4;
+    }
+    .quick-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .quick-nav a {
+      flex-shrink: 0;
+      font-size: 13px;
+      text-decoration: none;
+      color: var(--primary);
+      background: var(--soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px 72px;
+    }
+    .sec-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 18px 4px 10px;
+      padding-left: 10px;
+      border-left: 4px solid #d97706;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 15px;
+      margin-bottom: 12px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+    }
+    .badge.verdict { background: var(--primary-soft); color: var(--primary); }
+    .badge.hype-real { background: #dcfce7; color: #166534; }
+    .badge.hype-mixed { background: #fef3c7; color: #92400e; }
+    .badge.hype-bad { background: #fee2e2; color: #991b1b; }
+    .badge.hype-watch { background: #e0f2fe; color: #075985; }
+    .badge.followup { background: #ede9fe; color: #5b21b6; }
+    [data-theme="dark"] .badge.hype-real { background: #142b1d; color: #6ee7a8; }
+    [data-theme="dark"] .badge.hype-mixed { background: #2d2211; color: #f5b963; }
+    [data-theme="dark"] .badge.hype-bad { background: #311517; color: #f87171; }
+    [data-theme="dark"] .badge.hype-watch { background: #132536; color: #7cc4fa; }
+    [data-theme="dark"] .badge.followup { background: #261d42; color: #c4b5fd; }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 17.5px;
+      line-height: 1.42;
+    }
+    .meta-link {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .meta-link a { color: var(--ice); text-decoration: none; font-weight: 600; }
+    .meta-link a.hn-link { color: var(--amber); margin-left: 6px; }
+    .cold-box {
+      background: var(--ice-soft);
+      border-left: 4px solid var(--ice);
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+      margin: 10px 0;
+      font-size: 15px;
+    }
+    .spark-box {
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .stakeholders {
+      margin: 8px 0;
+      padding: 10px 12px 10px 24px;
+      background: var(--soft);
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .ask-card {
+      background: var(--ask-bg);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-top: 18px;
+    }
+    .ask-card h3 { margin: 0 0 8px; color: #fde68a; font-size: 16px; }
+    .capture-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.26);
+    }
+    .capture-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .capture-box select,
+    .capture-box input {
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .capture-box select option { color: #1c1917; background: #ffffff; }
+    .capture-box input::placeholder { color: rgba(255, 255, 255, 0.72); }
+    .capture-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      background: #d97706;
+      color: #ffffff;
+    }
+    .capture-btn.secondary {
+      background: rgba(255, 255, 255, 0.18);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>2026-12-13 · 约 9 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a href="pc.html">💻 电脑版</a>
+        <a href="../ideas.html">💡 灵感箱</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>🔭 世界视野与真突破晚报</h1>
+    <p>OpenAI 刚发新旗舰就被曝营收失速，德州三分之二拟建机房没买家，中石化喊出石油见顶。</p>
+  </header>
+
+  <nav class="quick-nav">
+    <a href="#m-bt">🔬 真突破 (3)</a>
+    <a href="#m-ai">🤖 AI (4)</a>
+    <a href="#m-wa">🌍 国际 (4)</a>
+    <a href="#m-wc">✨ 他山之石 (2)</a>
+    <a href="#m-ask">✍️ 随手记</a>
+  </nav>
+
+  <main class="container">
+    <div id="m-bt" class="sec-title">🔬 硬核真突破（附泼冷水）</div>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge verdict">硬核工程实证</span>
+        <span class="badge">半导体工艺 / 先进制程</span>
+        <span class="badge">Nature Electronics</span>
+      </div>
+      <h3>台积电 A14 把 2nm 后的微缩挪进布线层：压窄金属节距与通孔降阻，重启 SRAM 瘦身</h3>
+      <div class="meta-link">
+        TSMC’s A14 platform extends scaling beyond the transistor level · <a href="https://www.nature.com/articles/s41928-026-01754-6" target="_blank" rel="noopener">原文 ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>核心突破：</strong>台积电在 2026 IEDM 披露 2nm 继任平台 A14，核心思路是光靠缩晶体管已不够，必须往布线和版图要空间。团队压窄栅极与底层金属间距，让六管 SRAM 重新瘦身；再用结区工程、阻挡层改良、铜间隙填充与新通孔材料压住线宽缩窄带来的电阻飙升；同时用 NanoFlex Pro 规则把高矮标准单元混排塞紧，抠出闲置硅片面积。</p>
+      
+      <p style="margin:8px 0;"><strong>关键实证：</strong>Arm Cortex-A715 核心对比 N2：同功耗提速 10–15%，同频降耗 25–30%，总密度增约 20%；M0 金属节距缩至 20 nm，标准单元密度升 24%；接触孔电阻降 20–50 Ω，支持 6 档阈值电压（跨度约 200 mV）。</p>
+      
+      <div class="cold-box"><strong>🧊 泼冷水：</strong>实测载体是相对小巧的移动核 Cortex-A715，换到几十亿管、长线延时与散热吃紧的 AI 大芯片上，红利未必等比兑现。报道也没公开低阻通孔材质、掩模成本与良率账本；线宽越窄，表面和晶界散射越凶，往后每缩一纳米电阻罚金都会更陡。</div>
+      <p style="margin:8px 0 0;"><strong>启发：</strong>先进制程已从单纯缩尺寸变成跟寄生电阻电容死磕：一边在原子层降阻，一边像俄罗斯方块那样靠混高版图榨干每平方微米。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge verdict">关键阶段进展</span>
+        <span class="badge">海洋地球化学 / 气候观测</span>
+        <span class="badge">Science (AAAS)</span>
+      </div>
+      <h3>南大洋机器人浮标实测拉警报：南极海水距“溶壳”酸化临界点可能只剩几年</h3>
+      <div class="meta-link">
+        Southern Ocean nears ominous shell-dissolving threshold · <a href="https://www.science.org/content/article/southern-ocean-nears-ominous-shell-dissolving-threshold" target="_blank" rel="noopener">原文 ↗</a>
+        
+        <a class="hn-link" href="https://news.ycombinator.com/item?id=50866496" target="_blank" rel="noopener">💬 HN讨论(217评) ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>核心突破：</strong>《科学》报道南大洋自主观测机器人浮标的最新实测：南极周边海水的酸化程度正逼近足以溶解钙质生物外壳的临界点，跨过这一拐点可能只剩几年。不同于早年靠大气二氧化碳曲线和模型外推，这次警报直接来自严酷海域里连续驻守的浮标数据。</p>
+      
+      <div class="cold-box"><strong>🧊 泼冷水：</strong>受访问限制正文未披露具体饱和度数值，但 HN 217 条评论里已有读者翻出对应 AGU 2026 摘要指出：实测酸化下降其实慢于按 CO₂ 增速推算的预期，摘要曲线并不算陡。此外观测只覆盖南大洋，其他海域缺少同等数据，原文还提到团队正面临失去部分长期监测能力的风险。</div>
+      <p style="margin:8px 0 0;"><strong>启发：</strong>气候风险最棘手的不是均值微升，而是跨过不可逆的化学相变线；靠耐极端环境的原位浮标持续盯盘，地球系统才算有了真仪表盘。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge verdict">关键阶段进展</span>
+        <span class="badge">生物材料 / 神经工程</span>
+        <span class="badge">Nature Materials</span>
+      </div>
+      <h3>《自然·材料》给纳米纤维披上“致密离子云”：不靠生长因子，用局部离子稳态催熟神经元</h3>
+      <div class="meta-link">
+        Dense ion clouds in supramolecular biomaterials boost neuronal development and neurotransmission · <a href="https://www.nature.com/articles/s41563-026-02812-2" target="_blank" rel="noopener">原文 ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>核心突破：</strong>普通带电超分子材料一旦完全电离，常会因同性排斥直接散架。研究团队往带负电的肽两亲分子纳米纤维里嵌入小型有机阳离子，稳住了全电离组装体，在纤维表面吸住一层高密度钠离子或钾离子云。小鼠和人类神经元长在这种自带“离子缓冲库”的支架上后，突起迅速分叉并加速成熟；大鼠海马体脑片实验也显示它能提高并维持动作电位传导频率。</p>
+      
+      <div class="cold-box"><strong>🧊 泼冷水：</strong>目前证据全停留在体外培养皿细胞与离体脑片，摘要未给出分叉增幅、放电频率变化和对照组统计基线。放到真实活体脑组织里，高盐体液、蛋白吸附和胶质包裹都会冲击这层静电离子云——它在体内能撑多久、会不会诱发过度兴奋毒性，尚未验证。</div>
+      <p style="margin:8px 0 0;"><strong>启发：</strong>神经修复支架过去常靠涂昂贵易失活的生化生长因子；这篇回到神经元的电化学本质，在细胞脚下搭一座纯物理化学“离子蓄水池”，思路极干净。</p>
+    </article>
+    
+
+    <div id="m-ai" class="sec-title">🤖 AI 时事脉搏</div>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge hype-real">实干</span>
+        <span class="badge">旗舰模型 / 推理经济账</span>
+        <span class="badge">Simon Willison</span>
+      </div>
+      <h3>GPT-6.3 Astra 发布：少吐 23 万 token 换来十分之一单任务成本，订阅额度翻三倍</h3>
+      <div class="meta-link">
+        <a href="https://simonwillison.net/2026/Dec/11/gpt-63-astra/" target="_blank" rel="noopener">GPT-6.3 Astra ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">OpenAI 发布 GPT-6.3 Astra，把付费订阅额度翻到上代 3 倍、API 提速 25%，还在 Responses API 加入音频直传、客户端按需抽帧的视频工具调用与最长 24 小时持久推理。Artificial Analysis 拆出的账最扎眼：Claude Fable 5.2 Max 榜单虽高 1 分，但每任务多烧约 23 万输出 token；Astra 比 6.2 提 2 分只多花约 4,000 token，OpenAI 称其 Terminal-Bench 4.1 成本仅为对手十分之一。不过 Simon 实测“画骑车鹈鹕”时，最高档仍把后腿和踏板画到了后轮前面。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>旗舰模型竞争正从不计成本刷榜转向单位 token 性价比。额度翻三倍、把长链路 Agent 账单砍掉一个数量级，比多刷一分更能留住付费开发者。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge hype-watch">行业变局</span>
+        <span class="badge">商业变现 / 巨头营收</span>
+        <span class="badge">TechCrunch AI</span>
+      </div>
+      <h3>前脚发旗舰、后脚曝失速：OpenAI 11 月企业销售缺口达 42%，大客户支出回落</h3>
+      <div class="meta-link">
+        <a href="https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/" target="_blank" rel="noopener">OpenAI reportedly sees major revenue slowdown ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">《华尔街日报》披露，OpenAI 11 月大面积错失营收目标：企业产品销售比目标低 42%、企业端月环比仅增 1%，个人订阅未达标（月增 6%），GitHub、Jane Street 和 OpenRouter 等大客户支出明显回落。截至 11 月底，其年化收入在约 500 亿美元附近横盘近两月。主因指向年内降价与 GPT-6.2 反响平淡，Sam Altman 也承认“6.2 确实有用户不喜欢的地方”。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>连着上一条看就透亮了：Astra 猛提三倍额度、死磕省 token，既是提效，更是被大客户缩单和增长横盘逼出来的反击。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge hype-watch">行业变局</span>
+        <span class="badge">算力基建 / 资本泡沫</span>
+        <span class="badge">Solidot 奇客</span>
+      </div>
+      <h3>德州 429 个拟建数据中心 67% 没买家，Nscale 暂停给 Anthropic 供算机房</h3>
+      <div class="meta-link">
+        <a href="https://www.solidot.org/story?sid=86153" target="_blank" rel="noopener">德州拟建数据中心项目大部分未找到客户 ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">德州电网运营商 ERCOT 披露，排队申请接入电力的 429 个拟建数据中心中，67% 还没找到客户。过去机房都是先签租户再申电，如今投机资本冲进场先圈地囤电网额度，指望打包卖给科技大厂。在此之前，运营商 Nscale 已因筹资困难，被迫暂停为 Anthropic 供算的数据中心项目。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>电网排号单最能照出算力热的水分。下游营收放缓、中游融资卡壳，先囤电牌再找下家的基建套利逻辑开始松动。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge hype-mixed">生态争议</span>
+        <span class="badge">AI 数学 / 社区争议</span>
+        <span class="badge">Hacker News Frontpage</span>
+      </div>
+      <h3>OpenAI 往 GitHub 直接抛“abc 猜想”预印本，HN 525 评先问“谁来验”和“值不值”</h3>
+      <div class="meta-link">
+        <a href="https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/paper.pdf" target="_blank" rel="noopener">The abc conjecture [pdf] ↗</a>
+        
+        <a class="hn-link" href="https://news.ycombinator.com/item?id=50867875" target="_blank" rel="noopener">💬 HN同行讨论(525评) ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">OpenAI 在 `openai/math` 仓库上传 12 月 11 日“abc 猜想”预印本 PDF，在 HN 引来 566 赞与 525 条评论。评论区没人急着庆祝：有人翻出仓库历史，发现近期 abc 猜想、Vojta 猜想、广义黎曼猜想等多份预印本都押注“张量的欧几里得几何”；有人吐槽早先预告过进展的学者迟迟不发稿反倒刺激各家抢发；还有不少读者质疑，未经核验就烧巨量算力和碳排放攻纯数学猜想，对气候等现实难题究竟值不值。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>大厂把顶级猜想按“发版”节奏扔进 GitHub，正把压力甩给稀缺的数学人工审稿带宽；在同行逐行验完前，任何宣称都只能算待审草稿。</p>
+    </article>
+    
+
+    <div id="m-wa" class="sec-title">🌍 国际局势 & 社会思潮</div>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">台海安全 / 军事协作</span>
+        <span class="badge">South China Morning Post</span>
+      </div>
+      <h3>台湾将美军顾问预算翻近四倍至 284 万美元，从演习评估转为全年嵌入作战规划</h3>
+      <div class="meta-link">
+        <a href="https://www.scmp.com/news/china/military/article/3377892/taiwan-quadruples-us-advisory-budget-embed-pentagon-expertise-year-round" target="_blank" rel="noopener">Taiwan quadruples US advisory budget to embed Pentagon expertise year-round ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>事实：</strong>台湾防务部门周三披露一项 9,394 万新台币（约 284 万美元）的新合约，将美军顾问预算扩大至原先近四倍。美军顾问角色将从短期演习评估，升级为全年常态化参与作战规划、军事训练与战备审查。</p>
+      <ul class="stakeholders">
+        
+        <li>[报道实录] 台湾防务部门：通过公布近四倍扩容合约，把美方军事顾问由临时演习评估转为全年嵌入作战规划与战备审查。</li>
+        
+        <li>[利益推演] 美国防务系统：花不到 300 万美元就拿到全年规划席位，既摸清台军真实战备底细，又把双方训练与指挥流程绑得更紧。</li>
+        
+        <li>[利益推演] 北京方面：美台互动跨入全年作战规划层面，必然被视作触碰安全红线的实质升级，可能引发更密集的周边演训反制。</li>
+        
+      </ul>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>金额不大但定性变了：台海军事摩擦的重心正从“买多少装备”转向日常指挥与战备体系对接，两岸危机管控的缓冲垫进一步变薄。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">中东与非洲 / 突围外交</span>
+        <span class="badge">Al Jazeera</span>
+      </div>
+      <h3>遭美军海上封锁后，伊朗外长 15 年来首访利比亚并赴尼日尔拉拢萨赫勒三国</h3>
+      <div class="meta-link">
+        <a href="https://www.aljazeera.com/news/2026/12/13/araghchi-visits-libya-niger-why-is-iran-courting-tripoli-and-the-sahel?traffic_source=rss" target="_blank" rel="noopener">Araghchi visits Libya, Niger: Why is Iran courting Tripoli and the Sahel? ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>事实：</strong>伊朗外长阿拉格齐率经济外交官与工商会代表团抵达的黎波里，为 2011 年以来首次访利，随后将赴尼日尔会晤马里、布基纳法索和尼日尔组成的萨赫勒国家联盟。在美以对伊战事持续、伊朗限制霍尔木兹海峡航运且美军封锁伊朗港口背景下，双方聚焦建材、基建与医疗经贸合作；此前伊利已于 2023 年重开使馆并恢复米苏拉塔港商船航线。</p>
+      <ul class="stakeholders">
+        
+        <li>[报道实录] 伊朗外交与商贸团队：外长带商会与经济官员赴北非和西非，土耳其学者指出德黑兰急于开拓更难被制裁掐断的商船通道、新市场与战略资源。</li>
+        
+        <li>[报道实录] 利比亚民族团结政府（GNU）：愿接纳廉价伊朗商品和基建服务，但去年谴责伊朗袭卡塔尔美军基地，今年 10 月又表态反对袭击阿拉伯国家，不会卷入战局。</li>
+        
+        <li>[利益推演] 萨赫勒三国联盟：疏离西方后急缺外部资金、基建与安全备选方，引入伊朗既补缺口，也能在俄罗斯与土耳其间多留议价筹码。</li>
+        
+      </ul>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>港口封锁倒逼伊朗把贸易与资源触角伸向北非和萨赫勒内陆；疏离西方的非洲国家借大国竞标拿到了折扣，地区博弈也随之更复杂。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">欧洲政局 / 法国大选</span>
+        <span class="badge">France 24</span>
+      </div>
+      <h3>法国绿党党员投票力挺梅朗雄，党首通德利耶退出 2027 总统大选</h3>
+      <div class="meta-link">
+        <a href="https://www.france24.com/en/france/20261213-french-green-party-members-approve-alliance-with-far-left-m%C3%A9lenchon" target="_blank" rel="noopener">French Green Party members approve alliance with far-left Mélenchon ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>事实：</strong>法国绿党周日公布党内投票结果，党员表决通过与极左翼政治人物梅朗雄结盟，支持其参选 2027 年法国总统大选；绿党党首玛丽娜·通德利耶随即退出大选。</p>
+      <ul class="stakeholders">
+        
+        <li>[报道实录] 法国绿党与通德利耶：党员投票决定向梅朗雄并票，党首通德利耶随之退选，放弃绿党首轮单干路线。</li>
+        
+        <li>[利益推演] 梅朗雄与极左翼阵营：合并绿党票仓可减少左翼首轮分流，在两轮选举制下大幅提高杀入决选的概率。</li>
+        
+        <li>[利益推演] 法国中间派与温和中左翼：左翼票源进一步向激进端聚拢，本就困于预算僵局的中间阵营面临左右夹击，2027 年守住首轮更难。</li>
+        
+      </ul>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>法国 2027 大选提前滑向极左与极右对撞，一旦中间派首轮出局，法国财政纪律、核电能源政策及欧盟防务协调都将迎来剧烈摆动。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">全球能源 / 石油需求见顶</span>
+        <span class="badge">Al Jazeera</span>
+      </div>
+      <h3>中石化称中国石油消费 2025 年已见顶、今年恐降 8%，海湾产油国二十年需求锚松动</h3>
+      <div class="meta-link">
+        <a href="https://www.aljazeera.com/news/2026/12/13/chinese-refiner-says-oil-demand-has-peaked-what-it-means-for-gulf-others?traffic_source=rss" target="_blank" rel="noopener">Chinese refiner says oil demand has peaked: What it means for Gulf, others ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>事实：</strong>中石化经济技术研究院研判中国石油消费已在 2025 年达峰，预测 2026 年创纪录大降 8% 至约 7.16 亿吨，2027 年小弹至 7.2 亿吨仍难回峰值。今年汽油预计降 9.8%、柴油降 11.9%，仅航煤增 1.3%；EIA 数据亦显示，中国二季度原油日进口量较一季度锐减三分之一至 810 万桶（2025 年日均曾达 1,160 万桶）。</p>
+      <ul class="stakeholders">
+        
+        <li>[报道实录] 中石化研究院与市场分析人士：2 月底爆发的美以对伊战事推高油价、加速车主转投电动车，叠加约 2.5 太瓦风光水电装机及占新车六七成的新能源车，共同压低了道路用油。</li>
+        
+        <li>[报道实录] 柏林能源策略师 Thomas O'Donnell：提醒保留三分怀疑，指出美国 2000 年代初也曾被宣告石油见顶、危机后却几乎重返高位，认为中国数据里混有经济复苏节奏因素。</li>
+        
+        <li>[利益推演] 沙特、伊拉克、俄罗斯、巴西等产油国：吃惯二十年的中国增量买家一旦转入存量横盘，产油国不得不靠让价抢份额，并加速通过炼化合资与长约锁客。</li>
+        
+      </ul>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>全球油市失去最稳当的中国增量托底，依赖石油财政的海湾和拉美产油国预算弹性收紧，国际原油正从保供应增量滑向存量价格战。</p>
+    </article>
+    
+
+    <div id="m-wc" class="sec-title">✨ 好玩 / 他山之石</div>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">好玩新物</span>
+        <span class="badge">Show HN (>40 pts)</span>
+      </div>
+      <h3>不刷固件、不破厂商锁：往宜家空气监测器 I²C 总线插块小板，连自身发热一并校准掉</h3>
+      <div class="meta-link">
+        <a href="https://github.com/tuct/alpstuga-esphome" target="_blank" rel="noopener">Show HN: Fixing IKEA's locked air monitor by writing to its sensor's I²C bus ↗</a>
+        
+        <a class="hn-link" href="https://news.ycombinator.com/item?id=50868134" target="_blank" rel="noopener">💬 HN讨论(42评) ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">宜家 ALPSTUGA 空气监测器温度虚高约 1.7 °C，封闭 Matter 固件又没留校准入口。作者没去暴力重写主控，而是查手册发现其 Sensirion SEN63C 传感器在 I²C（地址 0x6B）预留了 5 个可叠加的温度偏置槽位，宜家并未占满。他把一块 Seeed XIAO ESP32-C3 并联在排线上：平时引脚保持高阻隐身，只在约 2 毫秒窗口往空闲槽写偏置，并把读数经 Wi-Fi 接入 ESPHome。搞笑的是，塞进外壳的 Wi-Fi 小板自己会再加热约 3.3 °C，作者干脆把两项加起来，统一写 −5 °C 偏置抵消（按 1500 秒时间常数约 75 分钟稳定）。HN 评论区也有人拿 Aranet4 实测对比，提醒该表 CO₂ 读数偏高几百 ppm，廉价传感器仍离不开靠谱参考表。</p>
+      <div class="spark-box"><strong>💡 机制抽提 & 启发：</strong>这改法妙在两层克制：碰上封闭黑盒，不必推倒重来，只需在总线空闲缝隙高阻隐身、借底层器件的留白寄存器侧路注入；遇到“测量工具自己发热比原误差还大”的观测者效应，干脆把恒定自扰直接算进校准常量一并抵消，比幻想零侵入更务实。</div>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">反常识发现</span>
+        <span class="badge">Solidot 奇客</span>
+      </div>
+      <h3>养了 8 年揭开灯塔水母“永生”真相：细胞先砍八分之七，端粒竟分毫未缩</h3>
+      <div class="meta-link">
+        <a href="https://www.solidot.org/story?sid=86149" target="_blank" rel="noopener">科学家揭示灯塔水母返老还童的秘密 ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">研究团队将意大利海域采集的灯塔水母在实验室连养 8 年，用多组学测序和显微成像完整拍下了它的逆向发育。受压或衰老时，成年水母约一周内依次缩成四叶期、气泡期和覆有几丁质壳的包囊，再长出全新幼年水螅体。微观拆解更惊人：细胞总数骤减约 8 倍，肌肉、神经、黏液等特化细胞经凋亡与自噬被大面积清理，细胞分裂一度按停。经历如此剧烈的推倒重建，新水螅体既没积累新基因突变，端粒也未缩短——它靠的不是变异，而是无损重跑基因组自带的发育程序。</p>
+      <div class="spark-box"><strong>💡 机制抽提 & 启发：</strong>灯塔水母长生靠的不是给老化器官无限打补丁，而是狠辣的“受控大清理 + 干净态热重启”：先销毁近九成特化结构、暂停扩增护住底层代码不被污染，再从零熵检查点重新展开。对越改越臃肿的工程系统而言，留一条无损回滚冷启动通路，往往比在旧代码上叠补丁更有用。</div>
+    </article>
+    
+
+    <section id="m-ask" class="ask-card">
+      <h3>❓ 睡前 30 秒发问</h3>
+      <p style="margin:0;">给宜家传感器塞芯片修 1.7 °C 误差，芯片自己反倒多发 3.3 °C 热——当你用来纠偏的工具比原误差还大，你会怎么校准它？</p>
+
+      <div class="capture-box" data-repo="alawnsmith3-sys/daily_report" data-date="2026-12-13">
+        <div style="font-size:13.5px;color:#fde68a;font-weight:600;">✍️ 手机随手记一条脑洞 / 实验吐槽（周日自动碰撞 Idea）</div>
+        <div class="capture-row">
+          <select id="capKind" aria-label="记录类型">
+            <option value="spark">spark · 跨界脑洞</option>
+            <option value="anomaly">anomaly · 反直觉现象</option>
+            <option value="friction">friction · 实验卡点吐槽</option>
+            <option value="question">question · 未解疑问</option>
+          </select>
+          <input id="capTags" type="text" placeholder="标签(可选,如 radar,fp16)" style="flex:1;min-width:140px;" />
+        </div>
+        <div class="capture-row">
+          <input id="capText" type="text" placeholder="一句话写下刚才闪过的念头或实验怪象..." style="width:100%;" />
+        </div>
+        <div class="capture-row">
+          <button type="button" class="capture-btn" onclick="submitQuickLog()">📱 一键存入灵感箱</button>
+          <button type="button" class="capture-btn secondary" onclick="copyCliLog()">📋 复制 CLI 命令</button>
+          <span id="capHint" style="font-size:12.5px;color:#fde68a;align-self:center;"></span>
+        </div>
+      </div>
+    </section>
+
+    <div style="text-align:center;margin-top:18px;font-size:13.5px;">
+      <a href="../index.html" style="color:var(--primary);text-decoration:none;">📚 返回晚报归档首页</a>
+    </div>
+  </main>
+
+  <script>
+    function submitQuickLog() {
+      var box = document.querySelector('.capture-box');
+      var repo = (box && box.getAttribute('data-repo')) || '';
+      var dt = (box && box.getAttribute('data-date')) || '';
+      var kind = document.getElementById('capKind').value || 'spark';
+      var text = (document.getElementById('capText').value || '').trim();
+      var tags = (document.getElementById('capTags').value || '').trim();
+      var hint = document.getElementById('capHint');
+      try {
+        localStorage.setItem('horizon_draft_log', JSON.stringify({ kind: kind, text: text, tags: tags }));
+      } catch (e) {}
+      if (!repo) {
+        copyCliLog();
+        if (hint) hint.textContent = '未配置远端仓库，已复制本地 CLI 命令';
+        return;
+      }
+      var title = '[horizon-log:' + kind + '] ' + (text || '');
+      var body = 'Tags: ' + tags + '\n\n<!-- 来自 ' + dt + ' 手机晚报随手记，直接点 Submit new issue 即可自动同步入库 -->';
+      var url = 'https://github.com/' + repo + '/issues/new?labels=horizon-log&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+      window.open(url, '_blank', 'noopener');
+      if (hint) hint.textContent = '已唤起提交页，点绿色 Submit 即可入库';
+    }
+    function copyCliLog() {
+      var kind = document.getElementById('capKind').value || 'spark';
+      var text = (document.getElementById('capText').value || '在此填写吐槽或脑洞').trim().replace(/"/g, '\\"');
+      var tags = (document.getElementById('capTags').value || '').trim().replace(/"/g, '');
+      var cmd = 'python E:\\lbz\\horizon_briefing\\src\\cli.py log --kind ' + kind + (tags ? ' --tags "' + tags + '"' : '') + ' --text "' + text + '"';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd);
+      }
+      var hint = document.getElementById('capHint');
+      if (hint) hint.textContent = '已复制 CLI 命令';
+    }
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('horizon_draft_log') || 'null');
+        if (saved && saved.text) {
+          document.getElementById('capText').value = saved.text;
+          if (saved.tags) document.getElementById('capTags').value = saved.tags;
+          if (saved.kind) document.getElementById('capKind').value = saved.kind;
+        }
+      } catch (e) {}
+    })();
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('daily_reports_theme', next); } catch (e) {}
+      updateThemeUI(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, (doc.scrollTop / max) * 100) : 0;
+      document.getElementById("pbar").style.width = pct + "%";
+    });
+  </script>
+</body>
+</html>
