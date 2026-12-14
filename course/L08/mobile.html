@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>L08｜复数网络不是“双通道实数图”——独立卷积 I/Q 如何撕裂相位旋转协变性？ - 手机精读版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f3f4f6;
+      --header-bg: linear-gradient(135deg, #1e1b4b, #312e81);
+      --header-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --header-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --header-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.78;
+    }
+    a { color: var(--indigo); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 50; }
+    .progress-bar { height: 100%; width: 0%; background: var(--terra); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 3px solid var(--header-border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 19.5px; line-height: 1.4; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 76px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 15px;
+      margin-bottom: 12px;
+    }
+    .card.radar { background: var(--terra-soft); border-left: 4px solid var(--terra); }
+    .card.sandpit { border-left: 4px solid #4338ca; }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .card code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 0.88em;
+    }
+    .code-sandpit {
+      background: #18181b;
+      color: #f4f4f5;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      background: var(--soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    blockquote {
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 8px 8px 0;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .footer-nav a {
+      text-decoration: none;
+      color: var(--indigo);
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>第 8 / 45 讲 · 12 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <a href="pc.html">💻 电脑版</a>
+        <a href="../supplements.html">🔍 子刊</a>
+        <a href="../index.html">🏫 首页</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>第 8 讲：复数网络不是“双通道实数图”——独立卷积 I/Q 如何撕裂相位旋转协变性？</h1>
+    <div style="font-size:13px;color:#e0e7ff;">模块二：物理世界与张量表征——电磁信号统计、复数相位与流形错配</div>
+  </header>
+
+  <main class="container">
+    
+    <section class="card ">
+      <h2>【上期回扣 · 30 秒揭秘】</h2>
+      <div><p>目标朝雷达微动 <span class="math-inline">$\Delta R = \lambda/8$</span> 使基带相位旋转 <span class="math-inline">$+\pi/2$</span>（输入由 <span class="math-inline">$[1, 0]^T$</span> 变为 <span class="math-inline">$[0, 1]^T$</span>），复数正交矩阵 <span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span> 输出 <span class="math-inline">$[-4, 3]^T$</span>，特征向量随回波同步旋转 <span class="math-inline">$90^\circ$</span>，输出功率保持 <span class="math-inline">$(-4)^2 + 3^2 = \mathbf{25}$</span> 分毫不变！反观无约束偏科实矩阵 <span class="math-inline">$\mathbf{W}_{\text{real}}$</span> 输出 <span class="math-inline">$[0, 0]^T$</span>，特征功率从 <span class="math-inline">$25$</span> 直接归零、当场失明！普通双通道实算子缺乏反对称正交耦合约束，将同一目标的亚毫米微动误判为能量湮灭，这正是今天要清算的“实卷积撕裂相位旋转协变性”灾变。</p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【案发现场 · 诡异现象】</h2>
+      <div><p>处理雷达基带复数回波 <span class="math-inline">$z = I + jQ$</span> 时，最常见的“视觉拿来主义”是把实虚部拼成双通道实张量 <code>[I, Q]</code>，直接喂给标准 <code>Conv2d(2, 2C)</code> 配分通道 <code>ReLU</code>。离线固定转台或同帧切分测试集上准确率高达 <span class="math-inline">$98\%$</span>；可一上外场，以 <code>77 GHz</code> 毫米波雷达（波长 <span class="math-inline">$\lambda \approx 3.9\text{ mm}$</span>）为例，目标在同一个距离门内仅径向微动 <span class="math-inline">$\Delta R = \lambda/8 \approx 0.49\text{ mm}$</span>，或雷达断电重启换了本振初相 <span class="math-inline">$\phi_0$</span>，检测率便骤降 <span class="math-inline">$30\%\sim 50\%$</span>，且随位移呈 <span class="math-inline">$\lambda/4$</span> 周期性失明！不少人拼命加深残差层、加随机相位增强硬灌，结果收敛极慢且通道利用率暴跌。<strong>真凶根本不在模型容量，而在于无约束实卷积与分通道激活劈开了复平面的正交旋转耦合，逼网络死记训练集的偶然初相。</strong></p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【白板拆解 · 第一性原理】</h2>
+      <div><p>雷达基带 <span class="math-inline">$I$</span>（同相）与 <span class="math-inline">$Q$</span>（正交）绝非两幅独立灰度图，而是<strong>同一个电磁相量</strong> <span class="math-inline">$z = x_r + j x_i = A e^{j\phi}$</span> 在正交本振轴上的投影。在 <strong>【带点散射体远场窄带近似前提的回波模型】</strong>（带宽 <span class="math-inline">$B \ll f_c$</span> 且微动不跨距离门）下，目标径向微动 <span class="math-inline">$\Delta R$</span> 或本振初相漂移不改变包络幅度 <span class="math-inline">$A$</span>，仅对全张量左乘单位圆群 <span class="math-inline">$U(1)$</span> 相位旋转因子 <span class="math-inline">$e^{j\Delta\phi}$</span>（其中 <span class="math-inline">$\Delta\phi = -\frac{4\pi}{\lambda}\Delta R$</span>）。物理自洽的特征提取器 <span class="math-inline">$\mathcal{F}$</span> 必须满足 <strong><span class="math-inline">$U(1)$</span> 相位旋转协变性</strong>：输入旋转 <span class="math-inline">$\Delta\phi$</span>，特征相量同步旋转 <span class="math-inline">$\Delta\phi$</span> 而模值与能量严格守恒，即 <span class="math-inline">$\mathcal{F}(e^{j\Delta\phi} z) = e^{j\Delta\phi}\mathcal{F}(z)$</span>。</p>
+<ol>
+<li>
+<p><strong>代数同构与自由度腰斩：复数乘法是 <span class="math-inline">$\mathbb{R}^{2\times 2}$</span> 的正交缩放子代数</strong>
+   物理匹配滤波用复权重 <span class="math-inline">$w = w_r + j w_i = |w|e^{j\theta_w}$</span> 相乘：<span class="math-inline">$y = w \cdot z = (w_r x_r - w_i x_i) + j(w_r x_i + w_i x_r)$</span>。写成二维实向量 <span class="math-inline">$\tilde{\mathbf{x}} = [x_r, x_i]^T$</span> 的矩阵变换：
+   <div class="math-block">$$
+\begin{bmatrix} y_r \\ y_i \end{bmatrix} = \underbrace{\begin{bmatrix} w_r &amp; -w_i \\ w_i &amp; w_r \end{bmatrix}}_{\mathbf{W}_{\mathbb{C}}} \begin{bmatrix} x_r \\ x_i \end{bmatrix} = |w| \underbrace{\begin{bmatrix} \cos\theta_w &amp; -\sin\theta_w \\ \sin\theta_w &amp; \cos\theta_w \end{bmatrix}}_{\mathbf{R}(\theta_w) \in SO(2)} \begin{bmatrix} x_r \\ x_i \end{bmatrix}
+$$</div>
+   由 <strong>【严格数学定理】复数域与实反对称缩放矩阵环同构定理</strong>，<span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span> 必须强制主对角相等（<span class="math-inline">$W_{11}=W_{22}=w_r$</span>）、副对角反号（<span class="math-inline">$W_{21}=-W_{12}=w_i$</span>），<strong>自由度由 <span class="math-inline">$4$</span> 腰斩为 <span class="math-inline">$2$</span></strong>，两个奇异值严格各向同性（<span class="math-inline">$\sigma_1 = \sigma_2 = |w|$</span>），几何上只允许“等比例缩放 <span class="math-inline">$|w|$</span> + 刚性旋转 <span class="math-inline">$\theta_w$</span>”。推广至多通道空间卷积 <span class="math-inline">$(\mathbf{W}_r * \mathbf{X}_r - \mathbf{W}_i * \mathbf{X}_i) + j(\mathbf{W}_r * \mathbf{X}_i + \mathbf{W}_i * \mathbf{X}_r)$</span>，标准实卷积 <code>Conv2d(2C, 2M)</code> 多出的那 <span class="math-inline">$50\%$</span> 自由度非但不是增益，反而是破坏旋转对称性的毒药。</p>
+</li>
+<li>
+<p><strong>Wirtinger 共轭分解：无约束实矩阵如何把“等能圆”剪切成“闪烁椭圆”</strong>
+   由 <strong>【严格数学定理】二维旋转群交换子充要定理</strong>，实矩阵 <span class="math-inline">$\mathbf{W}$</span> 与全体平面旋转 <span class="math-inline">$\mathbf{R}(\Delta\phi) \in SO(2)$</span> 可交换（<span class="math-inline">$\mathbf{W}\mathbf{R} = \mathbf{R}\mathbf{W}$</span>）的充要条件正是 <span class="math-inline">$\mathbf{W}$</span> 具上述复矩阵结构。对任意无约束实矩阵 <span class="math-inline">$\mathbf{W}_{\text{real}} = \begin{bmatrix} w_{11} &amp; w_{12} \\ w_{21} &amp; w_{22} \end{bmatrix}$</span>，将其唯一作 Wirtinger 复线性与共轭线性分解：
+   <div class="math-block">$$
+f(z) = \alpha z + \beta z^*, \quad \alpha = \frac{(w_{11}+w_{22}) + j(w_{21}-w_{12})}{2}, \quad \beta = \frac{(w_{11}-w_{22}) + j(w_{21}+w_{12})}{2}
+$$</div>
+   当输入旋转 <span class="math-inline">$e^{j\Delta\phi}$</span> 时，输出变为 <span class="math-inline">$f(z e^{j\Delta\phi}) = \alpha z e^{+j\Delta\phi} + \beta z^* e^{-j\Delta\phi}$</span>：主项 <span class="math-inline">$\alpha z$</span> 逆时针正向同步旋转，<strong>寄生共轭项 <span class="math-inline">$\beta z^*$</span> 却顺时针反向旋转</strong>！两项相干拍频把输入等幅圆 <span class="math-inline">$|z|=A$</span> 各向异性剪切成<strong>长半轴 <span class="math-inline">$\sigma_{\max}A = (|\alpha|+|\beta|)A$</span>、短半轴 <span class="math-inline">$\sigma_{\min}A = ||\alpha|-|\beta||A$</span> 的椭圆</strong>。输出功率随初相在 <span class="math-inline">$\sigma_{\max}^2 A^2$</span> 与 <span class="math-inline">$\sigma_{\min}^2 A^2$</span> 间周期震荡；峰谷落差按<strong>线性功率比</strong>计为 <span class="math-inline">$10\log_{10}(\sigma_{\max}^2/\sigma_{\min}^2)$</span>，按<strong>线性幅度比</strong>计恒等于 <span class="math-inline">$20\log_{10}(\sigma_{\max}/\sigma_{\min})$</span>（在 <strong>【带 <span class="math-inline">$|\beta| \ll |\alpha|$</span> 微弱失配前提的一阶泰勒近似】</strong> 下约为 <span class="math-inline">$17.37\,|\beta|/|\alpha|\text{ dB}$</span>）。唯有令寄生共轭项 <span class="math-inline">$\beta = 0$</span>，椭圆才退化回零闪烁的等能圆。</p>
+</li>
+<li>
+<p><strong>非线性与归一化的协变闭环</strong>
+   即便卷积保真，分通道 <code>CReLU(z) = ReLU(I) + j ReLU(Q)</code> 仍会在第三象限（<span class="math-inline">$I&lt;0, Q&lt;0$</span>）把相量整块腰斩归零。保持 <span class="math-inline">$U(1)$</span> 协变的激活必须<strong>只缩放模值、不动单位相量</strong>，如平滑 <code>ModReLU</code>：<span class="math-inline">$\sigma(z) = \operatorname{ReLU}(\tilde{r}+b)\cdot\frac{z}{\tilde{r}}$</span>（其中 <span class="math-inline">$\tilde{r}=\sqrt{I^2+Q^2+\epsilon}$</span>，回扣第 5 讲根号内加 <span class="math-inline">$\epsilon$</span> 消除原点梯度奇点）。同理，复数归一化按总复方差 <span class="math-inline">$\mathbb{E}[|z-\mu_z|^2]$</span> 各向同性缩放可严守旋转协变；而 <strong>【工程经验启发律】</strong> 用 <span class="math-inline">$2\times 2$</span> 协方差矩阵逆平方根 <span class="math-inline">$\mathbf{\Sigma}_{IQ}^{-1/2}$</span> 做白化虽会打破严格旋转协变，却适合单独放在首层校正模拟接收机的硬件 I/Q 幅相失衡。</p>
+</li>
+</ol></div>
+    </section>
+    
+    <section class="card sandpit">
+      <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+      <div><p>取单位功率回波相量 <span class="math-inline">$\tilde{\mathbf{x}}(\phi) = [\cos\phi, \sin\phi]^T$</span>（输入功率 <span class="math-inline">$P_{\text{in}}=1 \leftrightarrow 0.00\text{ dB}$</span>），对比<strong>仅差一个负号</strong>的两个满秩 <span class="math-inline">$2\times 2$</span> 卷积核：复正交核 <span class="math-inline">$\mathbf{W}_{\mathbb{C}} = \begin{bmatrix} 4 &amp; -3 \\ 3 &amp; 4 \end{bmatrix}$</span>（对应 <span class="math-inline">$w = 4+j3$</span>）与对称实核 <span class="math-inline">$\mathbf{W}_{\text{real}} = \begin{bmatrix} 4 &amp; +3 \\ 3 &amp; 4 \end{bmatrix}$</span>，正向与反向双向闭合验算：</p>
+<ol>
+<li><strong>参数分解与奇异值反向核验</strong>：
+   - 对 <span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span>：代入公式得 <span class="math-inline">$\alpha = 4+j3$</span>（<span class="math-inline">$|\alpha|=5$</span>）、<span class="math-inline">$\beta = 0$</span>，两奇异值恒为 <span class="math-inline">$\sigma_1=\sigma_2=5$</span>。
+   - 对 <span class="math-inline">$\mathbf{W}_{\text{real}}$</span>：正向算得 <span class="math-inline">$\alpha = \frac{(4+4)+j(3-3)}{2} = 4$</span>（<span class="math-inline">$|\alpha|=4$</span>），寄生共轭项 <span class="math-inline">$\beta = \frac{(4-4)+j(3+3)}{2} = j3$</span>（<span class="math-inline">$|\beta|=3$</span>），预测椭圆长短半轴奇异值为 <span class="math-inline">$\sigma_{\max} = 4+3 = \mathbf{7}$</span>、<span class="math-inline">$\sigma_{\min} = 4-3 = \mathbf{1}$</span>；反向核验特征值，由 <span class="math-inline">$\operatorname{Tr}(\mathbf{W}_{\text{real}}) = 8 = 7+1$</span>、<span class="math-inline">$\det(\mathbf{W}_{\text{real}}) = 16-9 = 7 = 7\times 1$</span>，完全闭合！</li>
+<li><strong>训练初相重合 vs 亚毫米微动撕裂（取 <span class="math-inline">$\log_{10}5 \approx 0.6990,\; \log_{10}7 \approx 0.8451$</span>）</strong>：
+   - <strong>训练初相 <span class="math-inline">$\phi = 0$</span></strong>（输入 <span class="math-inline">$[1, 0]^T$</span>）：两核输出同为 <span class="math-inline">$[4, 3]^T$</span>，线性功率皆为 <span class="math-inline">$4^2+3^2 = \mathbf{25}$</span>（功率分贝 <span class="math-inline">$10\log_{10}25 = 20\log_{10}5 = \mathbf{13.98\text{ dB}}$</span>），训练误差毫无二致。
+   - <strong>微动至 <span class="math-inline">$\phi = \pi/4$</span> 与 <span class="math-inline">$\phi = 3\pi/4$</span></strong>（输入 <span class="math-inline">$\frac{1}{\sqrt{2}}[1, 1]^T$</span> 与 <span class="math-inline">$\frac{1}{\sqrt{2}}[-1, 1]^T$</span>，仅差 <span class="math-inline">$\Delta R = \lambda/8$</span>）：<span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span> 依次输出 <span class="math-inline">$\frac{1}{\sqrt{2}}[1, 7]^T$</span> 与 <span class="math-inline">$\frac{1}{\sqrt{2}}[-7, 1]^T$</span>，功率死锁 <span class="math-inline">$\frac{1+49}{2} = \mathbf{25}$</span>（<strong><span class="math-inline">$13.98\text{ dB}$</span> 零波动</strong>）；而 <span class="math-inline">$\mathbf{W}_{\text{real}}$</span> 输出从 <span class="math-inline">$\frac{1}{\sqrt{2}}[7, 7]^T$</span>（功率 <span class="math-inline">$\mathbf{49} \leftrightarrow \mathbf{16.90\text{ dB}}$</span>）暴跌至 <span class="math-inline">$\frac{1}{\sqrt{2}}[-1, 1]^T$</span>（功率 <span class="math-inline">$\mathbf{1} \leftrightarrow \mathbf{0.00\text{ dB}}$</span>），仅改一个符号便撕开 <strong><span class="math-inline">$49:1$</span>（高达 <span class="math-inline">$16.90\text{ dB}$</span>）</strong> 的功率深渊！
+   - <strong>激活层二次检验</strong>：当 <span class="math-inline">$\phi = \pi$</span> 时 <span class="math-inline">$\mathbf{W}_{\mathbb{C}}[-1, 0]^T = [-4, -3]^T$</span>，分通道 <code>CReLU</code> 直接截成 <span class="math-inline">$[0, 0]^T$</span>（功率归零），而平滑 <code>ModReLU</code>（偏置 <span class="math-inline">$b=-1$</span>）输出 <span class="math-inline">$4\times [-0.8, -0.6]^T = [-3.2, -2.4]^T$</span>，功率恒守 <span class="math-inline">$\mathbf{16.00}$</span>。</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">【仅差一个符号：单位圆输入 ||x||^2 = 1 经 W_C 与 W_real 的复平面轨迹解剖】
+  真复数核 W_C = [[4, -3], [3, 4]] (α = 4+j3, β = 0  ==&gt; 各向同性等能圆 σ1=σ2=5):
+    φ = 0    ─&gt; [4, 3]^T           (P = 25 / 13.98 dB) ─┬─&gt; 接 CReLU(φ=π): [-4,-3]-&gt;[0,0] (归零失明!)
+    φ = π/4  ─&gt; [1, 7]^T / √2      (P = 25 / 13.98 dB)  ├─&gt; 接 ModReLU(b=-1): 恒守 P = 16.00 (全相保真)
+    φ = 3π/4 ─&gt; [-7, 1]^T / √2     (P = 25 / 13.98 dB) ─┘
+
+  实对称核 W_real = [[4, +3], [3, 4]] (α = 4, β = j3 ==&gt; 7:1 剪切椭圆 σ_max=7, σ_min=1):
+    φ = 0    ─&gt; [4, 3]^T           (P = 25 / 13.98 dB, 伪装与复核完全一致)
+    φ = π/4  ─&gt; [7, 7]^T / √2      (P = 49 / 16.90 dB, 长轴共振虚高 +2.92 dB)
+    φ = 3π/4 ─&gt; [-1, 1]^T / √2     (P =  1 /  0.00 dB, 仅移 λ/8 短轴塌陷 -16.90 dB!)</code></pre></p></div>
+    </section>
+    
+    <section class="card radar">
+      <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+      <div><p>为什么计算机视觉把 <code>RGB</code> 三通道喂给无约束实卷积 <code>Conv2d(3, C)</code> 天经地义，照搬到雷达基带 <code>[I, Q]</code> 却成物理灾难？</p>
+<ol>
+<li><strong>自然图像的“非相参光子积分 + 独立光谱基底”公理</strong>：
+   相机传感器毫秒级曝光跨越逾 <span class="math-inline">$10^{11}$</span> 个光波周期，像素记录的是红、绿、蓝三个独立波段的<strong>非相参光子能量积分</strong>（实非负强度），高频载波相位早已平均归零。目标平移 <span class="math-inline">$0.5\text{ mm}$</span> 绝不会引起 <code>R</code> 与 <code>G</code> 通道发生平面正交旋转，视觉卷积跨通道自由组合颜色拮抗特征（如 <code>R-G</code>）完全顺应光学物理。</li>
+<li><strong>雷达基带的“亚毫米相位敏感性 + 多脉冲镜像假频硬约束”</strong>：
+   - <strong>距离门内 <span class="math-inline">$1\%$</span> 微动即翻转正交轴</strong>：以 <code>77 GHz</code> 车载雷达（<span class="math-inline">$\lambda \approx 3.90\text{ mm}$</span>、<span class="math-inline">$4\text{ GHz}$</span> 带宽对应距离门分辨率 <span class="math-inline">$3.75\text{ cm}$</span>）为例，目标在同一距离门内仅位移 <span class="math-inline">$0.49\text{ mm}$</span>（不足单元宽度的 <strong><span class="math-inline">$1.3\%$</span></strong>），<code>[I, Q]</code> 便整体旋转 <span class="math-inline">$90^\circ$</span>。无约束实网络即便靠海量随机相位增强硬背，也只能浪费数倍通道拼凑“多边形近似圆”，扇区接缝处仍逃不掉周期性检测盲沟。
+   - <strong>慢时间/阵元维度的镜像鬼影（Image Ghosting）</strong>：动目标回波跨脉冲呈单频旋转 <span class="math-inline">$z[n] = A e^{j2\pi f_d n T}$</span>。一旦前置实卷积混入寄生共轭项 <span class="math-inline">$\beta z^*[n] = \beta A e^{-j2\pi f_d n T}$</span>，后接慢时间相参积累便会在对称负多普勒 <span class="math-inline">$-f_d$</span> 处劈出<strong>镜像假目标</strong>，镜像抑制比仅为 <span class="math-inline">$\text{IRR} = 20\log_{10}(|\alpha|/|\beta|) = 10\log_{10}(|\alpha|^2/|\beta|^2)$</span>！哪怕只有 <span class="math-inline">$10\%$</span> 的共轭权重泄漏（<span class="math-inline">$|\beta|/|\alpha|=0.1$</span>，<span class="math-inline">$\text{IRR}=20.0\text{ dB}$</span>），面对 <span class="math-inline">$60\text{ dB}$</span> 强逼近目标时，反向远离通道上也会凭空炸出高出噪底 <strong><span class="math-inline">$40.0\text{ dB}$</span></strong> 的幽灵假目标，直接击穿恒虚警门限！</li>
+</ol></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【老司机排障清单 & 30 秒思考题】</h2>
+      <div><p><strong>工程排查动作</strong>：
+1. <strong><span class="math-inline">$U(1)$</span> 旋转扫描测试</strong>：对单帧测试输入遍历乘 <span class="math-inline">$e^{j\Delta\phi}$</span>（<span class="math-inline">$\Delta\phi \in [0, 2\pi)$</span>），输出模值或得分波动逾 <span class="math-inline">$1\text{ dB}$</span> → 命中实算子破坏旋转协变 → 换用绑定权重的复卷积 <span class="math-inline">$(W_r X_r - W_i X_i) + j(W_r X_i + W_i X_r)$</span>。
+2. <strong>对称负频/负角镜像假峰</strong>：强目标对称位置冒出固定分贝差鬼影 → 命中前置实层 <span class="math-inline">$\beta z^*$</span> 共轭泄漏 → 移除脉压/FFT 前的无约束实线性层；硬件 I/Q 失衡单独置于首层 <span class="math-inline">$2\times 2$</span> 白化校准。
+3. <strong>负象限激活腰斩或反向爆 <code>NaN</code></strong>：相位转入第三象限特征骤灭 → 命中分通道 <code>CReLU</code> 或裸模值奇点 → 改用平滑模值激活 <span class="math-inline">$\operatorname{ReLU}(\tilde{r}+b)\cdot z/\tilde{r}$</span>（<span class="math-inline">$\tilde{r}=\sqrt{I^2+Q^2+\epsilon}$</span>）。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>换上严格 <span class="math-inline">$U(1)$</span> 协变的复数骨干网后，末端输出单位复相量 <span class="math-inline">$z = e^{j\hat{\phi}}$</span>。为回归目标干涉相位 <span class="math-inline">$\phi \in [-\pi, \pi)$</span>，你在输出头用 <span class="math-inline">$\hat{\phi} = \operatorname{atan2}(Q, I)$</span> 转成实标量角并直接最小化 <code>MSE</code> 损失 <span class="math-inline">$\mathcal{L} = (\hat{\phi} - \phi)^2$</span>。若某正后方目标受热噪声扰动，真值标签以各 <span class="math-inline">$50\%$</span> 概率落在跨界两侧 <span class="math-inline">$\phi_1 = +0.9\pi$</span> 与 <span class="math-inline">$\phi_2 = -0.9\pi$</span>（物理真实中心恰在 <span class="math-inline">$\pm\pi$</span>）：模型输出真实边界角 <span class="math-inline">$\hat{\phi} = +\pi$</span> 时的期望 <code>MSE</code> 是多少？最终使期望 <code>MSE</code> 最小的收敛预测角 <span class="math-inline">$\hat{\phi}^*$</span> 竟会坍缩到哪个荒谬角度？（答案下期揭晓！）</p>
+</blockquote></div>
+    </section>
+    
+
+    
+
+    <div class="footer-nav">
+      <a href="../L07/mobile.html">← 上一讲</a>
+      <a href="../L12/mobile.html">下一讲 →</a>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, (doc.scrollTop / max) * 100) : 0;
+      document.getElementById("pbar").style.width = pct + "%";
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
