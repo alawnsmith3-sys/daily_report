@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>摸鱼日报｜2026-12-14（手机版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffaf3;
+      --card: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --header-bg: linear-gradient(135deg, #ea580c, #f59e0b);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --card: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --header-bg: linear-gradient(135deg, #2a190e, #3d2413);
+      --nav-bg: rgba(27, 22, 19, 0.95);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.74;
+    }
+    a { color: var(--accent); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); }
+    .portal-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 6px 14px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .portal-bar a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .portal-bar a.active { background: var(--accent-soft); color: var(--accent); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 16px 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0; font-size: 20px; line-height: 1.35; }
+    .header-sub { margin-top: 4px; font-size: 13px; opacity: 0.92; }
+    .container { max-width: 680px; margin: 0 auto; padding: 12px 12px 92px; }
+    .filter-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 12px 2px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(234, 88, 12, 0.05);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; }
+    .badge-insane { background: #fef3c7; color: #b45309; }
+    .badge-lol { background: #ffe4e6; color: #be123c; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); }
+    .badge-hn { background: #ffedd5; color: #c2410c; text-decoration: none; }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; }
+    .card h3 { margin: 4px 0 4px; font-size: 18px; line-height: 1.42; }
+    .card h3 a { color: var(--text); text-decoration: none; }
+    .card h3 a:hover { color: var(--accent); }
+    .media-wrap {
+      margin: 10px 0 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 215px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 215px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 7px 11px;
+      border-radius: 0 9px 9px 0;
+      font-size: 14.2px;
+      font-weight: 600;
+      margin: 8px 0 10px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 14.5px;
+    }
+    .facts-box ul, .facts-fold ul { margin: 4px 0 0; padding-left: 18px; }
+    .facts-box li, .facts-fold li { margin: 3px 0; }
+    .facts-fold {
+      margin: 8px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+    }
+    .facts-fold summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+    .detail-body { margin: 10px 0; font-size: 15.5px; }
+    .detail-body p { margin: 6px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 11px 13px;
+      font-size: 14.8px;
+      margin-top: 10px;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 11px;
+      gap: 8px;
+    }
+    .link-btn {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .share-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pager-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 0 8px;
+    }
+    .pager-btn {
+      flex: 1;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12px;
+    }
+    .bottom-nav a { color: var(--muted); text-decoration: none; text-align: center; padding: 3px 6px; }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <nav class="portal-bar" aria-label="日报矩阵导航">
+    <a class="" href="https://alawnsmith3-sys.github.io/daily_report/index.html">📡 雷达早报</a>
+    <a class="" href="https://alawnsmith3-sys.github.io/daily_report/course/index.html">🧠 机理微课</a>
+    <a class="active" href="https://alawnsmith3-sys.github.io/daily_report/moyu/index.html">🐟 摸鱼日报</a>
+    <a class="" href="https://alawnsmith3-sys.github.io/daily_report/horizon/index.html">🔭 视野晚报</a>
+  </nav>
+
+  <header class="header">
+    <div class="header-top">
+      <span>2026-12-14 · 约 8 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a href="../index.html">🔍 归档</a>
+        <a href="pc.html">💻 电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>🐟 摸鱼日报</h1>
+    <div class="header-sub">外网一手信源整合 · 赛博奇闻整活与 AI 模型锐评 · 共 11 条</div>
+  </header>
+
+  <main class="container">
+    <div class="filter-scroll" role="toolbar" aria-label="情绪与栏目快筛">
+      <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)">全部 (11)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'moyu_wild', this)">🎪 摸鱼奇观 (6)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)">🤖 AI 模 (5)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '卧槽这啥', this)">🤯 卧槽这啥</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '卧槽好逆天', this)">⚡ 卧槽好逆天</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '大受震撼', this)">🧠 大受震撼</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '哦豁有意思', this)">👀 哦豁有意思</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '哈哈哈哈哈', this)">🤣 哈哈哈哈哈</button>
+    </div>
+
+    <section class="col-section" data-col-section="moyu_wild">
+      <div class="col-title" id="col-moyu_wild">
+        <span>🎪 摸鱼奇观大赏</span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">6 条</span>
+      </div>
+      <article class="card" data-col="moyu_wild" data-tag="卧槽这啥">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-wtf">🤯 卧槽这啥</span>
+          <span class="badge badge-entity">中国科研团队 / Nature Communications</span>
+        </div>
+        <h3><a href="https://futurism.com/robots-and-machines/edible-robot-humans-eat" target="_blank" rel="noopener">1. 中国团队造出“全身能吃”的灾区机器人：饼干当骨架，啃完顶两个巨无霸</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Futurism（魔幻科技）· 2026-12-14</div>
+
+        <div class="media-wrap">
+          <a href="https://futurism.com/robots-and-machines/edible-robot-humans-eat" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://futurism.com/wp-content/uploads/2026/12/edible-robot-humans-eat.png?quality=85&w=1200" alt="中国团队造出“全身能吃”的灾区机器人：饼干当骨架，啃完顶两个巨无霸" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 以后机器人敢造反怎么办？别拔电源了，直接掰条腿就着柠檬酸电池当零食啃掉。</div>
+
+          <div class="detail-body">
+            <p>一队中国科研人员在《自然·通讯》上交出了堪称最克制“机械末日”的作品——一台全身上下全由食材拼成的“可食用张拉整体机器人”。它的设计初衷相当务实：灾区空投后像风滚草一样自己滚到受困者脚边，物资送到直接开啃。</p>
+            <p>具体拆解下来满脑子都是厨房味：内部承重骨架是棒状饼干，外层靠带张力的明胶膜兜住缓冲撞击；动力“电池”是家家都有的柠檬酸配小苏打，遇水释放二氧化碳把外膜顶鼓、改变重心带动机身向前翻滚，再由同样能吃的阀门排气循环，平均滚速每秒 1.6 英寸（约 4 厘米）。整台连电池带壳吃干净能补约 1075 大卡，差不多顶两个巨无霸。唯一美中不足是它目前没装传感器，遇上复杂地形只能像发条玩具一样闷头乱滚——而且论文里压根没提它吃起来到底香不香。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>波士顿动力还在教机器狗后空翻，这帮科学家直接从食物链底层完成降维打击。以后救灾连包装垃圾都省了，唯一需要担心的不是天网觉醒，而是这只“会自己滚的巨无霸”半路先被灾区流浪狗截胡了。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://futurism.com/robots-and-machines/edible-robot-humans-eat" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="🤯 卧槽这啥"
+            data-headline="中国团队造出“全身能吃”的灾区机器人：饼干当骨架，啃完顶两个巨无霸"
+            data-comment="波士顿动力还在教机器狗后空翻，这帮科学家直接从食物链底层完成降维打击。以后救灾连包装垃圾都省了，唯一需要担心的不是天网觉醒，而是这只“会自己滚的巨无霸”半路先被灾区流浪狗截胡了。"
+            data-url="https://futurism.com/robots-and-machines/edible-robot-humans-eat"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="卧槽好逆天">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-insane">⚡ 卧槽好逆天</span>
+          <span class="badge badge-entity">Waymo</span>
+        </div>
+        <h3><a href="https://futurism.com/advanced-transport/half-miles-waymo-empty" target="_blank" rel="noopener">2. Waymo 吹嘘单月跑 1310 万英里，报表一扒：近半全是空车瞎溜达</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Futurism（魔幻科技）· 2026-12-14</div>
+
+        <div class="media-wrap">
+          <a href="https://futurism.com/advanced-transport/half-miles-waymo-empty" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://futurism.com/wp-content/uploads/2026/12/miles-waymo-rides-zer-passengers.jpg?quality=85&w=1200" alt="Waymo 吹嘘单月跑 1310 万英里，报表一扒：近半全是空车瞎溜达" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 谷歌系无人出租天天晒里程暴涨战绩，结果交管局账本翻开，646 万英里车里连个鬼影都没有。</div>
+
+          <div class="detail-body">
+            <p>Waymo 向来爱拿里程规模给资本市场画饼，但 SFGATE 翻出它上月提交给加州公用事业委员会（CPUC）的合规报告一看，水分直接溢出来了：9 月份 Waymo 在加州一共跑出 1310 万英里，其中整整 646 万英里——占比高达 49%——车厢里一个乘客都没有，全是空车在赶去接单或满街兜圈子。更扎心的是，9 月订单虽然比 8 月猛增了 24.1 万单，空驶里程也顺手跟着多刷了 127 万英里。</p>
+            <p>Waymo 发言人 Ethan Teicher 连忙把锅甩给“扩张期的成长烦恼”，宣称集中调度终究会比传统网约车更高效。可现实很骨感：这家无人驾驶领头羊至今仍未盈利，上个月刚被加州交管局禁上州内高速公路，遇上暴雨积水还会犯迷糊被迫多次暂停运营。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>怪不得旧金山街头总有人嫌无人车堵路，合着近一半车都在给自己刷微信步数。传统出租车也会空驶，但的哥可不敢把空车瞎转算成业绩去吹牛——高速不让上、下雨先歇菜，连“幽灵巡街”都计入战绩，硅谷 KPI 艺术真是常看常新。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://futurism.com/advanced-transport/half-miles-waymo-empty" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="⚡ 卧槽好逆天"
+            data-headline="Waymo 吹嘘单月跑 1310 万英里，报表一扒：近半全是空车瞎溜达"
+            data-comment="怪不得旧金山街头总有人嫌无人车堵路，合着近一半车都在给自己刷微信步数。传统出租车也会空驶，但的哥可不敢把空车瞎转算成业绩去吹牛——高速不让上、下雨先歇菜，连“幽灵巡街”都计入战绩，硅谷 KPI 艺术真是常看常新。"
+            data-url="https://futurism.com/advanced-transport/half-miles-waymo-empty"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="卧槽这啥">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-wtf">🤯 卧槽这啥</span>
+          <span class="badge badge-entity">河崎实 / 日本特摄 B 级片</span>
+        </div>
+        <h3><a href="https://soranews24.com/2026/12/13/bipedal-flamethrower-wielding-dolphins-invade-japan-in-new-sci-fi-movie/" target="_blank" rel="noopener">3. 日本鬼才把 1971 年梗图拍成电影：双足海豚背氧气瓶扛喷火器登陆复仇</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">SoraNews24（日本奇闻）· 2026-12-13</div>
+
+        <div class="media-wrap">
+          <a href="https://soranews24.com/2026/12/13/bipedal-flamethrower-wielding-dolphins-invade-japan-in-new-sci-fi-movie/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://soranews24.com/wp-content/uploads/sites/3/2026/12/b.jpg?w=1200&h=630&crop=1" alt="日本鬼才把 1971 年梗图拍成电影：双足海豚背氧气瓶扛喷火器登陆复仇" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 受够人类把大海当垃圾场，海洋馆明星决定长出两条腿、端起火焰喷射器跟自卫队硬刚。</div>
+
+          <div class="detail-body">
+            <p>拍过《乌贼摔角手》和《考拉课长》的日本“蠢电影之王”河崎实又放飞自我了，刚刚甩出新作《海豚攻过来了！》（Iruka ga Semetekita zo!）的海报与预告。这离谱设定还真不是他喝大了瞎编的，而是源自日本科幻插画大师小松崎茂 1971 年画在儿童科普百科里的一张图——当年本想严肃警示小孩别污染海洋，结果双足海豚进攻城市的画面太过魔性，硬生生火成了流传半个世纪的日式互联网名梗。</p>
+            <p>真人版里，《假面骑士极狐》演员后藤大饰演海豚语研究员，有神秘少女前来警告再乱扔垃圾海豚就要报复人类，同事们还一脸轻蔑，仿佛拿根铁丝衣架就能把海豚打发回去。结果转头研究所就被背着氧气瓶、端着火焰喷射器的直立海豚端了老窝，一路逼得日本自卫队全线开火。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>好莱坞花两亿美元拍超英宇宙还在挨骂，河崎实用五毛特摄就把环保科普和精神状态双双送上了平流层。最绝的是这片居然忠实致敬 1971 年儿童百科——当年没把海洋环保当回事的那批小学生，如今终于要亲眼看着童年阴影扛着喷火器走上大银幕了。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://soranews24.com/2026/12/13/bipedal-flamethrower-wielding-dolphins-invade-japan-in-new-sci-fi-movie/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="🤯 卧槽这啥"
+            data-headline="日本鬼才把 1971 年梗图拍成电影：双足海豚背氧气瓶扛喷火器登陆复仇"
+            data-comment="好莱坞花两亿美元拍超英宇宙还在挨骂，河崎实用五毛特摄就把环保科普和精神状态双双送上了平流层。最绝的是这片居然忠实致敬 1971 年儿童百科——当年没把海洋环保当回事的那批小学生，如今终于要亲眼看着童年阴影扛着喷火器走上大银幕了。"
+            data-url="https://soranews24.com/2026/12/13/bipedal-flamethrower-wielding-dolphins-invade-japan-in-new-sci-fi-movie/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="大受震撼">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-shock">🧠 大受震撼</span>
+          <span class="badge badge-entity">NASA / 旅行者 1 号</span>
+        </div>
+        <h3><a href="https://www.theregister.com/offbeat/2026/12/13/voyager-1-resumes-talking-to-engineers-after-a-computer-reset/5316115" target="_blank" rel="noopener">4. 49 岁旅行者 1 号临近一光日死机，NASA 隔两天延迟靠重启救活</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">The Register Offbeat（赛博乐子）· 2026-12-13</div>
+
+        <div class="media-wrap">
+          <a href="https://www.theregister.com/offbeat/2026/12/13/voyager-1-resumes-talking-to-engineers-after-a-computer-reset/5316115" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://image.theregister.com/249462.jpg?imageId=249462&x=0&y=11.82&cropw=100&croph=63.55&panox=0&panoy=11.82&panow=100&panoh=63.55&width=1200&height=683" alt="49 岁旅行者 1 号临近一光日死机，NASA 隔两天延迟靠重启救活" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 距离地球整整一光日的星际老爷机闹脾气，结果人类最高科技救场手段还是那句老话。</div>
+
+          <div class="detail-body">
+            <p>1977 年 9 月升空、眼看明年就要满 50 岁的旅行者 1 号，偏偏挑在即将跨越“距离地球整整一光日”历史里程碑的节骨眼上突然装死：载波信号还在，证明机身没散架，但工程数据一行也不往回传。NASA 排查后发现，是飞行数据系统（FDS）的状态向量配置错乱——跟它 1981 年犯过的老毛病一模一样，只不过当年发一条指令等回音只要几小时，如今信号一去一回得干等整整两天。</p>
+            <p>工程师对着这台今年 9 月刚做完“大爆炸”省电大修、全身只剩 2 台可用仪器的星际老兵祭出远程重启并重设参数，工程数据总算重新流回地球。目前科学观测仍处于暂停状态，团队下一步要拉取完整内存转储，查清到底是谁动了它的配置。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>事实证明，“重启能解决 99% 的电脑故障”不仅是公司 IT 客服的口头禅，连飞出太阳系、硬撑 49 年的深空探测器都得向这条宇宙第一定律低头。按完回车还得顶着满头冷汗干等 48 小时看终端吐不吐日志，这大概是全人类延迟最高的一次工单排障。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.theregister.com/offbeat/2026/12/13/voyager-1-resumes-talking-to-engineers-after-a-computer-reset/5316115" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="🧠 大受震撼"
+            data-headline="49 岁旅行者 1 号临近一光日死机，NASA 隔两天延迟靠重启救活"
+            data-comment="事实证明，“重启能解决 99% 的电脑故障”不仅是公司 IT 客服的口头禅，连飞出太阳系、硬撑 49 年的深空探测器都得向这条宇宙第一定律低头。按完回车还得顶着满头冷汗干等 48 小时看终端吐不吐日志，这大概是全人类延迟最高的一次工单排障。"
+            data-url="https://www.theregister.com/offbeat/2026/12/13/voyager-1-resumes-talking-to-engineers-after-a-computer-reset/5316115"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="哦豁有意思">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-interesting">👀 哦豁有意思</span>
+          <span class="badge badge-entity">极客创客 rootkid</span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/13/a-close-approach-shines-light-on-nearby-asteroids/" target="_blank" rel="noopener">5. 极客砸千刀镜片造“小行星探照灯”：近地天体一掠过，光束自动追踪</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday（硬核整活）· 2026-12-14</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/13/a-close-approach-shines-light-on-nearby-asteroids/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/approach_feat.jpg" alt="极客砸千刀镜片造“小行星探照灯”：近地天体一掠过，光束自动追踪" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 花 1000 美元买镜片配树莓派重型云台，就为了时刻提醒自己：头顶宇宙其实比晚高峰还挤。</div>
+
+          <div class="detail-body">
+            <p>天文学家每天都在追踪数以万计的近地小行星，但普通人晚上抬头只觉得夜空一片祥和。硬核创客 rootkid 干脆造了一台叫《A Close Approach》的室内追踪装置：每当有近地小行星悄无声息擦过地球，屋里这盏灯就会把一束锐利的橙色光柱实时转过去，精准指着它在天空中的方位。</p>
+            <p>为了能在室内打出逼真光束又不至于拿大功率激光晃瞎眼，他自制了一套比商用舞台灯更聚光的定制光源，光是一枚非球面镜片就烧掉 1000 美元；底下则是折弯钣金加 3D 打印拼出的重型双轴云台。机内塞着一台树莓派负责实时轨道解算，并把当前锁定的小行星信息推到正面显示屏上，再通过两块微控制器驱动闭环 NEMA 23 步进电机平稳转向。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>别人买智能灯是为了护眼，这位老哥砸大几千块造一盏灯，纯属为了让你窝在沙发里刷手机时，直观感受到“此刻正有块宇宙大石头贴着你头皮飞过去”。拿根激光笔配俩廉价舵机也能凑合，但他偏要拿重型钣金和千元光学镜片把它雕成艺术品——极客的浪漫就是把没用的事做到极致。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/13/a-close-approach-shines-light-on-nearby-asteroids/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="👀 哦豁有意思"
+            data-headline="极客砸千刀镜片造“小行星探照灯”：近地天体一掠过，光束自动追踪"
+            data-comment="别人买智能灯是为了护眼，这位老哥砸大几千块造一盏灯，纯属为了让你窝在沙发里刷手机时，直观感受到“此刻正有块宇宙大石头贴着你头皮飞过去”。拿根激光笔配俩廉价舵机也能凑合，但他偏要拿重型钣金和千元光学镜片把它雕成艺术品——极客的浪漫就是把没用的事做到极致。"
+            data-url="https://hackaday.com/2026/12/13/a-close-approach-shines-light-on-nearby-asteroids/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="哈哈哈哈哈">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-lol">🤣 哈哈哈哈哈</span>
+          <span class="badge badge-entity">麻省大学教授 Hugh Davis / 美国空军</span>
+        </div>
+        <h3><a href="https://www.futilitycloset.com/2026/12/13/sitting-in-his-nowhere-land/" target="_blank" rel="noopener">6. 教授伪造不存在的小镇与公章，把美国空军和全州官员耍得团团转</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Futility Closet（脑洞冷知识）· 2026-12-14</div>
+
+
+          <div class="hook-ribbon">⚡ 一封盖着 1767 年建镇公章的公函热情欢迎美军来建信号塔，官员一查地图直接傻眼。</div>
+
+          <div class="detail-body">
+            <p>1985 年，美国博林空军基地收到一封盖着“1767 年建镇”官方印章的正式来信，署名“麻省 Ripton 镇镇长委员会主席 Robbins Phillips”，热情欢迎空军把全州各地都在抵制的通信中心建到自家海拔 1900 至 2200 英尺的山脊上，理由居然是“高塔正好给老鹰筑巢”。同一时期，麻省几十名政府官员也收到了同款公函，连鱼类与野生动物局长都被投诉过“Ripton 镇的池塘没人清理、警力还不够”。</p>
+            <p>可等官员想回电话时彻底傻眼：邮局、电话公司、选举办、税务局和所有地图上压根查无此镇！原来是麻省大学教授 Hugh Davis 凭空捏造了整座小镇，专门测试州政府对农村究竟有多一无所知。众议员助手老实招认“真怕它其实就在我们选区里”，州长发言人干脆顺杆接梗，称 Ripton 大概紧挨着“梦幻岛”。更离谱的是，隔壁 Shutesbury 镇广场的历史路牌上，至今偶尔还会被人偷偷画上“距 Ripton 27 英里”。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>这才叫降维打击级别的社会实验：不用写万字抗议信，刻一枚“1767 年建镇”的假公章再夸一句“适合老鹰筑巢”，就能让空军和议员幕僚连夜翻名录怀疑人生。四十多年过去，连现实世界的路牌都给它留了 27 英里的幽灵坐标，堪称史上最成功的开源虚构行政区。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.futilitycloset.com/2026/12/13/sitting-in-his-nowhere-land/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="🤣 哈哈哈哈哈"
+            data-headline="教授伪造不存在的小镇与公章，把美国空军和全州官员耍得团团转"
+            data-comment="这才叫降维打击级别的社会实验：不用写万字抗议信，刻一枚“1767 年建镇”的假公章再夸一句“适合老鹰筑巢”，就能让空军和议员幕僚连夜翻名录怀疑人生。四十多年过去，连现实世界的路牌都给它留了 27 英里的幽灵坐标，堪称史上最成功的开源虚构行政区。"
+            data-url="https://www.futilitycloset.com/2026/12/13/sitting-in-his-nowhere-land/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+    </section>
+    <section class="col-section" data-col-section="ai_models">
+      <div class="col-title" id="col-ai_models">
+        <span>🤖 AI 模型资讯</span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">5 条</span>
+      </div>
+      <article class="card" data-col="ai_models" data-tag="安全与生态">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-tag">安全与生态</span>
+          <span class="badge badge-entity">Vector 35 / Binary Ninja</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50869724" target="_blank" rel="noopener">💬 HN (181) ↗</a>
+        </div>
+        <h3><a href="https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/" target="_blank" rel="noopener">1. AI Agent 扫 814 份固件手写 FPGA，攻破 HDCP 2.x 加密</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News Frontpage（开发者社区）· 2026-12-13</div>
+
+        <div class="media-wrap">
+          <a href="https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://mlq.ai/media/news_images/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models.jpg" alt="AI Agent 扫 814 份固件手写 FPGA，攻破 HDCP 2.x 加密" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>Vector 35 研究员 Xusheng Li 驱动 AI Agent 扫描 814 份公开显示器固件（覆盖三星、LG、华硕、技嘉等 303 款机型），提取 12 枚 HDCP 2.x 私钥，并在 627 份固件中发现共享的 16 字节全局密钥 LC128。</li>
+              <li>Agent 先耗时约 5.5 小时 Root 一台二手一加 7 Pro 逐字节爆破 LC128，又自主花费超 24 小时在 AMD/Xilinx ZCU104 FPGA 开发板上从零写出 HDCP 2.x 接收端。</li>
+              <li>12 枚私钥全部通过校验并解密 Safari 4K Netflix 加密流；因吊销共享私钥将导致多达 303 款零售显示器无法合法播放 4K，管理方 DCP 的 HDCP 2.x 吊销列表目前仍为 0 条。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>Vector 35（Binary Ninja 团队）安全研究员 Xusheng Li 最初只是拿 ChatGPT 排查桌面显示器是否会像智能电视一样回传屏幕内容，却意外在公开固件里撞见暴露的 HDCP 接收端私钥。顺藤摸瓜之下，他让 AI Agent 自动扫完 814 份固件、提权二手手机爆破全局密钥 LC128，并独立在 FPGA 开发板上实现完整 HDCP 2.x 接收链路。</p>
+            <p>MacBook 实机握手验证显示，三星 U32J590 与 Pixio PX278 Wave 零售机均在使用这些泄露密钥，Pixio 已紧急下架固件。事件在 HN 引发 541 赞、181 条评论热议，开发者纷纷吐槽管理机构 DCP 虽然有权对泄密厂商处以最高 100 万美元罚款，却因厂商大面积复用共享私钥而投鼠忌器，根本不敢启用吊销机制。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>固件批量逆向、已知漏洞提权到 FPGA 硬件实现，过去至少需要资深安全研究员折腾数周的链条，如今单个 AI Agent 用 30 小时就能端到端打穿。更荒诞的是，彻底废掉 HDCP 2.x 吊销防线的不是高深密码学，而是显示器厂商把同一套私钥复制粘贴进几百款零售机型的草台操作。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="安全与生态"
+            data-headline="AI Agent 扫 814 份固件手写 FPGA，攻破 HDCP 2.x 加密"
+            data-comment="固件批量逆向、已知漏洞提权到 FPGA 硬件实现，过去至少需要资深安全研究员折腾数周的链条，如今单个 AI Agent 用 30 小时就能端到端打穿。更荒诞的是，彻底废掉 HDCP 2.x 吊销防线的不是高深密码学，而是显示器厂商把同一套私钥复制粘贴进几百款零售机型的草台操作。"
+            data-url="https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="新模型发布">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-tag">新模型发布</span>
+          <span class="badge badge-entity">Google</span>
+        </div>
+        <h3><a href="https://www.wired.com/story/i-tried-google-nano-banana-3-and-ai-editing-era-is-officially-here/" target="_blank" rel="noopener">2. Google Nano Banana 3 实测：可拖动物体实时重算光影与图层</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">WIRED AI（权威外媒）· 2026-12-13</div>
+
+        <div class="media-wrap">
+          <a href="https://www.wired.com/story/i-tried-google-nano-banana-3-and-ai-editing-era-is-officially-here/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://media.wired.com/photos/6b1bfebefeeff1257f911b54/191:100/w_1280,c_limit/Screenshot%202026-12-11%20at%2013.46.23.png" alt="Google Nano Banana 3 实测：可拖动物体实时重算光影与图层" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>Google 本周发布新图像模型 Nano Banana 3，重点从“从零出图”转向高精度可控精修，支持图层分离、自适应阴影、精准文字排版与风格一致，已通过 Gemini 和创意工作台 Flow 提供免费入口。</li>
+              <li>WIRED 在 Flow 桌面端拉满 2K 分辨率、“hard”思考档与 4x“extra thorough”模式实测：不仅能把办公室真实截图改成桌面单灯泡布光，还能直接选中灯泡拖进手中，模型随即动态重算面部光影。</li>
+              <li>在字体延展测试中，仅凭手机拍摄的一张手写字母“A”草图，模型即可按要求生成保留笔触粗糙感与装饰纹理的整套字母表，但局部人脸仍偶有轻微 AI 过度处理痕迹。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>从去年底的 Nano Banana Pro 到主打真实照片修改的 Nano Banana 2，Google 在本周推出的 Nano Banana 3 上彻底把重心押向了“精密编辑”。相比炫技式的整图生成，新版本直奔企业创意团队的实际痛点——可编辑图层、精准文字格式与物理自洽的局部光影重算。</p>
+            <p>WIRED 记者的桌面端一手测试给出相当高的评价：最惊艳的并非首次出图本身，而是生成后可以把画面里的灯泡当作独立对象点选拖动，移动位置后人物脸部的受光角度与阴影会跟着实时重算，不再像早期图生图那样牵一发而动全身。不过在真实人脸细微纹理上，偶发的“AI 过锐感”仍未彻底抹平。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>文生图盲盒抽卡早已卷到尽头，把画面拆成可点选、可拖拽且自动联动全局光影的对象层，才是真正动摇 Photoshop 与商业精修工作流的拐点。但随着真实照片的局部改光改字几近无痕，下游内容鉴伪与合规审计的压力只会同步翻倍。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.wired.com/story/i-tried-google-nano-banana-3-and-ai-editing-era-is-officially-here/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="新模型发布"
+            data-headline="Google Nano Banana 3 实测：可拖动物体实时重算光影与图层"
+            data-comment="文生图盲盒抽卡早已卷到尽头，把画面拆成可点选、可拖拽且自动联动全局光影的对象层，才是真正动摇 Photoshop 与商业精修工作流的拐点。但随着真实照片的局部改光改字几近无痕，下游内容鉴伪与合规审计的压力只会同步翻倍。"
+            data-url="https://www.wired.com/story/i-tried-google-nano-banana-3-and-ai-editing-era-is-officially-here/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="开源权重">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-tag">开源权重</span>
+          <span class="badge badge-entity">pirateface / 开源社区</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50876782" target="_blank" rel="noopener">💬 HN (45) ↗</a>
+        </div>
+        <h3><a href="https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md" target="_blank" rel="noopener">3. 开源权重确定性 BT 打包规范热议：统一 Infohash 防做种分裂</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News Frontpage（开发者社区）· 2026-12-13</div>
+
+        <div class="media-wrap">
+          <a href="https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://repository-images.githubusercontent.com/1414466549/6daf9d2a-46c7-48f3-9348-f645a75b48cf" alt="开源权重确定性 BT 打包规范热议：统一 Infohash 防做种分裂" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>开源项目 pirateface 发布确定性 BitTorrent 打包规范，解决不同客户端因分片、文件排序和填充差异导致同一开源模型目录算出不同 infohash、进而割裂做种节点池的痛点。</li>
+              <li>规范强制采用 v1+v2 混合多文件种子（单文件亦然）：路径按原始 UTF-8 字节排序，分片按总大小确定在 256 KiB 至 256 MiB，使用 BEP 47 零填充与 16 KiB 块 BEP 52 Merkle 根，info 字典严格锁定 6 个键。</li>
+              <li>在 HN 收获 283 赞与 45 条评论：社区认可其抗审查与防裂群方向，但多位工程用户直言“pirateface”品牌名极易触发企业 IT 与带宽供应商的合规拦截。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>随着大模型权重动辄数十上百 GB 且中心化托管风险讨论升温，越来越多开发者尝试用 BitTorrent 分发开源权重。但现有 BEP 47 填充文件与 BEP 52（BT v2）规范留有自由度，不同打包工具对同一份权重目录会生成完全不同的 infohash，导致做种节点互不可见。</p>
+            <p>pirateface 给出的解法是把 bencoding、目录名规范、分片计算、SHA-1（btih）与 SHA-256（btmh）哈希全部钉死成字节级契约，并在默认打包流中自动过滤 `.git/`、密钥与临时文件。HN 评论区虽有人批评部分配套脚本略显粗糙，但整体看好这种去中心化校验标准，同时集体劝作者赶紧改掉“海盗”味十足的项目名。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>把 BitTorrent 改造成字节级可复现、可去重的内容寻址分发层，是对抗单一权重托管平台单点故障与下架风险的务实基建。但 HN 网友的吐槽非常现实——技术规范写得再干净，只要域名里带着“pirate”，企业合规与机房安全团队连文档都不会点开就直接封禁。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="开源权重"
+            data-headline="开源权重确定性 BT 打包规范热议：统一 Infohash 防做种分裂"
+            data-comment="把 BitTorrent 改造成字节级可复现、可去重的内容寻址分发层，是对抗单一权重托管平台单点故障与下架风险的务实基建。但 HN 网友的吐槽非常现实——技术规范写得再干净，只要域名里带着“pirate”，企业合规与机房安全团队连文档都不会点开就直接封禁。"
+            data-url="https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="模型评测/研究">
+        <div class="badges">
+          <span class="badge ">近期动态</span>
+          <span class="badge badge-tag">模型评测/研究</span>
+          <span class="badge badge-entity">Hugging Face</span>
+        </div>
+        <h3><a href="https://huggingface.co/blog/training-swarms-part-2" target="_blank" rel="noopener">4. Hugging Face 实测多 Agent 蜂群：同预算下“群聊”何时真划算</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hugging Face Blog（官方一手）· 2026-12-11</div>
+
+        <div class="media-wrap">
+          <a href="https://huggingface.co/blog/training-swarms-part-2" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://huggingface.co/blog/assets/training-swarms-part-2/thumbnail.png" alt="Hugging Face 实测多 Agent 蜂群：同预算下“群聊”何时真划算" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>Hugging Face 工程师 Ben Burtenshaw 与 Kashif Rasul 发布“从零训练 Agent 蜂群”系列第二篇，聚焦核心工程拷问：多 Agent 互相沟通到底提升了效果，还是单纯多烧了算力。</li>
+              <li>团队引入“等预算评测阶梯”，将单题总输出严格限定为 4,096 token，在笔记本上对比单模型串行（Solo）、4 副本独立投票（maj@4，各 1,024 token）与带共享留言板的协作蜂群（Team@4）。</li>
+              <li>实验同时测试“线索拆散分持”与“线索全员可见”两类设定，分别度量同 Token 预算下的解题准确率，以及并行执行能否跑赢协调通信带来的额外耗时。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>该系列第一篇曾演示让 4 个小模型各持一个数字并通过通信完成排序，但 Hugging Face 团队自己先拆了台：那种设定下没有任何单个模型能看到全部输入，根本没法与单 Agent 基线公平比较，因此也无法回答真实业务最关心的问题——花 Token 让 Agent 之间“聊天”到底值不值。</p>
+            <p>在第二篇中，作者借用等预算阶梯评估法，把所有系统死死锁在同一条 4,096 token 生成额度上：单模型拿满全部额度慢慢算；独立投票拆成四个互不交流的副本各自输出 1,024 token 再少数服从多数；而协作蜂群必须从同一份总预算里扣出额度去读写共享留言板，再对照准确率与端到端响应时间。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>眼下不少多智能体方案之所以显得惊艳，是因为偷偷拿 4 倍甚至 10 倍的 Token 预算去欺负单次调用，把算力红利包装成了“协作涌现”。Hugging Face 把通信开销硬算进同一张 4,096 token 账单的评测口径，是所有团队盲目上马 Agent 蜂群前最缺的一盆冷水。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://huggingface.co/blog/training-swarms-part-2" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="模型评测/研究"
+            data-headline="Hugging Face 实测多 Agent 蜂群：同预算下“群聊”何时真划算"
+            data-comment="眼下不少多智能体方案之所以显得惊艳，是因为偷偷拿 4 倍甚至 10 倍的 Token 预算去欺负单次调用，把算力红利包装成了“协作涌现”。Hugging Face 把通信开销硬算进同一张 4,096 token 账单的评测口径，是所有团队盲目上马 Agent 蜂群前最缺的一盆冷水。"
+            data-url="https://huggingface.co/blog/training-swarms-part-2"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="安全与生态">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-tag">安全与生态</span>
+          <span class="badge badge-entity">OpenAI / The Verge</span>
+        </div>
+        <h3><a href="https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures" target="_blank" rel="noopener">5. OpenAI 曝单次查询耗电 0.33 瓦时，均值反超 P90 且未算训练建厂</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">The Verge AI（权威外媒）· 2026-12-13</div>
+
+        <div class="media-wrap">
+          <a href="https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/04/STKS528_DATA_CENTERS_D.jpg?quality=90&strip=all&crop=0%2C10.732984293194%2C100%2C78.534031413613&w=1200" alt="OpenAI 曝单次查询耗电 0.33 瓦时，均值反超 P90 且未算训练建厂" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>OpenAI 基于 2026 年 7 月美国样本披露：单次 ChatGPT 查询耗电中位数 0.33 瓦时（约看 15 秒电视）、耗水中位数 0.002 毫升（约一粒芝麻大小）、碳排中位数 0.15 克 CO₂ 当量。</li>
+              <li>分布长尾极为剧烈：单次耗电均值达 2.9 瓦时（近中位数 9 倍），甚至高过 90 分位的 2.7 瓦时；碳排均值 1.5 克同样达到中位数的 10 倍，与 90 分位持平。</li>
+              <li>OpenAI 在文末明确标注统计口径“只衡查询不衡社区”：未包含模型训练、芯片制造和数据中心建设能耗，也未披露单一超大规模机房对当地电网与供水的集中压力。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>OpenAI 本周发布技术报告与博客，首次给出 ChatGPT 单次查询的用电、用水与碳排明细。单看中位数确实轻巧得像无害小家电——0.33 瓦时电、一粒芝麻大的水滴，外加相当于燃油车开两英尺的碳排。</p>
+            <p>但 The Verge 记者直接点破了这份披露的叙事技巧：拿个人单次提问的分位数去比喻，很容易把宏观代价稀释掉。细看同一份数据的分布结构更有门道——耗电均值（2.9 瓦时）竟直接反超 90 分位（2.7 瓦时），意味着顶端 10% 的重度请求拖出了极其夸张的能耗长尾；而动辄塞进数十万块 GPU、用电量堪比数座城市的超大规模数据中心建设、训练与芯片制造账单，全被排除在报告之外。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>这组数据最有信息量的恰恰是没被写进标题的统计畸变：均值（2.9 瓦时）比 P90（2.7 瓦时）还高、近中位数 9 倍，明明白白说明重度推理与 Agent 长尾任务才是真正的吃电黑洞。至于把模型训练和建机房全摘干净只聊单次推理，就像只算微波炉加热 15 秒的电费，却假装发电厂和冷链不存在。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="安全与生态"
+            data-headline="OpenAI 曝单次查询耗电 0.33 瓦时，均值反超 P90 且未算训练建厂"
+            data-comment="这组数据最有信息量的恰恰是没被写进标题的统计畸变：均值（2.9 瓦时）比 P90（2.7 瓦时）还高、近中位数 9 倍，明明白白说明重度推理与 Agent 长尾任务才是真正的吃电黑洞。至于把模型训练和建机房全摘干净只聊单次推理，就像只算微波炉加热 15 秒的电费，却假装发电厂和冷链不存在。"
+            data-url="https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+    </section>
+
+    <div class="pager-row">
+      <a class="pager-btn" href="../2026-12-13/mobile.html">← 上一期 (12-13)</a>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="../2026-12-13/mobile.html">⏮️<br/>上一期</a>
+    <a href="#col-moyu_wild">🎪<br/>摸鱼奇观</a>
+    <a href="#col-ai_models">🤖<br/>AI 模</a>
+    <a href="../index.html">🔍<br/>归档</a>
+  </nav>
+
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var tag = btn.getAttribute('data-tag') || '';
+      var headline = btn.getAttribute('data-headline') || '';
+      var comment = btn.getAttribute('data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = '【' + tag + '】' + headline + '\n🔥 锐评：' + comment + '\n🔗 原文：' + url;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '✅ 已复制';
+        setTimeout(function () { btn.textContent = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement;
+      var pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+  </script>
+</body>
+</html>
