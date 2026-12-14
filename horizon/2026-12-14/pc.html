@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>世界视野晚报 2026-12-14｜电脑杂志版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#0f3d3e" />
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('daily_reports_theme'); } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --soft: #f3f1ec;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e2d8;
+      --primary: #0f3d3e;
+      --primary-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --ice: #0369a1;
+      --ice-soft: #f0f9ff;
+      --slate-soft: #f8fafc;
+      --topbar-bg: linear-gradient(135deg, #0b2e2f, #0f3d3e 60%, #155e63);
+      --topbar-border: #d97706;
+      --footer-bg: linear-gradient(135deg, #0f3d3e, #164e63);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111312;
+      --card: #181c1a;
+      --soft: #222825;
+      --text: #e2ded6;
+      --muted: #9c988e;
+      --border: #2c3531;
+      --primary: #52b8a8;
+      --primary-soft: #142c28;
+      --amber: #e6a24c;
+      --amber-soft: #2b2114;
+      --ice: #62b6e5;
+      --ice-soft: #132533;
+      --slate-soft: #1e2422;
+      --topbar-bg: linear-gradient(135deg, #0d1d1e, #132b2c);
+      --topbar-border: #9a5b13;
+      --footer-bg: linear-gradient(135deg, #132829, #18353b);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+    a { color: var(--primary); }
+    code {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .topbar {
+      background: var(--topbar-bg);
+      color: #ffffff;
+      padding: 22px 28px;
+      border-bottom: 3px solid var(--topbar-border);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .topbar .kicker {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: #fde68a;
+      margin-bottom: 6px;
+    }
+    .topbar h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.3;
+    }
+    .topbar .theme {
+      margin: 0;
+      color: #e7e5e4;
+      max-width: 780px;
+      font-size: 15px;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-pill {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-pill.accent {
+      background: #d97706;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+    .layout {
+      max-width: 1240px;
+      margin: 24px auto 60px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .sidebar h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .toc-link {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
+    .toc-link:hover {
+      background: var(--soft);
+      color: var(--primary);
+    }
+    .toc-count {
+      color: var(--muted);
+      font-size: 12.5px;
+      background: var(--soft);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .side-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 28px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary);
+    }
+    .section-head:first-child { margin-top: 0; }
+    .section-head h2 {
+      margin: 0;
+      font-size: 21px;
+      color: var(--primary);
+    }
+    .section-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(28, 25, 23, 0.03);
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+    }
+    .badge.verdict { background: var(--primary-soft); color: var(--primary); }
+    .badge.hype-real { background: #dcfce7; color: #166534; }
+    .badge.hype-mixed { background: #fef3c7; color: #92400e; }
+    .badge.hype-bad { background: #fee2e2; color: #991b1b; }
+    .badge.hype-watch { background: #e0f2fe; color: #075985; }
+    .badge.followup { background: #ede9fe; color: #5b21b6; }
+    [data-theme="dark"] .badge.hype-real { background: #142b1d; color: #6ee7a8; }
+    [data-theme="dark"] .badge.hype-mixed { background: #2d2211; color: #f5b963; }
+    [data-theme="dark"] .badge.hype-bad { background: #311517; color: #f87171; }
+    [data-theme="dark"] .badge.hype-watch { background: #132536; color: #7cc4fa; }
+    [data-theme="dark"] .badge.followup { background: #261d42; color: #c4b5fd; }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      line-height: 1.45;
+    }
+    .orig-title {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .orig-title a {
+      color: var(--ice);
+      text-decoration: none;
+      margin-left: 8px;
+      font-weight: 600;
+    }
+    .orig-title a.hn-link { color: var(--amber); }
+    .orig-title a:hover { text-decoration: underline; }
+    .cold-water-box {
+      background: var(--ice-soft);
+      border-left: 4px solid var(--ice);
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      margin: 12px 0;
+    }
+    .cold-water-box strong { color: var(--ice); }
+    .spark-box {
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      margin-top: 12px;
+    }
+    .spark-box strong { color: var(--amber); }
+    .stakeholder-list {
+      margin: 10px 0;
+      background: var(--slate-soft);
+      padding: 12px 16px 12px 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .prompt-footer {
+      background: var(--footer-bg);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-top: 26px;
+    }
+    .prompt-footer h3 {
+      margin: 0 0 8px;
+      color: #fde68a;
+      font-size: 17px;
+    }
+    .capture-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.25);
+    }
+    .capture-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .capture-box select,
+    .capture-box input {
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .capture-box select option { color: #1c1917; background: #ffffff; }
+    .capture-box input::placeholder { color: rgba(255, 255, 255, 0.72); }
+    .capture-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      background: #d97706;
+      color: #ffffff;
+    }
+    .capture-btn.secondary {
+      background: rgba(255, 255, 255, 0.18);
+      font-weight: 600;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="kicker">HORIZON BRIEFING · 2026-12-14 · 约 9 分钟</div>
+        <h1>🔭 世界视野与真突破晚报</h1>
+        <p class="theme">AI 代理抠出 303 款显示器私钥，东大竖叠显存帮 GPU 降温，塔塔在印度加薪七成挖富士康。</p>
+      </div>
+      <div class="nav-actions">
+        <a class="btn-pill" href="mobile.html">📱 手机竖屏版</a>
+        <a class="btn-pill" href="../index.html">📚 晚报归档</a>
+        <a class="btn-pill accent" href="../ideas.html">💡 灵感实验室 & 吐槽箱</a>
+        <button type="button" class="btn-pill theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h3>本期导航</h3>
+      <a class="toc-link" href="#sec-bt"><span>🔬 硬核真突破</span><span class="toc-count">3</span></a>
+      <a class="toc-link" href="#sec-ai"><span>🤖 AI 圈时事</span><span class="toc-count">4</span></a>
+      <a class="toc-link" href="#sec-world"><span>🌍 国际与思潮</span><span class="toc-count">4</span></a>
+      <a class="toc-link" href="#sec-wild"><span>✨ 他山之石</span><span class="toc-count">2</span></a>
+      <a class="toc-link" href="#sec-ask"><span>✍️ 30秒发问 & 随手记</span><span class="toc-count">1</span></a>
+      <div class="side-box">
+        <div><strong>阅读约定</strong></div>
+        <p style="margin:6px 0 0;">一手突破直击软肋泼冷水，国际报道区分「报道实录」与「利益推演」；有半成品脑洞直接在底部一键入库，周日碰撞证伪实验。</p>
+      </div>
+    </aside>
+
+    <div>
+      <div id="sec-bt" class="section-head">
+        <h2>🔬 一、硬核真突破（附泼冷水）</h2>
+        <span class="section-sub">宁缺毋滥 · 拒绝公关套话与车轱辘指标</span>
+      </div>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge verdict">硬核工程实证</span>
+          <span class="badge">存内计算 / 神经形态器件</span>
+          <span class="badge">Nature Materials</span>
+        </div>
+        <h3>《自然·材料》用铂钌合金“自限流”做出高阻忆阻器阵列，存内计算甩掉大电流包袱</h3>
+        <div class="orig-title">
+          Low-energy in-memory computing with high-resistance and low-current memristor arrays
+          <a href="https://www.nature.com/articles/s41563-026-02821-1" target="_blank" rel="noopener">查看原始出处 ↗</a>
+          
+        </div>
+        <p><strong>到底发生了什么：</strong>存内计算要求阵列单元同时通电，传统导电丝忆阻器阻值太低，一扩容就碰上互连压降（IR-drop）和外围电路饱和。团队在 Ru:Pt/HfO2/Pt 结构里给钌电极掺入特定比例的铂：钌原子进入氧化层后，电极界面富铂相变会自动刹车、阻断继续氧化，在 CMOS 兼容工艺下把导电丝稳在不连续高阻态。</p>
+        
+        <p><strong>硬核证据/指标：</strong>电导稳定在 0.1–10 μS（较传统金属丝 100 μS–1 mS 降 1–2 个数量级）；已流片验证晶圆级 128 × 64 的 1T1R 阵列，支持多态编程。</p>
+        
+        <div class="cold-water-box">
+          <strong>🧊 泼冷水（软肋与质疑）：</strong>128 × 64 阵列离大模型百万级权重还差好几个数量级；文首也没交代微安以下读出信噪比、ADC 延时与多态漂移。电流压低能省电，但跨阻放大器热噪声和读取延迟会抬头，整套系统功耗账还没算清。
+        </div>
+        <p style="margin-bottom:0;"><strong>机制启发：</strong>没靠外挂限流电路，而是借电极界面相变热力学在原子层装上“自关阀门”，把材料物理直接做成了负反馈环。</p>
+      </article>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge verdict">硬核工程实证</span>
+          <span class="badge">先进封装 / GPU 热管理</span>
+          <span class="badge">Nature Electronics</span>
+        </div>
+        <h3>东京大学把 48 颗标准显存“竖着”装进有机中介层，免穿硅孔帮 GPU 压住 85 °C 峰值</h3>
+        <div class="orig-title">
+          An interposer-based stacked memory that keeps GPUs cool
+          <a href="https://www.nature.com/articles/s41928-026-01768-0" target="_blank" rel="noopener">查看原始出处 ↗</a>
+          
+        </div>
+        <p><strong>到底发生了什么：</strong>传统 HBM 往 GPU 头顶平叠，叠得越高，芯片到散热器间的热阻墙就越厚。东京大学团队在 2026 IEDM 换了方向：把标准内存裸片正交“竖排”在 GPU 上，侧壁布线直接埋进有机中介层。整套封装省去硅通孔（TSV）和芯片侧壁金属化，同时把散热热阻与堆叠片数彻底脱钩。</p>
+        
+        <p><strong>硬核证据/指标：</strong>单 GPU 顶面正交集成 48 颗标准裸片（单片 1.75 GB，共 84 GB）；峰值温度 85 °C，带宽 3.1 TB/s，访存能耗 1.1 pJ/bit。</p>
+        
+        <div class="cold-water-box">
+          <strong>🧊 泼冷水（软肋与质疑）：</strong>84 GB 容量与 3.1 TB/s 带宽放眼旗舰 AI 卡只算中游，单片 1.75 GB 颗粒也偏小。有机中介层与硅片热膨胀系数差异大，48 片竖插结构在反复冷热循环下的翘曲、微凸点疲劳与量产良率均未披露。
+        </div>
+        <p style="margin-bottom:0;"><strong>机制启发：</strong>把“叠罗汉”改成“书架竖排”，再把麻烦的侧壁走线挪进有机中介层；换个几何排布，就把热阻和容量从死锁里拆开了。</p>
+      </article>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge verdict">关键阶段进展</span>
+          <span class="badge">海洋生物物理 / 热调节</span>
+          <span class="badge">Nature</span>
+        </div>
+        <h3>近六千头座头鲸无人机实测：裹着厚脂肪跨 30 °C 海域，八成体表散热靠胸鳍和尾鳍</h3>
+        <div class="orig-title">
+          How humpback whales beat the heat in tropical waters
+          <a href="https://www.nature.com/articles/d41586-026-03995-z" target="_blank" rel="noopener">查看原始出处 ↗</a>
+          
+        </div>
+        <p><strong>到底发生了什么：</strong>座头鲸每年往返阿拉斯加冷海与夏威夷热带繁殖区，要扛住 30 °C 水温差。过去研究多盯着厚实的鲸脂层，夏威夷大学团队发现真正的温控阀门在肢体末端：到暖海就把血液泵进脂肪极薄的大胸鳍和尾鳍排热，回冷海再收缩末梢血流保温，靠这套开关让多数个体避开过热。</p>
+        
+        <p><strong>硬核证据/指标：</strong>基于夏威夷与阿拉斯加东南近 6,000 头座头鲸无人机影像、搁浅个体鲸脂厚度与标牌呼吸率建模；胸鳍和尾鳍承担约 80% 的皮肤散热量。</p>
+        
+        <div class="cold-water-box">
+          <strong>🧊 泼冷水（软肋与质疑）：</strong>80% 散热占比来自影像、搁浅鲸脂与呼吸率拼出的传热模型，并非活体游动时的表面热流直测。研究也指出体型最大的成年鲸在夏威夷仍可能过热——海水继续升温时这套生理冷排还剩几度余量，尚无实测数字。
+        </div>
+        <p style="margin-bottom:0;"><strong>机制启发：</strong>躯干穿极地保温层，末端靠血流开关变成可调液冷排——一副躯体扛住 30 °C 宽温区，和工程里的旁路散热如出一辙。</p>
+      </article>
+      
+
+      <div id="sec-ai" class="section-head">
+        <h2>🤖 二、AI 圈时事与工程脉搏</h2>
+        <span class="section-sub">看一线实测、算力基建与真实生态变局</span>
+      </div>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge hype-real">硬核实干</span>
+          <span class="badge">AI 安全攻防 / 硬件逆向</span>
+          <span class="badge">Hacker News Frontpage</span>
+        </div>
+        <h3>AI Agent 扫 814 份显示器固件抠出 HDCP 2.x 私钥，24 小时写 FPGA 解密 4K Netflix</h3>
+        <div class="orig-title">
+          AI agent cracks HDMI's HDCP 2.x encryption with keys from 303 monitors
+          <a href="https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/" target="_blank" rel="noopener">原文链接 ↗</a>
+          
+          <a class="hn-link" href="https://news.ycombinator.com/item?id=50869724" target="_blank" rel="noopener">💬 HN 同行讨论 (201评) ↗</a>
+          
+        </div>
+        <p><strong>核心事实：</strong>Vector 35 研究员 Xusheng Li 本想查显示器是否偷传屏幕内容，意外撞见裸露的 HDCP 密钥。他放 AI Agent 扫描三星、LG、华硕等 303 款型号的 814 份公开固件，挖出 12 把私钥并在 627 份固件里找到共享密钥 LC128（此前 Agent 还花 5.5 小时 root 旧一加 7 Pro 逐字节爆破），再花 24 小时在 Xilinx ZCU104 FPGA 上写出接收端，实测解开 Chrome 视频和 Safari 4K Netflix。尴尬的是管理方 DCP 的吊销列表至今为零——封掉共享私钥会连坐 303 款合法显示器。HN 201 评一边倒拍手，吐槽 HDCP 没挡住盗版、只折腾 Linux 正版用户，也有人追问哪家前沿模型竟没拒答这类逆向活。</p>
+        <p style="margin-bottom:0;"><strong>实际影响：</strong>过去要资深硬件逆向手磨几周的固件扫描到 FPGA 复现，现在 AI Agent 两天打穿；靠“藏密钥 + 赌没人翻固件”撑着的 DRM 防线彻底失守。</p>
+      </article>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge hype-real">实干</span>
+          <span class="badge">AI for Science / 电网调度</span>
+          <span class="badge">Google DeepMind Blog</span>
+        </div>
+        <h3>DeepMind 推 CANOS 电网模型：GNN 嵌可微潮流求解器，毫秒级重路由削减三成过载</h3>
+        <div class="orig-title">
+          Easing power grid congestion
+          <a href="https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/" target="_blank" rel="noopener">原文链接 ↗</a>
+          
+        </div>
+        <p><strong>核心事实：</strong>电网发电够用却常因局部线路过载被迫高价改调电厂出力——2025 年美国电网拥堵账单超 170 亿美元，欧洲 2024 年约 89 亿欧元。DeepMind 发布 CANOS-PST 与 CANOS-Switch，把图神经网络和可微交流潮流求解器绑在一起，毫秒级给出移相变压器（PST）档位或变电站开关组合。在千座变电站的美国仿真网中，CANOS-PST 削减总过载 31%，追平精确优化器却快 2–3 个数量级；CANOS-Switch 控 15 个开关压低过载 21%，远胜快速近似求解器的 10%。</p>
+        <p style="margin-bottom:0;"><strong>实际影响：</strong>没让黑盒模型硬猜物理约束，而是嵌入可微求解器兜底合规性；不过目前全在仿真网与 ARPA-E 竞赛集跑分，真实调度台对故障瞬态极保守，上产线还得过监管关。</p>
+      </article>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge hype-real">实干</span>
+          <span class="badge">开源驱动 / LLM 硬件逆向</span>
+          <span class="badge">Hacker News Frontpage</span>
+        </div>
+        <h3>Gravity Linux 放出 M4 Mac Alpha 版：LLM 助攻重写 GPU 驱动提速翻倍，跑通老头环</h3>
+        <div class="orig-title">
+          Linux for M4 Macs with Vulkan 1.4; M5 Launch Imminent; Gravity Linux Release
+          <a href="https://gravitylinux.org/blog/m4-release/" target="_blank" rel="noopener">原文链接 ↗</a>
+          
+          <a class="hn-link" href="https://news.ycombinator.com/item?id=50880229" target="_blank" rel="noopener">💬 HN 同行讨论 (265评) ↗</a>
+          
+        </div>
+        <p><strong>核心事实：</strong>Gravity Linux 推出全系 M4 Mac 及 MacBook Neo 的 Alpha 版，GPU 驱动补齐 Vulkan 1.4 与 D3D12，M4 Mac mini 跑《艾尔登法环》1080p 稳在 40–45 fps；M5 逆向也已收尾，只缺真机测试。团队直言靠现代 LLM 吃透苹果 GPU 瓶颈，重写内核驱动后性能比初版翻倍，并黑盒逆向出内联 DSP 音频守护进程 beatdropd。HN 265 评里，有人吐槽数字音频吹“音质惊艳”太玄，但内核老手反手点赞：相比 Asahi 外挂监控出事再掐音的 speakersafetyd，把保护限幅做进内联 DSP 通道确实更硬核。</p>
+        <p style="margin-bottom:0;"><strong>实际影响：</strong>LLM 辅助底层逆向已打进真实内核图形驱动；但未摸到真机的型号仍锁在开发者模式，苹果硬件也删不掉底层 macOS，能否进 Linux 主线才是试金石。</p>
+      </article>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge hype-mixed">生态争议</span>
+          <span class="badge">AI 安全 / 合规立法</span>
+          <span class="badge">TechCrunch AI</span>
+        </div>
+        <h3>前 Anthropic 与 OpenAI 安全员离职推加州 SB 27，拟给“递归自我改进”设权重冷却期</h3>
+        <div class="orig-title">
+          Ex-OpenAI and Anthropic safety insiders turn to lawmakers to rein in former employers
+          <a href="https://techcrunch.com/2026/12/12/ex-openai-and-anthropic-safety-insiders-turn-to-lawmakers-to-rein-in-former-employers/" target="_blank" rel="noopener">原文链接 ↗</a>
+          
+        </div>
+        <p><strong>核心事实：</strong>Anthropic 前安全员工 Gavin Weinberg 辞职，与遭解雇的 OpenAI 前安全研究员 Jasmine Wang 同赴倡议机构 Encode，推动加州 SB 27 法案。法案拟授权州政府限制前沿 AI 研发算力，专门盯住“递归自我改进（RSI）”——模型权重更新后必须强等冷却期，才能用于推进下代研发。Weinberg 称 2 月入职时 Claude 只主导 Anthropic 约 1% 研发，8 月已升至 26%；METR 11 月报告也估算 AI 或贡献其近期迭代提速约 80%（同时注明高度不确定）。两人均批前东家把竞速压在安全之上。</p>
+        <p style="margin-bottom:0;"><strong>实际影响：</strong>大厂“靠自律守安全”的说法被内部出走潮戳破，立法首次瞄准算力上限与权重冷却期这类硬闸门；即便法案折中，也会逼实验室交出更多审计透明账。</p>
+      </article>
+      
+
+      <div id="sec-world" class="section-head">
+        <h2>🌍 三、国际局势 & 社会思潮</h2>
+        <span class="section-sub">区分报道实录与利益推演 · 多极信源</span>
+      </div>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge amber">印度制造 / 苹果供应链</span>
+          <span class="badge">Rest of World</span>
+        </div>
+        <h3>印度 iPhone 代工爆发抢人战：塔塔电子加薪七成狂挖富士康，四成员工来自对手</h3>
+        <div class="orig-title">
+          Apple’s iPhone makers are fighting over talent in India
+          <a href="https://restofworld.org/2026/tata-electronics-foxconn-iphone-manufacturing-india-talent-poaching/?utm_source=rss&utm_medium=rss&utm_campaign=feeds" target="_blank" rel="noopener">原文报道 ↗</a>
+          
+        </div>
+        <p><strong>核心事实：</strong>苹果在美方压力下加速向印度扩产 iPhone，引爆印度南部两大代工厂塔塔电子与富士康的抢人战。五名两厂现职及前员工告诉 Rest of World，塔塔 2024 年涉足 iPhone 组装，即便买下纬创和和硕印度工厂，靠自家体系招人仍达不到精度标准，只好开出最高 70% 涨薪、签约奖和正式编制，专挖富士康金奈厂的合约熟手。三名受访者称，塔塔目前至少 40% 员工来自富士康，高频互挖已导致出货延误。</p>
+        <div><strong>各方表态与利益算盘：</strong></div>
+        <ul class="stakeholder-list">
+          
+          <li>[报道实录] 塔塔电子前招聘高管与员工：坦言起初不挖富士康导致爬坡受挫，唯有富士康及周边 EMS 厂有合格熟手，但人员高频互挖已拖慢交付。</li>
+          
+          <li>[报道实录] 印度工业联合会经济学家 Amit Basole：点破核心瓶颈是“隐性知识”——买得到同样设备、招得到工科生，缺的是中国主管二十多年攒下的产线排障手艺。</li>
+          
+          <li>[利益推演] 苹果与富士康：苹果扶植塔塔当二供原为分摊风险并压价，却撞上印度熟手池见底；富士康留人成本骤增，两家拒评正说明都不愿扩产期闹大内耗。</li>
+          
+        </ul>
+        <p style="margin-bottom:0;"><strong>实际冲击：</strong>果链南移卡住的不是厂房与补贴，而是精密装配的排障人才池；熟手薪酬暴涨和良率爬坡拉长，正让印度代工成本比账面规划更快走高。</p>
+      </article>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge amber">迈阿密 G20 / 贸易秩序</span>
+          <span class="badge">NPR World</span>
+        </div>
+        <h3>迈阿密 G20 前夜万斯宣称“全球化时代终结”，特朗普在自家高尔夫球场迎二十国</h3>
+        <div class="orig-title">
+          The era of globalism is over, says the Trump administration ahead of G20 summit
+          <a href="https://www.npr.org/2026/12/13/nx-s1-6072193/the-era-of-globalism-is-over-says-the-trump-administration-ahead-of-g20-summit" target="_blank" rel="noopener">原文报道 ↗</a>
+          
+        </div>
+        <p><strong>核心事实：</strong>特朗普将于迈阿密自家高尔夫度假村主持本届 G20 峰会，正值伊朗与乌克兰两场战事冲击全球市场。峰会前夕，美国副总统万斯周六在佛罗里达 CEO 会议上高调定调，称“全球化时代已经结束，我们正进入新的经济时代”。NPR 指出，中国领导人习近平赴会是最受关注的变量，中美关于全球经济秩序的分歧将直接碰撞。</p>
+        <div><strong>各方表态与利益算盘：</strong></div>
+        <ul class="stakeholder-list">
+          
+          <li>[报道实录] 万斯与特朗普政府：借 G20 东道主主场和企业界场合定调“美国优先”，公开宣告告别多边自由贸易旧框架。</li>
+          
+          <li>[利益推演] 中方与其余主要经济体：在美方单边关税和地区战火交织下，中方既要借迈阿密会晤稳住对美经贸底线，也会把“维护多边稳定”做成拉拢欧亚与全球南方的筹码。</li>
+          
+        </ul>
+        <p style="margin-bottom:0;"><strong>实际冲击：</strong>G20 东道主亲口宣告旧全球化退场，跨国制造与大宗贸易企业已不能指望多边公报兜底关税，双边交易与本地设厂成了必须算进预算的硬成本。</p>
+      </article>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge amber">英俄博弈 / 能源网安</span>
+          <span class="badge">Al Jazeera</span>
+        </div>
+        <h3>英国首次点名俄 FSB 第 16 中心网攻本土能源网并制裁，警告明年欧洲混合破坏恐加码</h3>
+        <div class="orig-title">
+          UK accuses Russia of cyberattack on energy sector this summer
+          <a href="https://www.aljazeera.com/news/2026/12/14/uk-accuses-russia-of-cyberattack-on-energy-sector?traffic_source=rss" target="_blank" rel="noopener">原文报道 ↗</a>
+          
+        </div>
+        <p><strong>核心事实：</strong>英国首相府周一声明，指控俄联邦安全局（FSB）今年 6 月网攻英国能源基础设施，称这是已知首起俄国家级对英能源网攻。英方未披露受害目标，仅称影响有限、未危及供应，同时制裁专司电子渗透的 FSB 第 16 中心，并指其去年 12 月可能也攻击了波兰能源系统。赴迈阿密参会的英国首相伯纳姆表示，若普京远程连线，他会留场当面要求立即停火。</p>
+        <div><strong>各方表态与利益算盘：</strong></div>
+        <ul class="stakeholder-list">
+          
+          <li>[报道实录] 英国政府与军情机构：伯纳姆称绝不容忍攻击关键基建；新解密的联合情报委员会评估及国防参谋长均预警，俄方无意与西方直接开战，但 2027 年可能加大低于战争门槛的混合破坏以分化北约。</li>
+          
+          <li>[报道实录] 克里姆林宫：直接驳斥英方指控“毫无根据”。</li>
+          
+          <li>[利益推演] 欧洲能源运营商：无论单次攻击是否停电，工控系统被拖入灰色地带对抗已成明牌，运营方只能把更多预算挪向网络隔离和冗余备份。</li>
+          
+        </ul>
+        <p style="margin-bottom:0;"><strong>实际冲击：</strong>欧洲电力与油气管网的工控安全站上地缘前排，电网运营方及能源设备商的安全审计、隔离改造与运维预算都会被硬性推高。</p>
+      </article>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge amber">中国科研治理 / 学术反腐</span>
+          <span class="badge">South China Morning Post</span>
+        </div>
+        <h3>中科院官网悄然撤下两名知名院士资料，科研顶层反腐从国防延伸至民用学科</h3>
+        <div class="orig-title">
+          From defence to civilian research, more names vanish from China’s top academy list
+          <a href="https://www.scmp.com/news/china/science/article/3378020/defence-civilian-research-more-names-vanish-chinas-top-academys-list" target="_blank" rel="noopener">原文报道 ↗</a>
+          
+        </div>
+        <p><strong>核心事实：</strong>《南华早报》援引清华校友创办的“知社学术圈”消息称，物理学家徐红星与高分子化学家陈学思的姓名和简介已于上周六从中国科学院现职院士官方名录中悄然撤下。报道称，这是中国反腐行动从国防科技系统进一步向民用科研最高层级延伸的信号。</p>
+        <div><strong>各方表态与利益算盘：</strong></div>
+        <ul class="stakeholder-list">
+          
+          <li>[报道实录] “知社学术圈”与媒体观察：比对中科院官网公开名录后确认两名民用领域知名院士资料被下架，官方尚未公开说明原因。</li>
+          
+          <li>[利益推演] 科研资助部门与高校院所：院士头衔关联重大专项立项、实验室资源与评审话语权，整肃扩至民用学科意味着经费审计和头衔风控会全面收紧。</li>
+          
+        </ul>
+        <p style="margin-bottom:0;"><strong>实际冲击：</strong>科研界“顶尖荣誉豁免区”继续收窄，高校与院所在大专项申报、仪器采购和成果转化里的经费核查与利益回避会更严。</p>
+      </article>
+      
+
+      <div id="sec-wild" class="section-head">
+        <h2>✨ 四、好玩 / 跨界他山之石</h2>
+        <span class="section-sub">纯粹欣赏异构领域里的巧妙机制</span>
+      </div>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge amber">反常识发现</span>
+          <span class="badge">Solidot 奇客</span>
+        </div>
+        <h3>68 只狗与 65 只猫同解“无解题”：自己折腾时长差不多，狗却更早回头找人兜底</h3>
+        <div class="orig-title">
+          当遇到无法解决的问题时狗比猫更早寻求人类的帮助
+          <a href="https://www.solidot.org/story?sid=86156" target="_blank" rel="noopener">查看详情 ↗</a>
+          
+        </div>
+        <p>研究人员训练 68 只家犬和 65 只家猫从机关里取食，熟手后悄悄把机关锁死成“无解题”。反直觉的是，猫和狗自己折腾装置的总时长差不多，并非猫更执着、狗一碰壁就躺平；真正分出高低的是求助时机——源自社会化祖先的狗一卡壳就更早扭头盯住主人且持续更久，独居祖先的猫则晚得多才偶尔看人。</p>
+        <div class="spark-box">
+          <strong>💡 底层机制抽提 & 跨界启发：</strong>狗和猫的差别不在“肯不肯自己试”，而在何时果断切换策略、把外部协作者拉进求解回路。对复杂排障或半自主 AI Agent 也一样：省时间的关键不是多死磕几轮，而是尽早认出任务落入“单打独斗无解区”，干脆触发人工接管。
+        </div>
+      </article>
+      
+      <article class="card">
+        <div class="badges">
+          
+          <span class="badge amber">跨界机制</span>
+          <span class="badge">Works in Progress</span>
+        </div>
+        <h3>拿破仑劈成两半的莱茵河边境小城，1958 年缝合欧洲电网，如今接上占瑞士 7% 电力的 AI 机房</h3>
+        <div class="orig-title">
+          Gigawatts for Europe
+          <a href="https://www.worksinprogress.news/p/gigawatts-for-europe" target="_blank" rel="noopener">查看详情 ↗</a>
+          
+        </div>
+        <p>1801 年拿破仑沿莱茵河把劳芬堡劈给德瑞两国，这段旧账竟造就了欧洲电网枢纽：1958 年投运的“劳芬堡之星”变电站首次连起西德、瑞士和法国电网。如今瑞士一侧居民大会几分钟就放行改地，依托老高压走廊开建近 0.5 吉瓦（吃掉全瑞士 7% 电力）的 AI 机房。作者顺手算了笔欧美反差账：全欧在运 AI 机房合起来还不及 Anthropic 在印第安纳的一座集群；按现有环评审批速度，就算美国今天停工，欧洲追平存量也得 15 年；一座吉瓦级机房造价约 400 亿美元（大头买 GPU），月租收约 10 亿美元、不到四年回本，买法国核电每月电费仅 5,000 万欧元。</p>
+        <div class="spark-box">
+          <strong>💡 底层机制抽提 & 跨界启发：</strong>新基建很少平地起高楼，总寄生在半个世纪前的旧骨干节点上——1958 年的高压变电站决定了今天算力机房落脚哪座小城。而真正拉开代差的往往不是缺钱或算法，而是环评和土地审批把同一笔高回报工程拖成 15 年身位差。
+        </div>
+      </article>
+      
+
+      <section id="sec-ask" class="prompt-footer">
+        <h3>❓ 睡前 30 秒假设反转发问</h3>
+        <p style="margin:0 0 8px;">303 款显示器共用被 AI 抠出的私钥，管理方却怕误伤正版用户不敢吊销——封漏洞比放任泄密代价更高时，硬件防线该怎么改？</p>
+
+        <div class="capture-box" data-repo="alawnsmith3-sys/daily_report" data-date="2026-12-14">
+          <div style="font-size:14px;color:#fde68a;font-weight:600;">✍️ 随手记一条吐槽 / 异常现象 / 脑洞（手机电脑通用，周日自动汇总碰撞）</div>
+          <div class="capture-row">
+            <select id="capKind" aria-label="记录类型">
+              <option value="spark">spark · 跨界脑洞</option>
+              <option value="anomaly">anomaly · 反直觉现象</option>
+              <option value="friction">friction · 实验卡点吐槽</option>
+              <option value="question">question · 未解疑问</option>
+            </select>
+            <input id="capTags" type="text" placeholder="标签（可选，如 radar, fp16, clutter）" style="width:240px;" />
+            <input id="capText" type="text" placeholder="一句话写下刚才闪过的念头或实验怪象..." style="flex:1;min-width:260px;" />
+          </div>
+          <div class="capture-row">
+            <button type="button" class="capture-btn" onclick="submitQuickLog()">📱 一键在线提交入库 (GitHub Issue)</button>
+            <button type="button" class="capture-btn secondary" onclick="copyCliLog()">📋 复制本地 CLI 命令</button>
+            <span id="capHint" style="font-size:13px;color:#fde68a;align-self:center;"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    function submitQuickLog() {
+      var box = document.querySelector('.capture-box');
+      var repo = (box && box.getAttribute('data-repo')) || '';
+      var dt = (box && box.getAttribute('data-date')) || '';
+      var kind = document.getElementById('capKind').value || 'spark';
+      var text = (document.getElementById('capText').value || '').trim();
+      var tags = (document.getElementById('capTags').value || '').trim();
+      var hint = document.getElementById('capHint');
+      try {
+        localStorage.setItem('horizon_draft_log', JSON.stringify({ kind: kind, text: text, tags: tags }));
+      } catch (e) {}
+      if (!repo) {
+        copyCliLog();
+        if (hint) hint.textContent = '未配置远端仓库，已复制本地 CLI 命令';
+        return;
+      }
+      var title = '[horizon-log:' + kind + '] ' + (text || '');
+      var body = 'Tags: ' + tags + '\n\n<!-- 来自 ' + dt + ' 晚报随手记，直接点 Submit new issue 即可自动同步入库 -->';
+      var url = 'https://github.com/' + repo + '/issues/new?labels=horizon-log&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+      window.open(url, '_blank', 'noopener');
+      if (hint) hint.textContent = '已打开提交页，点绿色 Submit new issue 即可自动同步入库';
+    }
+    function copyCliLog() {
+      var kind = document.getElementById('capKind').value || 'spark';
+      var text = (document.getElementById('capText').value || '在此填写吐槽或脑洞').trim().replace(/"/g, '\\"');
+      var tags = (document.getElementById('capTags').value || '').trim().replace(/"/g, '');
+      var cmd = 'python E:\\lbz\\horizon_briefing\\src\\cli.py log --kind ' + kind + (tags ? ' --tags "' + tags + '"' : '') + ' --text "' + text + '"';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd);
+      }
+      var hint = document.getElementById('capHint');
+      if (hint) hint.textContent = '已复制本地 CLI 命令（也可双击根目录 记一条吐槽或脑洞.bat）';
+    }
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('horizon_draft_log') || 'null');
+        if (saved && saved.text) {
+          document.getElementById('capText').value = saved.text;
+          if (saved.tags) document.getElementById('capTags').value = saved.tags;
+          if (saved.kind) document.getElementById('capKind').value = saved.kind;
+        }
+      } catch (e) {}
+    })();
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('daily_reports_theme', next); } catch (e) {}
+      updateThemeUI(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
