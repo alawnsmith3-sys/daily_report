@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>雷达日报 2026-12-11｜手机竖屏版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm-soft: #fff7ed;
+      --warm: #c2410c;
+      --warm-border: #fed7aa;
+      --green-soft: #f0fdf4;
+      --green: #15803d;
+      --header-bg: linear-gradient(135deg, #1d4ed8, #2563eb);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --card: #131a27;
+      --soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm-soft: #2a1d14;
+      --warm: #f09c5a;
+      --warm-border: #5a3822;
+      --green-soft: #12281e;
+      --green: #58c987;
+      --header-bg: linear-gradient(135deg, #111c33, #172747);
+      --nav-bg: rgba(19, 26, 39, 0.94);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); }
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 60;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s ease-out;
+    }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      opacity: 0.92;
+      margin-bottom: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px 92px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge {
+      font-size: 12.5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .badge-gray {
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .box-blue {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-warm {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-green {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .fig-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--card);
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .fig-card { background: var(--soft); }
+    .fig-card img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    [data-theme="dark"] .fig-card img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .fig-cap { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+    .mermaid-scroll {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    [data-theme="dark"] .mermaid-scroll { background: var(--soft); }
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin: 10px 0 6px;
+      font-size: 1.08em;
+      line-height: 1.85;
+    }
+    .math-scroll .katex-display { margin: 0.15em 0; }
+    .scroll-hint {
+      display: none;
+      text-align: center;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .formula-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .formula-meaning {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 15px;
+      margin: 8px 0;
+      line-height: 1.65;
+    }
+    .sym-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+    .sym-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 1.04em;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .sym-desc { font-size: 15px; color: var(--text); line-height: 1.6; }
+    .m-step-card {
+      background: var(--card);
+      border: 1px solid var(--warm-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+    .m-step-tag {
+      display: inline-block;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    details.fold-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    details.fold-card summary {
+      padding: 15px 16px;
+      font-weight: 700;
+      font-size: 16.5px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      color: var(--text);
+    }
+    details.fold-card summary::after {
+      content: "展开 ▾";
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    details.fold-card[open] summary::after {
+      content: "收起 ▴";
+    }
+    .fold-body {
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 15.5px;
+    }
+    .en-quote {
+      background: var(--soft);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-radius: 10px;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12.5px;
+    }
+    .bottom-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .bottom-nav a:active { background: var(--accent-soft); color: var(--accent); }
+    .m-takeaway-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .m-takeaway-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .m-glossary-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+    .m-glossary-cue {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 8px;
+      display: inline-block;
+    }
+    .m-demo-box {
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0 14px;
+      background: var(--soft);
+    }
+    .m-demo-btn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      display: block;
+      margin-top: 10px;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .m-vc-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .m-vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 14.5px;
+    }
+    .m-critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin: 12px 0 14px;
+      font-size: 15px;
+    }
+    [data-theme="dark"] .m-critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .m-critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .m-critic-sub {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>📡 2026-12-11 · 约 14 分钟</span>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <a href="../index.html">归档</a>
+        <a href="../kb.html">🔍 知识库</a>
+        <a href="pc.html">💻 电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>承接昨日重尾海杂波痛点：经典基石收缩 Tyler 如何在小样本下稳住雷达自适应检测</h1>
+  </header>
+
+  <main class="container">
+    
+    <section class="card" id="sec-focus">
+      <div class="badges">
+        <span class="badge">深度精讲</span>
+        
+        <span class="badge" style="background: var(--warm-soft); color: var(--warm);">🏛️ 经典基石补课</span>
+        
+        
+        <span class="badge">🏆 IEEE Transactions on Signal Processing</span>
+        
+        
+        <span class="badge badge-gray">相关 ★★★★★</span>
+        <span class="badge badge-gray">重要 ★★★★★</span>
+        
+        <span class="badge badge-gray">经典基石必读</span>
+        
+        <span class="badge badge-gray">重尾海杂波</span>
+        
+        <span class="badge badge-gray">小样本协方差估计</span>
+        
+        <span class="badge badge-gray">收缩Tyler</span>
+        
+        <span class="badge badge-gray">自适应雷达检测</span>
+        
+      </div>
+      <h2 style="font-size: 20px; line-height: 1.4;">高维重尾协方差矩阵的稳健收缩估计：收缩 Tyler 固定点理论与闭式选参</h2>
+      <div style="font-size: 13.5px; color: var(--muted); margin-bottom: 12px;">Robust Shrinkage Estimation of High-dimensional Covariance Matrices</div>
+      <div class="box-blue" style="margin-bottom: 14px;">
+        <strong>🎯 为什么读它：</strong>【Gate 1 宁缺毋滥经典兜底 · 完美承接昨日二审悬念】今日因 arXiv 主查询触发限流，新抓候选池中首备选 3 篇期刊文分别受限于闭源/超时无全文、仅 7 条仿真信号单薄或偏题声呐/GNSS，按前闸宁缺毋滥纪律触发 Tier-S 经典基石池补位。更难得的是，昨日精讲 Ami Wiesel 团队的 KL-LOOCV 论文时，独立二审一针见血指出“高斯 KL 进了重尾 K 分布海杂波一样退化，必须上收缩 Tyler”——今天这篇由同一作者 Ami Wiesel 与 Yilun Chen、Alfred Hero 发表于 *IEEE TSP* 的经典基石名作，正是**收缩 Tyler 估计器（Shrinkage Tyler）的开山之作**！它正面解决雷达信号处理里最棘手的双重死结：参考距离门样本少于阵元/脉冲维数（$n < p$）且海杂波布满尖峰重尾时，如何同时做到“抗尖峰不偏移”与“满秩可求逆”。
+      </div>
+
+      
+      <h2>⚡ 30 秒先抓重点</h2>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label" style="color: var(--warm);">1. 老方法卡在哪</span>
+        <div>高海况重尾尖峰杂波叠加参考门样本不足（$n<p$）时，样本收缩法会被尖峰带偏，传统稳健法直接矩阵无解崩溃。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">2. 这篇加了什么关键动作</span>
+        <div>先将每条回波归一化到单位球面抹平尖峰幅度，再在迭代中按闭式比例向单位阵收缩并做迹归一化，确保任意样本数唯一收敛。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">3. 拿到输出后下游怎么用</span>
+        <div>把估计出的满秩稳健协方差直接送入雷达自适应归一化匹配滤波器（ANMF）挖除强杂波零陷，在极少样本下稳住恒虚警检测。</div>
+      </div>
+      <div class="m-takeaway-item" style="margin-bottom: 12px;">
+        <span class="m-takeaway-label" style="color: var(--green);">4. 直观收益</span>
+        <div>重尾小样本下 8 阵元雷达仿真检测率大幅领先公平基线；但在纯高斯下无显著优势，且无法抵御参考门内同方向邻目标污染。</div>
+      </div>
+      
+
+      
+      <h2 id="sec-critic">🌶️ 独立二审挑刺与泼冷水</h2>
+      <div class="m-critic-box">
+        <span class="m-critic-badge">经典基石（强椭圆假设）</span>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">📋 IEEE Transactions on Signal Processing (2011) · 经典基石 (1000+ 引用) · 密歇根大学 Alfred Hero 团队</div>
+        <div style="font-weight: 700;">⚠️ 审稿人拷问与致命局限：</div>
+        <ul style="padding-left: 18px; margin: 6px 0 8px;">
+          
+          <li style="margin: 5px 0;">硬伤1（强椭圆对称分布假设与非各向同性失效）：收缩 Tyler 能够抹平纹理标量 ν_i 的理论基石是严格假定所有阵元/脉冲通道在同一距离门内经历完全相同的标量幅度调制（即球不变随机向量 SIRV 模型）。但在真实海杂波边缘、多径闪烁或存在通道幅相失配时，纹理在阵元间存在空间去相关；更致命的是，若参考门中混入离群强散射点或同方位邻目标（正如本期仿真展示的 25% 目标污染测试），破坏了零均值椭圆对称假设，收缩 Tyler 会同等将其归一化并压入协方差，导致自适应零陷直接抵消真实目标（目标自相消），其本身完全不具备离群样本判决剔除能力。</li>
+          
+          <li style="margin: 5px 0;">硬伤2（Frobenius 选参准则与雷达自适应检测 SINR 割裂）：定理 2 推导闭式收缩系数 ρ_hat 时采用的是无加权 Frobenius 矩阵均方误差（min E[||Σ_tilde - Σ||_F^2]）。然而在雷达自适应处理（如 MVDR / STAP / ANMF）中，决定弱目标检测率的核心是逆矩阵二次型与信干噪比（SINR）。在雷达高动态范围强方向性杂波下（杂波特征值比底噪大 30~50 dB），Frobenius 准则过度惩罚大特征值的绝对偏差，往往给出偏大的收缩系数 ρ，从而人为拉浅强杂波方向的自适应零陷深度，导致输出 SINR 并非全局最优（检测准则更关注小特征值与条件数，而非均匀矩阵差分）。</li>
+          
+          <li style="margin: 5px 0;">硬伤3（实时板卡实现受制于迭代非确定性与高维 Cholesky 延迟）：尽管定理 1 利用凹 Perron-Frobenius 理论优雅证明了全局收敛与极限唯一性，但它本质仍是一个每步复杂度为 O(p^3) 的固定点非线性迭代循环（每次迭代均需计算一次完整的正定 Cholesky 分解以求解 n 个马氏二次型分母）。对于雷达 STAP 或大型阵列（p=64~128），微秒级的脉冲重复周期（PRI）无法在 FPGA/DSP 板卡上承担不确定步数的浮点迭代延迟，工程落地远不如一步解析的 Ledoit-Wolf 或粗对角加载容易做流水线固化。</li>
+          
+        </ul>
+        <div class="m-critic-sub"><strong>🧪 仿真诚实度审计：</strong>本期仿真在 AR(1) 理论验证与 8 阵元 ULA 雷达检测中，均假定阵元理想校准、杂波严格服从理想复高斯斑点乘以标量纹理（Student-t / K 分布 SIRV 模型）。图 1 诚实复现并透明披露了 arXiv v1 原始公式在 n << p 时因迹放大与 p^2/n 偏置引发的 MSE 上浮陷阱；雷达实验中每种方法均在 4800 次独立 H0 试验下校准至严格相等的 Pfa=1e-3 虚警率，杜绝门限作弊。但必须向读者提示：一旦遇到阵元幅相失配或非均匀断裂杂波，其实际改善幅度将较理想仿真有所收窄。</div>
+        <div class="m-critic-sub"><strong>🎯 白嫖 vs 避坑：</strong>读这篇只该白嫖它【用单位球归一化 s_i = x_i / ||x_i||_2 彻底消去重尾纹理 ν_i、并用收缩项 ρI 补足 n<p 秩亏】的固定点正则化架构，千万别盲信它【无需剔除样本即可防御邻目标污染】，也别在实时雷达 FPGA 上不加加速约束直接硬跑【多轮高维固定点 Cholesky 迭代】。</div>
+      </div>
+      
+
+      
+      <h2>🛰️ 零基础补课：先看懂现场：为什么海面一旦起浪且参考门不够用，雷达的“智能降噪”会瞬间失效？</h2>
+      
+      <p style="margin: 8px 0;">想象一架装有 8 个接收天线的相控阵雷达正在俯视波涛汹涌的海面（8 路复基带回波拆成实部与虚部就是 $p=16$ 维向量）。雷达想在某个方向（比如 $u_0 = +0.08$）揪出一艘微弱小艇，但海面和旁瓣方向正同时传来 3 股比底噪强几十倍的杂波干扰。为了把这 3 股干扰精准“消音”，雷达需要借用目标左右相邻的 $n$ 个不含目标的参考距离门，算出一张 $16\times 16$ 的「杂波协方差矩阵」 $\hat{\boldsymbol{\Sigma}}$，再对其求逆构造自适应滤波器——在天线方向图上对准 3 股干扰方向狠狠挖出 3 个深坑（零陷），同时让目标方向保持满格接收。</p>
+      
+      <p style="margin: 8px 0;">可现实海洋环境会同时抛出两个致命难题，把传统算法逼进死胡同：第一个难题叫**“重尾尖峰（Heavy-tailed Clutter）”**——平静高斯噪声下每个距离门的杂波强度差不多，但真实海面每隔几百米就会撞上一朵浪尖强反射（专业称复合高斯/K 分布随机纹理 $\nu_i$），这一条回波的能量比周围高出几十倍！传统样本协方差或 Ledoit-Wolf 收缩法直接拿原始回波做平方平均，1 条浪尖尖峰就能绑架整张矩阵，导致挖出来的零陷全部歪掉。</p>
+      
+      <p style="margin: 8px 0;">第二个难题叫**“高维小样本（$n < p$）”**——真实战场地形和海况变化很快，目标周围跟它杂波统计一致的干净参考门可能只有 $n=12$ 个，比雷达通道维数 $p=16$ 还少！1987 年经典的 Tyler 稳健估计器虽然极其聪明，先把每条回波除以自身长度消掉浪尖幅度，但它在 $n < p$ 时攒出来的矩阵秩最多只有 12，连 16 维满秩都凑不齐，第一步求逆就直接崩溃报错。这篇经典论文的核心任务，就是把“抗尖峰的球面归一化”和“补满秩的收缩正则化”焊在一起，并给出不用交叉验证就能一步算出的闭式收缩比例。</p>
+      
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">复合高斯 / 重尾纹理 (Compound-Gaussian / Texture $\nu$)</div>
+        <div>真实海杂波由“空间相关斑点 $\mathbf{u}$”乘以一个剧烈起伏的随机幅度因子 $\nu$ 构成；$\nu$ 偶尔暴涨就会制造出比周围高几十倍的海尖峰。</div>
+        <div class="m-glossary-cue">👀 对应下方左图底部柱状图里鹤立鸡群的红色超高能量柱。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">球面归一化样本 (Normalized Sample $\mathbf{s}_i = \mathbf{x}_i / \|\mathbf{x}_i\|_2$)</div>
+        <div>把每个参考距离门的回波向量统一除以它自己的长度，只保留杂波的“方向/通道间相关性”，把讨厌的随机幅度因子 $\nu_i$ 从分子分母里彻底约掉。</div>
+        <div class="m-glossary-cue">👀 对应下方左图底部穿过 1.0 高度的蓝色水平虚线——所有红柱尖峰全被拉齐到同一高度。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">收缩系数 (Shrinkage Coefficient $\rho \in [0, 1]$)</div>
+        <div>在“纯数据迭代估计”和“无相关单位阵 $\mathbf{I}$”之间的混合旋钮：$\rho=0$ 在 $n<p$ 时矩阵奇异崩溃，$\rho=1$ 会彻底放弃杂波抵消，中间恰当的闭式 $\hat{\rho}$ 既保满秩又保深零陷。</div>
+        <div class="m-glossary-cue">👀 对应实验台顶部可拖动的 $\rho$ 滑块与「切到闭式 $\hat{\rho}$」一键按钮。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">自适应方向图零陷 (Adaptive Nulling) 与 ANMF 检测器</div>
+        <div>用 $\hat{\boldsymbol{\Sigma}}^{-1}$ 在干扰方向挖出的低增益深谷叫零陷；ANMF（自适应归一化匹配滤波器）天然对协方差整体缩放免疫，是重尾海杂波下最标准的雷达恒虚警检测器。</div>
+        <div class="m-glossary-cue">👀 对应下方左图红色干扰带里的蓝色深谷，以及右图第 18 距离门能否冲破红色虚线门限的峰值。</div>
+      </div>
+      
+      
+    </section>
+
+    <section class="card" id="sec-visual">
+      <h2>🧪 动手看懂：交互仿真与图解</h2>
+      
+      <div class="m-demo-box">
+        <div class="badges" style="margin-bottom: 6px;">
+          <span class="badge">仿真对比 / 机理实验台</span>
+        </div>
+        <div style="font-weight: 700; font-size: 16px;">交互实验台：8 阵元重尾海杂波雷达零陷与 ANMF 检测（亲手拖动 ρ 体验小样本崩溃与救场）</div>
+        <div style="font-size: 14.5px; color: var(--muted); margin-top: 4px;">基于 8 阵元 ULA 复基带实等效（$p=16$）+ 3 路强重尾杂波/干扰（非自适应 SINR 仅 0.019）的真实 Python 蒙特卡洛仿真，实时联动展示收缩系数 $\rho$ 变化下的自适应方向图零陷、参考门尖峰归一化与 32 距离门 ANMF 恒虚警检测剖面（等 $P_{fa}=10^{-3}$ 经验红线）。</div>
+        <div style="font-size: 14px; margin-top: 8px;">
+          <strong>👀 推荐观察步骤：</strong>
+          <ol style="margin: 4px 0 0; padding-left: 20px;">
+            
+            <li>第 1 步（亲眼看传统 Tyler 崩溃）：默认进入「重尾脉冲 n=12<p」，先点击「传统 Tyler (ρ=0)」，看到左右画布同时弹出红框报警——因为 $n=12 < p=16$，传统 Tyler 方程秩亏无解、根本无法求逆。</li>
+            
+            <li>第 2 步（对比闭式收缩 Tyler vs Ledoit-Wolf）：点击「切到闭式 ρ̂」（$\hat{\rho} \approx 0.346$），观察左图蓝色实线在 3 个红色干扰带精准挖出平均 -17.1 dB 零陷（输出 SINR=0.148 远高于 Ledoit-Wolf 的 0.025），右图第 18 距离门弱目标稳稳冲破红线检出（蒙特卡洛 $P_d=56.6\%$ vs LW $25.0\%$）。再点「无自适应 (ρ=1)」看零陷瞬间消失、目标淹没。</li>
+            
+            <li>第 3 步（核验样本充足与真实失效边界）：依次点击顶部「K海杂波 n=12<p」「样本充足 n=28>p」（此时 $\rho=0$ 传统 Tyler 已能运行，但闭式 $\hat{\rho}=0.21$ 依然更稳），最后点击红色「目标污染失效边界」，亲眼看到当 25% 参考门混入同向邻目标时，连收缩 Tyler 也会发生严重目标自相消、第 18 门跌落红线漏检！</li>
+            
+          </ol>
+        </div>
+        <a class="m-demo-btn" href="demos/shrinkage_tyler_lab.html" target="_blank" rel="noopener">⛶ 全屏单独打开演示</a>
+        <iframe
+          class="demo-frame"
+          data-demo-id="shrinkage_tyler_lab"
+          src="demos/shrinkage_tyler_lab.html"
+          title="交互实验台：8 阵元重尾海杂波雷达零陷与 ANMF 检测（亲手拖动 ρ 体验小样本崩溃与救场）"
+          style="height: 940px;"
+          loading="eager"
+        ></iframe>
+      </div>
+      
+
+      
+      <div class="fig-card">
+        <img src="figures/sim_fig1_paper_repro.png" alt="Python 数值仿真复现论文 Fig. 1 & Fig. 3：重尾优势、纯高斯权衡与极小样本实现陷阱" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 1｜Python 数值仿真复现论文 Fig. 1 & Fig. 3：重尾优势、纯高斯权衡与极小样本实现陷阱：</strong>忠实按论文 Section IV 设定（$p=100$，AR(1) $r=0.7$，30 次蒙特卡洛平均）复现：(a) 多元 Student-$t$（$d=3$）下，迹对齐+去偏 $\mathrm{Tr}$ 收缩 Tyler 蓝线紧贴绿色理论 Oracle，全区间完胜 Ledoit-Wolf（$n=50$ 时 MSE `0.0102` vs `0.0149`），且在 $n\le 100$ 红色阴影区解决了传统 Tyler 无解的死结；同时红点虚线诚实披露了“直接逐字写 arXiv v1 Eq.(8)-(9) 配原始有偏 $\hat{\mathbf{R}}$”在极小 $n\ll p$ 时因 $\mathrm{Tr}(\mathbf{A}_j)\gg p$ 迹放大与 $p^2/n$ 偏差导致的 MSE 飙升（$n=15$ 升至 `0.051`）。(b) 纯理想高斯下收缩 Tyler 蓝线几乎与高斯专用 OAS 重合（$n=50$ 时 `0.0099` vs `0.0098`），证明稳健性只付出极微小的高斯效率代价。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/sim_fig2_radar_anmf.png" alt="Python 数值仿真扩展：8 阵元重尾海杂波雷达自适应方向图、ANMF 检测曲线与 4 工况压力测试" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 2｜Python 数值仿真扩展：8 阵元重尾海杂波雷达自适应方向图、ANMF 检测曲线与 4 工况压力测试：</strong>基于论文逐字公式 Eq.(8)-(9) & (13)-(14) 扩展至 8 阵元 ULA 复基带实等效雷达（$p=16$，3 路强干扰 $\kappa(\Sigma)=244.5$，非自适应 SINR 仅 `0.019`，每方法独立 4800 次 $H_0$ 校准至严格等 $P_{fa}=10^{-3}$）：(a) $n=12<p=16$ 平均方向图显示收缩 Tyler 在 3 路红色干扰方向挖出比 OAS/Ledoit-Wolf 明显更深的零陷；(b) 重尾 Student-$t$（$d=2.5$）小样本 ANMF 曲线在 SCR=12 dB 时收缩 Tyler 达 `57.7%`，大幅领先高斯 OAS（`32.4%`）与 Ledoit-Wolf（`18.3%`）；(c) 4 工况压力测试在 K 海杂波小样本（`57%` vs `46%`/`38%`）与样本充足 $n=28>p$（`60%` vs 无收缩 Tyler `45%`）均占优，但右端“25% 参考门遭同向邻目标污染”中全员骤降至 `31%~37%`，清晰划出该算法的非椭圆失效边界。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/fig_theorem1_convergence.png" alt="Python 数值验证 Theorem 1：n=10<p=16 时从 3 种极端初始矩阵出发的全局唯一指数收敛" />
+        <div class="fig-cap">
+          
+          <strong>图 3｜Python 数值验证 Theorem 1：n=10<p=16 时从 3 种极端初始矩阵出发的全局唯一指数收敛：</strong>基于论文 Eq.(8)-(9) 在 $p=16, n=10 < p$ 重尾 K 分布海杂波（$\hat{\rho}=0.3194$）下的 Python 数值验证（纵轴为距唯一收敛极限的误差对数 $\log_{10}\|\hat{\boldsymbol{\Sigma}}_j - \hat{\boldsymbol{\Sigma}}_\infty\|_F$）：无论是从单位阵 $\mathbf{I}$、条件数高达 $10^4$ 的随机病态正定阵，还是带噪样本协方差出发，3 条曲线全部在 12~15 步内以相同指数斜率收束到完全一致的唯一极限（误差 $<10^{-2.7}$），直观印证了 Theorem 1“与初值无关的全局唯一收敛性”。
+        </div>
+      </div>
+      
+    </section>
+
+    <section class="card" id="sec-intuition">
+      
+      <h2>⚙️ 为什么加它？拿到怎么用？</h2>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作一：把高海况/强脉冲环境下的雷达 STAP / 阵列协方差估计从“样本收缩”换为“收缩 Tyler”</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>对任意椭圆/复合高斯重尾分布（K 分布、Student-$t$、Weibull）完全分布无关、且在 $n < p$ 时依然严格正定可逆的归一化杂波协方差矩阵 $\hat{\boldsymbol{\Sigma}}$。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>使用样本协方差（SCM）或传统无收缩 Tyler（1987）时，一旦干净参考距离门数 $n < p$，矩阵直接秩亏奇异崩溃；退而改用 Ledoit-Wolf 或高斯 OAS 虽能求逆，却会被 1~2 个海尖峰样本严重扭曲，自适应零陷打偏，本期 8 阵元雷达仿真中 SCR=12 dB 检测率跌至 `18.3%~32.4%`。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>将周围 $n$ 个参考距离门回波先做单位球归一化 $\mathbf{s}_i = \mathbf{x}_i/\|\mathbf{x}_i\|_2$，按 Eq.(13)-(14) 一步算出闭式收缩系数 $\hat{\rho}$（极小 $n\ll p$ 建议配迹对齐更新与去偏 $\mathrm{Tr}$ 避免迹放大），运行约 10~20 步 Eq.(8)-(9) 固定点迭代得到 $\hat{\boldsymbol{\Sigma}}$，直接输入 ANMF 统计量 $T = (\mathbf{p}^T \hat{\boldsymbol{\Sigma}}^{-1}\mathbf{z})^2 / [(\mathbf{p}^T\hat{\boldsymbol{\Sigma}}^{-1}\mathbf{p})(\mathbf{z}^T\hat{\boldsymbol{\Sigma}}^{-1}\mathbf{z})]$。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>【以下为本期 8 阵元雷达 Python 数值仿真结果】在 $p=16, n=12<p$、严格等 $P_{fa}=10^{-3}$ 与 SCR=12 dB 下，重尾 Student-$t$ 脉冲杂波检测率从 Ledoit-Wolf 的 `18.3%`、OAS 的 `32.4%` 跃升至 `57.7%`；K 分布海杂波（$\alpha=0.3$）从 `38.2%`/`46.2%` 升至 `57.4%`；即便样本充足（$n=28>p$），也比传统无收缩 Tyler（`45.1%`）高出 `14.8` 个百分点。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作二：用闭式插件公式 Eq.(13) 替代耗时的交叉验证，免调参锁定正则强度 $\hat{\rho}$</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>无需知道真实杂波协方差 $\boldsymbol{\Sigma}$、也不用跑几十遍留一交叉验证（LOOCV），只需一次矩阵迹平方计算 $\mathrm{Tr}(\hat{\mathbf{M}}^2)$ 就能给出数据自适应收缩系数 $\hat{\rho} \in (0, 1]$。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>经典对角加载法（如文献 [21] LNSMI）只能靠工程师拍脑袋写死固定加载量或跑网格交叉验证——加载小了 $n<p$ 条件下条件数炸裂引发噪声放大，加载大了（$\rho\to 1$）又抹平杂波零陷导致弱目标被淹没。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>先算归一化样本协方差 $\hat{\mathbf{R}} = \frac{p}{n}\sum \mathbf{s}_i \mathbf{s}_i^T$ 的二阶迹（$n\ll p$ 时推荐减去 $p^2/n$ 有限样本偏置），直接代入 Theorem 2 闭式分式 Eq.(13) 拿到 $\hat{\rho}$；当样本量 $n$ 增大或杂波相关性增强（$\mathrm{Tr}(\hat{\mathbf{M}}^2)$ 增大）时，$\hat{\rho}$ 自动变小释放自由度，反之自动增大加强保护。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>省去高昂的网格搜索/交叉验证时间，在论文 Section IV 的 $p=100$ Student-$t$ 与纯高斯实验中均几乎紧贴理论 Oracle 收缩曲线（见图 1 蓝线与绿虚线几乎重叠）。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作三：作为“深度雷达检测器 / 异常检测器”的前端抗野值稳健白化层</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>一条对极端重尾异常值（脉冲干扰、高海况浪尖、传感器偶发跳变）免疫的马氏距离白化前端 $\hat{\boldsymbol{\Sigma}}^{-1/2}\mathbf{z}$ 或二次型异常得分 $t_k = \mathbf{y}_k^T \hat{\boldsymbol{\Sigma}}^{-1} \mathbf{y}_k$。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>无论是直接喂给神经网络的通道白化预处理，还是论文摘要提及的无线传感器网络（WSN）入侵/异常检测，只要训练窗口混入 10% 重尾异常，基于普通样本协方差的马氏距离检测器性能就会剧烈抖动甚至失效。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>在滑动参考窗口上用收缩 Tyler 估计背景协方差 $\hat{\boldsymbol{\Sigma}}$，对每帧待测回波计算白化特征或二次型统计量，并可与昨日精讲的 KL/NSNR 选参思路组合（在强低秩杂波下用非 Frobenius 度量微调最终 $\rho$）。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>同时抵御“重尾野值污染”与“维数高、样本少”双重退化；且由于 ANMF / 归一化马氏白化自带尺度不变性，完美规避了 Tyler 估计器仅恢复协方差形状（$\mathrm{Tr}=p$）而不估计绝对总功率的天然特性。</div>
+      </div>
+      
+      <h2 style="margin-top: 16px;">💡 深入机理与纵向流程</h2>
+      
+      
+      <p style="margin: 10px 0;">这篇经典论文的直觉精妙到只需要记住两句顺口溜：**第一步“削峰取向”消重尾，第二步“借路补秩”破小样本**。</p>
+      
+      <p style="margin: 10px 0;">先看第一步“削峰取向”：为什么海面一朵浪尖就能把传统协方差矩阵毁得面目全非？因为复合高斯模型 $\mathbf{x}_i = \nu_i \mathbf{u}_i$ 里，真正决定“干扰从哪个方向来、通道间怎么相关”的只有斑点向量 $\mathbf{u}_i$，而 $\nu_i$ 只是一个所有通道同乘的标量放大器。传统样本协方差算 $\mathbf{x}_i \mathbf{x}_i^T = \nu_i^2 \mathbf{u}_i \mathbf{u}_i^T$，平方项 $\nu_i^2$ 会把一个 10 倍浪尖放大成 **100 倍权重**，把其他 11 个正常参考门的声音彻底盖死！Tyler 的绝招极其干净：动手前先把每条向量除以其自身长度 $\mathbf{s}_i = \mathbf{x}_i / \|\mathbf{x}_i\|_2 = \mathbf{u}_i / \|\mathbf{u}_i\|_2$，那个讨厌的 $\nu_i$ 从分子分母里**100% 彻底消失**！无论外界是高斯、K 分布、Weibull 还是无限方差的柯西/重尾 Student-$t$，归一化后的 $\mathbf{s}_i$ 分布完全只由真实的形状协方差 $\boldsymbol{\Sigma}$ 决定。</p>
+      
+      <p style="margin: 10px 0;">再看第二步“借路补秩”：削完峰之后，传统 Tyler 固定点方程 $\boldsymbol{\Sigma} = \frac{p}{n}\sum \frac{\mathbf{s}_i \mathbf{s}_i^T}{\mathbf{s}_i^T \boldsymbol{\Sigma}^{-1} \mathbf{s}_i}$ 遇到一个硬墙——如果样本数 $n < p$，等号右边是 $n$ 个秩-1 外积之和，矩阵秩最多为 $n$，绝不可能等于左边满秩 $p$ 的正定矩阵！论文顺理成章地把 Steinian 收缩搬进每一次固定点迭代：给数据项乘以 $(1-\rho)$，再加上一块满秩的单位阵基石 $\rho \mathbf{I}$，并在每步末尾强制把迹拉回 $p$（Eq. 9）。神奇的事情发生了：借助**凹 Perron-Frobenius 理论（Theorem 1）**，只要 $0 < \rho < 1$，哪怕你只有 $n=5$ 个样本估计 $p=100$ 维矩阵、哪怕初始矩阵随便乱填一个病态矩阵，这条迭代也保证收敛到**全球唯一的正定极限**！更绝的是，论文通过计算球面各向同性向量的四阶矩（Theorem 2），推导出闭式收缩系数 $\rho_O$，不用交叉验证就能直接从数据算出来。</p>
+      
+      <p style="margin: 10px 0;">不过我们通过真实数值仿真也挖出了一个论文正文没明说的**实战大坑**（见图 1 红点虚线）：当 $n \ll p$（例如 $p=100, n=15$）时，直接逐字按 arXiv v1 Eq.(8)-(9) 与原始 $\hat{\mathbf{R}}$ 写代码会同时遭遇“$\mathrm{Tr}(\hat{\mathbf{R}}^2)$ 含 $p^2/n$ 上偏导致 $\hat{\rho}$ 偏小”和“固定点迭代中 $\mathbf{A}_j$ 迹膨胀至数倍 $p$ 稀释有效收缩”的双重叠加，MSE 反不如 Ledoit-Wolf；只有对单步散度项先迹对齐再凸组合、并对 $\mathrm{Tr}(\hat{\mathbf{R}}^2)$ 去除 $p^2/n$ 偏置，才能在极小样本区精确复现原论文 Fig. 1 与 Fig. 3 的紧贴 Oracle 表现。此外，由于 Eq.(11) 采用 Frobenius 范数选参，与昨日精讲一致，在极高条件数低秩杂波下它未必是检测 SINR 的全局最优点——把这两天的理论串起来读，就能彻底看透高维自适应协方差估计的全貌。</p>
+      
+      <ul style="padding-left: 20px; margin: 8px 0;">
+        
+        <li style="margin: 6px 0;">【收缩正则化 Tyler 固定点迭代（Eq. 8–9）】在每步 Tyler 归一化加权外积和后线性混入满秩目标 $\rho\mathbf{I}$ 并强制执行迹归一化 $\mathrm{Tr}(\hat{\boldsymbol{\Sigma}}_{j+1})=p$，首次系统性把 Tyler 稳健 M 估计器扩展到 $n < p$ 高维小样本区。</li>
+        
+        <li style="margin: 6px 0;">【凹 Perron-Frobenius 全局唯一收敛定理（Theorem 1）】跳出传统无正则 Tyler 复杂的逐项分析，利用 Banach 空间凸锥上的凹算子不动点理论，严格证明对任意 $0<\rho<1$、任意样本数 $n$ 与维数 $p$、任意正定初始矩阵 $\hat{\boldsymbol{\Sigma}}_0$，迭代均收敛至唯一正定解。</li>
+        
+        <li style="margin: 6px 0;">【球面四阶矩闭式 MMSE 收缩系数（Theorem 2, Eq. 12–13）】针对单步全知代理估计器推导最小 Frobenius 均方误差的闭式解 $\rho_O$，仅依赖 $\mathrm{Tr}(\boldsymbol{\Sigma}^2)$，进而构造基于 $\hat{\mathbf{R}} = \frac{p}{n}\sum \mathbf{s}_i\mathbf{s}_i^T$ 的免交叉验证插件估计 $\hat{\rho}$。</li>
+        
+        <li style="margin: 6px 0;">【重尾大胜且高斯几乎无损的双重验证（Section IV & V）】在 $p=100$ 多元 Student-$t$（$d=3$）仿真中显著优于 Ledoit-Wolf 与 $n>p$ 时的传统 Tyler ML，甚至在极小样本区媲美已知真实纹理 $\nu_i$ 的全知 Ledoit-Wolf；在纯高斯数据下几乎追平专为高斯设计的 OAS 估计器，并在实测 WSN 入侵检测数据中验证了抗重尾异常能力。</li>
+        
+      </ul>
+      <div class="mermaid-scroll">
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">纵向流程示意图</div>
+        <pre class="mermaid">flowchart TD
+  A["参考门重尾回波 x_i (n < p)"] --> B["Eq.(4) 球面归一化消去尖峰 nu_i"]
+  B --> C["Eq.(13-14) 闭式算收缩系数 rho_hat"]
+  C --> D["Eq.(8-9) 收缩固定点迭代 + 迹归一化"]
+  D --> E["唯一正定满秩协方差 Sigma_hat"]
+  E --> F["雷达 ANMF 恒虚警检测与强杂波零陷"]</pre>
+      </div>
+    </section>
+
+    <section class="card" id="sec-example">
+      <h2>🧮 对照小算例（同一组数字跑两遍）</h2>
+      <div class="box-warm">
+        <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：3 通道雷达仅有 2 个参考门（n=2<p=3）且遇 10 倍海尖峰，看 3 种老方法全翻车 vs 收缩 Tyler 破局</div>
+        <p style="margin: 6px 0 10px;"><strong>设定：</strong>假设 $p = 3$ 通道雷达只有 $n = 2$ 个参考距离门（严格 $n < p$）：第 1 门是正常海杂波 $\mathbf{x}_1 = [1,\; 0,\; 0]^T$（模长 $\|\mathbf{x}_1\|_2 = 1$）；第 2 门撞上一朵 $10$ 倍幅度尖峰 $\mathbf{x}_2 = [0,\; 10,\; 0]^T$（模长 $\|\mathbf{x}_2\|_2 = 10$，能量放大 $100$ 倍）。通道 1 与通道 2 本质杂波水平相同，只是第 2 门遭遇了随机纹理 $\nu_2 = 10$。用同一组数字跑 4 种估计器（全部迹归一化至 $\mathrm{Tr} = 3$）：</p>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 1 步</span>第 1 步（❌ 老方法 A：经典样本协方差 $\hat{\mathbf{S}}$ 双重崩溃）：直接算 $\hat{\mathbf{S}} = \frac{1}{2}(\mathbf{x}_1\mathbf{x}_1^T + \mathbf{x}_2\mathbf{x}_2^T) = \mathrm{diag}(0.5,\; 50,\; 0)$，迹归一化至 $3$ 得 $\hat{\mathbf{S}}_{\mathrm{norm}} = \mathrm{diag}(0.0297,\; 2.9703,\; 0)$。第 2 门的 $10$ 倍尖峰独吞了 $99.0\%$ 的能量把通道 1 压成几乎为零，同时第 3 通道为 $0$ 导致矩阵奇异不可逆！
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 2 步</span>第 2 步（❌ 老方法 B：Ledoit-Wolf 收缩虽可逆但仍被尖峰绑架）：按标准 Ledoit-Wolf (2004) 公式向单位阵收缩并迹归一化，得到 $\hat{\boldsymbol{\Sigma}}_{\mathrm{LW}} = \mathrm{diag}(0.7648,\; 1.4776,\; 0.7576)$。矩阵虽然满秩了，却因原始样本没去尖峰，仍误判通道 2 的杂波方差几乎是通道 1 的 $1.93$ 倍！
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 3 步</span>第 3 步（❌ 老方法 C：传统无收缩 Tyler 消了尖峰却卡死在小样本）：先按 Eq.(4) 做球面归一化得 $\mathbf{s}_1 = [1, 0, 0]^T$、$\mathbf{s}_2 = [0, 1, 0]^T$，$10$ 倍海尖峰瞬间蒸发！但从 $\hat{\boldsymbol{\Sigma}}_0 = \mathbf{I}_3$ 算第 1 步迭代 Eq.(7) 得 $\hat{\boldsymbol{\Sigma}}_1 = \frac{3}{2}(\mathbf{s}_1\mathbf{s}_1^T + \mathbf{s}_2\mathbf{s}_2^T) = \mathrm{diag}(1.5,\; 1.5,\; 0)$——第 3 通道仍为 $0$，下一步求逆 $\hat{\boldsymbol{\Sigma}}_1^{-1}$ 直接除零崩溃！
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 4 步</span>第 4 步（✅ 新方法：收缩 Tyler 闭式算 $\hat{\rho}$ 并唯一收敛）：先算归一化样本协方差 $\hat{\mathbf{R}} = \mathrm{diag}(1.5,\; 1.5,\; 0)$，得 $\mathrm{Tr}(\hat{\mathbf{R}}^2) = 1.5^2 + 1.5^2 + 0^2 = 4.5$。将 $p=3, n=2, \mathrm{Tr}(\hat{\mathbf{R}}^2)=4.5$ 代入闭式 Eq.(13)：分子 $= 3^2 + (1 - 2/3)\times 4.5 = 9 + 1.5 = 10.5$，分母 $= (3^2 - 2\times 3 - 2\times 2) + (2 + 1 + 2/3)\times 4.5 = -1 + 16.5 = 15.5$，一步算出 $\hat{\rho} = 10.5 / 15.5 = 21/31 \approx 0.6774$。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 5 步</span>第 5 步（✅ 迭代与终局对照）：代入 Eq.(8)-(9)，第 1 轮从 $\hat{\boldsymbol{\Sigma}}_0 = \mathbf{I}_3$ 即得 $\hat{\boldsymbol{\Sigma}}_1 = (1 - 0.6774)\,\mathrm{diag}(1.5, 1.5, 0) + 0.6774\,\mathbf{I}_3 = \mathrm{diag}(1.1613,\; 1.1613,\; 0.6774)$（迹恰好为 $3$），仅 11 步即收敛到唯一正定极限 $\hat{\boldsymbol{\Sigma}}_\infty = \mathrm{diag}(1.1799,\; 1.1799,\; 0.6403)$——通道 1 与通道 2 严格对称（完全免疫 $10$ 倍尖峰），且最小特征值高达 $0.6403$（条件数仅 $1.84$），随时可安全求逆做雷达自适应滤波！
+        </div>
+        
+        <p style="margin: 10px 0 0;"><strong>✅ 核心收获：</strong>样本协方差既怕尖峰又怕小样本，Ledoit-Wolf 怕尖峰，老 Tyler 怕小样本；收缩 Tyler 用“归一化消尖峰 + 闭式 ρI 补满秩”一箭双雕，同时恢复通道对称性与满秩可逆性。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-connect">
+      <h2>🔬 怎么结合我的雷达研究？</h2>
+      <div class="box-green">
+        <p style="margin: 4px 0 8px;"><strong>直接关联：</strong>本篇直击你研究画像中最核心的“低信杂比 / 非均匀重尾海杂波目标检测”痛点，并与昨日精讲（2026-12-10 KL-LOOCV 协方差度量纠偏）形成上下集闭环：昨日解决了“高斯框架下该用什么损失度量（KL 而非 Frobenius）”，今日解决了“当海杂波变成重尾 K 分布且参考门 $n < p$ 时，样本协方差本身被尖峰污染该怎么估计（球面归一化 + 收缩 Tyler 固定点）”。</p>
+        <p style="margin: 6px 0 4px;"><strong>可迁移点：</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          
+          <li style="margin: 4px 0;">复数 Hermitian 推广与深度展开（Deep Unfolding Shrinkage Tyler）：把实数 Eq.(8)-(9) 替换为复数雷达 IQ 回波形式 $\mathbf{s}_i \mathbf{s}_i^H / (\mathbf{s}_i^H \hat{\boldsymbol{\Sigma}}_j^{-1} \mathbf{s}_i)$，并将固定 5~8 层迭代展开为可微 PyTorch 网络层，把标量收缩 $\rho\mathbf{I}$ 升级为学习型结构先验（如 Toeplitz/Persymmetric 海杂波模板）并用昨日学的尺度归一化 KL 损失端到端训练。</li>
+          
+          <li style="margin: 4px 0;">与非均匀检测器（NHD）级联防目标自相消：针对本期仿真暴露的“参考门遭同向邻目标污染时收缩 Tyler 同样失效”短板，在送入收缩 Tyler 前先用广义内积（GIP）或迭代剔除机制踢掉最可疑的 15%~20% 离群参考门，形成“方向性离群剔除 + 收缩 Tyler 抗海尖峰 + ANMF 恒虚警检测”完整工业链路。</li>
+          
+        </ul>
+        <p style="margin: 6px 0;"><strong>踩坑提示：</strong>1) 极小样本实现陷阱：切勿在 $n \ll p$ 时直接拿有偏 $\mathrm{Tr}(\hat{\mathbf{R}}^2)$ 与未迹对齐的 Eq.(8) 硬算 MSE，必须如本期图 1 所示做去偏 $\mathrm{Tr}$ 与步内迹对齐验证；2) 复数雷达实部虚部不要直接粗暴丢相位，须推广至复数圆对称 SIRV；3) 每轮迭代需一次 $O(p^3)$ Cholesky 求逆，高维 STAP（$p \ge 128$）需结合 Woodbury 低秩恒等式（当 $n < p$ 时把 $p\times p$ 求逆降至 $n\times n$ 求逆！）大幅加速；4) 收缩系数 $\hat{\rho}$ 按 Frobenius MSE 推导，强低秩干扰下建议结合交叉验证或昨日 KL 准则复核检测 SINR 最优性。</p>
+        <p style="margin: 6px 0 0;"><strong>🚀 1小时小实验：</strong>复用本期 `sim.py` 的 8 阵元重尾 K 分布海杂波代码，花 1 小时做两个对照实验：① 将实数迭代改写为原生复数 `complex128` 8×8 Hermitian 收缩 Tyler（验证在 $n=6 < M=8$ 下利用 $n\times n$ Woodbury 恒等式把单帧耗时压到 0.5 ms 内）；② 在固定点迭代后用昨日的 KL-LOOCV 挑选 $\rho$ 对比今日 Eq.(13) Frobenius 闭式 $\hat{\rho}$，量化二者在高条件数海杂波 ANMF 检测率上的真实差距。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-formula">
+      <h2>📐 核心公式拆步读（3 条）</h2>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">复合高斯（椭圆/SIRV）模型与球面归一化消纹理（论文 Eq. 1 & 4）</div>
+        <div class="formula-meaning"><strong>人话：</strong>只要把每条回波向量除以自身欧氏长度，所有重尾海杂波的剧烈幅度起伏 $\nu_i$ 都会瞬间从数学上彻底消失，使估计器对整个椭圆族完全分布无关。</div>
+        <div class="math-scroll">$$ \begin{aligned} \mathbf{x}_i &= \nu_i \mathbf{u}_i, \quad \mathbf{u}_i \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}), \quad \mathrm{Tr}(\boldsymbol{\Sigma}) = p \\ \mathbf{s}_i &= \frac{\mathbf{x}_i}{\|\mathbf{x}_i\|_2} = \frac{\mathbf{u}_i}{\|\mathbf{u}_i\|_2} \end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{x}_i$</div>
+          <div class="sym-desc">第 $i$ 个参考距离门的 $p \times 1$ 实数回波向量</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\nu_i > 0$</div>
+          <div class="sym-desc">独立于斑点 $\mathbf{u}_i$ 的正随机标量纹理，决定重尾尖峰分布（如 K 分布、Student-$t$、Weibull）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{s}_i$</div>
+          <div class="sym-desc">投影到单位球面上的归一化方向样本，纹理 $\nu_i$ 被完全约去</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">收缩正则化 Tyler 固定点迭代与迹归一化（论文 Eq. 8–9）</div>
+        <div class="formula-meaning"><strong>人话：</strong>在每次 Tyler 加权更新中混入一块满秩的 $\rho\mathbf{I}$ 并重新把平均对角元拉回 $1$，即使样本数 $n < p$ 也绝不会出现不可逆奇异矩阵，且从任意正定初值都保证收敛到唯一极限。</div>
+        <div class="math-scroll">$$ \begin{aligned} \tilde{\boldsymbol{\Sigma}}_{j+1} &= (1 - \rho)\frac{p}{n}\sum_{i=1}^n \frac{\mathbf{s}_i \mathbf{s}_i^T}{\mathbf{s}_i^T \hat{\boldsymbol{\Sigma}}_j^{-1} \mathbf{s}_i} + \rho \mathbf{I} \\ \hat{\boldsymbol{\Sigma}}_{j+1} &= \frac{\tilde{\boldsymbol{\Sigma}}_{j+1}}{\mathrm{Tr}(\tilde{\boldsymbol{\Sigma}}_{j+1}) / p} \end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\rho \in (0, 1)$</div>
+          <div class="sym-desc">收缩系数，控制稳健数据散度项与满秩单位阵 $\mathbf{I}$ 之间的混合比例</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{s}_i^T \hat{\boldsymbol{\Sigma}}_j^{-1} \mathbf{s}_i$</div>
+          <div class="sym-desc">第 $i$ 个归一化样本在当前估计协方差下的马氏二次型权重分母，自动压低离群方向的过度影响</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathrm{Tr}(\tilde{\boldsymbol{\Sigma}}_{j+1}) / p$</div>
+          <div class="sym-desc">每步强制迹归一化因子，论文强调它是保证 Theorem 1 全局收敛的必要步骤</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">最小均方误差闭式收缩系数与插件估计（论文 Theorem 2, Eq. 12–14）</div>
+        <div class="formula-meaning"><strong>人话：</strong>无需知道真实协方差 $\boldsymbol{\Sigma}$，直接把数据算出 $\mathrm{Tr}(\hat{\mathbf{M}}^2)$ 代入这一个分数就能一步定出收缩强度——样本越少、矩阵越接近白噪（$\mathrm{Tr}(\hat{\mathbf{M}}^2)$ 越接近 $p$），$\hat{\rho}$ 自动越靠近 $1$ 以防止过拟合。</div>
+        <div class="math-scroll">$$ \begin{aligned} \hat{\rho} &= \frac{p^2 + (1 - 2/p)\mathrm{Tr}(\hat{\mathbf{M}}^2)}{(p^2 - np - 2n) + (n + 1 + 2(n - 1)/p)\mathrm{Tr}(\hat{\mathbf{M}}^2)} \\ \hat{\mathbf{R}} &= \frac{p}{n}\sum_{i=1}^n \mathbf{s}_i \mathbf{s}_i^T \end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\hat{\rho}$</div>
+          <div class="sym-desc">免交叉验证的数据驱动闭式收缩系数（恒满足 $0 < \hat{\rho} \le 1$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\hat{\mathbf{M}}$</div>
+          <div class="sym-desc">任意迹归一化（$\mathrm{Tr}(\hat{\mathbf{M}})=p$）的一致估计器，论文选用归一化样本协方差 $\hat{\mathbf{R}}$（仅需近似 $\mathrm{Tr}(\boldsymbol{\Sigma}^2)$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$p, n$</div>
+          <div class="sym-desc">分别为通道/信号维数与参考样本个数</div>
+        </div>
+        
+      </div>
+      
+    </section>
+
+    <details class="fold-card">
+      <summary>📖 点击展开：英文原文与中英对照翻译</summary>
+      <div class="fold-body">
+        <p><strong>中文精译摘要：</strong>本文研究面向椭圆分布样本——在信号处理领域亦称为球不变随机向量（Spherically Invariant Random Vectors, SIRV）或复合高斯过程（Compound-Gaussian Processes）——的高维协方差矩阵估计问题，重点聚焦维数高而样本量少（large $p$ small $n$）场景下的收缩正则化方法。我们从经典稳健协方差估计器 [Tyler (1987)] 出发：该估计器在整个椭圆分布族内完全分布无关，但在 $n < p$ 时根本无法适用。通过引入收缩系数，我们对 Tyler 固定点迭代施加正则化，并严格证明：对于任意 $n$ 和 $p$，所提出的固定点迭代无论初始条件如何，均收敛至唯一的极限。随后，我们在最小均方误差（MMSE）框架下推导出一种简洁、闭式且数据自适应的收缩系数选择公式。数值仿真表明，该方法不仅估计误差低，而且对重尾样本具有出色的稳健性。最后，作为真实场景应用，我们在基于无线传感器网络的活动/入侵检测任务中验证了该技术的实际性能。</p>
+        <div class="en-quote"><strong>English Abstract:</strong><br />We address high dimensional covariance estimation for elliptical distributed samples, which are also known as spherically invariant random vectors (SIRV) or compound-Gaussian processes. Specifically we consider shrinkage methods that are suitable for high dimensional problems with a small number of samples (large p small n). We start from a classical robust covariance estimator [Tyler(1987)], which is distribution-free within the family of elliptical distribution but inapplicable when n<p. Using a shrinkage coefficient, we regularize Tyler's fixed point iterations. We prove that, for all n and p, the proposed fixed point iterations converge to a unique limit regardless of the initial condition. Next, we propose a simple, closed-form and data dependent choice for the shrinkage coefficient, which is based on a minimum mean squared error framework. Simulations demonstrate that the proposed method achieves low estimation error and is robust to heavy-tailed samples. Finally, as a real world application we demonstrate the performance of the proposed technique in the context of activity/intrusion detection using a wireless sensor network.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 1（Introduction / 椭圆分布与雷达检测的直接关联（摘自 1009.5331.txt 第 1 页））</strong>
+          <div class="en-quote">As a flexible and popular alternative, the elliptical family encompasses a large number of important distributions such as Gaussian distribution, the multivariate Cauchy distribution, the multivariate exponential distribution, the multivariate Student-T distribution, the K-distribution and the Weibull distribution. The capability of modelling heavy-tails makes the elliptical distribution appealing in signal processing and related fields. Typical applications include radar detection [13], [17], [20], [22], speech signal processing [23], remote sensing [24], wireless fading channels modelling [27], financial engineering [25] and so forth.</div>
+          <p style="margin: 6px 0;">作为一种灵活且广受欢迎的替代模型，椭圆分布族囊括了诸多重要分布，如高斯分布、多元柯西分布、多元指数分布、多元 Student-$t$ 分布、K 分布以及 Weibull 分布。其刻画重尾特性的能力使椭圆分布在信号处理及相关领域极具吸引力，典型应用包括雷达检测 [13]、[17]、[20]、[22]、语音信号处理 [23]、遥感 [24]、无线衰落信道建模 [27] 与金融工程 [25] 等。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Elliptical family / SIRV（椭圆分布族 / 球不变随机向量）：雷达里建模非高斯海杂波与地杂波（如 K 分布、Weibull）的统一数学框架 ｜ Heavy-tails（重尾特性）：极端大值（海杂波尖峰、脉冲干扰）出现概率远高于高斯钟形曲线的现象</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 2（Section III / 为什么传统 Tyler 在 n<p 无解，以及 Theorem 1 核心保证（摘自 1009.5331.txt 第 2-3 页））</strong>
+          <div class="en-quote">It is easy to see that there is no solution to (6) when n < p (its left-hand-side is full rank whereas its right-hand-side of is rank deficient). This motivates us to develop a regularized covariance estimator for elliptical samples... We emphasize that the normalization (9) is important and necessary for convergence. Theorem 1. Let 0 < rho < 1 be a shrinkage coefficient. Then, the fixed point iterations in (8) and (9) converge to a unique limit for any positive definite initial matrix Sigma_0.</div>
+          <p style="margin: 6px 0;">不难看出，当 $n < p$ 时方程 (6) 根本无解（等号左侧满秩而右侧秩亏）。这促使我们面向椭圆样本构建正则化协方差估计器……需要强调的是，迹归一化步骤 (9) 对收敛而言既重要又必要。定理 1：令 $0 < \rho < 1$ 为收缩系数，则对于任意正定初始矩阵 $\hat{\boldsymbol{\Sigma}}_0$，固定点迭代 (8) 与 (9) 均收敛至唯一极限。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Rank deficient（秩亏）：矩阵独立行/列数小于维数 $p$，存在零特征值从而无法求逆 ｜ Fixed point iterations（固定点迭代）：反复把上一步估计代入方程右侧更新，直至前后两步矩阵不再变化的数值求解法</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 3（Section IV / 纯高斯样本下的诚实权衡验证（摘自 1009.5331.txt 第 4 页））</strong>
+          <div class="en-quote">It can be seen that for truly Gaussian samples the proposed method performs very closely to the Gaussian OAS, which is specifically designed for Gaussian distributions. Indeed, for small sample size (n < 20), the proposed method performs even better than the Ledoit-Wolf estimator. This indicates that, although the proposed robust method is developed for the entire elliptical family, it actually sacrifices very little performance for the case that the distribution is Gaussian.</div>
+          <p style="margin: 6px 0;">可以看出，对于真正服从高斯分布的样本，本文方法的表现非常接近专为高斯分布设计的高斯 OAS 估计器。事实上，在小样本区间（$n < 20$）内，本文方法甚至优于 Ledoit-Wolf 估计器。这表明，尽管这一稳健方法是面向整个椭圆分布族设计的，但在数据恰好为高斯分布时，它实际牺牲的性能微乎其微。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Gaussian OAS（高斯最优近似收缩）：Chen, Wiesel, Eldar 与 Hero 于 2010 年提出的高斯专用闭式收缩协方差估计器 ｜ Tradeoff between accuracy and robustness（精度与稳健性权衡）：衡量稳健方法在“无尖峰的理想高斯环境”下是否会损失过多统计效率的经典基准测试</div>
+          
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://arxiv.org/abs/1009.5331" target="_blank" rel="noopener">🔗 打开 arXiv 原文</a>
+           · <a href="https://arxiv.org/pdf/1009.5331.pdf" target="_blank" rel="noopener">📄 PDF</a>
+        </p>
+      </div>
+    </details>
+    
+
+    <section class="card" id="sec-quick">
+      <h2>⚡ 今日前沿速览（3 篇）</h2>
+      
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">相干相位建模与时延/多普勒估计</span>
+          <span class="badge badge-gray">Signal Processing (Elsevier)</span>
+          <span class="badge badge-gray">相关 4/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">重审含相位不确定性的条件单信号模型：可辨识性证明与时延/多普勒估计</div>
+        <p style="margin: 4px 0; font-size: 15px;">Éric Chaumette 团队推翻“硬件相位与传播相位不可独立辨识、只能合并进未知复幅度”的传统条件信号模型假设，在给定条件下证明二者可独立辨识；论文针对理想硬件相位补偿与带噪辅助相位测量两类工况推导出精确 Cramér-Rao 界（CRB）与最大似然估计器（MLE），并在 GPS L1 C/A 与 Kasami 序列上揭示了相位不确定性在高信噪比下引发的精度饱和平台（因公开 PDF 超时仅获官方摘要，今日放入速览备查）。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>对双站/分布式相干雷达与通感一体化（ISAC）的时延-多普勒联合估计有直接启发——提醒工程师硬件本振/通道相位噪声会在高 SNR 区锁死测距测速上限，不能直接套用无相噪理想补偿 MLE。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://doi.org/10.1016/j.sigpro.2026.111013" target="_blank" rel="noopener">🔗 原文 (doi:10.1016/j.sigpro.2026.111013)</a></div>
+      </div>
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">长时间相干积累 / 低SNR信号捕获</span>
+          <span class="badge badge-gray">GNSS Colloquium 2026</span>
+          <span class="badge badge-gray">相关 4/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">基于递归格雷码多假设搜索的未知符号翻转长时间相干积累</div>
+        <p style="margin: 4px 0; font-size: 15px;">面向极低信噪比下跨 $N_C$ 个主码周期的长时间相干积累，常规多假设搜索需遍历 $2^{N_C-1}$ 种未知符号翻转组合而算力爆炸；本文利用确定性次级码的可实现子序列高度稀疏且最终饱和于码相位数这一特性，结合格雷码递推重排假设顺序使相邻相关计算只翻转极少符号，将算力压至随相干积累长度近似线性增长。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>可迁移至低 SNR 相控阵/外辐射源雷达中存在未知相位跳变或编码调制时的长时间相干积累，用稀疏可行假设集+增量递推大幅降低多假设盲积累算力。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2612.13553" target="_blank" rel="noopener">🔗 原文 (2612.13553)</a></div>
+      </div>
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">前沿小目标深度学习检测（含代码）</span>
+          <span class="badge badge-gray">arXiv Preprint</span>
+          <span class="badge badge-gray">相关 4/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">H2-DETR：面向实时与小目标检测的层次化混合视觉 Transformer 及多尺度蒸馏</div>
+        <p style="margin: 4px 0; font-size: 15px;">针对实时 ViT 类 DETR 在小目标上普遍落后于 CNN 的短板，H2-DETR 在高分辨率浅层用卷积精细抽取小目标特征、在粗分辨率深层用全局自注意力捕获上下文，并通过多尺度特征插值对齐实现从单网格纯 ViT 教师到多尺度混合骨干的蒸馏；在以小目标为主的 VisDrone 上小/中模型较 ECDet 涨点 +3.0/+3.6 AP，COCO 小目标 $AP_S$ 涨 2.1~3.0 点，H2-DETR-X 达 61.0 box AP 且参数仅为 RF-DETR-2X 的 41%、提速 1.68 倍（附开源代码）。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>距离-多普勒（RD）谱和 SAR 图像中的微弱小目标同样在纯 Patchify ViT 下极易被下采样淹没，其“高分辨率局部卷积 + 粗粒度全局注意力 + 多阶段特征对齐蒸馏”范式可直接迁移为雷达 RD/SAR 轻量化检测骨干。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2612.14489" target="_blank" rel="noopener">🔗 原文 (2612.14489)</a></div>
+      </div>
+      
+      
+
+      <label class="check-row">
+        <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
+        <span>在手机本地标记本期已精读（提示：电脑端运行「标记今日已读.bat」可同步关闭今晚提醒）</span>
+      </label>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="#sec-focus">⚡<br/>重点</a>
+    <a href="#sec-visual">🧪<br/>仿真</a>
+    <a href="#sec-intuition">⚙️<br/>闭环</a>
+    <a href="#sec-connect">🔬<br/>结合</a>
+    <a href="#sec-formula">📐<br/>公式</a>
+    <a href="#sec-quick">📋<br/>速览</a>
+  </nav>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      document.querySelectorAll('.math-scroll').forEach(function (box) {
+        if (box.scrollWidth > box.clientWidth + 2) {
+          var hint = box.nextElementSibling;
+          if (hint && hint.classList.contains('scroll-hint')) {
+            hint.style.display = 'block';
+          }
+        }
+      });
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+    const key = 'radar_digest_read_2026-12-11';
+    const cb = document.getElementById('localReadCheck');
+    if (localStorage.getItem(key) === '1') cb.checked = true;
+    function saveReadLocal() {
+      localStorage.setItem(key, cb.checked ? '1' : '0');
+    }
+  </script>
+</body>
+</html>

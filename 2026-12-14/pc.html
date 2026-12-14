@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雷达前沿技术日报｜2026-12-14（电脑精读版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm: #ea580c;
+      --warm-soft: #fff7ed;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --surface: #131a27;
+      --surface-soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm: #f09c5a;
+      --warm-soft: #2a1d14;
+      --green: #58c987;
+      --green-soft: #12281e;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 16px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .layout {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 24px 60px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: 6px 0; }
+    .sidebar a { color: var(--text); display: block; padding: 4px 8px; border-radius: 6px; }
+    .sidebar a:hover { background: var(--surface-soft); text-decoration: none; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero-summary {
+      border-left: 5px solid var(--accent);
+      background: var(--surface);
+    }
+    .hero-summary h1 { margin: 0 0 8px; font-size: 24px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 16px; font-size: 13.5px; color: var(--muted); }
+    .tag {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    h2.sec-title {
+      font-size: 18px;
+      margin: 28px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .callout-blue { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    .callout-warm { background: var(--warm-soft); border-left: 4px solid var(--warm); }
+    .callout-green { background: var(--green-soft); border-left: 4px solid var(--green); }
+    .figure-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    [data-theme="dark"] .figure-box { background: var(--surface-soft); }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
+    [data-theme="dark"] .figure-box img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .figure-caption { font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: left; }
+    .mermaid-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--surface-soft); }
+    .formula-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 18px 0;
+      background: var(--surface-soft);
+    }
+    .formula-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .formula-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .formula-lead {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      margin: 8px 0 12px;
+    }
+    .formula-math {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 20px 24px;
+      border-radius: 10px;
+      overflow-x: auto;
+      text-align: center;
+      margin: 12px 0 14px;
+      font-size: 1.24em;
+      line-height: 1.9;
+    }
+    .formula-math .katex-display { margin: 0.2em 0; }
+    .step-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.85;
+    }
+    .step-badge {
+      flex-shrink: 0;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+    table.symbol-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table.symbol-table th, table.symbol-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.symbol-table th { background: var(--surface-soft); font-weight: 700; }
+    .sym-chip {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 1.06em;
+      white-space: nowrap;
+    }
+    .bilingual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 14px 0;
+    }
+    .lang-pane {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      font-size: 14.5px;
+    }
+    .lang-pane h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
+    }
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+    .takeaway-cell {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .takeaway-cell .tk-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .takeaway-cell.tk-pain .tk-label { color: var(--warm); }
+    .takeaway-cell.tk-gain .tk-label { color: var(--green); }
+    .primer-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .glossary-term {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .glossary-cue {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 3px 8px;
+      display: inline-block;
+    }
+    .demo-card {
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 16px 0 22px;
+      background: var(--surface-soft);
+    }
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .demo-guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0 12px;
+      font-size: 14px;
+    }
+    .demo-guide ol {
+      margin: 4px 0 0;
+      padding-left: 20px;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      display: block;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .vc-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      background: var(--surface-soft);
+    }
+    .vc-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .vc-what {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .vc-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 16px 0 22px;
+    }
+    [data-theme="dark"] .critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .critic-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .critic-origin {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .critic-list {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+    }
+    .critic-list li {
+      margin: 6px 0;
+    }
+    .critic-sub {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .pill-gold {
+      background: var(--warm-soft);
+      color: var(--warm);
+      border: 1px solid var(--warm);
+    }
+    .pill-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .bilingual-grid { grid-template-columns: 1fr; }
+      .takeaway-grid { grid-template-columns: 1fr; }
+      .vc-compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">📡 雷达前沿技术日报</span>
+      <span class="pill">2026-12-14｜电脑精读版</span>
+      <span style="font-size: 13px; color: var(--muted);">预计阅读 14 分钟</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">📚 归档首页</a>
+      <a class="btn" href="../kb.html">🔍 知识库</a>
+      <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>📑 本期精读大纲</h4>
+      <ul>
+        <li><a href="#summary">今日主线概览</a></li>
+        
+        <li><a href="#deep-1">精讲 1：注意力局部对比度网络（ALCNet）：将物理局部对比度无参嵌入深度网络的弱小目标检测基石</a></li>
+        
+        <li><a href="#takeaway-1">↳ 30秒先抓重点</a></li>
+        
+        
+        <li><a href="#critic-1">↳ 🌶️ 二审挑刺泼冷水</a></li>
+        
+        
+        <li><a href="#primer-1">↳ 零基础场景补课</a></li>
+        
+        <li><a href="#visual-1">↳ 交互仿真与图解</a></li>
+        
+        <li><a href="#value-1">↳ 拿到怎么用（闭环）</a></li>
+        
+        <li><a href="#intuition-1">↳ 深入机理直觉</a></li>
+        <li><a href="#example-1">↳ 对照小算例</a></li>
+        <li><a href="#connect-1">↳ 雷达研究结合点</a></li>
+        <li><a href="#formula-1">↳ 公式与符号拆解</a></li>
+        <li><a href="#translate-1">↳ 中英对照翻译</a></li>
+        
+        <li><a href="#quick-reads">前沿速览（0 篇）</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <section class="card hero-summary" id="summary">
+        <h1>宁缺毋滥精读 IEEE TGRS 经典 ALCNet：把局部对比度无参嵌入网络与自底向上调制</h1>
+        <div class="meta-row">
+          <span>📅 日期：2026-12-14</span>
+          <span>🧠 深度精讲：1 篇</span>
+          <span>⚡ 前沿速览：0 篇</span>
+        </div>
+      </section>
+
+      
+      <article class="card" id="deep-1">
+        <div class="meta-row">
+          <span class="pill">深度精讲 1</span>
+          
+          <span class="pill pill-gold">🏛️ 经典基石补课</span>
+          
+          
+          <span class="pill">🏆 IEEE Transactions on Geoscience and Remote Sensing</span>
+          
+          
+          <span class="pill pill-green">💻 含开源代码</span>
+          
+          <span class="tag">相关度 ★★★★★</span>
+          <span class="tag">重要性 ★★★★★</span>
+          
+          <span class="tag">弱小目标检测</span>
+          
+          <span class="tag">局部对比度先验</span>
+          
+          <span class="tag">模型与数据双驱动</span>
+          
+          <span class="tag">自底向上注意力</span>
+          
+          <span class="tag">IEEE TGRS 经典基石</span>
+          
+        </div>
+
+        <h1 style="margin: 6px 0 4px; font-size: 24px;">注意力局部对比度网络（ALCNet）：将物理局部对比度无参嵌入深度网络的弱小目标检测基石</h1>
+        <p style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Attentional Local Contrast Networks for Infrared Small Target Detection</p>
+        <div class="meta-row">
+          <span>👤 Yimian Dai, Yiquan Wu, Fei Zhou, Kobus Barnard</span>
+          <span>🗓️ 2020-12-15</span>
+          <a href="https://arxiv.org/abs/2012.08573" target="_blank" rel="noopener">🔗 原文链接</a>
+          
+          <a href="https://arxiv.org/pdf/2012.08573.pdf" target="_blank" rel="noopener">📄 PDF 下载</a>
+          
+        </div>
+
+        <div class="callout callout-blue">
+          <strong>🎯 为什么今天精讲这篇：</strong>今日多源新抓候选经反水文把控后，其余 18 篇多为大语言模型智能体与视觉生成跑题预印本；秉持“宁缺毋滥”原则，今日启用 Tier-S 经典基石池补课 IEEE TGRS 高引名作 ALCNet（含完整开源代码与 SIRST 基准）。它是首次把传统局部对比度物理算子改造成无参可微网络层并提出反向“自底向上局部调制”的开山之作，其数学结构与雷达距离-多普勒（RD）谱二维恒虚警对比及强边缘抑制高度同构，是打通“传统信号处理先验 + 深度检测网络”的必读基石。
+        </div>
+
+        
+        <h2 class="sec-title" id="takeaway-1">⚡ 30 秒先抓重点（因果一眼看懂）</h2>
+        <div class="takeaway-grid">
+          <div class="takeaway-cell tk-pain">
+            <span class="tk-label">1. 老方法卡在哪里（痛点现场）</span>
+            <div>传统局部对比度在亮云杂波边疯狂误报，普通卷积网络又把 2×2 极小目标在下采样中揉没，且靠全局平均注意力会被 99.9% 背景稀释。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">2. 这篇加了什么关键动作（核心加料）</span>
+            <div>在仅 4 倍下采样的轻量骨干上，用循环移位实现无参多尺度局部对比度层，并用逐像素自底向上局部注意力把底层坐标注入深层语义。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">3. 拿到输出后下游怎么用</span>
+            <div>下游既可直接得到强边缘清零、弱目标尖峰突出的干净响应图降虚警，也可按高分前 6% 候选栅格门控雷达精细复检以省算力与波束。</div>
+          </div>
+          <div class="takeaway-cell tk-gain">
+            <span class="tk-label">4. 最终换来的直观收益</span>
+            <div>公开红外小目标集上像素重合度达 75.7%（超普通特征金字塔网络 3.7 个百分点、半参数即领先），但 CPU 慢 12.2 倍（0.378 秒），极暗目标与点状尖峰仍会失效。</div>
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="critic-1">🌶️ 独立二审挑刺与工程冷水（Red-Team Review）</h2>
+        <div class="critic-box">
+          <div class="critic-head">
+            <span class="critic-badge">审稿定性：经典基石（缺相位/慢延迟）</span>
+            <span class="critic-origin">📋 刊物与成色：IEEE TGRS 正式发表（arXiv:2012.08573, 12页）· 南航/亚利桑那大学 · 开源代码与 SIRST 数据集</span>
+          </div>
+          <div><strong>⚠️ 致命局限与审稿人拷问：</strong></div>
+          <ul class="critic-list">
+            
+            <li>硬伤1（实值幅值建模丢弃复数 IQ 相位，且单帧对点状海尖峰天然无解）：ALCNet 面向单帧实值红外灰度图设计，若直接套用到雷达距离-多普勒（RD）谱取模幅值，将彻底丧失复数基带 IQ 相位与慢时间多普勒相干积累增益；更要命的是，形态尺寸与 2×2 目标一致的孤立重尾海尖峰（脉冲杂波）在单帧空域同样满足“四方向皆突出”，MLC 不仅拦不住反而会原样放大虚警（本期仿真已实测点状海尖峰响应 0.562 远超真目标 0.238），在 SCR≤0 dB 强噪下脱离多帧 TBD 必然全面失效。</li>
+            
+            <li>硬伤2（CPU 推理暴慢 12.2 倍，直接撞穿雷达毫秒级实时板卡预算）：论文虽强调循环移位将单层差分算术量降至 8HW 并给传统 MPCM 提速约 15%（2.67→3.07 FPS），但全网络跨 3 个阶段、多通道、多空洞率反复执行整张特征图搬移造成了严重的访存带宽瓶颈——原论文 Table VI 实测 ALCNet 单帧 CPU 耗时高达 0.378 s，是纯 FPN（0.031 s）的 12.2 倍、TBC-Net（0.049 s）的 7.7 倍；未经定制 CUDA/FPGA 算子融合与通道裁剪，根本塞不进相干处理周期（CPI）仅几到几十毫秒的嵌入式雷达处理板卡。</li>
+            
+            <li>硬伤3（427 张极小静态红外数据集与重尾 K 分布雷达杂波鸿沟巨大，且边界假设与公式暗藏工程雷区）：全部实验仅在 427 张静态单帧红外图（SIRST，测试集约 128 张）上完成，缺乏跨海况/跨传感器分布外泛化验证与严格恒虚警率（CFAR）约束评估；同时，循环移位强依赖“边缘平滑相似”的红外假设，照搬到非周期的雷达距离维会把 0 距离强发射泄漏直接回卷遮蔽远距边界目标（本期压力测试 d=4 衰减 100%）；此外原文数学书写存在多处实现陷阱——Eq. 2 方向取 min 而 Eq. 4 笔误写成 max、Table V 中 TLA-FPN 错印为 L(X)⊗X+Y、Eq. 10 Soft-IoU 缺负号或 1-，按字面抄公式必翻车。</li>
+            
+            <li>硬伤4（像素级 Soft-IoU 分割范式极度脆弱且真实雷达弱目标标不出像素真值）：原文 V-D 节亦坦承，对 2×2 极小目标哪怕 1 像素人工标注偏移（变为 3×3）就会造成约 50% 的 IoU 误差，且 Soft-IoU 中极暗微弱目标的梯度会被大目标边界误差淹没导致漏检（测试集 2 例漏检皆因目标过暗过小）；而真实低信杂比雷达回波本就没有清晰的像素轮廓，几乎不可能采集大量逐单元精确二值掩码做监督训练。</li>
+            
+          </ul>
+          <div class="critic-sub">
+            <strong>🧪 仿真诚实度审计：</strong>本期 sim.py 的基线校准与多尺度/边界压力测试本身诚实可靠（共享同一学习骨干与纯杂波 Pfa=10^-3 统一门限，未硬编码假曲线且如实暴露了 SCR≤0 dB 失效、海尖峰误报及边界回卷遮蔽），但做了三项关键理想化简化：(1) 噪声采用理想加性高斯白噪声且为单帧实值强度图，未引入真实雷达的重尾 K 分布海杂波尖峰、复数 IQ 相位与阵元幅相误差；(2) 共享骨干仅为 5 组各向同性同心滤波基底的 1 通道岭回归代理，缺乏方向性 3×3 卷积与多通道深层语义——这既导致纯骨干 FPN 在强横向线性脊下被压低到 6%（大幅低估了原论文多通道 ResNet-20 FPN 72.0% IoU 的真实水平），也导致单通道下 BLAM（89%）相对单层 MLC（90%）和 BGAM（90%）无法显现出深层语义过滤优势；(3) raw_mpcm 省略了经典 MPCM 的块均值平滑（在本场景下反比真实块均值 MPCM 略强），且 BLAM/BGAM 门控参数为手动标定而非端到端反传训练。换成真实重尾非平稳雷达实测回波后，单帧 MLC 的相对增益将明显收窄。
+          </div>
+          <div class="critic-sub">
+            <strong>🎯 极简行动指南（白嫖 vs 避坑）：</strong>读这篇只该白嫖它【把局部对比度先验无参嵌入中间特征层 + 下采样止步于 4× 保细 + 抛弃全局平均池化改用逐像素自底向上门控】的三板斧架构直觉，千万别照搬它【在非周期雷达距离维直接做循环移位、拿 0.378s 裸平移层硬上实时板卡】，也别在复数雷达工程里盲目丢弃 IQ 相位或硬套像素级 Soft-IoU 损失。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="primer-1">🛰️ 零基础场景补课：先看懂现场：微弱小目标在真实红外/雷达二维网格里长什么样？为什么老方法总翻车？</h2>
+        <div class="primer-box">
+          
+          <p style="margin: 0 0 10px;">想象你在盯着一块夜间热成像屏幕或雷达的距离-多普勒二维能量网格：远方一架高空无人机或掠海导弹因为距离极远，落到整张画面上只有 2×2 到 4×4 个像素点（占全图面积不到 0.1%），既没有机翼纹理，也没有机身轮廓。更要命的是，画面里到处都是比它更亮的大块云团、建筑物屋顶或海面强杂波边界——原论文统计 SIRST 真实数据集里，只有 35% 的目标包含全图最亮的像素。因此，像直觉那样“找最亮的点”或直接设全局亮度门限，结果要么把云层边沿全报成目标，要么把真目标全漏掉。</p>
+          
+          <p style="margin: 0 0 10px;">那传统信号处理和普通深度学习是怎么各自翻车的？传统局部对比度方法（思路酷似雷达二维恒虚警检测 CFAR）会拿每个像素跟它上下左右一圈邻居比高低，但它直接算在原始粗糙灰度上，且必须提前猜死目标多大——一旦云团顶部刚好比周边亮一点，或者目标尺寸跟预设框不匹配，照样疯狂误报或把大一点的目标挖成空心。反观普通深度学习检测器（比如常见的 32 倍下采样卷积骨干），为了看懂整张图的全局语义会反复把图像缩小：一个 2×2 像素的弱目标缩小 4 倍就只剩半个像素，缩小 16 倍后直接被周围背景均值抹平消失，哪怕最后接了全局通道注意力，也会因为 99.9% 的像素都是背景而把目标信号稀释到几乎为零。</p>
+          
+          <p style="margin: 0 0 10px;">ALCNet 干的事情非常像把“老信号处理老师傅的物理尺子”直接焊进神经网络内部：第一步先把网络下采样狠心砍到最多只缩 4 倍，保住极小目标不死；第二步先让前面卷积层学会压掉大片慢变云团，再把“当前像素同时比正反两个方向邻居都亮多少”的乘积规则做成零参数、可求导的内置层，靠四方向联动把长条形杂波边缘一键清零；第三步倒转传统“高层指导低层”的融合方向，改用底层刚算出的精细对比度图做逐像素手电筒，反过来点亮高层语义特征里对应的小目标位置。</p>
+          
+          
+          <div class="glossary-grid">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">多尺度空洞局部对比度 (MLC)</div>
+              <div>不再切死板的非重叠方块，而是像雷达保护单元那样跨过空洞距离 d，同时拿中心点减去对称两端的邻居再相乘，再跨多个 d 取最大值，专杀长条形杂波边缘并兼容不同尺寸目标。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台 1 左图围绕 T1 目标画出的 8 个橙色星形循环采样点，以及拖动 d 滑块时右图 T1/T2 强弱的实时变化</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">循环移位加速 (Cyclic Shift)</div>
+              <div>不用昂贵的二维大卷积核逐点滑动，而是把整张特征图往 8 个方向整体平移 d 格后直接整张相减，计算量不再随距离 d 平方暴涨；但首尾回卷在雷达距离维有边界串扰风险。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台 1 点击“零距离顶边强泄漏（测回卷）”按钮后，顶边强信号回卷遮蔽底边粉框远距目标的现象</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">自底向上局部注意力调制 (BLAM)</div>
+              <div>彻底抛弃会把小目标稀释掉的全局平均池化，改用逐像素 1×1 点卷积给每个坐标单独生成 0~1 的放行门控，用底层精准坐标去加权放大高层语义图。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台 2 柱状图中 BLAM 在真目标处高达 0.9+、背景仅 ~0.1 的针尖门控，对比全局池化 BGAM 全图平庸的常数柱</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">下采样能量稀释危机 (Downsampling Decay)</div>
+              <div>图像每缩小 2 倍，2×2 小目标就要和周围大片背景像素揉在一起求平均，普通网络缩 16~32 倍后弱目标对比度会跌到几乎归零，因此 ALCNet 强制止步于 4 倍下采样。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台 2 顶部 4 张卡片（1× → 2× → 4× → 16×）里实时跳动的局部对比度留存率进度条</div>
+              
+            </div>
+            
+          </div>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="visual-1">🧪 动手看懂：交互仿真演示与原理图解</h2>
+        
+        <div class="demo-card">
+          <div class="demo-head">
+            <div>
+              <span class="pill">仿真对比 / 机理与失效边界实验台</span>
+              <strong style="font-size: 16.5px; margin-left: 8px;">ALCNet 空洞局部对比度与自底向上调制交互实验台</strong>
+            </div>
+            <a class="btn" href="demos/alcnet_contrast_lab.html" target="_blank" rel="noopener">⛶ 新窗口全屏演练</a>
+          </div>
+          <div style="font-size: 14.5px; color: var(--muted);">内嵌 Python 独立训练集学得的共享骨干权重与冻结归一化统计，在浏览器端实时运行 7 种公平校准算法的真实 2D 数值计算，既能直观看懂学习骨干+MLC+BLAM 联动原理，也能亲手拖入极低信杂比、点状海尖峰与边界回卷三大真实失效区。</div>
+          <div class="demo-guide">
+            <strong>👀 推荐按这几步观察：</strong>
+            <ol>
+              
+              <li>第 1 步（看反差）：保持默认 SCR=+10 dB，依次切换顶部“原始灰度 MPCM”→“学习骨干 FPN”→“ALCNet (MLC+BLAM)”，观察原始 MPCM 如何被亮云团误触发、纯 FPN 为何拦不住下方横向亮杂波脊，以及 ALCNet 如何同时保住 T1(2×2) 与 T2(4×4)。</li>
+              
+              <li>第 2 步（测尺度敏感）：点选“单尺度 DLC (调 d)”，把空洞率 d 滑块从 1 拖到 6，看左图橙色 8 邻域采样星如何扩张，观察 d=1~2 时 4×4 目标 T2 变暗空心、d=5~6 时 2×2 目标 T1 退化。</li>
+              
+              <li>第 3 步（试探极限失效边界）：把 SCR 滑块拖到 0 dB 以下体验所有单帧方法集体漏检；再先后点亮“注入点状海尖峰”和“零距离顶边强泄漏”，亲眼看清单帧空域对比度对点状海尖峰的误报及循环移位对非周期距离边界的回卷遮蔽！</li>
+              
+              <li>第 4 步（看下游省算力）：切到顶部“实验台 2”，查看 2×2 目标从 1× 到 16× 下采样的留存率断崖，对比 BGAM 与 BLAM 门控柱状图，并切至“动作二：Top-k 聚焦复检”拖动预算滑块观察省下 94% 复检算力的真实边界。</li>
+              
+            </ol>
+          </div>
+          <iframe
+            class="demo-frame"
+            data-demo-id="alcnet_contrast_lab"
+            src="demos/alcnet_contrast_lab.html"
+            title="ALCNet 空洞局部对比度与自底向上调制交互实验台"
+            style="height: 780px;"
+            loading="eager"
+          ></iframe>
+        </div>
+        
+
+        
+        <div class="figure-box">
+          <img src="figures/sim_fig1_mechanism_maps.png" alt="Python 数值仿真：共享学习骨干 + MLC + BLAM 六步机理对照（SCR=10 dB）" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 1｜Python 数值仿真：共享学习骨干 + MLC + BLAM 六步机理对照（SCR=10 dB）：</strong>基于论文 Eq.(1)-(8) 机理构建的 64×64 2D 仿真（共享骨干在独立训练集上岭回归学习，BN 统计量训练集冻结）。(b) 直观复现了原论文第 4 页警告：直接对原始灰度做多尺度取大值会被云团顶部误触发；(c) 共享骨干压掉了云团，但下方横向强杂波脊仍从 FPN 相加中漏出；(d)-(f) 依次展示单尺度 DLC 抹平杂波脊、BLAM 逐像素门控（T1=0.91, T2=0.98 vs 全局 BGAM 全图常数 0.31）及最终多尺度融合输出。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/sim_fig2_honest_benchmarks.png" alt="Python 诚实蒙特卡洛评测与原论文 SIRST Table VI 真实精度-延迟权衡" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 2｜Python 诚实蒙特卡洛评测与原论文 SIRST Table VI 真实精度-延迟权衡：</strong>(a) 50 组随机布局独立测试集、统一纯杂波校准 $P_{\mathrm{fa}}=10^{-3}$ 下的 SCR-Pd 曲线：SCR≤0 dB 所有单帧方法集体失效（最高仅 11.0%）；12 dB 时骨干+MLC/ALCNet 达 89%~90%，显著高于公平 2D CA-CFAR（52%）与纯 FPN（6%，受线性脊拉高门限拖累）。需要透明说明：本仿真共享骨干仅为 5 基底各向同性单通道线性滤波代理（缺乏方向性 3×3 卷积与多通道深层语义），因此 6% 显著低估了原论文多通道 ResNet-20 FPN（Table VI 实测 72.0% IoU，仅落后 ALCNet 3.7 个百分点），同时也使单通道下 BLAM 相对单层 MLC 的边际优势尚未拉开。(b) 复现原论文 Fig.8 空洞率敏感性（T1 在 d=2 达峰 55%、T2 在 d=4 达峰 87.5%，MLC 稳居 60%）。(c) 严格绘制原论文 Table VI SIRST 实测数字，直观揭示 ALCNet 换取 +3.7 个百分点 IoU 的代价是 CPU 耗时暴增 12.2 倍（0.378s vs FPN 0.031s）。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/fig_paper_table5_ablation.png" alt="原论文 SIRST Table V 真实消融：不同跨层融合策略随网络深度 b 的 IoU 曲线" />
+          <div class="figure-caption">
+            
+            <strong>图 3｜原论文 SIRST Table V 真实消融：不同跨层融合策略随网络深度 b 的 IoU 曲线：</strong>严格绘制自原论文 Page 9 Table V 实测数据（均基于同层 MLC 之上替换跨层融合方式，b=1..4 控制每个阶段残差块数量）。可见：(1) 浅层 b=1 时自顶向下 TLA-FPN (68.8%) 略高于 ALCNet (67.7%)，并非无条件碾压；(2) 随着深度加深至 b=2..4，ALCNet (BLAM) 持续领跑（73.7%→75.3%→75.7%），在 b=2 半参数下已超越简单相加 FPN(b=3, 72.9%) 与全局池化 BGA-FPN(b=4, 73.6%)；(3) 全局平均池化 BGA-FPN 在 b=4 时反而比不加注意力的 X+Y 低 0.8%，印证全局池化会稀释极小目标。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="value-1">⚙️ 核心闭环：为什么加它？拿到之后到底怎么用？</h2>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作一：把“局部对比度”焊进特征层，专杀杂波边缘假警并保住多尺度弱目标</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>对每一级卷积特征图零参数输出一张经 4 方向乘积过滤且跨多空洞率聚合的局部对比度响应图 MLC(F)，再叠加逐像素门控图 L(MLC(X))。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>❌ 传统 CFAR 或普通 FPN 在海岸线、强云边或距离-多普勒零频强杂波带附近会因单侧高能量抬高门限或直接漏入跳跃连接，导致线性杂波脊满屏假警，或者为了压虚警被迫抬高门限漏掉旁边的 2×2 微弱目标。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>✅ 先用轻量卷积骨干抑平宽大平滑背景，再用 MLC(F) 把沿边缘方向差分为零的线性杂波乘积清零，接着在雷达/红外后端检测头上只对经 BLAM 锐化后的 M2LC 得分图执行恒虚警门限判决（且对距离维改用边界镜像而非循环回卷）。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>原论文 SIRST 上 IoU 从普通 FPN 的 72.0% 提至 75.7%（+3.7 个百分点，nIoU 70.0%→72.8%），且仅用一半参数（$b=2$，73.7% IoU）即超越全深度 $b=4$ 的普通 FPN；在本期含强线性杂波脊的 2D 蒙特卡洛仿真中（12 dB，$P_{\mathrm{fa}}=10^{-3}$），双目标平均检出率从公平 CA-CFAR 的 52% 提至 89%~90%。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作二：用作相控阵/预警雷达一级粗检门控，按 Top-k 聚焦派发昂贵复检省波束</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>背景被大幅压平、真弱目标高度集中在极少数尖峰单元上的全分辨率显著性响应图与逐像素注意力权重图 L(X)。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>❌ 若对整张距离-多普勒谱或大视场全网格逐单元执行高复杂度自适应空时滤波（STAP）或派发相控阵二次驻留波束，算力与时间资源被 95% 以上的纯杂波空单元吞噬，根本跑不进毫秒级实时周期。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>✅ 下游调度器按 MLC+BLAM 输出得分对网格排序，仅把得分排名前 k%（如 Top 4%~6%）的高对比度可疑区域送入二级复数匹配滤波/多帧 TBD 关联或精细波束驻留复检，其余 94% 低响应背景直接放行跳过。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>在不依赖重型全图扫描的前提下将二次精细复检的算力或驻留预算压降约 90%~94%，同时保持中高 SCR 弱目标的高召回（见实验台 2 动作二实测；但在极低 SCR≤0 dB 或点状海尖峰密集时需放宽 k% 防止真目标跌出前 k）。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作三：反直觉迁移到弱小目标网络架构设计——抛弃全局平均池化，改用自底向上逐像素调制</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>一条不经过任何 Global Average Pooling、与特征图同分辨率的逐像素门控通路 $L(X) \in \mathbb{R}^{C \times H \times W}$，以及仅 4× 总下采样的浅层保细骨干范式。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>❌ 直接照搬通用视觉检测器的 32× 下采样骨干 + SE/CBAM 类全局平均池化注意力，2×2 小目标既在深层缩没了坐标，又在全局平均里被 99.9% 的背景像素稀释权重——原论文 Table V 实测 BGA-FPN（$b=4$，73.6% IoU）甚至比不加注意力的简单相加（74.4% IoU）还低 0.8 个百分点！</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>✅ 设计面向雷达 RD 谱、SAR 舰船或微弱点目标的深层融合网络时，将跨层融合从“高层全局加权低层”改为 $Z = X + L(X) \otimes Y$（用底层 1×1 瓶颈点卷积生成的空间-通道联合门控去筛选上采样高层语义），并严格控制总步幅不超过 4×。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>同等参数预算下精准锁住小目标定位边界：原论文 Table V（b=4）显示 BLAM（75.7% IoU / 72.8% nIoU）全面优于全局池化 BGAM（73.6% / 71.1%）和自顶向下 TLAM（75.3% / 71.8%），对小目标定位误差主导的 nIoU 指标提升尤为稳健。</div>
+        </div>
+        
+        
+
+        <h2 class="sec-title" id="intuition-1">💡 深入机理直觉与架构流图</h2>
+        
+        <p>要把 ALCNet 彻底吃透，只需记住它打破了传统思路里的两个“想当然”。第一个“想当然”是：很多人以为把传统局部对比度直接算在原图上、再把多个尺度的结果取最大值，就能一网打尽大小不同的弱目标。但正如原论文第 4 页坦诚指出的（也在本期图 1(b) 里直观复现了），原图里的大块高亮云团顶部在大尺度下同样比四周亮，直接取跨尺度最大值会把背景云团抬成头号虚警！ALCNet 的破局之道是把“局部对比度”从图像预处理搬进神经网络中间层——先让前面的 ResNet-20 卷积层通过端到端训练把大云团、高亮干扰物压下去，再让无参数的空洞局部对比度层（MLC）在干净得多的特征图上做 4 方向反对称差分相乘，既吃到了物理先验的强边缘抹平红利，又彻底甩掉了手工特征失配和单尺度超参敏感的包袱。</p>
+        
+        <p>第二个“想当然”来自通用计算机视觉的惯性：大家做特征金字塔融合（FPN）时，总习惯把深层语义“自顶向下”加权给浅层，或者用全局平均池化（GAP）算个通道权重。但通用视觉目标通常占画面 1% 以上、难点在“分清是猫还是狗”，而红外/雷达弱小目标往往不到全图的 0.1%、难点在“别把 2×2 的点在深层搞丢”。一旦做全局平均池化，99.9% 的背景像素瞬间把 0.1% 目标的发言权彻底淹没；反过来，ALCNet 的 BLAM 模块彻底取消空间池化，直接用两个 1×1 点卷积在每个像素点 $(i,j)$ 上单独吐出权重 $L(X)[c,i,j]$，让底层锐利的局部对比度反过来去“点名”高层特征，只把目标所在那几个像素的深层语义放进最终融合图里。</p>
+        
+        <p>不过读这篇经典时也必须保持清醒，有两个数学与工程细节原文写得颇为微妙：其一，论文 Eq.(2) 在标量局部对比度定义里写的是沿 4 个方向取最小值 $\min$（这样长条杂波边缘因为沿边方向差分为 0，乘积后会被直接清零），但在 Eq.(4) 张量形式里却写成了 $\max$——事实上若直接对未截断正负的差分乘积取 $\max$，不仅线性边缘会漏过，连比四周都暗的“暗坑”也会因负负得正 $(-)\times(-)=(+)$ 产生假峰，工程实现务必像传统 MPCM 那样做正向截断并采用方向取小（或确认由学习通道显式约束符号）；其二，循环移位虽然把单层算术复杂度从 $O(d^2 HW)$ 降到了 $O(HW)$，但在 CPU 上做多尺度多通道整张特征图搬移的访存开销依然沉重，导致原论文 Table VI 实测 ALCNet 单张 CPU 推理耗时 0.378 秒，比纯 FPN（0.031 秒）慢了约 12.2 倍，上实时雷达板卡前必须做算子融合或通道裁剪。</p>
+        
+        <ul>
+          
+          <li>空洞局部对比度解耦（DLC）：借鉴空洞卷积思想用扩张率 d 取代 MPCM 死板的非重叠网格块，彻底解耦“特征提取尺度”与“对比度度量尺度”，并用零参数层嵌入端到端网络。</li>
+          
+          <li>循环移位张量加速（Cyclic Shift）：用整图 8 方向循环移位加减替代 8 个 (3d)×(3d) 卷积核滤波，将每张特征图局部差分开销从 8(3d)²HW 乘加降为 8HW 减法，实测 MPCM 提速约 15%（2.67→3.07 FPS）。</li>
+          
+          <li>同层多尺度 + 跨层自底向上局部调制（MLC + BLAM）：同层用多组空洞率（如 d∈{13,17}）做尺度最大池化克服单 d 敏感性，跨层用无空间池化的逐像素瓶颈点卷积 L(X) 以底层细粒度坐标调制 4× 下采样高层语义。</li>
+          
+          <li>面向极小目标的网络手术与指标体系：将 ResNet-20 总下采样从常规 32× 砍至 4×，采用 Soft-IoU 损失缓解极度类不平衡，并提出更公平兼顾小目标定位误差的归一化交并比（nIoU）与开源 SIRST 数据集。</li>
+          
+        </ul>
+        <div class="mermaid-box">
+          <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
+          <pre class="mermaid">flowchart LR
+  A["输入单帧图像 (480x480)"] --> B["轻量 ResNet-20 骨干 (仅2次下采样, 总步幅4x)"]
+  B --> S1["Stage-1 特征 (480x480, 16ch)"]
+  B --> S2["Stage-2 特征 (240x240, 32ch)"]
+  B --> S3["Stage-3 特征 (120x120, 64ch)"]
+  S1 --> M1["无参 MLC 层 (循环移位 d=13,17)"]
+  S2 --> M2["无参 MLC 层 (循环移位多尺度)"]
+  S3 --> M3["无参 MLC 层 (深层语义对比)"]
+  M3 --> U1["上采样 2x + 1x1 通道对齐"]
+  M2 --> B1["BLAM 自底向上逐像素调制: X + L(X)*Y"]
+  U1 --> B1
+  B1 --> U2["上采样 2x + 1x1 通道对齐"]
+  M1 --> B2["BLAM 自底向上逐像素调制: X + L(X)*Y"]
+  U2 --> B2
+  B2 --> OUT["全分辨率预测头 (Soft-IoU 训练 -> 二值检测/Top-k 门控)"]</pre>
+        </div>
+
+        <h2 class="sec-title" id="example-1">🧮 对照小算例（同一组数字跑两遍）</h2>
+        <div class="callout callout-warm">
+          <h3 style="margin-top: 0;">对照小算例：同一组 3×3 极简网格走两遍（强边缘杂波如何骗过普通检测 vs 被 DLC+BLAM 精准清零）</h3>
+          <p><strong>场景设定：</strong>设特征图里有两个待测中心像素（步长 $d = 1$）：点 A 是真实微弱点目标，中心值 $F_A = 2.0$，四周 8 个平滑邻域均为 $1.2$；点 B 位于一条高亮横向杂波边缘脊上，中心及左右像素均为 $3.5$（比真目标亮得多！），上下 6 个背景邻域为 $1.2$。随后进入跨层融合：底层局部对比度特征在目标处为 $X_{\mathrm{t}} = 0.64$、背景处为 $X_{\mathrm{b}} = 0.02$（因全图 $99.9\%$ 是背景，全局均值 $\mathrm{GAP}(X) = 0.021$），上采样高层语义特征在目标处被稀释为 $Y_{\mathrm{t}} = 0.50$、背景残留 $Y_{\mathrm{b}} = 0.30$；取简化逐像素/全局门控函数 $g(u) = \sigma(5(u - 0.30))$。</p>
+          <div class="step-list">
+            
+            <div class="step-card">
+              <span class="step-badge">Step 1</span>
+              <div style="flex: 1;">第 1 步（老方法直接比亮度或用原文 Eq.(4) 取方向最大值翻车）：若按原始幅值排序，杂波脊点 B（$3.5$）远超真目标 A（$2.0$），必然先触发虚警；即便计算 4 对反方向差分乘积 $D(x,y) = (F - S_{x,y})(F - S_{-x,-y})$，点 B 在斜向与竖向 3 个方向上均为 $(3.5 - 1.2) \times (3.5 - 1.2) = 5.29$，仅在沿脊的水平方向 $(0,-1)$ 上为 $(3.5 - 3.5) \times (3.5 - 3.5) = 0.00$。若按 $\max$ 聚合，点 B 得分 $5.29$ 仍远超真目标 A 的 $0.64$！</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 2</span>
+              <div style="flex: 1;">第 2 步（新方法 Eq.(2) 四方向乘积取最小 $\min$ 一键抹平线性边缘）：对真目标 A，4 个对称方向的差分乘积全为 $(2.0 - 1.2) \times (2.0 - 1.2) = 0.64$，故 $C_1(A) = \min\{0.64, 0.64, 0.64, 0.64\} = 0.64$；对高亮杂波脊点 B，因水平沿脊方向为 $0.00$，取最小后立刻得到 $C_1(B) = \min\{5.29, 5.29, 5.29, 0.00\} = 0.00$！亮达 $3.5$ 的强边缘被直接清零，微弱点目标 $2.0$ 反超成为唯一尖峰。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 3</span>
+              <div style="flex: 1;">第 3 步（跨层融合老方法 FPN 相加与全局池化 BGAM 对比）：普通 FPN 直接相加 $Z = X + Y$，目标得 $Z_{\mathrm{FPN,t}} = 0.64 + 0.50 = 1.14$，背景得 $Z_{\mathrm{FPN,b}} = 0.02 + 0.30 = 0.32$，目标/背景比仅 $1.14 / 0.32 = 3.56\times$；全局池化 BGAM 先算全图均值 $\mathrm{GAP}(X) = 0.021$，统一门控 $G(X) = \sigma(5(0.021 - 0.30)) = 0.1986$，于是目标仅得 $Z_{\mathrm{BGAM,t}} = 0.64 + 0.1986 \times 0.50 = 0.7393$、背景得 $0.02 + 0.1986 \times 0.30 = 0.0796$，比值为 $9.29\times$（高层语义对真目标的增益被压掉了 $80\%$）。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 4</span>
+              <div style="flex: 1;">第 4 步（新方法 BLAM 逐像素自底向上调制 $Z = X + L(X) \otimes Y$）：不做空间平均，目标处门控 $L(X_{\mathrm{t}}) = \sigma(5(0.64 - 0.30)) = 0.8455$，背景处门控 $L(X_{\mathrm{b}}) = \sigma(5(0.02 - 0.30)) = 0.1978$。融合后目标跃升至 $Z_{\mathrm{BLAM,t}} = 0.64 + 0.8455 \times 0.50 = 1.0628$，而背景压在 $Z_{\mathrm{BLAM,b}} = 0.02 + 0.1978 \times 0.30 = 0.0793$，目标/背景对比度飙升至 $1.0628 / 0.0793 = 13.39\times$！</div>
+            </div>
+            
+          </div>
+          <p style="margin-bottom: 0;"><strong>✅ 算完这步你该记住的直觉：</strong>这个 3×3 小例子一眼看穿两个核心因果：(1) 只有同时满足“四方向皆突出（$\min$ 聚合）”的孤立点目标才能存活，任何单向延伸的高亮边缘脊都会因沿边差分为 $0$ 而被乘积清零；(2) 去掉全局池化后，BLAM 才能在目标处给出 $0.85$ 高放行、在背景处给 $0.20$ 强抑制，把稀薄的高层语义精准注入 2×2 目标坐标。</p>
+        </div>
+
+        <h2 class="sec-title" id="connect-1">🔬 和我的雷达目标检测研究怎么结合？</h2>
+        <div class="callout callout-green">
+          <p><strong>直接关联点：</strong>与你的雷达距离-多普勒（RD）谱低信杂比弱小目标检测、二维杂波边缘抑制以及复数/频域轻量化网络研究直接契合：RD 谱上的远距微弱目标同样只占 2×2~4×4 距离-多普勒单元，四周被零频强地/海杂波带（天然呈条带状线性脊！）包围。ALCNet 把“双侧对称局部对比度（近似二维双侧 CFAR）”做进网络层并用自底向上逐像素门控保细的范式，几乎可直接作为雷达深度学习检测器的结构化归纳偏置模板。</p>
+          <p><strong>模块迁移改造思路：</strong></p>
+          <ul>
+            
+            <li>面向雷达 RD 谱的“混合边界空洞局部对比度层（Hybrid-Pad RD-MLC）”：多普勒维（FFT 频谱天然具有周期循环对称性）保留循环移位 np.roll，但距离维（非周期，0 距离存在强直达波/发射泄漏）严禁循环移位、必须改用 reflect/常值填充或近距屏蔽，且将空洞率按距离分辨率与多普勒分辨率解耦为非对称 $(d_r, d_v)$。</li>
+            
+            <li>复数域与能量-相位双支路 BLAM：真实脉冲多普勒雷达回波是复数 IQ 数据，直接在幅值上做 MLC 会丢失相干相位信息；可保留复数卷积提取主干特征，在幅值分支算 RD-MLC 生成逐像素门控 L(X)，反向调制复数深层语义分支的幅相特征，同时兼顾强杂波带抑制与相干积累增益。</li>
+            
+            <li>引入恒虚警率可微约束与逐目标均衡损失：针对原文 Soft-IoU 导致极小目标梯度被大目标边界误差淹没且无法控虚警率 Pfa 的痛点，在雷达移植时用 Focal/中心点高斯热图损失叠加背景分位点正则项替代裸 Soft-IoU，并用实测/K 分布重尾杂波评估恒虚警 ROC。</li>
+            
+          </ul>
+          <p><strong>复现 / 对比基线踩坑提醒：</strong>若拿 ALCNet 当雷达检测基线或做二次改造，务必踩稳 4 个大坑：(1) 原论文 Table VI 的 0.378s CPU 耗时（比 FPN 慢 12.2 倍）源于在所有通道和多层重复执行大尺度张量平移复制，若上雷达实时板卡/GPU，必须手写 CUDA/Triton 融合核或仅在低通道瓶颈层执行 MLC；(2) 原文 Eq.(4) 写了方向 max 且未写明正截断，复现时务必核对官方代码并坚持正差分截断 + 方向 min（否则强边缘与暗坑会引发虚警）；(3) 单帧空域局部对比度对“与目标同尺寸的孤立强海尖峰”天然无解，必须结合慢时间多帧 TBD 或多普勒速度一致性过滤；(4) SIRST 仅 427 张红外静态图，千万不要用单数据集 IoU 涨幅直接外推到跨海况、重尾 K 分布实测雷达回波上。</p>
+          <p style="margin-bottom: 0;"><strong>🚀 1 小时最小验证小实验：</strong>用 Python 在 1 小时内即可完成一次雷达 RD 谱迁移最小验证：构造 200 帧 128×64 模拟距离-多普勒谱（含强零多普勒海/地杂波条带、K 分布海尖峰、0 距离发射泄漏及 2×2/4×4 慢速弱目标），在相同 3 层轻量化 ResNet 上对比 (A) 纯 FPN、(B) 裸循环移位 MLC+BLAM、(C) “多普勒循环 + 距离镜像”非对称 RD-MLC+BLAM，以及传统 2D OS-CFAR，在固定虚警率 $P_{\mathrm{fa}}=10^{-4}$ 下对比远距边界目标检出率、零频杂波边虚警数和单帧 GPU 毫秒延迟。</p>
+        </div>
+
+        <h2 class="sec-title" id="formula-1">📐 核心公式逐符号拆解</h2>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 1：方向空洞局部对比度标量定义（论文 Eq. 1）</span>
+            <span class="pill">公式 1</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>拿中心点同时减去正反两个方向相距 d 格的邻居再相乘——只有中心点比两端邻居都突出（孤立小目标）才会得到大正值，若处于阶跃边缘一侧，一正一负相乘直接变负被淘汰。</div>
+          <div class="formula-math">$$ D(x,y)[c,i,j] = \bigl(F[c,i,j] - F[c,i-x,j-y]\bigr)\cdot\bigl(F[c,i,j] - F[c,i+x,j+y]\bigr) $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$F \in \mathbb{R}^{C \times H \times W}$</span></td><td>骨干网络某阶段输出的中间特征图，$C$ 为通道数，$H,W$ 为高与宽</td></tr>
+              
+              <tr><td><span class="sym-chip">$(x,y) \in \Omega$</span></td><td>4 组反对称方向位移索引集合 $\Omega = \{(-d,-d),(-d,0),(-d,d),(0,-d)\}$，$d$ 为空洞率</td></tr>
+              
+              <tr><td><span class="sym-chip">$D(x,y)[c,i,j]$</span></td><td>通道 $c$ 像素 $(i,j)$ 在方向 $(x,y)$ 上与正反两个距离为 $d$ 邻居的差分乘积</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 2：循环移位张量加速形式（论文 Eq. 3）</span>
+            <span class="pill">公式 2</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>把 8 个大尺寸 (3d)×(3d) 滑动卷积核改写成 8 次整张特征图平移与减法，将单层局部差分的算术开销降到与空洞率 d 无关的 8HW 级。</div>
+          <div class="formula-math">$$ D(x,y) = \bigl(F - S(x,y)\bigr) \otimes \bigl(F - S(-x,-y)\bigr) $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$S(x,y)$</span></td><td>将整张特征图 $F$ 沿 $(x,y)$ 方向循环平移步长 $d$ 后得到的移位特征图</td></tr>
+              
+              <tr><td><span class="sym-chip">$\otimes$</span></td><td>逐元素哈达玛乘积（element-wise multiplication）</td></tr>
+              
+              <tr><td><span class="sym-chip">$D(x,y) \in \mathbb{R}^{C \times H \times W}$</span></td><td>方向 $(x,y)$ 上一次性并行算出的整张方向局部对比度张量</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 3：四方向局部对比度聚合（论文 Eq. 2）</span>
+            <span class="pill">公式 3</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>在 4 个对称方向里取最小值：长条形强边缘沿边方向差分为 0，取最小后立刻归零；只有四面皆高于邻居的孤立小目标才能保住正响应（重要提醒：原论文 PDF 在 Eq. 4 张量形式处笔写成了 max，工程复现务必采用正差分截断并取 min，以防线性边缘泄漏和暗坑负负得正）。</div>
+          <div class="formula-math">$$ C_d[c,i,j] = \min_{(x,y)\in\Omega} \bigl\{ D(x,y)[c,i,j] \bigr\} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\Omega$</span></td><td>4 组反对称方向集合 $\{(-d,-d),(-d,0),(-d,d),(0,-d)\}$</td></tr>
+              
+              <tr><td><span class="sym-chip">$C_d[c,i,j]$</span></td><td>空洞率 $d$ 下通道 $c$ 像素 $(i,j)$ 的单尺度局部对比度标量</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 4：同层多尺度局部对比度（MLC，论文 Eq. 5）</span>
+            <span class="pill">公式 4</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>在同一个特征层上用多个不同步长 d 并行量身高，再沿尺度轴取最大值，从而让 2×2 极小目标和 4×4 稍大目标各自命中合适尺度，克服单空洞率超参敏感问题。</div>
+          <div class="formula-math">$$ \mathrm{MLC}(F) = \mathrm{Squeeze}\Bigl(\mathrm{SMP}\bigl(\mathrm{Concat}(\mathrm{DLC}(F,d_1),\dots,\mathrm{DLC}(F,d_D))\bigr)\Bigr) $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\{d_1,\dots,d_D\}$</span></td><td>同一特征层上并行测量的多组空洞率集合（论文在 SIRST 上取 $\{13, 17\}$）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathrm{Concat}$</span></td><td>将 $D$ 张尺寸为 $C\times H\times W$ 的单尺度图拼接为 $D\times C\times H\times W$ 张量</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathrm{SMP}$</span></td><td>沿尺度维度 $D$ 做最大池化（Scale Max-Pooling），选出最匹配目标尺寸的尺度响应</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 5：逐像素局部通道注意力门控（BLAM 核心，论文 Eq. 6）</span>
+            <span class="pill">公式 5</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>彻底砍掉全局平均池化，直接在每个像素坐标 $(i,j)$ 上独立汇总跨通道上下文，吐出一张保留了 2×2 小目标精确位置的高分辨率放行掩码。</div>
+          <div class="formula-math">$$ L(X) = \sigma\Bigl(\mathcal{B}\bigl(\mathrm{PWConv}_2(\delta(\mathcal{B}(\mathrm{PWConv}_1(X))))\bigr)\Bigr) $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\mathrm{PWConv}_1, \mathrm{PWConv}_2$</span></td><td>瓶颈结构的 $1\times 1$ 逐点卷积，通道先压缩 $C \to C/4$ 再恢复 $C/4 \to C$</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathcal{B}, \delta, \sigma$</span></td><td>依次代表批归一化（BN）、ReLU 激活函数和 Sigmoid 门控函数</td></tr>
+              
+              <tr><td><span class="sym-chip">$L(X) \in \mathbb{R}^{C\times H\times W}$</span></td><td>与输入完全同空间尺寸的逐像素-逐通道局部注意力权重图，取值 $(0,1)$</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 6：自底向上跨层局部对比度调制（论文 Eq. 8）</span>
+            <span class="pill">公式 6</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>底层精细对比度特征一边直接残差直通，一边生成逐像素权重去筛滤高层语义图 Y，只在目标所在那几个像素坐标上把深层判别力精准放行进来。</div>
+          <div class="formula-math">$$ Z' = \mathrm{MLC}(X) + L\bigl(\mathrm{MLC}(X)\bigr) \otimes \mathrm{MLC}(Y) $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$X, Y$</span></td><td>高分辨率底层特征图 $X$ 与已上采样对齐的低分辨率高层语义特征图 $Y$</td></tr>
+              
+              <tr><td><span class="sym-chip">$L(\mathrm{MLC}(X))$</span></td><td>由底层局部对比度生成的逐像素门控权重图，维度 $C \times H \times W$</td></tr>
+              
+              <tr><td><span class="sym-chip">$Z' \in \mathbb{R}^{C\times H\times W}$</span></td><td>经自底向上局部注意力调制融合后的多尺度局部对比度特征图</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 7：软交并比目标函数（Soft-IoU，论文 Eq. 10）</span>
+            <span class="pill">公式 7</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>用连续概率的软交并比缓解小目标与背景 1:1000 以上的极度类不平衡；注意原论文 Eq. 10 写出的是软交并比本身（在 Eq. 11 写 arg min 时漏写了 1− 或负号），实际训练需最小化 1 − Soft-IoU，且极暗极小目标在该损失中权重偏小容易被大目标边界误差淹没。</div>
+          <div class="formula-math">$$ \ell_{\mathrm{soft\text{-}IoU}}(p, y) = \frac{\sum_{i,j} p_{i,j} \cdot y_{i,j}}{\sum_{i,j} (p_{i,j} + y_{i,j} - p_{i,j} \cdot y_{i,j})} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$p \in [0,1]^{H\times W}$</span></td><td>经 Sigmoid 激活后的逐像素目标概率预测图 $p = \sigma(\mathrm{M}^2\mathrm{LC}(f, \Theta))$</td></tr>
+              
+              <tr><td><span class="sym-chip">$y \in \{0,1\}^{H\times W}$</span></td><td>人工标注的二值像素级小目标真值掩码</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 8：归一化交并比评测指标（nIoU，论文 Eq. 12）</span>
+            <span class="pill">公式 8</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>先对每张测试图单独算 IoU 再对全集取平均，防止少数大目标像素数主导整体分数，比全局汇总 IoU 更敏锐地暴露 2×2 极小目标的漏检与定位偏移。</div>
+          <div class="formula-math">$$ \mathrm{nIoU} = \frac{1}{N} \sum_{i=1}^{N} \frac{\mathrm{TP}[i]}{T[i] + P[i] - \mathrm{TP}[i]} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$N$</span></td><td>测试集总图像样本数</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathrm{TP}[i], T[i], P[i]$</span></td><td>第 $i$ 张测试样本的真正例像素数、真值目标像素数与预测正例像素数</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="translate-1">📖 原文核心段落中英对照翻译</h2>
+        <div class="bilingual-grid">
+          <div class="lang-pane">
+            <h4>English Abstract</h4>
+            <p>To mitigate the issue of minimal intrinsic features for pure data-driven methods, in this paper, we propose a novel model-driven deep network for infrared small target detection, which combines discriminative networks and conventional model-driven methods to make use of both labeled data and the domain knowledge. By designing a feature map cyclic shift scheme, we modularize a conventional local contrast measure method as a depth-wise parameterless nonlinear feature refinement layer in an end-to-end network, which encodes relatively long-range contextual interactions with clear physical interpretability. To highlight and preserve the small target features, we also exploit a bottom-up attentional modulation integrating the smaller scale subtle details of low-level features into high-level features of deeper layers. We conduct detailed ablation studies with varying network depths to empirically verify the effectiveness and efficiency of the design of each component in our network architecture. We also compare the performance of our network against other model-driven methods and deep networks on the open SIRST dataset as well. The results suggest that our network yields a performance boost over its competitors. Our code, trained models, and results are available online.</p>
+          </div>
+          <div class="lang-pane">
+            <h4>中文精译摘要</h4>
+            <p>为缓解纯数据驱动方法因小目标固有特征极度稀缺而失效的难题，本文提出一种面向红外弱小目标检测的模型驱动深度网络，将判别式神经网络与传统模型驱动方法结合，同时利用标注数据与领域先验知识。通过设计特征图循环移位方案，我们将传统局部对比度度量方法模块化为端到端网络中的逐通道无参数非线性特征细化层，在具备清晰物理解释性的同时编码较长距离的上下文交互。为突出并保留小目标特征，本文进一步引入自底向上的注意力调制机制，将浅层特征中更小尺度的精细细节融入更深层的高级语义特征中。我们在不同网络深度下开展了详尽的消融实验以验证各模块设计的有效性与效率，并在公开的 SIRST 数据集上与多种模型驱动方法及深度网络进行了对比。结果表明，所提网络在性能上显著优于竞争基线，且代码、预训练模型与预测结果均已开源。</p>
+          </div>
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 1：Introduction / 小目标特征稀缺与网络手术动机（PDF 第 1 页）</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">Also, most convolutional networks learn high-level semantic features by gradually attenuating the feature map size, making small targets easily being overwhelmed by surrounding background features in deep layers. This means that a specialized "network surgery" is essential for reliable detection performance.</div>
+            <div class="lang-pane">此外，大多数卷积网络通过逐步缩小特征图尺寸来学习高层语义特征，这使得小目标在深层中极易被周围背景特征淹没。这意味着针对性的“网络手术”对于获得可靠检测性能至关重要。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>attenuating the feature map size（缩小特征图空间尺寸）：指池化或步幅卷积带来的空间降采样 ｜ network surgery（网络手术）：针对弱小目标定制下采样步幅与跨层融合路径，而非直接套用通用骨干
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 2：Method / 循环移位加速与物理可解释性（PDF 第 3 页）</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">With this cyclic shift trick, we can reduce the computational cost to only 8HW subtractions for local difference measure on each feature map. For instance, with this trick, MPCM can be computed around 15% faster, from 2.67 FPS to 3.07 FPS.</div>
+            <div class="lang-pane">借助这种循环移位技巧，我们可以将每张特征图上局部差分度量的计算开销降至仅 8HW 次减法。例如，应用该技巧后，MPCM 的计算速度提升了约 15%，从 2.67 FPS 提高到 3.07 FPS。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>cyclic shift trick（循环移位技巧）：通过整张特征图环形平移替代大尺寸卷积核滑动 ｜ local difference measure（局部差分度量）：计算中心像素与其 8 个远距邻域的强度差
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 3：Experiments / 速度代价与极暗目标漏检剖析（PDF 第 8–9 页）</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">Although our ALCNet is around 10 times slower than the purely data-driven FPN due to the proposed local contrast measure layer, it is still among the fastest methods compared with model-driven methods... From Fig. 10 (a) and (b), it can be seen that the main reason is that the infrared small target is too dim. Besides, the small size of the target also causes its weight to be very small in the loss function, which is easily overwhelmed by the boundary error of larger targets during training.</div>
+            <div class="lang-pane">尽管受所提局部对比度度量层拖累，我们的 ALCNet 比纯数据驱动的 FPN 慢了约 10 倍，但与传统模型驱动方法相比仍属最快之列……从图 10(a) 和 (b) 可以看出，漏检的主要原因是红外小目标过于微弱；此外，目标尺寸极小也导致其在损失函数中的权重微乎其微，在训练期间极易被较大目标的边界误差所淹没。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>purely data-driven FPN（纯数据驱动特征金字塔网络）：不含物理局部对比度模块的标准深度基线 ｜ boundary error（边界误差）：在 2×2 极小目标上哪怕 1 像素标注偏移（变为 3×3）就会造成约 50% 的 IoU 误差
+          </div>
+          
+        </div>
+        
+      </article>
+      
+
+      <section class="card" id="quick-reads">
+        <h2 style="margin-top: 0;">⚡ 今日前沿速览（0 篇）</h2>
+        
+        <p style="color: var(--muted); margin: 8px 0 0;">今日其余新候选未达质量红线，按“宁缺毋滥”原则轮空速览，建议把精力集中在上方硬核精读与交互仿真。</p>
+        
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
