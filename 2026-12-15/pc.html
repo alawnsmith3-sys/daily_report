@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雷达前沿技术日报｜2026-12-15（电脑精读版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm: #ea580c;
+      --warm-soft: #fff7ed;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --surface: #131a27;
+      --surface-soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm: #f09c5a;
+      --warm-soft: #2a1d14;
+      --green: #58c987;
+      --green-soft: #12281e;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 16px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .layout {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 24px 60px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: 6px 0; }
+    .sidebar a { color: var(--text); display: block; padding: 4px 8px; border-radius: 6px; }
+    .sidebar a:hover { background: var(--surface-soft); text-decoration: none; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero-summary {
+      border-left: 5px solid var(--accent);
+      background: var(--surface);
+    }
+    .hero-summary h1 { margin: 0 0 8px; font-size: 24px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 16px; font-size: 13.5px; color: var(--muted); }
+    .tag {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    h2.sec-title {
+      font-size: 18px;
+      margin: 28px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .callout-blue { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    .callout-warm { background: var(--warm-soft); border-left: 4px solid var(--warm); }
+    .callout-green { background: var(--green-soft); border-left: 4px solid var(--green); }
+    .figure-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    [data-theme="dark"] .figure-box { background: var(--surface-soft); }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
+    [data-theme="dark"] .figure-box img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .figure-caption { font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: left; }
+    .mermaid-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--surface-soft); }
+    .formula-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 18px 0;
+      background: var(--surface-soft);
+    }
+    .formula-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .formula-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .formula-lead {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      margin: 8px 0 12px;
+    }
+    .formula-math {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 20px 24px;
+      border-radius: 10px;
+      overflow-x: auto;
+      text-align: center;
+      margin: 12px 0 14px;
+      font-size: 1.24em;
+      line-height: 1.9;
+    }
+    .formula-math .katex-display { margin: 0.2em 0; }
+    .step-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.85;
+    }
+    .step-badge {
+      flex-shrink: 0;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+    table.symbol-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table.symbol-table th, table.symbol-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.symbol-table th { background: var(--surface-soft); font-weight: 700; }
+    .sym-chip {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 1.06em;
+      white-space: nowrap;
+    }
+    .bilingual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 14px 0;
+    }
+    .lang-pane {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      font-size: 14.5px;
+    }
+    .lang-pane h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
+    }
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+    .takeaway-cell {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .takeaway-cell .tk-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .takeaway-cell.tk-pain .tk-label { color: var(--warm); }
+    .takeaway-cell.tk-gain .tk-label { color: var(--green); }
+    .primer-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .glossary-term {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .glossary-cue {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 3px 8px;
+      display: inline-block;
+    }
+    .demo-card {
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 16px 0 22px;
+      background: var(--surface-soft);
+    }
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .demo-guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0 12px;
+      font-size: 14px;
+    }
+    .demo-guide ol {
+      margin: 4px 0 0;
+      padding-left: 20px;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      display: block;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .vc-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      background: var(--surface-soft);
+    }
+    .vc-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .vc-what {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .vc-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 16px 0 22px;
+    }
+    [data-theme="dark"] .critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .critic-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .critic-origin {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .critic-list {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+    }
+    .critic-list li {
+      margin: 6px 0;
+    }
+    .critic-sub {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .pill-gold {
+      background: var(--warm-soft);
+      color: var(--warm);
+      border: 1px solid var(--warm);
+    }
+    .pill-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .bilingual-grid { grid-template-columns: 1fr; }
+      .takeaway-grid { grid-template-columns: 1fr; }
+      .vc-compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">📡 雷达前沿技术日报</span>
+      <span class="pill">2026-12-15｜电脑精读版</span>
+      <span style="font-size: 13px; color: var(--muted);">预计阅读 14 分钟</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">📚 归档首页</a>
+      <a class="btn" href="../kb.html">🔍 知识库</a>
+      <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>📑 本期精读大纲</h4>
+      <ul>
+        <li><a href="#summary">今日主线概览</a></li>
+        
+        <li><a href="#deep-1">精讲 1：低信噪比下基于统计模型的滚动轴承故障检测：重尾色噪声广义局部最优（GLO）检测器</a></li>
+        
+        <li><a href="#takeaway-1">↳ 30秒先抓重点</a></li>
+        
+        
+        <li><a href="#critic-1">↳ 🌶️ 二审挑刺泼冷水</a></li>
+        
+        
+        <li><a href="#primer-1">↳ 零基础场景补课</a></li>
+        
+        <li><a href="#visual-1">↳ 交互仿真与图解</a></li>
+        
+        <li><a href="#value-1">↳ 拿到怎么用（闭环）</a></li>
+        
+        <li><a href="#intuition-1">↳ 深入机理直觉</a></li>
+        <li><a href="#example-1">↳ 对照小算例</a></li>
+        <li><a href="#connect-1">↳ 雷达研究结合点</a></li>
+        <li><a href="#formula-1">↳ 公式与符号拆解</a></li>
+        <li><a href="#translate-1">↳ 中英对照翻译</a></li>
+        
+        <li><a href="#quick-reads">前沿速览（2 篇）</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <section class="card hero-summary" id="summary">
+        <h1>重尾色噪声低信噪比统计检测第一性原理：广义局部最优包络与雷达弱目标迁移</h1>
+        <div class="meta-row">
+          <span>📅 日期：2026-12-15</span>
+          <span>🧠 深度精讲：1 篇</span>
+          <span>⚡ 前沿速览：2 篇</span>
+        </div>
+      </section>
+
+      
+      <article class="card" id="deep-1">
+        <div class="meta-row">
+          <span class="pill">深度精讲 1</span>
+          
+          
+          <span class="pill">arXiv Preprint (Submitted to IEEE TSP)</span>
+          
+          
+          <span class="pill pill-green">💻 含开源代码</span>
+          
+          <span class="tag">相关度 ★★★★☆</span>
+          <span class="tag">重要性 ★★★★★</span>
+          
+          <span class="tag">低SNR检测</span>
+          
+          <span class="tag">重尾非高斯噪声</span>
+          
+          <span class="tag">广义局部最优检验(GLO)</span>
+          
+          <span class="tag">统计信号处理</span>
+          
+          <span class="tag">循环平稳检测</span>
+          
+        </div>
+
+        <h1 style="margin: 6px 0 4px; font-size: 24px;">低信噪比下基于统计模型的滚动轴承故障检测：重尾色噪声广义局部最优（GLO）检测器</h1>
+        <p style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Model-Based Rolling Bearing Fault Detection at Low SNRs</p>
+        <div class="meta-row">
+          <span>👤 Jonas Zschetzsche, Maximilian Weimar, Daniel Guger, Sebastian Schertler 等</span>
+          <span>🗓️ 2026-12-10</span>
+          <a href="https://arxiv.org/abs/2612.17033" target="_blank" rel="noopener">🔗 原文链接</a>
+          
+          <a href="https://arxiv.org/pdf/2612.17033.pdf" target="_blank" rel="noopener">📄 PDF 下载</a>
+          
+        </div>
+
+        <div class="callout callout-blue">
+          <strong>🎯 为什么今天精讲这篇：</strong>今天我们跳出“拼模块刷点”的套路，精读一篇从第一性原理推导的 13 页硬核统计检测预印本（JKU Linz 与 TU Wien 团队，已投 IEEE TSP，开源全部代码与实测工业数据集）。虽然其测试台是机械轴承振动监测而非射频雷达，但它解决的底层数学难题与雷达重尾海/地杂波下的低信杂比起伏目标（如微多普勒周期闪烁）检测完全同构：当微弱目标幅度和到达时间都随机抖动、且背景是带相关性又频发尖峰的重尾色噪声时，经典平方律/高斯检测器彻底失灵。本文把“似然边缘化 + 广义局部最优（GLO）检验 + 观测费雪信息惩罚 + 非负脉冲子空间”严丝合缝地推成了一套无需训练数据、仅需卷积与标量非线性就能跑的解析检测链，其得分限幅与费雪零均值算子可直接移植到雷达恒虚警与微动检测前端。
+        </div>
+
+        
+        <h2 class="sec-title" id="takeaway-1">⚡ 30 秒先抓重点（因果一眼看懂）</h2>
+        <div class="takeaway-grid">
+          <div class="takeaway-cell tk-pain">
+            <span class="tk-label">1. 老方法卡在哪里（痛点现场）</span>
+            <div>传统平方包络检测遇到重尾脉冲尖峰时，单点离群值被平方放大几十倍，瞬间冲垮底噪、淹没微弱周期目标。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">2. 这篇加了什么关键动作（核心加料）</span>
+            <div>预白化后用双曲正切限幅器压平尖峰，并减去观测费雪信息惩罚项构造广义包络，再投向非负周期脉冲子空间联合搜索。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">3. 拿到输出后下游怎么用</span>
+            <div>无需标注训练数据，直接输出全频带归一化检测统计量，同步自动锁定未知载频带宽、大幅压低强尖峰虚警，可迁移至重尾杂波微动雷达检测。</div>
+          </div>
+          <div class="takeaway-cell tk-gain">
+            <span class="tk-label">4. 最终换来的直观收益</span>
+            <div>强重尾仿真较平方包络具约 9~10 dB 优势；实测 52 s 过渡期全员失效（PD≤8%），拉长至 105 s 后早期检出率达 50%（对数基线 35%），高冲击下优势收窄。</div>
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="critic-1">🌶️ 独立二审挑刺与工程冷水（Red-Team Review）</h2>
+        <div class="critic-box">
+          <div class="critic-head">
+            <span class="critic-badge">审稿定性：统计推导扎实（跨领域强假设）</span>
+            <span class="critic-origin">📋 刊物与成色：arXiv 预印本 (13页，已投 IEEE TSP 尚无同行评审) · 机械轴承领域 · 含开源代码与单机实测数据</span>
+          </div>
+          <div><strong>⚠️ 致命局限与审稿人拷问：</strong></div>
+          <ul class="critic-list">
+            
+            <li>硬伤1（实数包络丢弃复数 IQ 相位，无法直接做雷达相干积累）：全套公式基于一维实数振动波形推导，Stage 1 直接对得分滤波输出取实数平方 (φ(z)*u[-n])²，属于非相干能量检波；若直接套用于脉冲多普勒雷达基带 IQ 数据或先取模再输入，会彻底损失慢时间多普勒相干积累增益，落地前必须在复数域重写圆对称重尾分布的 Wirtinger 复得分限幅器。</li>
+            
+            <li>硬伤2（百秒级超长稳态窗与毫秒级雷达 CPI 严重错配，短窗实测即失效）：论文极低 SNR 优势强依赖 104.9 s（N=2^18、约 414 个冲击周期）的超长平稳记录；哪怕在作者自己的实测轴承数据（Table III）中，窗口缩半至 52 s（过渡期第 35–59 天）时全员检出率立刻跌至 PD ≤ 8%（AUC 仅 0.64），26 s 记录更是完全失明。搜索雷达单次波束驻留仅数毫秒至数十毫秒且动目标存在距离徙动与多普勒漂移，无法直接套用百秒级周期积累。</li>
+            
+            <li>硬伤3（单通道“信号-噪声同路径 AR 着色”假设脆弱，且实测验证单薄）：Eq. (35) 得以将信道着色与预白化抵消的核心前提是目标信号与噪声共享同一 AR 传播路径，遇到不共路径的窄带射频干扰、海/地强杂波或近距地物泄漏时，单通道 AR 白化反而会误伤弱目标；同时，论文对内圈调制提出的双线性交替 FISTA（Algorithm 2）仅具双凸性、不保证全局最优，且实测仅包含 1 台吊机的单起未调制外圈故障，双线性分支在真实数据上尚未得到检验。</li>
+            
+            <li>硬伤4（30×5×200 网格盲搜难扛雷达实时板卡吞吐，且高幅冲击实测优势明显收窄）：三维网格含 30,000 个候选点，即使使用 FFT-FISTA 在 RTX A6000 GPU 上单条记录仍耗 66 ms（非调制）至 260 ms（调制），28 核 CPU 达 0.43 s~2.9 s，难以满足雷达 FPGA/DSP 毫秒级多距离门实时处理预算；此外仿真仅在宽松的 PFA=0.1 下评估，实测收紧到 PFA=0.01（仍远松于雷达常见的 10^-6~10^-4）并遇到超出局部弱信号假设的重尾强冲击后，GLO 相对廉价对数包络基线 LCgram 的领先幅度明显收窄（早期 AUC 0.92 vs 0.87，晚期均 0.95 持平）。</li>
+            
+          </ul>
+          <div class="critic-sub">
+            <strong>🧪 仿真诚实度审计：</strong>本期 sim.py 已采用严格整周期 N=16000（6.40 s、精确 100.0 个故障周期，1~5 次谐波零栅栏损失落于整数 FFT bin [100..500]）、共享同阶 AR(10) 预白化与独立 H0 门限标定确保基线公平，但相对原论文仍做了四项理想化简化：(1) 将载频 fc、带宽 B 与循环频率 ff 固定为已知真值，省略了原论文 30×5×200 全网格盲搜及由此引入的多重假设检验损失；(2) 记录长度由原论文 N=2^18（104.9 s、f_f=3.95 Hz）缩短至 N=16000（6.40 s）并将循环频率提至 15.625 Hz，使横轴 SNR 整体右移并改变了脉冲占空比；(3) 仅仿真凸优化的未调制外圈故障（脉冲基数 K'=32、FISTA 80 步），未验证非凸双线性交替 FISTA 内圈调制故障；(4) 严格假定信号与噪声共路径 AR(6) 着色、采用宽松虚警 PFA=0.1 且未注入独立窄带射频干扰或超底噪重尾强目标冲击——一旦遇到这些真实工况，GLO 的相对优势会明显收窄。
+          </div>
+          <div class="critic-sub">
+            <strong>🎯 极简行动指南（白嫖 vs 避坑）：</strong>读这篇只该白嫖它【用单调有界得分限幅 φ(z)=tanh(z/2) 减去观测费雪信息惩罚 φ'(z) 构造零均值抗重尾广义包络、并用解析 H0 协方差拉平多通道比较尺度】的第一性统计设计，千万别照搬它【丢弃复数 IQ 相位的实数非相干检波与百秒级平稳同路径着色假设】，也别在毫秒级雷达实时板卡上直接硬跑它的【30×5×200 三维网格双线性迭代盲搜】。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="primer-1">🛰️ 零基础场景补课：先看懂现场：微弱周期信号是怎么被“带尖峰的脏噪声”彻底埋死的？</h2>
+        <div class="primer-box">
+          
+          <p style="margin: 0 0 10px;">想象你在一条嘈杂的钢铁厂轨道吊机旁监测一颗大型轴承，或者用岸基雷达盯着狂风大浪的海面找一架低空旋翼无人机。不管是滚珠每隔固定周期碾过一道微小裂纹，还是无人机旋翼叶片周期性扫过雷达波束，真实目标发出的回波都不是教科书里规整的正弦波，而是一串“忽大忽小（幅度随机）、还略微忽早忽晚（时序抖动）”的微弱高频振荡脉冲。更要命的是，传感器收到这些微弱回波前，背景本身既带有强烈的频谱倾斜（专业上叫“色噪声”，像低频海浪或机身轰鸣占满能量），又会时不时爆出极强却毫无规律的孤立尖峰（专业上叫“重尾脉冲噪声”，像海浪拍碎产生的大毛刺或邻近钢板撞击的瞬间震动）。</p>
+          
+          <p style="margin: 0 0 10px;">如果套用传统检测流水线：先做一次去色白化，再挑一个窄带滤波器把共振频率滤出来，最后直接把波形“平方”取能量包络、做傅里叶变换看周期峰——一旦噪声里混进哪怕 1 个 10 倍甚至 20 倍标准差的毛刺尖峰，平方之后它的能量就会暴涨 100~400 倍！这个单点巨峰在频谱上会摊成一片极高的全频段白噪地板，把真正微弱却有规律的周期目标峰值完全盖死，导致要么漏报真目标，要么为了抓目标把门限调低而满屏虚警。</p>
+          
+          <p style="margin: 0 0 10px;">这篇论文的破局思路非常直观：既然微弱目标藏在“能量随时间周期性起伏”里，而孤立毛刺只占单个瞬间，那我们在做带通滤波之前，先给每个采样点过一道“柔性限幅门”——微弱信号原样放行，超大毛刺一律削平到 ±1；同时再扣掉一条“局部置信度基准线（观测费雪信息惩罚）”，让孤立毛刺因为周围没有连贯振荡而被压到零线以下，最后只去匹配那些能量非负、周期重复出现的脉冲串模板。</p>
+          
+          
+          <div class="glossary-grid">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">重尾色噪声 (Colored Heavy-Tailed Noise)</div>
+              <div>能量在频域分布不均（有色），且时域频繁冒出极端大毛刺尖峰（重尾）的恶劣背景噪声，常见于工业振动与强海杂波。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台顶部噪声切换按钮“Student-t ν=3（强尖峰重尾）”以及左上画布红线上突然冲顶的孤立高刺。</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">得分限幅器 (Score Function φ(z)=tanh(z/2))</div>
+              <div>从重尾分布负对数似然求导得出的软限幅曲线：小幅值时近乎线性保真，遇到十几倍标准差的巨型毛刺时平滑封顶在 ±1。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台视角②右图中的蓝色实线（对比灰色虚线高斯线性得分的无限暴涨与橙色点线 Student-t 得分的大信号折返）。</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">观测费雪信息惩罚 (Observed FI Penalty φ'(z))</div>
+              <div>随采样点局部幅值自适应变化的减法基准项，在纯噪声下把广义包络精准拉回零均值，并把孤立单点毛刺压到零线以下。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台视角②右图的绿色实线，以及视角①左图下层蓝色广义包络 y[n] 围绕零线平稳起伏而不向上漂移的效果。</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">非负周期脉冲子空间 (Non-Negative Pulse Subspace d=Φα≥0)</div>
+              <div>因为真实冲击的瞬时功率不可能为负，用一排等距移位的高斯窄脉冲模板以非负权重拟合包络，把分散在多阶谐波的能量锁回清晰周期峰。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台视角①左图下层紧贴周期冲击位置升起的粗绿色拟合脉冲曲线 d=Φα≥0。</div>
+              
+            </div>
+            
+          </div>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="visual-1">🧪 动手看懂：交互仿真演示与原理图解</h2>
+        
+        <div class="demo-card">
+          <div class="demo-head">
+            <div>
+              <span class="pill">仿真对比 / 机理实验台</span>
+              <strong style="font-size: 16.5px; margin-left: 8px;">重尾色噪声低 SNR 广义局部最优检测（GLO）交互实验台</strong>
+            </div>
+            <a class="btn" href="demos/glo_heavy_tail_lab.html" target="_blank" rel="noopener">⛶ 新窗口全屏演练</a>
+          </div>
+          <div style="font-size: 14.5px; color: var(--muted);">基于真实 Python 物理仿真（AR(6) 色噪声 + 同阶 AR(10) 预白化 + PFA=0.1 独立 H0 门限标定），直观对比高斯/Logistic/Student-t 三种底噪下 ICS2、LCgram、GLO-MH 与 GLO-PT 的包络、循环谱与蒙特卡洛检测率。</div>
+          <div class="demo-guide">
+            <strong>👀 推荐按这几步观察：</strong>
+            <ol>
+              
+              <li>第 1 步（默认 Student-t ν=3 @ -18 dB）：对比左图上层红色传统平方包络（被尖峰打乱）与下层蓝色广义包络+绿色非负脉冲拟合，再看右图循环谱 1~5 次谐波峰的悬殊差距（GLO-PT PD=99.4%、GLO-MH 95.0%、强基线 LCgram 52.8%，而 ICS2 仅 7.2%）。</li>
+              
+              <li>第 2 步（真实物理尖峰测试）：点击“注入额外强杂波尖峰 (+18σ)”按钮（后台为 Python 完整重算，非前端缩放），观察传统平方包络瞬间炸穿画布而 GLO 绿色周期脉冲几乎纹丝不动。</li>
+              
+              <li>第 3 步（物理诚实检验与失效边界）：先切回“高斯（理想基准）”并把 SNR 拖到 -21 dB，验证经典 ICS2（73.9%）在理想高斯下公平胜过 GLO-MH（63.3%）且紧咬 GLO-PT（79.4%）；再切视角②并向左拖到 -24 dB，观察连 GLO-PT 也会在极低信噪比下逼近虚警下界的真实边界。</li>
+              
+            </ol>
+          </div>
+          <iframe
+            class="demo-frame"
+            data-demo-id="glo_heavy_tail_lab"
+            src="demos/glo_heavy_tail_lab.html"
+            title="重尾色噪声低 SNR 广义局部最优检测（GLO）交互实验台"
+            style="height: 670px;"
+            loading="eager"
+          ></iframe>
+        </div>
+        
+
+        
+        <div class="figure-box">
+          <img src="figures/sim_envelope_anatomy.png" alt="Python 数值仿真：Student-t (ν=3) 重尾色噪声 @ -15 dB 下 GLO 广义包络四步机理拆解" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 1｜Python 数值仿真：Student-t (ν=3) 重尾色噪声 @ -15 dB 下 GLO 广义包络四步机理拆解：</strong>左上 (a) 对比了高斯线性得分（对尖峰无限放大）、Student-t (ν=3) 精确得分 4z/(3+z²)（高幅值折返归零导致高 SNR 失敏）与本文单调饱和 Logistic 得分 φ(z)=tanh(z/2) 及观测费雪惩罚 φ'(z)。右上 (b) 展示预白化后出现的 |z|=13.1 强尖峰彻底盖过微弱周期信号；左下 (c) 与右下 (d) 清楚展示传统平方包络被尖峰淹没，而 GLO 广义包络配合非负脉冲子空间精准锁定全部周期脉冲并点亮 1~5 次谐波峰。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/sim_pd_snr_honest.png" alt="Python 诚实蒙特卡洛仿真：三种色噪声下四大检测器 PD-SNR 曲线（PFA=0.1，同阶 AR 预白化）" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 2｜Python 诚实蒙特卡洛仿真：三种色噪声下四大检测器 PD-SNR 曲线（PFA=0.1，同阶 AR 预白化）：</strong>在 N=16000（严格 100.0 个整故障周期，1~5 次谐波落于精确 FFT bin [100..500] 消除任何栅栏损失）、180 次/点蒙特卡洛（260 次独立 H0 标定门限）的严格公平对比下：左图高斯色噪声 -21 dB 处经典 ICS2（73.9%）真实胜过 GLO-MH（63.3%）与 LCgram（58.3%）且紧咬 GLO-PT（79.4%），绝无劣化基线；中图 Logistic 色噪声下 ICS2 并未崩盘（-21 dB 为 55.6%、-18 dB 达 96.1%），GLO-PT（-21 dB 73.9%）与 GLO-MH（63.3%）取得稳健领先；右图强脉冲 Student-t ν=3 下，ICS2 才在 -21~-15 dB 彻底崩盘至 7.2%~11.7% 虚警底噪，而全程固定采用 Logistic 得分的 GLO-PT 在 -18 dB 达到 99.4%（GLO-MH 95.0%），领先强基线 LCgram（52.8%）约 2~3 dB、领先 ICS2 约 9~10 dB；左端 -26 dB 处全员共同滑落至 PFA 边界。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/fig1_real_world_table3.png" alt="原论文实测数据（Table III）：轨道吊机轴承早期弱故障（第 60–91 天，PFA=0.01）检出率 PD 对比" />
+          <div class="figure-caption">
+            
+            <strong>图 3｜原论文实测数据（Table III）：轨道吊机轴承早期弱故障（第 60–91 天，PFA=0.01）检出率 PD 对比：</strong>直接绘制原论文 Table III 在真实工业吊机轴承早期弱故障阶段（第 60–91 天，26 条 105 s 实测记录，PFA=0.01）的检测概率 PD：传统高斯类平方包络方法 RCC（0%）与 ICS2（4%）几乎完全失明，抗离群强基线 LCgram 达到 35%，而本文 GLO-MH（46%）与 GLO-PT（50%）均取得最高检出率并最早触发报警（第 70/71 天 vs LCgram 第 75 天）。必须诚实指出 Table III 与 Fig. 4 揭示的两项实测边界：(1) 在此前的过渡期（第 35–59 天、采样率 5 kHz、观测窗缩短为 T=52 s，24 条记录），包括 GLO-PT/GLO-MH 在内的全部方法均无法可靠检出（全员 PD≤8%，AUC 仅 0.52–0.64），更早的 26 s 记录更是完全不可分辨，直到第 60 天将观测窗拉长至 105 s 才显现稳定检出；(2) 相比纯仿真，实测中因个别强冲击违背极低 SNR 局部近似，GLO 相对 LCgram 的领先幅度明显收窄（晚期均达 95%）。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="value-1">⚙️ 核心闭环：为什么加它？拿到之后到底怎么用？</h2>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作一：用“得分限幅 + 观测费雪惩罚”替换裸平方检波，清洗重尾脉冲尖峰</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>从原始预白化序列 $z[n]$ 得到兼具抗尖峰限幅与局部零均值校准的广义数据包络 $y[n] = (\phi(z) * u[-n])^2 - (\phi'(z) * u^2[-n])$。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>老系统直接对带通输出做平方检波 $x_{\mathrm{bp}}[n]^2$，哪怕整个观测窗里只撞进 1 个强重尾尖峰（工业撞击或海杂波大毛刺），平方后能量暴涨上百倍，直接把后续所有谐波谱或积累门限顶爆。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>在 AR 预白化与稳健尺度归一后，仅增加两次逐样本标量非线性 $\tanh(z/2)$、$\tfrac{1}{2}\operatorname{sech}^2(z/2)$ 与一次额外卷积即可直接替代传统平方包络，下游无需改动任何 FFT 或检测门限接口。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>在我们的整周期零栅栏损失 Student-$t$ ($\nu=3$) 重尾色噪声仿真中，$-18\text{ dB}$ 处的检测率从经典平方包络 ICS2 的 $7.2\%$ 一举拉升至 GLO-MH 的 $95.0\%$、GLO-PT 的 $99.4\%$（同期抗尖峰强基线 LCgram 为 $52.8\%$）。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作二：用解析 $H_0$ 协方差归一化（Davies 标准化）公平盲搜未知共振频带/载频</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>由公式 (37) 闭式算出的纯噪声包络自相关 $r_y[k]$ 与功率谱 $P_y(f)$，将不同中心频率 $f_c$、不同带宽 $B$ 的候选通道统一标准化为同方差检验统计量 $\bar{T}_{\mathrm{LO}}$。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>传统峭度图（Kurtogram）或未归一化谱指标极易被某些天然能量波动大、或刚好混入单次脉冲干扰的频带骗走，导致选错解调频带而彻底丢失真正微弱目标。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>对预设候选网格（如论文中的 30 个中心频率 × 5 档带宽 × 200 个循环频率）并行计算标准化统计量 $\tilde{y}^\top \tilde{d} / \|\tilde{d}\|_2$ 并取全局最大 $T_{\mathrm{GLO}}$，实现“频带选择 + 目标检测”端到端联合最优。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>在论文 147 天真实钢厂轨道吊机轴承监测数据（$P_{FA}=0.01$）上，早期弱故障期（第 60–91 天）GLO-PT 取得 AUC $0.92$、$P_D=50\%$，比强基线 LCgram（AUC $0.87$、$P_D=35\%$）提前 4 天（GLO-MH 提前 5 天）稳定触发在线报警。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作三：用非负周期脉冲子空间约束（GLO-PT）替代无约束谐波求和，收紧微弱脉冲能量</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>满足物理非负约束 $d = \Phi \alpha \ge 0$ 的脉冲包络估计 $\hat{\alpha}$（通过循环卷积 FFT 加速的 FISTA 在低维参数空间求解，调制场景用交替双线性 FISTA）。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>传统多谐波求和（RCC/ICS2 及本文简版 GLO-MH）放开了包络可正可负的物理约束，既容易在高频噪声骤降处误给高频谐波过高权重，又丢失了多阶谐波相干叠加成窄脉冲的相位结构信息。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>若算力充裕（单条 104.9 s 记录在 RTX A6000 上仅需 0.066 s 非调制 / 0.26 s 调制），直接启用 GLO-PT 脉冲子空间；若需同时监控海量通道或追求毫秒级吞吐，则无缝降级为闭式 FFT 的 GLO-MH（GPU 仅 0.014 s，提速 5~20 倍）。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>即便在无重尾尖峰的纯高斯色噪声 $-21\text{ dB}$ 公平仿真下，GLO-PT（$79.4\%$）也能靠非负脉冲结构约束小幅反超经典高斯最优的平方包络多谐波 ICS2（$73.9\%$）约 $5.5$ 个百分点，并在 Logistic / Student-$t$ 下进一步拉大差距。</div>
+        </div>
+        
+        
+
+        <h2 class="sec-title" id="intuition-1">💡 深入机理直觉与架构流图</h2>
+        
+        <p>为什么以前大家做微弱循环平稳信号（比如早期轴承故障、或强杂波里的周期闪烁弱目标）检测，总是靠经验发明各种“××gram”指标，却很少直接套用雷达里最经典的广义似然比检验（GLRT）？根本卡点在于“双层不确定性”：第一，故障冲击本身不是确定波形，每次撞击的幅度随机、到来时刻还有微滑抖动（数学上是零均值随机过程 $\mathbb{E}[s]=0$，信息全藏在时变方差包络 $d[n] \ge 0$ 里）；第二，背景噪声既不是白噪声也不是高斯噪声，而是带相关性、爱爆尖峰的重尾色噪声。这两件事叠在一起，似然函数的闭式最大似然估计根本解不出来。</p>
+        
+        <p>这篇论文最漂亮的地方，是用统计检测理论里的两把经典手术刀把死结干净地切开了：第一刀是**似然边缘化 + 二阶局部最优展开（Locally Optimum Test）**——既然极低信噪比下信号幅值 $\theta \to 0$，就把边缘化后的似然比在 $\theta=0$ 处做泰勒展开。因为信号零均值，一阶导数（对应传统匹配滤波）自动为零，二阶导数立刻吐出一个只依赖信号协方差矩阵 $C_s = H D H^\top$ 的精妙二次型 $\operatorname{tr}\{(g g^\top - F) C_s\}$！这里 $g = -\nabla_x \log p_w$ 是噪声得分向量，$F = -\nabla_x^2 \log p_w$ 是观测费雪信息矩阵。</p>
+        
+        <p>第二刀是**AR 色噪声链式法则 + Logistic 单调限幅**：作者把色噪声建模为 AR 滤波器驱动的独立重尾序列 $z = A w$，发现只要 $z$ 选为重尾的 Logistic 分布，其得分函数 $\phi(z)=\tanh(z/2)$ 天生就是一个光滑单调的软限幅器——既能把重尾毛刺死死按在 $\pm 1$ 以内，又不像 Student-$t$ 得分那样在大信号时“折返归零”（redescending），从而保住了中高信噪比下的响应能力；更妙的是，减去观测费雪信息项 $\phi'(z) = \tfrac{1}{2}\operatorname{sech}^2(z/2)$ 与平方滤波器的卷积后，原本巨大的 $N \times N$ 矩阵迹直接退化成两条一维卷积相减（公式 36），在纯噪声下严格零均值，还顺手把单点毛刺压成了负值！</p>
+        
+        <p>最后，作者把“寻找未知载频/带宽/周期”纳入 Davies 广义局部最优（GLO）框架：用解析算出的纯噪声包络协方差 $C_y$ 做白化归一化，让所有候选频带站在同一把尺子上比拼；并进一步指出，传统谐波求和其实等价于扔掉了功率包络 $d \ge 0$ 的非负约束，于是构造了一组移位周期高斯脉冲基，把最大化统计量等价转化为可借 FFT 循环卷积加速的 FISTA 非负最小二乘问题（以及面向内圈载荷区调制的双线性交替 FISTA），彻底打通了“抗重尾预处理 → 频带盲选 → 周期检测”的理论闭环。</p>
+        
+        <ul>
+          
+          <li>【两阶段第一性原理统一】将随机幅度/抖动故障建模为零均值对角协方差 $C_s = H D H^\top$，经似然边缘化与二阶局部最优展开，自然导出“广义包络提取 + 子空间参数优化”两阶段架构，并揭示传统平方包络谱正是其高斯无约束特例。</li>
+          
+          <li>【抗尖峰且不折返的广义包络算子】基于 AR 色噪声与 Logistic 驱动假设导出 $y[n]=(\phi(z)*u[-n])^2 - (\phi'(z)*u^2[-n])$，兼顾 $\tanh(z/2)$ 对重尾尖峰的强限幅、单调不折返的高 SNR 保真，以及观测费雪信息项的逐样本局部零均值校准。</li>
+          
+          <li>【非负周期脉冲子空间与 FFT-FISTA 加速】用非负移位脉冲基 $d=\Phi\alpha\ge 0$（调制故障推广至双线性分解 $d=(\Phi_f\alpha_f)\odot(\Phi_m\alpha_m)$）保留脉冲相位与非负物理约束，并利用 Toeplitz 协方差与循环基结构将迭代压缩至低维参数空间的 FFT 循环卷积，GPU 单条 105 s 记录仅需 0.066 s（GLO-MH 仅 0.014 s）。</li>
+          
+        </ul>
+        <div class="mermaid-box">
+          <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
+          <pre class="mermaid">flowchart LR
+  A["原始色噪声观测 x[n]"] --> B["AR(m) 预白化 z[n]=a*x"]
+  B --> C1["得分限幅 φ(z)=tanh(z/2)"]
+  B --> C2["观测费雪 φ'(z)=0.5sech²(z/2)"]
+  C1 --> D1["带通匹配与平方 (φ*u[-n])²"]
+  C2 --> D2["平方滤波惩罚 φ'*u²[-n]"]
+  D1 --> E["相减得广义包络 y[n]"]
+  D2 --> E
+  E --> F1["快速版 GLO-MH: 解析 PSD 归一谐波和"]
+  E --> F2["精度版 GLO-PT: FISTA 拟合非负脉冲 d=Φα≥0"]
+  F1 --> G["Davies 网格极大化 max(fc,B,ff) → T_GLO"]
+  F2 --> G</pre>
+        </div>
+
+        <h2 class="sec-title" id="example-1">🧮 对照小算例（同一组数字跑两遍）</h2>
+        <div class="callout callout-warm">
+          <h3 style="margin-top: 0;">对照小算例：4 抽头匹配窗口里，老方法被单个 +10σ 尖峰打翻 vs GLO 把真目标保住、把尖峰压成负值</h3>
+          <p><strong>场景设定：</strong>设预白化标准化后的 4 抽头匹配滤波器为等权归一化核 $u = [0.5,\; 0.5,\; 0.5,\; 0.5]$（满足 $\sum_{k=0}^3 u[k]^2 = 1.0$）。现考察同一检测窗下的三个片段：片段 A 是持续 4 拍的微弱相干目标回波 $z_A = [1.2,\; 1.2,\; 1.2,\; 1.2]$；片段 B 是混入单个重尾脉冲毛刺的假警窗口 $z_B = [0.0,\; 0.0,\; 0.0,\; 10.0]$；片段 C 是纯背景微噪 $z_C = [0.2,\; -0.2,\; 0.2,\; -0.2]$。我们把同一组数字分别送入传统平方包络与本文公式 (36) 的 GLO 广义包络走一遍。</p>
+          <div class="step-list">
+            
+            <div class="step-card">
+              <span class="step-badge">Step 1</span>
+              <div style="flex: 1;">第 1 步（老方法 · 传统平方包络 $x_{\mathrm{bp}}^2 = (\sum u[k]z[k])^2$ 直接翻车）：对微弱真目标片段 A，$x_{\mathrm{bp},A} = 0.5\times(1.2+1.2+1.2+1.2) = 2.40$，平方包络为 $2.40^2 = 5.76$；而对单点毛刺片段 B，$x_{\mathrm{bp},B} = 0.5\times 10.0 = 5.00$，平方包络暴涨至 $5.00^2 = 25.00$！单点假毛刺的能量反超真目标 $25.00 / 5.76 = 4.34$ 倍，纯噪声片段 C 为 $0.00^2 = 0.00$。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 2</span>
+              <div style="flex: 1;">第 2 步（新方法 · 先算 Logistic 得分限幅 $\phi(z)=\tanh(z/2)$ 与观测费雪信息 $\phi'(z)=\tfrac{1}{2}(1-\phi(z)^2)$）：对片段 A 每个样本 $z=1.2$，有 $\phi(1.2)=\tanh(0.6)=0.5370$、$\phi'(1.2)=0.3558$；对片段 B，三个零样本 $\phi(0)=0,\;\phi'(0)=0.5000$，而 $+10.0$ 巨型毛刺被限幅至 $\phi(10.0)=\tanh(5.0)=0.9999$、$\phi'(10.0)=0.0001$；对片段 C，$\phi(\pm 0.2)=\pm 0.0997$、$\phi'(\pm 0.2)=0.4950$。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 3</span>
+              <div style="flex: 1;">第 3 步（新方法 · 代入公式 36 $y = (\sum u[k]\phi(z[k]))^2 - \sum u[k]^2\phi'(z[k])$）：微弱真目标片段 A 在 4 个抽头相干积累，第一项为 $(0.5\times 4\times 0.5370)^2 = 1.0741^2 = 1.1537$，减去费雪惩罚 $4\times 0.25\times 0.3558 = 0.3558$，得 $y_A = +0.7979$；而单点毛刺片段 B 第一项被死死压到 $(0.5\times 0.9999)^2 = 0.24995$，减去周围 3 个静默样本与毛刺本身贡献的费雪惩罚 $3\times 0.25\times 0.5000 + 0.25\times 0.00009 = 0.37502$，最终得 $y_B = 0.24995 - 0.37502 = -0.12507 \approx -0.1251$（直接压成负数！）；纯噪声片段 C 为 $0.0000 - 0.4950 = -0.4950$。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 4</span>
+              <div style="flex: 1;">第 4 步（Before vs After 胜负对照）：传统平方包络判出“假毛刺 $25.00 \gg$ 真目标 $5.76$”彻底误判；本文 GLO 广义包络输出“真目标 $+0.7979 > 0 >$ 假毛刺 $-0.1251 >$ 底噪 $-0.4950$”，把 4.34 倍的虚警怪物直接摁回零线以下。</div>
+            </div>
+            
+          </div>
+          <p style="margin-bottom: 0;"><strong>✅ 算完这步你该记住的直觉：</strong>得分限幅 $\tanh(z/2)$ 封死了单点毛刺的幅度上限，而观测费雪惩罚 $\phi'(z)*u^2$ 奖励多拍连贯共振、惩罚孤立单点突刺——二者联手让微弱相干目标在强重尾毛刺堆里反客为主。</p>
+        </div>
+
+        <h2 class="sec-title" id="connect-1">🔬 和我的雷达目标检测研究怎么结合？</h2>
+        <div class="callout callout-green">
+          <p><strong>直接关联点：</strong>与你主攻的“重尾海/地杂波低信杂比弱小目标检测”和“统计检测器与深度学习融合”高度契合：雷达面对慢速无人机旋翼/直升机叶片微多普勒周期闪烁、或强海尖峰杂波下的随机起伏（Swerling）弱目标时，核心数学模型都是“随机幅相微弱目标 + 相关重尾杂波”，公式 (36) 的得分限幅 + 费雪惩罚算子是极具迁移价值的无参统计前端。</p>
+          <p><strong>模块迁移改造思路：</strong></p>
+          <ul>
+            
+            <li>复数 IQ 雷达迁移（Complex GLO-CFAR / 微动检测）：保留复数基带相位，将实数 Logistic 得分 $\tanh(z/2)$ 推广为复数圆对称重尾分布（如复 Student-$t$ / 复 K 分布或复广义高斯）的径向复得分限幅器 $\phi(z) = \psi(|z|)\frac{z}{|z|}$，在脉冲压缩/多普勒相干积累前压平海杂波尖峰且不破坏相位线性度。</li>
+            
+            <li>模型-数据双驱动深度检测器（Learnable GLO Layer）：把公式 (36) 中的 $(\phi(\cdot), \phi'(\cdot), u[n])$ 改造成可微的轻量物理前置层嵌入 RD 谱或时频检测网络前端——固定单调有界限幅结构并仅微调尺度与等效带通核，既防止神经网络在强杂波尖峰下梯度爆炸，又避免纯黑箱 CNN 死记特定杂波背景。</li>
+            
+            <li>多帧慢时间周期/微动检测（取代朴素非相干积累）：在低 SNR 无人机旋翼或海面漂浮小目标慢时间序列中，用 GLO 广义包络 + 非负脉冲子空间取代常规平方律非相干积累，可在重尾海尖峰背景下自动联合搜索最优多普勒频带与微动重复周期。</li>
+            
+          </ul>
+          <p><strong>复现 / 对比基线踩坑提醒：</strong>直接搬进雷达系统有 3 个大坑必须先避开：(1) 本文针对实数 1D 振动信号推导，若对雷达复数 IQ 先取模再套用会直接损失相干多普勒相位增益，必须先改写为复数 Wirtinger 得分形式；(2) 论文依赖 104.9 s 超长记录（$2^{18}$ 采样点、数百个周期）实现极低 SNR 积累，而搜索雷达单次驻留 CPI 往往只有几毫秒到几十毫秒（数十个脉冲），跨帧积累前必须先处理距离徙动与多普勒漂移；(3) 论文假设信号与噪声经过同一 AR 通道着色，若雷达面临独立于目标回波路径的窄带射频干扰或近距强杂波泄漏，白化滤波会顺带削弱目标能量，需改为多通道空时白化（STAP/收缩协方差）。</p>
+          <p style="margin-bottom: 0;"><strong>🚀 1 小时最小验证小实验：</strong>用 Python 生成一组 64 脉冲 × 256 距离门的模拟相干雷达数据：背景叠加 AR 相关 + K 分布（低形状参数 $\nu=0.5\sim 1.5$）重尾海杂波，在第 128 距离门植入一个带随机起伏和周期微多普勒闪烁的 $-12\text{ dB}$ 弱目标；对比 (a) 标准 CA/OS-CFAR、(b) 经典匹配滤波平方律非相干积累、(c) 复径向软限幅 $\tanh(|z|/2)\frac{z}{|z|}$ + 费雪零均值广义包络积累，在 100 次蒙特卡洛下绘制 $P_{FA}=10^{-3}$ 时的 $P_D$ 曲线，1 小时即可验证该算子在雷达重尾海杂波中的真实增益与失效边界。</p>
+        </div>
+
+        <h2 class="sec-title" id="formula-1">📐 核心公式逐符号拆解</h2>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">二阶局部最优检测统计量与广义数据包络定义（Eq. 18 & 21）</span>
+            <span class="pill">公式 1</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>对零均值随机弱信号在 $\theta=0$ 处做二阶似然展开后，检验统计量优雅地化为“从数据提取的广义包络 $\mathbf{y}$”与“待匹配的周期能量模板 $\mathbf{d}$”的内积，且减去观测费雪信息 $\mathbf{F}$ 自动保证纯噪声期望为零。</div>
+          <div class="formula-math">$$ \begin{aligned} T_{\mathrm{LO}} &= \operatorname{tr}\!\left\{\left(\mathbf{g}\mathbf{g}^\top - \mathbf{F}\right)\mathbf{C}_s\right\} = \mathbf{y}^\top \mathbf{d} \\ \mathbf{y} &= \operatorname{diag}\!\left\{\mathbf{H}^\top(\mathbf{g}\mathbf{g}^\top - \mathbf{F})\mathbf{H}\right\} \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\mathbf{g} = -\nabla_{\mathbf{x}} \log p_{\mathbf{w}}(\mathbf{x})$</span></td><td>背景噪声负对数似然梯度，即得分向量（Score Vector），维度 $(N,)$</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathbf{F} = -\nabla_{\mathbf{x}}\nabla_{\mathbf{x}}^\top \log p_{\mathbf{w}}(\mathbf{x})$</span></td><td>观测费雪信息矩阵（Observed Fisher Information），维度 $(N, N)$</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathbf{C}_s = \mathbf{H}\mathbf{D}\mathbf{H}^\top$</span></td><td>随机微弱信号的协方差分解，$\mathbf{H}$ 为带通滤波矩阵，$\mathbf{d}=\operatorname{diag}(\mathbf{D})\ge 0$ 为待估信号平方包络</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathbf{y}$</span></td><td>广义数据包络向量，维度 $(N,)$，在纯噪声 $H_0$ 下严格满足 $\mathbb{E}[\mathbf{y}]=\mathbf{0}$</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">AR 重尾色噪声的 Logistic 得分限幅器与费雪非线性（Eq. 32 & 33）</span>
+            <span class="pill">公式 2</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>选择重尾 Logistic 驱动噪声后，所有重尾抗尖峰非线性都化为极简标量函数：小信号走线性区保真，大尖峰走饱和区削峰，同时高 SNR 强信号不会像 Student-$t$ 得分那样被错误压回零。</div>
+          <div class="formula-math">$$ \begin{aligned} \phi(z[n]) &= \tanh\!\left(\frac{z[n]}{2}\right) \\ \phi'(z[n]) &= \frac{1}{2}\operatorname{sech}^2\!\left(\frac{z[n]}{2}\right) \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$z[n] = (a * x)[n]$</span></td><td>经 AR($m$) 预白化并按稳健尺度标准化后的样本序列</td></tr>
+              
+              <tr><td><span class="sym-chip">$\phi(z[n])$</span></td><td>标量得分函数，取值有界于 $(-1, 1)$ 且单调递增，避免高幅值折返归零</td></tr>
+              
+              <tr><td><span class="sym-chip">$\phi'(z[n])$</span></td><td>得分函数导数（观测费雪信息标量核），在 $z=0$ 处取最大值 $0.5$，遇大尖峰 $|z|\gg 1$ 时趋近于 $0$</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">广义数据包络一维卷积闭式（Eq. 36）</span>
+            <span class="pill">公式 3</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>避开任何 $N \times N$ 大矩阵运算，只用两条一维 FFT 卷积相减就能在线性对数复杂度内算出抗重尾脉冲的零均值广义数据包络。</div>
+          <div class="formula-math">$$ y[n] = \bigl(\phi(z[n]) * u[-n]\bigr)^2 - \bigl(\phi'(z[n]) * (u[-n])^2\bigr) $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$u[n] = \frac{1}{\sigma} e^{-\pi B n}\cos(2\pi f_c n)$</span></td><td>合并了共振响应与预白化抵消效应后的等效带通冲激响应（$n \ge 0$）</td></tr>
+              
+              <tr><td><span class="sym-chip">$(\phi(z) * u[-n])^2$</span></td><td>稳健化平方包络项：先得分限幅、再做带通匹配滤波、最后平方</td></tr>
+              
+              <tr><td><span class="sym-chip">$\phi'(z) * (u[-n])^2$</span></td><td>观测费雪信息惩罚项：用滤波核平方平滑局部费雪置信度并做减法校准</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">Davies 标准化广义局部最优统计量与非负最小二乘等价（Eq. 24 & 47）</span>
+            <span class="pill">公式 4</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>把不同频带的候选统计量除以各自的纯噪声标准差拉平起跑线，并证明“最大化非负脉冲投影”严格等价于带非负约束的加权最小二乘，可用 FFT 加速的 FISTA 快速求解。</div>
+          <div class="formula-math">$$ \begin{aligned} T_{\mathrm{GLO}} &= \max_{\boldsymbol{\eta}} \frac{\tilde{\mathbf{y}}^\top \tilde{\mathbf{d}}}{\|\tilde{\mathbf{d}}\|_2} \quad \text{s.t. } \mathbf{d} = \mathbf{\Phi}\boldsymbol{\alpha} \ge \mathbf{0} \\ \hat{\boldsymbol{\alpha}} &= \arg\min_{\boldsymbol{\alpha} \ge \mathbf{0}} \left\|\mathbf{C}_y^{-1/2}\mathbf{y} - \mathbf{C}_y^{1/2}\mathbf{\Phi}\boldsymbol{\alpha}\right\|_2^2 \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\tilde{\mathbf{y}} = \mathbf{C}_y^{-1/2}\mathbf{y},\; \tilde{\mathbf{d}} = \mathbf{C}_y^{1/2}\mathbf{d}$</span></td><td>按纯噪声包络解析协方差 $\mathbf{C}_y$（Eq. 37）白化后的观测与模板向量</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathbf{\Phi}$</span></td><td>移位周期高斯脉冲基矩阵（维度 $N \times K'$），所有元素非负</td></tr>
+              
+              <tr><td><span class="sym-chip">$\boldsymbol{\eta} = [\boldsymbol{\alpha}^\top, f_f, f_c, B]^\top$</span></td><td>全部未知信号冗余参数（脉冲权重、故障循环频率、载频、带宽）</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="translate-1">📖 原文核心段落中英对照翻译</h2>
+        <div class="bilingual-grid">
+          <div class="lang-pane">
+            <h4>English Abstract</h4>
+            <p>Detecting faults in rolling bearings as early as possible is a central problem in industrial condition monitoring. Deriving optimal or near-optimal end-to-end detectors from first principles is challenging: Fault signals are inherently stochastic, with timing jitter and amplitude fluctuations, and the background noise is heavy-tailed. In addition, many parameters are unknown, including the carrier frequency band, the load zone shape, and the noise coloration. Existing solutions, most notably envelope analysis and its variants, are typically motivated by general statistical indicators, such as cyclostationary measures and kurtosis, rather than formal hypothesis testing. In this work, we derive a model-based detector for early-stage rolling bearing faults by combining likelihood marginalization with the generalized locally optimum test. The resulting detector naturally separates into two stages: generalized envelope extraction and parameter optimization, revealing strong parallels to conventional envelope analysis. Crucially, this framework not only provides a principled approach to carrier frequency band selection, a longstanding challenge in this field, but also enables flexible signal envelope parameterization and optimization. Experiments with synthetic and real-world data show that the performance of our detector surpasses that of conventional envelope analysis approaches, while remaining interpretable and computationally efficient.</p>
+          </div>
+          <div class="lang-pane">
+            <h4>中文精译摘要</h4>
+            <p>尽早检测出滚动轴承的早期故障是工业状态监测的核心问题。从第一性原理推导最优或近最优的端到端检测器充满挑战：故障信号本质上是随机的，伴随到达时序抖动（timing jitter）与幅值起伏，且背景噪声呈重尾分布（heavy-tailed）；此外，载波共振频带、载荷区形状与噪声着色特性等诸多参数均未知。现有方法（最典型的是包络分析及其变体）大多基于循环平稳度量或峭度等启发式统计指标，而非严谨的假设检验。本文通过结合似然边缘化（likelihood marginalization）与广义局部最优检验（generalized locally optimum test, GLO），推导了一种面向早期滚动轴承故障的模型驱动检测器。所得到的检测器自然解耦为两个阶段：广义包络提取与参数优化，与传统包络分析呈现出深刻的结构对应。尤为关键的是，该框架不仅为这一领域长期悬而未决的载波解调频带选择提供了第一性原理指导，还支持灵活的信号包络参数化与优化。在合成数据与工业实测数据上的实验表明，本检测器的性能超越了现有主流包络分析方法，同时保持了良好的物理可解释性与计算高效性。</p>
+          </div>
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 1：Introduction / 与雷达统计检测的同源关系（Page 1）</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">In fields such as radar and telecommunications, signals are often engineered to adhere to structured models, facilitating the derivation of signal detectors from the basic principles of hypothesis testing. Even when dealing with non-Gaussian distributions for which closed-form solutions are elusive, one can resort to the locality assumption (low signal-to-noise ratio (SNR)) to derive score-based tests, such as the locally optimum (LO) test or the Rao test.</div>
+            <div class="lang-pane">在雷达与通信等领域，信号通常被设计为遵循结构化模型，从而便于从假设检验的基本原理出发推导信号检测器。即便面对难以求得闭式解的非高斯分布，也可以借助局部性假设（低信噪比条件）推导出基于得分函数的检验方法，例如局部最优（LO）检验或 Rao 检验。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Composite hypothesis testing（复合假设检验）：当待测目标强度、频率、杂波参数等未知时构造检测统计量的理论框架 ｜ Locally optimum (LO) test（局部最优检验）：在信号幅值趋近于零（极低 SNR）处对似然比做泰勒展开得到的渐近最优得分检测器
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 2：Section II-E / 广义数据包络物理含义（Page 5）</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">The first part can be interpreted as a squared envelope (prewhitening, bandpass filtering, and squaring) with the addition of score-transforming the data, which optimally accounts for outliers attributed to a heavy-tailed noise distribution in the weak signal regime. The second part acts as a penalty term, zero-meaning (under H0) y[n] by the correlated, observed FI-transformed data, which can be interpreted as a measure of confidence.</div>
+            <div class="lang-pane">第一部分可以理解为在传统平方包络（预白化、带通滤波与平方）的基础上增加了数据得分变换，从而在弱信号区间最优地应对重尾噪声分布带来的离群尖峰；第二部分则充当惩罚项，利用滤波后的观测费雪信息（FI）变换数据使广义包络 y[n] 在纯噪声假设 H0 下严格零均值，可直观地视为一种局部置信度度量。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Observed Fisher information（观测费雪信息）：负对数似然的二阶导数，衡量当前样本位置对参数微扰的局部敏感度/置信度 ｜ Redescending score function（折返型得分函数）：如 Student-t 得分，在输入幅值过大时重新衰减回零，可能导致高 SNR 强脉冲漏检
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 3：Section III-C / 实测工业数据上优势收窄的诚实复盘（Page 9）</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">Compared to the simulation study, the advantage of the GLO detectors over the reference methods is smaller on the real-world data. We attribute this to deviations from our low SNR assumption. The fault signal is more heavy-tailed than Gaussian, which favors logarithmic compression as in the LCgram, and individual fault impulses can exceed the noise level, so that the weak signal assumption of the local test does not hold perfectly.</div>
+            <div class="lang-pane">与仿真研究相比，GLO 检测器在真实工业数据上相对于参考方法的领先幅度有所收窄。我们将其归因于实际工况偏离了低信噪比局部假设：真实故障信号本身比高斯分布更具重尾特征（这有利于 LCgram 这类对数压缩方法），且个别故障冲击幅值会超过噪声水平，导致局部检验的弱信号假设不再完美成立。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>LCgram（对数循环包络谱）：对解析带通信号取对数幅值后再算循环谐波谱的强抗尖峰基线方法 ｜ Weak signal assumption（弱信号假设）：LO 检验要求信号幅值远小于噪声尺度（θ → 0），若单次脉冲突刺已超过底噪，高阶项不可忽略
+          </div>
+          
+        </div>
+        
+      </article>
+      
+
+      <section class="card" id="quick-reads">
+        <h2 style="margin-top: 0;">⚡ 今日前沿速览（2 篇）</h2>
+        
+        <div class="quick-grid">
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">雷达/声呐抗多普勒波形设计（Tier-A 正式期刊）</span>
+              <span class="tag">Signal Processing (Elsevier)</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">基于双曲调频（DHFM）上下扫频波形的高精度距离-速度解耦估计</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Accurate speed and range estimation from dual hyperbolic frequency modulated signals</div>
+            <p style="font-size: 14px; margin: 6px 0;">针对传统线性调频（LFM）在高速目标大带宽/大时间带宽积下存在距离-多普勒耦合及匹配滤波峰值衰减的问题，本文推导了上下双曲调频（DHFM）波形在宽带多普勒缩放下的闭式匹配滤波响应，利用双峰时延差直接解耦出目标速度与距离；在空气声呐仿真中，扫描速率 k>5000 时测速误差低于 0.05 m/s（速度至 100 m/s），SNR 低至 -15 dB 时测距误差仍优于 0.2 m。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>双曲调频（HFM）天然具有多普勒不变性，在宽带太赫兹/高速高机动目标雷达脉冲压缩中，利用上下 HFM 对解耦距离-速度是绕开 LFM 距离-多普勒斜脊耦合的经典强武器（注：本文实验基于空气声呐仿真，向高速微波雷达迁移时需核查时间带宽积与宽带缩放比）。</p>
+            <a href="https://doi.org/10.1016/j.sigpro.2026.110791" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (doi:10.1016/j.sigpro.2026.110791)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">前沿小目标深度学习架构（顶会录用）</span>
+              <span class="tag">AAAI 2027 (Accepted, 19 pages)</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">DAMoE-DETR：面向密度异质微弱小目标检测的密度路由混合专家特征变换</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">DAMoE-DETR: Adaptive Mixture-of-Experts Feature Transformation for Density-Heterogeneous Tiny Object Detection</div>
+            <p style="font-size: 14px; margin: 6px 0;">远距航拍场景同时存在密集簇群小目标（需小感受野避免邻近目标粘连）和稀疏纯背景孤立小目标（需大上下文抑制虚警）。本文不再仅把密度图当加权掩码，而是将其改造为稀疏混合专家（MoE）路由信号，在编码器内按局部密度动态选择不同卷积核感受野专家，并在解码前用密度先验调制记忆投影与查询分配；在 AI-TOD-v2 上较强基线 D-FINE-S 提升 5.5 AP（达 34.5 AP / 70.2 AP50），VisDrone 达 38.7 AP。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>“密集目标区切小感受野防遮蔽、稀疏杂波区切大感受野压虚警”与雷达 CFAR 在多目标近邻遮蔽（需窄局部参考）vs 均匀强杂波背景（需大参考窗稳估计）中的核心矛盾完全一致，密度路由 MoE 思路可直接启发自适应 RD 谱小目标检测网络。</p>
+            <a href="https://arxiv.org/abs/2612.18621" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.18621)</a>
+          </div>
+          
+        </div>
+        
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
