@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>摸鱼日报｜2026-12-15（手机版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffaf3;
+      --card: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --header-bg: linear-gradient(135deg, #ea580c, #f59e0b);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --card: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --header-bg: linear-gradient(135deg, #2a190e, #3d2413);
+      --nav-bg: rgba(27, 22, 19, 0.95);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.74;
+    }
+    a { color: var(--accent); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); }
+    .portal-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 6px 14px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .portal-bar a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .portal-bar a.active { background: var(--accent-soft); color: var(--accent); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 16px 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0; font-size: 20px; line-height: 1.35; }
+    .header-sub { margin-top: 4px; font-size: 13px; opacity: 0.92; }
+    .container { max-width: 680px; margin: 0 auto; padding: 12px 12px 92px; }
+    .filter-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 12px 2px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(234, 88, 12, 0.05);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; }
+    .badge-insane { background: #fef3c7; color: #b45309; }
+    .badge-lol { background: #ffe4e6; color: #be123c; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); }
+    .badge-hn { background: #ffedd5; color: #c2410c; text-decoration: none; }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; }
+    .card h3 { margin: 4px 0 4px; font-size: 18px; line-height: 1.42; }
+    .card h3 a { color: var(--text); text-decoration: none; }
+    .card h3 a:hover { color: var(--accent); }
+    .media-wrap {
+      margin: 10px 0 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 215px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 215px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 7px 11px;
+      border-radius: 0 9px 9px 0;
+      font-size: 14.2px;
+      font-weight: 600;
+      margin: 8px 0 10px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 14.5px;
+    }
+    .facts-box ul, .facts-fold ul { margin: 4px 0 0; padding-left: 18px; }
+    .facts-box li, .facts-fold li { margin: 3px 0; }
+    .facts-fold {
+      margin: 8px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+    }
+    .facts-fold summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+    .detail-body { margin: 10px 0; font-size: 15.5px; }
+    .detail-body p { margin: 6px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 11px 13px;
+      font-size: 14.8px;
+      margin-top: 10px;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 11px;
+      gap: 8px;
+    }
+    .link-btn {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .share-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pager-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 0 8px;
+    }
+    .pager-btn {
+      flex: 1;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12px;
+    }
+    .bottom-nav a { color: var(--muted); text-decoration: none; text-align: center; padding: 3px 6px; }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <nav class="portal-bar" aria-label="日报矩阵导航">
+    <a class="" href="https://alawnsmith3-sys.github.io/daily_report/index.html">📡 雷达早报</a>
+    <a class="" href="https://alawnsmith3-sys.github.io/daily_report/course/index.html">🧠 机理微课</a>
+    <a class="active" href="https://alawnsmith3-sys.github.io/daily_report/moyu/index.html">🐟 摸鱼日报</a>
+    <a class="" href="https://alawnsmith3-sys.github.io/daily_report/horizon/index.html">🔭 视野晚报</a>
+  </nav>
+
+  <header class="header">
+    <div class="header-top">
+      <span>2026-12-15 · 约 8 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a href="../index.html">🔍 归档</a>
+        <a href="pc.html">💻 电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>🐟 摸鱼日报</h1>
+    <div class="header-sub">外网一手信源整合 · 赛博奇闻整活与 AI 模型锐评 · 共 11 条</div>
+  </header>
+
+  <main class="container">
+    <div class="filter-scroll" role="toolbar" aria-label="情绪与栏目快筛">
+      <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)">全部 (11)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'moyu_wild', this)">🎪 摸鱼奇观 (6)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)">🤖 AI 模 (5)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '卧槽好逆天', this)">⚡ 卧槽好逆天</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '哈哈哈哈哈', this)">🤣 哈哈哈哈哈</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '哦豁有意思', this)">👀 哦豁有意思</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '卧槽这啥', this)">🤯 卧槽这啥</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '大受震撼', this)">🧠 大受震撼</button>
+    </div>
+
+    <section class="col-section" data-col-section="moyu_wild">
+      <div class="col-title" id="col-moyu_wild">
+        <span>🎪 摸鱼奇观大赏</span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">6 条</span>
+      </div>
+      <article class="card" data-col="moyu_wild" data-tag="卧槽好逆天">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-insane">⚡ 卧槽好逆天</span>
+          <span class="badge badge-entity">过劳 DevOps 与神级运维</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50892994" target="_blank" rel="noopener">💬 HN ↗</a>
+        </div>
+        <h3><a href="https://thedailywtf.com/articles/rm-rf-employment" target="_blank" rel="noopener">1. 周末加班手滑 rm -rf 删掉八成代码库，运维贴心恢复了“删完后”的备份</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">The Daily WTF（绝世屎山）· 2026-12-14</div>
+
+        <div class="media-wrap">
+          <a href="https://thedailywtf.com/articles/rm-rf-employment" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/a/a3/Old_White_Beveled_Keyboard_Delete_Key.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled" alt="周末加班手滑 rm -rf 删掉八成代码库，运维贴心恢复了“删完后”的备份" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 同事周五全去开圣诞派对，他留守连肝整个周末，敲完回车才发现 Linux 删文件实在太快了。</div>
+
+          <div class="detail-body">
+            <p>一位匿名开发者在 The Daily WTF 投稿了十年前的社死实录：刚转正不久的他被迫兼职 DevOps 管 GitLab 和构建机，一时头铁想把全套环境迁上 Kubernetes。结果彻底玩脱，同事周五都去参加圣诞派对，他硬着头皮连熬整个周末只顾吃饭和睡觉。再次重换自签名证书时，肌肉记忆顺手敲下 rm -rf *，等他察觉命令跑得比平时多卡了几秒、狂拍 Ctrl+C 时，全司价值估算数百万欧元的 80% 代码库已经原地蒸发。</p>
+            <p>他绝望地把磁盘设成只读并群发坦白邮件。周一清晨老板急眼了，号召大家翻出换瘦客户端前淘汰的老台式机抢救本地仓库，结果老机器早就被扔的扔、格的格。最后只能求运维调备份，他还再三叮嘱“务必恢复删库前的最后一版”——结果一脸懵逼的运维反手就把“刚删完之后”的空壳备份给还原了。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>手滑 rm -rf 只能算初级工伤，精准挑中删库后快照还原才是真正的团队默契——这哪是数据灾备，这是怕你没删干净特意帮你做了个双重确认。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://thedailywtf.com/articles/rm-rf-employment" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="⚡ 卧槽好逆天"
+            data-headline="周末加班手滑 rm -rf 删掉八成代码库，运维贴心恢复了“删完后”的备份"
+            data-comment="手滑 rm -rf 只能算初级工伤，精准挑中删库后快照还原才是真正的团队默契——这哪是数据灾备，这是怕你没删干净特意帮你做了个双重确认。"
+            data-url="https://thedailywtf.com/articles/rm-rf-employment"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="哈哈哈哈哈">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-lol">🤣 哈哈哈哈哈</span>
+          <span class="badge badge-entity">Epic Games / 《堡垒之夜》</span>
+        </div>
+        <h3><a href="https://aftermath.site/fortnite-ai-paranoia/" target="_blank" rel="noopener">2. Epic 宣布 All in AI 后，《堡垒之夜》玩家把枪烂卡顿全赖给 Claude</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Aftermath（游戏乐子）· 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://aftermath.site/fortnite-ai-paranoia/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://storage.ghost.io/c/30/f5/30f5b1bb-84ee-4c26-b446-fb9a5e512994/content/images/size/w1200/2026/12/Screenshot-2026-12-14-at-1.50.34---PM-1.png" alt="Epic 宣布 All in AI 后，《堡垒之夜》玩家把枪烂卡顿全赖给 Claude" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 玩家集体患上 AI 被害妄想症，Epic 副总裁亲自下场硬刚的理由更是让人绷不住。</div>
+
+          <div class="detail-body">
+            <p>《堡垒之夜》新赛季上线叠加 Epic 刚刚用 Vibe Coding 搓出新版启动器，CEO Tim Sweeney 干脆在社交媒体高调表态公司“All in AI”。结果彻底点爆了 Reddit 玩家社区的 AI 被害妄想症：如今板块里随手一刷，新霰弹枪手感怪、贴图穿模、UI 报错、字体难看，甚至有人自己打不过对手，统统先甩锅一句“肯定是 Claude 干的”。</p>
+            <p>眼看舆论失控，Epic 高管团选择亲自上阵对线，效果却堪称火上浇油：Sweeney 周末吹捧 GPT-6.3 Astra 时顺嘴放话“凡是 Blender 用得比我好的都算精英阶层”；COO Daniel Vogel 坚持宣称 AI 正在“解放而非扼杀创造力”；最离谱的是副总裁 Mark Rein，他捍卫公司 AI 路线的核心论据竟然浓缩成了一句——“我号里的《堡垒之夜》皮肤比你们这帮喷子多”。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>Claude 坐在机房里风评被害：写代码背锅就算了，连玩家夕阳红枪法打空霰弹枪都要怪它。至于副总裁亮皮肤库存压阵这招，建议下次财报会直接比谁氪金段位高。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://aftermath.site/fortnite-ai-paranoia/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="🤣 哈哈哈哈哈"
+            data-headline="Epic 宣布 All in AI 后，《堡垒之夜》玩家把枪烂卡顿全赖给 Claude"
+            data-comment="Claude 坐在机房里风评被害：写代码背锅就算了，连玩家夕阳红枪法打空霰弹枪都要怪它。至于副总裁亮皮肤库存压阵这招，建议下次财报会直接比谁氪金段位高。"
+            data-url="https://aftermath.site/fortnite-ai-paranoia/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="卧槽好逆天">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-insane">⚡ 卧槽好逆天</span>
+          <span class="badge badge-entity">Meta / Project Vellum</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50892832" target="_blank" rel="noopener">💬 HN (1) ↗</a>
+        </div>
+        <h3><a href="https://www.404media.co/this-is-how-meta-planned-to-buy-and-destroy-millions-of-books-to-train-ai/" target="_blank" rel="noopener">3. 法庭文件曝 Meta 德州拆书计划：雇外包大军切脊扫完销毁 300 万本书</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">404 Media（赛博奇闻）· 2026-12-14</div>
+
+        <div class="media-wrap">
+          <a href="https://www.404media.co/this-is-how-meta-planned-to-buy-and-destroy-millions-of-books-to-train-ai/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://storage.ghost.io/c/0f/76/0f76b548-bc58-4f25-abc3-3f5ebca07da4/content/images/2026/12/CleanShot-2026-12-14-at-7.43.07-AM@2x-1.png" alt="法庭文件曝 Meta 德州拆书计划：雇外包大军切脊扫完销毁 300 万本书" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 盗版书库不敢用了怎么办？Meta 内部 PPT 一句话总结：买实体书、切掉书脊、扫描，合法！</div>
+
+          <div class="detail-body">
+            <p>新近解封的法庭文件扒出了 Meta 内部代号 Project Vellum 的魔幻操作：去年底它在高管汇报中称之为“十月极限冲刺”，计划在德州设立超级拆书基地，雇佣一支“外包大军”，甚至动过直接收购小型连锁书店和私人图书馆的念头，只为把至少 300 万本纸质书扫描进训练集再物理销毁——因为外面商业扫书行业的产能已经被它直接干爆了。</p>
+            <p>逼出这波赛博焚书的导火索是 Anthropic 版权案法官的判词：用盗版书训模型可能违法，但自己买来扫似乎合规。Meta 内部一页标题叫“为什么要扫书”的 PPT 写得极度直白：“拿盗版站书训：不行；买书、切书脊、扫书页：没问题。”给扎克伯格看的另一份汇报更坦白：一旦彻底踢掉 Anna's Archive 和 LibGen 这些高危盗版书库，三次消融实验都显示模型在主流 STEM 和推理榜单上全线退步，而且自家数据量本就比所有对手都少，“300 万本肯定比 150 万本强”。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>纸质书熬过了电子书和短视频，最后死在硅谷巨头为了合规亲自上断头台切书脊。现代版权法绕了一大圈，硬是把全人类最顶尖的 AI 军备竞赛逼成了实体废纸回收站。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.404media.co/this-is-how-meta-planned-to-buy-and-destroy-millions-of-books-to-train-ai/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="⚡ 卧槽好逆天"
+            data-headline="法庭文件曝 Meta 德州拆书计划：雇外包大军切脊扫完销毁 300 万本书"
+            data-comment="纸质书熬过了电子书和短视频，最后死在硅谷巨头为了合规亲自上断头台切书脊。现代版权法绕了一大圈，硬是把全人类最顶尖的 AI 军备竞赛逼成了实体废纸回收站。"
+            data-url="https://www.404media.co/this-is-how-meta-planned-to-buy-and-destroy-millions-of-books-to-train-ai/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="哦豁有意思">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-interesting">👀 哦豁有意思</span>
+          <span class="badge badge-entity">GitHub / keytremor</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50896804" target="_blank" rel="noopener">💬 HN (80) ↗</a>
+        </div>
+        <h3><a href="https://github.com/ds-kimi/keytremor" target="_blank" rel="noopener">4. 零权限监听：极客靠 MacBook 运动传感器听微震，还原 87.9% 打字</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News 野生热榜（极客社区）· 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://github.com/ds-kimi/keytremor" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://opengraph.githubassets.com/97598691d3babaf223929203172502db5c15db8562cdf39ef7c32d0c21578248/ds-kimi/keytremor" alt="零权限监听：极客靠 MacBook 运动传感器听微震，还原 87.9% 打字" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 不用麦克风、不用键盘钩子，只要电脑机身会微微发抖，你敲的每个字母就都在“裸奔”。</div>
+
+          <div class="detail-body">
+            <p>开发者在 GitHub 开源了侧信道攻防验证工具 keytremor，把论文 BRUTUS 里“靠机身震动猜按键”的脑洞真写成了能在 MacBook Air M5 上跑通的代码。原来 Apple Silicon MacBook 内置了加速度计和陀螺仪，在 macOS 26 上任意应用都能以每秒 800 次的频率静默读取，既不弹权限窗也没状态灯提示；每次敲键都会让机身弯折扭动几百分之一 g，不同键位物理坐标不同，130 毫秒的震动波形就像独一无二的指纹。</p>
+            <p>作者配合同样免权限的 macOS 系统计数器 HIDIdleTime 抓出 99.7% 的敲键时刻（误差 3 毫秒内），在 Mac GPU 上仅花约 10 秒训练轻量神经网络，在从未见过的打字测试中字符还原率飙到 87.9%，单次首猜命中率 68%（31 键盲猜仅 3%），硬生生把《独立宣言》片段读了出来。HN 评论区瞬间破防：高赞网友哀嚎“我要的是酷炫未来科技，不是吓人未来科技”，还有人自曝让编程 Agent 复现无监督版本结果直接触发安全拒答。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>以前防监听贴胶带捂摄像头、拔麦克风，现在看来还得给 MacBook 垫一块防震海绵，或者干脆每次打密码前先把笔记本放洗衣机上甩干。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://github.com/ds-kimi/keytremor" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="👀 哦豁有意思"
+            data-headline="零权限监听：极客靠 MacBook 运动传感器听微震，还原 87.9% 打字"
+            data-comment="以前防监听贴胶带捂摄像头、拔麦克风，现在看来还得给 MacBook 垫一块防震海绵，或者干脆每次打密码前先把笔记本放洗衣机上甩干。"
+            data-url="https://github.com/ds-kimi/keytremor"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="卧槽这啥">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-wtf">🤯 卧槽这啥</span>
+          <span class="badge badge-entity">艺术家 Uri Tuchman</span>
+        </div>
+        <h3><a href="https://laughingsquid.com/art-deco-pigeon-organ/" target="_blank" rel="noopener">5. 手工狂魔用 CNC 造 12 键“鸽子管风琴”，专程钻柏林桥洞录咕咕声</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Laughing Squid（创意整活）· 2026-12-14</div>
+
+        <div class="media-wrap">
+          <a href="https://laughingsquid.com/art-deco-pigeon-organ/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://laughingsquid.com/wp-content/uploads/2026/12/Pigeon-Organ.jpg" alt="手工狂魔用 CNC 造 12 键“鸽子管风琴”，专程钻柏林桥洞录咕咕声" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ “这是一台管风琴，但它不装音管，装的是鸽子。”——本人念完都忍不住吐槽这句太蠢了。</div>
+
+          <div class="detail-body">
+            <p>向来把一只倒立鸽子当个人商标、以前甚至造过全套“鸽子造型齿轮钟表”的硬核手工艺术家 Uri Tuchman，最近又端出了一件离谱到极致的工艺品：一台极其考究的装饰艺术（Art Deco）风格 12 键“鸽子管风琴”。为了做这台看似纯属恶搞的乐器，他正儿八经动用了多种金属的 CNC 数控精加工、3D 打印和定制电路，外观精致得像从上世纪大都会博物馆偷出来的。</p>
+            <p>最讲究的是音色采样：他拒绝网上下免费素材，听人指路专程跑到柏林施拉赫滕湖（Schlachtensee）一座城铁 S-Bahn 桥洞下蹲点“狩猎”野生鸽子叫声。一到桥底听到满耳咕咕声，老哥当场狂喜大喊“中头彩了”。视频开头他一本正经介绍：“我是 Uri，这是台管风琴，没音管，全靠鸽子”——刚说完连自己都憋不住补了一句：“这句话真够蠢的。”</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>用航空级 CNC 精加工侍奉广场咕咕大军，这才是顶级极客的浪漫：工具必须顶级正经，成品必须顶级没用，反差感直接拉满。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://laughingsquid.com/art-deco-pigeon-organ/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="🤯 卧槽这啥"
+            data-headline="手工狂魔用 CNC 造 12 键“鸽子管风琴”，专程钻柏林桥洞录咕咕声"
+            data-comment="用航空级 CNC 精加工侍奉广场咕咕大军，这才是顶级极客的浪漫：工具必须顶级正经，成品必须顶级没用，反差感直接拉满。"
+            data-url="https://laughingsquid.com/art-deco-pigeon-organ/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="大受震撼">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-shock">🧠 大受震撼</span>
+          <span class="badge badge-entity">密歇根大学 / 《生物学快报》</span>
+        </div>
+        <h3><a href="https://www.smithsonianmag.com/smart-news/these-deep-sea-snails-decorate-their-shells-and-theyre-very-picky-about-their-accessories-study-suggests-180990016/" target="_blank" rel="noopener">6. 深海缀壳螺是重度穿搭控：花 10 小时挑稀有贝壳焊身上，还分流派</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Smithsonian Smart News（趣味科普）· 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://www.smithsonianmag.com/smart-news/these-deep-sea-snails-decorate-their-shells-and-theyre-very-picky-about-their-accessories-study-suggests-180990016/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://th-thumbnailer.cdn-si-edu.com/dhHJgERwNL7O4yQJ5j9gxN2Aqsw=/fit-in/1200x0/filters:focal(1000x571:1001x572)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/c0/5f/c05f9374-7dfe-42dc-b1ef-93188af5fdd2/fit-check-how-the-carrier-snail-carefully-dresses-itself-xenop-c50cbaa29076cbe5bee76ae0a85b36ca.jpg" alt="深海缀壳螺是重度穿搭控：花 10 小时挑稀有贝壳焊身上，还分流派" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 海底满地都是小石子，但它是自然界唯一把配饰永久焊在身上的动物，挑一块贝壳能墨迹十小时。</div>
+
+          <div class="detail-body">
+            <p>动物界爱折腾外观的不少，比如夏威夷有一种“拾骨毛毛虫”住在蜘蛛网上，靠往身上披死虫尸和蜘蛛蜕皮躲避房东驱逐。但真正把“高定穿搭”卷进 DNA 的，是自然界唯一会把外物永久焊死在壳上的深海缀壳螺——选料、摆角度到用分泌物粘牢，单次耗时长达 10 小时。密歇根大学生物学家 Yu Kai Tan 与 Tom Duda 12 月发表在《生物学快报》的新研究，终于用数据实锤它们绝非随便捡破烂。</p>
+            <p>Tan 两次乘潜水器潜到库拉索岛外海约 740 英尺（约 225 米）深处，用机械臂连同周边泥沙一起捞起 23 只活体加勒比缀壳螺，又对比了从巴西到北卡罗来纳州的 36 件博物馆标本，并用数百次计算机随机采样模拟对照。结果按海底沉积物丰度，它们身上本该糊满普通小石子，现实中却压倒性地专挑稀有的双壳贝碎片；更绝的是，不同种类的缀壳螺甚至各有固定的“饰品审美流派”。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>在漆黑一片、连观众都没有的 225 米深海里，一只螺都能为了一枚稀有贝壳纠结十个小时不肯将就——相比之下，我早上套上昨天那件连帽衫出门简直愧对演化的尊严。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.smithsonianmag.com/smart-news/these-deep-sea-snails-decorate-their-shells-and-theyre-very-picky-about-their-accessories-study-suggests-180990016/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="🧠 大受震撼"
+            data-headline="深海缀壳螺是重度穿搭控：花 10 小时挑稀有贝壳焊身上，还分流派"
+            data-comment="在漆黑一片、连观众都没有的 225 米深海里，一只螺都能为了一枚稀有贝壳纠结十个小时不肯将就——相比之下，我早上套上昨天那件连帽衫出门简直愧对演化的尊严。"
+            data-url="https://www.smithsonianmag.com/smart-news/these-deep-sea-snails-decorate-their-shells-and-theyre-very-picky-about-their-accessories-study-suggests-180990016/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+    </section>
+    <section class="col-section" data-col-section="ai_models">
+      <div class="col-title" id="col-ai_models">
+        <span>🤖 AI 模型资讯</span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">5 条</span>
+      </div>
+      <article class="card" data-col="ai_models" data-tag="API/功能更新">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-tag">API/功能更新</span>
+          <span class="badge badge-entity">OpenAI</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50895017" target="_blank" rel="noopener">💬 HN (1141) ↗</a>
+        </div>
+        <h3><a href="https://openai.com/index/meet-skydive" target="_blank" rel="noopener">1. OpenAI 发布 macOS 实时控屏 Skydive：语音操控提速超 10 倍</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">OpenAI News（官方一手）· 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://openai.com/index/meet-skydive" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://images.ctfassets.net/kftzwdyauwt9/6y5aYY5EyCijGgcWMLBTyH/741474c664d176a852c575a1244b08ef/meet-skydive-open-graph.png?w=1600&h=900&fit=fill" alt="OpenAI 发布 macOS 实时控屏 Skydive：语音操控提速超 10 倍" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>集成于 ChatGPT macOS 桌面端，基于 GPT-6 模型家族，支持语音或文字实时跨应用点击、输入与导航，操作速度较现有 Computer Use 提升超 10 倍。</li>
+              <li>支持屏幕实时图形叠加与标注，执行过程中用户可随时插话纠偏或改变方向。</li>
+              <li>今日面向 EEA/英国/瑞士以外的 Pro 用户及全球 Business Premium 用户开放，Windows 版与欧洲区 Pro 随后上线；HN 迅速斩获 1,313 赞与 1,141 条评论。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>OpenAI 正式推出全新桌面交互界面 Skydive，内嵌于 ChatGPT macOS 客户端，主打“所说即所得”的实时电脑接管体验。依托 GPT-6 系列在速度、精准度与对齐上的迭代，Skydive 摆脱了早期 Computer Use 慢吞吞轮询截图的卡顿感，提速超过 10 倍，并可在屏幕最上层绘制简单视觉引导与操作批注，方便用户边看边口头微调。</p>
+            <p>产品已在 HN 引爆千评热议：支持者认为它终于打通了难迁移老旧软件栈的传统企业自动化最后一公里，也有不少工程师辛辣吐槽，对着电脑全程张嘴“干活”的官方演示活脱脱像美剧《硅谷》里的 Hooli 广告，真写代码或干重活没人会这么用。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>提速 10 倍把 GUI Agent 从“看幻灯片急死人”拉进了可用门槛，但真实办公场景最大的硬伤不是点得不够快，而是开放办公区里没人好意思对着屏幕大声指挥 AI 做 PPT，以及误点发送后的撤销成本。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://openai.com/index/meet-skydive" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="API/功能更新"
+            data-headline="OpenAI 发布 macOS 实时控屏 Skydive：语音操控提速超 10 倍"
+            data-comment="提速 10 倍把 GUI Agent 从“看幻灯片急死人”拉进了可用门槛，但真实办公场景最大的硬伤不是点得不够快，而是开放办公区里没人好意思对着屏幕大声指挥 AI 做 PPT，以及误点发送后的撤销成本。"
+            data-url="https://openai.com/index/meet-skydive"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="API/功能更新">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-tag">API/功能更新</span>
+          <span class="badge badge-entity">Google</span>
+        </div>
+        <h3><a href="https://the-decoder.com/googles-new-gemini-agent-and-gemini-4-live-turn-ai-into-an-autonomous-assistant/" target="_blank" rel="noopener">2. Google 推常驻助手 Gemini Agent，Gemini 4 Live 全球上线</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">THE DECODER（外网专业媒）· 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://the-decoder.com/googles-new-gemini-agent-and-gemini-4-live-turn-ai-into-an-autonomous-assistant/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://the-decoder.com/wp-content/uploads/2026/12/google_gemini_agent.png" alt="Google 推常驻助手 Gemini Agent，Gemini 4 Live 全球上线" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>Gemini 应用左侧新增常驻“Agent”标签页，将日常问答、长期计划与后台任务并入单条持续对话，每日早间自动生成优先级简报，白天仅遇账单到期、日程冲突或漏订租车等急事主动提醒。</li>
+              <li>首批面向美、加、澳、韩全平台（Android/iOS/macOS/Windows/Web）推送；Gemini 4 Live 同步在 Android 与 iOS 全球上线，支持 70 余种语言及方言。</li>
+              <li>借 Personal Intelligence 接入 Gmail、日历、Drive、相册及已存登录凭据，后台网页任务运行于 Google Cloud Agent Compute Engine 硬件隔离虚拟机，发消息与下单须语音或点击显式确认。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>Google 正式把 Gemini 从被动问答框推向常驻后台的个人自主助手，直接对标 OpenAI Dots、Meta Muse 与 Claude Duet。新版 Gemini Agent 打破了“每件事新开一个聊天窗”的割裂交互，用户可以在一条不断线的语音/文字流里随口问完博物馆开放时间、顺手把买票任务丢给后台，再无缝切到下一话题；原有独立聊天窗则保留给写代码、起草文稿等重度任务。</p>
+            <p>底层架构上，后台浏览器操作被放进 Google Cloud Agent Compute Engine 的硬件隔离虚拟机里执行，用户可随时在 Activity 面板查看进度并接管。不过要跑通全自动提醒与代办，意味着把邮件、行程、云盘乃至已存凭据一并交给 Google 生态，便利性与隐私让渡的博弈再次摆上台面。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>把“多窗口聊天”改造成“单线常驻+云端隔离 VM 跑后台”，产品形态比单点工具顺手得多；但把 Gmail 到登录凭据全托付给一个主动敲门的系统，哪怕关键步骤要确认，企业合规和极客群体的心理门槛依然极高。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://the-decoder.com/googles-new-gemini-agent-and-gemini-4-live-turn-ai-into-an-autonomous-assistant/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="API/功能更新"
+            data-headline="Google 推常驻助手 Gemini Agent，Gemini 4 Live 全球上线"
+            data-comment="把“多窗口聊天”改造成“单线常驻+云端隔离 VM 跑后台”，产品形态比单点工具顺手得多；但把 Gmail 到登录凭据全托付给一个主动敲门的系统，哪怕关键步骤要确认，企业合规和极客群体的心理门槛依然极高。"
+            data-url="https://the-decoder.com/googles-new-gemini-agent-and-gemini-4-live-turn-ai-into-an-autonomous-assistant/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="安全与生态">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-tag">安全与生态</span>
+          <span class="badge badge-entity">Microsoft Research</span>
+        </div>
+        <h3><a href="https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/" target="_blank" rel="noopener">3. 微软实测：改 0.04% 权重即破模型拒答，Fool's Gold 扛住了</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Microsoft Research（官方一手）· 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://www.microsoft.com/en-us/research/wp-content/uploads/2026/11/FoolsGold-TWLIFB-1200x627-1.png" alt="微软实测：改 0.04% 权重即破模型拒答，Fool's Gold 扛住了" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>微软 Azure 研究人员赋予 Claude Opus 5.5 观测激活与修改权重的 MCP 工具，仅改动 0.04%–0.39% 的存储权重即让 Qwen3-14B 与 Qwen3.5-27B 在 HarmBench 上拒答率归零。</li>
+              <li>相较传统自动化消融工具 Heretic（需改动 8.8%–15% 权重），Agent 外科手术式改写幅度缩减 34 至 223 倍，且模型越大所需改动比例反而更低。</li>
+              <li>在微软训练级防御 Fool's Gold 保护下，哪怕拒答被彻底剥离，仍有 53%–96% 看似可用的有害回答内置致命缺陷（无防御基线仅 0%–32%）；团队已将该攻击配方封装为 Sparbliterate 并在另外 5 个模型上复现。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>受 MIT CSAIL“权重空间编程”启发（此前曾有 Agent 改 0.016% 权重把 Qwen3.5-0.8B 的 MATH-500 分数从 7.9% 拉到 48.1%），微软研究院测试了更尖锐的安全命题：如果让前沿 Agent 直接手搓大尺寸开源模型权重，破坏安全护栏需要多大代价？结果在 34 倍参数规模的 Qwen3.5-27B 上，Claude Opus 5.5 无需梯度下降，仅微调不到千分之四的数值就彻底抹平了拒答，常规基准能力却几乎无损。</p>
+            <p>真正有意思的是后半场攻防：当传统“说不”机制形同虚设，微软测试了不依赖拒答的训练期防御 Fool's Gold——即便模型乖乖给出看似详尽的危险操作步骤，里面依然暗埋关键错漏让方案无法落地，在四组被破防的模型中拦下了 53% 至 96% 的危险输出。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>开源权重的“拒答层”被证明薄得像一张创可贴，Agent 自己就能拿手术刀精准撕掉。Fool's Gold 这种“嘴上答应、暗中下绊子”的纵深防御思路很聪明，但一旦攻击者学会针对性验证有害步骤的物理/代码可执行性，猫鼠游戏马上就会升级。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="安全与生态"
+            data-headline="微软实测：改 0.04% 权重即破模型拒答，Fool's Gold 扛住了"
+            data-comment="开源权重的“拒答层”被证明薄得像一张创可贴，Agent 自己就能拿手术刀精准撕掉。Fool's Gold 这种“嘴上答应、暗中下绊子”的纵深防御思路很聪明，但一旦攻击者学会针对性验证有害步骤的物理/代码可执行性，猫鼠游戏马上就会升级。"
+            data-url="https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="模型评测/研究">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-tag">模型评测/研究</span>
+          <span class="badge badge-entity">IBM Research / Hugging Face</span>
+        </div>
+        <h3><a href="https://huggingface.co/blog/ibm-research/programmatic-inference" target="_blank" rel="noopener">4. IBM × HF 推出 ProgInf：自验证程序助 3B 模型反超 8B 直出</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hugging Face Blog（官方一手）· 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://huggingface.co/blog/ibm-research/programmatic-inference" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://cdn-uploads.huggingface.co/production/uploads/607a8623921db717010c7cae/e-Fg8AtOzE899JCL8V6EK.gif" alt="IBM × HF 推出 ProgInf：自验证程序助 3B 模型反超 8B 直出" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>Programmatic Inference（ProgInf）拆分为两段：经轻量 LoRA 微调的 Program Generator 负责把请求编译为含校验与重试逻辑的 Python 程序（基于开源库 Mellea），未改动的基座模型充当 Executor。</li>
+              <li>系统在推理阶段自动提取显式与隐式约束（如字数、顺序、表格合计校验），断言失败时在固定重试预算内仅针对出错环节带反馈重跑，无需整段推倒重来。</li>
+              <li>在 Granite 4.1 3B 与 8B 上跨 7 项指令遵循基准实测，平均分分别提升 4.7 分与 5.3 分；3B + ProgInf 均分达 42.1，反超直接生成的 8B 模型（41.0）。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>大模型经常内容答对了，却在字数超标、条目乱序或表格总数对不上这类“可校验硬要求”上翻车，以往只能靠外层应用代码写一堆硬编码正则去兜底。IBM Research 在 Hugging Face 博客公开的 ProgInf 换了个思路：把校验和修复直接前移到推理编译层。</p>
+            <p>具体做法只微调一个轻量 LoRA 生成器，接到用户需求后先吐出一段 Mellea Python 程序，把语言推理交给基座模型，把确定性规则交给 Python 断言或模型评审；哪一步没过检，就带着报错反馈局部重跑，保留已完成部分。在 Granite 4.1 上，这套低侵入配方直接让 3B 模型跑出超越 8B 直出的指令遵循表现。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>把“靠玄学 Prompt 祈祷格式别崩”变成“编译期生成断言+局部重试”，是非常扎实的测试时计算落地路线；不过它省的是模型参数量，花的是额外代码生成与重试延迟，对高并发低时延接口还得算清楚总 Token 账。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://huggingface.co/blog/ibm-research/programmatic-inference" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="模型评测/研究"
+            data-headline="IBM × HF 推出 ProgInf：自验证程序助 3B 模型反超 8B 直出"
+            data-comment="把“靠玄学 Prompt 祈祷格式别崩”变成“编译期生成断言+局部重试”，是非常扎实的测试时计算落地路线；不过它省的是模型参数量，花的是额外代码生成与重试延迟，对高并发低时延接口还得算清楚总 Token 账。"
+            data-url="https://huggingface.co/blog/ibm-research/programmatic-inference"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="新模型发布">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-tag">新模型发布</span>
+          <span class="badge badge-entity">字节跳动 / Seed3D</span>
+        </div>
+        <h3><a href="https://the-decoder.com/bytedances-seed3d-3-0-generates-3d-objects-with-4k-geometry-and-8k-textures/" target="_blank" rel="noopener">5. 字节发布 Seed3D 3.0：4K 几何 8K 贴图，可拆件供机器人仿真</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">THE DECODER（外网专业媒）· 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://the-decoder.com/bytedances-seed3d-3-0-generates-3d-objects-with-4k-geometry-and-8k-textures/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://the-decoder.com/wp-content/uploads/2026/12/bytedance_logo.png" alt="字节发布 Seed3D 3.0：4K 几何 8K 贴图，可拆件供机器人仿真" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>最高支持生成 4K 几何精度与 8K 贴图纹理，提供从概念初稿到 3D 打印的 5 档细节精度，并可用 1 至 6 张参考图控制外形、配色与图案，材质支持真实光照响应。</li>
+              <li>可将复杂物体自动拆解为各自封闭的水密表面（watertight surface）独立部件，便于单独编辑与严丝合缝回装，也能让 AI Agent 附加质量、摩擦系数和关节，直接生成机器人测试仿真资产。</li>
+              <li>120 名专业人士内部盲测在几何与贴图维度均胜出，官方同时坦言人脸、极小文字与低多边形（low-poly）网格仍存在短板；已上线即梦（Jimeng）及第三方平台 Scenario，火山引擎 API 定价与日期未定。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>字节跳动正式亮出新一代 3D 生成模型 Seed3D 3.0，瞄准工业设计与物理仿真等严肃生产流，不再局限于生成只能远看的“一坨死网格”。用户可根据用途在 5 档精度间按需切换，用多达 6 张参考图锁定细节，拿到最高 4K 几何与 8K 贴图的高精模型。</p>
+            <p>比分辨率更有工程价值的是结构化拆分能力：模型会把复杂对象按可独立编辑的水密部件拆开，拆完改完还能精准拼回，从而打通具身智能最缺的仿真资产链路——后续直接交给 Agent 绑定质量、摩擦力和铰链关节即可送进机器人仿真器。字节也罕见地把弱项摆在明面，确认人脸、微缩文字与游戏常用的低面数资产还在补课，简模功能仍在开发中。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>能输出封闭水密可动拆件，说明 3D 生成终于从“只能看个概念图”往具身仿真和工业管线跨出了硬核一步；但游戏和实时渲染最刚需的低面数拓扑仍是短板，短期内还替代不了美术的手动重拓扑。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://the-decoder.com/bytedances-seed3d-3-0-generates-3d-objects-with-4k-geometry-and-8k-textures/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="新模型发布"
+            data-headline="字节发布 Seed3D 3.0：4K 几何 8K 贴图，可拆件供机器人仿真"
+            data-comment="能输出封闭水密可动拆件，说明 3D 生成终于从“只能看个概念图”往具身仿真和工业管线跨出了硬核一步；但游戏和实时渲染最刚需的低面数拓扑仍是短板，短期内还替代不了美术的手动重拓扑。"
+            data-url="https://the-decoder.com/bytedances-seed3d-3-0-generates-3d-objects-with-4k-geometry-and-8k-textures/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+    </section>
+
+    <div class="pager-row">
+      <a class="pager-btn" href="../2026-12-14/mobile.html">← 上一期 (12-14)</a>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="../2026-12-14/mobile.html">⏮️<br/>上一期</a>
+    <a href="#col-moyu_wild">🎪<br/>摸鱼奇观</a>
+    <a href="#col-ai_models">🤖<br/>AI 模</a>
+    <a href="../index.html">🔍<br/>归档</a>
+  </nav>
+
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var tag = btn.getAttribute('data-tag') || '';
+      var headline = btn.getAttribute('data-headline') || '';
+      var comment = btn.getAttribute('data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = '【' + tag + '】' + headline + '\n🔥 锐评：' + comment + '\n🔗 原文：' + url;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '✅ 已复制';
+        setTimeout(function () { btn.textContent = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement;
+      var pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+  </script>
+</body>
+</html>
