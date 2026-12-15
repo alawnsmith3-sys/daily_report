@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>L09｜相位的圆环拓扑灾难——为什么直接回归角度或相位总在 ±pi 处崩溃？ - 手机精读版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f3f4f6;
+      --header-bg: linear-gradient(135deg, #1e1b4b, #312e81);
+      --header-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --header-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --header-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.78;
+    }
+    a { color: var(--indigo); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 50; }
+    .progress-bar { height: 100%; width: 0%; background: var(--terra); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 3px solid var(--header-border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 19.5px; line-height: 1.4; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 76px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 15px;
+      margin-bottom: 12px;
+    }
+    .card.radar { background: var(--terra-soft); border-left: 4px solid var(--terra); }
+    .card.sandpit { border-left: 4px solid #4338ca; }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .card code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 0.88em;
+    }
+    .code-sandpit {
+      background: #18181b;
+      color: #f4f4f5;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      background: var(--soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    blockquote {
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 8px 8px 0;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .footer-nav a {
+      text-decoration: none;
+      color: var(--indigo);
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>第 9 / 45 讲 · 12 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <a href="pc.html">💻 电脑版</a>
+        <a href="../supplements.html">🔍 子刊</a>
+        <a href="../index.html">🏫 首页</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>第 9 讲：相位的圆环拓扑灾难——为什么直接回归角度或相位总在 ±pi 处崩溃？</h1>
+    <div style="font-size:13px;color:#e0e7ff;">模块二：物理世界与张量表征——电磁信号统计、复数相位与流形错配</div>
+  </header>
+
+  <main class="container">
+    
+    <section class="card ">
+      <h2>【上期回扣 · 30 秒揭秘】</h2>
+      <div><p>模型输出真实边界角 <span class="math-inline">$\hat{\phi} = +\pi$</span> 时，负侧 <span class="math-inline">$-0.9\pi$</span> 样本因跨越 <span class="math-inline">$\pm\pi$</span> 割线被错算成 <span class="math-inline">$1.9\pi$</span> 巨额误差，期望 <code>MSE</code> 高达 <span class="math-inline">$\frac{(0.1\pi)^2 + (1.9\pi)^2}{2} = \mathbf{1.81\pi^2}$</span>！而欧氏平方损失的唯一极小值点是算术期望 <span class="math-inline">$\hat{\phi}^* = \frac{+0.9\pi - 0.9\pi}{2} = \mathbf{0\text{ rad}}$</span>，期望 <code>MSE</code> 降至 <span class="math-inline">$\mathbf{0.81\pi^2}$</span>，足足小了 <span class="math-inline">$1.00\pi^2$</span>！用实直线 <span class="math-inline">$\mathbb{R}^1$</span> 的欧氏距离回归圆环流形 <span class="math-inline">$S^1$</span> 的相位，竟把正后方 <span class="math-inline">$180^\circ$</span> 目标硬拉向正前方 <span class="math-inline">$0^\circ$</span>，这正是本讲要清算的圆环拓扑灾难。</p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【案发现场 · 诡异现象】</h2>
+      <div><p>在阵列波达角（<code>DOA</code>）阵元相位差回归、干涉合成孔径（<code>InSAR</code>）相位恢复或脉冲多普勒模糊速度估计中，最顺手的写法是在网络末端接单通道实标量头（或 <code>tanh</code> 乘 <span class="math-inline">$\pi$</span>），直接对主值标签 <span class="math-inline">$\phi \in [-\pi, \pi)$</span> 最小化 <code>MSE</code> 或 <code>SmoothL1</code>。训练后模型在法线 <span class="math-inline">$0^\circ$</span> 附近误差低至 <span class="math-inline">$1^\circ$</span>；可一旦目标靠近 <span class="math-inline">$\pm 180^\circ$</span>（<span class="math-inline">$\pm\pi$</span>）缠绕边界，误差便断崖式暴增，梯度剧烈尖峰震荡，真值-预测散点图在两端齐刷刷向 <span class="math-inline">$0^\circ$</span> 垂落坍缩！不少人怀疑边界样本不足，拼命加采样权重、换 <code>Huber</code> 损失或堆深全连接层，结果只在 <span class="math-inline">$[-\pi, \pi]$</span> 间糊出横跨零度的假均值。<strong>真凶绝非拟合容量不足，而是强迫欧氏直线 <span class="math-inline">$\mathbb{R}^1$</span> 表征圆环流形 <span class="math-inline">$S^1$</span> 时撞上了拓扑同胚死锁。</strong></p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【白板拆解 · 第一性原理】</h2>
+      <div><p>物理相位或包裹角度并非实数轴 <span class="math-inline">$\mathbb{R}^1$</span> 上的普通标量，而是定义在商空间 <span class="math-inline">$\mathbb{R}/2\pi\mathbb{Z}$</span> 上的周期等价类，几何上同胚于<strong>一维紧致连通无边流形——单位圆环 <span class="math-inline">$S^1 \subset \mathbb{R}^2$</span></strong>，其中 <span class="math-inline">$-\pi$</span> 与 <span class="math-inline">$+\pi$</span> 是<strong>同一个物理点</strong>。强行用单标量实数与欧氏距离回归相位，会在表征侧与损失侧引发双重崩塌：</p>
+<ol>
+<li>
+<p><strong>表征侧拓扑同胚障碍：单标量连续网络必在圆环上撕开回扫过渡带</strong>
+   设输入为随真实相位连续旋转的回波轨线 <span class="math-inline">$z(\phi) = A e^{j\phi} \in S^1$</span>，单标量回归头为连续映射 <span class="math-inline">$g_\theta: S^1 \to \mathbb{R}^1$</span>。由 <strong>【严格数学定理】紧致连通空间连续像与介值定理</strong>，<span class="math-inline">$S^1$</span> 在实连续映射下的像必为有界闭区间 <span class="math-inline">$[a, b]$</span>，且在圆环缝合点处恒有 <span class="math-inline">$g_\theta(z(-\pi)) = g_\theta(z(+\pi))$</span>。这意味着网络绝无可能在一侧输出 <span class="math-inline">$-\pi$</span> 而在同一点另一侧输出 <span class="math-inline">$+\pi$</span>：只要它在 <span class="math-inline">$(-\pi+\delta, \pi-\delta)$</span> 内逼近恒等主值，就必须在跨界微弧 <span class="math-inline">$[\pi-\delta, \pi+\delta]$</span> 内<strong>反向连续横穿整个 <span class="math-inline">$(-\pi, \pi)$</span>（必过 <span class="math-inline">$0^\circ$</span>）</strong>！反之，若在复数层后硬接不可导主值截断 <code>atan2(Q, I)</code>，虽可跳变，却在负实轴割线处埋下了 <span class="math-inline">$2\pi$</span> 阶跃悬崖。</p>
+</li>
+<li>
+<p><strong>损失侧度规错配：欧氏距离把跨界微扰放大并彻底反转梯度方向</strong>
+   圆环 <span class="math-inline">$S^1$</span> 上两相位的真实物理误差是<strong>最短劣弧测地线距离</strong>：
+   <div class="math-block">$$
+d_{S^1}(\hat{\phi}, \phi) = \min_{k \in \mathbb{Z}} |\hat{\phi} - \phi + 2\pi k| \in [0, \pi]
+$$</div>
+   反观主值区间 <span class="math-inline">$[-\pi, \pi)$</span> 上的欧氏平方损失 <span class="math-inline">$\mathcal{L}_{\text{MSE}} = \frac{1}{2}(\hat{\phi} - \phi)^2$</span>，其梯度为 <span class="math-inline">$\frac{\partial \mathcal{L}_{\text{MSE}}}{\partial \hat{\phi}} = \hat{\phi} - \phi$</span>。当真值 <span class="math-inline">$\phi = -\pi + \delta$</span>、预测 <span class="math-inline">$\hat{\phi} = +\pi - \delta$</span>（<span class="math-inline">$0 &lt; \delta \ll 1$</span>）时，真实圆弧相距仅 <span class="math-inline">$2\delta$</span>，预测角本应逆时针微增 <span class="math-inline">$+2\delta$</span> 越过 <span class="math-inline">$+\pi$</span> 闭合；欧氏梯度却算得 <span class="math-inline">$+2\pi - 2\delta &gt; 0$</span>，不仅幅值虚高约 <span class="math-inline">$\pi/\delta$</span> 倍，梯度下降步 <span class="math-inline">$-\eta\frac{\partial \mathcal{L}_{\text{MSE}}}{\partial \hat{\phi}} &lt; 0$</span> 更<strong>方向完全颠倒</strong>，驱使预测角背离 <span class="math-inline">$\pm\pi$</span> 向 <span class="math-inline">$0^\circ$</span> 狂奔！由 <strong>【严格数学定理】流形弗雷歇均值（Fréchet Mean）定理</strong>，跨界对称噪声下的欧氏算术期望必背离圆环外心而坍缩向反侧 <span class="math-inline">$0^\circ$</span>。</p>
+</li>
+<li>
+<p><strong>拓扑自洽根治法：二维单位圆嵌入与弦平方余弦损失</strong>
+   由 <strong>【严格数学定理】圆环无奇点欧氏嵌入维数下界</strong>，<span class="math-inline">$S^1$</span> 无自交光滑嵌入欧氏空间的最小维数是 <strong><span class="math-inline">$2$</span> 维（<span class="math-inline">$\mathbb{R}^2$</span>）</strong>。令输出头预测二维实向量 <span class="math-inline">$\mathbf{u} = [u_c, u_s]^T \in \mathbb{R}^2$</span>（或承接第 8 讲复数层输出 <span class="math-inline">$u_c + j u_s$</span>），经防零奇点归一化投上单位圆 <span class="math-inline">$\hat{\mathbf{v}} = \frac{\mathbf{u}}{\sqrt{u_c^2 + u_s^2 + \epsilon}} = [\cos\hat{\phi}, \sin\hat{\phi}]^T \in S^1$</span>，对真值向量 <span class="math-inline">$\mathbf{v} = [\cos\phi, \sin\phi]^T$</span> 最小化<strong>单位圆弦平方损失</strong>：
+   <div class="math-block">$$
+\mathcal{L}_{\text{chord}}(\hat{\mathbf{v}}, \mathbf{v}) = \frac{1}{2}\|\hat{\mathbf{v}} - \mathbf{v}\|_2^2 = 1 - \hat{\mathbf{v}}^T \mathbf{v} = 1 - \cos(\hat{\phi} - \phi)
+$$</div>
+   其中 <span class="math-inline">$1 - \cos(\hat{\phi}-\phi)$</span> 既是 <span class="math-inline">$\mathbb{R}^2$</span> 弦长平方半值，又等价于圆环冯·米塞斯（<code>von Mises</code>）分布的负对数似然。其切向导数 <span class="math-inline">$\frac{\partial \mathcal{L}_{\text{chord}}}{\partial \hat{\phi}} = \sin(\hat{\phi} - \phi)$</span> 严格 <span class="math-inline">$2\pi$</span> 周期光滑，<span class="math-inline">$\pm\pi$</span> 割线彻底消失；在跨界点处 <span class="math-inline">$\sin(2\pi - 2\delta) = -\sin(2\delta) &lt; 0$</span>，梯度下降步 <span class="math-inline">$-\eta\sin(2\pi-2\delta) &gt; 0$</span> 自动恢复正向越界推力！在 <strong>【带 <span class="math-inline">$|\hat{\phi}-\phi| \ll 1$</span> 小误差前提的二阶泰勒近似】</strong> 下，<span class="math-inline">$\mathcal{L}_{\text{chord}} \approx \frac{1}{2}(\hat{\phi}-\phi)^2$</span> 与局部高斯最大似然曲率严丝合缝；按 <strong>【工程经验启发律】</strong> 训练时附加模长锚定正则 <span class="math-inline">$\lambda(\|\mathbf{u}\|_2 - 1)^2$</span>，推理末端再调 <code>atan2(u_s, u_c)</code> 解角，即可彻底避开原点 <code>0/0</code> 奇点与反相 <span class="math-inline">$\pm\pi$</span> 鞍点停滞。</p>
+</li>
+</ol></div>
+    </section>
+    
+    <section class="card sandpit">
+      <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+      <div><p>取正后方 <span class="math-inline">$\pm\pi$</span> 割线两侧各偏 <span class="math-inline">$30^\circ$</span>（<span class="math-inline">$\frac{\pi}{6}$</span>）的一对相位点：真值 <span class="math-inline">$\phi = -\frac{5\pi}{6}$</span>（<span class="math-inline">$-150^\circ$</span>），当前预测 <span class="math-inline">$\hat{\phi} = +\frac{5\pi}{6}$</span>（<span class="math-inline">$+150^\circ$</span>），真实圆环最短弧长仅为 <span class="math-inline">$d_{S^1} = \frac{\pi}{6} + \frac{\pi}{6} = \mathbf{\frac{\pi}{3}}$</span>（<span class="math-inline">$60^\circ$</span>），正向反向双向闭合核验：</p>
+<ol>
+<li><strong>单样本损失与梯度方向对决</strong>：
+   - <strong>标量欧氏 <code>MSE</code></strong>：错算差值 <span class="math-inline">$\hat{\phi} - \phi = \frac{5\pi}{6} - (-\frac{5\pi}{6}) = \mathbf{+\frac{5\pi}{3}}$</span>（<span class="math-inline">$300^\circ$</span>，距离夸大 <strong><span class="math-inline">$5$</span> 倍</strong>）；损失 <span class="math-inline">$\mathcal{L}_{\text{MSE}} = \frac{1}{2}(\frac{5\pi}{3})^2 = \mathbf{\frac{25\pi^2}{18}}$</span>，比真实测地线平方半值 <span class="math-inline">$\frac{1}{2}(\frac{\pi}{3})^2 = \frac{\pi^2}{18}$</span> 暴涨 <strong><span class="math-inline">$25$</span> 倍</strong>！切向梯度 <span class="math-inline">$+\frac{5\pi}{3} &gt; 0$</span>，更新步 <span class="math-inline">$\Delta\hat{\phi} &lt; 0$</span> <strong>反向拽往 <span class="math-inline">$0^\circ$</span></strong>。
+   - <strong>单位圆弦损失 <span class="math-inline">$\mathcal{L}_{\text{chord}}$</span></strong>：正向代直角坐标 <span class="math-inline">$\hat{\mathbf{v}} = [-\frac{\sqrt{3}}{2}, +\frac{1}{2}]^T$</span>、<span class="math-inline">$\mathbf{v} = [-\frac{\sqrt{3}}{2}, -\frac{1}{2}]^T$</span>，差向量 <span class="math-inline">$\hat{\mathbf{v}}-\mathbf{v} = [0, +1]^T$</span>，得 <span class="math-inline">$\mathcal{L}_{\text{chord}} = \frac{1}{2}(0^2 + 1^2) = \mathbf{0.50}$</span>；反向代余弦公式 <span class="math-inline">$1 - \cos(\frac{5\pi}{3}) = 1 - 0.5 = \mathbf{0.50}$</span>，分毫不差！切向导数 <span class="math-inline">$\sin(\frac{5\pi}{3}) = \mathbf{-\frac{\sqrt{3}}{2}} &lt; 0$</span>；再反向核验归一化层链式负梯度 <span class="math-inline">$-\nabla_{\mathbf{u}}\mathcal{L}_{\text{chord}}|_{\mathbf{u}=\hat{\mathbf{v}}} = (\mathbf{I}-\hat{\mathbf{v}}\hat{\mathbf{v}}^T)\mathbf{v} = [-\frac{\sqrt{3}}{4}, -\frac{3}{4}]^T$</span>（模长恰为 <span class="math-inline">$\sqrt{\frac{3+9}{16}} = \mathbf{\frac{\sqrt{3}}{2}}$</span>），沿左下切线<strong>精准推过 <span class="math-inline">$(-1, 0)$</span> 缝合点命中真值</strong>。</li>
+<li><strong>双样本对称抖动收敛点核验</strong>（真值以各 <span class="math-inline">$50\%$</span> 概率落在 <span class="math-inline">$\pm\frac{5\pi}{6}$</span>，真实物理中心为 <span class="math-inline">$\pm\pi$</span>）：
+   - 标量 <code>MSE</code> 在真中心 <span class="math-inline">$+\pi$</span> 处的期望损失高达 <span class="math-inline">$\frac{1}{4}[(\frac{\pi}{6})^2 + (\frac{11\pi}{6})^2] = \mathbf{\frac{61\pi^2}{72}} \approx 8.36$</span>，在正前方 <span class="math-inline">$0^\circ$</span> 处却骤降至 <span class="math-inline">$\frac{1}{2}(\frac{5\pi}{6})^2 = \mathbf{\frac{25\pi^2}{72}} \approx 3.43$</span>，优化器必将预测角死死拽向彻底指反的 <span class="math-inline">$\mathbf{0^\circ}$</span>！
+   - 单位圆弦损失最小化 <span class="math-inline">$1 - \hat{\mathbf{v}}^T \mathbb{E}[\mathbf{v}]$</span>：因合成均值向量为 <span class="math-inline">$\bar{\mathbf{v}} = \mathbb{E}[\mathbf{v}] = [-\frac{\sqrt{3}}{2}, 0]^T$</span>，归一化得唯一全局极小值点 <span class="math-inline">$\hat{\mathbf{v}}^* = \bar{\mathbf{v}}/\|\bar{\mathbf{v}}\|_2 = \mathbf{[-1, 0]^T}$</span>（调用 <span class="math-inline">$\operatorname{atan2}(0, -1) = \mathbf{\pi}$</span>，期望损失仅 <span class="math-inline">$1 - \frac{\sqrt{3}}{2} \approx \mathbf{0.134}$</span>，而误指 <span class="math-inline">$0^\circ$</span> 时损失飙至 <span class="math-inline">$1 + \frac{\sqrt{3}}{2} \approx \mathbf{1.866}$</span>），且合成模长 <span class="math-inline">$\|\bar{\mathbf{v}}\|_2 = \frac{\sqrt{3}}{2} \approx 0.866$</span> 直接给出相位集中度！</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">【圆环流形 S^1 真实拓扑】                    【剪开铺平至实直线 R^1 [-π, +π) 的欧氏错觉】
+       (+150°) v_hat = [-√3/2, +1/2]           -π  -5π/6          0          +5π/6  +π
+            \     |                            ─┼────★────────────┼────────────●────┼─
+  最短劣弧    \   | 弦长 ||Δv|| = 1             │&lt;───┴──── 欧氏错算差 +5π/3 (300°) ─┴─&gt;│
+  Δφ = π/3  (-1,0)≡±π  L_chord = 0.50          │      MSE 梯度 +5π/3 &gt; 0 反向猛拽向 0°!
+  正向越界!   /   | 梯度 -√3/2 -&gt; 逆时针跨±π    └─ 跨界对称均值 E[φ] = 0° (彻底指反 180°!)
+            /     |
+       (-150°) v_true = [-√3/2, -1/2]          ==&gt; 嵌入 R^2: E[v]=[-√3/2, 0] 归一化锁定 [-1,0](±π)</code></pre></p></div>
+    </section>
+    
+    <section class="card radar">
+      <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+      <div><p>为什么视觉检测框直接用欧氏坐标回归 <code>SmoothL1</code> 稳如磐石，搬到雷达相位与测速测角上却全线崩盘？</p>
+<ol>
+<li><strong>自然图像框的“无粘合有界凸欧氏空间”公理</strong>：
+   图像边界框坐标 <span class="math-inline">$(x, y) \in [0, W]\times[0, H]$</span> 位于平直欧氏矩形内，左边缘 <span class="math-inline">$x=0$</span> 与右边缘 <span class="math-inline">$x=W$</span> 物理上相隔整幅视场，<strong>绝不首尾粘合</strong>。两个样本落在 <span class="math-inline">$0.05W$</span> 与 <span class="math-inline">$0.95W$</span> 代表画面两端截然不同的位置，欧氏凸组合与线性插值不存在任何跨界拓扑奇点。</li>
+<li><strong>雷达干涉、稀疏阵与多普勒的“高频周期缠绕 + 相参合成零陷”硬约束</strong>：
+   - <strong>视场内多次跨越 <span class="math-inline">$\pm\pi$</span> 割线</strong>：半波长阵（<span class="math-inline">$d=\lambda/2$</span>）相位差 <span class="math-inline">$\Delta\phi = \pi\sin\theta$</span> 在端火方向触及 <span class="math-inline">$\pm\pi$</span>，而车载高分辨稀疏阵若取基线 <span class="math-inline">$d = 2\lambda$</span>，<span class="math-inline">$\Delta\phi = 4\pi\sin\theta$</span> 在 <span class="math-inline">$[-90^\circ, +90^\circ]$</span> 内会反复横跨 <span class="math-inline">$\pm\pi$</span> 割线 <strong><span class="math-inline">$4$</span> 次</strong>；脉冲多普勒雷达中高速目标一旦掠过盲速折返点 <span class="math-inline">$\pm v_{\max} = \pm\frac{\lambda}{4 T_{\text{PRI}}}$</span>，慢时间相位同样在 <span class="math-inline">$\pm\pi$</span> 两侧高频跳变。
+   - <strong>相位拉偏直接摧毁数字波束形成（DBF）相参增益</strong>：在双通道相参合成或通道幅相校准中，若相位回归头受欧氏割线拖累产生 <span class="math-inline">$\Delta\phi$</span> 偏差，等幅双阵元归一化合成幅度变为 <span class="math-inline">$|\frac{1 + e^{j\Delta\phi}}{2}| = |\cos(\Delta\phi/2)|$</span>，信噪比增益按<strong>线性功率比</strong>计为 <span class="math-inline">$10\log_{10}\cos^2(\Delta\phi/2)$</span>（恒等于<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}|\cos(\Delta\phi/2)|$</span>）。哪怕被向零拉偏 <span class="math-inline">$\Delta\phi = 90^\circ$</span>，相参功率即损失 <strong><span class="math-inline">$-3.01\text{ dB}$</span></strong>；拉偏 <span class="math-inline">$120^\circ$</span> 损失达 <strong><span class="math-inline">$-6.02\text{ dB}$</span></strong>；而在跨界区坍缩至 <span class="math-inline">$0^\circ$</span>（误差 <span class="math-inline">$\Delta\phi = 180^\circ$</span>）时，<span class="math-inline">$\cos(90^\circ)=0$</span>，原本同相叠加的主瓣峰值直接翻转成<strong>反相相消深零陷</strong>，目标回波被当场抹除！</li>
+</ol></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【老司机排障清单 & 30 秒思考题】</h2>
+      <div><p><strong>工程排查动作</strong>：
+1. <strong>散点图两端“反 S 型向零垂落”</strong>：<span class="math-inline">$\pm\pi$</span> 处预测向 <span class="math-inline">$0$</span> 弯曲 → 命中欧氏割线错配 → 改双通道 <span class="math-inline">$[u_c, u_s]$</span> 单位圆归一化配弦损失 <span class="math-inline">$1 - \cos(\hat{\phi}-\phi)$</span>。
+2. <strong>低信噪比相位乱跳或爆 <code>NaN</code></strong>：<span class="math-inline">$\|\mathbf{u}\|_2 \to 0$</span> 踩原点奇点 → 命中圆心坍缩 → 分母加 <span class="math-inline">$\epsilon=10^{-8}$</span> 并加正则 <span class="math-inline">$0.1(\|\mathbf{u}\|_2-1)^2$</span>，保留 <span class="math-inline">$\|\mathbf{u}\|_2$</span> 作置信度。
+3. <strong><span class="math-inline">$N$</span> 重对称方向正负抵消</strong>：周期为 <span class="math-inline">$2\pi/N$</span> 仍按基频回归 → 命中商群失配 → 改预测倍角 <span class="math-inline">$[\cos(N\phi), \sin(N\phi)]$</span>，末级用 <span class="math-inline">$\frac{1}{N}\operatorname{atan2}(u_s, u_c)$</span> 解角。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>模值归一化 <span class="math-inline">$\mathbf{z}/|z|$</span> 保住了圆环相位，但检测还须输入幅度 <span class="math-inline">$|z|$</span>。设某帧雷达图底噪 <span class="math-inline">$\sigma_n = 1$</span>（<span class="math-inline">$0\text{ dB}$</span>）、最小值 <span class="math-inline">$|z|_{\min}=0$</span>，含一个 <span class="math-inline">$+20\text{ dB}$</span> 弱目标（<span class="math-inline">$|z_{\text{weak}}| = 10$</span>）；此时角落闯入一个 <span class="math-inline">$+80\text{ dB}$</span> 强杂波峰（<span class="math-inline">$|z|_{\max} = 10^4$</span>）。若按视觉常规做整帧全局 <code>Min-Max</code> 归一化 <span class="math-inline">$\tilde{x} = |z|/|z|_{\max} \in [0, 1]$</span> 后送入 <code>8-bit</code> 均匀量化 <span class="math-inline">$q = \operatorname{round}(255\,\tilde{x})$</span>：该 <span class="math-inline">$+20\text{ dB}$</span> 目标的 <span class="math-inline">$\tilde{x}_{\text{weak}}$</span> 跌到多少？量化码值 <span class="math-inline">$q$</span> 变成了多少？（答案下期揭晓！）</p>
+</blockquote></div>
+    </section>
+    
+
+    
+
+    <div class="footer-nav">
+      <a href="../L08/mobile.html">← 上一讲</a>
+      <a href="../L12/mobile.html">下一讲 →</a>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, (doc.scrollTop / max) * 100) : 0;
+      document.getElementById("pbar").style.width = pct + "%";
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
