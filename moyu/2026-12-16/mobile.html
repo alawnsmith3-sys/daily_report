@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>摸鱼日报｜2026-12-16（手机版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffaf3;
+      --card: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --header-bg: linear-gradient(135deg, #ea580c, #f59e0b);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --card: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --header-bg: linear-gradient(135deg, #2a190e, #3d2413);
+      --nav-bg: rgba(27, 22, 19, 0.95);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.74;
+    }
+    a { color: var(--accent); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); }
+    .portal-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 6px 14px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .portal-bar a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .portal-bar a.active { background: var(--accent-soft); color: var(--accent); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 16px 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0; font-size: 20px; line-height: 1.35; }
+    .header-sub { margin-top: 4px; font-size: 13px; opacity: 0.92; }
+    .container { max-width: 680px; margin: 0 auto; padding: 12px 12px 92px; }
+    .filter-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 12px 2px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(234, 88, 12, 0.05);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; }
+    .badge-insane { background: #fef3c7; color: #b45309; }
+    .badge-lol { background: #ffe4e6; color: #be123c; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); }
+    .badge-hn { background: #ffedd5; color: #c2410c; text-decoration: none; }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; }
+    .card h3 { margin: 4px 0 4px; font-size: 18px; line-height: 1.42; }
+    .card h3 a { color: var(--text); text-decoration: none; }
+    .card h3 a:hover { color: var(--accent); }
+    .media-wrap {
+      margin: 10px 0 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 215px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 215px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 7px 11px;
+      border-radius: 0 9px 9px 0;
+      font-size: 14.2px;
+      font-weight: 600;
+      margin: 8px 0 10px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 14.5px;
+    }
+    .facts-box ul, .facts-fold ul { margin: 4px 0 0; padding-left: 18px; }
+    .facts-box li, .facts-fold li { margin: 3px 0; }
+    .facts-fold {
+      margin: 8px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+    }
+    .facts-fold summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+    .detail-body { margin: 10px 0; font-size: 15.5px; }
+    .detail-body p { margin: 6px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 11px 13px;
+      font-size: 14.8px;
+      margin-top: 10px;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 11px;
+      gap: 8px;
+    }
+    .link-btn {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .share-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pager-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 0 8px;
+    }
+    .pager-btn {
+      flex: 1;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12px;
+    }
+    .bottom-nav a { color: var(--muted); text-decoration: none; text-align: center; padding: 3px 6px; }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <nav class="portal-bar" aria-label="日报矩阵导航">
+    <a class="" href="https://alawnsmith3-sys.github.io/daily_report/index.html">📡 雷达早报</a>
+    <a class="" href="https://alawnsmith3-sys.github.io/daily_report/course/index.html">🧠 机理微课</a>
+    <a class="active" href="https://alawnsmith3-sys.github.io/daily_report/moyu/index.html">🐟 摸鱼日报</a>
+    <a class="" href="https://alawnsmith3-sys.github.io/daily_report/horizon/index.html">🔭 视野晚报</a>
+  </nav>
+
+  <header class="header">
+    <div class="header-top">
+      <span>2026-12-16 · 约 8 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a href="../index.html">🔍 归档</a>
+        <a href="pc.html">💻 电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>🐟 摸鱼日报</h1>
+    <div class="header-sub">外网一手信源整合 · 赛博奇闻整活与 AI 模型锐评 · 共 11 条</div>
+  </header>
+
+  <main class="container">
+    <div class="filter-scroll" role="toolbar" aria-label="情绪与栏目快筛">
+      <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)">全部 (11)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'moyu_wild', this)">🎪 摸鱼奇观 (6)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)">🤖 AI 模 (5)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '卧槽这啥', this)">🤯 卧槽这啥</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '卧槽好逆天', this)">⚡ 卧槽好逆天</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '哈哈哈哈哈', this)">🤣 哈哈哈哈哈</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '哦豁有意思', this)">👀 哦豁有意思</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '大受震撼', this)">🧠 大受震撼</button>
+    </div>
+
+    <section class="col-section" data-col-section="moyu_wild">
+      <div class="col-title" id="col-moyu_wild">
+        <span>🎪 摸鱼奇观大赏</span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">6 条</span>
+      </div>
+      <article class="card" data-col="moyu_wild" data-tag="卧槽这啥">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-wtf">🤯 卧槽这啥</span>
+          <span class="badge badge-entity">Riley Walz / Newlane 大学</span>
+        </div>
+        <h3><a href="https://futurism.com/future-society/man-graduates-degrees-ai-agent" target="_blank" rel="noopener">1. 旧金山程序员让 AI 包圆网课还实时当嘴替，真混到了大学文凭</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Futurism（魔幻科技）· 2026-12-16</div>
+
+        <div class="media-wrap">
+          <a href="https://futurism.com/future-society/man-graduates-degrees-ai-agent" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://futurism.com/wp-content/uploads/2026/12/man-graduates-degree-ai-agent.jpg?w=1200" alt="旧金山程序员让 AI 包圆网课还实时当嘴替，真混到了大学文凭" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 故意塞错别字扮平庸大学生，连防代考的 30 分钟教授视频面谈都让 AI 实时提词。</div>
+
+          <div class="detail-body">
+            <p>旧金山某 AI 公司的软件工程师 Riley Walz 曾在 2022 年 ChatGPT 发布前几周辍学。2025 年 5 月，他报读了犹他州经认证的在线高校 Newlane 大学通识副学士项目，顺手写了个 AI Agent 接管教务后台，从平时作业到考试全权代劳。为了躲过查重和 AI 检测，他专门指示模型模仿平庸大学生的口吻，并故意掺进拼写错误。</p>
+            <p>结果人类学教授读完 AI 写的论文大加赞赏，只嫌俚语稍显随意，还感叹“在 AI 文章泛滥的当下，读到如此鲜活的人类声音真让人耳目一新”。学校为防作弊特意要求每门课结课进行 30 分钟视频面谈，Walz 干脆让 AI 旁听通话，教授一点名就实时往屏幕上喂台词，自己当肉身提线木偶照念。最后他一丁点东西没学就顺利毕业，在《纽约时报》发自白专栏并向校方坦白，教授只回了一句：失望，但毫不意外。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>人类花学费雇 AI 冒充平庸人类，教授拿着工资夸 AI 的错别字“很有活人感”——如果哪天教授也挂个 Agent 来打分，这所大学就能原地实现零碳排放的学术永动机了。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://futurism.com/future-society/man-graduates-degrees-ai-agent" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="🤯 卧槽这啥"
+            data-headline="旧金山程序员让 AI 包圆网课还实时当嘴替，真混到了大学文凭"
+            data-comment="人类花学费雇 AI 冒充平庸人类，教授拿着工资夸 AI 的错别字“很有活人感”——如果哪天教授也挂个 Agent 来打分，这所大学就能原地实现零碳排放的学术永动机了。"
+            data-url="https://futurism.com/future-society/man-graduates-degrees-ai-agent"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="卧槽好逆天">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-insane">⚡ 卧槽好逆天</span>
+          <span class="badge badge-entity">RTINGS / LG 电视固件</span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/15/how-tv-manufacturers-are-detecting-tv-reviewers/" target="_blank" rel="noopener">2. 电视厂商给评测开小灶被抓现行：固件代码里直接写着评测机构大名</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday（硬核整活）· 2026-12-16</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/15/how-tv-manufacturers-are-detecting-tv-reviewers/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/lg_g6_fake_test_rtings_youtube.jpg" alt="电视厂商给评测开小灶被抓现行：固件代码里直接写着评测机构大名" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 寄特挑“媒体机”已经不够卷了，直接把评测机构 RTINGS 焊进固件代码里精准识别。</div>
+
+          <div class="detail-body">
+            <p>加拿大硬核评测机构 RTINGS 长期怀疑部分电视厂商不止送“黄金样机”，还在软件层对评测测试动手脚。实锤来得极其离谱：他们扒开电视固件，直接看到代码里明晃晃写着“RTINGS”的名字。早在 2026 年 5 月起，RTINGS 就不断向 LG 反馈部分机型在真实片源下画面抖动（judder）拉胯，但直到 43.21.62 版固件都没修好。</p>
+            <p>视频曝光引爆评论区后，LG 火速回应称 12 月 1 日已推送 43.22.38 版新固件。RTINGS 复测发现真实片源抖动确实修了，而且固件里管抖动的那个函数也“巧合”地删掉了 RTINGS 字样——可管 SDR 亮度和白平衡的函数里，RTINGS 的大名依然稳稳挂着。LG 随即发表 12 月 14 日声明，坚称拿 RTINGS 命名代码只是“吸纳评测反馈的研发代号”，绝不是只为刷分，顺便连夸自己一直把消费者画质体验放首位。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>大众排放门好歹藏得像个间谍片，电视固件连变量名都懒得混淆，直接把“RTINGS”写死在代码里。下次公关稿不如干脆说：我们把老师名字纹在作弊小抄上，纯粹是出于尊师重道。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/15/how-tv-manufacturers-are-detecting-tv-reviewers/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="⚡ 卧槽好逆天"
+            data-headline="电视厂商给评测开小灶被抓现行：固件代码里直接写着评测机构大名"
+            data-comment="大众排放门好歹藏得像个间谍片，电视固件连变量名都懒得混淆，直接把“RTINGS”写死在代码里。下次公关稿不如干脆说：我们把老师名字纹在作弊小抄上，纯粹是出于尊师重道。"
+            data-url="https://hackaday.com/2026/12/15/how-tv-manufacturers-are-detecting-tv-reviewers/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="哈哈哈哈哈">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-lol">🤣 哈哈哈哈哈</span>
+          <span class="badge badge-entity">Polymarket / 《复联：毁灭日》</span>
+        </div>
+        <h3><a href="https://futurism.com/future-society/bad-time-mcu-fanboy-polymarket" target="_blank" rel="noopener">3. 漫威粉上 Polymarket 豪赌《复联：毁灭日》口碑，影评一出惨遭血洗</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Futurism（魔幻科技）· 2026-12-16</div>
+
+        <div class="media-wrap">
+          <a href="https://futurism.com/future-society/bad-time-mcu-fanboy-polymarket" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://futurism.com/wp-content/uploads/2026/12/bad-time-mcu-fanboy-polymarket.jpg?w=1200" alt="漫威粉上 Polymarket 豪赌《复联：毁灭日》口碑，影评一出惨遭血洗" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 买断 90% 稳赚盘口替漫威充值信仰，结果一位影评人的两条推文直接把盘口干穿到 13%。</div>
+
+          <div class="detail-body">
+            <p>《复仇者联盟：毁灭日》上映前夕，数千名用户从 9 月起涌入预测市场 Polymarket，掏出真金白银押注该片烂番茄评分，早早把“稳拿高分”买成铁板钉钉的赔率。谁料加州英格尔伍德全球首映礼刚散场，首批影评人就在社媒火力全开：有人骂它是“怀旧粉丝特供”和罗素兄弟的“专利糊糊滤镜”，有人直呼“随机胡扯大电影”。</p>
+            <p>IndieWire 编辑 David Ehrlich 更是一锤定音，评价它是“MCU 迄今最差电影，而且断崖式垫底”，Polymarket 官号还看热闹不嫌事大直接转发。一夜之间，该片烂番茄过 60%“新鲜线”的赔率从 90% 以上腰斩到约 50%，押注 70% 以上高分的乐观党更是从 83% 垂直跳水到 13%。评论区死忠粉集体破防，一边喊“影评人肯定故意抹黑”一边呼唤周末观众救市；Ehrlich 本人则乐不可支地补刀：“连毁灭博士都想象不到这么荒诞的现实——一群嗜赌币圈老哥可能因为我发推赔钱，或者更糟，靠我发推赚钱。”</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>饭圈打榜和加密货币赌场历史性合流：过去为爱发电顶多亏张电影票，现在连影评人的毒舌都能直接触发爆仓平仓。建议漫威以后把片尾彩蛋改成“市场有风险，下注需谨慎”。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://futurism.com/future-society/bad-time-mcu-fanboy-polymarket" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="🤣 哈哈哈哈哈"
+            data-headline="漫威粉上 Polymarket 豪赌《复联：毁灭日》口碑，影评一出惨遭血洗"
+            data-comment="饭圈打榜和加密货币赌场历史性合流：过去为爱发电顶多亏张电影票，现在连影评人的毒舌都能直接触发爆仓平仓。建议漫威以后把片尾彩蛋改成“市场有风险，下注需谨慎”。"
+            data-url="https://futurism.com/future-society/bad-time-mcu-fanboy-polymarket"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="哈哈哈哈哈">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-lol">🤣 哈哈哈哈哈</span>
+          <span class="badge badge-entity">伦敦宜家 / Sussex Trail Events</span>
+        </div>
+        <h3><a href="https://www.neatorama.com/2026/12/15/Marathon-Held-inside-IKEA-Store/" target="_blank" rel="noopener">4. 逛宜家像跑马拉松不再是段子：120 人真在伦敦宜家里狂绕 34 圈跑全马</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Neatorama（冷门奇趣）· 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://www.neatorama.com/2026/12/15/Marathon-Held-inside-IKEA-Store/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://img.youtube.com/vi/3zKz_miRE8A/hqdefault.jpg" alt="逛宜家像跑马拉松不再是段子：120 人真在伦敦宜家里狂绕 34 圈跑全马" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 超千名跑者疯抢 120 个名额，穿着宜家主题行头在样板间箭头迷宫里死磕 42 公里。</div>
+
+          <div class="detail-body">
+            <p>全世界逛过宜家的人都吐槽过：商场大得离谱（最大的菲律宾门店足有 16 英亩），顺着地面箭头兜完一圈找到出口，累得跟跑完马拉松一样。英国跑团 Sussex Trail Events 索性把段子干成了现实——据美联社报道，他们直接在伦敦一家宜家门店里办了场货真价实的 26.2 英里（约 42.195 公里）全程马拉松。</p>
+            <p>赛事沿商场内部划定折返路线，选手得实打实绕着沙发、书架和仓储货架狂刷 34 圈才能完赛。本以为这种魔鬼赛道没人搭理，结果报名人数直接飙破一千，主办方只好把名额死死卡在 120 人——其中还包括 20 名宜家自家员工。比赛当天现场画风极其欢脱，大批选手身着宜家主题奇装异服在商场赛道里一路狂奔。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>普通马拉松 35 公里撞墙靠能量胶，宜家马拉松跑完 34 圈最大的危险可能是路过第 18 次餐厅时实在忍不住坐下来干掉三盘瑞典肉丸，以及跑完腿软顺手买走一车根本拼不起来的柜子。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.neatorama.com/2026/12/15/Marathon-Held-inside-IKEA-Store/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="🤣 哈哈哈哈哈"
+            data-headline="逛宜家像跑马拉松不再是段子：120 人真在伦敦宜家里狂绕 34 圈跑全马"
+            data-comment="普通马拉松 35 公里撞墙靠能量胶，宜家马拉松跑完 34 圈最大的危险可能是路过第 18 次餐厅时实在忍不住坐下来干掉三盘瑞典肉丸，以及跑完腿软顺手买走一车根本拼不起来的柜子。"
+            data-url="https://www.neatorama.com/2026/12/15/Marathon-Held-inside-IKEA-Store/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="哦豁有意思">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-interesting">👀 哦豁有意思</span>
+          <span class="badge badge-entity">AMDA / Show HN</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50906026" target="_blank" rel="noopener">💬 HN (35) ↗</a>
+        </div>
+        <h3><a href="https://github.com/cleett/amda" target="_blank" rel="noopener">5. 10MB 纯 Rust 极客项目直接绕开 ROCm，在 AMD 显卡上硬跑 CUDA 还反超官方</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Show HN 野生整活（极客整活）· 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://github.com/cleett/amda" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://opengraph.githubassets.com/9b6e6afc0302f9cd9e03d6909df0978ab0a58264232a1b26015ab76f3acb7622/cleett/amda" alt="10MB 纯 Rust 极客项目直接绕开 ROCm，在 AMD 显卡上硬跑 CUDA 还反超官方" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 零外部依赖、干掉 25GB 臃肿软件栈，直接把未改动的 CUDA 二进制塞进 AMD 内核驱动跑通。</div>
+
+          <div class="detail-body">
+            <p>开发者 cleett 在 Show HN 晒出猛料项目 AMDA（迅速冲上 154 赞、35 评）：一个仅 10.04 MiB、只依赖标准库的纯 Rust GPU 运行时，无需安装 10~25 GB 的 AMD ROCm 软件栈，也不用 nvcc 和 LLVM，就能直接在 AMD 显卡上运行未修改的 CUDA 二进制程序。它绕过层层封装直连 Linux 的 /dev/kfd，兼容 MI300X/MI325X 到 RDNA2~4 与 Strix Halo，且不设官方显卡白名单。</p>
+            <p>实测数据更让 A 卡老哥看傻眼：在同块 MI300X 上跑未改动 CUDA 版 llama.cpp，AMDA 在 Qwen2.5-0.5B 解码飙到 1007.3 tok/s（原生 ROCm 的 1.28 倍），7B 模型快 1.12~1.19 倍；MI325X 矩阵算力达 834.1 TFLOP/s BF16（1.01 倍于 ROCm），纯 Rust 一级 JIT 冷启动只要 54~220 微秒。HN 网友 ycui7 现场补刀：“要是这玩意真稳，AMD 干脆把驱动团队全换了吧——怎么第三方 CUDA 兼容层比你自家原生工具链还快？”</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>AMD 辛辛苦苦堆出 25GB 的 ROCm，结果被老哥用 10MB 纯 Rust 从底裤直连 /dev/kfd 跑赢了 28%。可见软件工程里很多性能奇迹，秘诀就是把中间那五层祖传胶水代码全删了。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://github.com/cleett/amda" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="👀 哦豁有意思"
+            data-headline="10MB 纯 Rust 极客项目直接绕开 ROCm，在 AMD 显卡上硬跑 CUDA 还反超官方"
+            data-comment="AMD 辛辛苦苦堆出 25GB 的 ROCm，结果被老哥用 10MB 纯 Rust 从底裤直连 /dev/kfd 跑赢了 28%。可见软件工程里很多性能奇迹，秘诀就是把中间那五层祖传胶水代码全删了。"
+            data-url="https://github.com/cleett/amda"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="moyu_wild" data-tag="大受震撼">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-shock">🧠 大受震撼</span>
+          <span class="badge badge-entity">Blacklight.Science / Nature</span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/15/rngesus-takes-the-wheel-in-a-surprising-number-of-papers/" target="_blank" rel="noopener">6. 数学指纹查学术造假：扫出 176 篇 Nature 子刊与 20 篇正刊疑似用 rand() 编数据</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday（硬核整活）· 2026-12-16</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/15/rngesus-takes-the-wheel-in-a-surprising-number-of-papers/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/Screenshot-2026-12-15-at-17-19-37-Hundreds-of-papers-report-randomly-generated-numbers-as-data-·-Blacklight.png" alt="数学指纹查学术造假：扫出 176 篇 Nature 子刊与 20 篇正刊疑似用 rand() 编数据" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">⚡ 伪随机数生成器其实会留下专属算法指纹，顺藤摸瓜一查，顶刊论文集体露馅了。</div>
+
+          <div class="detail-body">
+            <p>程序员都知道计算机里的 rand() 并非真随机，无论是 NumPy 还是 MATLAB，不同伪随机数生成器吐出的序列都带着专属算法指纹。科研打假团队 Blacklight.Science 脑洞大开，用 AI 辅助工具专挑公开原始数据的学术论文扫描这些指纹，结果一网捞起惊天大瓜：光是强制要求公开支撑数据的《自然·通讯》就被抓出 176 篇，连顶级正刊《自然》本身都中招 20 篇。</p>
+            <p>团队直接在博客公开点名每篇涉事论文、具体数据位置以及用的是哪家随机数发生器，只是出于防诽谤考量没直接定性造假——委婉留了句“也不排除是缺觉研究生赶投稿时传错了假数据”。更让人脊背发凉的是，绝大多数论文压根不附原始数据，而且这套扫描还抓不住用相机热噪声等物理手段搞的高级造假；仅去年一年，疑似靠随机数凑数的论文比例恐怕就接近 1%。</p>
+          </div>
+
+
+        <div class="comment-box"><strong>🔥 摸鱼锐评：</strong>以前学术造假怕同行复现不出来，现在连你当年在 MATLAB 里顺手敲的随机数种子都能被做 DNA 亲子鉴定。最讽刺的是《自然·通讯》中枪最多，纯粹因为它要求公开原始数据——不公开数据的期刊此刻大概正庆幸自己藏得深。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/15/rngesus-takes-the-wheel-in-a-surprising-number-of-papers/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="🧠 大受震撼"
+            data-headline="数学指纹查学术造假：扫出 176 篇 Nature 子刊与 20 篇正刊疑似用 rand() 编数据"
+            data-comment="以前学术造假怕同行复现不出来，现在连你当年在 MATLAB 里顺手敲的随机数种子都能被做 DNA 亲子鉴定。最讽刺的是《自然·通讯》中枪最多，纯粹因为它要求公开原始数据——不公开数据的期刊此刻大概正庆幸自己藏得深。"
+            data-url="https://hackaday.com/2026/12/15/rngesus-takes-the-wheel-in-a-surprising-number-of-papers/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+    </section>
+    <section class="col-section" data-col-section="ai_models">
+      <div class="col-title" id="col-ai_models">
+        <span>🤖 AI 模型资讯</span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">5 条</span>
+      </div>
+      <article class="card" data-col="ai_models" data-tag="新模型发布">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-tag">新模型发布</span>
+          <span class="badge badge-entity">Google DeepMind</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50911482" target="_blank" rel="noopener">💬 HN (101) ↗</a>
+        </div>
+        <h3><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" target="_blank" rel="noopener">1. Google 发布 Gemini Decision 2：120ms 零输出费多模态决策模型登顶榜单</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News Frontpage（开发者社区）· 2026-12-16</div>
+
+        <div class="media-wrap">
+          <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-decision-2__key-artlockup__light.width-1300.png" alt="Google 发布 Gemini Decision 2：120ms 零输出费多模态决策模型登顶榜单" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>Artificial Analysis Decision Index 得分 79 并列榜首（较上代提升 13 分），端到端 API 延迟降至 120–170 ms。</li>
+              <li>定价维持 $0.10 / 1M 输入 token 且输出 token 免费（$0），原生支持文本、图像、音频、视频、PDF 及 256K 上下文。</li>
+              <li>Gemini Decisions API 上线仅一个月已累计完成超 300 亿次判定；HN 热议 349 赞 101 评。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>Google DeepMind 正式发布第二代决策模型 Gemini Decision 2，已在 Google AI Studio 开放并在 Gemini for business 启动公测。与逐词生成文本的聊天模型不同，决策模型直接读取多模态输入与预设问题，单步并行输出数百个是非题、多选题或评分量表的校准概率值，专攻 Agent 工具路由、点击前屏幕校验、256K 合同合规审计与检索重排。</p>
+            <p>性能上，其在多步推理、256K 长上下文与原生多模态维度提分最大。HN 社区高度买账，不少开发者直言这类模型正切中小模型在复杂工作流中“输出不可控、缺乏置信度”的痛点，有望用极低成本接管确定性路由层。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>用生成式 LLM 逐字吐 JSON 来做布尔路由本来就是杀鸡用牛刀，既烧输出 token 又拿不到真置信度。决策模型一月干到 300 亿次调用说明工程界早已苦“解析大模型废话”久矣，2027 年 Agent 架构大概率会变成“决策模型管调度 + 推理模型管苦活”的双层标配。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="新模型发布"
+            data-headline="Google 发布 Gemini Decision 2：120ms 零输出费多模态决策模型登顶榜单"
+            data-comment="用生成式 LLM 逐字吐 JSON 来做布尔路由本来就是杀鸡用牛刀，既烧输出 token 又拿不到真置信度。决策模型一月干到 300 亿次调用说明工程界早已苦“解析大模型废话”久矣，2027 年 Agent 架构大概率会变成“决策模型管调度 + 推理模型管苦活”的双层标配。"
+            data-url="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="开源权重">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-tag">开源权重</span>
+          <span class="badge badge-entity">NVIDIA</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50909359" target="_blank" rel="noopener">💬 HN (1) ↗</a>
+        </div>
+        <h3><a href="https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/" target="_blank" rel="noopener">2. NVIDIA 开源 8B 决策模型 Nemotron 3.5 Decision，直指 Agent 高频判定层</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">NVIDIA Developer Blog（官方一手）· 2026-12-16</div>
+
+        <div class="media-wrap">
+          <a href="https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/12/agentic-ai-tech-blog-nemotron-3-5-decision-600x338-6062924.gif" alt="NVIDIA 开源 8B 决策模型 Nemotron 3.5 Decision，直指 Agent 高频判定层" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>8B 开源可定制权重，零文本生成、直接输出各选项概率；在 HF Decision Index 5B–10B 档速度最快，并在 DGX Spark 的 local.ai 基准领跑。</li>
+              <li>支持 Fast（读一次状态并行答多题）与 Accurate（按问题联合重读长上下文）双模式动态切换。</li>
+              <li>博客披露 OpenRouter 数据：决策类模型自 2026 年 9 月中旬出现，10 月底请求占比已突破 20%，跃居文本模型之后的第二大品类。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>就在 Google 推出闭源 Gemini Decision 2 同一天，NVIDIA 放出自家首款开源决策模型 Nemotron 3.5 Decision（8B），并在 Hugging Face 开放权重供本地部署。它接收三元组（文本或 JSON 格式的状态证据、待决策问题、有限选项列表），不生成任何多余文字，直接给出每个选项的概率分布，方便系统在低置信度时自动升级给大模型或人工接管。</p>
+            <p>双模式设计颇具工程实用性：面对单段证据跑多项安全/相关性审核时切 Fast 模式省算力；面对超长文档按不同维度精确判读时切 Accurate 模式保精度，覆盖工具调用前安全拦截、RAG 相关性过滤与多级路由。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>Google 押注 $0.10/M 云端 API，老黄当天就甩出 8B 开源权重抢占本地 Agent 网关——短短一个半月决策模型就吃下 OpenRouter 20% 流量，足以证明这不是伪需求。对隐私敏感或高频调用的企业来说，把 8B 决策模型放内网当安全阀和路由器，比把全部上下文往公有云 API 送划算得多。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="开源权重"
+            data-headline="NVIDIA 开源 8B 决策模型 Nemotron 3.5 Decision，直指 Agent 高频判定层"
+            data-comment="Google 押注 $0.10/M 云端 API，老黄当天就甩出 8B 开源权重抢占本地 Agent 网关——短短一个半月决策模型就吃下 OpenRouter 20% 流量，足以证明这不是伪需求。对隐私敏感或高频调用的企业来说，把 8B 决策模型放内网当安全阀和路由器，比把全部上下文往公有云 API 送划算得多。"
+            data-url="https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="新模型发布">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-tag">新模型发布</span>
+          <span class="badge badge-entity">Google DeepMind</span>
+        </div>
+        <h3><a href="https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/" target="_blank" rel="noopener">3. DeepMind 发布音乐模型 Lyria 4：先出分轨大纲，支持局部重录与人声参考</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Google DeepMind Blog（官方一手）· 2026-12-16</div>
+
+        <div class="media-wrap">
+          <a href="https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/lyria_blog_social-share_16-9.width-1300.png" alt="DeepMind 发布音乐模型 Lyria 4：先出分轨大纲，支持局部重录与人声参考" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>支持生成 45 秒至 5 分钟完整曲目，即日起陆续登陆 Google Flow Music、Gemini API、AI Studio 与 Gemini Ultra。</li>
+              <li>首创“先规划再生成”机制：输出音频前先拆出带时间戳的段落大纲（主歌/副歌/桥段、BPM、配器、歌词），支持对话式局部改写与换乐器。</li>
+              <li>支持上传单轨音频（鼓点、吉他、人声）、哼唱旋律或 5–20 秒风格参考片段，在此基础上逐层叠轨编曲。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>Google DeepMind 推出新一代音乐模型 Lyria 4，核心转向是从“输入提示词抽盲盒”进化到录音棚级协同制作。早期 AI 音乐只要某一段鼓点或歌词不对劲就得整首推倒重来，而 Lyria 4 通过深度音乐结构理解，生成前先构建带时间戳的完整曲式蓝图，之后允许创作者只修改某一小节歌词、替换特定乐器分轨，其余满意部分保持不动。</p>
+            <p>创作者也不必从文字起步：直接丢进手机录的一段吉他 riff、单轨鼓组、人声清唱或 5~20 秒参考片段，就能让模型围绕原录音逐层加配器，甚至把哼唱直接转成真实乐器演奏。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>AI 音乐此前一直是玩具，致命伤不是音质差，而是“改一个副歌等于重抽十张卡”的不可控性。Lyria 4 引入带时间戳的结构大纲和单轨锚定，终于开始对齐 DAW 制作人的真实工作流；不过要想真正打进专业棚，后续分轨无损导出精度与商用版权边界仍是绕不过去的硬槛。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="新模型发布"
+            data-headline="DeepMind 发布音乐模型 Lyria 4：先出分轨大纲，支持局部重录与人声参考"
+            data-comment="AI 音乐此前一直是玩具，致命伤不是音质差，而是“改一个副歌等于重抽十张卡”的不可控性。Lyria 4 引入带时间戳的结构大纲和单轨锚定，终于开始对齐 DAW 制作人的真实工作流；不过要想真正打进专业棚，后续分轨无损导出精度与商用版权边界仍是绕不过去的硬槛。"
+            data-url="https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="安全与生态">
+        <div class="badges">
+          <span class="badge badge-fresh">今日新鲜</span>
+          <span class="badge badge-tag">安全与生态</span>
+          <span class="badge badge-entity">OpenAI Research</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50909052" target="_blank" rel="noopener">💬 HN ↗</a>
+        </div>
+        <h3><a href="https://openai.com/index/dynamic-weird-machine-programming" target="_blank" rel="noopener">4. OpenAI 演示 GPT-6 Cyber 动态怪异机利用：NGINX 堆漏洞次次得手</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">OpenAI Research（官方一手）· 2026-12-16</div>
+
+        <div class="media-wrap">
+          <a href="https://openai.com/index/dynamic-weird-machine-programming" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://images.ctfassets.net/kftzwdyauwt9/6d9tdxmDBdbL2DutOYBSfU/3283c238f891d74f56a0124f12097157/dynamic-weird-machine-programming-social.png?w=1600&h=900&fit=fill" alt="OpenAI 演示 GPT-6 Cyber 动态怪异机利用：NGINX 堆漏洞次次得手" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>提出“动态怪异机编程（Dynamic Weird Machine Programming）”技术，让推理模型在攻击回路中根据实时泄露的堆内存状态动态定制 Payload。</li>
+              <li>针对日本安全机构 Ikotas Labs 分享的 NGINX HTTP/2 堆损坏漏洞，GPT-6 Cyber 在传统静态利用屡屡失败的条件下实现了每次测试均达成代码执行。</li>
+              <li>OpenAI 建议防守方将 AI 辅助验证纳入漏洞分级（关联其 Codex Security / Daybreak 体系），并重新评估既有漏洞的 CVSS 可利用性评分。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>OpenAI 安全研究员 Dave Aitel 发文披露动态怪异机编程技术：过去编写稳定的内存损坏利用程序极其依赖人类专家花数周甚至数月适配不同版本、代理和随流量漂移的堆布局，许多漏洞因此被防守方判定“理论上存在但实战极难利用”而排在修复队尾。</p>
+            <p>模型入环改变了这一前提——攻击者不再需要一个通杀所有环境的静态脚本，而是由 GPT-6 Cyber 边读取目标实时泄露的堆内存信息、边临场调整攻击策略与载荷。在 NGINX HTTP/2 漏洞实测中，这一方法把原本极不稳定的堆漏洞变成了百分百命中的可靠代码执行。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>这篇研究的真正警报不是“AI 会找洞”，而是整个行业沿用二十年的漏洞优先级打分逻辑（CVSS 静态复杂度）正在失效。过去防守方靠环境碎片化和随机堆布局混日子，现在模型现场看内存写脚本，相当于每个 0-day 背后都坐着一个不眠不休的临场专家，旧债清单恐怕得全量重排。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://openai.com/index/dynamic-weird-machine-programming" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="安全与生态"
+            data-headline="OpenAI 演示 GPT-6 Cyber 动态怪异机利用：NGINX 堆漏洞次次得手"
+            data-comment="这篇研究的真正警报不是“AI 会找洞”，而是整个行业沿用二十年的漏洞优先级打分逻辑（CVSS 静态复杂度）正在失效。过去防守方靠环境碎片化和随机堆布局混日子，现在模型现场看内存写脚本，相当于每个 0-day 背后都坐着一个不眠不休的临场专家，旧债清单恐怕得全量重排。"
+            data-url="https://openai.com/index/dynamic-weird-machine-programming"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="模型评测/研究">
+        <div class="badges">
+          <span class="badge ">昨日热议</span>
+          <span class="badge badge-tag">模型评测/研究</span>
+          <span class="badge badge-entity">Anthropic</span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50902486" target="_blank" rel="noopener">💬 HN (8) ↗</a>
+        </div>
+        <h3><a href="https://www.anthropic.com/institute/scaling-agents" target="_blank" rel="noopener">5. Anthropic 4.3 万并发 Agent 写九成代码，500 倍工时换 2 倍速</a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Anthropic Research（官方一手）· 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://www.anthropic.com/institute/scaling-agents" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://assets.claude.com/9341cab71ae66992d47c072afcb355570a4ad140.jpg" alt="Anthropic 4.3 万并发 Agent 写九成代码，500 倍工时换 2 倍速" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong>📌 核心要点</strong>
+            <ul>
+              <li>截至 2026 年 10 月，Anthropic 内部最常用平台同时运行约 4.3 万个 Agent（员工仅约 5300 人），约 3/4 以 10+ 规模组队协作。</li>
+              <li>Agent 已贡献主代码库超 90% 的合入变更（Q2 人均日合入量较 2025 年前暴涨约 8 倍）；千人级 Agent 团队 30 小时完成费马大定理形式化证明，百人团队抗体设计提速近一倍。</li>
+              <li>HN 网友引述报告细节拆台：公司公共频道消息从 3 月 97% 涉及人类，到 10 月变成超 99% 涉及 Agent，且能力增速翻倍伴随 Agent 工时暴涨 500 倍。</li>
+            </ul>
+          </div>
+
+          <div class="detail-body">
+            <p>Anthropic 研究院公布大规模多 Agent 团队的内部实证报告，提出“团队扩展系数”衡量并行扩容带来的研发加速：3 月至 10 月间，相当于人类一周以上工作量的长程任务占比从 4% 飙升至约 70%，无明确规范的开放协作占比从 5% 升至 41%；8 月份 Claude 主导了该公司 26% 的 AI 研发项目（2 月不足 1%），推动模型综合指标 AECI 的迭代速度自 2025 年底以来翻倍。</p>
+            <p>报告也坦承小团队给足时间最终能追平大团队质量，大团队核心买的是时间。HN 读者毫不留情地泼了冷水：除了调侃“卖 token 的厂家当然劝你多烧 token”，更有人直指“你们六个月把自家公司主动干成了死互联网现场”，并质疑 500 倍 Agent 工时换 2 倍进度增速在大多数商业场景下边际回报堪忧。</p>
+          </div>
+
+        <div class="comment-box"><strong>💬 锐评：</strong>在“抢时间赢下代模型军备竞赛”的牌桌上，500 倍算力换 2 倍研发提速对 Anthropic 自己或许值回票价；但对普通研发团队照抄这套“千机蜂群”就是灾难。超 99% 的公司频道消息都沾着 Agent，听起来更像把算力账单烧成了赛博官僚主义——没有同等验收自动化兜底，人类光审 AI 的 PR 就能先累死。</div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.anthropic.com/institute/scaling-agents" target="_blank" rel="noopener">🔗 直达原文出处 ↗</a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="模型评测/研究"
+            data-headline="Anthropic 4.3 万并发 Agent 写九成代码，500 倍工时换 2 倍速"
+            data-comment="在“抢时间赢下代模型军备竞赛”的牌桌上，500 倍算力换 2 倍研发提速对 Anthropic 自己或许值回票价；但对普通研发团队照抄这套“千机蜂群”就是灾难。超 99% 的公司频道消息都沾着 Agent，听起来更像把算力账单烧成了赛博官僚主义——没有同等验收自动化兜底，人类光审 AI 的 PR 就能先累死。"
+            data-url="https://www.anthropic.com/institute/scaling-agents"
+            onclick="copyShareCard(this)"
+          >📋 复制发群里</button>
+        </div>
+      </article>
+    </section>
+
+    <div class="pager-row">
+      <a class="pager-btn" href="../2026-12-15/mobile.html">← 上一期 (12-15)</a>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="../2026-12-15/mobile.html">⏮️<br/>上一期</a>
+    <a href="#col-moyu_wild">🎪<br/>摸鱼奇观</a>
+    <a href="#col-ai_models">🤖<br/>AI 模</a>
+    <a href="../index.html">🔍<br/>归档</a>
+  </nav>
+
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var tag = btn.getAttribute('data-tag') || '';
+      var headline = btn.getAttribute('data-headline') || '';
+      var comment = btn.getAttribute('data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = '【' + tag + '】' + headline + '\n🔥 锐评：' + comment + '\n🔗 原文：' + url;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '✅ 已复制';
+        setTimeout(function () { btn.textContent = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement;
+      var pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+  </script>
+</body>
+</html>
