@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>雷达日报 2026-12-16｜手机竖屏版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm-soft: #fff7ed;
+      --warm: #c2410c;
+      --warm-border: #fed7aa;
+      --green-soft: #f0fdf4;
+      --green: #15803d;
+      --header-bg: linear-gradient(135deg, #1d4ed8, #2563eb);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --card: #131a27;
+      --soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm-soft: #2a1d14;
+      --warm: #f09c5a;
+      --warm-border: #5a3822;
+      --green-soft: #12281e;
+      --green: #58c987;
+      --header-bg: linear-gradient(135deg, #111c33, #172747);
+      --nav-bg: rgba(19, 26, 39, 0.94);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); }
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 60;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s ease-out;
+    }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      opacity: 0.92;
+      margin-bottom: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px 92px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge {
+      font-size: 12.5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .badge-gray {
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .box-blue {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-warm {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-green {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .fig-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--card);
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .fig-card { background: var(--soft); }
+    .fig-card img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    [data-theme="dark"] .fig-card img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .fig-cap { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+    .mermaid-scroll {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    [data-theme="dark"] .mermaid-scroll { background: var(--soft); }
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin: 10px 0 6px;
+      font-size: 1.08em;
+      line-height: 1.85;
+    }
+    .math-scroll .katex-display { margin: 0.15em 0; }
+    .scroll-hint {
+      display: none;
+      text-align: center;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .formula-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .formula-meaning {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 15px;
+      margin: 8px 0;
+      line-height: 1.65;
+    }
+    .sym-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+    .sym-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 1.04em;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .sym-desc { font-size: 15px; color: var(--text); line-height: 1.6; }
+    .m-step-card {
+      background: var(--card);
+      border: 1px solid var(--warm-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+    .m-step-tag {
+      display: inline-block;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    details.fold-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    details.fold-card summary {
+      padding: 15px 16px;
+      font-weight: 700;
+      font-size: 16.5px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      color: var(--text);
+    }
+    details.fold-card summary::after {
+      content: "展开 ▾";
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    details.fold-card[open] summary::after {
+      content: "收起 ▴";
+    }
+    .fold-body {
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 15.5px;
+    }
+    .en-quote {
+      background: var(--soft);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-radius: 10px;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12.5px;
+    }
+    .bottom-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .bottom-nav a:active { background: var(--accent-soft); color: var(--accent); }
+    .m-takeaway-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .m-takeaway-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .m-glossary-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+    .m-glossary-cue {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 8px;
+      display: inline-block;
+    }
+    .m-demo-box {
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0 14px;
+      background: var(--soft);
+    }
+    .m-demo-btn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      display: block;
+      margin-top: 10px;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .m-vc-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .m-vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 14.5px;
+    }
+    .m-critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin: 12px 0 14px;
+      font-size: 15px;
+    }
+    [data-theme="dark"] .m-critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .m-critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .m-critic-sub {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>📡 2026-12-16 · 约 14 分钟</span>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <a href="../index.html">归档</a>
+        <a href="../kb.html">🔍 知识库</a>
+        <a href="pc.html">💻 电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>从稀疏雷达点云的三大物理死穴出发：分辨率感知图聚类、多普勒跨帧抢救与异步多雷达信息矩阵融合</h1>
+  </header>
+
+  <main class="container">
+    
+    <section class="card" id="sec-focus">
+      <div class="badges">
+        <span class="badge">深度精讲</span>
+        
+        
+        <span class="badge">arXiv Preprint (11 pages, IEEE Transactions format)</span>
+        
+        
+        <span class="badge badge-gray">相关 ★★★★★</span>
+        <span class="badge badge-gray">重要 ★★★★</span>
+        
+        <span class="badge badge-gray">雷达点云聚类</span>
+        
+        <span class="badge badge-gray">多普勒杂波隔离</span>
+        
+        <span class="badge badge-gray">多帧弱目标恢复</span>
+        
+        <span class="badge badge-gray">多雷达信息矩阵融合</span>
+        
+        <span class="badge badge-gray">多目标跟踪</span>
+        
+      </div>
+      <h2 style="font-size: 20px; line-height: 1.4;">面向多雷达车载跟踪的分辨率感知图聚类与多普勒一致跨帧恢复</h2>
+      <div style="font-size: 13.5px; color: var(--muted); margin-bottom: 12px;">Resolution-Aware Graph Clustering With Doppler-Consistent Temporal Recovery for Multi-Radar Automotive Tracking</div>
+      <div class="box-blue" style="margin-bottom: 14px;">
+        <strong>🎯 为什么读它：</strong>雷达目标检测的输出（CFAR 点迹）并不是终局——在真实 77 GHz 车载毫米波雷达中，远距小目标常只返回 1~2 个稀疏点，传统固定半径 DBSCAN 一方面会在远距把整车“劈碎”，另一方面又会在近处把路边静止杂波粘到运动车上，还受限于“至少 2 个点成簇”的规则天生漏掉三分之一的单点目标。今天首选精讲（原候选 2507.02262 因仅在 7 组等幅白噪声合成样本对比单一弱基线被前闸 Gate 1 否决，启用本篇替补）从雷达极坐标分辨单元物理几何与多帧泊松统计出发，提出无训练前端聚类 + 50 ms 共时钟多雷达信息融合框架，在 RadarScenes 13.8 万帧（1880 万回波点）实测数据上硬刚 6 个调优基线与强消融基线 DBSCAN+（保留固定半径、但公平叠加本文多普勒一致边与跨帧恢复规则的对照方法），同时坦诚披露了跨传感器迁移（MAN TruckScenes）中未重标定参数时的性能倒挂，极具工程教学与研究参考价值。
+      </div>
+
+      
+      <h2>⚡ 30 秒先抓重点</h2>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label" style="color: var(--warm);">1. 老方法卡在哪</span>
+        <div>雷达点云近密远疏，固定半径聚类远了劈碎目标、近了粘上静止杂波，且至少两点成簇天生漏掉超三成单点弱目标。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">2. 这篇加了什么关键动作</span>
+        <div>按距离和偏轴角动态算互惠半径，用多普勒一致边挡住静止杂波，回看前两帧救回孤立运动单点，并在50毫秒窗内融合多雷达椭圆。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">3. 拿到输出后下游怎么用</span>
+        <div>给下游多目标跟踪器送出更干净、少偏移且不漏单点的目标质心，多雷达去重后大幅压低重复虚批和航迹编号跳变。</div>
+      </div>
+      <div class="m-takeaway-item" style="margin-bottom: 12px;">
+        <span class="m-takeaway-label" style="color: var(--green);">4. 直观收益</span>
+        <div>实测回收率46.9%升至71.7%、编号跳变降26%；但跨车未重标定在MAN数据落后强基线5.2个百分点。</div>
+      </div>
+      
+
+      
+      <h2 id="sec-critic">🌶️ 独立二审挑刺与泼冷水</h2>
+      <div class="m-critic-box">
+        <span class="m-critic-badge">务实前端改进（强标定依赖）</span>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">📋 arXiv 预印本 (11页, IEEE 双栏格式) · 四川大学 & 卧龙岗大学 · 尚无同行评审 · 无开源代码</div>
+        <div style="font-weight: 700;">⚠️ 审稿人拷问与致命局限：</div>
+        <ul style="padding-left: 18px; margin: 6px 0 8px;">
+          
+          <li style="margin: 5px 0;">硬伤1（“免训练”只限聚类外壳，系统生死系于有监督后端且存在超参泄漏）：一旦关闭需要逐点实例真值标签训练的 16 维特征起批分类器，单雷达 GOSPA 从 3.49 m 直接崩盘至 15.3 m（虚警航迹项暴涨至 253 m²）；跨帧单点恢复把每帧虚假运动簇数（FC）从 1.14 推高到 3.01，实质是把清扫虚警的重担甩给了有标签分类器。且作者在 Section IV 坦承 w_0、κ、v_0 的初值在开发期接触了训练集之外的数据，削弱了验证集无偏性。</li>
+          
+          <li style="margin: 5px 0;">硬伤2（自适应半径场净收益微薄，跨雷达平台直接倒挂）：在 RadarScenes 上相对公平强基线 DBSCAN+（固定半径 + 同款多普勒/跨帧规则），总回收率仅增 +0.3 pp（71.7% vs 71.4%，95% 区间 [-0.9, 1.5] 跨零），单雷达 β=0.5 时 GOSPA 反落后 0.26 m（3.49 m vs 3.23 m）；迁移到 6 雷达卡车平台 MAN TruckScenes（ARS 548）后，仅按手册更新分辨率常数而不重标定 (w_0, κ)，回收率（35.4% vs 40.6%）与背景污染率（0.42 vs 0.34）全面输给固定半径 DBSCAN+，暴露出经验参数并非跨平台不变的物理常数。</li>
+          
+          <li style="margin: 5px 0;">硬伤3（工作在 CFAR 后点云层，彻底丢弃复数 IQ 相位且对切向目标存在物理盲区）：算法只消费商用雷达输出的稀疏检测点，无法利用距离-多普勒谱或复数基带相位执行相干积累与低信噪比（<0 dB）真检测前跟踪（TBD）；更致命的是，对横穿波束的切向慢速目标（径向速度 |v_i| < 0.3 m/s），多普勒状态退化为静止，导致静止杂波护栏与跨帧单点恢复同时失效，工程落地必须额外部署多帧运动学补盲。</li>
+          
+          <li style="margin: 5px 0;">硬伤4（多雷达独立信息融合过度自信、未改善实际定位且缺失嵌入式实时算力评估）：共时钟逆信息融合虽将名义协方差椭圆面积缩至 0.54×，但表 III 显示实际定位误差项（Loc.）并未降低反微增至 1.83 m²（vs 未分组 1.76 m²），且航迹碎片化增加 20.1 次/序列（4,854→5,417）；真实车载共享自车位姿/外参标定误差或异视角散射中心错位会令其严重过度自信。此外全文未报告单帧计算耗时与内存占用，MAN TruckScenes 甚至有 30/75 个验证场景因超出算力预算未能跑完，嵌入式实时可行性存疑。</li>
+          
+        </ul>
+        <div class="m-critic-sub"><strong>🧪 仿真诚实度审计：</strong>本期 sim.py 严格采用了论文 RadarScenes 真实物理常数与公平的调优 DBSCAN / DBSCAN+ 基线（无故意劣化基线的打假球行为），但仍做了四项理想化简化：（1）多点目标按理想切向格宽间隔合成、杂波采用均匀区域泊松撒点，未模拟真实道路的连续护栏线状杂波、多径鬼影及自车速度估计残差；（2）未复现决定系统性能生死的 16 维监督起批分类器与完整 IMM 跟踪闭环；（3）在仿真稀疏运动杂波设置下，本文前端在 45–85 m 远距放大半径会多吸进运动杂波，使仿真背景污染率（10%–16%）反而高于 DBSCAN+（4%–7%），印证其降污染优势高度依赖“近中距密集杂波且运动背景稀疏”的真实路况；（4）多雷达融合仅用静态共享高斯偏差验证 NEES 退化，实车工况还会叠加不同视角观测车身不同散射面的系统性几何偏置。</div>
+        <div class="m-critic-sub"><strong>🎯 白嫖 vs 避坑：</strong>读这篇只该白嫖它【用极坐标切向格宽配双向互惠门限 min(εi, εj) 防密疏边界跨界吞并 + 轻量 L=2 帧历史缓存与半权起批打穿 M≥2 单点天花板】的前端工程思路，千万别轻信它【无需重标定就能跨雷达即插即用的“免训练”宣传】，也别在存在共享位姿/标定误差的多雷达系统里直接照搬它【盲目假设误差独立的逆信息矩阵融合（应换用协方差交叉 CI 等保守融合规则）】。</div>
+      </div>
+      
+
+      
+      <h2>🛰️ 零基础补课：先看懂现场：真实车载毫米波雷达怎么把“一盘散点”变成连续航迹？</h2>
+      
+      <p style="margin: 8px 0;">实验车辆前部及左右前侧装有 4 部 77 GHz 近距毫米波雷达（视野朝前与侧前方展开并形成重叠区），每部雷达大约每 70 毫秒向外发射并接收一次电磁波。经过底层的脉冲压缩（把较宽的发射脉冲回波压缩成尖峰以分辨目标距离）和恒虚警检测（CFAR）后，雷达不会像摄像头那样输出清晰的照片，而是吐出一盘稀疏的“点云”：每个回波点只带 4 个数——到雷达的距离、偏离雷达正前方的角度、扣除自车行驶速度后的径向相对速度（多普勒速度），以及反射强度（RCS）。一辆大卡车在 20 米近处可能反回十几个点，但在 70 米远处往往只剩下 1~2 个零星亮点。</p>
+      
+      <p style="margin: 8px 0;">在把这些散点交给“多目标跟踪器”（用卡尔曼滤波追踪车辆位置和速度）之前，系统必须先做一步“点云聚类”：把属于同一辆车的几个散点打包成一个“目标量测”（算它们的中心坐标和位置误差椭圆）。最常用的传统工具叫 DBSCAN——给每个点画一个固定大小（比如半径 2 米）的圆圈，落进圆圈里的点就牵手成团，至少凑够 2 个点才算一个有效目标。然而雷达天生的视角是扇形的：越往远处走、越往侧面偏，相邻两个角度格子的实际横向距离（切向格宽）会像扇子一样越撑越宽。同一个 2 米圆圈，在近处大到把路边护栏杂波和旁边车道车辆全吸进来，在远处却小到连同一辆卡车相邻两个反光点都够不着。</p>
+      
+      <p style="margin: 8px 0;">更头疼的是两个连锁难题：第一，高达 31.1% 的远距或遮挡目标在当前这一帧里只反回 1 个孤立点，按“至少 2 点成团”的死规矩，单帧聚类还没开跑就已经注定丢掉三成目标；第二，车身前侧的 4 部雷达各自按自己的时钟异步扫描，且探测扇区互相重叠，同一辆车在 50 毫秒内可能先后被 2~3 部雷达各报一次位置。如果直接把这 3 份有微小时间差的坐标全塞进跟踪器，跟踪器很容易误以为旁边冒出了“幽灵车”，导致虚警航迹暴增、目标编号来回跳变。</p>
+      
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">切向格宽（Tangential Footprint ℓt）</div>
+        <div>雷达扇形波束在距离 r 处单个角度分辨格子的实际横向宽度，越远或越偏离正前方，格子撑得越宽。</div>
+        <div class="m-glossary-cue">👀 对应下方实验台 ① 里背景扇形灰色网格的横向间距，以及左上角橙色标尺显示的 ℓt 实时数值</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">互惠邻域半径（Reciprocal Radius min(εi, εj)）</div>
+        <div>每个点按自己所处距离和稀疏程度算出专属搜索圈，但两点牵手必须同时落在对方的圈内（取较小半径为准），防止稀疏区大圈跨界吞并密集区邻车。</div>
+        <div class="m-glossary-cue">👀 对应实验台 ①② 里点周围的蓝/绿/橙虚线圆圈，以及 ② 中邻车边界的较小半径门限提示</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">多普勒一致边（Doppler-Consistent Edge）</div>
+        <div>给空间连线加一把速度锁：同为运动点或同为静止点可以直接相连，跨状态只有速度差不超过 0.3 m/s 才放行，既隔断高速车与路边静止杂波，又留住车头车尾速度跨阈值的慢车。</div>
+        <div class="m-glossary-cue">👀 对应实验台 ② 中左侧被红线错误连上的灰色静止杂波方块，与右侧被彻底隔离的干净车簇</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">跨帧单点证据恢复（Temporal Evidence Recovery）</div>
+        <div>如果当前帧只剩 1 个孤立运动点，就以它为中心画半径 ρ 的圆去翻前 L=2 帧的历史运动点缓存，只要曾有运动回波落在圈里就把它“救活”成单点目标，打破至少两点成簇的天花板。</div>
+        <div class="m-glossary-cue">👀 对应实验台 ③ 右侧画布里当前帧孤立点周围的紫色虚线圆，以及圈内淡紫色的 t-1 / t-2 历史缓存脚印</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">信息矩阵融合椭圆（Information-Form Fusion）</div>
+        <div>把 50 毫秒内多部雷达看到的同一目标先按时间滞后把误差椭圆吹大一点，再把协方差求逆（信息矩阵）相加融合，让不同视角互补把合成误差椭圆大幅收紧。</div>
+        <div class="m-glossary-cue">👀 对应实验台 ④ 右侧由蓝/青/紫三部雷达虚线椭圆交叉收紧而成的橙色实线融合椭圆</div>
+      </div>
+      
+      
+    </section>
+
+    <section class="card" id="sec-visual">
+      <h2>🧪 动手看懂：交互仿真与图解</h2>
+      
+      <div class="m-demo-box">
+        <div class="badges" style="margin-bottom: 6px;">
+          <span class="badge">仿真对比 / 机理实验台</span>
+        </div>
+        <div style="font-weight: 700; font-size: 16px;">稀疏雷达四关交互实验台：分辨率碎裂、多普勒隔离、跨帧救单点与多雷达椭圆融合</div>
+        <div style="font-size: 14.5px; color: var(--muted); margin-top: 4px;">基于论文 RadarScenes 真实传感器参数（Δr=0.15 m、方位分辨率 0.5°→2.0°、v0=0.3 m/s、ρ=2.0 m、Tc=50 ms）的物理仿真实验台，支持亲手拖动距离、邻车间距、历史帧步进与共享误差滑块，同步观察优势机理与诚实失效边界。</div>
+        <div style="font-size: 14px; margin-top: 8px;">
+          <strong>👀 推荐观察步骤：</strong>
+          <ol style="margin: 4px 0 0; padding-left: 20px;">
+            
+            <li>第 1 步（切到 ① 远距防碎裂）：把“目标距离 r”向右拖过碎裂界 r*(θ)，观察左侧固定半径 DBSCAN（ε=2.0 m）如何把远距卡车尾部散射点甩丢成红点，而右侧自适应半径保持整车连通。</li>
+            
+            <li>第 2 步（切到 ② 杂波与邻车隔离）：先看默认状态下右侧如何同时隔离静止杂波与邻车；再点击橙色按钮开启“切向慢速失效压力测试”，亲眼见证当目标径向速度掉到 0.18 m/s (<0.3) 时多普勒护栏同样失效的诚实边界。</li>
+            
+            <li>第 3 步（切到 ③ 跨帧抢救单点）：依次点击 t-2 → t-1 → t（或自动轮播），看紫色搜索圈如何只救回有历史脚印的真车单点，同时拒掉无历史的突发虚警点；把 ρ 拉大到 3.6 m 观察泊松杂波误升率 P_fa 如何抬头。</li>
+            
+            <li>第 4 步（切到 ④ 多雷达信息融合）：观察 S2/S3/S4 异视角椭圆如何缩成橙色融合椭圆，再把“共享位姿误差 σ_shared”拖到 0.30 m，观察独立假设打破后归一化估计误差平方（NEES，二维理想值为 2.0，偏高表示协方差盲目自信）飙升与实际 95% 椭圆覆盖率暴跌。</li>
+            
+          </ol>
+        </div>
+        <a class="m-demo-btn" href="demos/radar_cluster_fusion_lab.html" target="_blank" rel="noopener">⛶ 全屏单独打开演示</a>
+        <iframe
+          class="demo-frame"
+          data-demo-id="radar_cluster_fusion_lab"
+          src="demos/radar_cluster_fusion_lab.html"
+          title="稀疏雷达四关交互实验台：分辨率碎裂、多普勒隔离、跨帧救单点与多雷达椭圆融合"
+          style="height: 760px;"
+          loading="eager"
+        ></iframe>
+      </div>
+      
+
+      
+      <div class="fig-card">
+        <img src="figures/sim_fig1_resolution.png" alt="Python 物理数值仿真：雷达切向格宽碎裂界、400 次蒙特卡洛公平对比与泊松跨帧权衡" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 1｜Python 物理数值仿真：雷达切向格宽碎裂界、400 次蒙特卡洛公平对比与泊松跨帧权衡：</strong>图 (a) 复现论文 Eq.(1)-(2) 的 RadarScenes 极坐标切向格宽曲线，精确标出固定半径 ε=2.0 m 在 60° 偏轴处 57.3 m 即开始碎裂；图 (b) 以交并比（IoU，预测点簇与真实目标点集的交集点数除以并集点数）≥ 0.75 为回收标准，每档跑 400 次蒙特卡洛公平对比：调优 DBSCAN 从近中距峰值 55.0%（15 m 为 54.3%）跌至 85 m 处的 12.0%，强基线 DBSCAN+ 在中近距（15–55 m）与本文前端几乎打平，而本文前端在 75–85 m 远距反超 8.8–12.5 个百分点，同时橙色虚线坦诚展示“未重标定宽波束+30% 切向慢速”下的性能回落；图 (c) 验证 Eq.(9) 跨帧单点恢复收益 P_obj 与泊松杂波误升代价 P_fa 的权衡。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/sim_fig2_fusion.png" alt="Python 物理数值仿真：50 ms 异步三雷达信息矩阵融合与共享误差 NEES 诚实审计" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 2｜Python 物理数值仿真：50 ms 异步三雷达信息矩阵融合与共享误差 NEES 诚实审计：</strong>图 (a) 按论文 Eq.(10)-(18) 计算 S2/S3/S4 三部异步雷达（滞后 10/26/42 ms）经雅可比投影与龄期膨胀后的 2σ 误差椭圆及橙色融合椭圆，面积比缩至 0.49（接近论文 RadarScenes 实测均值 0.54）；图 (b) 进行 1500 次蒙特卡洛诚实审计：独立误差下（σ_shared=0）融合位置均方根误差（RMSE）从 0.45 m 降至 0.32 m 且归一化估计误差平方（NEES，2D 理想一致值为 2.0）为 1.97 完美一致，但一旦存在 0.30 m 共享自车位姿/视角偏差，NEES 飙升至 6.33、名义 95% 椭圆实际仅覆盖 63.3%，直指独立融合公式过度自信的隐患。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/fig1_radarscenes_table1.png" alt="原论文表 I 实测对比：RadarScenes 28 条验证序列目标回收率（交并比 IoU ≥ 0.75）" />
+        <div class="fig-cap">
+          
+          <strong>图 3｜原论文表 I 实测对比：RadarScenes 28 条验证序列目标回收率（交并比 IoU ≥ 0.75）：</strong>严格取自论文 Table I（137,942 帧、198,226 次目标观测）：传统 6 个调优基线全部卡死在单帧理论天花板 68.9% 以下（最强为 Velocity-aided DBSCAN 46.9%）；本文仅图聚类已达 49.8% 且大幅压低背景杂波污染（0.106 vs 原版调优 DBSCAN 的 0.343；Velocity-aided DBSCAN 为 0.287）；引入跨帧单点恢复后 DBSCAN+（71.4%）与本文完整前端（71.7%）双双突破天花板，而本文前端背景污染更低（0.097 vs DBSCAN+ 的 0.157）。注：跨传感器迁移至 MAN TruckScenes 时本文前端为 35.4%，虽胜原版 DBSCAN（20.5%）但落后固定半径强基线 DBSCAN+（40.6%）。
+        </div>
+      </div>
+      
+    </section>
+
+    <section class="card" id="sec-intuition">
+      
+      <h2>⚙️ 为什么加它？拿到怎么用？</h2>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作一：把“固定半径”换成“分辨率自适应互惠半径”，下游跟踪器如何直接受益？</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>每个回波点获得随本地距离、方位角与第 3 近邻稀疏度变化的专属半径 $\epsilon_i$，并按互惠门限 $d_{ij} \le \min(\epsilon_i, \epsilon_j)$ 建图成簇。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>❌ 固定半径 $\epsilon = 2.0\text{ m}$ 在超过碎裂界 $r^\star(\theta) = \epsilon / a(\theta)$（如 $60^\circ$ 处 $57.3\text{ m}$）后，会把远距多点车辆拆成碎片导致漏起批或晚起批；若强行调大固定半径，又会在近处把邻车粘成一个大团。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>✅ 下游多目标跟踪器直接消费高完整性簇质心与 Eq.(11) 协方差矩阵 $R_j$：仅靠分辨率半径场（同等采用多普勒规则），60 m 以外远距多点目标回收率就从固定半径的 66.1% 升至 85.0%，显著提前起批时机；再叠加动作二的多普勒边、跨帧恢复与单点池化后，整套完整前端在 45%–67% 共享召回区间内，将单雷达广义最优子模式分配误差（GOSPA，综合惩罚定位偏差、漏检与虚警航迹，越低越好）相比原版调优 DBSCAN 平均压低 0.36 m（注：在固定阈值 $\beta=0.5$ 时，仅图聚类为 3.84 m，完整前端 3.49 m 略高于强基线 DBSCAN+ 的 3.23 m，体现更高召回与虚批的权衡）。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>在 RadarScenes 等回收率工作点下，分辨率半径场相对同等条件的固定半径扫参（DBSCAN+）将背景杂波污染率再降 47%、误合并率再降 60%，同时远距（>60 m）多点回收率提升 18.9 个百分点。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作二：用“多普勒一致边 + 跨帧单点缓存”破除杂波拉偏与 $M \ge 2$ 单点天花板</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>对高速与静止点强制速度隔离（仅放行 $|v_i - v_j| \le 0.3\text{ m/s}$ 的跨态边），并对孤立运动点结合前 $L=2$ 帧历史运动点做 $\rho=2\text{ m}$ 空间门限校验，输出“恢复单点簇”。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>❌ 空间邻近会把静止路沿杂波吸进运动车簇（Eq.3 证明杂波占比越高质心被拽偏越狠）；更致命的是 RadarScenes 里 $31.1\%$ 的目标观测只有 1 个点，任何 $M \ge 2$ 单帧聚类回收率上限被数学锁死在 $68.9\%$。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>✅ 跨帧恢复救回的 70.5% 孤立单点簇直接作为标准簇量测进入起批分类器与跟踪器（且在共时钟确认规则中仅记 0.5 命中分，防止单点虚警轻易转正）；而前端处理后仍未被聚类的孤立高速回波（$|v_i| \ge 0.5\text{ m/s}$）才送入单点缓冲池（singleton pooling），需连续攒够 2 次关联观测后方准入跟踪。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>整体目标回收率一举跃升 +21.9 个百分点至 71.7%（突破 68.9% 单帧理论天花板），且多普勒一致边把无多普勒时的背景污染率从 0.245 砍到 0.106；代价是每帧新增约 1.9 个误升杂波候选，使每帧虚假运动簇数（FC）从 1.14 升至 3.01，必须靠下游起批分类器兜底。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作三：在 50 ms 共时钟窗口内做“全对兼容分组 + 信息矩阵融合”，专治多雷达重复虚批</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>把同一 50 ms 时钟窗内不同雷达的簇量测按时间滞后膨胀协方差 $\tilde{R}_j = R_j + q(t_k - t_j)I$，贪心全对 $\chi^2_{2,0.99}$ 分组后融合成单一位置 $z_G$ 与收缩协方差 $R_G$。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>❌ 4 部雷达异步重叠扫描同一辆车时，若不做分组直接全部喂给中央跟踪器（Central），重叠量测会频繁触发重复虚批和航迹身份切换次数（IDSW）暴涨（高达 20,631 次，未匹配虚批输出占比 46.9%）。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>✅ 下游交互式多模型（IMM）跟踪器每个 50 ms 节拍对每组同源目标只做 1 次联合量测更新，直接把重复量测消灭在关联之前。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>相比未分组中央跟踪，RadarScenes 全部 28/28 验证序列 GOSPA 稳定下降（均值 -0.69 m，从 4.72 m 降至 4.04 m），IDSW 降 26%（20,631→15,267），未匹配虚批输出总量砍掉 40%（77,477→46,692）；但需诚实面对三项伴随代价：召回率微降 -0.75 个百分点（61.5%→60.7%）、航迹碎片化（Frag.）由 4,854 增至 5,417（每序列 +20.1 次，95% 区间 [6.4, 37.0]），且定位误差项并未下降（1.76→1.83 m²，+0.070 m²，区间跨零）。</div>
+      </div>
+      
+      <h2 style="margin-top: 16px;">💡 深入机理与纵向流程</h2>
+      
+      
+      <p style="margin: 10px 0;">这篇论文最值得称道的地方，是没有一上来就堆砌黑盒点云神经网络，而是像老练的雷达系统工程师一样，先把“为什么固定半径 DBSCAN 在车载雷达上怎么调都别扭”拆成了三条能写出闭式公式的结构性死穴：L1 极坐标分辨率碎裂（扇形格宽 $\ell_t = r a(\theta)$ 撑破固定半径 $\epsilon$）、L2 速度盲区导致的杂波吸星大法（Eq.3 质心偏移公式），以及 L3 最小点数 $M \ge 2$ 锁死的单点回收率天花板（$\mathrm{Rec} \le 1 - \pi_1$）。</p>
+      
+      <p style="margin: 10px 0;">针对这三条死穴，作者给出的解法几乎全由几何与统计常识直接推导：第一步，用传感器手册自带的距离分辨率 $\Delta_r$、波束方位分辨率 $a(\theta)$、散射体展宽 $w_0$ 和局部第 3 近邻间距 $d_i^{(3)}$ 拼出逐点半径 $\epsilon_i$，并坚持“双向互惠”取 $\min(\epsilon_i, \epsilon_j)$——就像两个邻国建交要按门槛更严格的那一方算，防止远距稀疏点把近处密集目标一把吞掉。第二步，多普勒边判定没有粗暴地“按 $v_0=0.3\text{ m/s}$ 一刀切分静动两界”，而是允许跨态点在速度差不超过 $v_0$ 时握手，把原本被硬切碎的慢速车头/车尾救回三分之一。第三步，孤立运动点去前 $L=2$ 帧历史运动点缓存里找 $\rho=2\text{ m}$ 内的证据，相当于用极其轻量的“2 帧检测前跟踪（TBD）思维”打穿单帧聚类天花板。</p>
+      
+      <p style="margin: 10px 0;">同样难能可贵的是作者的实验诚实度：他们专门构造了强消融基线 `DBSCAN+`（给固定半径也配上同样的多普勒边与跨帧恢复），结果显示在 RadarScenes 总体回收率上 `DBSCAN+`（71.4%）与本文前端（71.7%）几乎持平，分辨率半径场的真正价值主要体现在“同等回收率下把杂波污染压低 47%、60 m 外远距多点回收提至 85.0%”；而在跨平台 MAN TruckScenes（6 部 Continental ARS 548 4D 雷达）迁移测试中，仅替换传感器手册分辨率常数而不重标定 $(w_0, \kappa)$ 时，本文前端（35.4%）虽远胜原版 DBSCAN（20.5%），却反被 `DBSCAN+`（40.6%）领先 5.2 个百分点。这给我们的最大启示是：分辨率半径场中的经验展宽项 $w_0$ 和稀疏权重 $\kappa$ 并非“一劳永逸的物理常数”，换雷达平台必须重新标定。</p>
+      
+      <ul style="padding-left: 20px; margin: 8px 0;">
+        
+        <li style="margin: 6px 0;">闭式刻画固定半径雷达聚类的三大结构瓶颈：推导出碎裂距离界 $r^\star(\theta)=\epsilon/a(\theta)$、杂波污染质心偏移公式与单点天花板 $\mathrm{Rec} \le 1-\pi_1$。</li>
+        
+        <li style="margin: 6px 0;">无训练分辨率感知互惠图前端：融合极坐标格宽 $\ell_t(r,\theta)$ 与局部第 3 近邻间距 $d_i^{(3)}$ 计算逐点半径，以 $d_{ij} \le \min(\epsilon_i, \epsilon_j)$ 防止密疏边界误合并。</li>
+        
+        <li style="margin: 6px 0;">软边界多普勒一致连边 + 泊松理论支撑的跨帧单点恢复：兼顾抑制静止杂波与保留跨阈值慢车，并以 $L=2$ 帧缓存救回 70.5% 孤立单点目标。</li>
+        
+        <li style="margin: 6px 0;">50 ms 共时钟全对兼容分组与信息矩阵融合：龄期膨胀协方差后做逆信息矩阵融合，实测在 RadarScenes 全部 28 条验证序列上一致压低 GOSPA（均值 -0.69 m）与航迹身份切换次数 IDSW（-26%），伴随航迹碎片化增加 20.1 次/序列。</li>
+        
+      </ul>
+      <div class="mermaid-scroll">
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">纵向流程示意图</div>
+        <pre class="mermaid">flowchart TD
+  A["原始雷达点云 (r, θ, v, RCS)"] --> B["逐点分辨率半径 εi (Eq.5)"]
+  B --> C["互惠门限 + 多普勒一致建图 (Eq.7)"]
+  C --> D{"连通分量点数 ≥ 2 ?"}
+  D -->|"是"| F["计算簇质心与协方差 Rj"]
+  D -->|"否（孤立运动点）"| E["查前 L=2 帧 ρ=2m 缓存 (Eq.8)"]
+  E -->|"命中"| F
+  F --> G["起批分类器过滤 β≥0.5"]
+  G --> H["50ms 共时钟龄期膨胀 + χ² 分组"]
+  H --> I["信息矩阵融合 zG, RG (Eq.18)"]
+  I --> J["IMM 跟踪器状态更新"]</pre>
+      </div>
+    </section>
+
+    <section class="card" id="sec-example">
+      <h2>🧮 对照小算例（同一组数字跑两遍）</h2>
+      <div class="box-warm">
+        <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：同一组 5 个远距雷达回波点，老方法怎么“碎车吸杂波漏单点” vs 新方法怎么全救回</div>
+        <p style="margin: 6px 0 10px;"><strong>设定：</strong>沿用论文 RadarScenes 实测参数（$\Delta_r=0.15\text{ m}$、$a(60^\circ)=2.0^\circ=0.0349\text{ rad}$、$w_0=0.81\text{ m}$、$\kappa=0.5$、$\epsilon_{\max}=4.0\text{ m}$、$v_0=0.3\text{ m/s}$、$\rho=2.0\text{ m}$）。在距离 $r \approx 65\text{ m}$、偏轴角 $\theta \approx 60^\circ$（已超过固定半径碎裂界 $r^\star(60^\circ)=2.0/0.0349=57.3\text{ m}$）处有 4 个回波点：卡车两点 $P_1=(32.50,56.29)\text{ m}, v_1=6.20\text{ m/s}$ 与 $P_2=(30.55,57.42)\text{ m}, v_2=6.00\text{ m/s}$（真质心 $(31.53,56.86)\text{ m}$，间距 $d_{12}=2.25\text{ m}$）；路边静止护栏杂波两点 $P_3=(33.30,54.90)\text{ m}, v_3=0.05\text{ m/s}$ 与 $P_4=(34.00,55.20)\text{ m}, v_4=0.02\text{ m/s}$（与卡车点间距 $d_{13}=1.60\text{ m}$、$d_{14}=1.85\text{ m}$、$d_{34}=0.76\text{ m}$、$d_{23}=3.73\text{ m}$、$d_{24}=4.10\text{ m}$）。此外远处另有一辆仅返回 1 个点的运动轿车 $P_5=(38.00,22.00)\text{ m}, v_5=5.50\text{ m/s}$，其在上一帧 $t-1$ 的缓存位置为 $H=(37.20,21.40)\text{ m}$。</p>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 1 步</span>第 1 步（老方法：调优 DBSCAN，$\epsilon=2.00\text{ m}, M=2$）：检查卡车两点间距 $d_{12}=2.25\text{ m} > 2.00\text{ m}$，直接断链，$P_2$ 被当成噪声丢弃！反过来 $P_1$ 到静止护栏的距离 $d_{13}=1.60\text{ m} \le 2.00\text{ m}$、$d_{14}=1.85\text{ m} \le 2.00\text{ m}$，DBSCAN 毫不犹豫把 $P_1$ 和两块静止杂波粘成一个脏簇 $\{P_1, P_3, P_4\}$。其质心算得 $(33.27, 55.46)\text{ m}$，比卡车真质心 $(31.53, 56.86)\text{ m}$ 狠狠偏了 $2.23\text{ m}$，卡车 $\mathrm{IoU} = 1/4 = 0.25 < 0.75$（回收失败），背景污染率高达 $66.7\%$；同时单点轿车 $P_5$ 因不满足 $M \ge 2$ 直接被丢弃（$\mathrm{IoU}=0$）。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 2 步</span>第 2 步（新方法：算分辨率自适应半径 $\epsilon_i$）：在 $P_1$ 处切向格宽 $\ell_t(P_1)=65.00\times 0.0349=2.27\text{ m}$，第 3 近邻为 $P_2$（$d_1^{(3)}=2.25\text{ m}$），代入 Eq.(5) 得 $\epsilon_1 = \min(\sqrt{0.15^2 + 2.27^2 + 0.81^2} + 0.5\times 2.25,\, 4.0) = \min(2.41 + 1.13,\, 4.0) = 3.54\text{ m}$；同理 $P_2$ 的第 3 近邻距离 $d_2^{(3)}=4.10\text{ m}$，截断后得 $\epsilon_2 = 4.00\text{ m}$。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 3 步</span>第 3 步（新方法：互惠空间门限 + 多普勒一致边）：对 $(P_1, P_2)$，间距 $d_{12}=2.25\text{ m} \le \min(\epsilon_1, \epsilon_2) = 3.54\text{ m}$，且两者均满足 $|v| \ge 0.3\text{ m/s}$（同态 $m_1=m_2=1$），成功连成干净卡车簇 $\{P_1, P_2\}$；对 $(P_1, P_3)$ 和 $(P_1, P_4)$，虽空间距离在圈内，但 $m_1=1 \neq m_3=0$ 且速度差 $|6.20 - 0.05| = 6.15\text{ m/s} > 0.3\text{ m/s}$，被多普勒护栏彻底截断！卡车 $\mathrm{IoU}=1.00$、污染率 $0\%$、质心误差 $0.00\text{ m}$。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 4 步</span>第 4 步（新方法：跨帧单点恢复）：对孤立点 $P_5$，先检查运动状态 $|v_5|=5.50\text{ m/s} \ge 0.3\text{ m/s}$（$m_5=1$），再算与 $t-1$ 历史运动点 $H$ 的欧氏距离 $\|P_5 - H\|_2 = \sqrt{(38.00-37.20)^2 + (22.00-21.40)^2} = \sqrt{0.64 + 0.36} = 1.00\text{ m} \le \rho = 2.00\text{ m}$，命中历史证据，立刻晋升为有效单点簇 $\{P_5\}$（$\mathrm{IoU}=1.00$）。
+        </div>
+        
+        <p style="margin: 10px 0 0;"><strong>✅ 核心收获：</strong>同一组 5 个真实量级坐标下，固定半径 DBSCAN 一次性触发了 L1 远距碎裂、L2 静止杂波拉偏质心 2.23 m、L3 单点丢弃三重翻车；而分辨率半径、多普勒护栏与跨帧缓存像三把精准对位的手术刀，把两辆车的 IoU 全部拉满至 1.00。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-connect">
+      <h2>🔬 怎么结合我的雷达研究？</h2>
+      <div class="box-green">
+        <p style="margin: 4px 0 8px;"><strong>直接关联：</strong>与你关注的“低信噪比/弱小目标检测”和“多帧时空关联 / 检测前跟踪（TBD）”直接咬合：无论前端是传统 CFAR 还是深度学习检测器，在极低信噪比下输出的点迹天然具有“远距极稀疏（甚至单点闪现）”和“强静止杂波毗邻”两大痛点。本文把单帧检测后处理与轻量 $L=2$ 帧时空证据恢复及多雷达信息融合打通，提供了零训练成本、可解释且物理严密的后端架构样板。</p>
+        <p style="margin: 6px 0 4px;"><strong>可迁移点：</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          
+          <li style="margin: 4px 0;">迁移点 1（弱小海/地杂波目标的“物理分辨率感知图聚合”）：在你的 Range-Doppler 或多普勒-方位检测后端，可将 CFAR/深度检测输出的候选单元按本地距离-多普勒/方位分辨单元尺寸构造互惠图（`min(εi, εj)`），替代固定像素邻域 NMS 或普通 DBSCAN，避免远距扩展目标分裂成多个虚警批。</li>
+          
+          <li style="margin: 4px 0;">迁移点 2（用“跨帧弱证据缓存 + 半权起批”衔接深度学习弱检测器）：借鉴 Eq.(8)–(9) 思想，允许深度学习检测器放宽第二级低门限输出“孤立弱点”，仅当其在前 $L=2\sim 3$ 帧的运动预测门限内存在速度一致弱响应时才晋升进入跟踪器，并在航迹确认中赋 0.5 权重，把单帧低 SNR 漏检转化为多帧可恢复信号。</li>
+          
+          <li style="margin: 4px 0;">迁移点 3（改用协方差交叉 CI 替代乐观信息融合）：在多视角/多站雷达协同检测跟踪中，直接采用 Eq.(18) 的 $R_G = (\sum \tilde{R}_j^{-1})^{-1}$ 易受共享配准误差影响而过度自信；可把 Eq.(18a) 替换为协方差交叉（Covariance Intersection）$R_{\mathrm{CI}} = (\sum \omega_j \tilde{R}_j^{-1})^{-1}$（$\sum \omega_j=1$），保持严格一致的误差界。</li>
+          
+        </ul>
+        <p style="margin: 6px 0;"><strong>踩坑提示：</strong>若将本文前端当作基线或二次改造，必须警惕 4 个坑：（1）跨传感器不具备零样本免调参能力，$w_0$ 与 $\kappa$ 未重标定可能反输给 `DBSCAN+`；（2）仅靠瞬时径向多普勒门限 $v_0$ 对横穿雷达波束的切向运动目标天生失效，需叠加多帧航迹速度估计补盲；（3）虽然聚类本身无训练，但整套跟踪系统严重依赖有标签训练的 16 维特征起批分类器（去掉它 GOSPA 会从 3.49 m 暴涨到 15.3 m）；（4）本文工作在 CFAR 之后的稀疏点云层，已经丢弃了复数基带 IQ 相位与相干积累增益，无法直接替代极低信噪比（<0 dB）下的相干 TBD。</p>
+        <p style="margin: 6px 0 0;"><strong>🚀 1小时小实验：</strong>用 Python（可直接基于本期 `sim.py` 扩展）在 1 小时内完成一项对照小实验：构造含 30% 单点目标、20% 切向低径向速度目标与强静态杂波的 2D 合成雷达点云序列，对比（A）本文原版多普勒一致边 + 信息矩阵融合 vs（B）把切向盲区点引入 2 帧位置差分伪速度约束 + 协方差交叉（CI）融合，实测在共享位姿误差 $\sigma_{\mathrm{shared}}=0.25\text{ m}$ 下的目标回收率、背景污染率与 NEES 一致性改善。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-formula">
+      <h2>📐 核心公式拆步读（4 条）</h2>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">逐点分辨率感知邻域半径场（Eq. 1 & Eq. 5）</div>
+        <div class="formula-meaning"><strong>人话：</strong>把“雷达距离格宽 + 随距离和偏轴角变宽的方位格宽 + 车身固有宽度”按勾股定理合成物理底盘，再根据周围点的稀疏程度补上一截弹性余量，最后截断在合理范围内。</div>
+        <div class="math-scroll">$$ \epsilon_i = \mathrm{clip}\!\left(\sqrt{\Delta_r^2 + \ell_t(r_i, \theta_i)^2 + w_0^2} + \kappa\, d_i^{(3)},\; \epsilon_{\min},\; \epsilon_{\max}\right) $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\Delta_r$</div>
+          <div class="sym-desc">雷达距离分辨率常数（RadarScenes 为 $0.15\text{ m}$，MAN TruckScenes 为 $0.22\text{ m}$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\ell_t(r_i, \theta_i)$</div>
+          <div class="sym-desc">点 $i$ 处的切向分辨格宽 $r_i a(\theta_i)$，其中 $a(\theta_i)$ 随偏轴角 $|\theta_i|$ 线性退化（$0.5^\circ \to 2.0^\circ$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$w_0$</div>
+          <div class="sym-desc">目标散射中心固有物理展宽尺度（RadarScenes 设为 $0.81\text{ m}$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\kappa\, d_i^{(3)}$</div>
+          <div class="sym-desc">局部稀疏度补偿项，$d_i^{(3)}$ 为点 $i$ 到其第 3 近邻回波的欧氏距离，$\kappa=0.5$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$[\epsilon_{\min}, \epsilon_{\max}]$</div>
+          <div class="sym-desc">半径上下截断区间 $[0.3, 4.0]\text{ m}$，防止极近处过窄或极远处无限膨胀</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">互惠空间门限与多普勒一致连边规则（Eq. 7a–7b）</div>
+        <div class="formula-meaning"><strong>人话：</strong>两点要牵手成边必须同时闯过两关：距离要让半径更苛刻的那一方点头（防稀疏吞密集），速度要么同为运动/静止、要么跨界差不超过 0.3 m/s（挡高速粘静止、保慢车不劈裂）。</div>
+        <div class="math-scroll">$$ \begin{aligned} c_{ij} &= \mathbf{1}\!\left[m_i = m_j \;\lor\; |v_i - v_j| \le v_0\right] \\ E &= \left\{\{i,j\} : i < j,\; d_{ij} \le \min(\epsilon_i, \epsilon_j),\; c_{ij} = 1\right\} \end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$m_i$</div>
+          <div class="sym-desc">点 $i$ 的二值多普勒运动状态，$\mathbf{1}[|v_i| \ge v_0]$（$v_0 = 0.3\text{ m/s}$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$v_i, v_j$</div>
+          <div class="sym-desc">经过自车运动补偿后的径向多普勒速度（m/s）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\min(\epsilon_i, \epsilon_j)$</div>
+          <div class="sym-desc">互惠空间门限：两点欧氏距离 $d_{ij}$ 必须同时小于两端的各自半径</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$c_{ij}$</div>
+          <div class="sym-desc">多普勒一致指示符：同态（全动或全静）直接放行；一动一静仅在速度差 $\le v_0$ 时放行</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">跨帧单点恢复的泊松虚警与真目标晋升概率（Eq. 9a–9b）</div>
+        <div class="formula-meaning"><strong>人话：</strong>用极简概率论定量刻画跨帧“捞单点”的双刃剑：多回看几帧或放大搜索圈 $\rho$，捞回真单点的概率 $P_{\mathrm{obj}}$ 迅速趋近 1，但杂波误升概率 $P_{\mathrm{fa}}$ 会随 $L\rho^2$ 平方级膨胀。</div>
+        <div class="math-scroll">$$ \begin{aligned} P_{\mathrm{fa}} &= 1 - \exp\!\left(-L \lambda_c \pi \rho^2\right) \\ P_{\mathrm{obj}} &= 1 - \prod_{\tau=1}^{L} (1 - p_\tau) \end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$L$</div>
+          <div class="sym-desc">回看同部雷达的历史扫描帧数（论文选定 $L=2$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\rho$</div>
+          <div class="sym-desc">跨帧空间搜索门限半径（论文选定 $\rho = 2.0\text{ m}$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\lambda_c$</div>
+          <div class="sym-desc">单位地面面积内每帧随机运动背景杂波的泊松强度（$\text{m}^{-2}$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$p_\tau$</div>
+          <div class="sym-desc">真目标在第 $t-\tau$ 帧至少落入搜索圆内 1 个运动回波的概率</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">50 ms 共时钟多雷达逆信息矩阵融合（Eq. 18a–18b）</div>
+        <div class="formula-meaning"><strong>人话：</strong>每部雷达按各自误差椭圆的“确信度”（协方差矩阵的逆）投票求加权平均：越新、视角越准的雷达话语权越大，融合后的误差椭圆在各方向均严紧于任意单部雷达（前提是各雷达误差相互独立）。</div>
+        <div class="math-scroll">$$ \begin{aligned} R_G &= \left(\sum_{j \in G} \tilde{R}_j^{-1}\right)^{-1} \\ z_G &= R_G \sum_{j \in G} \tilde{R}_j^{-1} z_j \end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$G$</div>
+          <div class="sym-desc">在 50 ms 时钟窗内通过全对 $\chi^2_{2,0.99}$ 兼容检验的异雷达量测组（每部雷达至多 1 份）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\tilde{R}_j$</div>
+          <div class="sym-desc">经时间滞后膨胀后的第 $j$ 部雷达量测协方差 $R_j + q(t_k - t_j)I$（$q=1\text{ m}^2/\text{s}$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$z_j$</div>
+          <div class="sym-desc">第 $j$ 部雷达输出的聚类质心二维坐标（m）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$z_G, R_G$</div>
+          <div class="sym-desc">信息矩阵加权最小二乘融合后的统一目标坐标与收缩后协方差矩阵</div>
+        </div>
+        
+      </div>
+      
+    </section>
+
+    <details class="fold-card">
+      <summary>📖 点击展开：英文原文与中英对照翻译</summary>
+      <div class="fold-body">
+        <p><strong>中文精译摘要：</strong>稀疏车载雷达回波难以直接构造稳定可靠的目标级量测以支撑跟踪。固定聚类半径容易在远距将同一目标劈碎，或将运动回波与静止杂波错误相连；而最小簇点数限制则会把单回波点目标拒之门外。本文提出一种免训练前端，依据局部雷达分辨率与点间距为每个回波设定专属邻域半径，仅当连边满足双向互惠且多普勒一致时予以连通，并借助近期历史扫描恢复孤立运动单点。面向多雷达跟踪，设计共时钟阶段对来自不同雷达且两两兼容的异步量测进行分组，并以信息矩阵形式融合。在 RadarScenes 官方 28 条验证序列上，所提前端在 IoU 阈值 0.75 下回收了 71.7% 的标注目标观测，显著高于经训练集调优的 6 个基线中的最佳者（46.9%）。在同等回收率下，自适应半径相比采用相同多普勒与跨帧恢复规则的固定半径扫参将背景污染降低了 47%。在选定的单雷达跟踪器配置下，与调优 DBSCAN 的共享召回率区间内，所提系统将广义最优子模式分配（GOSPA）误差平均降低了 0.36 m。相比未分组中央跟踪，分组融合以极小召回率下降为代价，将身份切换（IDSW）减少 26%、未匹配航迹输出减少 40%。在 MAN TruckScenes 跨传感器评测中，仅更新传感器相关物理尺度后，所提前端的回收率高于最优测试半径的 DBSCAN，但仍低于同样配备多普勒与跨帧恢复规则的固定半径变体。</p>
+        <div class="en-quote"><strong>English Abstract:</strong><br />Sparse automotive radar returns make it difficult to form reliable object measurements for tracking. A fixed clustering radius can fragment distant objects or link moving returns to stationary clutter, while a minimum cluster size can exclude single-return objects. We propose a training-free front end that sets a per-return neighborhood radius from local resolution and point spacing, links returns only if the links are reciprocal and Doppler-consistent, and uses recent scans to recover isolated moving returns. For multi-radar tracking, a common-clock stage groups pairwise-compatible asynchronous measurements from distinct radars and fuses each group in information form. On the 28 official RadarScenes validation sequences, the front end recovers 71.7% of annotated object observations at an intersection-over-union threshold of 0.75, compared with 46.9% for the best of six baselines tuned on training data. At matched recovery, the adaptive radius reduces background contamination by 47% relative to a fixed-radius sweep with the same Doppler and recovery rules. With the selected single-radar tracker settings, the proposed system reduces the generalized optimal sub-pattern assignment (GOSPA) score by 0.36 m on average at matched recall over the range shared with tuned DBSCAN. Grouped fusion reduces identity switches by 26% and the number of unmatched track outputs by 40% relative to ungrouped central tracking, with a small decrease in recall. On MAN TruckScenes, the front end achieves higher recovery than DBSCAN at its best tested radius after updating only the sensor-dependent scales. Recovery remains below that of the fixed-radius variant with the same Doppler and temporal recovery rules.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 1（Section III-A / 分辨率半径场与互惠连边）</strong>
+          <div class="en-quote">An edge requires each return to lie within the other's neighborhood. The smaller radius therefore governs each candidate edge, limiting links across boundaries between dense and sparse regions.</div>
+          <p style="margin: 6px 0;">一条有效连边要求两端回波均位于对方的邻域之内，因此每条候选边均由较小的那个半径主导，从而限制了密集区与稀疏区边界上的跨界误连。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Reciprocal neighborhood（互惠邻域）：要求两点同时落入对方搜索半径内，等价于取 min(εi, εj) 作为对称边门限 ｜ Dense–sparse boundary（密疏边界）：高密度多点目标（如近车或密集杂波）与低密度稀疏点紧邻的交界区域</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 2（Section III-B / 跨帧单点恢复的泊松分析）</strong>
+          <div class="en-quote">The rule allows recovery above (4). ... Under a clutter-only hypothesis, suppose the moving background returns in the search disk follow an independent homogeneous Poisson process in each scan, with intensity λ_c per unit area in the ground plane.</div>
+          <p style="margin: 6px 0;">该跨帧恢复规则使回收率能够突破式 (4) 的单帧天花板（1 - π_1）。……在纯杂波假设下，设每帧搜索圆盘内的运动背景回波服从地平面强度为 λ_c 的独立齐次泊松过程。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Single-return ceiling（单点天花板）：当数据中有比例 π_1 的目标仅含 1 个点时，任何最小簇大小 M≥2 的算法回收率不可能超过 1 - π_1 ｜ Homogeneous Poisson process（齐次泊松过程）：雷达点迹跟踪中描述空间随机虚警分布的标准概率模型</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 3（Section IV-D / 跨传感器迁移局限（诚实披露））</strong>
+          <div class="en-quote">DBSCAN+, which also uses Doppler-consistent links and temporal recovery, attains 40.6% at the best fixed radius of 1.75 m (proposed minus DBSCAN+: -5.2 pp, [-6.2, -4.3]). ... The comparison motivates recalibrating the scatterer-spread and sparsity parameters w_0 and κ for new platforms.</div>
+          <p style="margin: 6px 0;">同样启用多普勒一致连边与跨帧恢复的 DBSCAN+ 在最优固定半径 1.75 m 处达到 40.6% 回收率（本文前端减 DBSCAN+ 为 -5.2 个百分点，95% 区间 [-6.2, -4.3]）。……该对比说明在迁移至新传感器平台时，必须重新标定散射体展宽参数 w_0 与稀疏权重 κ。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：DBSCAN+（强消融基线）：保留固定半径 ε 但公平叠加本文多普勒边与跨帧恢复规则的对照方法，用来剥离分辨率半径场的净贡献 ｜ Scatterer-spread scale w_0（散射体展宽尺度）：刻画目标物理尺寸引起的非分辨率散射展宽的经验超参数</div>
+          
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://arxiv.org/abs/2612.08629" target="_blank" rel="noopener">🔗 打开 arXiv 原文</a>
+           · <a href="https://arxiv.org/pdf/2612.08629.pdf" target="_blank" rel="noopener">📄 PDF</a>
+        </p>
+      </div>
+    </details>
+    
+
+    <section class="card" id="sec-quick">
+      <h2>⚡ 今日前沿速览（2 篇）</h2>
+      
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">雷达相控阵发射波束 / 非凸优化</span>
+          <span class="badge badge-gray">Asilomar Conference on Signals, Systems, and Computers (2026)</span>
+          <span class="badge badge-gray">相关 3/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">面向方向图匹配的恒模相控阵发射波束成形设计：首个可证全局序列收敛算法</div>
+        <p style="margin: 4px 0; font-size: 15px;">实际相控阵雷达普遍只配移相器、功率放大器工作在饱和区，因此发射权向量必须满足恒模约束，且方向图匹配只关心空间功率幅度而非辐射相位，令问题高度非凸。作者提出首个可严格证明整个迭代序列收敛至临界点的恒模波束成形算法，数值实验显示主瓣能量聚焦大幅优于相位对齐法并逼近全数字 MIMO 上界。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>为低成本纯移相器相控阵雷达提供了有理论收敛保证的发射波形/波束优化工具，后续做认知雷达杂波方向零陷与主瓣信杂比增强时可直接借鉴其非凸迭代框架。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2612.06126" target="_blank" rel="noopener">🔗 原文 (2612.06126)</a></div>
+      </div>
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">超低信噪比 LFM 检测与同步 / 多天线</span>
+          <span class="badge badge-gray">Asilomar Conference on Signals, Systems, and Computers (2026)</span>
+          <span class="badge badge-gray">相关 3/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">多天线线性调频扩频 NOMA：-15 dB 超低信噪比下的联合检测与同步</div>
+        <p style="margin: 4px 0; font-size: 15px;">ETH Zurich Christoph Studer 团队提出多天线线性调频扩频（CSS）联合检测同步框架，设计上下扫频交替（up-down chirp）前导码以解耦时延与频偏模糊，并用快速 FFT 粗搜在时-频-空三维联合分离强碰撞与强宽带干扰下的微弱用户。在 -15 dB 超低信噪比、16 用户同时碰撞、16 根接收天线条件下，以每步 10^-2 虚警率取得 6.2×10^-4 漏检率及 -13.5 dB 信道估计 NMSE。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>上下扫频交替解耦时延-多普勒模糊 + 多天线空时频联合 FFT 粗搜正是低信噪比相控阵/MIMO LFM 雷达抗强干扰弱目标检测的通用物理套路，极具跨界迁移价值。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2612.16450" target="_blank" rel="noopener">🔗 原文 (2612.16450)</a></div>
+      </div>
+      
+      
+
+      <label class="check-row">
+        <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
+        <span>在手机本地标记本期已精读（提示：电脑端运行「标记今日已读.bat」可同步关闭今晚提醒）</span>
+      </label>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="#sec-focus">⚡<br/>重点</a>
+    <a href="#sec-visual">🧪<br/>仿真</a>
+    <a href="#sec-intuition">⚙️<br/>闭环</a>
+    <a href="#sec-connect">🔬<br/>结合</a>
+    <a href="#sec-formula">📐<br/>公式</a>
+    <a href="#sec-quick">📋<br/>速览</a>
+  </nav>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      document.querySelectorAll('.math-scroll').forEach(function (box) {
+        if (box.scrollWidth > box.clientWidth + 2) {
+          var hint = box.nextElementSibling;
+          if (hint && hint.classList.contains('scroll-hint')) {
+            hint.style.display = 'block';
+          }
+        }
+      });
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+    const key = 'radar_digest_read_2026-12-16';
+    const cb = document.getElementById('localReadCheck');
+    if (localStorage.getItem(key) === '1') cb.checked = true;
+    function saveReadLocal() {
+      localStorage.setItem(key, cb.checked ? '1' : '0');
+    }
+  </script>
+</body>
+</html>

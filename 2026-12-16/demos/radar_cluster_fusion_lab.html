@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雷达分辨率感知聚类与多雷达信息融合交互实验台</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm: #ea580c;
+      --warm-soft: #fff7ed;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --purple: #7c3aed;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #162033;
+      --soft: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #2d3c55;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --warm: #fb923c;
+      --warm-soft: #3b1d0a;
+      --green: #4ade80;
+      --green-soft: #0d2b1d;
+      --danger: #f87171;
+      --danger-soft: #3a1219;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 9px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .row + .row {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .btn {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12.2px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn.warn.active {
+      background: var(--warm);
+      border-color: var(--warm);
+      color: #ffffff;
+    }
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--soft);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      flex: 1 1 200px;
+    }
+    .slider-wrap input[type="range"] {
+      flex: 1;
+      min-width: 90px;
+      accent-color: var(--accent);
+    }
+    .val-pill {
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 56px;
+      text-align: right;
+    }
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 9px;
+    }
+    .canvas-grid.single {
+      grid-template-columns: 1fr;
+    }
+    .pane {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge.ok { background: var(--green-soft); color: var(--green); }
+    .badge.bad { background: var(--danger-soft); color: var(--danger); }
+    .badge.mid { background: var(--warm-soft); color: var(--warm); }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 295px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .metric-box {
+      background: var(--soft);
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+    .metric-label { font-size: 11px; color: var(--muted); }
+    .metric-val { font-size: 14.5px; font-weight: 800; margin-top: 2px; }
+    .narration {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12.6px;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    @media (max-width: 640px) {
+      .canvas-grid { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+      canvas { height: 255px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="demoRoot">
+    <div class="bar">
+      <div class="row">
+        <button class="btn active" id="tabL1" onclick="setMode('L1')">① 远距防碎裂 (L1)</button>
+        <button class="btn" id="tabL2" onclick="setMode('L2')">② 杂波与邻车隔离 (L2)</button>
+        <button class="btn" id="tabL3" onclick="setMode('L3')">③ 跨帧抢救单点 (L3)</button>
+        <button class="btn" id="tabFUS" onclick="setMode('FUS')">④ 多雷达信息融合</button>
+      </div>
+      <div class="row" id="controlsRow"></div>
+    </div>
+
+    <div class="canvas-grid" id="canvasGrid">
+      <div class="pane">
+        <div class="pane-head">
+          <span id="leftTitle">传统调优 DBSCAN（固定半径 ε = 2.0 m）</span>
+          <span class="badge bad" id="leftBadge">等待计算</span>
+        </div>
+        <canvas id="cvLeft"></canvas>
+      </div>
+      <div class="pane" id="rightPane">
+        <div class="pane-head">
+          <span id="rightTitle">本文方法（分辨率半径场 + 互惠边 + 多普勒 + 跨帧）</span>
+          <span class="badge ok" id="rightBadge">等待计算</span>
+        </div>
+        <canvas id="cvRight"></canvas>
+      </div>
+    </div>
+
+    <div class="bar">
+      <div class="metrics-grid" id="metricsGrid"></div>
+      <div class="legend-row" id="legendRow"></div>
+    </div>
+
+    <div class="narration" id="narrationBox"></div>
+  </div>
+
+  <script>
+    const DEMO_ID = "radar_cluster_fusion_lab";
+    const SIM_DATA = {"constants":{"delta_r":0.15,"delta_theta_c_deg":0.5,"delta_theta_e_deg":2.0,"theta_max_deg":60.0,"w0":0.81,"kappa":0.5,"eps_min":0.3,"eps_max":4.0,"v0":0.3,"rho":2.0,"L":2,"dbscan_eps":2.0,"q_age":1.0,"sigma0":0.05,"chi2_99":9.21},"mc_summary":{"range_bins":[15.0,25.0,35.0,45.0,55.0,65.0,75.0,85.0],"rec_dbscan":[54.25,55.0,43.25,38.75,43.75,28.25,21.0,12.0],"rec_dbplus":[86.5,85.5,82.0,75.0,75.5,64.5,54.75,53.25],"rec_proposed":[86.75,84.0,80.25,71.5,73.0,65.25,63.5,65.75],"rec_stress":[78.75,74.0,68.5,55.0,52.5,48.5,47.5,48.25],"cont_dbscan":[19.7,19.89,24.86,27.72,21.01,26.26,31.14,37.5],"cont_dbplus":[4.16,4.01,4.62,7.59,4.26,3.72,4.73,4.35],"cont_proposed":[4.01,5.01,6.23,11.73,10.3,15.0,16.02,14.11],"cont_stress":[8.15,10.45,13.1,20.74,21.93,25.76,28.33,27.12]},"fusion_summary":{"shared_sigmas":[0.0,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4],"nees_fused":[1.972,2.169,2.514,3.146,4.027,5.155,6.327,7.984,10.056],"cov95_actual":[95.1,93.1,90.7,86.4,77.3,70.2,63.3,54.1,45.9],"rmse_fused":[0.3248,0.339,0.3596,0.3942,0.4351,0.4899,0.5296,0.5925,0.6614],"rmse_best_single":[0.4516,0.4759,0.48,0.5038,0.54,0.5806,0.6139,0.6687,0.7281]}};
+    const C = SIM_DATA.constants;
+
+    let state = {
+      mode: "L1",
+      // L1 params
+      rangeM: 64,
+      angleDeg: 52,
+      // L2 params
+      gapM: 1.92,
+      tangentialStress: false,
+      // L3 params
+      frameStep: 2, // 0: t-2, 1: t-1, 2: t
+      rhoM: 2.0,
+      playing: false,
+      // FUS params
+      ageDiffMs: 28,
+      sharedErrM: 0.0,
+    };
+    let playTimer = null;
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#0f172a";
+    }
+
+    function deg2rad(d) { return d * Math.PI / 180; }
+
+    function aTheta(thetaRad, dC = C.delta_theta_c_deg, dE = C.delta_theta_e_deg, tMax = C.theta_max_deg) {
+      const ratio = Math.min(Math.abs(thetaRad) / deg2rad(tMax), 1.0);
+      return deg2rad(dC) + (deg2rad(dE) - deg2rad(dC)) * ratio;
+    }
+
+    function adaptiveRadii(pts) {
+      const n = pts.length;
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const ds = [];
+        for (let j = 0; j < n; j++) {
+          if (i === j) continue;
+          ds.push(Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y));
+        }
+        ds.sort((a, b) => a - b);
+        const d3 = ds.length === 0 ? 0 : ds[Math.min(2, ds.length - 1)];
+        const r = Math.hypot(pts[i].x, pts[i].y);
+        const th = Math.atan2(pts[i].y, pts[i].x);
+        const lt = r * aTheta(th);
+        const raw = Math.sqrt(C.delta_r * C.delta_r + lt * lt + C.w0 * C.w0) + C.kappa * d3;
+        out.push(Math.max(C.eps_min, Math.min(C.eps_max, raw)));
+      }
+      return out;
+    }
+
+    function buildGraph(pts, useAdaptive, useDoppler, useUnion = false) {
+      const n = pts.length;
+      const radii = useAdaptive ? adaptiveRadii(pts) : pts.map(() => C.dbscan_eps);
+      const edges = [];
+      const adj = Array.from({ length: n }, () => []);
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+          const gate = useUnion ? Math.max(radii[i], radii[j]) : Math.min(radii[i], radii[j]);
+          if (d > gate) continue;
+          let dopOk = true;
+          let crossState = false;
+          if (useDoppler) {
+            const mi = Math.abs(pts[i].v) >= C.v0 ? 1 : 0;
+            const mj = Math.abs(pts[j].v) >= C.v0 ? 1 : 0;
+            if (mi !== mj) {
+              dopOk = Math.abs(pts[i].v - pts[j].v) <= C.v0;
+              crossState = dopOk;
+            }
+          }
+          if (dopOk) {
+            edges.push({ i, j, crossState });
+            adj[i].push(j);
+            adj[j].push(i);
+          }
+        }
+      }
+      const vis = new Array(n).fill(false);
+      const comps = [];
+      for (let i = 0; i < n; i++) {
+        if (vis[i]) continue;
+        const st = [i], comp = [];
+        vis[i] = true;
+        while (st.length) {
+          const u = st.pop();
+          comp.push(u);
+          for (const v of adj[u]) {
+            if (!vis[v]) { vis[v] = true; st.push(v); }
+          }
+        }
+        comps.push(comp);
+      }
+      return { radii, edges, comps };
+    }
+
+    function setupCanvas(cv) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = cv.getBoundingClientRect();
+      const w = Math.max(260, Math.floor(rect.width));
+      const h = Math.max(220, Math.floor(rect.height));
+      if (cv.width !== w * dpr || cv.height !== h * dpr) {
+        cv.width = w * dpr;
+        cv.height = h * dpr;
+      }
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      if (playTimer) { clearInterval(playTimer); playTimer = null; state.playing = false; }
+      ["L1", "L2", "L3", "FUS"].forEach(k => {
+        document.getElementById("tab" + k).classList.toggle("active", k === m);
+      });
+      renderControls();
+      drawAll();
+      postHeight();
+    }
+
+    function renderControls() {
+      const row = document.getElementById("controlsRow");
+      if (state.mode === "L1") {
+        row.innerHTML = `
+          <div class="slider-wrap">
+            <span>目标距离 r</span>
+            <input type="range" min="20" max="88" step="2" value="${state.rangeM}" oninput="state.rangeM=+this.value;drawAll();" />
+            <span class="val-pill" id="lblR">${state.rangeM} m</span>
+          </div>
+          <div class="slider-wrap">
+            <span>偏轴方位角 |θ|</span>
+            <input type="range" min="0" max="60" step="4" value="${state.angleDeg}" oninput="state.angleDeg=+this.value;drawAll();" />
+            <span class="val-pill" id="lblTh">${state.angleDeg}°</span>
+          </div>
+        `;
+      } else if (state.mode === "L2") {
+        row.innerHTML = `
+          <div class="slider-wrap">
+            <span>相邻两车横向间距</span>
+            <input type="range" min="1.30" max="2.60" step="0.04" value="${state.gapM}" oninput="state.gapM=+this.value;drawAll();" />
+            <span class="val-pill" id="lblGap">${state.gapM.toFixed(2)} m</span>
+          </div>
+          <button class="btn warn ${state.tangentialStress ? "active" : ""}" onclick="state.tangentialStress=!state.tangentialStress;renderControls();drawAll();">
+            ${state.tangentialStress ? "⚠ 已开启：切向慢速失效压力测试 (|v|=0.18<0.3)" : "开启诚实边界：切向慢速压力测试"}
+          </button>
+        `;
+      } else if (state.mode === "L3") {
+        row.innerHTML = `
+          <button class="btn ${state.frameStep===0?"active":""}" onclick="state.frameStep=0;renderControls();drawAll();">帧 t-2 (-140ms)</button>
+          <button class="btn ${state.frameStep===1?"active":""}" onclick="state.frameStep=1;renderControls();drawAll();">帧 t-1 (-70ms)</button>
+          <button class="btn ${state.frameStep===2?"active":""}" onclick="state.frameStep=2;renderControls();drawAll();">当前帧 t (0ms)</button>
+          <button class="btn" onclick="togglePlay()">${state.playing ? "⏸ 暂停" : "▶ 自动轮播"}</button>
+          <div class="slider-wrap">
+            <span>跨帧门限 ρ</span>
+            <input type="range" min="0.8" max="3.8" step="0.2" value="${state.rhoM}" oninput="state.rhoM=+this.value;drawAll();" />
+            <span class="val-pill" id="lblRho">${state.rhoM.toFixed(1)} m</span>
+          </div>
+        `;
+      } else {
+        row.innerHTML = `
+          <div class="slider-wrap">
+            <span>雷达量测滞后 Δt</span>
+            <input type="range" min="4" max="48" step="2" value="${state.ageDiffMs}" oninput="state.ageDiffMs=+this.value;drawAll();" />
+            <span class="val-pill" id="lblAge">${state.ageDiffMs} ms</span>
+          </div>
+          <div class="slider-wrap">
+            <span>诚实边界：共享位姿误差 σ_shared</span>
+            <input type="range" min="0" max="0.40" step="0.05" value="${state.sharedErrM}" oninput="state.sharedErrM=+this.value;drawAll();" />
+            <span class="val-pill" id="lblSh">${state.sharedErrM.toFixed(2)} m</span>
+          </div>
+        `;
+      }
+    }
+
+    function togglePlay() {
+      if (state.playing) {
+        clearInterval(playTimer);
+        playTimer = null;
+        state.playing = false;
+      } else {
+        state.playing = true;
+        playTimer = setInterval(() => {
+          state.frameStep = (state.frameStep + 1) % 3;
+          renderControls();
+          drawAll();
+        }, 1300);
+      }
+      renderControls();
+    }
+
+    function drawL1() {
+      document.getElementById("lblR").textContent = state.rangeM + " m";
+      document.getElementById("lblTh").textContent = state.angleDeg + "°";
+      document.getElementById("leftTitle").textContent = "传统调优 DBSCAN（固定半径 ε = 2.00 m）";
+      document.getElementById("rightTitle").textContent = "本文分辨率感知图（自适应互惠半径 min(εi, εj)）";
+
+      const r = state.rangeM;
+      const th = deg2rad(state.angleDeg);
+      const a = aTheta(th);
+      const lt = r * a;
+      const rStar = C.dbscan_eps / a;
+
+      // Truck with 5 scatterers distributed along tangential & radial cells
+      const cx = r * Math.cos(th), cy = r * Math.sin(th);
+      const ur = [Math.cos(th), Math.sin(th)];
+      const ut = [-Math.sin(th), Math.cos(th)];
+      // Two ends separated by ~1.05*lt each step, plus a trailing scatterer at 1.18*lt
+      const relCells = [
+        [-0.35, -1.05],
+        [ 0.20, -0.35],
+        [-0.15,  0.30],
+        [ 0.35,  1.00],
+        [ 0.85,  2.12],
+      ];
+      const pts = relCells.map(([dr, dt], idx) => ({
+        x: cx + dr * 1.1 * ur[0] + dt * Math.max(0.65, lt) * ut[0],
+        y: cy + dr * 1.1 * ur[1] + dt * Math.max(0.65, lt) * ut[1],
+        v: 7.4 + (idx % 2) * 0.15,
+        kind: "target",
+      }));
+
+      const gFix = buildGraph(pts, false, false);
+      const gAda = buildGraph(pts, true, true);
+
+      function renderPane(cvId, g, isAda) {
+        const { ctx, w, h } = setupCanvas(document.getElementById(cvId));
+        const tx = cssVar("--text"), muted = cssVar("--muted"), border = cssVar("--border");
+        const accent = cssVar("--accent"), warm = cssVar("--warm"), green = cssVar("--green"), danger = cssVar("--danger");
+
+        const span = Math.max(9.5, lt * 5.2);
+        const scale = Math.min(w, h) / (span * 1.35);
+        const toScr = (px, py) => [w * 0.5 + (px - cx) * scale, h * 0.52 - (py - cy) * scale];
+
+        // Draw polar azimuth cell fan lines (visual cue for glossary card!)
+        ctx.save();
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        for (let k = -4; k <= 4; k++) {
+          const ak = th + k * a;
+          const p1 = toScr((r - 5) * Math.cos(ak), (r - 5) * Math.sin(ak));
+          const p2 = toScr((r + 5) * Math.cos(ak), (r + 5) * Math.sin(ak));
+          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+        }
+        // Draw cell footprint ruler
+        const rA = toScr(cx - 0.5 * lt * ut[0] - 2.6 * ur[0], cy - 0.5 * lt * ut[1] - 2.6 * ur[1]);
+        const rB = toScr(cx + 0.5 * lt * ut[0] - 2.6 * ur[0], cy + 0.5 * lt * ut[1] - 2.6 * ur[1]);
+        ctx.strokeStyle = warm; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(rA[0], rA[1]); ctx.lineTo(rB[0], rB[1]); ctx.stroke();
+        ctx.fillStyle = warm; ctx.font = "bold 12px sans-serif";
+        ctx.fillText("本地切向格宽 ℓt = " + lt.toFixed(2) + " m", 10, 20);
+        ctx.fillStyle = muted; ctx.font = "11.5px sans-serif";
+        ctx.fillText("固定半径碎裂界 r*(|θ|) = " + rStar.toFixed(1) + " m", 10, 38);
+        ctx.restore();
+
+        // Neighborhood circles
+        pts.forEach((p, idx) => {
+          const [sx, sy] = toScr(p.x, p.y);
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = isAda ? green : accent;
+          ctx.globalAlpha = 0.42;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(sx, sy, g.radii[idx] * scale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Edges
+        g.edges.forEach(e => {
+          const p1 = toScr(pts[e.i].x, pts[e.i].y);
+          const p2 = toScr(pts[e.j].x, pts[e.j].y);
+          ctx.strokeStyle = isAda ? green : accent;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+        });
+
+        // Points
+        const mainComp = g.comps.reduce((a, b) => (b.length > a.length ? b : a), []);
+        const mainSet = new Set(mainComp);
+        pts.forEach((p, idx) => {
+          const [sx, sy] = toScr(p.x, p.y);
+          const lost = !mainSet.has(idx) || mainComp.length < 2;
+          ctx.fillStyle = lost ? danger : (isAda ? green : accent);
+          ctx.beginPath(); ctx.arc(sx, sy, 6.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.stroke();
+          if (lost) {
+            ctx.fillStyle = danger; ctx.font = "bold 11.5px sans-serif";
+            ctx.fillText("碎裂/漏掉!", sx + 8, sy - 4);
+          }
+        });
+
+        const iou = mainComp.length >= 2 ? mainComp.length / pts.length : 0;
+        const avgEps = g.radii.reduce((s, v) => s + v, 0) / g.radii.length;
+        return { iou, avgEps, clusters: g.comps.filter(c => c.length >= 2).length, lostCount: pts.length - (mainComp.length >= 2 ? mainComp.length : 0) };
+      }
+
+      const mFix = renderPane("cvLeft", gFix, false);
+      const mAda = renderPane("cvRight", gAda, true);
+
+      const lb = document.getElementById("leftBadge");
+      if (mFix.lostCount === 0) {
+        lb.className = "badge ok";
+        lb.textContent = "完整保留 (IoU=" + mFix.iou.toFixed(2) + ")";
+      } else if (mFix.iou >= 0.75) {
+        lb.className = "badge mid";
+        lb.textContent = "部分碎裂 (掉" + mFix.lostCount + "点, IoU=" + mFix.iou.toFixed(2) + ")";
+      } else {
+        lb.className = "badge bad";
+        lb.textContent = "严重碎裂! (掉" + mFix.lostCount + "点, IoU=" + mFix.iou.toFixed(2) + ")";
+      }
+      const rb = document.getElementById("rightBadge");
+      if (mAda.lostCount === 0) {
+        rb.className = "badge ok";
+        rb.textContent = "完整连通 (IoU=" + mAda.iou.toFixed(2) + ")";
+      } else if (mAda.iou >= 0.75) {
+        rb.className = "badge mid";
+        rb.textContent = "部分碎裂 (掉" + mAda.lostCount + "点, IoU=" + mAda.iou.toFixed(2) + ")";
+      } else {
+        rb.className = "badge bad";
+        rb.textContent = "极端稀疏碎裂 (IoU=" + mAda.iou.toFixed(2) + ")";
+      }
+
+      document.getElementById("metricsGrid").innerHTML = `
+        <div class="metric-box"><div class="metric-label">切向格宽 ℓt = r·a(θ)</div><div class="metric-val">${lt.toFixed(2)} m</div></div>
+        <div class="metric-box"><div class="metric-label">固定半径碎裂界 r*(θ)</div><div class="metric-val">${rStar.toFixed(1)} m</div></div>
+        <div class="metric-box"><div class="metric-label">DBSCAN 半径 / IoU</div><div class="metric-val">2.00 m / ${mFix.iou.toFixed(2)}</div></div>
+        <div class="metric-box"><div class="metric-label">本文自适应半径 / IoU</div><div class="metric-val">${mAda.avgEps.toFixed(2)} m / ${mAda.iou.toFixed(2)}</div></div>
+      `;
+      document.getElementById("legendRow").innerHTML = `
+        <span><i class="dot" style="background:var(--accent)"></i>DBSCAN 连通回波</span>
+        <span><i class="dot" style="background:var(--green)"></i>自适应完整连通回波</span>
+        <span><i class="dot" style="background:var(--danger)"></i>被甩出主簇的碎裂散射点</span>
+        <span>灰线：雷达极坐标方位格扇区边界</span>
+      `;
+      document.getElementById("narrationBox").innerHTML =
+        r > rStar
+          ? `<b>物理因果（已越过碎裂界 r*=${rStar.toFixed(1)} m）：</b>在距离 r=${r} m、偏轴 |θ|=${state.angleDeg}° 处，雷达相邻方位格切向宽度已胀到 <b>ℓt=${lt.toFixed(2)} m > 2.00 m</b>。传统固定半径 DBSCAN 连不上卡车尾部的散射点，导致目标碎裂（IoU 跌至 ${mFix.iou.toFixed(2)}）；本文方法按局部格宽与第 3 近邻间距把半径动态放宽至 <b>${mAda.avgEps.toFixed(2)} m</b>，完整锁住整辆卡车。`
+          : `<b>物理因果（尚在碎裂界内 r ≤ r*=${rStar.toFixed(1)} m）：</b>近中距或正前方时，方位格宽 ℓt=${lt.toFixed(2)} m 仍小于 2.00 m，因此调优 DBSCAN 也能工作正常。请把“目标距离 r”向右拖过 <b>${Math.ceil(rStar)} m</b> 或调大偏轴角 |θ|，亲眼看固定半径何时突然断裂！`;
+    }
+
+    function drawL2() {
+      document.getElementById("lblGap").textContent = state.gapM.toFixed(2) + " m";
+      document.getElementById("leftTitle").textContent = "传统 DBSCAN（仅看欧氏距离，易吸杂波、粘邻车）";
+      document.getElementById("rightTitle").textContent = "本文方法（互惠门限 min(εi,εj) + 多普勒一致边）";
+
+      const gap = state.gapM;
+      const vCar = state.tangentialStress ? 0.18 : 5.8;
+      // Car A (moving) around (24, 0), nearby stationary guardrail clutter 1.55m away,
+      // plus dense Car B at distance = gap from Car A's edge
+      const pts = [
+        // Car A (indices 0,1,2)
+        { x: 23.6, y: -0.45, v: vCar, kind: "carA" },
+        { x: 24.1, y:  0.10, v: vCar - 0.12, kind: "carA" },
+        { x: 24.5, y:  0.55, v: state.tangentialStress ? 0.12 : 0.24, kind: "carA" }, // straddling/slow bumper return
+        // Stationary roadside clutter (indices 3,4)
+        { x: 22.8, y: -1.75, v: 0.02, kind: "clutter" },
+        { x: 23.4, y: -2.05, v: -0.04, kind: "clutter" },
+        // Adjacent dense Car B (indices 5,6,7,8) at +gap above y=0.55
+        { x: 24.4, y: 0.55 + gap,        v: 4.9, kind: "carB" },
+        { x: 24.0, y: 0.55 + gap + 0.45, v: 5.1, kind: "carB" },
+        { x: 24.7, y: 0.55 + gap + 0.50, v: 4.8, kind: "carB" },
+        { x: 24.3, y: 0.55 + gap + 0.90, v: 5.0, kind: "carB" },
+      ];
+      // Note: make index 2 straddling v0 only when not tangentialStress -> keep Car A moving with 1 slow edge point if vCar close
+      if (!state.tangentialStress) {
+        pts[2].v = 5.4;
+      }
+
+      const gFix = buildGraph(pts, false, false);
+      const gAda = buildGraph(pts, true, true);
+      const trueA = [0, 1, 2];
+      const centroidTrueA = [
+        trueA.reduce((s, i) => s + pts[i].x, 0) / 3,
+        trueA.reduce((s, i) => s + pts[i].y, 0) / 3,
+      ];
+
+      function renderPane(cvId, g, isAda) {
+        const { ctx, w, h } = setupCanvas(document.getElementById(cvId));
+        const muted = cssVar("--muted"), accent = cssVar("--accent"), warm = cssVar("--warm"),
+              green = cssVar("--green"), danger = cssVar("--danger"), border = cssVar("--border");
+
+        const scale = Math.min(w, h) / 8.8;
+        const cx = 24.0, cy = 0.45;
+        const toScr = (px, py) => [w * 0.5 + (px - cx) * scale, h * 0.54 - (py - cy) * scale];
+
+        // Light grid
+        ctx.strokeStyle = border; ctx.lineWidth = 1;
+        for (let gx = 21; gx <= 27; gx++) {
+          const p1 = toScr(gx, -4), p2 = toScr(gx, 5);
+          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+        }
+
+        // Circles for key boundary points (idx 2 and idx 5)
+        [2, 5].forEach(idx => {
+          const [sx, sy] = toScr(pts[idx].x, pts[idx].y);
+          ctx.save(); ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = idx === 2 ? accent : warm;
+          ctx.globalAlpha = 0.55; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(sx, sy, g.radii[idx] * scale, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        });
+
+        // Edges
+        g.edges.forEach(e => {
+          const p1 = toScr(pts[e.i].x, pts[e.i].y);
+          const p2 = toScr(pts[e.j].x, pts[e.j].y);
+          const badLink = pts[e.i].kind !== pts[e.j].kind;
+          ctx.strokeStyle = badLink ? danger : (isAda ? green : accent);
+          ctx.lineWidth = badLink ? 2.8 : 2.1;
+          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+        });
+
+        // Find cluster containing idx 0
+        const compA = g.comps.find(c => c.includes(0)) || [0];
+        const contCount = compA.filter(i => pts[i].kind !== "carA").length;
+        const contFrac = contCount / compA.length;
+        const mergedB = compA.some(i => pts[i].kind === "carB");
+        const pulledClutter = compA.some(i => pts[i].kind === "clutter");
+        const cMix = [
+          compA.reduce((s, i) => s + pts[i].x, 0) / compA.length,
+          compA.reduce((s, i) => s + pts[i].y, 0) / compA.length,
+        ];
+        const shiftM = Math.hypot(cMix[0] - centroidTrueA[0], cMix[1] - centroidTrueA[1]);
+
+        // Centroid pull arrow (visual cue for Eq. 3!)
+        const pTrue = toScr(centroidTrueA[0], centroidTrueA[1]);
+        const pMix = toScr(cMix[0], cMix[1]);
+        if (shiftM > 0.08) {
+          ctx.strokeStyle = danger; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(pTrue[0], pTrue[1]); ctx.lineTo(pMix[0], pMix[1]); ctx.stroke();
+          ctx.fillStyle = danger; ctx.font = "bold 11.5px sans-serif";
+          ctx.fillText("质心被拽偏 " + shiftM.toFixed(2) + " m!", pMix[0] + 7, pMix[1] + 4);
+        }
+
+        // Draw points
+        pts.forEach((p, idx) => {
+          const [sx, sy] = toScr(p.x, p.y);
+          let col = accent;
+          if (p.kind === "clutter") col = muted;
+          if (p.kind === "carB") col = warm;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          if (p.kind === "clutter") {
+            ctx.rect(sx - 5.5, sy - 5.5, 11, 11);
+          } else {
+            ctx.arc(sx, sy, 6.2, 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4; ctx.stroke();
+        });
+
+        // Labels
+        ctx.fillStyle = accent; ctx.font = "bold 11.5px sans-serif";
+        ctx.fillText("目标车 A (v=" + vCar.toFixed(2) + " m/s)", 10, h - 50);
+        ctx.fillStyle = muted; ctx.fillText("方块：路边静止杂波 (v≈0)", 10, h - 32);
+        ctx.fillStyle = warm; ctx.fillText("橙点：相邻密点车 B", 10, h - 14);
+        ctx.fillStyle = muted; ctx.font = "11px sans-serif";
+        ctx.fillText("边界半径 εA=" + g.radii[2].toFixed(2) + "m, εB=" + g.radii[5].toFixed(2) + "m → 门限=" + Math.min(g.radii[2], g.radii[5]).toFixed(2) + "m", 10, 18);
+
+        return { contFrac, shiftM, mergedB, pulledClutter, minEps: Math.min(g.radii[2], g.radii[5]) };
+      }
+
+      const mFix = renderPane("cvLeft", gFix, false);
+      const mAda = renderPane("cvRight", gAda, true);
+
+      const lb = document.getElementById("leftBadge");
+      lb.className = "badge " + (mFix.contFrac === 0 ? "ok" : "bad");
+      lb.textContent = mFix.contFrac === 0 ? "干净分离" : "污染 " + Math.round(mFix.contFrac * 100) + "% / 偏 " + mFix.shiftM.toFixed(2) + "m";
+      const rb = document.getElementById("rightBadge");
+      rb.className = "badge " + (mAda.contFrac === 0 ? "ok" : "mid");
+      rb.textContent = mAda.contFrac === 0 ? "干净隔离 (污染 0%)" : "切向失效! 污染 " + Math.round(mAda.contFrac * 100) + "%";
+
+      document.getElementById("metricsGrid").innerHTML = `
+        <div class="metric-box"><div class="metric-label">DBSCAN 簇背景污染率</div><div class="metric-val">${Math.round(mFix.contFrac*100)}%</div></div>
+        <div class="metric-box"><div class="metric-label">本文方法背景污染率</div><div class="metric-val">${Math.round(mAda.contFrac*100)}%</div></div>
+        <div class="metric-box"><div class="metric-label">DBSCAN 质心偏移 Eq.(3)</div><div class="metric-val">${mFix.shiftM.toFixed(2)} m</div></div>
+        <div class="metric-box"><div class="metric-label">本文互惠门限 min(εA,εB)</div><div class="metric-val">${mAda.minEps.toFixed(2)} m</div></div>
+      `;
+      document.getElementById("legendRow").innerHTML = `
+        <span><i class="dot" style="background:var(--accent)"></i>目标车 A 回波</span>
+        <span><i class="dot" style="background:var(--warm)"></i>相邻车 B 密点回波</span>
+        <span><i class="dot" style="background:var(--danger)"></i>错误跨目标/吸杂波连边</span>
+        <span>灰色方块：静止路沿杂波</span>
+      `;
+      document.getElementById("narrationBox").innerHTML = state.tangentialStress
+        ? `<b>⚠ 诚实边界演示（切向慢速失效）：</b>当目标车 A 横穿波束导致径向速度 |v|=0.18 m/s &lt; v0=0.30 m/s 时，多普勒状态 m_i 被判为 0（与静止杂波同态），<b>本文的多普勒护栏同样失效</b>，车 A 会和旁边静止杂波吸在一起（污染率 ${Math.round(mAda.contFrac*100)}%）。这正是论文 Section IV-D 如实指出的物理盲区。`
+        : `<b>物理因果（L2 双重隔离）：</b>① 路边静止杂波距车 A 仅 1.6 m，传统 DBSCAN 直接把它吸进车 A，把量测质心拉偏 <b>${mFix.shiftM.toFixed(2)} m</b>；本文用多普勒一致条件阻断高速车与静止杂波相连。② 面对近处密点车 B（间距 ${gap.toFixed(2)} m），互惠门限取两侧半径的较小值 <b>min(εA,εB)=${mAda.minEps.toFixed(2)} m</b>，防止稀疏侧大半径“跨界吞并”邻车。`;
+    }
+
+    function drawL3() {
+      document.getElementById("lblRho").textContent = state.rhoM.toFixed(1) + " m";
+      const frameNames = ["帧 t-2（-140 ms）", "帧 t-1（-70 ms）", "当前帧 t（0 ms）"];
+      document.getElementById("leftTitle").textContent = "传统单帧规则（最小点数 M ≥ 2，单点必丢）";
+      document.getElementById("rightTitle").textContent = "本文跨帧证据恢复（回看前 L=2 帧运动点缓存）";
+
+      // Moving distant car: 2 returns at t-2, 1 return at t-1, 1 isolated moving return at t
+      // Plus 1 isolated static pole at t, plus 1 random isolated moving clutter speck at t (no history)
+      const hist = [
+        [ { x: -2.2, y: 49.4, v: 6.2 }, { x: -1.8, y: 49.8, v: 6.1 } ], // t-2
+        [ { x: -1.4, y: 50.6, v: 6.3 } ],                                 // t-1
+        [ { x: -0.7, y: 51.6, v: 6.1 } ],                                 // t (single moving return!)
+      ];
+      const staticPole = { x: 3.1, y: 51.2, v: 0.03 };
+      const clutterSpeck = { x: -3.6, y: 53.3, v: 2.1 };
+
+      const curPt = hist[state.frameStep][0];
+      const dToPrev1 = Math.hypot(hist[2][0].x - hist[1][0].x, hist[2][0].y - hist[1][0].y);
+      const dToPrev2 = Math.hypot(hist[2][0].x - hist[0][0].x, hist[2][0].y - hist[0][0].y);
+      const rescued = state.frameStep === 2 ? (Math.min(dToPrev1, dToPrev2) <= state.rhoM) : (hist[state.frameStep].length >= 2 || (state.frameStep === 1 && Math.hypot(hist[1][0].x - hist[0][0].x, hist[1][0].y - hist[0][0].y) <= state.rhoM));
+
+      function renderPane(cvId, withTemporal) {
+        const { ctx, w, h } = setupCanvas(document.getElementById(cvId));
+        const muted = cssVar("--muted"), accent = cssVar("--accent"), purple = cssVar("--purple"),
+              green = cssVar("--green"), danger = cssVar("--danger"), border = cssVar("--border");
+        const scale = Math.min(w, h) / 10.5;
+        const cx = -0.3, cy = 51.4;
+        const toScr = (px, py) => [w * 0.5 + (px - cx) * scale, h * 0.52 - (py - cy) * scale];
+
+        ctx.strokeStyle = border; ctx.lineWidth = 1;
+        for (let gy = 48; gy <= 55; gy += 2) {
+          const p1 = toScr(-6, gy), p2 = toScr(6, gy);
+          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+        }
+
+        // Past ghosts in right pane
+        if (withTemporal) {
+          for (let f = 0; f < state.frameStep; f++) {
+            hist[f].forEach(hp => {
+              const [sx, sy] = toScr(hp.x, hp.y);
+              ctx.fillStyle = purple;
+              ctx.globalAlpha = f === state.frameStep - 1 ? 0.65 : 0.35;
+              ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI * 2); ctx.fill();
+              ctx.globalAlpha = 1.0;
+              ctx.fillStyle = purple; ctx.font = "11px sans-serif";
+              ctx.fillText(f === 0 ? "t-2 缓存" : "t-1 缓存", sx + 8, sy + 4);
+            });
+          }
+        }
+
+        // Temporal search disk around isolated moving return in right pane
+        const curPts = hist[state.frameStep];
+        if (withTemporal && curPts.length === 1) {
+          const [sx, sy] = toScr(curPts[0].x, curPts[0].y);
+          ctx.save(); ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = purple; ctx.fillStyle = purple;
+          ctx.lineWidth = 2; ctx.globalAlpha = 0.12;
+          ctx.beginPath(); ctx.arc(sx, sy, state.rhoM * scale, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 0.9; ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw current target returns
+        const isClustered = curPts.length >= 2 || (withTemporal && rescued);
+        curPts.forEach(p => {
+          const [sx, sy] = toScr(p.x, p.y);
+          ctx.fillStyle = isClustered ? green : danger;
+          ctx.beginPath(); ctx.arc(sx, sy, 7.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8; ctx.stroke();
+          ctx.fillStyle = isClustered ? green : danger;
+          ctx.font = "bold 12px sans-serif";
+          ctx.fillText(
+            curPts.length >= 2 ? "双点成簇" : (isClustered ? "★ 跨帧救回单点!" : "✕ 孤立单点被丢弃!"),
+            sx + 10, sy - 6
+          );
+        });
+
+        // Static pole (never recovered)
+        const [px, py] = toScr(staticPole.x, staticPole.y);
+        ctx.fillStyle = muted; ctx.fillRect(px - 5.5, py - 5.5, 11, 11);
+        ctx.font = "11px sans-serif";
+        ctx.fillText("静止孤点 (不恢复)", px - 42, py + 20);
+
+        // Random moving clutter speck (only appears at frame t, no history -> rejected!)
+        if (state.frameStep === 2) {
+          const [kx, ky] = toScr(clutterSpeck.x, clutterSpeck.y);
+          ctx.fillStyle = danger; ctx.globalAlpha = 0.7;
+          ctx.beginPath(); ctx.arc(kx, ky, 5.2, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = muted; ctx.font = "11px sans-serif";
+          ctx.fillText("突发虚警点 (无历史→拒升)", kx - 12, ky - 10);
+        }
+
+        ctx.fillStyle = accent; ctx.font = "bold 12px sans-serif";
+        ctx.fillText(frameNames[state.frameStep] + " | 51.6 m 远距弱回波场景", 10, 20);
+        return { isClustered };
+      }
+
+      const rL = renderPane("cvLeft", false);
+      const rR = renderPane("cvRight", true);
+
+      const lb = document.getElementById("leftBadge");
+      lb.className = "badge " + (rL.isClustered ? "ok" : "bad");
+      lb.textContent = rL.isClustered ? "双点可见" : "单点彻底漏检 (IoU=0)";
+      const rb = document.getElementById("rightBadge");
+      rb.className = "badge " + (rR.isClustered ? "ok" : "mid");
+      rb.textContent = rR.isClustered ? "单点已救回 (突破上限!)" : "ρ 过小未命中历史";
+
+      const pFa = (1 - Math.exp(-C.L * 0.005 * Math.PI * state.rhoM * state.rhoM)) * 100;
+      document.getElementById("metricsGrid").innerHTML = `
+        <div class="metric-box"><div class="metric-label">当前帧目标回波点数</div><div class="metric-val">${hist[state.frameStep].length} 点</div></div>
+        <div class="metric-box"><div class="metric-label">距上一帧运动点距离</div><div class="metric-val">${dToPrev1.toFixed(2)} m</div></div>
+        <div class="metric-box"><div class="metric-label">跨帧搜索半径 ρ</div><div class="metric-val">${state.rhoM.toFixed(1)} m</div></div>
+        <div class="metric-box"><div class="metric-label">泊松杂波误升率 P_fa</div><div class="metric-val">${pFa.toFixed(1)}%</div></div>
+      `;
+      document.getElementById("legendRow").innerHTML = `
+        <span><i class="dot" style="background:var(--green)"></i>成功输出的运动目标</span>
+        <span><i class="dot" style="background:var(--purple)"></i>紫色虚线圆：ρ 搜索门限与 t-1/t-2 运动点缓存</span>
+        <span><i class="dot" style="background:var(--danger)"></i>孤立漏检点 / 突发虚警点</span>
+      `;
+      document.getElementById("narrationBox").innerHTML =
+        `<b>物理因果（打破 L3 单点天花板）：</b>实测 RadarScenes 中高达 <b>31.1%</b> 的目标观测只返回 1 个雷达点，任何要求 M≥2 的单帧聚类理论回收率绝不可能超过 68.9%。右侧在当前帧 t 对孤立运动点打开紫色 <b>ρ=${state.rhoM.toFixed(1)} m</b> 历史搜索圈：真车命中 t-1 缓存（仅差 ${dToPrev1.toFixed(2)} m）立刻救回，而无历史支撑的突发杂波点与静止柱子均被挡在门外；若把 ρ 拖大到 3.5 m 以上，杂波误升率 P_fa 会按 ρ² 急速抬头。`;
+    }
+
+    function inv2x2(m) {
+      const det = m[0][0] * m[1][1] - m[0][1] * m[1][0];
+      return [[m[1][1] / det, -m[0][1] / det], [-m[1][0] / det, m[0][0] / det]];
+    }
+    function det2x2(m) { return m[0][0] * m[1][1] - m[0][1] * m[1][0]; }
+    function eig2x2(m) {
+      const tr = m[0][0] + m[1][1];
+      const det = det2x2(m);
+      const disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+      const l1 = tr / 2 + disc, l2 = Math.max(1e-6, tr / 2 - disc);
+      const ang = 0.5 * Math.atan2(2 * m[0][1], m[0][0] - m[1][1]);
+      return { l1, l2, ang };
+    }
+    function polarCov(r, thRad, yawRad) {
+      const sr = C.delta_r, st = aTheta(thRad);
+      const cy = Math.cos(yawRad), sy = Math.sin(yawRad);
+      const ct = Math.cos(thRad), sn = Math.sin(thRad);
+      const j00 = cy * ct - sy * sn, j01 = -r * (cy * sn + sy * ct);
+      const j10 = sy * ct + cy * sn, j11 =  r * (-sy * sn + cy * ct);
+      return [
+        [j00 * j00 * sr * sr + j01 * j01 * st * st, j00 * j10 * sr * sr + j01 * j11 * st * st],
+        [j00 * j10 * sr * sr + j01 * j11 * st * st, j10 * j10 * sr * sr + j11 * j11 * st * st],
+      ];
+    }
+
+    function drawFUS() {
+      document.getElementById("lblAge").textContent = state.ageDiffMs + " ms";
+      document.getElementById("lblSh").textContent = state.sharedErrM.toFixed(2) + " m";
+      document.getElementById("leftTitle").textContent = "未分组直接喂给跟踪器（3 份异步重叠量测，易生重复批）";
+      document.getElementById("rightTitle").textContent = "50 ms 共时钟信息矩阵融合（去重 + 2σ 椭圆交叉收缩）";
+
+      const xTrue = [22.0, 4.0];
+      const ages = [8, state.ageDiffMs, Math.min(48, state.ageDiffMs + 14)];
+      const radars = [
+        { name: "S2", pos: [1.8, 0.85], yaw: deg2rad(32), zOff: [0.16 + state.sharedErrM * 0.8, -0.14 + state.sharedErrM * 0.6], col: "#2563eb" },
+        { name: "S3", pos: [1.8, -0.85], yaw: deg2rad(-30), zOff: [-0.12 + state.sharedErrM * 0.8, 0.21 + state.sharedErrM * 0.6], col: "#0891b2" },
+        { name: "S4", pos: [0.4, -0.95], yaw: deg2rad(-52), zOff: [0.22 + state.sharedErrM * 0.8, 0.10 + state.sharedErrM * 0.6], col: "#7c3aed" },
+      ];
+
+      const items = radars.map((rd, idx) => {
+        const dx = xTrue[0] - rd.pos[0], dy = xTrue[1] - rd.pos[1];
+        const cy = Math.cos(-rd.yaw), sy = Math.sin(-rd.yaw);
+        const lx = cy * dx - sy * dy, ly = sy * dx + cy * dy;
+        const r = Math.hypot(lx, ly), th = Math.atan2(ly, lx);
+        const rpt = polarCov(r, th, rd.yaw);
+        const dt = ages[idx] / 1000.0;
+        const rt = [
+          [rpt[0][0] / 3 + 0.08 + C.sigma0 * C.sigma0 + C.q_age * dt, rpt[0][1] / 3 + 0.013],
+          [rpt[1][0] / 3 + 0.013, rpt[1][1] / 3 + 0.045 + C.sigma0 * C.sigma0 + C.q_age * dt],
+        ];
+        return {
+          name: rd.name,
+          col: rd.col,
+          age: ages[idx],
+          z: [xTrue[0] + rd.zOff[0], xTrue[1] + rd.zOff[1]],
+          R: rt,
+          W: inv2x2(rt),
+          sdet: Math.sqrt(det2x2(rt)),
+        };
+      });
+
+      const Wsum = [[0, 0], [0, 0]];
+      const rhs = [0, 0];
+      items.forEach(it => {
+        Wsum[0][0] += it.W[0][0]; Wsum[0][1] += it.W[0][1];
+        Wsum[1][0] += it.W[1][0]; Wsum[1][1] += it.W[1][1];
+        rhs[0] += it.W[0][0] * it.z[0] + it.W[0][1] * it.z[1];
+        rhs[1] += it.W[1][0] * it.z[0] + it.W[1][1] * it.z[1];
+      });
+      const Rg = inv2x2(Wsum);
+      const zg = [Rg[0][0] * rhs[0] + Rg[0][1] * rhs[1], Rg[1][0] * rhs[0] + Rg[1][1] * rhs[1]];
+      const minSdet = Math.min(...items.map(i => i.sdet));
+      const areaRatio = Math.sqrt(det2x2(Rg)) / minSdet;
+
+      // Interpolate Monte Carlo NEES from SIM_DATA
+      const fs = SIM_DATA.fusion_summary;
+      const idxSh = Math.min(fs.shared_sigmas.length - 1, Math.round(state.sharedErrM / 0.05));
+      const neesVal = fs.nees_fused[idxSh];
+      const cov95 = fs.cov95_actual[idxSh];
+
+      function drawEllipse(ctx, toScr, scale, mean, cov, col, dash, lw, alphaFill) {
+        const { l1, l2, ang } = eig2x2(cov);
+        const [sx, sy] = toScr(mean[0], mean[1]);
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(-ang);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2 * Math.sqrt(l1) * scale, 2 * Math.sqrt(l2) * scale, 0, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.globalAlpha = alphaFill; ctx.fill();
+        ctx.globalAlpha = 1; ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      function renderPane(cvId, fused) {
+        const { ctx, w, h } = setupCanvas(document.getElementById(cvId));
+        const border = cssVar("--border"), green = cssVar("--green"), warm = cssVar("--warm"), muted = cssVar("--muted");
+        const scale = Math.min(w, h) / 3.4;
+        const cx = 22.15, cy = 4.08;
+        const toScr = (px, py) => [w * 0.5 + (px - cx) * scale, h * 0.52 - (py - cy) * scale];
+
+        ctx.strokeStyle = border; ctx.lineWidth = 1;
+        for (let d = -2; d <= 2; d++) {
+          const p1 = toScr(cx + d * 0.5, cy - 2), p2 = toScr(cx + d * 0.5, cy + 2);
+          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+        }
+
+        items.forEach(it => {
+          drawEllipse(ctx, toScr, scale, it.z, it.R, it.col, fused ? [4, 4] : [], fused ? 1.5 : 2.1, fused ? 0.07 : 0.13);
+          const [sx, sy] = toScr(it.z[0], it.z[1]);
+          ctx.fillStyle = it.col; ctx.font = "bold 11px sans-serif";
+          ctx.fillText(it.name + "(" + it.age + "ms)", sx + 7, sy - 6);
+        });
+
+        if (fused) {
+          drawEllipse(ctx, toScr, scale, zg, Rg, warm, [], 2.8, 0.24);
+          const [fx, fy] = toScr(zg[0], zg[1]);
+          ctx.fillStyle = warm; ctx.font = "bold 12px sans-serif";
+          ctx.fillText("融合量测 zG", fx + 9, fy + 14);
+        } else {
+          ctx.fillStyle = muted; ctx.font = "11.5px sans-serif";
+          ctx.fillText("同 1 辆车产生 3 份独立量测 → 易起重复虚批 / ID 跳变", 10, 20);
+        }
+
+        // Ground truth star
+        const [gx, gy] = toScr(xTrue[0], xTrue[1]);
+        ctx.fillStyle = green;
+        ctx.beginPath(); ctx.arc(gx, gy, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = green; ctx.font = "bold 11.5px sans-serif";
+        ctx.fillText("真值位置", gx - 24, gy - 10);
+      }
+
+      renderPane("cvLeft", false);
+      renderPane("cvRight", true);
+
+      document.getElementById("leftBadge").className = "badge bad";
+      document.getElementById("leftBadge").textContent = "3 份未去重量测";
+      const rb = document.getElementById("rightBadge");
+      rb.className = "badge " + (neesVal <= 2.8 ? "ok" : "mid");
+      rb.textContent = neesVal <= 2.8 ? "1 份融合量测 · 椭圆缩至 " + areaRatio.toFixed(2) + "×" : "⚠ 协方差过度自信 (NEES=" + neesVal.toFixed(2) + ")";
+
+      document.getElementById("metricsGrid").innerHTML = `
+        <div class="metric-box"><div class="metric-label">椭圆面积比 √det(RG)/min</div><div class="metric-val">${areaRatio.toFixed(2)}×</div></div>
+        <div class="metric-box"><div class="metric-label">蒙特卡洛 NEES (理想=2.0)</div><div class="metric-val">${neesVal.toFixed(2)}</div></div>
+        <div class="metric-box"><div class="metric-label">实际 95% 椭圆覆盖率</div><div class="metric-val">${cov95.toFixed(1)}%</div></div>
+        <div class="metric-box"><div class="metric-label">RadarScenes 实测收益</div><div class="metric-val">IDSW -26% / 虚批 -40%</div></div>
+      `;
+      document.getElementById("legendRow").innerHTML = `
+        <span><i class="dot" style="background:#2563eb"></i>S2/S3/S4 龄期膨胀后 2σ 椭圆</span>
+        <span><i class="dot" style="background:var(--warm)"></i>橙色实线：逆信息矩阵融合椭圆 RG</span>
+        <span><i class="dot" style="background:var(--green)"></i>目标真实位置</span>
+      `;
+      document.getElementById("narrationBox").innerHTML = state.sharedErrM >= 0.15
+        ? `<b>⚠ 诚实边界演示（共享误差导致过度自信）：</b>当三部雷达共享 σ_shared=${state.sharedErrM.toFixed(2)} m 的自车位姿/定位偏差时，公式 RG=(Σ R̃j⁻¹)⁻¹ 仍盲目假设误差独立，把橙色椭圆缩成 <b>${areaRatio.toFixed(2)}×</b>，结果真值点很容易掉出椭圆外（NEES 飙升至 <b>${neesVal.toFixed(2)}</b>，名义 95% 椭圆实际仅覆盖 <b>${cov95.toFixed(1)}%</b>）！工程上必须换用协方差交叉（CI）等保守融合规则。`
+        : `<b>物理因果（异视角椭圆互补收缩）：</b>单部雷达径向很准（窄）、切向较糊（长），各雷达先按量测滞后 Δt 膨胀协方差（R̃j = Rj + q·Δt·I）再做信息矩阵相加；多视角椭圆斜向相交后，橙色融合椭圆在两个方向同时收紧至 <b>${areaRatio.toFixed(2)}×</b>，且 50 ms 内只给跟踪器喂 1 份融合量测，直接消灭重叠视场导致的重复航迹。向右拖动“共享位姿误差”可观察其失效边界！`;
+    }
+
+    function drawAll() {
+      if (state.mode === "L1") drawL1();
+      else if (state.mode === "L2") drawL2();
+      else if (state.mode === "L3") drawL3();
+      else drawFUS();
+    }
+
+    function applyTheme(theme) {
+      const next = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      drawAll();
+      postHeight();
+    }
+
+    (function initTheme() {
+      let theme = "light";
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const q = sp.get("theme");
+        const saved = localStorage.getItem("daily_reports_theme") || localStorage.getItem("radar_digest_theme");
+        if (q === "dark" || q === "light") theme = q;
+        else if (saved === "dark" || saved === "light") theme = saved;
+        else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+
+    window.addEventListener("message", function (ev) {
+      if (ev && ev.data && ev.data.type === "radar-digest-theme") {
+        applyTheme(ev.data.theme);
+      }
+    });
+
+    function postHeight() {
+      if (!window.parent || window.parent === window) return;
+      const h = Math.ceil(document.documentElement.scrollHeight);
+      window.parent.postMessage({ type: "radar-digest-height", demoId: DEMO_ID, height: h }, "*");
+    }
+
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(postHeight).observe(document.body);
+    }
+    window.addEventListener("load", function () {
+      renderControls();
+      drawAll();
+      postHeight();
+    });
+    window.addEventListener("resize", function () {
+      drawAll();
+      postHeight();
+    });
+  </script>
+</body>
+</html>
