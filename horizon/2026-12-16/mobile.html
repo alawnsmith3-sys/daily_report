@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>世界视野晚报 2026-12-16｜手机竖屏版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#0f3d3e" />
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('daily_reports_theme'); } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --soft: #f3f1ec;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e2d8;
+      --primary: #0f3d3e;
+      --primary-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --ice: #0369a1;
+      --ice-soft: #f0f9ff;
+      --header-bg: linear-gradient(135deg, #0b2e2f, #0f3d3e);
+      --header-border: #d97706;
+      --ask-bg: linear-gradient(135deg, #0f3d3e, #155e63);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111312;
+      --card: #181c1a;
+      --soft: #222825;
+      --text: #e2ded6;
+      --muted: #9c988e;
+      --border: #2c3531;
+      --primary: #52b8a8;
+      --primary-soft: #142c28;
+      --amber: #e6a24c;
+      --amber-soft: #2b2114;
+      --ice: #62b6e5;
+      --ice-soft: #132533;
+      --header-bg: linear-gradient(135deg, #0d1d1e, #132b2c);
+      --header-border: #9a5b13;
+      --ask-bg: linear-gradient(135deg, #132829, #18353b);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.75;
+    }
+    a { color: var(--primary); }
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 50;
+      background: transparent;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #d97706;
+    }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 3px solid var(--header-border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.38;
+    }
+    .header p {
+      margin: 0;
+      font-size: 14px;
+      color: #e7e5e4;
+    }
+    .quick-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .quick-nav a {
+      flex-shrink: 0;
+      font-size: 13px;
+      text-decoration: none;
+      color: var(--primary);
+      background: var(--soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px 72px;
+    }
+    .sec-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 18px 4px 10px;
+      padding-left: 10px;
+      border-left: 4px solid #d97706;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 15px;
+      margin-bottom: 12px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+    }
+    .badge.verdict { background: var(--primary-soft); color: var(--primary); }
+    .badge.hype-real { background: #dcfce7; color: #166534; }
+    .badge.hype-mixed { background: #fef3c7; color: #92400e; }
+    .badge.hype-bad { background: #fee2e2; color: #991b1b; }
+    .badge.hype-watch { background: #e0f2fe; color: #075985; }
+    .badge.followup { background: #ede9fe; color: #5b21b6; }
+    [data-theme="dark"] .badge.hype-real { background: #142b1d; color: #6ee7a8; }
+    [data-theme="dark"] .badge.hype-mixed { background: #2d2211; color: #f5b963; }
+    [data-theme="dark"] .badge.hype-bad { background: #311517; color: #f87171; }
+    [data-theme="dark"] .badge.hype-watch { background: #132536; color: #7cc4fa; }
+    [data-theme="dark"] .badge.followup { background: #261d42; color: #c4b5fd; }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 17.5px;
+      line-height: 1.42;
+    }
+    .meta-link {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .meta-link a { color: var(--ice); text-decoration: none; font-weight: 600; }
+    .meta-link a.hn-link { color: var(--amber); margin-left: 6px; }
+    .cold-box {
+      background: var(--ice-soft);
+      border-left: 4px solid var(--ice);
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+      margin: 10px 0;
+      font-size: 15px;
+    }
+    .spark-box {
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .stakeholders {
+      margin: 8px 0;
+      padding: 10px 12px 10px 24px;
+      background: var(--soft);
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .ask-card {
+      background: var(--ask-bg);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-top: 18px;
+    }
+    .ask-card h3 { margin: 0 0 8px; color: #fde68a; font-size: 16px; }
+    .capture-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.26);
+    }
+    .capture-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .capture-box select,
+    .capture-box input {
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .capture-box select option { color: #1c1917; background: #ffffff; }
+    .capture-box input::placeholder { color: rgba(255, 255, 255, 0.72); }
+    .capture-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      background: #d97706;
+      color: #ffffff;
+    }
+    .capture-btn.secondary {
+      background: rgba(255, 255, 255, 0.18);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>2026-12-16 · 约 10 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a href="pc.html">💻 电脑版</a>
+        <a href="../ideas.html">💡 灵感箱</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>🔭 世界视野与真突破晚报</h1>
+    <p>商用 28nm 做出同片量子比特，10 MB 纯 Rust 硬跑 CUDA，加拿大叫停华联控股买阿根廷锂矿。</p>
+  </header>
+
+  <nav class="quick-nav">
+    <a href="#m-bt">🔬 真突破 (3)</a>
+    <a href="#m-ai">🤖 AI (4)</a>
+    <a href="#m-wa">🌍 国际 (4)</a>
+    <a href="#m-wc">✨ 他山之石 (2)</a>
+    <a href="#m-ask">✍️ 随手记</a>
+  </nav>
+
+  <main class="container">
+    <div id="m-bt" class="sec-title">🔬 硬核真突破（附泼冷水）</div>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge verdict">硬核工程实证</span>
+        <span class="badge">量子芯片 / 商用 CMOS</span>
+        <span class="badge">Nature Electronics</span>
+      </div>
+      <h3>意法半导体与法国联盟用商用 28nm 产线，把硅自旋量子比特和控制电路做进同一裸片</h3>
+      <div class="meta-link">
+        Silicon spin qubits integrate with classical control electronics · <a href="https://www.nature.com/articles/s41928-026-01759-1" target="_blank" rel="noopener">原文 ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>核心突破：</strong>意法半导体、Quobly 与 CEA-Leti 团队在 2026 年 IEEE IEDM 展示了一项落地工艺：直接微调商用 28nm FD-SOI 逻辑产线，把单电子硅自旋量子比特与晶体管、无源器件、片上射频天线和读出电路同片集成。团队用标准外延机台长出同位素硅-28，在离子注入与硅化工序遮蔽量子区防缺陷，并借 FD-SOI 埋氧背栅微调低温电子位置。</p>
+      
+      <p style="margin:8px 0;"><strong>关键实证：</strong>量子比特栅极节距压至 80 nm（常规逻辑为 126 nm）；三栅氧方案兼容量子点、数字逻辑、模拟电路与静电保护，专用交换栅接触模块使相邻量子点耦合跨数个数量级可调。</p>
+      
+      <div class="cold-box"><strong>🧊 泼冷水：</strong>代工厂极少备料同位素纯化硅-28，量子区遮蔽也并非零改动标准流片；更关键的是，此次只展示了单裸片共存与低温调控架构，未披露同片经典电路发热和串扰会把量子比特相干时间拉低多少。</div>
+      <p style="margin:8px 0 0;"><strong>启发：</strong>量子机扩到百万比特时，最先撑爆机房的往往是密密麻麻的低温互连线，借成熟 28nm 消费电子产线同片“拼车”，是少数算得清布线和面积账的路线。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge verdict">硬核工程实证</span>
+        <span class="badge">结构材料 / 金属增材制造</span>
+        <span class="badge">Nature Materials</span>
+      </div>
+      <h3>3D 打印变废为宝：八元合金直接打印出网状析出骨架，从液氮到 600 °C 强度破 1 GPa</h3>
+      <div class="meta-link">
+        Printing a network of resilience across temperatures · <a href="https://www.nature.com/articles/s41563-026-02837-7" target="_blank" rel="noopener">原文 ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>核心突破：</strong>金属 3D 打印的急热急冷常引发成分偏析，过去总要靠打印后长时间热处理补救。Hyojin Park 团队反过来利用这一特性，设计了 Ni-Co-Cr-Fe-Al-Ti-V-Ta 多主元合金，在激光粉末床熔融快冷瞬间直接于面心立方基体里长出连通的体心立方与有序 L2₁ 蜂窝析出网。相界面既挡位错保强度又协同变形保韧性，省去了打印后时效处理。</p>
+      
+      <p style="margin:8px 0;"><strong>关键实证：</strong>室温（298 K）屈服强度约 1.05 GPa、均匀延伸率近 20%；液氮温区（77 K）升至约 1.30 GPa 与 26%；873 K（600 °C）高温仍维持超 1 GPa 与约 19% 延伸率，析出网占比约 17%。</p>
+      
+      <div class="cold-box"><strong>🧊 泼冷水：</strong>配方塞入 8 种主元，钴、钽、钒大幅推高原料和雾化制粉成本，批次成分波动风险也成倍增加；且现有数据只有短时拉伸，高温结构件真正要命的 600 °C 长期蠕变、热疲劳与氧化数据仍是空白。</div>
+      <p style="margin:8px 0 0;"><strong>启发：</strong>把传统制造眼里的“快冷偏析缺陷”顺势改造成自组装强化骨架，免热处理还打通了极寒到高温的强韧兼得，工程思路非常利落。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge verdict">关键阶段进展</span>
+        <span class="badge">生物材料 / 耐药菌脓毒症</span>
+        <span class="badge">Nature Materials</span>
+      </div>
+      <h3>遇菌变身、借敌筑墙：新型脂肽把胞外 DNA 拗成左旋 Z 型支架，清耐药菌顺带练免疫</h3>
+      <div class="meta-link">
+        Bacteria trigger lipopeptide assembly for immune memory · <a href="https://www.nature.com/articles/s41563-026-02831-z" target="_blank" rel="noopener">原文 ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>核心突破：</strong>脓毒症常“前脚杀完菌、后脚免疫失调复发”。邵丹、王浩、Kam Leong 与李莉莉团队合成了双组分脂肽 Lipo-CSN：平时是 40 纳米阳离子胶束，碰到革兰氏阴性菌外膜脂多糖（LPS）立刻变形成 β 折叠纤维撕裂菌膜，而不伤缺 LPS 的宿主细胞。纤维随后锚定免疫细胞抛出的胞外 DNA 陷阱（NETs），把右旋 B-DNA 拗成耐核酸酶降解的左旋 Z-DNA 复合支架，借锁住的残余 LPS 持续微剂量刺激，在小鼠肺泡巨噬细胞中练出抗二次感染的先天免疫记忆。</p>
+      
+      <p style="margin:8px 0;"><strong>关键实证：</strong>对耐多药肺炎克雷伯菌 10 分钟杀灭约 95%、20 分钟达 99.5%；亚抑菌浓度连传 60 天后最小抑菌浓度几乎不变，对照抗生素奈替米星则暴涨 4,096 倍。</p>
+      
+      <div class="cold-box"><strong>🧊 泼冷水：</strong>第一级开关高度依赖革兰氏阴性菌特有的 LPS，遇上耐甲氧西林金黄色葡萄球菌等革兰氏阳性耐药菌会直接失灵；而且刻意把易伤组织的 NETs 锁成持久 Z-DNA 缓释库，在异质性极强的人体脓毒症中如何防自身免疫或炎症失控，小鼠实验无法担保。</div>
+      <p style="margin:8px 0 0;"><strong>启发：</strong>同一套双分子体系串联“按需激活杀菌”和“废物利用练免疫”，让第一步的残骸直接驱动第二步，比硬拼两种药巧妙得多。</p>
+    </article>
+    
+
+    <div id="m-ai" class="sec-title">🤖 AI 时事脉搏</div>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge hype-mixed">半真半炒</span>
+        <span class="badge">国产算力 / 超节点架构</span>
+        <span class="badge">量子位（国内算力与开源观察）</span>
+      </div>
+      <h3>中科曙光发单柜 192 卡全互连超节点 scaleX192，亮机柜账本却未提芯片与实测跑分</h3>
+      <div class="meta-link">
+        <a href="https://www.qbitai.com/2026/12/517388.html" target="_blank" rel="noopener">国产超节点，“旗舰”来了！ ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">12 月 15 日光合组织 HAIC 2026 大会上，中科曙光发布液冷超节点 scaleX192（单柜 192 卡一级全互连、55.3 TB 统一显存）和 scaleX96（96 卡、27.65 TB 显存、690 TB/s 聚合带宽），主攻 MoE 专家并行通信和推理 P/D 分离；同步推出支持风冷机房 12 台 8 卡机拼 96 卡互连的 scaleX8，及号称 79 天建万卡机房的 scalePod。但通稿全程未披露具体加速卡型号、制程、整柜功耗和端到端实测吞吐。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>国产算力竞争正从堆单卡峰值转向扩大单柜高速互连域与缩短交付周期，但客户掏钱前看的仍是实测有效 Token 产出和软件生态。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge hype-watch">行业变局</span>
+        <span class="badge">AI 治理 / 安全审计</span>
+        <span class="badge">Anthropic News</span>
+      </div>
+      <h3>Anthropic 提七项立法原则：呼吁把独立评估员“钉”进前沿 AI 公司内部</h3>
+      <div class="meta-link">
+        <a href="https://www.anthropic.com/news/policy-principles-embedded-evaluators" target="_blank" rel="noopener">Policy principles for embedding independent evaluators in frontier AI companies ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">Anthropic 发布驻场独立评估（IVO）七项立法原则，促请各国 2027 年立法落地：按营收或研发投入划线，对训练量超 10²⁵ FLOPs 的前沿模型强制开放近内部安全团队级权限，盯防失控、自动化 AI 研发（含递归自我改进）、生物武器、网络攻击与权重防盗五项高危风险，并授权政府在出现铁证时介入。Anthropic 称已引入 METR 团队驻场，但承认合格机构奇缺且商业机密保护尚无定解。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>头部实验室主动推“外人进机房查权重与训练日志”入法，若落地将抬高巨头合规成本，中小开源团队则暂居算力门槛之外。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge hype-watch">行业变局</span>
+        <span class="badge">AI 安全 / 攻防实战</span>
+        <span class="badge">TechCrunch AI</span>
+      </div>
+      <h3>捂盘近月后，美国保险巨头 Allstate 在 SEC 承认感恩节大宕机源于 AI 网攻</h3>
+      <div class="meta-link">
+        <a href="https://techcrunch.com/2026/12/15/allstate-finally-admits-massive-tech-outage-was-caused-by-ai-driven-cyberattacks/" target="_blank" rel="noopener">Allstate finally admits massive tech outage was caused by AI-driven cyberattacks ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">此前对员工坚称系统下线“有必要”的 Allstate，周二终于在 SEC 文件承认，11 月 18 日起监测到异常，导致感恩节大宕机的正是“AI 驱动的网络攻击”。尽管内部会议已按人均约 2,000 美元（500 至 15,000 美元）给受损代理商发补贴，公司仍坚称事件“无重大财务影响”，以此避开四日强制披露红线。同期 Athene、MetLife 和 Principal Financial 三家保险巨头亦接连遭网攻或泄密。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>AI 自动化渗透已密集撕开传统金融保险防线，而企业借“无重大财务影响”拖延披露的老套路正撞上监管枪口。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge hype-mixed">半真半炒</span>
+        <span class="badge">开源智驾 / 端到端模型</span>
+        <span class="badge">Hacker News Frontpage</span>
+      </div>
+      <h3>OpenPilot 1.0 宣称纯端到端模型接管油门刹车，HN 315 评追问事故案底和消失的发行包</h3>
+      <div class="meta-link">
+        <a href="https://blog.comma.ai/openpilot1.0/" target="_blank" rel="noopener">OpenPilot 1.0 ↗</a>
+        
+        <a class="hn-link" href="https://news.ycombinator.com/item?id=50909348" target="_blank" rel="noopener">💬 HN同行讨论(315评) ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">Comma.ai 发布十年版 OpenPilot 1.0，称靠 1,000 万分钟人类驾驶视频训出纯端到端模型，无硬编码规则即可同时控转向与加减速，新增全天候防瞌睡提醒，适配 335 款车并在英伟达基准上击败 Alpamayo 和 Qwen-Drive。HN 评论两极分化：高速拥堵通勤用户盛赞远胜原厂车道保持；质疑者则甩出 NHTSA 调查文件（PE26007）指其至少牵涉 2 起事故 3 死，质疑千万分钟样本兜不住长尾、黑盒难过 ASIL-B 认证，更吐槽 GitHub 连 1.0 发行包和变更日志都没传。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>后装开源智驾把端到端纵横向控制塞进 5 分钟插装盒子，却绕不开“黑盒难做车规验证”和“车厂锁死转向扭矩接口”两堵硬墙。</p>
+    </article>
+    
+
+    <div id="m-wa" class="sec-title">🌍 国际局势 & 社会思潮</div>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">关键矿产 / 加拿大与拉美</span>
+        <span class="badge">Nikkei Asia</span>
+      </div>
+      <h3>加拿大以国家安全审查否决华联控股 1.75 亿美元收购阿根廷锂矿</h3>
+      <div class="meta-link">
+        <a href="https://asia.nikkei.com/business/materials/canada-blocks-chinese-deal-for-argentina-lithium-mine-after-review" target="_blank" rel="noopener">Canada blocks Chinese deal for Argentina lithium mine after review ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>事实：</strong>深交所上市房企华联控股（China Union Holdings）周三公告，加拿大外国投资审查与经济安全局（FIRES）已否决其以 1.75 亿美元收购加拿大矿企 Lithium Chile 旗下全资子公司 Argentum Lithium 的交易。该子公司持有阿根廷萨尔塔省 Arizaro 盐湖锂矿 80% 权益（预可研储量 412.2 万吨电池级碳酸锂）。双方正协商在 12 月 22 日截止日前解约，华联控股此前亦未获中方 ODI 批文。而加总理卡尼今年初刚访华修好并向中国车企松口。</p>
+      <ul class="stakeholders">
+        
+        <li>[报道实录] 卖方 Lithium Chile：交易 5 月获股东高票通过，公司曾强调矿体在阿根廷而非加拿大；因 10 月收到萨尔塔省 1,301 万美元欠款违约通知，原指望卖矿救急，如今被迫急找下家。</li>
+        
+        <li>[报道实录] 买方华联控股：称交易流产不影响财务与经营，将继续寻找战略矿产机会，但深市股价盘中一度跌超 5% 至 2.99 元，收跌 1%。</li>
+        
+        <li>[利益推演] 加拿大卡尼政府：愿在整车贸易上对华缓和以拉动经济，但在北美关键矿产红线下绝不放行加拿大上市主体控制的海外锂矿转手，呈现“放汽车、锁上游”。</li>
+        
+      </ul>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>矿体远在南美“锂三角”也躲不开多伦多上市地的长臂审查；中资跨界买锂矿的标的范围继续收紧，缺钱的加拿大初级矿商变现通道同样受堵。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">全球金融 / 美日汇率博弈</span>
+        <span class="badge">Al Jazeera</span>
+      </div>
+      <h3>日元跌破 162 逼近美日联合干预红线，加息预期压不住利差与赤字担忧</h3>
+      <div class="meta-link">
+        <a href="https://www.aljazeera.com/economy/2026/12/16/japans-yen-continues-slide-nearing-low-that-triggered-intervention?traffic_source=rss" target="_blank" rel="noopener">Japan’s yen continues slide, nearing low that triggered intervention ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>事实：</strong>周三日元兑美元跌破 162，逼近 7 月触发美日联手斥资超 15 万亿日元（约 960 亿美元）护盘的 163 关口。尽管日本央行周五料将利率由 1.25% 升至 1.5%（年内第三加），但美联储 12 月 9 日刚加息至 4%–4.25% 并释放明年至少再加两次的信号，美日利差仍约 2.75 个百分点；首相高市早苗的大额赤字支出与减税方案也加剧市场抛售。</p>
+      <ul class="stakeholders">
+        
+        <li>[报道实录] 日本财务省与市场机构：财务大臣片山皋月口头承诺果断应对；牛津经济研究院与道富策略师直言，美元鹰派路径叠加日本财政隐忧已大幅削弱汇市干预效力，周五央行发布会是否暗示明年 1 月再加息才是风向标。</li>
+        
+        <li>[利益推演] 日本民众与美国财政部：弱日元肥了日本出口商，却拉高本土能源和食品进口账单；若东京被迫抛售逾 1 万亿美元美债凑钱救市，将推高美债收益率，加重美国 40 万亿美元国债的付息负担。</li>
+        
+      </ul>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>若日本央行周五措辞偏软，163 干预线随时失守；一旦引发美债抛售链式反应，全球长端利率和亚洲新兴市场汇率都将跟着承压。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">俄乌战局 / 美方斡旋</span>
+        <span class="badge">NPR World</span>
+      </div>
+      <h3>俄乌开启近五年最大规模换俘首日各换 500 人，数小时后基辅仍遭空袭</h3>
+      <div class="meta-link">
+        <a href="https://www.npr.org/2026/12/16/nx-s1-6080847/russia-ukraine-prisoner-swap" target="_blank" rel="noopener">Russia and Ukraine say they've exchanged 500 prisoners from each side ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>事实：</strong>周二俄乌在白俄罗斯戈梅利边境各交换 500 名战俘，拉开总计 3,404 人（各 1,702 人）大换俘序幕，预计周三结束，创近五年战事之最。协议脱胎于 11 月阿布扎比会谈，由 12 月 11 日美俄元首通话敲定，美特使威特科夫、库什纳与科尔计划周三到场见证。但换俘仅数小时后，俄军空袭基辅致 5 人丧生、一处商务中心受损。</p>
+      <ul class="stakeholders">
+        
+        <li>[报道实录] 乌总统泽连斯基：公开感谢美方斡旋，称获释人员含重伤员及 2022 年即被俘士兵，同时敦促西方谴责俄方在美使团抵边之际空袭平民目标。</li>
+        
+        <li>[报道实录] 俄国防部与白宫：俄方证实完成 500 对 500 交换并发布归兵视频；白宫派库什纳与威特科夫亲赴白俄，意在展示其人道斡旋成果。</li>
+        
+        <li>[利益推演] 俄乌前线决策层：换俘成了停火谈判僵局下唯一稳赚不赔的政治窗口，既能安抚国内家属又给华盛顿递台阶，但战场上绝不松手。</li>
+        
+      </ul>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>换俘说明美俄乌热线上有人接电话，却不代表停火接近；寒冬中乌克兰城市防空与能源设施仍将承受持续消耗。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">南亚社会 / 部落配额与土地</span>
+        <span class="badge">Al Jazeera</span>
+      </div>
+      <h3>追讨 32% 配额与土地权，印度部落抗议者强冲恰蒂斯加尔邦议会两小时</h3>
+      <div class="meta-link">
+        <a href="https://www.aljazeera.com/news/2026/12/16/tribal-protesters-demanding-land-and-jobs-storm-india-state-parliament?traffic_source=rss" target="_blank" rel="noopener">Tribal protesters demanding land and jobs storm India state parliament ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>事实：</strong>印度中部恰蒂斯加尔邦新赖布尔市周二爆发冲突，部落联盟 Sarva Adivasi Samaj（SAS）抗议者在议会全会期间强闯并围困邦议会大楼两小时，迫使议员撤离，有人爬上穹顶与议长讲台并与警方推搡。SAS 15 项诉求的核心是立法落实表列部落（ST）32% 的就业入学配额，并严格执行部落自治与林地保护。全印约有 1.04 亿原住民和部落人口，占总人口 8.6%。</p>
+      <ul class="stakeholders">
+        
+        <li>[报道实录] SAS 主席阿尔温德·内塔姆：对《印度教徒报》谴责暴力“令人遗憾”，但直言部落群体苦追宪法权利 25 年，政府一直置若罔闻。</li>
+        
+        <li>[报道实录] 印人党（BJP）首席部长维什努·德奥与反对派：德奥呼吁“要对话不要暴力”并设调查委员会；邦反对党炮轰当局处置失当，要求其辞职。</li>
+        
+        <li>[利益推演] 地方矿业与基建资本：该邦矿产森林富集，若部落土地保护与自治条款被硬性收紧，当地征地与采矿项目推进势必受阻。</li>
+        
+      </ul>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>印度各邦的配额与土地摩擦正从街头游行升级为直接围堵议会，执政党在资源开发和底层选票间的腾挪余地越来越窄。</p>
+    </article>
+    
+
+    <div id="m-wc" class="sec-title">✨ 好玩 / 他山之石</div>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">好玩新物</span>
+        <span class="badge">Show HN (>40 pts)</span>
+      </div>
+      <h3>Show HN：10 MB 纯 Rust 运行时 AMDA，甩开 ROCm 在 AMD 显卡上直跑原版 CUDA 二进制</h3>
+      <div class="meta-link">
+        <a href="https://github.com/cleett/amda" target="_blank" rel="noopener">Show HN: AMDA – Run CUDA Binaries on AMD GPUs Without ROCm (10 MB, Pure Rust) ↗</a>
+        
+        <a class="hn-link" href="https://news.ycombinator.com/item?id=50906026" target="_blank" rel="noopener">💬 HN讨论(52评) ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">开发者用纯 Rust 标准库（零外部依赖、零 nvcc、零 /opt/rocm 库）写了 9 个模块，拼出约 10 MB 的净室运行时 AMDA。它靠 LD_LIBRARY_PATH 接管未修改的 CUDA/cuBLAS/NCCL/NVML 调用，直接绕过 10~25 GB 的 HIP→CLR→ROCr→Thunk 官栈，自行管编译与图调度，直连 Linux /dev/kfd 内核与 64 字节 HSA AQL 用户态队列。在 8 卡 MI300X 上配合 NUMA 绑核跑出 724.6~729.5 tok/s。不过 HN 实测泼了冷水：目前只在数据中心 CDNA3 验过，有读者用 7900 XT（内核 6.8.0）刚跑示例就触发 GPU 崩溃，同行也在追问 CUDA Warp 到 AMD Wavefront 的映射代价。</p>
+      <div class="spark-box"><strong>💡 机制抽提 & 启发：</strong>当官方中间件叠到几十 GB 沦为性能包袱，干脆贴着操作系统最窄的内核原语（/dev/kfd 与 64 字节队列）另起炉灶，把编译器、图规划器和 ABI 垫片攥在极简单体里，往往比在旧栈上打补丁更利落。</div>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">反常识发现</span>
+        <span class="badge">Works in Progress</span>
+      </div>
+      <h3>我们终会爱上现代建筑吗？跨世纪档案戳破“老房子天生好看”的错觉与反例</h3>
+      <div class="meta-link">
+        <a href="https://www.worksinprogress.news/p/will-we-ever-love-modern-architecture" target="_blank" rel="noopener">Will we ever love modern architecture? ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">欧美偏好调查显示 60%~90% 的民众更爱 1914 年前的老建筑而非 1945 年后的现代楼。但本文翻出跨世纪旧账：19 世纪普金、拉斯金和雨果痛骂当时新建的新古典楼“审美堕落”、盛赞哥特式；可倒推百年，16~18 世纪的瓦萨里与克里斯托弗·雷恩却把哥特大教堂骂成“蛮族怪物”。作者回忆十年前参观待拆的东京大仓酒店时，它正好卡在“土气过时”与“复古惊艳”的临界点，十年后再看已稳居经典。公众审美往往落后时代几代人，不过作者也点破反转——单靠“时尚周期论”恐怕仍洗不白战后现代建筑的普遍不受待见。</p>
+      <div class="spark-box"><strong>💡 机制抽提 & 启发：</strong>评价新事物要防两头翻车：贴得太近容易错把陌生当丑陋，但拿“以后大家会懂”当挡箭牌同样危险，老经典之所以好看，背后往往叠着几十年的拆迁幸存者筛选。</div>
+    </article>
+    
+
+    <section id="m-ask" class="ask-card">
+      <h3>❓ 睡前 30 秒发问</h3>
+      <p style="margin:0;">为什么 10 MB 纯 Rust 运行时能直接跨过 20 GB 官方驱动栈，是底层硬件变简单了，还是大厂的历史包袱太重了？</p>
+
+      <div class="capture-box" data-repo="alawnsmith3-sys/daily_report" data-date="2026-12-16">
+        <div style="font-size:13.5px;color:#fde68a;font-weight:600;">✍️ 手机随手记一条脑洞 / 实验吐槽（周日自动碰撞 Idea）</div>
+        <div class="capture-row">
+          <select id="capKind" aria-label="记录类型">
+            <option value="spark">spark · 跨界脑洞</option>
+            <option value="anomaly">anomaly · 反直觉现象</option>
+            <option value="friction">friction · 实验卡点吐槽</option>
+            <option value="question">question · 未解疑问</option>
+          </select>
+          <input id="capTags" type="text" placeholder="标签(可选,如 radar,fp16)" style="flex:1;min-width:140px;" />
+        </div>
+        <div class="capture-row">
+          <input id="capText" type="text" placeholder="一句话写下刚才闪过的念头或实验怪象..." style="width:100%;" />
+        </div>
+        <div class="capture-row">
+          <button type="button" class="capture-btn" onclick="submitQuickLog()">📱 一键存入灵感箱</button>
+          <button type="button" class="capture-btn secondary" onclick="copyCliLog()">📋 复制 CLI 命令</button>
+          <span id="capHint" style="font-size:12.5px;color:#fde68a;align-self:center;"></span>
+        </div>
+      </div>
+    </section>
+
+    <div style="text-align:center;margin-top:18px;font-size:13.5px;">
+      <a href="../index.html" style="color:var(--primary);text-decoration:none;">📚 返回晚报归档首页</a>
+    </div>
+  </main>
+
+  <script>
+    function submitQuickLog() {
+      var box = document.querySelector('.capture-box');
+      var repo = (box && box.getAttribute('data-repo')) || '';
+      var dt = (box && box.getAttribute('data-date')) || '';
+      var kind = document.getElementById('capKind').value || 'spark';
+      var text = (document.getElementById('capText').value || '').trim();
+      var tags = (document.getElementById('capTags').value || '').trim();
+      var hint = document.getElementById('capHint');
+      try {
+        localStorage.setItem('horizon_draft_log', JSON.stringify({ kind: kind, text: text, tags: tags }));
+      } catch (e) {}
+      if (!repo) {
+        copyCliLog();
+        if (hint) hint.textContent = '未配置远端仓库，已复制本地 CLI 命令';
+        return;
+      }
+      var title = '[horizon-log:' + kind + '] ' + (text || '');
+      var body = 'Tags: ' + tags + '\n\n<!-- 来自 ' + dt + ' 手机晚报随手记，直接点 Submit new issue 即可自动同步入库 -->';
+      var url = 'https://github.com/' + repo + '/issues/new?labels=horizon-log&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+      window.open(url, '_blank', 'noopener');
+      if (hint) hint.textContent = '已唤起提交页，点绿色 Submit 即可入库';
+    }
+    function copyCliLog() {
+      var kind = document.getElementById('capKind').value || 'spark';
+      var text = (document.getElementById('capText').value || '在此填写吐槽或脑洞').trim().replace(/"/g, '\\"');
+      var tags = (document.getElementById('capTags').value || '').trim().replace(/"/g, '');
+      var cmd = 'python E:\\lbz\\horizon_briefing\\src\\cli.py log --kind ' + kind + (tags ? ' --tags "' + tags + '"' : '') + ' --text "' + text + '"';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd);
+      }
+      var hint = document.getElementById('capHint');
+      if (hint) hint.textContent = '已复制 CLI 命令';
+    }
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('horizon_draft_log') || 'null');
+        if (saved && saved.text) {
+          document.getElementById('capText').value = saved.text;
+          if (saved.tags) document.getElementById('capTags').value = saved.tags;
+          if (saved.kind) document.getElementById('capKind').value = saved.kind;
+        }
+      } catch (e) {}
+    })();
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('daily_reports_theme', next); } catch (e) {}
+      updateThemeUI(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, (doc.scrollTop / max) * 100) : 0;
+      document.getElementById("pbar").style.width = pct + "%";
+    });
+  </script>
+</body>
+</html>
