@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>L10｜60~100 dB 压缩的信息论账本——全局归一化是怎么把弱目标挤进死区的？ - 手机精读版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f3f4f6;
+      --header-bg: linear-gradient(135deg, #1e1b4b, #312e81);
+      --header-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --header-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --header-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.78;
+    }
+    a { color: var(--indigo); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 50; }
+    .progress-bar { height: 100%; width: 0%; background: var(--terra); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 3px solid var(--header-border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 19.5px; line-height: 1.4; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 76px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 15px;
+      margin-bottom: 12px;
+    }
+    .card.radar { background: var(--terra-soft); border-left: 4px solid var(--terra); }
+    .card.sandpit { border-left: 4px solid #4338ca; }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .card code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 0.88em;
+    }
+    .code-sandpit {
+      background: #18181b;
+      color: #f4f4f5;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      background: var(--soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    blockquote {
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 8px 8px 0;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .footer-nav a {
+      text-decoration: none;
+      color: var(--indigo);
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>第 10 / 45 讲 · 12 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <a href="pc.html">💻 电脑版</a>
+        <a href="../supplements.html">🔍 子刊</a>
+        <a href="../index.html">🏫 首页</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>第 10 讲：60~100 dB 压缩的信息论账本——全局归一化是怎么把弱目标挤进死区的？</h1>
+    <div style="font-size:13px;color:#e0e7ff;">模块二：物理世界与张量表征——电磁信号统计、复数相位与流形错配</div>
+  </header>
+
+  <main class="container">
+    
+    <section class="card ">
+      <h2>【上期回扣 · 30 秒揭秘】</h2>
+      <div><p>角落闯入 <span class="math-inline">$+80\text{ dB}$</span> 强峰（线性幅度 <span class="math-inline">$10^4$</span>）后，功率本高出底噪 <span class="math-inline">$100$</span> 倍的 <span class="math-inline">$+20\text{ dB}$</span> 弱目标（线性幅度 <span class="math-inline">$10$</span>）经全局 <code>Min-Max</code> 暴跌至 <span class="math-inline">$\tilde{x}_{\text{weak}} = 10/10^4 = \mathbf{0.001}$</span>，送入 <code>8-bit</code> 均匀量化得 <span class="math-inline">$q = \operatorname{round}(255\times 0.001) = \operatorname{round}(0.255) = \mathbf{0}$</span>，竟与底噪一并被直接抹零！整帧凡线性幅度低于 <span class="math-inline">$10^4/510 \approx 19.61$</span>（信噪比低于 <span class="math-inline">$\mathbf{+25.85\text{ dB}}$</span>）的目标，统统掉进同一个零码死区。单个孤立强峰如何跨空“处决”全图弱目标，正是本讲要清算的压扩量化与费希尔信息账本。</p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【案发现场 · 诡异现象】</h2>
+      <div><p>在雷达距离-多普勒（<code>RD</code>）谱图或 <code>SAR</code> 幅度图检测中，工程师常照搬视觉预处理模板，进网络前对单帧张量做全局 <code>Min-Max</code> 缩放 <span class="math-inline">$(X - X_{\min})/(X_{\max} - X_{\min})$</span>，或全局 <code>Z-Score</code> 标准化 <span class="math-inline">$(X - \mu)/\sigma$</span>（乃至首层直连无锚点的 <code>InstanceNorm2d</code>）。离线跑纯远海均匀仿真集时，<code>15 dB</code> 弱目标召回率高达 <span class="math-inline">$95\%$</span>；可一上外场实测——只要视场边缘驶过一艘大型货轮、掠过铁塔角反射器或近程泄漏峰（<span class="math-inline">$+70\sim +90\text{ dB}$</span>），远端 <code>15 dB</code> 小艇与低慢小目标的预测框便整片蒸发，召回率瞬间归零！不少人怀疑强目标旁瓣掩盖或损失权重失衡，拼命调 <code>Focal Loss</code> 或加深网络。<strong>真凶根本不在主干特征层，而在进网络前的第一道全局线性缩放，早已把弱目标连同底噪一起碾进了量化与梯度的双重死区。</strong></p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【白板拆解 · 第一性原理】</h2>
+      <div><p>先钉死分贝量纲：设局部热噪底复包络均方功率为 <span class="math-inline">$\sigma_n^2 = \mathbb{E}[|n|^2]$</span>（等效噪声幅度 <span class="math-inline">$\sigma_n$</span>），回波幅度 <span class="math-inline">$A = |x|$</span>、功率 <span class="math-inline">$P = |x|^2 = A^2$</span>，信噪比按<strong>线性功率比</strong>计为 <span class="math-inline">$\mathrm{SNR}_{\text{dB}} = 10\log_{10}(P/\sigma_n^2)$</span>，等价于按<strong>线性幅度比</strong>计的 <span class="math-inline">$20\log_{10}(A/\sigma_n)$</span>。场景跨度达 <span class="math-inline">$80\sim 100\text{ dB}$</span> 时，幅度横跨 <span class="math-inline">$10^4\sim 10^5$</span> 倍，功率悬殊达 <span class="math-inline">$10^8\sim 10^{10}$</span> 倍！以单帧全局统计量为分母的线性缩放会引发三重崩塌：</p>
+<ol>
+<li>
+<p><strong>极值劫持与全局标准差暴胀</strong>
+   全局 <code>Min-Max</code> 用 <span class="math-inline">$X_{\max}$</span> 作分母，单颗 <span class="math-inline">$+80\text{ dB}$</span> 强点即将全图幅度除以 <span class="math-inline">$10^4$</span>。全局 <code>Z-Score</code> 同样脆弱：设帧内占比 <span class="math-inline">$\rho$</span> 的单元含强峰 <span class="math-inline">$X_{\max}$</span>。在 <strong>【带 <span class="math-inline">$\rho X_{\max}^2 \gg \sigma_{\text{bg}}^2$</span> 前提的强峰方差主导近似】</strong> 下，全局标准差被撑大为：
+   <div class="math-block">$$
+\sigma_{\text{global}} \approx \sqrt{\rho(1-\rho)}\, X_{\max}
+$$</div>
+   无论功率域单点 <span class="math-inline">$+80\text{ dB}$</span> 巨峰（<span class="math-inline">$10^4\times 10^4$</span> 图块上 <span class="math-inline">$\rho=10^{-8},\; P_{\max}=10^8\sigma_n^2 \implies \sigma_P \approx 10^4\sigma_n^2$</span>），还是幅度域含 <span class="math-inline">$1\%$</span> 强杂波脊，分母均暴胀 <span class="math-inline">$10^3\sim 10^4$</span> 倍！弱目标与底噪间距坍缩数千倍且全被均值推入负半轴（遇无偏置 <code>ReLU</code> 全灭）；回扣第 2 讲 <strong>【硬件规范】</strong>，在 <code>BF16</code>（<span class="math-inline">$p=8$</span> 位有效尾数）下，<span class="math-inline">$\Delta z$</span> 一旦跌破局部最小步长 <span class="math-inline">$\mathrm{ULP}$</span>，弱目标与底噪便在二进制层面坍缩为同一浮点数！</p>
+</li>
+<li>
+<p><strong>压扩（Companding）理论与费希尔信息错配</strong>
+   设输入功率 <span class="math-inline">$P = \theta u$</span>（<span class="math-inline">$\theta &gt; 0$</span> 为尺度参数），经单调可微压缩 <span class="math-inline">$y = g(P)$</span> 后叠加均匀量化微扰。由 <strong>【带高分辨小步长前提的潘特-丁格尔压扩与费希尔信息关系】</strong>，输出端保留的尺度费希尔信息取决于对数斜率平方：
+   <div class="math-block">$$
+\mathcal{I}_y(\theta) \propto \left[P\, g'(P)\right]^2
+$$</div>
+   线性缩放 <span class="math-inline">$g(P) = P/P_{\max}$</span> 令 <span class="math-inline">$P\,g'(P) = P/P_{\max}$</span>，把 <span class="math-inline">$99.99\%$</span> 码字挥霍在 <span class="math-inline">$+80\text{ dB}$</span> 巨峰上，而在 <span class="math-inline">$+15\text{ dB}$</span> 检测区费希尔信息暴跌逾 <span class="math-inline">$10^{-12}$</span>；纯对数 <span class="math-inline">$g(P) = \ln P$</span> 虽令 <span class="math-inline">$P\,g'(P) \equiv 1$</span>，却在 <span class="math-inline">$P \to 0^+$</span> 相消零陷处引发 <span class="math-inline">$g'(P) = 1/P \to +\infty$</span> 奇点爆炸，且回扣第 7 讲破坏了低端能量线性可加性。</p>
+</li>
+<li>
+<p><strong>物理自洽解：局部底噪锚定软对数映射（<code>log1p-SNR</code>）</strong>
+   以热噪底功率 <span class="math-inline">$\sigma_n^2$</span> 为锚点、配固定物理上限常数 <span class="math-inline">$C = \ln(1 + \mathrm{SNR}_{\text{ceil}})$</span> 构造软压扩：
+   <div class="math-block">$$
+\tilde{y}(x) = \frac{1}{C}\ln\!\left(1 + \frac{|x|^2}{\sigma_n^2}\right)
+$$</div>
+   在 <strong>【带 <span class="math-inline">$|x|^2/\sigma_n^2 \ll 1$</span> 前提的一阶泰勒近似】</strong> 下，<span class="math-inline">$\tilde{y} \approx \frac{|x|^2}{C\sigma_n^2}$</span> 过原点无奇点，退化为白噪声最优平方律检波；高信噪比区 <span class="math-inline">$P\,g'(P) = \frac{\mathrm{SNR}}{1+\mathrm{SNR}} \to 1$</span> 恒定防饱和，强峰入场绝不挤压弱目标斜率。由 <strong>【严格数学定理】复圆高斯噪声功率指数分布性质</strong>，噪底中位数 <span class="math-inline">$P_{\text{med}} = \sigma_n^2\ln 2$</span>；按 <strong>【工程经验启发律】</strong> 用局部滑窗 <span class="math-inline">$\hat{\sigma}_n^2 = P_{\text{med}}/\ln 2$</span> 锚定分母，即可抗住高达 <span class="math-inline">$50\%$</span> 强杂波污染。</p>
+</li>
+</ol></div>
+    </section>
+    
+    <section class="card sandpit">
+      <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+      <div><p>取 <strong>4 单元距离切片</strong>，设底噪功率 <span class="math-inline">$\sigma_n^2 = 1$</span>（<span class="math-inline">$0\text{ dB}$</span>），线性幅度为整数向量 <span class="math-inline">$\mathbf{A} = [0,\; 1,\; 6,\; 10^4]$</span>（对应线性功率 <span class="math-inline">$\mathbf{P} = [0,\; 1,\; 36,\; 10^8]$</span>：依次代表相消零陷、<span class="math-inline">$0\text{ dB}$</span> 热噪底、<span class="math-inline">$20\log_{10}6 = 10\log_{10}36 \approx \mathbf{+15.56\text{ dB}}$</span> 弱目标、<span class="math-inline">$\mathbf{+80.0\text{ dB}}$</span> 强散射峰），正向与反向双向闭合核验三条路径：</p>
+<ol>
+<li><strong>路径 A（全局幅度 <code>Min-Max</code> + <code>8-bit</code> 均匀量化）</strong>：
+   正向缩放得 <span class="math-inline">$\tilde{x} = \mathbf{A}/10^4 = [0,\; 0.0001,\; 0.0006,\; 1.0]$</span>，量化码 <span class="math-inline">$q = \operatorname{round}(255\,\tilde{x}) = [\mathbf{0,\; 0,\; 0},\; 255]$</span>（弱目标 <span class="math-inline">$255\times 0.0006 = 0.153 &lt; 0.5$</span>）。反向核验零码死区边界：欲使 <span class="math-inline">$q \ge 1$</span> 必须满足 <span class="math-inline">$255 A/10^4 \ge 0.5 \implies A \ge 19.61$</span>（即信噪比须达 <span class="math-inline">$\mathbf{+25.85\text{ dB}}$</span>），<span class="math-inline">$+15.56\text{ dB}$</span> 弱目标在输入端便被彻底抹零，功率对数斜率 <span class="math-inline">$P_3 g'(P_3) = 36/10^8 = \mathbf{3.6\times 10^{-7}}$</span>。</li>
+<li><strong>路径 B（全局幅度 <code>Z-Score</code> + <code>BF16</code> 浮点舍入）</strong>：
+   算术均值 <span class="math-inline">$\mu_A = 10007/4 = \mathbf{2501.75}$</span>，总体标准差 <span class="math-inline">$\sigma_A = \sqrt{\frac{1}{4}\sum(A_i-\mu_A)^2} \approx \mathbf{4329.12}$</span>（对比无强峰 <span class="math-inline">$[0, 1, 6, 1]$</span> 时的 <span class="math-inline">$\sigma_0 \approx 2.35$</span> 足足暴胀 <strong><span class="math-inline">$1846$</span> 倍</strong>），归一化输出 <span class="math-inline">$z = [\mathbf{-0.5779,\; -0.5777,\; -0.5765},\; +1.7321]$</span>（反向求和验证四项之和严格等于 <span class="math-inline">$0.0000$</span>）。前 3 项全落入负半轴（直连无偏置 <code>ReLU</code> 当场全灭）；更致命的是，在 <code>BF16</code> 的 <span class="math-inline">$[-1, -0.5]$</span> 指数段内，最小尾数步长 <span class="math-inline">$\mathrm{ULP} = 2^{-8} \approx 0.00391$</span>（相邻格点 <code>-0.578125</code> 与 <code>-0.57421875</code> 的舍入中点为 <code>-0.57617</code>），前 3 项均小于该中点，转 <code>BF16</code> 后<strong>三位一体坍缩为完全相同的 16 位二进制字 <code>-37/64 = -0.578125</code>（<code>0xBF14</code>）</strong>，互信息严格归零！</li>
+<li><strong>路径 C（底噪锚定软对数 <span class="math-inline">$\tilde{y}_i = \frac{\ln(1 + P_i/\sigma_n^2)}{8\ln 10} = \frac{\log_{10}(1+P_i)}{8}$</span>）</strong>：
+   正向算出 <span class="math-inline">$\tilde{y} = [\mathbf{0.0000,\; 0.0376,\; 0.1960,\; 1.0000}]$</span>，弱目标处未归一化对数斜率跃升至 <span class="math-inline">$\frac{P_3}{1+P_3} = \frac{36}{37} \approx \mathbf{0.973}$</span>（尺度费希尔信息较线性路径暴增逾 <strong><span class="math-inline">$7.3\times 10^{12}$</span> 倍</strong>），<code>8-bit</code> 量化码 <span class="math-inline">$q = [\mathbf{0,\; 10,\; 50,\; 255}]$</span>，弱目标与热噪底足足拉开 <strong><span class="math-inline">$40$</span> 个量化台阶</strong>！反向由 <span class="math-inline">$q_3 = 50$</span> 闭合还原功率 <span class="math-inline">$\hat{P}_3 = 10^{8\times 50/255} - 1 \approx \mathbf{36.04}$</span>，与真值 <span class="math-inline">$36$</span> 仅差 <strong><span class="math-inline">$+0.004\text{ dB}$</span></strong>！</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">【4 单元切片 A = [0, 1(0dB), 6(+15.56dB), 10^4(+80dB)] 三种归一化命运解剖】
+ 路径 A 全局 Min-Max : x~ = [ 0.0000,  0.0001,  0.0006,  1.0000] ─8-bit─&gt; q = [0,  0,  0, 255] (零码死区!)
+ 路径 B 全局 Z-Score : z  = [-0.5779, -0.5777, -0.5765, +1.7321] ─BF16──&gt; [0xBF14, 0xBF14, 0xBF14, 0x3FDD] (比特坍缩!)
+ 路径 C 噪底软对数   : y~ = [ 0.0000,  0.0376,  0.1960,  1.0000] ─8-bit─&gt; q = [0, 10, 50, 255] (拉开40阶, 还原36.04!)</code></pre></p></div>
+    </section>
+    
+    <section class="card radar">
+      <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+      <div><p>为什么除以 <span class="math-inline">$255$</span> 或整图 <code>Z-Score</code> 在计算机视觉里百试百灵，搬到雷达回波上却成了弱目标杀手？</p>
+<ol>
+<li><strong>自然图像的“硬件 ISP 已压扩 + 48 dB 稳态分布”隐含公理</strong>：
+   视觉模型读取的 <code>8-bit sRGB</code> 图像（满量程动态范围仅 <span class="math-inline">$20\log_{10}255 \approx \mathbf{48.13\text{ dB}}$</span>）并非光电传感器原始线性电荷，而是早已由相机 <code>ISP</code> 完成了自动曝光、局部色调映射与分段伽马压扩（暗部线性斜率 <span class="math-inline">$12.92$</span>、亮部幂律 <span class="math-inline">$\gamma \approx 1/2.4$</span>）。因此自然图像像素天然铺满 <span class="math-inline">$[0, 255]$</span>，单图标准差稳定在 <span class="math-inline">$\sigma \approx 50\sim 70$</span>，绝不可能冒出比背景亮 <span class="math-inline">$10^4$</span> 倍的裸像素，线性缩放自然安全。</li>
+<li><strong>雷达原始回波的“无 ISP 裸奔 + 跨帧 80 dB 跳变 + 噪底判决锚点”硬约束</strong>：
+   - <strong><span class="math-inline">$R^{-4}$</span> 距离律与相参增益撑爆跨帧极值</strong>：由雷达方程，目标从 <span class="math-inline">$100\text{ km}$</span> 抵近至 <span class="math-inline">$1\text{ km}$</span> 仅距离四次方项便剧增 <span class="math-inline">$40\log_{10}100 = \mathbf{80\text{ dB}}$</span>，叠加角反射器与小目标逾 <span class="math-inline">$40\text{ dB}$</span> 的 <code>RCS</code> 悬殊及脉压多普勒相参增益，单帧极值在空旷海空（<span class="math-inline">$10^1\sigma_n$</span>）与强杂波入场（<span class="math-inline">$10^5\sigma_n$</span>）间剧烈跳变。
+   - <strong>恒虚警生死线锁死在噪底上方 <span class="math-inline">$10\sim 18\text{ dB}$</span></strong>：虚警率 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 在瑞利杂波下对应恒虚警功率门限 <span class="math-inline">$-\ln(10^{-6})\sigma_n^2 \approx \mathbf{13.82\,\sigma_n^2}$</span>（即 <span class="math-inline">$\mathbf{+11.40\text{ dB}}$</span>）。用随强峰乱跳的 <span class="math-inline">$X_{\max}$</span> 或 <span class="math-inline">$\sigma_{\text{global}}$</span> 作分母，等于让远方一艘货轮实时篡改本帧检测门限与首层卷积激活尺度，分类超平面必随场景剧烈漂移而全面失灵。</li>
+</ol></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【老司机排障清单 & 30 秒思考题】</h2>
+      <div><p><strong>工程排查动作</strong>：
+1. <strong>强峰入场弱目标漏检</strong>：查输入 <span class="math-inline">$99\%$</span> 分位数以下分布 → 挤在 <span class="math-inline">$&lt;10^{-3}$</span> 或同负值 → 砍掉全局 <code>Min-Max</code>/<code>Z-Score</code> 与 <code>InstanceNorm</code>，改 <span class="math-inline">$\ln(1+|x|^2/\hat{\sigma}_n^2)/C$</span>。
+2. <strong>近岸时噪底估计虚高</strong>：看帧间 <span class="math-inline">$\hat{\sigma}_n^2$</span> 曲线 → 杂波抬高均方致弱目标变暗 → 改局部滑窗中位数 <span class="math-inline">$\hat{\sigma}_n^2 = P_{\text{med}}/\ln 2$</span>。
+3. <strong>复数压扩后相位畸变</strong>：测乘 <span class="math-inline">$e^{j\alpha}$</span> 旋转误差 → <code>I/Q</code> 独立 <code>log1p</code> 撕裂相位 → 改径向压扩 <span class="math-inline">$z\sqrt{\ln(1+|z|^2/\hat{\sigma}_n^2)}/(|z|+\epsilon)$</span>。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>锚定噪底 <span class="math-inline">$\sigma_n^2 = 1$</span>（<span class="math-inline">$0\text{ dB}$</span>）后，均匀瑞利杂波（<span class="math-inline">$\mathbb{P}(P&gt;\gamma)=e^{-\gamma}$</span>）取门限 <span class="math-inline">$\gamma = 6\ln 10 \approx 13.82$</span>（<span class="math-inline">$+11.40\text{ dB}$</span>）可锁死虚警率 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span>（<span class="math-inline">$1000\times 1000$</span> 帧仅 <span class="math-inline">$1$</span> 个虚警）。若遇高海况<strong>复合高斯海杂波</strong> <span class="math-inline">$z = \sqrt{\tau}\,g$</span>：全帧平均功率<strong>仍为 <span class="math-inline">$1$</span></strong>，但 <span class="math-inline">$90\%$</span> 为波谷（<span class="math-inline">$\tau_1 = 4/9$</span>）、<span class="math-inline">$10\%$</span> 为浪峰（<span class="math-inline">$\tau_2 = 6$</span>，条件虚警率 <span class="math-inline">$e^{-\gamma/\tau}$</span>）。门限 <span class="math-inline">$\gamma = 6\ln 10$</span> 不变，实际虚警率暴涨至多少？<span class="math-inline">$1000\times 1000$</span> 帧会炸出多少个虚警？（答案下期揭晓！）</p>
+</blockquote></div>
+    </section>
+    
+
+    
+
+    <div class="footer-nav">
+      <a href="../L09/mobile.html">← 上一讲</a>
+      <a href="../L12/mobile.html">下一讲 →</a>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, (doc.scrollTop / max) * 100) : 0;
+      document.getElementById("pbar").style.width = pct + "%";
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
