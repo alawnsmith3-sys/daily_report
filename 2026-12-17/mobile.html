@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>雷达日报 2026-12-17｜手机竖屏版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm-soft: #fff7ed;
+      --warm: #c2410c;
+      --warm-border: #fed7aa;
+      --green-soft: #f0fdf4;
+      --green: #15803d;
+      --header-bg: linear-gradient(135deg, #1d4ed8, #2563eb);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --card: #131a27;
+      --soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm-soft: #2a1d14;
+      --warm: #f09c5a;
+      --warm-border: #5a3822;
+      --green-soft: #12281e;
+      --green: #58c987;
+      --header-bg: linear-gradient(135deg, #111c33, #172747);
+      --nav-bg: rgba(19, 26, 39, 0.94);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); }
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 60;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s ease-out;
+    }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      opacity: 0.92;
+      margin-bottom: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px 92px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge {
+      font-size: 12.5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .badge-gray {
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .box-blue {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-warm {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-green {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .fig-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--card);
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .fig-card { background: var(--soft); }
+    .fig-card img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    [data-theme="dark"] .fig-card img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .fig-cap { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+    .mermaid-scroll {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    [data-theme="dark"] .mermaid-scroll { background: var(--soft); }
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin: 10px 0 6px;
+      font-size: 1.08em;
+      line-height: 1.85;
+    }
+    .math-scroll .katex-display { margin: 0.15em 0; }
+    .scroll-hint {
+      display: none;
+      text-align: center;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .formula-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .formula-meaning {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 15px;
+      margin: 8px 0;
+      line-height: 1.65;
+    }
+    .sym-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+    .sym-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 1.04em;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .sym-desc { font-size: 15px; color: var(--text); line-height: 1.6; }
+    .m-step-card {
+      background: var(--card);
+      border: 1px solid var(--warm-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+    .m-step-tag {
+      display: inline-block;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    details.fold-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    details.fold-card summary {
+      padding: 15px 16px;
+      font-weight: 700;
+      font-size: 16.5px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      color: var(--text);
+    }
+    details.fold-card summary::after {
+      content: "展开 ▾";
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    details.fold-card[open] summary::after {
+      content: "收起 ▴";
+    }
+    .fold-body {
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 15.5px;
+    }
+    .en-quote {
+      background: var(--soft);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-radius: 10px;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12.5px;
+    }
+    .bottom-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .bottom-nav a:active { background: var(--accent-soft); color: var(--accent); }
+    .m-takeaway-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .m-takeaway-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .m-glossary-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+    .m-glossary-cue {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 8px;
+      display: inline-block;
+    }
+    .m-demo-box {
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0 14px;
+      background: var(--soft);
+    }
+    .m-demo-btn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      display: block;
+      margin-top: 10px;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .m-vc-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .m-vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 14.5px;
+    }
+    .m-critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin: 12px 0 14px;
+      font-size: 15px;
+    }
+    [data-theme="dark"] .m-critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .m-critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .m-critic-sub {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>📡 2026-12-17 · 约 14 分钟</span>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <a href="../index.html">归档</a>
+        <a href="../kb.html">🔍 知识库</a>
+        <a href="pc.html">💻 电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>多视无网格 GLRT：用邻域协方差与连续梯度攻克低信噪比紧邻多目标检测</h1>
+  </header>
+
+  <main class="container">
+    
+    <section class="card" id="sec-focus">
+      <div class="badges">
+        <span class="badge">深度精讲</span>
+        
+        
+        <span class="badge">🏆 IEEE Transactions on Geoscience and Remote Sensing</span>
+        
+        
+        <span class="badge badge-gray">相关 ★★★★★</span>
+        <span class="badge badge-gray">重要 ★★★★</span>
+        
+        <span class="badge badge-gray">雷达目标检测</span>
+        
+        <span class="badge badge-gray">GLRT与CFAR</span>
+        
+        <span class="badge badge-gray">无网格超分辨</span>
+        
+        <span class="badge badge-gray">多视协方差</span>
+        
+        <span class="badge badge-gray">TomoSAR</span>
+        
+      </div>
+      <h2 style="font-size: 20px; line-height: 1.4;">面向层析 SAR 多散射体检测的无网格多视广义似然比检测器（M-GD-GLRT）</h2>
+      <div style="font-size: 13.5px; color: var(--muted); margin-bottom: 12px;">Gridless Multilook GLRT for TomoSAR Multiple Scatterers Detection</div>
+      <div class="box-blue" style="margin-bottom: 14px;">
+        <strong>🎯 为什么读它：</strong>今天精讲的这篇 IEEE TGRS 顶刊新作来自 TomoSAR 统计检测权威团队（Budillon & Schirinzi 课题组），直击雷达统计检测里一对经典死结：做“网格搜索”会因目标落在格点之间产生偏格泄露，做“单视无网格搜索”又在低信噪比下被噪声冲垮。作者提出的 M-GD-GLRT 把邻域多视协方差估计与连续梯度精修合二为一，在保持严格恒虚警（CFAR）的同时显著改善低信噪比与紧邻多目标分辨能力；而且它的复数导向矢量投影模型与相控阵测角（DOA）及距离-多普勒超分辨检测在数学上完全同构，可直接迁移到你的核心研究方向。（注：本篇为闭源正式发表顶刊，目前仅有官方完整摘要可用，下文全部定量曲线与公式推导均严格基于摘要机理展开标准统计建模与 Python 数值仿真，绝不编造论文正文未披露的 TerraSAR-X 表格百分比。）
+      </div>
+
+      
+      <h2>⚡ 30 秒先抓重点</h2>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label" style="color: var(--warm);">1. 老方法卡在哪</span>
+        <div>老网格法在目标落到格点之间时会漏掉能量，而单视无网格法一到低信噪比就被噪声淹没，极易漏掉紧邻目标。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">2. 这篇加了什么关键动作</span>
+        <div>合并周围相似像素回波做平均统计（多视协方差）以压平噪声，再沿解析斜率连续微调目标高度（M-GD-GLRT）并保住恒虚警。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">3. 拿到输出后下游怎么用</span>
+        <div>下游拿到干净的残差与无偏连续高度后，既能按固定误报率准确数清像素内有几个目标，又能直接重建无阶梯感的三维点云。</div>
+      </div>
+      <div class="m-takeaway-item" style="margin-bottom: 12px;">
+        <span class="m-takeaway-label" style="color: var(--green);">4. 直观收益</span>
+        <div>低信噪比紧邻分辨与定位大幅跃升且不增算力；但在异质建筑边缘或两目标贴得比雷达自然分辨极限还近时，同样会退化。</div>
+      </div>
+      
+
+      
+      <h2 id="sec-critic">🌶️ 独立二审挑刺与泼冷水</h2>
+      <div class="m-critic-box">
+        <span class="m-critic-badge">顶刊实用改进（强均匀假设）</span>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">📋 IEEE TGRS 正式发表 (2026-11) · Budillon/Schirinzi 组 · 闭源仅摘要可见 · 无开源代码</div>
+        <div style="font-weight: 700;">⚠️ 审稿人拷问与致命局限：</div>
+        <ul style="padding-left: 18px; margin: 6px 0 8px;">
+          
+          <li style="margin: 5px 0;">硬伤1（多视局部均匀假设在真实城市建筑边缘极易反噬）：M-GD-GLRT 压低低 SNR 噪声底的红利，完全押注在“邻域 L 个像素共享相同高程散射体且复散射系数独立”的强平稳假设上。但在真实高楼轮廓、屋顶边缘、孤立角反射器或窄立面处，常规固定矩形窗极易混入不同高程的地面/背景像素，导致样本协方差矩阵 R̂ 秩膨胀与子空间拖偏——正如压力测试所示，异质比例超过 ~22% 就会在高 SNR 下反不如单视检测器，工程落地必须外挂同质像素筛选（SHP/非局部加权）而非无脑多视。</li>
+          
+          <li style="margin: 5px 0;">硬伤2（理想高斯白噪声与完美轨道假设下的 CFAR 脆弱性）：GLRT 残差比值的尺度不变恒虚警性质，严格建立在“加性循环复高斯白噪声 + 精确已知轨道导向矢量 a(s)”之上。真实星载/机载雷达面对城市强多径、非高斯重尾尖峰杂波（如 K 分布/复合高斯海地杂波），以及重轨干涉难以彻底消净的大气相位残差与建筑热形变相位失配时，样本协方差与模型失配会直接破坏虚警恒定性，固定门限将发生明显漂移。</li>
+          
+          <li style="margin: 5px 0;">硬伤3（非凸似然地形的初值依赖与最坏延迟不可控）：一阶解析梯度本质仍是局部爬坡，在极近亚瑞利间距（如 <0.45ρs）下双目标二维似然峰融合成狭长斜脊，一旦粗网格初值落偏或发生主瓣合并，梯度迭代既可能陷入次优局部极值，又会因病态曲率拖慢收敛；摘要虽宣称计算复杂度与现有最优检测器相当，但未披露闭源正文中的最坏像素迭代耗时，将其迁移至脉冲雷达毫秒级 FPGA/DSP 实时板卡前仍需严格约束迭代步数上界。</li>
+          
+          <li style="margin: 5px 0;">硬伤4（闭源无全文与无代码导致强基线对比成色无法核验）：由于该论文目前仅官方摘要可查且未开源代码，无法核实 TerraSAR-X 实测究竟对比了哪些强基线（例如是否对比了带超分辨与稀疏正则的 SL1MMER、原子范数无网格 ANM，或带自适应同质窗的多视 GLRT），也看不到实测城市边缘建筑处的失败切片统计，切忌仅凭摘要的定性结论高估其无条件适用范围。</li>
+          
+        </ul>
+        <div class="m-critic-sub"><strong>🧪 仿真诚实度审计：</strong>本期 sim.py 采用理想循环复高斯白噪声、完美已知 20 轨基线（无大气相位误差与形变失配）、双散射体等幅且多视窗内相位严格独立同分布的理想物理模型，并在 H1 单散射体 SNR=+4 dB 下统一标定二级门限 γ₂ 以压制中高信噪比偏格误报；若换成真实雷达中常见的强弱悬殊目标（15~20 dB 功率差导致强目标旁瓣掩没弱目标）、重尾非高斯杂波尖峰（K 分布低形状参数）或通道幅相误差，M-GD-GLRT 的低 SNR 收益会显著收窄，且基于标准样本协方差的 CFAR 门限同样会出现虚警漂移。</div>
+        <div class="m-critic-sub"><strong>🎯 白嫖 vs 避坑：</strong>读这篇只该白嫖它【用粗网格初始化 + 复数样本协方差投影解析梯度连续精修，在不加密多维搜索网格的前提下消除偏格残差泄露】的紧凑闭环思路，千万别直接照搬它【对固定矩形邻域无脑算高斯样本协方差（遇边缘异质像素与重尾杂波会被迅速反噬）】，也别盲信它【不加同质像素过滤与相位误差补偿就能在复杂实测杂波中自动保住恒虚警】的理想前提。</div>
+      </div>
+      
+
+      
+      <h2>🛰️ 零基础补课：先看懂现场：城市高楼为什么会把“屋顶和马路”叠进雷达的同一个像素里？</h2>
+      
+      <p style="margin: 8px 0;">想象一颗在 600 公里高空斜着往下拍照的合成孔径雷达（SAR）卫星。雷达靠测量电波来回的“斜距”来给地面排座位——这就带来一个建筑群里的经典物理难题：高楼屋顶离卫星的距离，可能恰好和楼下马路（或低层立面）离卫星的斜距一模一样！于是普通 2D 雷达图里，这几个高度完全不同的物体会被“叠掩（Layover）”压进同一个像素格里，根本分不清里面藏着 1 个还是 2 个散射体。</p>
+      
+      <p style="margin: 8px 0;">为了把叠在一起的散射体按高度（高程）拉开，工程师让卫星沿稍微偏移的不同轨道飞过 $M$ 次（比如 20 轨，构成垂直基线孔径），这就是“层析合成孔径雷达（TomoSAR）”。不同高度的散射体在 $M$ 次飞越中会留下不同旋转速率的复数相位指纹——这在物理上完全等价于把 $M$ 根天线竖着排成一排去测目标仰角。物理孔径大小天生决定了雷达的“自然分辨尺子”，称为瑞利分辨率 $\rho_s$（在本期 20 轨仿真中为 15.0 米）：当两个散射体高度差小于这把尺子（即进入“亚瑞利”区）时，普通成像会把两座峰糊成一个主瓣，必须靠超分辨统计检测才能拆开。</p>
+      
+      <p style="margin: 8px 0;">难题就在这里爆发：如果只用单个像素的 $M$ 个复数回波去猜（单视），低信噪比下随机噪声轻易就能盖过弱目标；如果为了算得快，提前把高度轴切成一格一格的离散刻度（比如每 3.75 米一格）去查表，真实目标一旦落在两个刻度正中间，就会发生“偏格泄露”——第一轮减不干净的能量会像幽灵假峰一样污染残差，迫使检测器抬高门槛，把旁边紧挨着的第二个真目标活生生漏掉！</p>
+      
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">瑞利分辨率与亚瑞利区（Rayleigh Resolution ρs）</div>
+        <div>传统雷达不靠超分辨能自然分开两个目标的最小高度差（由总轨道孔径决定，本仿真为 15.0 米）；间距小于 ρs 就叫亚瑞利区，两目标主瓣会严重重叠。</div>
+        <div class="m-glossary-cue">👀 对应下方右图坐标刻度参考（0.70ρs=10.5m、0.35ρs=5.25m）及仿真图 1B 的 1.0ρs 竖虚线与红色亚瑞利阴影区</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">叠掩与偏格误差（Layover & Off-Grid Error）</div>
+        <div>屋顶与立面因斜距相同挤进同一像素形成叠掩；若把连续高度切成固定刻度查表，落在刻度缝里的目标被迫吸附到最近格点，造成定位误差与残余能量泄露。</div>
+        <div class="m-glossary-cue">👀 对应下方右图中的灰色纵横网格线、只能卡在交点上的浅蓝三角 ▲，以及落在格子中间的绿色真值星标 ★</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">多视协方差估计（Multilook Covariance）</div>
+        <div>把目标像素及其周围相似邻域（如 3×3 共 L=9 个像素）的复数回波外积做平均，让随机噪声相互抵消、把真实目标的公共高度信号凸显出来。</div>
+        <div class="m-glossary-cue">👀 对应下方工具栏切换 L=1 与 L=9 时，左图蓝色曲线噪声底大幅压低、双峰清晰浮现</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">恒虚警广义似然比（CFAR GLRT）</div>
+        <div>用“模型解释掉的能量”与“总能量/残差能量”之比来做判决；噪声整体变大或变小会分子分母约掉，因此无需提前知道噪声功率也能锁死误报率。</div>
+        <div class="m-glossary-cue">👀 对应下方左图红色水平虚线（CFAR 门限 γ₁）与顶部指标卡里的 Λ₂ vs γ₂ 判定钩叉</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">连续梯度精修（Gradient Refinement）</div>
+        <div>以粗网格搜索结果为跳板，直接沿着似然能量上升最快的解析斜率方向连续滑步，挣脱离散网格束缚。</div>
+        <div class="m-glossary-cue">👀 对应下方右图中从蓝三角 ▲ 出发、跨过灰线爬向绿星 ★ 的红色折线轨迹与圆点 ●</div>
+      </div>
+      
+      
+    </section>
+
+    <section class="card" id="sec-visual">
+      <h2>🧪 动手看懂：交互仿真与图解</h2>
+      
+      <div class="m-demo-box">
+        <div class="badges" style="margin-bottom: 6px;">
+          <span class="badge">仿真对比 / 机理实验台</span>
+        </div>
+        <div style="font-weight: 700; font-size: 16px;">M-GD-GLRT 多视无网格检测交互实验台（含偏格攀升与异质边界反噬）</div>
+        <div style="font-size: 14.5px; color: var(--muted); margin-top: 4px;">基于 20 轨 X 波段 TomoSAR 复数物理模型、对称最小间距（0.25ρs=3.75m）与公共随机数（CRN）独立标定 Pfa=1% 的公平蒙特卡洛仿真，直观看见多视压噪、二维似然地形上的连续梯度攀升，以及异质建筑边缘导致多视失效的真实边界。</div>
+        <div style="font-size: 14px; margin-top: 8px;">
+          <strong>👀 推荐观察步骤：</strong>
+          <ol style="margin: 4px 0 0; padding-left: 20px;">
+            
+            <li>第 1 步（看单视翻车 vs 多视救场）：在默认的「A. 低SNR紧邻」下先点上方「L=1 (单视基线)」，观察左图橙色谱被噪声淹没、检测率跌至 2.7%；再点回「L=9 (3×3多视)」，看噪声底压平且检测率飙升至 98.7%（同条件下网格多视基线为 54.0%）。</li>
+            
+            <li>第 2 步（看挣脱网格线）：把「梯度精修步」拉回第 0 步后点击「▶ 演进动画」，盯住右图红点 ● 如何从灰色网格交点（蓝三角 ▲）出发，沿着彩色似然山坡连续 10 步爬向绿色真值星标 ★。</li>
+            
+            <li>第 3 步（看诚实失效边界）：先点「C. 0.35ρs退化」体验 5.25 m 极近亚瑞利物理极限（M-GD-GLRT 检测率回落至 38.0%、RMSE 升至 4.02 m），再点红色警示按钮「D. 异质边缘反噬」并来回切换 L=9 与 L=1——亲眼验证当 3×3 窗跨过建筑边缘混入 44% 异高程像素时，多视反而拉偏定位（RMSE 4.02 m、检测率 77.3%），反而不如单视（RMSE 1.51 m、检测率 97.3%）！</li>
+            
+          </ol>
+        </div>
+        <a class="m-demo-btn" href="demos/mgd_glrt_lab.html" target="_blank" rel="noopener">⛶ 全屏单独打开演示</a>
+        <iframe
+          class="demo-frame"
+          data-demo-id="mgd_glrt_lab"
+          src="demos/mgd_glrt_lab.html"
+          title="M-GD-GLRT 多视无网格检测交互实验台（含偏格攀升与异质边界反噬）"
+          style="height: 940px;"
+          loading="eager"
+        ></iframe>
+      </div>
+      
+
+      
+      <div class="fig-card">
+        <img src="figures/sim_fig1_pd_rmse.png" alt="基于论文机理的 Python 数值仿真：低 SNR 双目标检测率与随机偏格定位误差四方法公平对比" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 1｜基于论文机理的 Python 数值仿真：低 SNR 双目标检测率与随机偏格定位误差四方法公平对比：</strong>在 M=20 轨（瑞利分辨率 ρs=15.0 m、公平网格步长与对称双目标最小间距均为 0.25ρs=3.75 m）、统一使用公共随机数（CRN）按 H0=5000 次与 H1（单散射体 SNR=+4 dB，用于压制中高信噪比偏格误报）=1600 次独立标定 Pfa=1%，且每次试验随机均匀偏移目标中心条件下：左图（Δs=0.70ρs）展示 M-GD-GLRT 在 SNR=-8 dB 仍达 78.8%（ML-Grid 为 9.2%，单视仅 0.4%），在 SNR=-6 dB 达 97.5%（ML-Grid 为 59.6%，单视仅 2.1%~2.9%）；右图（SNR=0 dB）展示 ML-Grid 始终卡在 1.08 m 理论量化下限之上（1.20~1.65 m），而 M-GD-GLRT 在 0.55~1.15ρs 区间连续突破该地板至 0.49~0.93 m，并在 <0.48ρs 亚瑞利退化区如实回升至 1.14 m（0.45ρs）与 1.30 m（0.35ρs）。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/sim_fig2_cfar_and_heterogeneity.png" alt="物理诚实度审计仿真：CFAR 尺度不变性验证 vs 多视局部均匀假设失效边界" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 2｜物理诚实度审计仿真：CFAR 尺度不变性验证 vs 多视局部均匀假设失效边界：</strong>左图在每档 2500 次独立 H0 检验下将未知背景噪声方差拉宽 30 dB（0.1→100），无归一化固定门限虚警率从 0% 崩盘至 100%，而 M-GD-GLRT（实测 Pfa 稳定在 1.00%~1.28%）与 SL-GD-GLRT（实测 Pfa 稳定在 0.80%~0.92%）始终紧密锚定在 1.0% 标称目标附近。右图压力测试揭示多视均匀假设的硬边界（SNR=6 dB）：全均匀窗下 M-GD-GLRT 仅 0.34 m RMSE（远优于单视 1.80 m），但当 3×3 窗内混入超过约 22% 的偏移 +9 m 建筑边缘异质像素后误差迅速攀升，在 33% 异质时升至 2.47 m（被单视 1.61 m 反超），44% 时飙升至 4.08 m。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/fig1_rmse_bar.png" alt="Python 数值仿真教学汇总：SNR = 0 dB 随机偏格条件下四方法定位 RMSE 对比" />
+        <div class="fig-cap">
+          
+          <strong>图 3｜Python 数值仿真教学汇总：SNR = 0 dB 随机偏格条件下四方法定位 RMSE 对比：</strong>取自本期 sim.py（M=20 轨、间距 0.70ρs=10.5 m、对称最小间距 0.25ρs=3.75 m、随机均匀偏格中心、CRN 标定 Pfa=1%）在 SNR=0 dB 的蒙特卡洛结果。单视方法无论是否无网格，在 0 dB 下均受噪声主导（RMSE 约 3.69~3.73 m）；引入 9 视协方差将误差压缩至 1.31 m；再叠加连续梯度精修（M-GD-GLRT），成功突破 1.08 m 网格量化地板，把定位 RMSE 进一步压降至 0.79 m。
+        </div>
+      </div>
+      
+    </section>
+
+    <section class="card" id="sec-intuition">
+      
+      <h2>⚙️ 为什么加它？拿到怎么用？</h2>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作一：消除偏格泄露，直接压低二级双目标 CFAR 门限、抢救低 SNR 紧邻弱目标</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>每一级检测都拿到连续无偏的高程估计 $\hat{\mathbf{s}}_k$ 以及彻底扣干净前序目标后的残差投影能量 $\mathrm{tr}(\mathbf{P}^\perp(\hat{\mathbf{s}}_k)\hat{\mathbf{R}})$。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>在全场景未知信噪比的固定门限工程模式下，二级门限 $\gamma_2$ 必须在单散射体 $H_1$ 的中高信噪比工况下统一标定（本期 `sim.py` 采用 $H_1$ 单散射体 $\mathrm{SNR}=+4\,\mathrm{dB}$ 标定），才能防止单个偏格强目标被误报成两个目标。此时老网格法（即便用了 9 视 `ML-Grid-GLRT`）因第一级把强目标卡死在格点、漏出 10%~20% 残余能量，被迫把二级门限从 $0.1189$ 大幅抬高到 $0.1916$（虽压低了它在低 SNR 处的 $H_1$ 误报，却付出了惨重的漏检代价），直接把低信噪比下的真双目标一刀切死。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>先在粗网格上快速定位初始峰值，再以解析梯度做 10 步连续微调，使第一级子空间精准吃干抹净强散射体能量，再拿干净残差算下一级尺度无关比值 $\Lambda_2 = 1 - E_{\mathrm{res}}(2)/E_{\mathrm{res}}(1)$ 与紧凑门限 $\gamma_2$ 判决。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>在本次 20 轨随机偏格仿真（$\Delta s = 0.70\rho_s, P_{\mathrm{fa}}=1\%$，$\gamma_2$ 于 $H_1\,\mathrm{SNR}=+4\,\mathrm{dB}$ 统一标定）中，同为 $L=9$ 视条件下消除偏格泄露让 `SNR=-8 dB` 的双目标检测率从 `9.2%` 跃升至 `78.8%`，`SNR=-6 dB` 从 `59.6%` 跃升至 `97.5%`。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作二：用粗网格 + 连续梯度替代暴力加密网格，保住三维城市重建的实时算力与精度</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>用较粗的离散搜索网格（如 $0.25\rho_s = 3.75\,\mathrm{m}$）配合轻量级矩阵-向量梯度微调，得到不受网格步长限制的连续高程坐标。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>如果沿用传统网格法试图把定位精度从 1.3 米级压到亚米级，必须把网格加密 $5\sim 10$ 倍；由于双目标联合搜索需要遍历二维网格对 $(s_1, s_2)$，加密 10 倍意味着计算量暴涨 $10^2 = 100$ 倍（三目标更是 $1000$ 倍），大面积城市点云重建根本跑不动。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>全图逐像素先用粗网格查表得到良态初值，再用解析梯度 $\nabla_{\mathbf{s}} J(\mathbf{s})$ 沿局部山坡快速爬顶，直接输出亚米级连续高程点云送入下游建筑物立面/屋顶 3D 几何重建。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>计算复杂度维持在与常规稀疏网格 GLRT 同一量级（摘要明确指出与现有最优检测器相当），同时在本次 `SNR=0 dB` 随机偏格仿真中把定位误差从网格法受限于 $1.08\,\mathrm{m}$ 量化地板的 `1.31 m` 压低至 `0.79 m`（`SNR=6 dB` 下进一步压至 `0.35 m`）。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作三：复数多视协方差矩阵一次成型，平滑迁移至相控阵 DOA 与慢时间多普勒 CFAR</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>仅依赖 $M \times M$ 样本协方差矩阵 $\hat{\mathbf{R}} = \frac{1}{L}\mathbf{Y}\mathbf{Y}^H$ 的充分统计量表达，后续迭代算力与视数 $L$ 彻底解耦。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>如果把多视样本逐帧拼成巨型张量直接做非线性优化，或者对复数回波取幅度丢掉相位信息，不仅算力随 $L$ 线性膨胀，更会彻底丧失多轨/多阵元间的相干分辨能力。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>对任何具备空域均匀邻域（如雷达相邻距离门、多帧平稳快拍或局部均匀 SAR 像素）的复数回波，先压缩成一个 $M \times M$ Hermitian 协方差矩阵 $\hat{\mathbf{R}}$，再套用完全相同的子空间投影梯度更新与恒虚警比值门限；遇到强异质边界（如建筑角点）时，可先用同质像素筛选（如非局部均值/统计检验）剔除异常邻域再组装 $\hat{\mathbf{R}}$。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>既拿到 $\sim \sqrt{L}$ 量级的噪声标准差压制红利，又通过先验同质窗过滤规避了“异质边界拉偏”的工程雷区。</div>
+      </div>
+      
+      <h2 style="margin-top: 16px;">💡 深入机理与纵向流程</h2>
+      
+      
+      <p style="margin: 10px 0;">如果把在噪声里找两个紧挨着的雷达目标，比作在浓雾里分辨两座靠得很近的山峰，传统方法其实犯了两个截然不同的毛病。第一种叫“网格法”，它手里只有一张粗糙的方格地图，只能站在格子交叉点上拿高度计去测山有多高——哪怕山顶明明就在格子正中间，它也死活不肯往格子里挪半步，结果既报不准山顶位置，又把没量到的半截山坡错当成旁边另一座矮山。第二种叫“单视无网格法”，它倒是学会了顺着坡度往山顶爬，可惜它只拍了一张满是雪花噪点的单帧照片（单视），低信噪比下浓雾里的随机噪点比真山峰还高，爬坡算法一头扎进假噪点坑里出不来。</p>
+      
+      <p style="margin: 10px 0;">M-GD-GLRT 的高明之处，不是发明了什么玄学黑盒，而是把“拍照去雾”和“顺坡爬顶”严丝合缝地扣成了一套严格的统计检测闭环。第一步，它借用目标像素周围 $L$ 个长得差不多的邻近像素，算出复数多视样本协方差矩阵 $\hat{\mathbf{R}}$。因为随机噪声在不同像素里相位乱跳，平均后迅速抵消；而真实屋顶和立面的物理高程跨过几个相邻像素基本一致，它们的相干能量反而稳稳叠加，把“浓雾”压平了一大截。</p>
+      
+      <p style="margin: 10px 0;">第二步，在这个清晰得多的多视能量地形上，它先用粗网格把初值大致丢到真山坡附近，随后算出投影能量关于连续高程的解析梯度，像滚珠反着往高处吸一样，十几步就滑上真正的山顶。更关键的是，它最后用来判“到底有几个目标”的尺子，是残差能量比值——哪怕整张图的噪声底盘突然放大 100 倍，分子分母一除完全约掉，恒虚警（CFAR）属性丝毫不破。当然，天底下没有免费的午餐：这套魔法唯一吃死的隐含契约，是“你借来的那几个邻近像素必须真的和中心像素同属一面墙或同一个屋顶”；一旦窗口跨到高楼边缘混进了不同高度的地面像素，借来的“帮手”就会反过来把估计位置拽歪。</p>
+      
+      <ul style="padding-left: 20px; margin: 8px 0;">
+        
+        <li style="margin: 6px 0;">多视协方差与无网格检测首次紧耦合：用邻域像素估计复数样本协方差 $\hat{\mathbf{R}}$ 显著压低低 SNR 噪声起伏，补齐了既有单视无网格 GLRT 怕噪的短板。</li>
+        
+        <li style="margin: 6px 0;">梯度驱动连续精修消除偏格泄露：以粗网格为跳板、借解析梯度在连续高程域微调参数，既打破网格量化精度天花板，又消除单目标残差泄露对二级 CFAR 门限的抬升惩罚。</li>
+        
+        <li style="margin: 6px 0;">保持严格 CFAR 性质与同等复杂度：尺度无关的残差比值检验统计量在未知噪声功率下保持恒虚警，且全部迭代仅操作 $M \times M$ 协方差矩阵，避免了加密多维网格的组合爆炸。</li>
+        
+        <li style="margin: 6px 0;">端到端仿真与真实星载验证：官方摘要报告该方法已在仿真数据与真实 TerraSAR-X 城市观测数据上验证了三维重建精度优势（注：具体指标表格属闭源正文未公开，本期仅以独立机理仿真呈现量化规律）。</li>
+        
+      </ul>
+      <div class="mermaid-scroll">
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">纵向流程示意图</div>
+        <pre class="mermaid">flowchart TD
+  A["复数多轨邻域回波 Y (M×L)"] --> B["多视协方差估计 R̂ = Y·Yᴴ / L"]
+  B --> C["粗网格初始化 ŝ(0)"]
+  C --> D["解析梯度连续精修 ŝ ← ŝ + α∇J(ŝ)"]
+  D --> E["计算尺度无关 GLRT 比值 Λ_k"]
+  E --> F{"Λ_k > CFAR 门限 γ_k ?"}
+  F -- "是" --> G["递增 k→k+1 联合精修"]
+  F -- "否" --> H["输出连续高程 ŝ 与目标数 K"]</pre>
+      </div>
+    </section>
+
+    <section class="card" id="sec-example">
+      <h2>🧮 对照小算例（同一组数字跑两遍）</h2>
+      <div class="box-warm">
+        <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：4 轨极简雷达，手算看懂“偏格泄露”如何被连续梯度 1 步掰正 + 1 行验证 CFAR</div>
+        <p style="margin: 6px 0 10px;"><strong>设定：</strong>设极简 $M = 4$ 轨层析雷达，空间高程频率 $\boldsymbol{\xi} = [-0.15, -0.05, +0.05, +0.15]\,\mathrm{m}^{-1}$，离散网格刻度为 $\mathcal{G} = \{-1, 0, +1\}\,\mathrm{m}$。真实目标恰好落在两个刻度正中间的偏格位置 $s^* = +0.50\,\mathrm{m}$，其单位导向矢量为 $\mathbf{a}(0.50) = \frac{1}{2}[e^{j27^\circ}, e^{j9^\circ}, e^{-j9^\circ}, e^{-j27^\circ}]^T$。经多视平均后，观测协方差矩阵为 $\hat{\mathbf{R}} = \mathbf{a}(0.50)\mathbf{a}(0.50)^H + 0.25\mathbf{I}_4$（信号功率 $1.00$，每轨噪声方差 $\sigma_w^2 = 0.25$，总能量 $\mathrm{tr}(\hat{\mathbf{R}}) = 1.00 + 4 \times 0.25 = 2.00$）。</p>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 1 步</span>第 1 步（老方法：离散网格 GLRT 卡在格点 $s = 0\,\mathrm{m}$）：在格点 $s = 0$ 处导向矢量 $\mathbf{a}(0) = [0.5, 0.5, 0.5, 0.5]^T$，与真实目标的内积为 $\mathbf{a}(0)^H\mathbf{a}(0.50) = \frac{\cos 27^\circ + \cos 9^\circ}{2} \approx \frac{0.89101 + 0.98769}{2} = 0.93935$，模平方仅 $|\mathbf{a}(0)^H\mathbf{a}(0.50)|^2 = 0.93935^2 \approx 0.8824$。于是格点投影能量 $J_1(0) = 0.8824 + 0.25 = 1.1324$，检验统计量 $\Lambda_1(0) = 1.1324 / 2.00 = 0.5662$。问题暴露：不仅定位直接偏了 $0.50\,\mathrm{m}$，还有 $1.00 - 0.8824 = 0.1176$（近 $12\%$）的真实目标能量没扣干净，漏进残差 $E_{\mathrm{res}}(1) = 2.00 - 1.1324 = 0.8676$，在二级双目标检测时会冒充假峰迫使门限抬高！
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 2 步</span>第 2 步（新方法：从 $s^{(0)} = 0\,\mathrm{m}$ 算解析梯度迈出连续微调）：代入解析梯度公式 $\frac{\partial J_1}{\partial s} = 2\,\mathrm{Re}\{\mathbf{a}^+\hat{\mathbf{R}}\mathbf{P}^\perp\mathbf{d}(s)\}$，算得起点梯度 $\left.\frac{\partial J_1}{\partial s}\right|_{s=0} = +0.4481 > 0$（正号直接告诉算法：真实峰值在当前格点右侧！）。取步长 $\alpha = 0.5$ 迈出仅第 1 步：$s^{(1)} = 0 + 0.5 \times 0.4481 = 0.2241\,\mathrm{m}$，投影能量立刻跃升至 $J_1(0.2241) = 1.2130$，统计量升至 $\Lambda_1(0.2241) = 0.6065$。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 3 步</span>第 3 步（收敛对比 + 1 行验证恒虚警 CFAR）：继续沿梯度攀升至 $\frac{\partial J_1}{\partial s} = 0$，精准停在真值 $s^* = 0.50\,\mathrm{m}$：此时 $J_1(0.50) = 1.00 + 0.25 = 1.2500$，$\Lambda_1(0.50) = 1.2500 / 2.00 = 0.6250$，残差干净回落至纯噪声底 $E_{\mathrm{res}}(1) = 0.7500$（偏格泄露彻底归零）。若未知背景噪声与回波整体暴涨 $10\times$（$\hat{\mathbf{R}}' = 10\hat{\mathbf{R}}$），新检验统计量 $\Lambda_1' = 12.50 / 20.00 = 0.6250$ 纹丝不动——这就是严格 CFAR！
+        </div>
+        
+        <p style="margin: 10px 0 0;"><strong>✅ 核心收获：</strong>偏格误差的危害远不止“坐标差半格”，更致命的是它让第一级检测扣不干净强目标能量、把残余能量漏进下一级搅乱恒虚警门限；多视协方差稳住地形后，只需几步解析梯度滑步就能把偏格泄露彻底清零。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-connect">
+      <h2>🔬 怎么结合我的雷达研究？</h2>
+      <div class="box-green">
+        <p style="margin: 4px 0 8px;"><strong>直接关联：</strong>与你主攻的“低信噪比雷达弱目标检测 + 复数信号处理 + 统计 CFAR/GLRT”高度同源：TomoSAR 的多轨导向矢量在数学上与相控阵空域 DOA 导向矢量、慢时间脉冲多普勒导向矢量完全同构，核心都是在复数信号中同时完成“有几个目标（CFAR 判决）”与“精确在哪（无网格定位）”。</p>
+        <p style="margin: 6px 0 4px;"><strong>可迁移点：</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          
+          <li style="margin: 4px 0;">把可微解析梯度精修改造成端到端网络后的“无网格可微精修层（Differentiable Off-Grid Refinement Layer）”：先让轻量级复数 CNN/注意力网络在粗距离-多普勒（RD）网格上给出多目标候选初值，再用 5~10 步解析投影梯度做亚像素级连续精修，彻底消除网络网格量化误差并保留物理 CFAR 输出头。</li>
+          
+          <li style="margin: 4px 0;">结合重尾海/地杂波场景做“稳健多视协方差替换”：原框架依赖高斯样本协方差 $\hat{\mathbf{R}}$，在非高斯尖峰杂波中易受异常邻域干扰；可直接把第 1 步替换为前期日报精讲过的“收缩 Tyler 协方差估计（Shrinkage Tyler）”或“非局部同质像素筛选（Non-local Patch Selection）”，同时兼治重尾杂波与建筑边缘异质窗反噬！</li>
+          
+        </ul>
+        <p style="margin: 6px 0;"><strong>踩坑提示：</strong>若将其作为低 SNR 多目标检测基线或直接落地工程，务必盯防三处雷区：① 多视窗口在异质目标边缘（如建筑轮廓、海陆交界、孤立点目标周围）极易引入异高程/强杂波污染，必须配合同质像素选择或自适应缩小窗口；② 非凸似然地形下，粗网格初值若在亚瑞利极近间距处选偏，纯局部梯度攀升无法跨出局部极值；③ 真实雷达存在非高斯重尾杂波与阵元/轨道相位误差时，高斯白噪声下推导的 CFAR 门限会出现虚警漂移。</p>
+        <p style="margin: 6px 0 0;"><strong>🚀 1小时小实验：</strong>直接复用今日 `data/daily/2026-12-17/sim.py` 的骨架（仅需改 15 行代码）：① 把高斯噪声换成 K 分布/复合高斯重尾杂波（形状参数 $\nu = 0.5, 1.5, 5.0$），测一次普通样本协方差 $\hat{\mathbf{R}}$ 的虚警率会漂移多少；② 将 $\hat{\mathbf{R}}$ 换成归一化采样协方差（NSCM）或收缩 Tyler 估计，对比二者在重尾杂波与异质边缘窗下的 $P_{d2}$ 与 $P_{fa}$ 稳定性，1 小时即可跑出一条极有潜力的改进消融曲线！</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-formula">
+      <h2>📐 核心公式拆步读（3 条）</h2>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">多视 TomoSAR 复数信号模型与样本协方差（基于摘要机理的标准统计建模）</div>
+        <div class="formula-meaning"><strong>人话：</strong>把周围 $L$ 个同质像素的复数回波向量各自做外积再取平均，让各像素互不相关的随机噪声互相抵消，把共享同一组高程的散射体子空间能量沉淀成一张干净的 $M \times M$ 矩阵。</div>
+        <div class="math-scroll">$$ \begin{aligned}
+\mathbf{y}_{\ell} &= \mathbf{A}(\mathbf{s})\boldsymbol{\gamma}_{\ell} + \mathbf{w}_{\ell}, \\
+\hat{\mathbf{R}} &= \frac{1}{L}\sum_{\ell=1}^{L} \mathbf{y}_{\ell}\mathbf{y}_{\ell}^{H}
+\end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{y}_{\ell}$</div>
+          <div class="sym-desc">邻域窗内第 $\ell$ 个像素（视）的 $M$ 轨复数观测向量，维度 $(M, 1)$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{A}(\mathbf{s})$</div>
+          <div class="sym-desc">由 $K$ 个连续高程导向矢量拼成的矩阵 $[\mathbf{a}(s_1), \dots, \mathbf{a}(s_K)]$，维度 $(M, K)$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\boldsymbol{\gamma}_{\ell}$</div>
+          <div class="sym-desc">第 $\ell$ 个像素内 $K$ 个散射体的未知复反射系数，维度 $(K, 1)$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\hat{\mathbf{R}}$</div>
+          <div class="sym-desc">$L$ 视空间平均后的复数样本协方差矩阵，维度 $(M, M)$，后续迭代计算量与 $L$ 无关</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">尺度无关多视顺序 GLRT 检测统计量（严格 CFAR 来源）</div>
+        <div class="formula-meaning"><strong>人话：</strong>衡量“多加第 $k$ 个目标之后，残差能量能不能再砍掉一大截”；因为是分子分母相除，未知噪声功率 $\sigma_w^2$ 无论多大都会上下约掉，从而保证恒虚警率（CFAR）。</div>
+        <div class="math-scroll">$$ \Lambda_{k} = 1 - \frac{\min_{\mathbf{s}_{k}} \mathrm{tr}\!\left(\mathbf{P}^{\perp}(\mathbf{s}_{k})\hat{\mathbf{R}}\right)}{\min_{\mathbf{s}_{k-1}} \mathrm{tr}\!\left(\mathbf{P}^{\perp}(\mathbf{s}_{k-1})\hat{\mathbf{R}}\right)} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{P}(\mathbf{s}_{k})$</div>
+          <div class="sym-desc">正交投影矩阵 $\mathbf{A}(\mathbf{s}_{k})(\mathbf{A}^{H}\mathbf{A})^{-1}\mathbf{A}^{H}$，提取落在 $k$ 个候选高程子空间里的能量</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{P}^{\perp}(\mathbf{s}_{k})$</div>
+          <div class="sym-desc">互补残差投影矩阵 $\mathbf{I}_{M} - \mathbf{P}(\mathbf{s}_{k})$，提取扣掉这 $k$ 个散射体后剩余的残差能量</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\Lambda_{k}$</div>
+          <div class="sym-desc">从 $k-1$ 个增至 $k$ 个散射体所带来的相对残差能量缩减比例，取值范围 $[0, 1]$</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">多视投影能量的连续高程解析梯度（用于无网格参数精修）</div>
+        <div class="formula-meaning"><strong>人话：</strong>不用暴力加密网格，直接给出每个目标高程 $s_i$ 往哪边挪能让多视能量涨得最快的精确斜率，使粗网格起点在十几步内顺着连续地形爬到真正峰值（注：本式为该类投影准则的标准解析求导，闭源正文的具体步长/优化器变体未公开）。</div>
+        <div class="math-scroll">$$ \frac{\partial J(\mathbf{s})}{\partial s_{i}} = 2\,\mathrm{Re}\!\left\{ \left[\mathbf{A}^{+}(\mathbf{s})\hat{\mathbf{R}}\mathbf{P}^{\perp}(\mathbf{s})\right]_{i,:} \mathbf{d}(s_{i}) \right\} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$J(\mathbf{s})$</div>
+          <div class="sym-desc">多视子空间投影总能量 $\mathrm{tr}(\mathbf{P}(\mathbf{s})\hat{\mathbf{R}})$，最大化它等价于最小化残差能量</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{A}^{+}(\mathbf{s})$</div>
+          <div class="sym-desc">导向矩阵左伪逆 $(\mathbf{A}^{H}\mathbf{A})^{-1}\mathbf{A}^{H}$，维度 $(K, M)$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{d}(s_{i})$</div>
+          <div class="sym-desc">第 $i$ 个导向矢量对连续高程的导数 $(-j 2\pi \boldsymbol{\xi}) \odot \mathbf{a}(s_{i})$，维度 $(M, 1)$</div>
+        </div>
+        
+      </div>
+      
+    </section>
+
+    <details class="fold-card">
+      <summary>📖 点击展开：英文原文与中英对照翻译</summary>
+      <div class="fold-body">
+        <p><strong>中文精译摘要：</strong>在合成孔径雷达层析成像（TomoSAR）中，城市三维重建需要在单个分辨单元内分辨多个散射体；而在低信噪比（SNR）及目标间距极近的条件下，多散射体的联合检测与定位尤为困难。广义似然比检验（GLRT）检测器因能够在保持恒虚警率（CFAR）特性的同时联合估计散射体个数与位置而被广泛采用。然而，基于离散网格的实现会因高程离散化产生偏格误差（off-grid errors）；近期提出的无网格 GLRT 方法虽然实现了连续参数估计，却依赖单视（single-look）数据，在低信噪比下对噪声十分敏感。针对上述问题，本文提出了一种利用梯度信息的多视无网格 GLRT 框架——M-GD-GLRT，将多视协方差估计与连续参数精修相结合。通过利用邻近像素信息，该方法在保持 CFAR 特性的前提下显著提升了低信噪比鲁棒性，改善了紧邻散射体的分辨能力，且计算复杂度与现有最优检测器相当。仿真与真实 TerraSAR-X 数据的实验结果均验证了该方法在三维重建精度上的优势。</p>
+        <div class="en-quote"><strong>English Abstract:</strong><br />In synthetic aperture radar tomography, three-dimensional reconstruction of urban scenes requires resolving multiple scatterers within a single resolution cell. Their detection and localization task becomes especially difficult at low signal-to-noise ratios (SNR) and for closely spaced targets. Generalized Likelihood Ratio Test (GLRT) detectors are widely used due to their ability to jointly localize and detect scatterer numbers with a constant false alarm rate (CFAR) property. Nevertheless, grid-based implementations suffer from off-grid errors due to elevation discretization. Recently proposed gridless GLRT methods overcome this by enabling continuous estimation, but they rely on single-look data, which makes them sensitive to noise at low SNR. In order to address this, we propose M-GD-GLRT, a multi-look gridless GLRT framework that uses gradient information. It combines multi-look covariance estimation with continuous parameter refinement. By exploiting neighboring pixels, it enhances low-SNR robustness while preserving the CFAR property. It also improves the resolution of closely spaced scatterers and achieves computational complexity on par with the state-of-the-art detectors. Experiments on both simulated and real TerraSAR-X acquisitions confirmed the superiority of our proposed method in terms of 3D reconstruction accuracy.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 1（Abstract / 痛点与单视局限（摘自官方摘要））</strong>
+          <div class="en-quote">Nevertheless, grid-based implementations suffer from off-grid errors due to elevation discretization. Recently proposed gridless GLRT methods overcome this by enabling continuous estimation, but they rely on single-look data, which makes them sensitive to noise at low SNR.</div>
+          <p style="margin: 6px 0;">然而，基于离散网格的实现会因高程离散化而饱受偏格误差之苦；近期提出的无网格 GLRT 方法虽然通过连续估计克服了该问题，却依赖单视数据，导致其在低信噪比下对噪声高度敏感。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Off-grid errors（偏格误差）：真实连续参数落在预设离散字典刻度之间引起的模型失配与能量泄露 ｜ Single-look data（单视数据）：仅使用单个像素的单次独立复数观测，未经邻域空间平均，对乘性斑点与加性噪声最敏感</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 2（Abstract / 核心框架 M-GD-GLRT（摘自官方摘要））</strong>
+          <div class="en-quote">In order to address this, we propose M-GD-GLRT, a multi-look gridless GLRT framework that uses gradient information. It combines multi-look covariance estimation with continuous parameter refinement. By exploiting neighboring pixels, it enhances low-SNR robustness while preserving the CFAR property.</div>
+          <p style="margin: 6px 0;">为此，我们提出了利用梯度信息的多视无网格 GLRT 框架 M-GD-GLRT。它将多视协方差估计与连续参数精修相结合，通过利用邻近像素，在保持恒虚警（CFAR）特性的同时增强了低信噪比下的鲁棒性。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Multi-look covariance estimation（多视协方差估计）：用局部邻域多个同质像素的样本外积均值估计协方差矩阵以抑制噪声方差 ｜ CFAR property（恒虚警特性）：在背景噪声功率未知且变化时，检测器虚警概率维持恒定不变的统计性质</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 3（Abstract / 分辨力、复杂度与实测验证（摘自官方摘要））</strong>
+          <div class="en-quote">It also improves the resolution of closely spaced scatterers and achieves computational complexity on par with the state-of-the-art detectors. Experiments on both simulated and real TerraSAR-X acquisitions confirmed the superiority of our proposed method in terms of 3D reconstruction accuracy.</div>
+          <p style="margin: 6px 0;">该方法同时提升了紧邻散射体的分辨能力，并实现了与现有最先进检测器相当的计算复杂度。仿真与真实 TerraSAR-X 观测数据实验均证实了其在三维重建精度上的优越性。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Closely spaced scatterers（紧邻散射体）：间距小于或接近瑞利分辨率限的多个叠加目标，容易在频谱上主瓣融合 ｜ TerraSAR-X：德国 X 波段高分辨率星载合成孔径雷达，常用于城市建筑群 TomoSAR 三维重建实测基准</div>
+          
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://doi.org/10.1109/tgrs.2026.3756481" target="_blank" rel="noopener">🔗 打开 arXiv 原文</a>
+          
+        </p>
+      </div>
+    </details>
+    
+
+    <section class="card" id="sec-quick">
+      <h2>⚡ 今日前沿速览（2 篇）</h2>
+      
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">雷达强回波对消与弱回波检测 / IEEE TGRS</span>
+          
+          <span class="badge badge-gray">相关 3/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">基于强表面回波对消的卡西尼雷达高度计土卫六液态海测深增强</div>
+        <p style="margin: 4px 0; font-size: 15px;">卡西尼雷达探测土卫六甲烷海时，液面极强的镜面反射旁瓣会把微弱的海底回波彻底盖住；传统加窗压旁瓣又会牺牲距离分辨率与信噪比。本文在超分辨处理后接入 CLEAN 算法直接对消强表面回波，免去了加窗损耗，平均换来约 2 dB 信噪比提升与近 2 倍距离分辨率提升（在烃类液体中达约 10 m），成功揭示了近岸浅水区原本被埋没的海底反射。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>非常经典的“强主目标旁瓣掩盖弱目标”治理范式：用“超分辨定位 + CLEAN 迭代对消”替代无脑加窗，对低信杂比强杂波旁的弱小目标检测有直接借鉴价值。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://doi.org/10.1109/tgrs.2026.3753867" target="_blank" rel="noopener">🔗 原文 (doi:10.1109/tgrs.2026.3753867)</a></div>
+      </div>
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">低SNR雷达伪影校正 / IEEE TGRS</span>
+          
+          <span class="badge badge-gray">相关 3/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">WIVERN 偏振分集多普勒雷达鬼影伪影校正：物理最优估计与数据驱动深度学习的对照评估</div>
+        <p style="margin: 4px 0; font-size: 15px;">ESA 地球探索者 11 号 WIVERN 星载双偏振多普勒雷达采用 H/V 交替发射以提升测速精度，但会引入通道串扰“鬼影（ghost）”伪影并在低信噪比下严重劣化反射率与线性退偏比（LDR）反演。作者在飓风 Milton 的端到端仿真上进行了同场景控制变量对比：低信噪比下监督 U-Net 在反射率与 LDR 上均稳定优于物理最优估计（OE），而在高信噪比、高信鬼比区域 U-Net 仅略胜物理方法。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>难得一见的公平“物理模型 vs 深度学习”控制变量对照：清晰标出了深度学习在低 SNR 非线性雷达伪影区收益最大、而在高 SNR 线性区收益趋近物理极限的边界规律。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://doi.org/10.1109/tgrs.2026.3752786" target="_blank" rel="noopener">🔗 原文 (doi:10.1109/tgrs.2026.3752786)</a></div>
+      </div>
+      
+      
+
+      <label class="check-row">
+        <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
+        <span>在手机本地标记本期已精读（提示：电脑端运行「标记今日已读.bat」可同步关闭今晚提醒）</span>
+      </label>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="#sec-focus">⚡<br/>重点</a>
+    <a href="#sec-visual">🧪<br/>仿真</a>
+    <a href="#sec-intuition">⚙️<br/>闭环</a>
+    <a href="#sec-connect">🔬<br/>结合</a>
+    <a href="#sec-formula">📐<br/>公式</a>
+    <a href="#sec-quick">📋<br/>速览</a>
+  </nav>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      document.querySelectorAll('.math-scroll').forEach(function (box) {
+        if (box.scrollWidth > box.clientWidth + 2) {
+          var hint = box.nextElementSibling;
+          if (hint && hint.classList.contains('scroll-hint')) {
+            hint.style.display = 'block';
+          }
+        }
+      });
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+    const key = 'radar_digest_read_2026-12-17';
+    const cb = document.getElementById('localReadCheck');
+    if (localStorage.getItem(key) === '1') cb.checked = true;
+    function saveReadLocal() {
+      localStorage.setItem(key, cb.checked ? '1' : '0');
+    }
+  </script>
+</body>
+</html>
