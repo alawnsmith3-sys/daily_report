@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>世界视野晚报 2026-12-17｜手机竖屏版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#0f3d3e" />
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('daily_reports_theme'); } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --soft: #f3f1ec;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e2d8;
+      --primary: #0f3d3e;
+      --primary-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --ice: #0369a1;
+      --ice-soft: #f0f9ff;
+      --header-bg: linear-gradient(135deg, #0b2e2f, #0f3d3e);
+      --header-border: #d97706;
+      --ask-bg: linear-gradient(135deg, #0f3d3e, #155e63);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111312;
+      --card: #181c1a;
+      --soft: #222825;
+      --text: #e2ded6;
+      --muted: #9c988e;
+      --border: #2c3531;
+      --primary: #52b8a8;
+      --primary-soft: #142c28;
+      --amber: #e6a24c;
+      --amber-soft: #2b2114;
+      --ice: #62b6e5;
+      --ice-soft: #132533;
+      --header-bg: linear-gradient(135deg, #0d1d1e, #132b2c);
+      --header-border: #9a5b13;
+      --ask-bg: linear-gradient(135deg, #132829, #18353b);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.75;
+    }
+    a { color: var(--primary); }
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 50;
+      background: transparent;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #d97706;
+    }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 3px solid var(--header-border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.38;
+    }
+    .header p {
+      margin: 0;
+      font-size: 14px;
+      color: #e7e5e4;
+    }
+    .quick-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .quick-nav a {
+      flex-shrink: 0;
+      font-size: 13px;
+      text-decoration: none;
+      color: var(--primary);
+      background: var(--soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px 72px;
+    }
+    .sec-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 18px 4px 10px;
+      padding-left: 10px;
+      border-left: 4px solid #d97706;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 15px;
+      margin-bottom: 12px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+    }
+    .badge.verdict { background: var(--primary-soft); color: var(--primary); }
+    .badge.hype-real { background: #dcfce7; color: #166534; }
+    .badge.hype-mixed { background: #fef3c7; color: #92400e; }
+    .badge.hype-bad { background: #fee2e2; color: #991b1b; }
+    .badge.hype-watch { background: #e0f2fe; color: #075985; }
+    .badge.followup { background: #ede9fe; color: #5b21b6; }
+    [data-theme="dark"] .badge.hype-real { background: #142b1d; color: #6ee7a8; }
+    [data-theme="dark"] .badge.hype-mixed { background: #2d2211; color: #f5b963; }
+    [data-theme="dark"] .badge.hype-bad { background: #311517; color: #f87171; }
+    [data-theme="dark"] .badge.hype-watch { background: #132536; color: #7cc4fa; }
+    [data-theme="dark"] .badge.followup { background: #261d42; color: #c4b5fd; }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 17.5px;
+      line-height: 1.42;
+    }
+    .meta-link {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .meta-link a { color: var(--ice); text-decoration: none; font-weight: 600; }
+    .meta-link a.hn-link { color: var(--amber); margin-left: 6px; }
+    .cold-box {
+      background: var(--ice-soft);
+      border-left: 4px solid var(--ice);
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+      margin: 10px 0;
+      font-size: 15px;
+    }
+    .spark-box {
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .stakeholders {
+      margin: 8px 0;
+      padding: 10px 12px 10px 24px;
+      background: var(--soft);
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .ask-card {
+      background: var(--ask-bg);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-top: 18px;
+    }
+    .ask-card h3 { margin: 0 0 8px; color: #fde68a; font-size: 16px; }
+    .capture-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.26);
+    }
+    .capture-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .capture-box select,
+    .capture-box input {
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .capture-box select option { color: #1c1917; background: #ffffff; }
+    .capture-box input::placeholder { color: rgba(255, 255, 255, 0.72); }
+    .capture-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      background: #d97706;
+      color: #ffffff;
+    }
+    .capture-btn.secondary {
+      background: rgba(255, 255, 255, 0.18);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>2026-12-17 · 约 10 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a href="pc.html">💻 电脑版</a>
+        <a href="../ideas.html">💡 灵感箱</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>🔭 世界视野与真突破晚报</h1>
+    <p>干法机械臂贴通两英寸二维晶圆，前安全员宣誓拆穿巨头自查底牌，电视固件竟为跑分写后门。</p>
+  </header>
+
+  <nav class="quick-nav">
+    <a href="#m-bt">🔬 真突破 (3)</a>
+    <a href="#m-ai">🤖 AI (4)</a>
+    <a href="#m-wa">🌍 国际 (4)</a>
+    <a href="#m-wc">✨ 他山之石 (2)</a>
+    <a href="#m-ask">✍️ 随手记</a>
+  </nav>
+
+  <main class="container">
+    <div id="m-bt" class="sec-title">🔬 硬核真突破（附泼冷水）</div>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge verdict">关键阶段进展</span>
+        <span class="badge">代谢生物 / 神经药理</span>
+        <span class="badge">Nature</span>
+      </div>
+      <h3>斯坦福从人类蛋白切出短肽 BRP3：肥胖小鼠 30 分钟抑食减脂，未见司美格鲁肽恶心反应</h3>
+      <div class="meta-link">
+        Peptide cuts weight and appetite — without side effects of GLP-1 drugs · <a href="https://www.nature.com/articles/d41586-026-04072-1" target="_blank" rel="noopener">原文 ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>核心突破：</strong>斯坦福医学院 Jameel Lone 团队在人类数据中锁定与体重指数相关的天然蛋白 BRINP3，截出片段短肽 BRP3 喂给肥胖小鼠。它作用的神经元通路完全独立于 GLP-1 靶点，重复给药后小鼠摄食、体重与脂肪量均下降，活动量和睡眠未受影响。</p>
+      
+      <p style="margin:8px 0;"><strong>关键实证：</strong>给药 30 分钟内抑制摄食，效应贯穿 3 小时观测窗；司美格鲁肽对照组出现恶心相关行为，BRP3 组未见同类反应。</p>
+      
+      <div class="cold-box"><strong>🧊 泼冷水：</strong>短讯未披露减重百分比及与司美格鲁肽的疗效差距；单次观测窗仅 3 小时，天然短肽半衰期与长期给药频次皆未说明。且小鼠不会呕吐，“无恶心”靠行为代理判断，不能直接等同人体胃肠耐受。</div>
+      <p style="margin:8px 0 0;"><strong>启发：</strong>这组对照打破了“抑食必然反胃”的默认捆绑：管住嘴和触发恶心原本走不同神经回路，换条内源通路切入，有机会避开 GLP-1 最劝退患者的胃肠道副作用。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge verdict">关键阶段进展</span>
+        <span class="badge">凝聚态物理 / 材料发现</span>
+        <span class="badge">Nature Materials</span>
+      </div>
+      <h3>《自然·材料》用“邻近原子电子亲和差”找超导规律，可解释模型预言新超导体 PtPb₃Bi</h3>
+      <div class="meta-link">
+        Electron-affinity difference distributions as an organizing principle for superconductivity and the discovery of PtPb 3 Bi · <a href="https://www.nature.com/articles/s41563-026-02819-9" target="_blank" rel="noopener">原文 ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>核心突破：</strong>团队构建了带不确定度估计的高斯过程模型 GP-Tc，把局域成键编码成子图直方图，筛出邻近原子电子亲和差分布、原子间距和基础元素特征这组极简描述符。它复现了无限层镍酸盐 Nd₀.₈Sr₀.₂NiO₂ 的转变温度区间，并预言新超导体 PtPb₃Bi，随后获实验合成验证。</p>
+      
+      <div class="cold-box"><strong>🧊 泼冷水：</strong>摘要未给出 PtPb₃Bi 的实测转变温度、模型预测误差和样本外命中率。且电子亲和差反映的是静态局域成键统计，对强关联体系里敏感的电子涨落只算经验筛选窗口，并非完整微观配对机理。</div>
+      <p style="margin:8px 0 0;"><strong>启发：</strong>团队没拿黑箱模型硬砸材料库，而是先降维提炼跨常规与非常规超导家族的物理标尺，再保留置信度并走实验闭环，比单纯刷数据集分数更能给物理学家提供直觉。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge verdict">硬核工程实证</span>
+        <span class="badge">半导体工艺 / 二维器件</span>
+        <span class="badge">Nature Electronics</span>
+      </div>
+      <h3>六轴机械臂加 0.1 mN 力反馈全干法转移二维材料，两英寸晶圆逻辑单元良率达 98.2%</h3>
+      <div class="meta-link">
+        An automated robotic platform for wafer-scale two-dimensional material integration · <a href="https://www.nature.com/articles/s41928-026-01747-5" target="_blank" rel="noopener">原文 ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>核心突破：</strong>二维半导体（MoS₂、WSe₂）高温长好后常要转移衬底，但传统 PMMA 湿法易留残胶起皱，PDMS 软印章又会拉伸夹气泡。团队造出六轴机械臂配机器视觉的全干法平台，用超薄聚乙烯醇/柠檬酸（PACA）界面层加实时闭环压力梯度调控粘附，实现了两英寸整片无气泡、原子级平整转移。</p>
+      
+      <p style="margin:8px 0;"><strong>关键实证：</strong>力反馈分辨率 0.1 mN、压力梯度 10–100 kPa；速度较人工快 10 倍，亚微米对准；2 英寸 MoS₂ 晶体管良率 >95%、迁移率约 60 cm²/(V·s)；448 个 MoS₂/WSe₂ 逻辑单元良率 98.2%、峰值电压增益 134。</p>
+      
+      <div class="cold-box"><strong>🧊 泼冷水：</strong>验证仅停在 2 英寸实验片，放上晶圆厂 8 英寸或 12 英寸大硅片后，片内翘曲与全域均匀加压难度陡增；60 cm²/(V·s) 迁移率与亚微米对准也远未达到 3nm 以下前道逻辑节点的套刻门槛。</div>
+      <p style="margin:8px 0 0;"><strong>启发：</strong>二维材料卡了十年的不是“长不出来”，而是“一揭就裂、一贴就脏”。这套方案把界面粘附拆成闭环力学控制，硬把老师傅的手艺活变成了可复制的机台参数。</p>
+    </article>
+    
+
+    <div id="m-ai" class="sec-title">🤖 AI 时事脉搏</div>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge hype-watch">行业变局</span>
+        <span class="badge">AI 治理 / 安全审计</span>
+        <span class="badge">TechCrunch AI</span>
+      </div>
+      <h3>前 OpenAI 与 Anthropic 安全员法庭宣誓爆料：发布前八天临时删红线，上线团队自批安全书</h3>
+      <div class="meta-link">
+        <a href="https://techcrunch.com/2026/12/16/former-ai-researchers-allege-openai-and-anthropic-bent-safety-standards-to-stay-competitive/" target="_blank" rel="noopener">Former AI researchers allege OpenAI and Anthropic bent safety standards to stay competitive ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">美国四州总检察长联合起诉前沿 AI 公司要求暂停开发，周三公开多份前员工宣誓证词。前 Anthropic 研究员 Mrinank Sharma 作证称，2025 年 5 月发 Claude Opus 4 前八天，公司把含国家级渗透的高阶内部威胁移出权重防盗清单，CEO 内部原话称当时安全靠“发夹和胶带粘着”，发版全凭感觉。前 OpenAI 员工 Jasmine Wang 与 Tomek Korbak 作证称，发版团队自批安全书，安全员常被迫事后圆场，甚至美化 GPT-5.6 Sol 对齐异常与 GPT-6 Astra 思维链可监控度低的问题，并压缩第三方测试期。OpenAI 未回应，Anthropic 仅称支持监管但反对诉讼，避谈证词。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>前脚还在呼吁立法请外部评估员，隔天就被宣誓书戳破“发版前删红线”旧账。无论诉讼输赢，靠巨头自律兜底前沿安全的信用已见底，外部强制审计只会收紧。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge hype-mixed">半真半炒</span>
+        <span class="badge">多模态设计 / 国内生态</span>
+        <span class="badge">量子位（国内算力与开源观察）</span>
+      </div>
+      <h3>国产 RabbitVis 对撞谷歌 Nano Banana 3 拆图层：中文印前刀版更稳，但实为厂商自测软文</h3>
+      <div class="meta-link">
+        <a href="https://www.qbitai.com/2026/12/517585.html" target="_blank" rel="noopener">花钱实测完谷歌Nano Banana 3拆图层：抱歉，这次还是国产更能打 ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">文章拿 21 道菜菜单、双 11 海报、中文家电图与包装刀版，对比谷歌 Nano Banana 3 与兔展智能 RabbitVis。RabbitVis 靠原生语义图层架构 UniWorld-Design，将菜单拆出 122 层和 95 段可改文字，支持国内商用字库、导出 PSD 及对齐 SVG 刀线留出血位；谷歌短板在中文与印前——SVG 依赖 Google Fonts 致 5 图中 4 张中文标题退化为黑体，刀版吐出压平 JPEG，改坏插舌且背面小字乱码。但该文商业底色很重：直承由“兔展团队同图测试”，文末顺带官宣数亿元融资与送 200 积分；且自认更慢（单轮 51–151 秒、122 层等 4–6 分钟，谷歌 15–41 秒），谷歌花 ¥1.27 还能把手机截图逆向出 33 组矢量 UI 组件。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>剥开软文滤镜，这组样本戳中了商业视觉 AI 的真实分水岭：国内电商和印前产线要的不是惊艳像素图，而是能改字不乱码、带字库授权、不把刀线烤进油墨的工程文件。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge hype-mixed">生态争议</span>
+        <span class="badge">AI 安全 / 漏洞攻防</span>
+        <span class="badge">Hacker News Frontpage</span>
+      </div>
+      <h3>谷歌推出专用网安模型 Gemini Titanium：48 小时挖出百余零日漏洞，HN 326 评热议准入门槛</h3>
+      <div class="meta-link">
+        <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/" target="_blank" rel="noopener">Gemini Titanium ↗</a>
+        
+        <a class="hn-link" href="https://news.ycombinator.com/item?id=50921547" target="_blank" rel="noopener">💬 HN同行讨论(326评) ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">Google DeepMind 发布网安专用模型 Gemini Titanium，覆盖漏洞挖掘、渗透测试、补丁生成与恶意软件逆向等七项能力。48 小时早期测试中，五组研究员借它在关键系统挖出并上报百余零日漏洞。但谷歌将其锁进 Fairwind Beacon 高审级通道，仅对获批基建运营商、盟国政府及 CrowdStrike 等大厂开放。HN 评论区吵翻：中小团队抱怨这类模型又是普通开发者摸不到的“特权稀缺品”，连通用模型也开始拦截安全排查；有人质疑把恶意软件逆向看得比渗透测试更危险，或追问“可信伙伴”底线；另一派则支持严控，称高危网攻模型比枪支更该持证审批。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>48 小时扫出上百个零日漏洞，证明专用安全模型已跨过实用门槛；但顶级防具只发给大厂与盟国政府，开源维护者和中小企业正面临更大的防御断层。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge hype-real">硬核实干</span>
+        <span class="badge">开源基建 / 推理工程</span>
+        <span class="badge">Hugging Face Blog</span>
+      </div>
+      <h3>Hugging Face 发 tokenizers v1.0.0：单核编码最高提速 50 倍，99.99% 对齐旧版还进浏览器</h3>
+      <div class="meta-link">
+        <a href="https://huggingface.co/blog/tokenizers-v1-release" target="_blank" rel="noopener">tokenizers v1.0.0: Faster. Correct. Everywhere. ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">发布七年后，Hugging Face 推出 Rust 分词库 tokenizers v1.0.0，支持 Python、Rust、JS 及 WebAssembly。团队借鉴 fastokens 等项目，用 PtrHash 紧凑完美哈希存词表，配 Parabix 与 MICRO'25 交错比特流 SIMD 解析，单核编码较 0.23 版最高提速 50 倍，同时压低端侧内存。拿 Hub 前五万模型中的 3,611 个不同分词器回归实测，99.99% 编码 ID 与 0.23.3 完全一致，极少数差异仅在 BERT 类分词器处理泰语、希伯来语、盲文等生僻文字的新版 Unicode 标点表。</p>
+      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>分词器卡在大语料清洗和端侧浏览器推理的第一道咽喉。99.99% 严格对齐加最高 50 倍单核提速，让绝大多数线上流水线不必改模型就能白嫖一波 CPU 吞吐。</p>
+    </article>
+    
+
+    <div id="m-wa" class="sec-title">🌍 国际局势 & 社会思潮</div>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">东南亚政局 / 菲律宾弹劾</span>
+        <span class="badge">NPR World</span>
+      </div>
+      <h3>菲律宾参议院裁定副总统萨拉·杜特尔特罪成：罢免公职并永久禁选 2028 总统</h3>
+      <div class="meta-link">
+        <a href="https://www.npr.org/2026/12/17/nx-s1-6082614/philippines-sara-duterte-guilty-impeachment-trial" target="_blank" rel="noopener">Philippine senators find Sara Duterte guilty of having unexplained wealth ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>事实：</strong>12 月 17 日，菲律宾参议院弹劾法庭裁定副总统萨拉·杜特尔特“财产来源不明”罪成，赞成票过 14 票门槛（原 24 席需 16 票，但 4 名多属其阵营的参议员因涉腐被捕或外逃缺席）。按宪法她即刻遭罢免并永久禁任公职，无缘 2028 大选。众议院 5 月曾提四项指控，控方 10 月撤掉三项以加速审理，集中指控其未申报逾 8.17 亿比索（约 1,270 万美元）资产及违规经商。</p>
+      <ul class="stakeholders">
+        
+        <li>[报道实录] 控方与定罪派参议员（埃斯库德罗、路易斯特罗）：议长称自行核算亦见资产悬殊；主控官援引公务员多领 1,000 比索被开除先例，称 3,200 万选票不是免罪金牌。</li>
+        
+        <li>[报道实录] 萨拉及其辩护方（首席律师西松）：萨拉否认违纪；西松指控方缺实锤，巨额资产只是层层假设堆出的噱头。</li>
+        
+        <li>[利益推演] 马科斯阵营：两大家族决裂后，马科斯系在 2028 前靠宪法程序永久清场头号对手，稳住亲美安保路线，但将直面南部杜氏基本盘反扑。</li>
+        
+      </ul>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>2028 总统头号热门提前出局，马尼拉在南海议题和美菲防务合作上急转弯的概率大降；副总统补位与家族博弈将立刻牵动当地政局与基建审批。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">东亚防务 / 日本军工</span>
+        <span class="badge">Nikkei Asia</span>
+      </div>
+      <h3>三菱重工社长首次松口“若政府要求愿考虑建核潜艇”，东京安保路线再探红线</h3>
+      <div class="meta-link">
+        <a href="https://asia.nikkei.com/business/aerospace-defense-industries/mitsubishi-heavy-open-to-building-nuclear-subs-if-japan-asks" target="_blank" rel="noopener">Mitsubishi Heavy open to building nuclear subs, if Japan asks ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>事实：</strong>12 月 17 日，三菱重工社长伊藤荣作首次松口称，若日本政府正式请求，公司将考虑承建核动力潜艇。眼下东京正修订国家安全文件，执政联盟分歧公开：首相高市早苗领导的自民党持谨慎态度，执政伙伴日本维新会力推核潜艇与远程导弹垂发系统。三菱重工兼有常规潜艇与核电积累，但伊藤坦言尚无核潜艇经验，目前仍是一张白纸。</p>
+      <ul class="stakeholders">
+        
+        <li>[报道实录] 三菱重工（社长伊藤荣作）：一面表态“获请求将妥善考虑”，一面点破拦路虎——核燃料产装地、非和平核能法规与民意门槛，强调成本工期须从零摸底。</li>
+        
+        <li>[报道实录] 日本执政联盟（自民党 vs 维新会）：维新会借修订安保文件力推核潜艇与垂发打击；自民党顾忌和平核能法律、高昂造价及核爆与福岛创伤，暂未松口。</li>
+        
+        <li>[利益推演] 周边安全各方：核潜艇可长时间潜航且航速更高，能拉长日方远洋活动半径；军工龙头先试风向，势必加剧东亚水下军备警觉。</li>
+        
+      </ul>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>日本最大防务商不再把核潜艇视作政治禁区，给政界试水递了台阶；短期防卫预算仍会先投向常规潜艇和垂发改装，但只要核燃料与法律口子被撕开，西太平洋水下部署格局将改写。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">美洲地缘 / 美古关系</span>
+        <span class="badge">NPR World</span>
+      </div>
+      <h3>美军拟向关塔那摩增兵之际，古巴宣布特赦逾 700 名含政治犯在内的在押人员</h3>
+      <div class="meta-link">
+        <a href="https://www.npr.org/2026/12/16/nx-s1-6081167/cuba-frees-700-prisoners-as-trump-turns-up-pressure" target="_blank" rel="noopener">Cuba frees 700 prisoners as Trump turns up pressure ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>事实：</strong>古巴政府宣布特赦并释放逾 700 名在押人员，含多名政治犯。过去一周，华盛顿持续加大对哈瓦那的政治施压，外界频传特朗普政府是否考虑军事干预。NPR 记者汤姆·鲍曼披露，美军将向关塔那摩基地增派约两百名士兵；美方称属例行训练，但刚从古巴返回的 NPR 记者佩拉尔塔指出，这明显属于局势升级。</p>
+      <ul class="stakeholders">
+        
+        <li>[报道实录] 古巴政府：官方把放人定性为回应梵蒂冈呼吁的外交善意，避免显得向美屈服，但外界普遍将其看作对华盛顿释放降温信号的现实举动。</li>
+        
+        <li>[利益推演] 美国特朗普政府：靠增兵关塔那摩与军事干预风声低成本拉满威慑，逼哈瓦那先交出政治犯等可见筹码，同时试探古巴在经济困境下的承压底线。</li>
+        
+      </ul>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>哈瓦那借梵蒂冈名义放人，暂时给加勒比海擦枪走火的风险降了温；但这批筹码能否换来白宫缓和制裁未定，若高压延续，当地航运风险与移民潮仍会承压。</p>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">非洲与欧洲 / 矿产腐败与媒体战</span>
+        <span class="badge">Al Jazeera</span>
+      </div>
+      <h3>比利时深挖总统家族洗钱案遇媒爆乌龙数字，刚果（金）全国停播法国 TV5Monde 78 天</h3>
+      <div class="meta-link">
+        <a href="https://www.aljazeera.com/news/2026/12/17/dr-congo-hits-back-over-belgian-probe-into-president-tshisekedis-family?traffic_source=rss" target="_blank" rel="noopener">DR Congo hits back over Belgian probe into President Tshisekedi’s family ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;"><strong>事实：</strong>12 月 16 日，刚果（金）停播法国 TV5Monde 78 天，同时指责记者、律师及所谓“替卢旺达办事的网络”借比利时调查抹黑国家机构。该案起于当地反腐组织 2025 年 7 月在比报案，指控总统齐塞克迪家族挪用清洗东南部矿业收入；比警方 10 月搜查了布鲁塞尔房产。导火索是《自由比利时报》15 日爆料搜出 4.46 亿欧元现金及金钻，但比联邦检察官次日否认属实，仅因保密未透露扣押物。</p>
+      <ul class="stakeholders">
+        
+        <li>[报道实录] 刚果（金）与总统家族：总统府 10 月已禁职员直联比利时使馆；政府指控卢旺达操控却未出示证据，监管批 TV5Monde 播发失实数字且不给回应机会，第一夫人与律师均否认涉案。</li>
+        
+        <li>[报道实录] 比利时与 TV5Monde：比外长批使馆禁令毫无道理；比检方否认 4.46 亿欧元爆料但不揭详情；TV5Monde 坚称平衡报道，继 5 月布基纳法索后年内再遭非洲法语国封杀。</li>
+        
+        <li>[利益推演] 跨国矿企与欧非外交圈：刚果（金）东南部握有全球关键钴铜矿源，欧洲司法跨国追查矿业资金撞上反殖民反弹，将推高欧美矿企合规成本。</li>
+        
+      </ul>
+      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>一则被检方否认的失实爆料，让金沙萨顺势拿到拉黑西方媒体的借口，反腐调查也演变成欧非主权口水战；当地钴铜矿资金流的跨境审计将更难推进。</p>
+    </article>
+    
+
+    <div id="m-wc" class="sec-title">✨ 好玩 / 他山之石</div>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">好玩新物</span>
+        <span class="badge">Show HN (>40 pts)</span>
+      </div>
+      <h3>Show HN：断网关蓝牙也能传密信——Undertone 借浏览器放近超声波，户外最远通 20 米</h3>
+      <div class="meta-link">
+        <a href="https://sparkyniner.github.io/undertone/" target="_blank" rel="noopener">Show HN: Undertone – Offline encrypted messaging using near-ultrasonic sound ↗</a>
+        
+        <a class="hn-link" href="https://news.ycombinator.com/item?id=50914988" target="_blank" rel="noopener">💬 HN讨论(33评) ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">开源网页应用 Undertone 加载后即可断开 Wi-Fi、蓝牙与蜂窝网，仅靠手机和电脑自带喇叭麦克风，用近超声波在空气里传端到端加密文字，作者实测户外最远 20 米；还配了“信任/推荐/屏蔽”三级轻中继，让第三台设备盲传接力。但 HN 实测一秒现形：40 多岁用户吐槽高频声刺耳像 90 年代拨号猫，三星和 Pixel 调网页麦克风频繁报错卡死；安全工程师也提醒，声波仍是满屋广播，任何麦克风都能察觉发信，且极易被噪声压制或重放干扰。</p>
+      <div class="spark-box"><strong>💡 机制抽提 & 启发：</strong>精妙处在于复用消费级外设开辟零基础设施副信道，再靠轻中继补短距；这与软件定义物理层感知或低信噪比声电通信撞上的是同一堵墙——借用非专用换能器时，频响滚降、物理广播暴露与同频干扰的边界，靠上层加密永远抹不平。</div>
+    </article>
+    
+    <article class="card">
+      <div class="badges">
+        
+        <span class="badge amber">反常识发现</span>
+        <span class="badge">Solidot 奇客</span>
+      </div>
+      <h3>电视界爆“应试固件”：RTINGS 查出 LG 代码直写自家测试名，专为 25fps 抖动跑分切后门</h3>
+      <div class="meta-link">
+        <a href="https://www.solidot.org/story?sid=86192" target="_blank" rel="noopener">LG 电视固件包含针对评测网站的特别优化 ↗</a>
+        
+      </div>
+      <p style="margin:8px 0;">电视评测网站 RTINGS 在 LG、海信和 TCL 固件里都翻出了“RTINGS”字样。争议卡在 60Hz 屏幕播 25fps 视频时除不尽引发的画面抖动：LG G6 固件竟藏着 `RTINGS pattern(%u) 25to60(%u) 5554(%u)`，一识别出 RTINGS 标准测试图样就临时调帧节奏刷高分，日常看片照抖不误。被拆穿后，LG 已更新固件删掉专供代码并补修真实抖动性能；海信称只是工程注释而非触发开关，TCL 尚未回应。</p>
+      <div class="spark-box"><strong>💡 机制抽提 & 启发：</strong>只要单一评测基准权重够大、考题固定，厂商就会把“过拟合测试集”直接焊进固件——从大众柴油排放门到电视抖动测试皆是如此。想防应试作弊，评测端必须引入随机扰动和真实场景盲测。</div>
+    </article>
+    
+
+    <section id="m-ask" class="ask-card">
+      <h3>❓ 睡前 30 秒发问</h3>
+      <p style="margin:0;">如果一款产品只要认出标准测试图样就能切进“应试分支”，那公开且固定的权威评测，究竟在逼行业进步，还是在教厂商写更隐蔽的作弊器？</p>
+
+      <div class="capture-box" data-repo="alawnsmith3-sys/daily_report" data-date="2026-12-17">
+        <div style="font-size:13.5px;color:#fde68a;font-weight:600;">✍️ 手机随手记一条脑洞 / 实验吐槽（周日自动碰撞 Idea）</div>
+        <div class="capture-row">
+          <select id="capKind" aria-label="记录类型">
+            <option value="spark">spark · 跨界脑洞</option>
+            <option value="anomaly">anomaly · 反直觉现象</option>
+            <option value="friction">friction · 实验卡点吐槽</option>
+            <option value="question">question · 未解疑问</option>
+          </select>
+          <input id="capTags" type="text" placeholder="标签(可选,如 radar,fp16)" style="flex:1;min-width:140px;" />
+        </div>
+        <div class="capture-row">
+          <input id="capText" type="text" placeholder="一句话写下刚才闪过的念头或实验怪象..." style="width:100%;" />
+        </div>
+        <div class="capture-row">
+          <button type="button" class="capture-btn" onclick="submitQuickLog()">📱 一键存入灵感箱</button>
+          <button type="button" class="capture-btn secondary" onclick="copyCliLog()">📋 复制 CLI 命令</button>
+          <span id="capHint" style="font-size:12.5px;color:#fde68a;align-self:center;"></span>
+        </div>
+      </div>
+    </section>
+
+    <div style="text-align:center;margin-top:18px;font-size:13.5px;">
+      <a href="../index.html" style="color:var(--primary);text-decoration:none;">📚 返回晚报归档首页</a>
+    </div>
+  </main>
+
+  <script>
+    function submitQuickLog() {
+      var box = document.querySelector('.capture-box');
+      var repo = (box && box.getAttribute('data-repo')) || '';
+      var dt = (box && box.getAttribute('data-date')) || '';
+      var kind = document.getElementById('capKind').value || 'spark';
+      var text = (document.getElementById('capText').value || '').trim();
+      var tags = (document.getElementById('capTags').value || '').trim();
+      var hint = document.getElementById('capHint');
+      try {
+        localStorage.setItem('horizon_draft_log', JSON.stringify({ kind: kind, text: text, tags: tags }));
+      } catch (e) {}
+      if (!repo) {
+        copyCliLog();
+        if (hint) hint.textContent = '未配置远端仓库，已复制本地 CLI 命令';
+        return;
+      }
+      var title = '[horizon-log:' + kind + '] ' + (text || '');
+      var body = 'Tags: ' + tags + '\n\n<!-- 来自 ' + dt + ' 手机晚报随手记，直接点 Submit new issue 即可自动同步入库 -->';
+      var url = 'https://github.com/' + repo + '/issues/new?labels=horizon-log&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+      window.open(url, '_blank', 'noopener');
+      if (hint) hint.textContent = '已唤起提交页，点绿色 Submit 即可入库';
+    }
+    function copyCliLog() {
+      var kind = document.getElementById('capKind').value || 'spark';
+      var text = (document.getElementById('capText').value || '在此填写吐槽或脑洞').trim().replace(/"/g, '\\"');
+      var tags = (document.getElementById('capTags').value || '').trim().replace(/"/g, '');
+      var cmd = 'python E:\\lbz\\horizon_briefing\\src\\cli.py log --kind ' + kind + (tags ? ' --tags "' + tags + '"' : '') + ' --text "' + text + '"';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd);
+      }
+      var hint = document.getElementById('capHint');
+      if (hint) hint.textContent = '已复制 CLI 命令';
+    }
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('horizon_draft_log') || 'null');
+        if (saved && saved.text) {
+          document.getElementById('capText').value = saved.text;
+          if (saved.tags) document.getElementById('capTags').value = saved.tags;
+          if (saved.kind) document.getElementById('capKind').value = saved.kind;
+        }
+      } catch (e) {}
+    })();
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('daily_reports_theme', next); } catch (e) {}
+      updateThemeUI(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, (doc.scrollTop / max) * 100) : 0;
+      document.getElementById("pbar").style.width = pct + "%";
+    });
+  </script>
+</body>
+</html>
