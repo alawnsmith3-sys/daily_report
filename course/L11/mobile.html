@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>L11｜高斯假设的破产——乘性散斑与重尾海杂波如何击穿标准线性卷积？ - 手机精读版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f3f4f6;
+      --header-bg: linear-gradient(135deg, #1e1b4b, #312e81);
+      --header-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --header-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --header-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.78;
+    }
+    a { color: var(--indigo); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 50; }
+    .progress-bar { height: 100%; width: 0%; background: var(--terra); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 3px solid var(--header-border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 19.5px; line-height: 1.4; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 76px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 15px;
+      margin-bottom: 12px;
+    }
+    .card.radar { background: var(--terra-soft); border-left: 4px solid var(--terra); }
+    .card.sandpit { border-left: 4px solid #4338ca; }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .card code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 0.88em;
+    }
+    .code-sandpit {
+      background: #18181b;
+      color: #f4f4f5;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      background: var(--soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    blockquote {
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 8px 8px 0;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .footer-nav a {
+      text-decoration: none;
+      color: var(--indigo);
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>第 11 / 45 讲 · 12 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <a href="pc.html">💻 电脑版</a>
+        <a href="../supplements.html">🔍 子刊</a>
+        <a href="../index.html">🏫 首页</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>第 11 讲：高斯假设的破产——乘性散斑与重尾海杂波如何击穿标准线性卷积？</h1>
+    <div style="font-size:13px;color:#e0e7ff;">模块二：物理世界与张量表征——电磁信号统计、复数相位与流形错配</div>
+  </header>
+
+  <main class="container">
+    
+    <section class="card ">
+      <h2>【上期回扣 · 30 秒揭秘】</h2>
+      <div><p>全帧平均功率仍为 <span class="math-inline">$0.9\times\frac{4}{9} + 0.1\times 6 = \mathbf{1}$</span>（<span class="math-inline">$0\text{ dB}$</span>），均方噪底锚点丝毫未变！但 <span class="math-inline">$10\%$</span> 破碎浪峰区（<span class="math-inline">$\tau_2 = 6$</span>）条件虚警率飙至 <span class="math-inline">$e^{-6\ln 10 / 6} = \mathbf{0.1}$</span>（波谷项 <span class="math-inline">$\approx 0$</span>），全帧虚警率从 <span class="math-inline">$10^{-6}$</span> 暴涨一万倍至 <span class="math-inline">$\mathbf{10^{-2}}$</span>，<span class="math-inline">$1000\times 1000$</span> 帧当场炸出 <strong><span class="math-inline">$\mathbf{10,000}$</span> 个雪花虚警</strong>！即便锁死平均功率，乘性重尾杂波照样能击穿标准线性卷积。</p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【案发现场 · 诡异现象】</h2>
+      <div><p>做海面小目标（小艇、浮标、潜望镜）检测时，团队常在合成复高斯杂波（幅度瑞利、功率指数分布）上训练 <code>Conv2d + BN + ReLU</code>，离线在 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 下检出率达 <span class="math-inline">$99\%$</span>。可一跑 4~5 级高海况、低擦地角（<span class="math-inline">$&lt;5^\circ$</span>）高分辨实测海杂波，哪怕前端已用局部均值对齐背景功率，热力图仍全屏炸满高置信度“雪花虚警”！盲目调 <code>Focal Loss</code>、加正则或叠深残差块，虚警刚压住，同信杂比真目标也一并团灭。<strong>真凶不在分类头欠拟合，而在高分辨海杂波早已背叛加性高斯假设——乘性纹理与孤立海尖峰直接击穿了线性卷积的二阶矩防线。</strong></p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【白板拆解 · 第一性原理】</h2>
+      <div><p>先钉死分贝量纲：复回波幅度 <span class="math-inline">$A = |z|$</span>、功率 <span class="math-inline">$P = |z|^2 = A^2$</span>，相对平均杂波功率 <span class="math-inline">$\mu = \mathbb{E}[P]$</span> 的信杂比按<strong>线性功率比</strong>计为 <span class="math-inline">$10\log_{10}(P/\mu)$</span>，等价于<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}(A/\sqrt{\mu})$</span>。标准卷积默认噪声“加性、同方差、轻尾高斯”，高分辨海杂波却从根上推翻这三条公理：</p>
+<ol>
+<li>
+<p><strong>中心极限定理失效与复合高斯乘性模型（SIRV）</strong>
+   低分辨单元含海量独立微散射体，由 <strong>【严格数学定理】中心极限定理</strong> 收敛为 <span class="math-inline">$z \sim \mathcal{CN}(0, \mu)$</span>，功率呈轻尾指数衰减 <span class="math-inline">$e^{-\gamma/\mu}$</span>。但米级高分辨、低擦地角海面单格散射体骤减，且受长浪遮蔽与浪峰破碎调制。在 <strong>【带快慢双尺度分离前提的复合高斯球不变随机向量（SIRV）模型】</strong> 下，<span class="math-inline">$L$</span> 维局部复回波写作：
+   <div class="math-block">$$
+\mathbf{z} = \sqrt{\tau}\,\mathbf{g}, \qquad \mathbf{g} \sim \mathcal{CN}(\mathbf{0},\; \mathbf{M})
+$$</div>
+   <span class="math-inline">$\mathbf{g}$</span>（<span class="math-inline">$[\mathbf{M}]_{ii}=1$</span>）为毫秒级去相关的<strong>快变乘性散斑（Speckle）</strong>；<span class="math-inline">$\tau &gt; 0$</span> 为秒级、十米级起伏的<strong>慢变功率纹理（Texture）</strong>，构成慢纹理对快散斑的<strong>乘性随机调制</strong>。</p>
+</li>
+<li>
+<p><strong>重尾 K 分布矩爆炸与线性卷积的“尺度穿透”</strong>
+   设纹理 <span class="math-inline">$\tau \sim \operatorname{Gamma}(\nu,\; \nu/\mu)$</span>（均值 <span class="math-inline">$\mu$</span>，形状参数 <span class="math-inline">$\nu &gt; 0$</span> 越小海况越恶劣）。由 <strong>【严格数学定理】复合伽马-高斯积分与矩恒等式</strong>，幅度 <span class="math-inline">$|z|$</span> 服从<strong>K 分布</strong>，二阶归一化功率矩与尾部概率为：
+   <div class="math-block">$$
+\frac{\mathbb{E}[P^2]}{(\mathbb{E}[P])^2} = 2\!\left(1 + \frac{1}{\nu}\right), \qquad \mathbb{P}(P &gt; \gamma) = \frac{2}{\Gamma(\nu)}\!\left(\frac{\nu\gamma}{\mu}\right)^{\nu/2} K_\nu\!\left(2\sqrt{\frac{\nu\gamma}{\mu}}\right)
+$$</div>
+   相比瑞利杂波（<span class="math-inline">$\nu\to\infty$</span> 矩比恒为 <span class="math-inline">$2$</span>），<span class="math-inline">$\nu=0.5$</span> 时矩比暴增至 <span class="math-inline">$6$</span>，尾部退化为含修正贝塞尔函数 <span class="math-inline">$K_\nu$</span> 的<strong>亚指数重尾</strong>（亦常按 <strong>【工程经验启发律】</strong> 用 <span class="math-inline">$\beta &lt; 1$</span> 的 <code>Weibull</code> 分布拟合）。对局部窗口施以任意线性卷积核 <span class="math-inline">$\mathbf{w}$</span>：
+   <div class="math-block">$$
+y = \mathbf{w}^H \mathbf{z} = \sqrt{\tau}\,\big(\mathbf{w}^H \mathbf{g}\big)
+$$</div>
+   在 <span class="math-inline">$3\times 3$</span> 小核跨度内慢纹理 <span class="math-inline">$\tau$</span> 近似恒定，<strong>空间线性加权无法抵消乘性因子 <span class="math-inline">$\sqrt{\tau}$</span></strong>！<span class="math-inline">$\sqrt{\tau}$</span> 原封不动穿透卷积核，令 <span class="math-inline">$|y|^2$</span> 维持同一重尾形状参数 <span class="math-inline">$\nu$</span>；瑞利集（<span class="math-inline">$\tau\equiv 1$</span>）上学出的固定偏置 <span class="math-inline">$b$</span> 与 <code>BN</code> 冻结方差遇 <span class="math-inline">$\tau \gg 1$</span> 浪峰必成片误报。</p>
+</li>
+<li>
+<p><strong>两条正统解耦机理：对数同态增稳 vs 白化球投影</strong>
+   - <strong>非相参功率域（同态解耦）</strong>：回扣第 7 讲，取对数化乘为加：<span class="math-inline">$\ln P = \ln\tau + \ln|g|^2$</span>。由 <strong>【严格数学定理】标准指数分布对数矩性质</strong>，<span class="math-inline">$\ln|g|^2$</span> 均值恒为 <span class="math-inline">$-\gamma_{\text{Euler}} \approx -0.5772$</span>，<strong>方差恒为 <span class="math-inline">$\pi^2/6 \approx 1.6449$</span>（独立于 <span class="math-inline">$\tau$</span>）</strong>，局部滤除慢变 <span class="math-inline">$\ln\tau$</span> 即可稳住方差。
+   - <strong>相参复向量域（纹理约分）</strong>：在 <strong>【带窗口内 <span class="math-inline">$\tau$</span> 恒定且协方差 <span class="math-inline">$\mathbf{M}$</span> 已知前提的球不变检测严格推论】</strong> 下，归一化匹配滤波（<code>NMF</code>）统计量为：
+     <div class="math-block">$$
+T(\mathbf{z}) = \frac{|\mathbf{s}^H \mathbf{M}^{-1}\mathbf{z}|^2}{(\mathbf{s}^H \mathbf{M}^{-1}\mathbf{s})(\mathbf{z}^H \mathbf{M}^{-1}\mathbf{z})} \in [0, 1]
+$$</div>
+     随机纹理 <span class="math-inline">$\tau$</span> 分子分母<strong>严格约消</strong>（<span class="math-inline">$T(\sqrt{\tau}\mathbf{g}) \equiv T(\mathbf{g})$</span>），仅量白化复超球面夹角余弦平方，对任意重尾纹理严格恒虚警！</p>
+</li>
+</ol></div>
+    </section>
+    
+    <section class="card sandpit">
+      <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+      <div><p>用两套正向与反向双向闭合的心算算例，定量算清重尾虚警爆炸与超球面投影约消慢变纹理的微观物理账本：</p>
+<ol>
+<li><strong>沙盘一（同为 <span class="math-inline">$0\text{ dB}$</span> 平均功率，<span class="math-inline">$\nu=0.5$</span> 重尾击穿门限 <span class="math-inline">$5213$</span> 倍）</strong>：
+   设平均杂波功率 <span class="math-inline">$\mu = 1$</span>（<span class="math-inline">$0\text{ dB}$</span>）。瑞利杂波锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 需功率门限 <span class="math-inline">$\gamma_0 = 6\ln 10 \approx \mathbf{13.82}$</span>（<span class="math-inline">$\mathbf{+11.40\text{ dB}}$</span>）。换成 <span class="math-inline">$\nu = 0.5$</span> 的高海况 K 分布，代入精确恒等式 <span class="math-inline">$K_{1/2}(x) = \sqrt{\frac{\pi}{2x}}e^{-x}$</span> 与 <span class="math-inline">$\Gamma(1/2)=\sqrt{\pi}$</span>，尾部严格化简为初等闭式 <span class="math-inline">$\mathbb{P}(P&gt;\gamma) = e^{-\sqrt{2\gamma}}$</span>（反向积分核验：<span class="math-inline">$\int_0^\infty e^{-\sqrt{2\gamma}}\,d\gamma = 1 = \mu$</span>，二阶功率矩 <span class="math-inline">$\mathbb{E}[P^2]=6$</span> 严格闭合）。若沿用瑞利门限 <span class="math-inline">$\gamma_0 = 13.82$</span>，实测虚警率飙至 <span class="math-inline">$e^{-\sqrt{12\ln 10}} \approx e^{-5.2565} \approx \mathbf{5.21\times 10^{-3}}$</span>（暴涨 <strong><span class="math-inline">$5213$</span> 倍</strong>）；若硬抬固定全局门限压回 <span class="math-inline">$10^{-6}$</span> 则需 <span class="math-inline">$\gamma_K = 18(\ln 10)^2 \approx \mathbf{95.43}$</span>（<span class="math-inline">$\mathbf{+19.80\text{ dB}}$</span>），白白损失 <strong><span class="math-inline">$8.39\text{ dB}$</span></strong> 弱目标检测灵敏度！</li>
+<li><strong>沙盘二（双脉冲切片 <span class="math-inline">$\mathbf{z}\in\mathbb{C}^2$</span>：标准线性核失明 vs 球投影一剑封喉）</strong>：
+   设白散斑协方差 <span class="math-inline">$\mathbf{M}=I_2$</span>，相参目标导向矢量 <span class="math-inline">$\mathbf{s}=[1, 1]^T$</span>，归一化线性卷积核 <span class="math-inline">$\mathbf{w} = \frac{1}{\sqrt{2}}[1, 1]^T$</span>，配固定激活偏置 <code>b = 4</code>（对应输出功率门限 <span class="math-inline">$16$</span>）。对比 <span class="math-inline">$+12.04\text{ dB}$</span> 相参弱目标 <span class="math-inline">$\mathbf{z}_{\text{tgt}} = [4, 4]^T$</span>（单点功率 <span class="math-inline">$16$</span>）与破碎浪峰 <span class="math-inline">$\tau=16$</span> 调制的瞬态海尖峰 <span class="math-inline">$\mathbf{z}_{\text{spike}} = \sqrt{16}\,[2, 0]^T = [8, 0]^T$</span>（单点峰值功率 <span class="math-inline">$64$</span>，高达 <span class="math-inline">$+18.06\text{ dB}$</span>）：
+   - <strong>标准 <code>Conv + ReLU(|w^H z| - 4)</code></strong>：两者线性内积模同为 <span class="math-inline">$\frac{4+4}{\sqrt{2}} = \frac{8+0}{\sqrt{2}} = 4\sqrt{2} \approx \mathbf{5.66}$</span>（输出功率皆为 <strong><span class="math-inline">$32$</span></strong>），经 <code>ReLU</code> 后同吐 <strong><span class="math-inline">$+1.66$</span></strong>，标准线性核彻底失明！
+   - <strong>球投影归一化 <span class="math-inline">$T(\mathbf{z}) = \frac{|\mathbf{w}^H\mathbf{z}|^2}{\|\mathbf{z}\|_2^2}$</span></strong>：真目标得 <span class="math-inline">$32/32 = \mathbf{1.00}$</span>（向量夹角 <span class="math-inline">$0^\circ$</span>）；海尖峰被自身能量分母 <span class="math-inline">$\|\mathbf{z}\|_2^2 = 64$</span> 压回 <span class="math-inline">$32/64 = \mathbf{0.50}$</span>（反向核验 <span class="math-inline">$\cos^2 45^\circ = 0.50$</span> 且任意浪峰纹理 <span class="math-inline">$\tau$</span> 严格对消），取方向门限 <span class="math-inline">$0.85$</span> 即零损留目标、一剑斩尖峰！</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">【沙盘1: μ=1(0dB) 同功率下尾部裂变】         【沙盘2: z_tgt=[4,4]^T vs 海尖峰 z_spike=√16·[2,0]^T=[8,0]^T】
+ 瑞利 P&gt;γ: exp(-γ)    ─γ=13.82(+11.40dB)─&gt; Pfa = 1.00e-6   路径A 线性核 ReLU(|w^H z|-4): 5.66-4 = +1.66 vs +1.66 (完全同分失明!)
+ K(ν=0.5): exp(-√(2γ))─γ=13.82(+11.40dB)─&gt; Pfa = 5.21e-3!  路径B 球投影 |w^H z|^2/||z||^2: 32/32 = 1.00 vs 32/64 = 0.50 (约消τ斩虚警!)
+   └─ 硬抬固定门限保 Pfa=1e-6 需 γ=95.43 (+19.80dB, 亏 8.39dB!)</code></pre></p></div>
+    </section>
+    
+    <section class="card radar">
+      <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+      <div><p>为何视觉网络默认加性高斯噪声与 <code>Conv + BN + ReLU</code> 稳如磐石，一遇高分辨海杂波就崩盘？</p>
+<ol>
+<li><strong>自然图像的“万级非相参光子积分 + 加性轻尾 + 多像素拓扑”护城河</strong>：
+   常规曝光下 <code>CMOS</code> 单像素汇集 <span class="math-inline">$10^3\sim 10^4$</span> 个<strong>非相参光子</strong>，无相参干涉引发的 <span class="math-inline">$20\text{ dB}$</span> 乘性散斑闪烁，泊松散粒噪声极快收敛于轻尾高斯（超额峰度 <span class="math-inline">$\approx 0$</span>）。一次 <span class="math-inline">$3\times 3$</span> 均值卷积即令加性噪声方差降 <span class="math-inline">$9$</span> 倍，超 <span class="math-inline">$5\sigma$</span> 孤立噪点概率仅 <span class="math-inline">$\sim 3\times 10^{-7}$</span>；且视觉目标横跨数十至数百像素、具丰富轮廓拓扑，绝不会与单像素毛刺混淆。</li>
+<li><strong>高分辨雷达的“分辨率反噬 + 海尖峰与点目标空间同构”死局</strong>：
+   - <strong>带宽越宽，高斯越破产</strong>：带宽从 <span class="math-inline">$5\text{ MHz}$</span> 扩至 <span class="math-inline">$300\text{ MHz}$</span>（距离格从 <span class="math-inline">$30\text{ m}$</span> 缩至 <span class="math-inline">$0.5\text{ m}$</span>），单格面积骤缩 <span class="math-inline">$60$</span> 倍！破碎浪舌独占单格，令 K 分布形状参数从 <span class="math-inline">$\nu &gt; 10$</span> 跌至 <span class="math-inline">$\nu \in [0.1, 0.5]$</span>，频发高出背景 <span class="math-inline">$+15\sim +25\text{ dB}$</span> 的<strong>海尖峰（Sea Spikes）</strong>。
+   - <strong>单帧空域形态高度同构</strong>：远场小艇同样仅占 <span class="math-inline">$1\sim 2$</span> 格，单帧幅度剖面与孤立海尖峰皆呈系统冲激响应包络，单帧空域 <code>Conv2d</code> 在统计上无从可分！须联合<strong>对数同态/球投影纹理脱敏</strong>、<strong>慢时间多脉冲多普勒谱宽</strong>与<strong>多帧运动学航迹寿命</strong>协同破局。</li>
+</ol></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【老司机排障清单 & 30 秒思考题】</h2>
+      <div><p><strong>工程排查动作</strong>：
+1. <strong>高海况虚警暴增</strong>：查杂波功率 <code>CCDF</code> 半对数图与矩比 <span class="math-inline">$\widehat{\mathbb{E}[P^2]}/(\widehat{\mathbb{E}[P]})^2$</span> → 曲线上翘且矩比 <span class="math-inline">$\gg 2$</span> → 注入 <code>K/复合高斯</code> 重尾训练并加纹理归一化。
+2. <strong><code>BN</code>/固定偏置跨海况雪崩</strong>：高海况首层激活率飙十倍 → 冻结方差被 <span class="math-inline">$\tau$</span> 击穿 → 功率转对数做局部均值中心化（散斑方差恒 <span class="math-inline">$\pi^2/6$</span>），复支路改白化球投影。
+3. <strong>压尖峰致弱目标漏检</strong>：单帧空域压虚警时召回跳水 → 单帧形态同构不可分 → 升维输入慢时间多脉冲 <code>I/Q</code> 或多帧序列解耦。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>扩宽带宽至 <span class="math-inline">$B$</span> 后，理想矩形频谱脉压按 <span class="math-inline">$\Delta\tau = \frac{1}{2B}$</span> 过采样输出距离幅度剖面 <span class="math-inline">$|h(\tau)| = \left|\frac{\sin(\pi B\tau)}{\pi B\tau}\right|$</span>。训练 <code>1×3</code> 检测核时仅峰值格 <span class="math-inline">$k=0$</span> 标 <code>1</code>，第一零点及以外（<span class="math-inline">$|k|\ge 2$</span>）硬标 <code>0</code>。当闯入主瓣信杂比 <strong><code>+35 dB</code></strong> 的强船（门限 <code>+12 dB</code>）时，距中心左右各 <strong><code>3</code> 格</strong>（<span class="math-inline">$\tau = \pm\frac{3}{2B}$</span>）处为何稳定报出两个高置信度“假目标”，且信杂比达多少 <code>dB</code>？（答案下期揭晓！）</p>
+</blockquote></div>
+    </section>
+    
+
+    
+
+    <div class="footer-nav">
+      <a href="../L10/mobile.html">← 上一讲</a>
+      <a href="../L12/mobile.html">下一讲 →</a>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, (doc.scrollTop / max) * 100) : 0;
+      document.getElementById("pbar").style.width = pct + "%";
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
