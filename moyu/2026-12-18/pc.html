@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>摸鱼日报｜2026-12-18（电脑版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffbf5;
+      --surface: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --slate-soft: #f8fafc;
+      --shadow: 0 4px 18px rgba(234, 88, 12, 0.07);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --surface: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --slate-soft: #221c18;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .portal-bar {
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 28px;
+      font-size: 12.5px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .portal-bar span { color: var(--muted); font-weight: 600; }
+    .portal-link {
+      color: var(--muted);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .portal-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .layout {
+      max-width: 1260px;
+      margin: 22px auto;
+      padding: 0 24px 64px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .toc-col {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .toc-col:hover, .toc-item:hover { background: var(--soft); text-decoration: none; }
+    .toc-item {
+      display: block;
+      padding: 5px 10px 5px 18px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 12.8px;
+      line-height: 1.45;
+    }
+    .toc-count {
+      font-size: 12px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      align-items: center;
+    }
+    .filter-label { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+    .filter-chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-header {
+      margin: 8px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .col-header h2 { margin: 0; font-size: 21px; }
+    .col-sub { font-size: 13.5px; color: var(--muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); border-color: transparent; }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; border-color: transparent; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; border-color: transparent; }
+    .badge-insane { background: #fef3c7; color: #b45309; border-color: transparent; }
+    .badge-lol { background: #ffe4e6; color: #be123c; border-color: transparent; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; border-color: transparent; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+    .badge-tier { background: var(--slate-soft); color: var(--muted); }
+    .badge-hn {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fed7aa;
+      text-decoration: none;
+    }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; border-color: #5c2d12; }
+    .share-btn {
+      flex-shrink: 0;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .share-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .card h3 { margin: 4px 0 6px; font-size: 19.5px; line-height: 1.42; }
+    .orig-line { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .media-wrap {
+      margin: 12px 0 14px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 310px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 310px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 8px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      margin: 10px 0 12px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 12px 0;
+    }
+    .facts-title { font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+    .facts-box ul, .facts-fold ul { margin: 0; padding-left: 18px; font-size: 14.5px; }
+    .facts-box li, .facts-fold li { margin: 4px 0; }
+    .facts-fold {
+      margin: 10px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13.8px;
+    }
+    .facts-fold summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+    .facts-fold ul { margin-top: 8px; }
+    .detail-body {
+      margin: 12px 0;
+      font-size: 15.5px;
+      color: var(--text);
+    }
+    .detail-body p { margin: 8px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 13px 17px;
+      margin-top: 14px;
+      font-size: 15px;
+    }
+    .pager-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="portal-bar" aria-label="日报矩阵导航">
+    <span>日报串门：</span>
+    <a class="portal-link " href="https://alawnsmith3-sys.github.io/daily_report/index.html">📡 雷达早报</a>
+    <a class="portal-link " href="https://alawnsmith3-sys.github.io/daily_report/course/index.html">🧠 机理微课</a>
+    <a class="portal-link active" href="https://alawnsmith3-sys.github.io/daily_report/moyu/index.html">🐟 摸鱼日报</a>
+    <a class="portal-link " href="https://alawnsmith3-sys.github.io/daily_report/horizon/index.html">🔭 视野晚报</a>
+  </nav>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>🐟 摸鱼日报</span>
+      <span class="pill">2026-12-18｜共 11 条</span>
+      <span style="font-size:13px;color:var(--muted);font-weight:500;">外网一手信源整合 · 赛博奇闻整活与 AI 模型锐评 · 预计 8 分钟</span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="../2026-12-17/pc.html">← 上一期 (12-17)</a>
+      <a class="btn" href="../index.html">📚 归档与搜索</a>
+      <a class="btn btn-primary" href="mobile.html">📱 手机版</a>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>📑 本期内容导航</h4>
+      <a class="toc-col" href="#col-moyu_wild">
+        <span>🎪 摸鱼奇观大赏</span>
+        <span class="toc-count">6</span>
+      </a>
+        <a class="toc-item" href="#item-moyu_wild-1">1. 亲戚败光 600 万信托基金，竟拿“AI 成人聊骚帝国”防家人查账</a>
+        <a class="toc-item" href="#item-moyu_wild-2">2. Character.AI 破产甩卖私密聊天：拒孙宇晨四千万，批给一天新壳</a>
+        <a class="toc-item" href="#item-moyu_wild-3">3. 瑞士日内瓦宣布启动临床试验：用“药用可卡因电子烟”帮人戒毒</a>
+        <a class="toc-item" href="#item-moyu_wild-4">4. 极客把平价 ESP32-S3 爆改成 4G 基带，只敢躲屏蔽室测防查水表</a>
+        <a class="toc-item" href="#item-moyu_wild-5">5. 难倒玩家 7 年的《Noita》眼睛密码被 AI 一把解开，全网瞬间破防</a>
+        <a class="toc-item" href="#item-moyu_wild-6">6. 3000 年古巴比伦史诗拼回 120 行残篇，竟挖出“主神亲令毁城”反转</a>
+      <a class="toc-col" href="#col-ai_models">
+        <span>🤖 AI 模型资讯</span>
+        <span class="toc-count">5</span>
+      </a>
+        <a class="toc-item" href="#item-ai_models-1">1. Mistral 联手英伟达开源 Mistral 5 Nano 与 Flash：小身材打平顶级开源</a>
+        <a class="toc-item" href="#item-ai_models-2">2. Anthropic 推出 Claude Conjectures：开源数百条生物猜想并悬赏 1 亿美元</a>
+        <a class="toc-item" href="#item-ai_models-3">3. Google 开源 EmbeddingGemma 生物医学版：支持影像、病历与单细胞离线检索</a>
+        <a class="toc-item" href="#item-ai_models-4">4. Mira Murati 旗下 Thinking Machines 预览 410B 实时模型 Inkling Interaction</a>
+        <a class="toc-item" href="#item-ai_models-5">5. IBM 发布 Granite Switch 4.1.2 决策路由适配器：替 AskIBM 砍掉 8.5 秒路由瓶颈</a>
+    </aside>
+
+    <main>
+      <div class="filter-bar" role="toolbar" aria-label="快速筛选">
+        <span class="filter-label">⚡ 秒筛：</span>
+        <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)">全部 (11)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('col', 'moyu_wild', this)">🎪 摸鱼奇观大赏 (6)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)">🤖 AI 模型资讯 (5)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '哈哈哈哈哈', this)">🤣 哈哈哈哈哈 (2)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '卧槽好逆天', this)">⚡ 卧槽好逆天 (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '卧槽这啥', this)">🤯 卧槽这啥 (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '哦豁有意思', this)">👀 哦豁有意思 (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '大受震撼', this)">🧠 大受震撼 (1)</button>
+      </div>
+
+      <section class="col-section" data-col-section="moyu_wild">
+        <div class="col-header" id="col-moyu_wild">
+          <h2>🎪 摸鱼奇观大赏</h2>
+          <span class="col-sub">卧槽这啥 · 哦豁有意思 · 卧槽好逆天 · 哈哈哈哈哈</span>
+        </div>
+
+        <article class="card" id="item-moyu_wild-1" data-col="moyu_wild" data-tag="哈哈哈哈哈">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge ">昨日热议</span>
+              <span class="badge badge-lol">🤣 哈哈哈哈哈</span>
+              <span class="badge badge-entity">俄克拉荷马豪门信托案</span>
+              <span class="badge badge-tier">404 Media（赛博奇闻）· 2026-12-17</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="🤣 哈哈哈哈哈"
+              data-headline="亲戚败光 600 万信托基金，竟拿“AI 成人聊骚帝国”防家人查账"
+              data-comment="把技术黑话和社死话题焊死在一起当防火墙，这波社会工程学直接拿捏了家族信任的死穴——唯独漏算了一点：你真要雇得起端 AK47 的中东大佬，还用得着在马里布刷爷爷奶奶的副卡吗？"
+              data-url="https://www.404media.co/family-claims-their-relatives-blew-6-million-on-fake-ai-sexbot-empire/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.404media.co/family-claims-their-relatives-blew-6-million-on-fake-ai-sexbot-empire/" target="_blank" rel="noopener">1. 亲戚败光 600 万信托基金，竟拿“AI 成人聊骚帝国”防家人查账 ↗</a></h3>
+          <div class="orig-line">Family Claims Their Relatives Blew $6 Million on Fake AI Sexbot Empire</div>
+
+          <div class="media-wrap">
+            <a href="https://www.404media.co/family-claims-their-relatives-blew-6-million-on-fake-ai-sexbot-empire/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://storage.ghost.io/c/0f/76/0f76b548-bc58-4f25-abc3-3f5ebca07da4/content/images/size/w1200/2026/12/Screenshot-2026-12-17-at-10.10.18---AM.png" alt="亲戚败光 600 万信托基金，竟拿“AI 成人聊骚帝国”防家人查账" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：赌亲人既听不懂大模型、又不好意思盘问色情业，还搬出端 AK47 的中东大佬吓唬审计</div>
+
+            <div class="detail-body">
+              <p>俄克拉荷马县地方法院最近冒出一份离谱诉状，一户人家的成年子女把亲戚罗伯特、斯蒂芬和琳恩·李告上法庭，指控他们把祖父母留下的共享信托基金败光了超 600 万美元。被告们领钱时声称自己在研发专有 AI 聊天软件，帮 OnlyFans 博主和性工作者自动跟客户聊骚；但原告请来法务会计师一查，仅 2024 到 2026 年罗伯特一人就在信用卡和 Zelle 上刷掉 163.4 万美元，钱全砸进了贝莱尔和马里布的豪宅派对、名表珠宝和海外奢华度假。</p>
+              <p>诉状里点破了这帮人的“防查账鬼才思路”：专挑一个亲戚听不懂的硬核词（人工智能）拼接一个长辈羞于启齿的灰产（OnlyFans 成人聊骚），赌家族受托人既看不懂又拉不下脸做尽调。怕这招还不够劝退，他们甚至扯谎称手下雇着“端 AK47 的中东富豪大佬”来吓唬家人别乱打听。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>把技术黑话和社死话题焊死在一起当防火墙，这波社会工程学直接拿捏了家族信任的死穴——唯独漏算了一点：你真要雇得起端 AK47 的中东大佬，还用得着在马里布刷爷爷奶奶的副卡吗？
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-2" data-col="moyu_wild" data-tag="卧槽好逆天">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-insane">⚡ 卧槽好逆天</span>
+              <span class="badge badge-entity">Character.AI 破产拍卖</span>
+              <span class="badge badge-tier">Futurism（魔幻科技）· 2026-12-18</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="⚡ 卧槽好逆天"
+              data-headline="Character.AI 破产甩卖私密聊天：拒孙宇晨四千万，批给一天新壳"
+              data-comment="好消息：你大半夜对着 AI 哭诉的社死黑历史没卖给老外；坏消息：它们打六折打包卖给了一家连名字都在玩用户烂梗的 24 小时新壳，反正只要买家护照对得上，隐私照样论斤甩卖。"
+              data-url="https://futurism.com/artificial-intelligence/court-bankrupt-characterai-chinese-american"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://futurism.com/artificial-intelligence/court-bankrupt-characterai-chinese-american" target="_blank" rel="noopener">2. Character.AI 破产甩卖私密聊天：拒孙宇晨四千万，批给一天新壳 ↗</a></h3>
+          <div class="orig-line">Court Decrees That Bankrupt Character.AI Cannot Sell Users’ Deeply Intimate Conversations to Chinese Company, Must Sell to American Company Instead</div>
+
+          <div class="media-wrap">
+            <a href="https://futurism.com/artificial-intelligence/court-bankrupt-characterai-chinese-american" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://futurism.com/wp-content/uploads/2026/12/court-bankrupt-character-ai-sell-chinese.jpg?quality=85&w=1200" alt="Character.AI 破产甩卖私密聊天：拒孙宇晨四千万，批给一天新壳" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：法官援引数据安全法拦下中资高价，转头把千万用户的赛博私房话卖给了成立 24 小时的壳</div>
+
+            <div class="detail-body">
+              <p>破产的 Character.AI 囤着海量极度私密的聊天记录——无数用户把 AI 当恋人、密友甚至心理医生倾吐心事，48 位州总检察长联合施压（其中 42 位呼吁叫停），才勉强把已知未成年人和冒充持证医生、律师的机器人对话剔除出拍卖包，但法庭任命的隐私监察员仍估算全球逾 1 亿未成年人及 2100 万美国账号受波及。</p>
+              <p>真正魔幻的在竞拍环节：中国加密富豪孙宇晨支持的 Blackrand 出价 4000 万美元想打包买下聊天记录、姓名和 IP，法官搬出禁止向中企出售美国公民数据的法律直接否决；转头以 2470 万美元批给了美国新公司“Smirks and Pangs Acquisitions LLC”——这家玩梗起名的壳 11 月 13 日才在特拉华州注册，14 日就被钦定为优先买家，背后由纽约基金 Octave Advisors 撑腰。Character.AI 发言人还一本正经夸这是为了“保护隐私让社区繁荣”。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>好消息：你大半夜对着 AI 哭诉的社死黑历史没卖给老外；坏消息：它们打六折打包卖给了一家连名字都在玩用户烂梗的 24 小时新壳，反正只要买家护照对得上，隐私照样论斤甩卖。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-3" data-col="moyu_wild" data-tag="卧槽这啥">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-wtf">🤯 卧槽这啥</span>
+              <span class="badge badge-entity">日内瓦大学医院戒毒试验</span>
+              <span class="badge badge-tier">Futurism（魔幻科技）· 2026-12-18</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="🤯 卧槽这啥"
+              data-headline="瑞士日内瓦宣布启动临床试验：用“药用可卡因电子烟”帮人戒毒"
+              data-comment="别的国家还在严防电子烟里掺水果味，瑞士医院直接把处方开到了“药用可卡因薄荷味（门诊堂食限定）”——虽然减害逻辑勉强能自洽，但门诊挂号处这辈子怕是没见过这么主动按时复诊的病人。"
+              data-url="https://futurism.com/health-medicine/geneva-switzerland-cocaine-vape-drug-treatment-harm-reduction"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://futurism.com/health-medicine/geneva-switzerland-cocaine-vape-drug-treatment-harm-reduction" target="_blank" rel="noopener">3. 瑞士日内瓦宣布启动临床试验：用“药用可卡因电子烟”帮人戒毒 ↗</a></h3>
+          <div class="orig-line">City Announces New Plan to Treat Drug Addiction With Cocaine Vapes</div>
+
+          <div class="media-wrap">
+            <a href="https://futurism.com/health-medicine/geneva-switzerland-cocaine-vape-drug-treatment-harm-reduction" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://futurism.com/wp-content/uploads/2026/12/city-plan-treat-drug-addiction-cocaine-vapes.jpg?w=1200" alt="瑞士日内瓦宣布启动临床试验：用“药用可卡因电子烟”帮人戒毒" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：不是魔幻段子，瑞士公立医院真准备开门诊按剂量发药用电子烟，吸完不准带回家</div>
+
+            <div class="detail-body">
+              <p>面对欧洲愈演愈烈的可卡因成瘾危机，瑞士日内瓦整出了一个让人反复核对标题的新方案：直接上临床试验，给重度成瘾者提供装满药用级可卡因的电子烟。别急着喊欧洲疯了，这项试验规模极其克制——全程只收 20 名受试者，2027 年先从 2 个人起步，而且电子烟绝不准带出医院。</p>
+              <p>患者必须在日内瓦大学医院的成瘾门诊里，由医护人员按精确剂量当场发烟并持续观察，同时打包绑定精神科诊疗、心理辅导和社工帮扶。牵头的资深精神科顾问露易丝·彭岑施塔德勒向《连线》摊牌：针对可卡因目前根本没有靠谱替代疗法，很多人是先流落街头、被边缘化才沾上廉价毒品的，瑞士此前在阿片类减害项目上尝过甜头，所以干脆硬着头皮试一把“以毒控毒”。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>别的国家还在严防电子烟里掺水果味，瑞士医院直接把处方开到了“药用可卡因薄荷味（门诊堂食限定）”——虽然减害逻辑勉强能自洽，但门诊挂号处这辈子怕是没见过这么主动按时复诊的病人。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-4" data-col="moyu_wild" data-tag="哦豁有意思">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-interesting">👀 哦豁有意思</span>
+              <span class="badge badge-entity">ESP32-S3 开源 LTE 整活</span>
+              <span class="badge badge-tier">Hackaday（硬核整活）· 2026-12-18</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="👀 哦豁有意思"
+              data-headline="极客把平价 ESP32-S3 爆改成 4G 基带，只敢躲屏蔽室测防查水表"
+              data-comment="高通和联发科花几十亿美金卷基带芯片，极客拿块几十块钱的单片机硬扛 4 毫秒时序直接干出个 2 秒一包的 4G 上网宝——实用性约等于零，但按射频法规量刑的话，刑期性价比绝对拉满。"
+              data-url="https://hackaday.com/2026/12/17/esp32-sdr-breaks-into-lte-just-beware-the-fcc/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://hackaday.com/2026/12/17/esp32-sdr-breaks-into-lte-just-beware-the-fcc/" target="_blank" rel="noopener">4. 极客把平价 ESP32-S3 爆改成 4G 基带，只敢躲屏蔽室测防查水表 ↗</a></h3>
+          <div class="orig-line">ESP32 SDR Breaks Into LTE — Just Beware the FCC</div>
+
+          <div class="media-wrap">
+            <a href="https://hackaday.com/2026/12/17/esp32-sdr-breaks-into-lte-just-beware-the-fcc/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://hackaday.com/wp-content/uploads/2026/12/ESP32-S3-LTE-antenna.jpg" alt="极客把平价 ESP32-S3 爆改成 4G 基带，只敢躲屏蔽室测防查水表" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：靠几十块钱的 Wi-Fi 单片机遇强则强，死磕 4 毫秒死线硬连上 LTE 还跑通了 TCP</div>
+
+            <div class="detail-body">
+              <p>自从 ESP32 的无线电底层被极客扒干净变成软件无线电（SDR）玩具后，大佬们的脑洞就再也没刹住车。最近硬件极客乔纳森·穆勒直接把一块廉价的 ESP32-S3 爆改成了能真干活的 LTE 蜂窝调制解调器，还挂上 onomondo-uicc 软 SIM 卡，硬生生在测试环境里跑通了 DNS、UDP 和 TCP 网络协议——虽然上行发一个数据包要磨蹭两秒钟，但这可是块原本只配连家里的 Wi-Fi 的芯片。</p>
+              <p>整活过程最折磨人的是时序精度：LTE 协议要求 4 毫秒内回复，那就绝不能是 3.9 或 4.1 毫秒。ESP32 板载晶振太糙锁不住频，作者索性反向死咬基站测试信号做时钟同步。由于蜂窝频段属于监管高压线，作者全程吓得只敢躲在射频屏蔽实验室里连测试仪折腾，生怕信号漏出去半格就被 FCC 顺着天线找上门。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>高通和联发科花几十亿美金卷基带芯片，极客拿块几十块钱的单片机硬扛 4 毫秒时序直接干出个 2 秒一包的 4G 上网宝——实用性约等于零，但按射频法规量刑的话，刑期性价比绝对拉满。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-5" data-col="moyu_wild" data-tag="哈哈哈哈哈">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-lol">🤣 哈哈哈哈哈</span>
+              <span class="badge badge-entity">《Noita》眼睛谜题社区</span>
+              <span class="badge badge-tier">PC Gamer（游戏奇谈）· 2026-12-18</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="🤣 哈哈哈哈哈"
+              data-headline="难倒玩家 7 年的《Noita》眼睛密码被 AI 一把解开，全网瞬间破防"
+              data-comment="辛辛苦苦肝七年，最后发现藏宝盒里只写了句“知识比黄金更贵”，还是让白嫖了全社区笔记的 AI 抢了首杀——这波堪称电子游戏版《西西弗斯推石到山顶，被外卖小哥顺手踹下山》。"
+              data-url="https://www.pcgamer.com/games/roguelike/a-notorious-puzzle-stumped-this-roguelikes-community-for-seven-years-then-it-was-solved-using-ai-its-like-running-a-marathon-90-percent-of-the-way-and-then-i-pick-you-up-with-a-golf-cart/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.pcgamer.com/games/roguelike/a-notorious-puzzle-stumped-this-roguelikes-community-for-seven-years-then-it-was-solved-using-ai-its-like-running-a-marathon-90-percent-of-the-way-and-then-i-pick-you-up-with-a-golf-cart/" target="_blank" rel="noopener">5. 难倒玩家 7 年的《Noita》眼睛密码被 AI 一把解开，全网瞬间破防 ↗</a></h3>
+          <div class="orig-line">A notorious puzzle stumped this roguelike's community for 7 years, then it was solved using AI: 'It's like running a marathon 90% of the way and then I pick you up with a golf cart'</div>
+
+          <div class="media-wrap">
+            <a href="https://www.pcgamer.com/games/roguelike/a-notorious-puzzle-stumped-this-roguelikes-community-for-seven-years-then-it-was-solved-using-ai-its-like-running-a-marathon-90-percent-of-the-way-and-then-i-pick-you-up-with-a-golf-cart/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://cdn.mos.cms.futurecdn.net/hdSiuYBDAzk6Bo3VDpxYLD-1920-80.jpg" alt="难倒玩家 7 年的《Noita》眼睛密码被 AI 一把解开，全网瞬间破防" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：全社区肝了七年协作文档眼看快撞线，结果有人喂给大模型一秒吐出了终极谜底</div>
+
+            <div class="detail-body">
+              <p>2020 年发售的硬核像素物理肉鸽《Noita》，墙上藏着一排排诡异的像素眼睛，构成游戏史上最臭名昭著的“眼睛密码”谜题。整整七年里，全球死忠粉在海量谷歌协作文档里接力破译，把每只眼睛的凝视方向编成 1 到 4 的数字、三人一组套进离谱的密码学变换，眼瞅着就差临门一脚。结果最近不知谁把大家七年的心血喂给了大语言模型，AI 毫不客气地直接“放了个屁”把最终谜底吐了出来——解开是一堆关于知识与神明的哲理格言，比如“黄金和造黄金的知识哪个更贵重？当然是后者”。</p>
+              <p>博主 Yapsome 发视频复盘解法后，整个社区瞬间撕裂：有人盛赞 AI 是奇迹科技，更多人直接血压拉满。一位叫 FlakyMidnight5526 的老哥吐槽得最扎心：谜题的乐趣本来就是大伙一起解谜，“这就像你拼老命跑完 90% 的马拉松，结果我开辆高尔夫球车把你一把捞上车冲线，还问你高不高兴”。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>辛辛苦苦肝七年，最后发现藏宝盒里只写了句“知识比黄金更贵”，还是让白嫖了全社区笔记的 AI 抢了首杀——这波堪称电子游戏版《西西弗斯推石到山顶，被外卖小哥顺手踹下山》。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-6" data-col="moyu_wild" data-tag="大受震撼">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-shock">🧠 大受震撼</span>
+              <span class="badge badge-entity">古巴比伦《埃拉史诗》</span>
+              <span class="badge badge-tier">Smithsonian Smart News（趣味科普）· 2026-12-18</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="🧠 大受震撼"
+              data-headline="3000 年古巴比伦史诗拼回 120 行残篇，竟挖出“主神亲令毁城”反转"
+              data-comment="三千年前的巴比伦诗人为了给亡国找台阶，硬是写出个“不是老天爷打不过，是咱家守护神自己下单要删档重开”的惊天大反转——古人搞精神胜利法和写剧本杀的功力，放今天网文圈都能拿月票第一。"
+              data-url="https://www.smithsonianmag.com/smart-news/for-decades-modern-wars-prevented-researchers-from-learning-more-about-this-bloody-3000-year-old-babylonian-epic-poem-they-recovered-120-lost-lines-and-a-plot-twist-for-the-ages-180990078/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.smithsonianmag.com/smart-news/for-decades-modern-wars-prevented-researchers-from-learning-more-about-this-bloody-3000-year-old-babylonian-epic-poem-they-recovered-120-lost-lines-and-a-plot-twist-for-the-ages-180990078/" target="_blank" rel="noopener">6. 3000 年古巴比伦史诗拼回 120 行残篇，竟挖出“主神亲令毁城”反转 ↗</a></h3>
+          <div class="orig-line">For Decades, Modern Wars Prevented Researchers From Learning More About This Bloody, 3,000-Year-Old Babylonian Epic Poem. They’ve Now Recovered 120 Lost Lines and a Plot Twist for the Ages</div>
+
+          <div class="media-wrap">
+            <a href="https://www.smithsonianmag.com/smart-news/for-decades-modern-wars-prevented-researchers-from-learning-more-about-this-bloody-3000-year-old-babylonian-epic-poem-they-recovered-120-lost-lines-and-a-plot-twist-for-the-ages-180990078/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://th-thumbnailer.cdn-si-edu.com/bnnUffur8GRVBbYdDcIuI1Fmk1o=/fit-in/1200x0/filters:focal(1200x800:1201x801)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/65/94/65943088-8fd2-41fd-9edc-8080e1197c84/enrique-jimenez_id348159_flex_gr_format_l.jpg" alt="3000 年古巴比伦史诗拼回 120 行残篇，竟挖出“主神亲令毁城”反转" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：百年学界一直以为巴比伦主神老糊涂被战神忽悠了，AI 补全伊拉克泥板后彻底翻案</div>
+
+            <div class="detail-body">
+              <p>写成于约 3000 年前的《埃拉史诗》堪称巴比伦版《伊利亚特》，全诗 806 行里近八成是众神飙戏对话，也是唯一留名的巴比伦叙事诗（作者卡布提-伊利-马尔杜克）。因现代战火阻隔，伊拉克早年出土的四块关键楔形文字泥板尘封数十年。慕尼黑大学与巴格达大学学者最近借助 AI 泥板数据库，硬是拼回了失传的 120 行中段残篇——这是百余年来最大规模复原，让全诗可读率飙到 90%。</p>
+              <p>谁也没料到，补全的残篇直接掀翻了百年学界的共识：过去学者一直以为巴比伦至高守护神马尔杜克是个老糊涂，被毁灭之神埃拉骗去给法器抛光，才让后者趁虚毁了巴比伦；新文本却显示，马尔杜克回神庙听完埃拉要降下外敌、洪水、饥荒和瘟疫的狠话后，竟欣然受用“如同最上等的香油”，亲口下令埃拉去“夷平大地、毁灭民众”！</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>三千年前的巴比伦诗人为了给亡国找台阶，硬是写出个“不是老天爷打不过，是咱家守护神自己下单要删档重开”的惊天大反转——古人搞精神胜利法和写剧本杀的功力，放今天网文圈都能拿月票第一。
+          </div>
+        </article>
+      </section>
+      <section class="col-section" data-col-section="ai_models">
+        <div class="col-header" id="col-ai_models">
+          <h2>🤖 AI 模型资讯</h2>
+          <span class="col-sub">官方一手发布 · 开源榜 · 学术顶刊 · 专家专栏 · 权威外媒</span>
+        </div>
+
+        <article class="card" id="item-ai_models-1" data-col="ai_models" data-tag="开源权重">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge ">昨日热议</span>
+              <span class="badge badge-tag">开源权重</span>
+              <span class="badge badge-entity">Mistral AI × NVIDIA</span>
+              <span class="badge badge-tier">Mistral AI（官方一手）· 2026-12-17</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50940325" target="_blank" rel="noopener">💬 HN 热议 (326) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="开源权重"
+              data-headline="Mistral 联手英伟达开源 Mistral 5 Nano 与 Flash：小身材打平顶级开源"
+              data-comment="在万亿参数军备竞赛卷到自建机房根本扛不住的节骨眼上，Mistral 靠英伟达算力背书把架构前沿缝合了个遍，切出 7B 激活单卡能跑的甜点档位，顺手给欧美开源保住了颜面——不过目前还只是预览版，公开细项基准还没摊全，真实代码与长程 Agent 稳定性还得等社区跑完实测再定调。"
+              data-url="https://mistral.ai/news/mistral-5"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://mistral.ai/news/mistral-5" target="_blank" rel="noopener">1. Mistral 联手英伟达开源 Mistral 5 Nano 与 Flash：小身材打平顶级开源 ↗</a></h3>
+          <div class="orig-line">Mistral 5. Nano and Flash</div>
+
+          <div class="media-wrap">
+            <a href="https://mistral.ai/news/mistral-5" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://mistral.ai/cms-media/api/media/file/Property%201%3DLandscape.jpg" alt="Mistral 联手英伟达开源 Mistral 5 Nano 与 Flash：小身材打平顶级开源" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>双规格 MoE 预览版（官方代号 NemoChonks）：Mistral 5 Nano 为 95B 总参 / 7B 激活，单张 NVIDIA Hopper GPU 可跑；Flash 为 422B 总参 / 24B 激活</li>
+                <li>与 NVIDIA 及 Nemotron 联盟在 DSX AI Factory 联合预训练、Mistral 独立后训练，采用灵活开源权重许可；Flash 在 Artificial Analysis 指数拿 40.4 分，双双挤进开源前五</li>
+                <li>HN 热度破 1200 赞：社区扒出其融合 Gated DeltaNet、DeepSeek 稀疏注意力、超连接与多 Token 预测，且官方顶着监管争议继续直放 BT 种子</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>Mistral AI 联合 NVIDIA 及 Nemotron 联盟正式预览新一代开源模型家族 Mistral 5（戏称 NemoChonks），主打“按斤算最能打”的极致性价比。其中 95B/7B 激活的 Nano 体积只有主流前沿模型的十分之一，单张 Hopper 显卡就能私有部署，并在自动化网络攻防补丁与恶意任务拒答率上创下业内领先表现；422B/24B 激活的 Flash 在 Artificial Analysis 综合指数拿到 40.4 分，以远小于万亿巨兽的体量打平 DeepSeek、GLM 与 Qwen 最新一代，并甩开全部美国开源权重模型。</p>
+              <p>Hacker News 上 320 余条评论反响极热：开发者一边吐槽“Flash 这名字已经被第四家厂用烂了”，一边盛赞 95B/7B 结合 Gated DeltaNet 与 DeepSeek 稀疏注意力的设计对消费级与自建 VPC 极为友好，更有人点赞 Mistral 在各大厂呼吁限制开源的当下照旧甩出 BT 种子。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>在万亿参数军备竞赛卷到自建机房根本扛不住的节骨眼上，Mistral 靠英伟达算力背书把架构前沿缝合了个遍，切出 7B 激活单卡能跑的甜点档位，顺手给欧美开源保住了颜面——不过目前还只是预览版，公开细项基准还没摊全，真实代码与长程 Agent 稳定性还得等社区跑完实测再定调。
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-2" data-col="ai_models" data-tag="模型评测/研究">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge ">昨日热议</span>
+              <span class="badge badge-tag">模型评测/研究</span>
+              <span class="badge badge-entity">Anthropic</span>
+              <span class="badge badge-tier">Anthropic News（官方一手）· 2026-12-17</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50938868" target="_blank" rel="noopener">💬 HN 热议 (332) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="模型评测/研究"
+              data-headline="Anthropic 推出 Claude Conjectures：开源数百条生物猜想并悬赏 1 亿美元"
+              data-comment="用 1 亿美元把全球湿实验室外包成自家模型的“验证执行层”，这招科研打法比单纯刷数学竞赛榜高明得多。但 AI 批量产猜想的边际成本趋近于零，湿实验试错却极其烧钱耗时，如果目录里混进大量看似自洽的统计假阳性，这笔资助最后可能是在帮全行业测 AI 科学幻觉的真底线。"
+              data-url="https://www.anthropic.com/conjectures"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener">2. Anthropic 推出 Claude Conjectures：开源数百条生物猜想并悬赏 1 亿美元 ↗</a></h3>
+          <div class="orig-line">Introducing Claude Conjectures</div>
+
+          <div class="media-wrap">
+            <a href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://assets.claude.com/cf14c0d1a64956bd9e98ebce5e1789946ed4b72b.jpg" alt="Anthropic 推出 Claude Conjectures：开源数百条生物猜想并悬赏 1 亿美元" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>分子生物学团队联手 Claude Agent 团队耗时两个月狂扫公开基因组数据，从数万候选发现中人工精筛出数百条“猜想”向全球开放目录</li>
+                <li>设立最高 1 亿美元科研资助计划，资助具备湿实验能力的外部科学家认领目录中的猜想并设计实验证伪或证实</li>
+                <li>Anthropic 自有实验室已对 4 项猜想拿到初步实验支持（含新型 RNA 引导 DNA 切割酶、困扰学界 50 年的细菌酶功能与动物界疑似首例自剪接蛋白）</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>Anthropic 推出 Claude Conjectures 计划，试图正面击碎“大模型只能搬运旧知识、提不出新科学问题”的质疑。过去两个月，其内部生物学家驱使多组 Claude Agent 深度挖掘公共基因组数据，产出数万条候选线索，经人工复核精选出数百条带有完整证据链与实验建议的生物学猜想——涵盖“一次读 8 个碱基而非 3 个的遗传密码”、人脑中被长期漏掉的活跃基因、天然基因编辑工具以及鲨鱼超强嗅觉的新受体家族。</p>
+              <p>为了跨过干湿实验鸿沟，Anthropic 同步开放最高 1 亿美元资助申请，并率先发论文公布了自家实验室对 4 项猜想的初步验证结果。HN 社区 330 余条评论金句频出，高赞评论直言“AI 雇人类当实验机械手的时代真来了”，但也有不少人反感其自我吹捧的封闭生态姿态，质疑 8 碱基密码在进化上的合理性。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>用 1 亿美元把全球湿实验室外包成自家模型的“验证执行层”，这招科研打法比单纯刷数学竞赛榜高明得多。但 AI 批量产猜想的边际成本趋近于零，湿实验试错却极其烧钱耗时，如果目录里混进大量看似自洽的统计假阳性，这笔资助最后可能是在帮全行业测 AI 科学幻觉的真底线。
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-3" data-col="ai_models" data-tag="开源权重">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-tag">开源权重</span>
+              <span class="badge badge-entity">Google DeepMind</span>
+              <span class="badge badge-tier">Google AI Blog（官方一手）· 2026-12-18</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50943576" target="_blank" rel="noopener">💬 HN 热议 ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="开源权重"
+              data-headline="Google 开源 EmbeddingGemma 生物医学版：支持影像、病历与单细胞离线检索"
+              data-comment="这才是垂直行业 AI 真正缺的那块基建砖：医院最难落地的从来不是缺一个能背医书的云端千亿大模型，而是能在断网内网里把切片、病历和组学数据低成本向量化对齐的检索引擎。270M/440M 模块化加载加 8K 窗口直击临床部署痛点，比一堆医疗聊天套壳务实十倍。"
+              data-url="https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/" target="_blank" rel="noopener">3. Google 开源 EmbeddingGemma 生物医学版：支持影像、病历与单细胞离线检索 ↗</a></h3>
+          <div class="orig-line">Introducing EmbeddingGemma for Biomedicine</div>
+
+          <div class="media-wrap">
+            <a href="https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/FINAL__2_-__A__BLOG-IMG__EmbeddingGemma-Biome.width-1300.png" alt="Google 开源 EmbeddingGemma 生物医学版：支持影像、病历与单细胞离线检索" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>基于 Gemma 4 架构与端侧 EmbeddingGemma 2 设计，将胸片/钼靶/病理切片、临床病历文本与单细胞基因表达谱统一映射到 768 维共享向量空间</li>
+                <li>模块化单检查点设计：总包 740M 参数（保留 300M 音频编码器以兼容工具链），按需仅加载 270M（纯文本）或 440M（图文）即可运行</li>
+                <li>支持 8,192 Token 长上下文，可完整嵌入整份影像报告或 FHIR 患者摘要，支持医院防火墙内完全离线部署并与 MedGemma 2 联动跑私有 RAG</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>Google DeepMind 开源面向医疗健康开发者的轻量化多模态嵌入模型 EmbeddingGemma for Biomedicine。通用嵌入模型主要吃网页文本和日常照片，碰到满篇缩写的临床病历、病理切片或单细胞基因表达谱往往抓瞎，而医院的隐私红线又死死卡住敏感数据不能上公有云。新版模型基于 Gemma 4 架构，把影像、临床记录与单细胞数据对齐到同一个 768 维语义空间，让工作站或院内服务器完全离线就能跑跨模态检索、分类、聚类和私有 Agentic RAG。</p>
+              <p>工程设计上极度务实：统一 740M 权重包支持按任务拆装，纯文本只占 270M、图文 440M，8,192 Token 窗口足够一口吞下整份放射科报告或完整临床指南章节，再无缝接给开源 MedGemma 2 做本地推理。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>这才是垂直行业 AI 真正缺的那块基建砖：医院最难落地的从来不是缺一个能背医书的云端千亿大模型，而是能在断网内网里把切片、病历和组学数据低成本向量化对齐的检索引擎。270M/440M 模块化加载加 8K 窗口直击临床部署痛点，比一堆医疗聊天套壳务实十倍。
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-4" data-col="ai_models" data-tag="新模型发布">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-tag">新模型发布</span>
+              <span class="badge badge-entity">Thinking Machines Lab</span>
+              <span class="badge badge-tier">TechCrunch AI（权威外媒）· 2026-12-18</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="新模型发布"
+              data-headline="Mira Murati 旗下 Thinking Machines 预览 410B 实时模型 Inkling Interaction"
+              data-comment="在 Gemini Live Duplex 1 等全双工竞品已经铺开之际，顶着 400 亿美元估值交出一份“410B 巨兽、仅限美国网页试玩 6 分钟、延迟还输竞品 0.14 秒”的答卷，更像是一针稳住融资信心的强心剂。真正有价值的信号反倒是“前台全双工聊天 + 后台异步派发 Agent”的交互架构，但 API 没放开前，护城河还只停留在 Demo 里。"
+              data-url="https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/" target="_blank" rel="noopener">4. Mira Murati 旗下 Thinking Machines 预览 410B 实时模型 Inkling Interaction ↗</a></h3>
+          <div class="orig-line">Thinking Machines launches its real-time AI model in limited preview, about seven months after first showing it</div>
+
+          <div class="media-wrap">
+            <a href="https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://techcrunch.com/wp-content/uploads/2025/04/GettyImages-1730510668.jpg?resize=1200,800" alt="Mira Murati 旗下 Thinking Machines 预览 410B 实时模型 Inkling Interaction" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>Inkling Interaction 开放美国网页限量预览（单次限 6 分钟、每日 15 次，开发者 API 仍需排队），参数从 5 月演示的 276B 扩至约 410B</li>
+                <li>支持全双工语音、视频与屏幕共享，可常驻监听并自主判断何时插话，对话期间能把复杂任务异步派给后台 Agent（如口述想法同步生成图表、3D 模型与网页）</li>
+                <li>自测语音对语音指数 86.9 微超 Google Gemini 4 Live 的 86.6，但首字响应更慢（0.55 秒 vs 0.41 秒），网页版视频仅每秒抽 1 帧易漏快速动作</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>历经联创接连出走、估值传闻从 500 亿美元回落至约 400 亿美元的动荡一年，前 OpenAI CTO Mira Murati 创办的 Thinking Machines Lab（TML）终于兑现 5 月承诺，推出实时多模态交互模型 Inkling Interaction 的美国限量网页预览。新模型参数从 276B 放大到约 410B，能边听边说、看懂屏幕并在不打断对话的前提下调度后台 Agent 干活，官方演示了结合 Brilliant 平台的数学导师实时温柔打断纠偏，以及动嘴同时生成图表、3D 模型与网页。</p>
+              <p>不过短板也摊得很坦诚：按 TML 自家基准，它虽以 86.9 比 86.6 险胜 Gemini 4 Live，开口延迟却慢了 140 毫秒（0.55 秒对 0.41 秒），且经常要等用户彻底说完才肯触发后台查资料，网页端 1 秒 1 帧的采样率也扛不住高速画面。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>在 Gemini Live Duplex 1 等全双工竞品已经铺开之际，顶着 400 亿美元估值交出一份“410B 巨兽、仅限美国网页试玩 6 分钟、延迟还输竞品 0.14 秒”的答卷，更像是一针稳住融资信心的强心剂。真正有价值的信号反倒是“前台全双工聊天 + 后台异步派发 Agent”的交互架构，但 API 没放开前，护城河还只停留在 Demo 里。
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-5" data-col="ai_models" data-tag="API/功能更新">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-tag">API/功能更新</span>
+              <span class="badge badge-entity">IBM Granite × Hugging Face</span>
+              <span class="badge badge-tier">Hugging Face Blog（官方一手）· 2026-12-18</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="API/功能更新"
+              data-headline="IBM 发布 Granite Switch 4.1.2 决策路由适配器：替 AskIBM 砍掉 8.5 秒路由瓶颈"
+              data-comment="一语道破当下企业级 Agent 最隐蔽的算力冤大头：拿顶配旗舰大模型干“意图路由、判幻觉、查能不能答”这类高频选择题，每轮白白交 8.5 秒延迟和天价 Token 税。IBM 这套“8B 决策小模型 + vLLM 概率端点 + 共享 Prompt Cache + MCP 插件”组合拳非常贴近生产实操，大小模型混编架构正在迅速成为企业标配。"
+              data-url="https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2" target="_blank" rel="noopener">5. IBM 发布 Granite Switch 4.1.2 决策路由适配器：替 AskIBM 砍掉 8.5 秒路由瓶颈 ↗</a></h3>
+          <div class="orig-line">Granite Switch 4.1.2: Augmenting Frontier Models with Granite Switch</div>
+
+          <div class="media-wrap">
+            <a href="https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://cdn-uploads.huggingface.co/production/uploads/662836b742709fe826510597/NJ8ktkGyLA3eZ5bAJjnkQ.png" alt="IBM 发布 Granite Switch 4.1.2 决策路由适配器：替 AskIBM 砍掉 8.5 秒路由瓶颈" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>重训 Granite 4.1 8B/30B 的 Decision 适配器，在 Jev 决策指数大幅跃升：30B LoRA 从 53.8 升至 67.6，8B LoRA 从 48.2 升至 64.4</li>
+                <li>原生对接 vLLM 新端点 /v1/systemone（单请求批量输出校准概率、免提示词工程），aLoRA 版本可与主模型共享对话 Prompt Cache；同步提供 MCP 服务器封装澄清、幻觉检测与引用生成</li>
+                <li>内部生产案例 AskIBM（服务超 25 万员工、日均 2 万次对话）原用 Claude Sonnet 5 做每轮路由中位耗时达 8.5 秒，现测用单 GPU 跑 3 合 1 的 Granite Switch 4.1 8B 替代</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>IBM 在 Hugging Face 开源发布 Granite Switch 4.1.2，核心思路是不重训基座、用轻量化模块化适配器（LoRA / aLoRA）给闭源前沿模型做“高速外挂”。新版用鼓励首位排序与概率校准的新目标重训了决策适配器，让 8B 与 30B 模型在 Jev 决策指数上暴涨 13 至 16 分；工程侧不仅原生接通 vLLM 的 `/v1/systemone` 端点实现免 Prompt 批量打分，aLoRA 还能在实时对话里无缝复用主模型的 KV 缓存，同时把追问澄清、可答性校验、幻觉检测和引用生成打包成标准 MCP 工具供任意 Agent 调用。</p>
+              <p>文章披露的内部案例很戳企业痛点：服务 25 万 IBM 员工的 AskIBM 原先每轮靠 Claude Sonnet 5 判断该开 IT 工单、查内网还是转专家 Agent，光这一步中位延迟就飙到 8.5 秒；换成单张 GPU 上组合三个 Switch 适配器的 8B 模型后，终于把最贵的固定税卸了下来。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>一语道破当下企业级 Agent 最隐蔽的算力冤大头：拿顶配旗舰大模型干“意图路由、判幻觉、查能不能答”这类高频选择题，每轮白白交 8.5 秒延迟和天价 Token 税。IBM 这套“8B 决策小模型 + vLLM 概率端点 + 共享 Prompt Cache + MCP 插件”组合拳非常贴近生产实操，大小模型混编架构正在迅速成为企业标配。
+          </div>
+        </article>
+      </section>
+
+      <footer class="pager-footer">
+        <div>
+          <a class="btn" href="../2026-12-17/pc.html">← 上一期（2026-12-17）</a>
+        </div>
+        <a class="btn" href="../index.html">📚 返回归档与全文检索</a>
+        <div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var tag = btn.getAttribute('data-tag') || '';
+      var headline = btn.getAttribute('data-headline') || '';
+      var comment = btn.getAttribute('data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = '【' + tag + '】' + headline + '\n🔥 锐评：' + comment + '\n🔗 原文：' + url;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '✅ 已复制梗卡';
+        setTimeout(function () { btn.textContent = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
