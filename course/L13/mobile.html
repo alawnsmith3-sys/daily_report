@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>L13｜点扩散函数（PSF）与辛格副瓣——为什么稀疏点目标从来不是孤立单像素？ - 手机精读版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f3f4f6;
+      --header-bg: linear-gradient(135deg, #1e1b4b, #312e81);
+      --header-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --header-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --header-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.78;
+    }
+    a { color: var(--indigo); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 50; }
+    .progress-bar { height: 100%; width: 0%; background: var(--terra); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 3px solid var(--header-border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 19.5px; line-height: 1.4; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 76px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 15px;
+      margin-bottom: 12px;
+    }
+    .card.radar { background: var(--terra-soft); border-left: 4px solid var(--terra); }
+    .card.sandpit { border-left: 4px solid #4338ca; }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .card code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 0.88em;
+    }
+    .code-sandpit {
+      background: #18181b;
+      color: #f4f4f5;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      background: var(--soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    blockquote {
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 8px 8px 0;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .footer-nav a {
+      text-decoration: none;
+      color: var(--indigo);
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>第 13 / 45 讲 · 12 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <a href="pc.html">💻 电脑版</a>
+        <a href="../supplements.html">🔍 子刊</a>
+        <a href="../index.html">🏫 首页</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>第 13 讲：点扩散函数（PSF）与辛格副瓣——为什么稀疏点目标从来不是孤立单像素？</h1>
+    <div style="font-size:13px;color:#e0e7ff;">模块二：物理世界与张量表征——电磁信号统计、复数相位与流形错配</div>
+  </header>
+
+  <main class="container">
+    
+    <section class="card ">
+      <h2>【上期回扣 · 30 秒揭秘】</h2>
+      <div><p>矩形频谱脉压响应为无限延伸的 <code>sinc</code> 函数，第一零点落在 <span class="math-inline">$k=\pm 2$</span>，而左右各 <code>3</code> 格（<span class="math-inline">$\tau=\pm\frac{3}{2B}$</span>）恰为第一副瓣格点，幅度衰减 <span class="math-inline">$\frac{2}{3\pi}\approx 0.2122$</span>，按线性幅度比计为 <span class="math-inline">$20\log_{10}\!\left(\frac{2}{3\pi}\right)\approx \mathbf{-13.46\text{ dB}}$</span>（连续真极值 <span class="math-inline">$-13.26\text{ dB}$</span>）。主瓣 <span class="math-inline">$+35\text{ dB}$</span> 强船在此留下 <span class="math-inline">$35 - 13.46 = \mathbf{+21.54\text{ dB}}$</span> 孤立尖峰，超出 <span class="math-inline">$+12\text{ dB}$</span> 门限达 <strong><span class="math-inline">$9.54\text{ dB}$</span></strong>！因 <span class="math-inline">$k=\pm 2$</span> 零陷隔断且 <code>1×3</code> 核半径仅 <code>1</code> 格（看不见 <code>3</code> 格外主瓣），加之训练时外围像素硬标 <code>0</code>，网络遂将其误报为两枚伴随假目标。</p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【案发现场 · 诡异现象】</h2>
+      <div><p>训练距离-多普勒（<code>RD</code>）或距离-正弦（<code>R-u</code>）稀疏点目标检测网时，常见做法是把仿真真值四舍五入到最近格点标 <code>1</code>，主瓣外围一律硬标 <code>0</code> 当纯背景负样本喂给 <code>UNet / CenterNet</code>。离线测 <span class="math-inline">$13\sim 20\text{ dB}$</span> 单目标集时 <code>F1</code> 高达 <span class="math-inline">$0.97$</span>；可一上外场遇 <span class="math-inline">$+50\text{ dB}$</span> 货轮或角反射器，强峰十字轴两侧每隔几格就成串炸出高置信度“伴随小艇”虚警！团队猛调 <code>Focal Loss</code>、难例挖掘或拉大 <code>NMS</code> 抑制半径，结果要么强目标副瓣照爆，要么真跟在大船旁的弱护航艇被一刀切杀。<strong>病根不在分类损失权重，而在把有限带宽孔径投射的无限延伸相参波包，当成了几何孤立的单像素点。</strong></p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【白板拆解 · 第一性原理】</h2>
+      <div><p>先锚定分贝量纲：复回波幅度 <span class="math-inline">$A = |z|$</span>、功率 <span class="math-inline">$P = |z|^2 = A^2$</span>，副瓣相对主瓣峰值 <span class="math-inline">$A_0$</span> 的衰减按<strong>线性幅度比</strong>计为 <span class="math-inline">$20\log_{10}(A/A_0)$</span>，严格等价于<strong>线性功率比</strong> <span class="math-inline">$10\log_{10}(P/P_0)$</span>。远场小艇几何尺寸远小于分辨单元，在物理空间确属狄拉克点源 <span class="math-inline">$\delta(\tau-\tau_0, u-u_0)$</span>；但雷达接收机只能在<strong>有限带宽 <span class="math-inline">$B$</span>、有限驻留时间 <span class="math-inline">$T_{\text{cpi}}$</span>、有限阵列孔径 <span class="math-inline">$D$</span></strong> 内截断采样电磁波：</p>
+<ol>
+<li>
+<p><strong>有限频域截断与无限空时延展（【严格数学定理】傅里叶紧支集对偶原理 / Paley-Wiener 推论）</strong>
+   非零函数及其傅里叶变换绝不可能同时具有有界紧支集。频域（或阵面波数域）乘上有限矩形截断窗 <span class="math-inline">$\operatorname{rect}(\cdot)$</span>，逆变换后的空时点扩散函数（<code>PSF</code>）支撑集必无限延伸至全轴——<strong>物理硬件的有限带宽与有限孔径，从数学根源上宣判了“孤立单像素点目标”不存在</strong>。</p>
+</li>
+<li>
+<p><strong>脉压与波束形成的辛格（<code>sinc</code>）族响应（【带理想平坦通带与远场窄带点源假设的近似推导】）</strong>
+   距离维矩形频谱 <span class="math-inline">$H(f) = \operatorname{rect}(f/B)$</span> 匹配滤波输出，与第 12 讲正弦空间 <span class="math-inline">$u=\sin\theta$</span> 下 <span class="math-inline">$N$</span> 元均匀线阵（总孔径 <span class="math-inline">$D=Nd$</span>）同权波束响应，具有严格同构的复 <code>PSF</code>：
+   <div class="math-block">$$
+h_{\text{range}}(\Delta\tau) = B\,\operatorname{sinc}(B\,\Delta\tau)\,e^{-j2\pi f_c \Delta\tau}, \qquad h_{\text{array}}(\Delta u) = \frac{\sin(\pi D\Delta u/\lambda)}{N\sin(\pi d\Delta u/\lambda)} \approx \operatorname{sinc}\!\left(\frac{D\,\Delta u}{\lambda}\right)
+$$</div>
+   其中 <span class="math-inline">$\operatorname{sinc}(x) \triangleq \frac{\sin(\pi x)}{\pi x}$</span>。公式锁死三条硬件边界：
+   - <strong>过采样缩不窄主瓣</strong>：瑞利主瓣零点半宽 <span class="math-inline">$\Delta\tau_0 = 1/B$</span>（或 <span class="math-inline">$\Delta u_0 = \lambda/D$</span>）唯由 <span class="math-inline">$B, D$</span> 决定；<code>ADC</code> 过采样或 <code>FFT</code> 补零仅加密单瓣内像素数，绝不会把波包缩成单像素。
+   - <strong><code>-13.26 dB</code> 副瓣死穴</strong>：包络按 <span class="math-inline">$(\pi|x|)^{-1}$</span> 缓慢代数衰减，第一副瓣极值点满足 <span class="math-inline">$\tan(\pi x_1)=\pi x_1$</span>（<span class="math-inline">$x_1\approx 1.4303$</span>），幅度比 <span class="math-inline">$|\operatorname{sinc}(x_1)| = |\cos(\pi x_1)| \approx 0.2172$</span>（<span class="math-inline">$-13.26\text{ dB}$</span>），功率比 <span class="math-inline">$0.2172^2 \approx 0.0472$</span>（同为 <span class="math-inline">$-13.26\text{ dB}$</span>）。即便按 <strong>【工程经验启发律】</strong> 加 <code>Hamming</code> 窗将副瓣压至 <span class="math-inline">$-42.7\text{ dB}$</span>（代价为主瓣展宽约 <span class="math-inline">$1.47$</span> 倍、相参信噪比失配损耗 <span class="math-inline">$-1.34\text{ dB}$</span>），遇 <span class="math-inline">$+70\text{ dB}$</span> 强散射体时副瓣仍高出 <span class="math-inline">$0\text{ dB}$</span> 噪底 <span class="math-inline">$+27.3\text{ dB}$</span>！</p>
+</li>
+<li>
+<p><strong>破局唯一指纹：确定性复幅相耦合（回扣第 8 讲）</strong>
+   两枚真独立目标初相随机无关；而单目标主副瓣由<strong>同一复散射系数 <span class="math-inline">$\alpha = |\alpha|e^{j\varphi_0}$</span></strong> 刚性驱动——第一副瓣区间 <span class="math-inline">$\operatorname{sinc}(x) &lt; 0$</span> 自带严格 <strong><span class="math-inline">$e^{j\pi} = -1$</span>（<span class="math-inline">$180^\circ$</span> 反相翻转）</strong>，亚像素偏移亦锁定相邻格幅度比与相位斜率。一旦前端取模 <span class="math-inline">$|z|$</span> 丢弃相位，再用小核配外围硬 <code>0</code> 标签：弱目标训练时副瓣埋入噪底，强目标测试时浮出的 <span class="math-inline">$+20\text{ dB}$</span> 副瓣局部峰与独立弱目标幅度完全同构，必炸虚警！</p>
+</li>
+</ol></div>
+    </section>
+    
+    <section class="card sandpit">
+      <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+      <div><p>在两倍过采样网格 <span class="math-inline">$\Delta\tau = \frac{1}{2B}$</span>（离散基带核 <span class="math-inline">$h[k]=\operatorname{sinc}(k/2)$</span>，背景噪声标准差 <span class="math-inline">$\sigma=1$</span> 即 <span class="math-inline">$0\text{ dB}$</span>，检测幅度门限 <span class="math-inline">$\gamma_A = 4$</span> 即 <span class="math-inline">$+12.04\text{ dB}$</span>）上，做两组正向反向双向闭合的心算验算：</p>
+<ol>
+<li><strong>沙盘一（硬标签在主瓣肩部与跨格处的梯度自残）</strong>：
+   - 格点对齐（<span class="math-inline">$\delta=0$</span>）：中心峰值 <span class="math-inline">$h[0]=1$</span>，紧邻主瓣肩部 <span class="math-inline">$h[\pm 1] = \operatorname{sinc}(0.5) = \frac{2}{\pi} \approx \mathbf{0.6366}$</span>（<span class="math-inline">$-3.92\text{ dB}$</span>，功率仍占主瓣峰值的 <span class="math-inline">$(2/\pi)^2 \approx 40.5\%$</span>），第一零点 <span class="math-inline">$h[\pm 2]=0$</span>，第一副瓣 <span class="math-inline">$h[\pm 3]=-\frac{2}{3\pi}\approx \mathbf{-0.2122}$</span>（<span class="math-inline">$-13.46\text{ dB}$</span> 且严格反相）。把仍携四成主瓣能量的肩部像素 <span class="math-inline">$k=\pm 1$</span> 硬标为负样本 <code>0</code>，直接逼迫卷积核在主瓣陡坡自相残杀。
+   - 跨格居中（亚像素偏移 <span class="math-inline">$\delta=+0.5$</span> 格）：相邻两格 <span class="math-inline">$k=0, 1$</span> 距真值皆为 <span class="math-inline">$\frac{1}{4B}$</span>，双格幅度完全对称分裂为 <span class="math-inline">$\operatorname{sinc}(0.25) = \frac{2\sqrt{2}}{\pi} \approx \mathbf{0.9003}$</span>（各跌 <span class="math-inline">$-0.91\text{ dB}$</span>，反向核验 <span class="math-inline">$\frac{\pi}{2\sqrt{2}}\times 0.9003 = 1.000$</span>）；四舍五入给等高双峰硬贴相反标签 <code>(1, 0)</code>，当场制造同分布输入反方向梯度的内部对冲！</li>
+<li><strong>沙盘二（强船 <span class="math-inline">$\alpha_1=50$</span> 伴随正交弱艇 <span class="math-inline">$\alpha_2=+j\,6$</span>：丢相位漏检 vs 复消去双赢）</strong>：
+   <span class="math-inline">$k=0$</span> 处强船 <span class="math-inline">$\alpha_1=50$</span>（<span class="math-inline">$+33.98\text{ dB}$</span>）在 <span class="math-inline">$k=3$</span> 投下确定性复副瓣 <span class="math-inline">$s_3 = 50\times(-\frac{2}{3\pi}) \approx \mathbf{-10.61}$</span>（<span class="math-inline">$+20.51\text{ dB}$</span>，分贝核验 <span class="math-inline">$33.98 - 13.46 = 20.52\text{ dB}$</span>）。
+   - <strong>纯强船场景（<span class="math-inline">$z_3 = -10.61$</span>）</strong>：窄感受野核只看幅度 <span class="math-inline">$|z_3|=10.61 &gt; 4$</span> <strong>必报假目标</strong>；复数 <code>PSF</code> 相参消去 <span class="math-inline">$r_3 = z_3 - z_0(-\frac{2}{3\pi}) = \mathbf{0} &lt; 4$</span>，<strong>副瓣虚警彻底清零</strong>。
+   - <strong>叠加 <span class="math-inline">$k=3$</span> 处真弱护航艇 <span class="math-inline">$\alpha_2 = +j\,6$</span>（<span class="math-inline">$+15.56\text{ dB}$</span>）</strong>：复合复观测 <span class="math-inline">$z_3 = -10.61 + j\,6$</span>（模值 <span class="math-inline">$\sqrt{10.61^2+6^2}\approx \mathbf{12.19}$</span>）。若前端先取模再做实数消去，残差 <span class="math-inline">$|z_3|-|s_3| = 12.19 - 10.61 = \mathbf{1.58} &lt; 4$</span>，<strong>丢弃相位直接把真弱护航艇砍到漏检</strong>；而保留复数相参消去得 <span class="math-inline">$r_3 = (-10.61+j\,6)-(-10.61) = \mathbf{+j\,6}$</span>，残差模 <span class="math-inline">$|r_3|=\mathbf{6} &gt; 4$</span>（反向闭合核验 <span class="math-inline">$+j\,6 + (-10.61) = z_3$</span>），<strong>副瓣归零且真弱艇毫发无损检出</strong>！</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">【沙盘1: 2x过采样 sinc 波包与跨格分裂】              【沙盘2: k=3 复合回波 z3 = -10.61(副瓣) + j6(真弱艇)】
+ δ=0 格点值: k=-3    -2   -1     0    +1   +2    +3    路径A 窄核只看幅度 |z3|=12.19&gt;4 (纯强船10.61&gt;4亦必误报!)
+            -0.212   0  +0.637  1.0 +0.637  0  -0.212  路径B 丢相位实数减 |z3|-|s3| = 12.19-10.61 = 1.58 &lt; 4 (真艇漏检!)
+              ▲反相副瓣    ▲肩部40.5%功率硬标0自残!    路径C 复PSF相参消去 z3 - z0·h[3] = +j6 -&gt; |r3|=6 &gt; 4 (零虚警稳检!)
+ δ=+0.5跨格: k=0 与 k=1 等高分裂为 0.9003 (-0.91dB) -&gt; 硬标(1,0)梯度直接对冲!</code></pre></p></div>
+    </section>
+    
+    <section class="card radar">
+      <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+      <div><p>为何视觉检测标孤立中心点或边界框天经地义，照搬到雷达点目标却成灾？</p>
+<ol>
+<li><strong>自然图像的“亚像素艾里斑 + 非相参面源遮挡 + <code>48 dB</code> 量化截断”三重护城河</strong>：
+   可见光 <span class="math-inline">$\lambda\approx 0.55\,\mu\text{m}$</span> 配 <span class="math-inline">$F/2.8$</span> 镜头时，光学衍射艾里斑半径 <span class="math-inline">$1.22\lambda F_\# \approx \mathbf{1.88\,\mu\text{m}}$</span>，与 <code>CMOS</code> 像素尺寸相当；且日常物体是横跨数十至数百像素的<strong>非相参漫反射连续面源</strong>（前物物理遮挡后物，光强非负相加无相位干涉）。加之 <code>8-bit</code> 图像动态范围上限仅 <span class="math-inline">$20\log_{10}(255)\approx \mathbf{48.13\text{ dB}}$</span>，镜头残余旁瓣跌破 <span class="math-inline">$-40\text{ dB}$</span> 即落入 <code>1 LSB</code> 量化死区，图像亮斑边缘<strong>就是</strong>物体真实几何边界。</li>
+<li><strong>雷达图像的“波长大五万倍 + 系统传递函数投影 + <code>80 dB</code> 托出副瓣”现实</strong>：
+   <span class="math-inline">$\text{X}$</span> 波段波长（<span class="math-inline">$\sim 3\text{ cm}$</span>）比可见光大 <strong><span class="math-inline">$5.5\times 10^4$</span> 倍</strong>，远场百米外小目标皆为亚像素点源；<code>RD / R-u</code> 图上绵延十余格的十字亮斑，<strong>绝非目标长成十字形，而是雷达系统传递函数 <span class="math-inline">$H(f, u)$</span> 的逆傅里叶物理投影</strong>！在 <span class="math-inline">$60\sim 100\text{ dB}$</span> 动态范围（第 10 讲）下，<span class="math-inline">$+65\text{ dB}$</span> 大船经 <span class="math-inline">$-35\text{ dB}$</span> 加窗后十字副瓣仍高达 <strong><span class="math-inline">$+30\text{ dB}$</span></strong>。因此雷达建模必须双端改造：<strong>标签端</strong>弃用单格硬 <code>0/1</code>，改用匹配系统窗的主瓣软核、肩部 <code>Ignore</code> 忽略带与亚像素残差 <span class="math-inline">$(\Delta\tau, \Delta u)$</span> 回归；<strong>网络端</strong>保留复数 <code>I/Q</code>（第 8 讲），采用跨多阶副瓣的轴向十字分离大核（<code>1×K</code> 与 <code>K×1</code>）或嵌入已知物理字典 <span class="math-inline">$\mathbf{H}$</span> 的深度展开层（<code>Unfolded ISTA / CLEAN</code>）相参剥离副瓣。</li>
+</ol></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【老司机排障清单 & 30 秒思考题】</h2>
+      <div><p><strong>工程排查动作</strong>：
+1. <strong>强目标轴向等距成串虚警</strong>：间距锁死在 <span class="math-inline">$\pm\frac{1.43}{B}$</span> 或 <span class="math-inline">$\pm\frac{1.43\lambda}{D}$</span> 且基带反相 → <code>sinc</code> 副瓣误报 → 保 <code>I/Q</code> 相位，换十字大核或已知 <code>PSF</code> 展开消去层。
+2. <strong>跨格移动置信度闪烁</strong>：亚像素偏移 <span class="math-inline">$|\delta|\approx 0.5$</span> 时召回跳水 → 跨格双峰分裂冲突 → 改主瓣软标签 + 肩部 <code>Ignore</code> 带 + 亚像素偏移回归。
+3. <strong>重度加窗后弱目标掉点</strong>：检出限恶化 <span class="math-inline">$1.5\sim 2.5\text{ dB}$</span> → 加窗失配损耗 → 前端保轻窗复输出，后端相参剥离强峰副瓣。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>剥离副瓣后，单格纯噪声服从 <span class="math-inline">$z\mid H_0 \sim \mathcal{CN}(0, 1)$</span>（功率 <span class="math-inline">$P=|z|^2$</span> 密度 <span class="math-inline">$p_0(P)=e^{-P}$</span>）。同事按上帝坐标往训练集强塞 <strong><code>0 dB</code> 瑞利起伏点目标</strong>（<span class="math-inline">$z\mid H_1 \sim \mathcal{CN}(0, 2)$</span>，<span class="math-inline">$p_1(P)=\frac{1}{2}e^{-P/2}$</span>）并硬标 <code>1</code>。试算：① 在 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 门限下，多少比例的 <code>0 dB</code> 真目标落入门限以下？② 按似然比 <span class="math-inline">$\Lambda(P)=p_1(P)/p_0(P)=1$</span> 划分，多少比例的 <code>0 dB</code> 真目标落入 <span class="math-inline">$\Lambda(P)&lt;1$</span> 区，等先验贝叶斯最小错误率是多少？（答案下期揭晓！）</p>
+</blockquote></div>
+    </section>
+    
+
+    
+
+    <div class="footer-nav">
+      <a href="../L12/mobile.html">← 上一讲</a>
+      <a href="../index.html">🏫 课程总首页</a>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, (doc.scrollTop / max) * 100) : 0;
+      document.getElementById("pbar").style.width = pct + "%";
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
