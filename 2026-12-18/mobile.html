@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>雷达日报 2026-12-18｜手机竖屏版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm-soft: #fff7ed;
+      --warm: #c2410c;
+      --warm-border: #fed7aa;
+      --green-soft: #f0fdf4;
+      --green: #15803d;
+      --header-bg: linear-gradient(135deg, #1d4ed8, #2563eb);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --card: #131a27;
+      --soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm-soft: #2a1d14;
+      --warm: #f09c5a;
+      --warm-border: #5a3822;
+      --green-soft: #12281e;
+      --green: #58c987;
+      --header-bg: linear-gradient(135deg, #111c33, #172747);
+      --nav-bg: rgba(19, 26, 39, 0.94);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); }
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 60;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s ease-out;
+    }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      opacity: 0.92;
+      margin-bottom: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px 92px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge {
+      font-size: 12.5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .badge-gray {
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .box-blue {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-warm {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-green {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .fig-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--card);
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .fig-card { background: var(--soft); }
+    .fig-card img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    [data-theme="dark"] .fig-card img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .fig-cap { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+    .mermaid-scroll {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    [data-theme="dark"] .mermaid-scroll { background: var(--soft); }
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin: 10px 0 6px;
+      font-size: 1.08em;
+      line-height: 1.85;
+    }
+    .math-scroll .katex-display { margin: 0.15em 0; }
+    .scroll-hint {
+      display: none;
+      text-align: center;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .formula-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .formula-meaning {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 15px;
+      margin: 8px 0;
+      line-height: 1.65;
+    }
+    .sym-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+    .sym-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 1.04em;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .sym-desc { font-size: 15px; color: var(--text); line-height: 1.6; }
+    .m-step-card {
+      background: var(--card);
+      border: 1px solid var(--warm-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+    .m-step-tag {
+      display: inline-block;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    details.fold-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    details.fold-card summary {
+      padding: 15px 16px;
+      font-weight: 700;
+      font-size: 16.5px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      color: var(--text);
+    }
+    details.fold-card summary::after {
+      content: "展开 ▾";
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    details.fold-card[open] summary::after {
+      content: "收起 ▴";
+    }
+    .fold-body {
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 15.5px;
+    }
+    .en-quote {
+      background: var(--soft);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-radius: 10px;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12.5px;
+    }
+    .bottom-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .bottom-nav a:active { background: var(--accent-soft); color: var(--accent); }
+    .m-takeaway-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .m-takeaway-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .m-glossary-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+    .m-glossary-cue {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 8px;
+      display: inline-block;
+    }
+    .m-demo-box {
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0 14px;
+      background: var(--soft);
+    }
+    .m-demo-btn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      display: block;
+      margin-top: 10px;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .m-vc-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .m-vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 14.5px;
+    }
+    .m-critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin: 12px 0 14px;
+      font-size: 15px;
+    }
+    [data-theme="dark"] .m-critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .m-critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .m-critic-sub {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>📡 2026-12-18 · 约 14 分钟</span>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <a href="../index.html">归档</a>
+        <a href="../kb.html">🔍 知识库</a>
+        <a href="pc.html">💻 电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>宽带负信噪比雷达脉冲盲分离：局部化核 SSO 如何解开交叉调频，以及它在远近效应下的真实边界</h1>
+  </header>
+
+  <main class="container">
+    
+    <section class="card" id="sec-focus">
+      <div class="badges">
+        <span class="badge">深度精讲</span>
+        
+        
+        <span class="badge">Signal Processing (Elsevier)</span>
+        
+        
+        <span class="badge badge-gray">相关 ★★★★★</span>
+        <span class="badge badge-gray">重要 ★★★★</span>
+        
+        <span class="badge badge-gray">低SNR弱信号检测</span>
+        
+        <span class="badge badge-gray">线性调频LFM</span>
+        
+        <span class="badge badge-gray">复数IQ信号处理</span>
+        
+        <span class="badge badge-gray">局部化三角核</span>
+        
+        <span class="badge badge-gray">脉冲交叉分离</span>
+        
+      </div>
+      <h2 style="font-size: 20px; line-height: 1.4;">基于局部化核的线性调频雷达信号分离：负信噪比、频域交叉与脉冲间断的理论与算法</h2>
+      <div style="font-size: 13.5px; color: var(--muted); margin-bottom: 12px;">Localized kernel method for separation of linear chirps</div>
+      <div class="box-blue" style="margin-bottom: 14px;">
+        <strong>🎯 为什么读它：</strong>今日前闸核查拦截了闭源且无公式/基线可验的 GPR 生成网络论文，转而精讲这篇正式发表于 Signal Processing (Elsevier) 的 26 页完整开源长文（由谐波分析学者 Mhaskar 与射频侦察公司 Hawkeye 360 工程师合作完成）。现代低截获概率（LPI）固态雷达普遍发射淹没在负信噪比底噪中的线性调频（LFM）脉冲，宽带接收机截获的复数 IQ 采样往往混叠了数十路起止突变、时频交叉的脉冲。本文不转成粗粒度图像，而是把复数时域采样直接视作三角傅里叶系数，给出噪声下最小频率间隔、采样率与窗宽的严格集中不等式，并用三阶段算法解开 X 形交叉——但同时也在附录表格与我们的诚实仿真中暴露了“等幅假设”与“25 GHz 高采样依赖”等硬边界。
+      </div>
+
+      
+      <h2>⚡ 30 秒先抓重点</h2>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label" style="color: var(--warm);">1. 老方法卡在哪</span>
+        <div>宽带雷达接收机里多路扫频脉冲混在一起、在时频图上撞成 X 形且埋在 -10 dB 噪底以下，包络检测瞎眼，普通聚类在交叉处直接把两条脉冲糊成一条错线。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">2. 这篇加了什么关键动作</span>
+        <div>直接对复数采样套用光滑平顶局部核做滑动快速变换抽出稀疏频率点云，再靠密度聚类配合残差告警，把撞车的交叉段切碎、丢掉交点、按同斜率拼回直线。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">3. 拿到输出后下游怎么用</span>
+        <div>为每路脉冲精确输出起止时刻、初始频率和扫频带宽四个物理参数，直接喂给下游雷达脉冲分选器（Deinterleaving）做辐射源建档，或用来生成匹配滤波器提取弱回波。</div>
+      </div>
+      <div class="m-takeaway-item" style="margin-bottom: 12px;">
+        <span class="m-takeaway-label" style="color: var(--green);">4. 直观收益</span>
+        <div>等幅仿真下靠超高采样率（25 GHz）可将部分测试集撑到 -30 dB 全检出，但小间隔及随机频移场景（如例3/4/6/7）仍会漏检 1~4/12 条脉冲，且强弱目标共存时极易漏掉弱脉冲。</div>
+      </div>
+      
+
+      
+      <h2 id="sec-critic">🌶️ 独立二审挑刺与泼冷水</h2>
+      <div class="m-critic-box">
+        <span class="m-critic-badge">数学扎实但工程假设过强</span>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">📋 Signal Processing (Elsevier) 正式发表 · 26页开源PDF · 仅7组合成仿真且无开源代码</div>
+        <div style="font-weight: 700;">⚠️ 审稿人拷问与致命局限：</div>
+        <ul style="padding-left: 18px; margin: 6px 0 8px;">
+          
+          <li style="margin: 5px 0;">硬伤1（等幅理想假设 + 僵化全局分位门限 + 零实测杂波验证，真实高动态范围战场必崩）：全文从 Eq. (1.4) 到附录 Tables 6–7 强制假设所有雷达脉冲等幅 A_j ≡ 1，且仅用理想 i.i.d. 高斯白噪声仿真（零实测雷达 IQ 数据，也未测试 K 分布/威布尔重尾海地杂波）。一旦出现真实宽带侦察中常见的 20~60 dB 强弱辐射源共存（远近效应），一方面 Theorem 3.3 的上界 α M(B(t*)Δ+1)Δ ≤ m/4 会因总幅/弱幅比 M/m 暴涨而失效，另一方面 Mhaskar 平顶核高达 -14.3 dB 的近旁瓣叠加上 Stage 1 机械的 99.9% 全局分位门限（本期 sim.py 固定底噪压测已证实：强干扰仅抬高至 6 倍，4 条等底噪弱脉冲检出率即从 100% 直线跌至 0%），会把弱脉冲彻底淹没。</li>
+          
+          <li style="margin: 5px 0;">硬伤2（-20/-30 dB 抗噪神话完全靠 25 GHz 超高采样率硬堆，且密集场景高 SNR 仍漏检）：论文宣称能处理极低负信噪比，但细查附录 Tables 6–7 可见，在 0.5 GHz 与 1 GHz 常规宽带采样率下作者压根未汇报 -20 dB 和 -30 dB 结果，所有 -20/-30 dB 成绩均依赖 25 GHz 采样率（0.1 ms 即需 250 万点复数采样、单窗 n=50,000 点高频滑动 FFT），星载/机载 ADC 功耗、存储带宽与 FPGA 毫秒级实时算力预算极难承受。即便堆到 25 GHz，7 组 12 脉冲测试里仍有 4 组（Example 3/4/6/7）在 +10 dB 高信噪比下就漏检 1~2 条，Example 6 在 -30 dB 更跌至 8/12（漏检三分之一）。</li>
+          
+          <li style="margin: 5px 0;">硬伤3（回避雷达 LFM 强基线，且唯一 SST 对比疑似混用 rad/s 与 Hz 形成不公平打击）：面向线性调频脉冲检测，雷达界早有分数阶傅里叶变换（FrFT）、Radon-STFT/霍夫直线积累、Dechirp/CLEAN 迭代对消及 Blackman-Harris 窗 STFT 等经典强基线，但本文全部回避，甚至未做「普通 Hann/BH 窗 STFT 接同样 Stage 2/3 后处理」的公平消融，只挑了 2013 年通用的小波同步压缩变换（SST, Thakur 2013）作唯一对手。更刺眼的是，作者在 Eq. (1.1) 未乘 2π 导致 ω_j ∈ [1, 1.6]×10^9 物理量纲实为 rad/s（折合 159~255 MHz），却在 Section 5 与 7.3 混称为「1.6 GHz」并据此指责 0.5 GHz 采样下 SST 上限 0.2 GHz 导致彻底失效，令唯一基线对比公信力大打折扣。</li>
+          
+          <li style="margin: 5px 0;">硬伤4（7 个强耦合超参数 + 严格依赖长直线段的脆性拼接，远非「全自动盲分离」）：尽管论文声称全自动，Section 4（Table 1）坦言需人工整定 η、B_rec、Δ、D、D_1、D_2、M 共 7 个关键超参数且「缺乏真值先验时不可能单次确定」，此外还有 99.9% 分位门限、1% RMSE 告警阈值和 10% 共线拼接容差等经验魔法数。Stage 3 的共线缝合还强依赖「交叉点两侧均有足够长且严格线性的扫频臂段」，面对短脉宽起止截断、小夹角长距离贴合，或现代雷达常用的非线性调频（NLFM）与相位编码（PSK）波形，直线拟合与拼段逻辑会直接失效。</li>
+          
+        </ul>
+        <div class="m-critic-sub"><strong>🧪 仿真诚实度审计：</strong>本期 sim.py 在 0.5 GHz、50,000 点复数 IQ 上真实运行了平顶局部核 FFT、等窗长 Hann/Blackman-Harris 公平对比及 Stage 2/3 交叉拼接（未伪造数组、未刻意劣化基线），但仍存在五项理想化简化：① 噪声仅为理想复高斯白噪声，未模拟真实非高斯重尾海/地杂波尖峰与窄带射频干扰；② 主流程沿用原文等幅假设（A_j ≡ 1）与无失真理想 LFM，未考虑多径衰落、通道幅相误差、ADC 低位量化及 NLFM/PSK 波形；③ 为适配 4096 点正半谱（2048 频点）的峰宽占比，Stage 1 采用了 99.2% 分位并附加 3.2 倍全局噪底中位数下限保护，略优于原文裸 99.9% 分位在纯空白帧的抗假警能力；④ Stage 2 简化为单级缩放 DBSCAN，未完全复刻原文双级 B_rec + η DBSCAN；⑤ 窗宽权衡曲线仅做 4 次随机实现平均，因此快扫频曲线在 Δ=0.65 μs 处保留了真实 Monte Carlo 噪底越界抖动。若换入真实重尾杂波与大动态范围混合辐射源，SSO 的有效工作区还会进一步收窄。</div>
+        <div class="m-critic-sub"><strong>🎯 白嫖 vs 避坑：</strong>读这篇只该白嫖它【Stage 3 靠簇线性拟合 RMSE 自动捕捉 X 交叉、沿时间切分并果断丢弃不可分交点、再借共线几何一致性缝合左右臂段】的解交叉范式与【Theorem 3.3 定量权衡窗宽/采样率/调频率】的理论分析工具，千万别照搬它【固定 99.9% 全局分位门限 + 等幅假设（强弱目标共存即漏检崩盘）】，也别在真实高动态范围雷达接收机里用【-14.3 dB 近旁瓣的平顶核】硬替代低旁瓣窗 STFT、OS-CFAR 或 FrFT/CLEAN 迭代对消。</div>
+      </div>
+      
+
+      
+      <h2>🛰️ 零基础补课：先看懂现场：宽带雷达接收机看到的原始电波到底长什么样？</h2>
+      
+      <p style="margin: 8px 0;">想象你站在一间同时有十几只鸟叫的嘈杂大厅里，每只鸟发出的都不是固定音高，而是像警笛一样匀速升调或降调的“啾——”声。现代雷达发射的最常见波形就叫线性调频脉冲（LFM，俗称 Chirp）：脉冲持续几十微秒，频率像斜坡一样匀速往上扫或往下扫，然后静默一段时间再发下一个脉冲（间隔叫脉冲重复间隔 PRI）。为了不轻易被敌方察觉，现代固态雷达还会刻意压低发射功率，让脉冲埋在比自己强 10 倍甚至 100 倍的背景热噪声里（即 -10 dB 到 -20 dB 的负信噪比）。</p>
+      
+      <p style="margin: 8px 0;">接收机天线把空中所有雷达的电波一口气全收进来，混成一条一维复数时间序列（同时记录振幅和相位的 IQ 数据）。如果你直接看时域波形图，只能看到一片毫无规律的雪花噪点，传统的能量门限检测器根本找不到脉冲在哪。即便把信号切成小段做频谱分析画出“时间-频率图”（每一条扫频脉冲在图上是一条斜线段），真实战场还有三个致命麻烦：第一，脉冲随时突然开始或突然熄火（起止不连续）；第二，两部雷达的脉冲常常在同一时刻扫过相同频率，在时频图上撞成一个大大的“X”形；第三，采样窗口选太短压不住噪声，选太长脉冲自己在窗内就扫跑了频率，谱峰会直接糊成一团。</p>
+      
+      <p style="margin: 8px 0;">所以接收机前端的头号任务就是“信号检测与参数化”：从满屏负信噪比复数噪点中，把每一条斜线段干净地抠出来，解开撞车的 X 交叉，量出每条脉冲的出发时间、持续长度、起始频率和扫频带宽，再交给后端去分辨它们分别来自哪几部雷达。</p>
+      
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">线性调频脉冲（Linear Chirp / LFM）</div>
+        <div>频率随时间匀速上升或下降的雷达脉冲，在时间-频率平面上表现为一条笔直的斜线段。</div>
+        <div class="m-glossary-cue">👀 对应下方交互画布左侧 2D 时频面里的黑色虚线（真实脉冲轨迹）与绿色实线（恢复轨迹）</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">复数基带采样（IQ Data）</div>
+        <div>接收机同时记录电波的同相（I）和正交（Q）两路分量，完整保留相位旋转方向，从而能在负信噪比下做相干累加把信号拉出噪底。</div>
+        <div class="m-glossary-cue">👀 对应交互画布切到阶段①时，底部灰色的杂乱含噪实部波形 Re{F(t)}（蓝色真包络已被完全埋没）</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">滑动局部窗半宽（Δ 与点数 n）</div>
+        <div>在每个观察时刻 t* 左右各截取 Δ 微秒（共 2n-1 个采样点）来做局部测频：窗越长压噪越强，但快扫频脉冲在窗里跑偏越严重。</div>
+        <div class="m-glossary-cue">👀 对应交互画布中蓝色竖直探针 t* 驱动的右侧局部频谱曲线，以及切换到“③ 窗宽 Δ 过大失配”后变矮展宽的谱峰</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">频域交叉碰撞（Frequency Crossover）</div>
+        <div>两条扫频脉冲在某一时刻频率接近到小于分辨极限 η，在单帧频谱里两座山峰融合成一座宽山峰，导致普通聚类把两条脉冲黏成一条错线。</div>
+        <div class="m-glossary-cue">👀 点击交互画布“跳至交叉点”按钮（t*≈47.5 μs），右侧两座独立蓝峰合并成单峰，阶段③出现红色虚线误拟合</div>
+      </div>
+      
+      
+    </section>
+
+    <section class="card" id="sec-visual">
+      <h2>🧪 动手看懂：交互仿真与图解</h2>
+      
+      <div class="m-demo-box">
+        <div class="badges" style="margin-bottom: 6px;">
+          <span class="badge">仿真对比 / 机理实验台</span>
+        </div>
+        <div style="font-weight: 700; font-size: 16px;">交互实验台：-10 dB 负信噪比线性调频交叉分离与三类真实失效边界</div>
+        <div style="font-size: 14.5px; color: var(--muted); margin-top: 4px;">在 0.5 GHz 采样率、50,000 点真实复数 IQ 信号上，对比等窗长公平基线 Hann-STFT 与 SSO 三阶段流程，并一键切换极低信噪比、窗宽失配与固定底噪远近效应压测，亲眼观察算法何时生效、何时失效。</div>
+        <div style="font-size: 14px; margin-top: 8px;">
+          <strong>👀 推荐观察步骤：</strong>
+          <ol style="margin: 4px 0 0; padding-left: 20px;">
+            
+            <li>先在默认“① 常规 -10 dB 交叉场景”下依次点击阶段①→②→③→④：先看阶段①原始时域波形里脉冲如何完全被噪声埋没，再看阶段③朴素聚类在 X 交叉处画出的红色错误横线（仅检出 3/5），最后切到阶段④看切分拼接如何把 5/5 条脉冲全部救回。</li>
+            
+            <li>点击“跳至交叉点”与“跳至分离清晰区”按钮（或左右拖动时刻探针 t*），对比右侧 1D 频谱中蓝线（SSO 局部核）与橙线（等窗长 Hann-STFT）：观察清晰区两峰分立、交叉点两峰融为单峰的物理原因。</li>
+            
+            <li>依次点击顶排橙色边界按钮②、③、④：在“④ 远近效应 8:1”中，严格保持 1:1 基准总 SNR = -8 dB 对应的物理噪底不变（单条弱脉冲持续期内实际活跃 SNR 恒定为 -12.0 dB），仅把强干扰抬高 8 倍，亲眼看强峰如何撑高红色门限 τk 导致 4 条弱脉冲全军覆没。</li>
+            
+          </ol>
+        </div>
+        <a class="m-demo-btn" href="demos/chirp_sso_lab.html" target="_blank" rel="noopener">⛶ 全屏单独打开演示</a>
+        <iframe
+          class="demo-frame"
+          data-demo-id="chirp_sso_lab"
+          src="demos/chirp_sso_lab.html"
+          title="交互实验台：-10 dB 负信噪比线性调频交叉分离与三类真实失效边界"
+          style="height: 860px;"
+          loading="eager"
+        ></iframe>
+      </div>
+      
+
+      
+      <div class="fig-card">
+        <img src="figures/sim_sso_pipeline.png" alt="Python 数值仿真：-10 dB 复数 IQ 输入、四核函数公平对比与交叉拼接修复全流程" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 1｜Python 数值仿真：-10 dB 复数 IQ 输入、四核函数公平对比与交叉拼接修复全流程：</strong>基于论文机理的真实 50,000 点复数 IQ 仿真（R=0.5 GHz, SNR=-10 dB）。重点看图 B 的诚实对比：等窗长下 Mhaskar C∞ 平顶核的 3 dB 主瓣（0.0138 rad）比 Hann 窗（0.0176 rad）窄 22%，且远旁瓣呈超多项式衰减，但代价是近旁瓣停在 -14.3 dB（高于 Hann 的 -31.5 dB 与 Blackman-Harris 的 -92.0 dB）；图 C 直观呈现 Stage 2 交叉处 RMSE 飙升至 20.6 MHz 的翻车红线与 Stage 3 拼接后 5/5 检出绿线。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/sim_boundary_stress.png" alt="Python 数值仿真：窗宽 Δ 的 U 形权衡与固定底噪下的远近效应崩塌边界" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 2｜Python 数值仿真：窗宽 Δ 的 U 形权衡与固定底噪下的远近效应崩塌边界：</strong>严格无混叠、固定噪声功率下的两类真实失效压测。左图验证 Theorem 3.3 的上下界矛盾：对快扫频脉冲（3.5 MHz/μs），Δ 太小（0.16 μs）时噪底误差高达 27.0 MHz，Δ=0.4 μs 达到 0.13 MHz 甜蜜点，Δ 增至 4.5 μs 后因局部常频假设失效再次飙升至 39.2 MHz；右图严格保持 1:1 基准总 SNR=-8 dB 对应的物理噪底不变（即单条弱脉冲活跃 SNR 恒定为 -12.0 dB），仅把强干扰幅值从 1× 拉到 6×，99.2% 分位门限 τk 被强信号撑高，弱脉冲检出率从 100% 直线跌至 0%。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/fig_paper_tables_6_7.png" alt="原论文附录 Tables 6–7 实测汇总（R = 25 GHz）：各场景 12 条脉冲在不同 SNR 下的真实检出数" />
+        <div class="fig-cap">
+          
+          <strong>图 3｜原论文附录 Tables 6–7 实测汇总（R = 25 GHz）：各场景 12 条脉冲在不同 SNR 下的真实检出数：</strong>严格摘录自原论文附录 Table 6 与 Table 7（16 次独立试验统计，总脉冲数均为 12 条，采样率 R=25 GHz；注：0.5 GHz 与 1 GHz 档位原文未报告 -20/-30 dB 数据）。在 Example 1（Section 4 含典型清晰 X 交叉）、Example 2 与 Example 5 中，依靠 25 GHz 超高采样率算法全档位稳守 12/12；而 Example 3（11/12）、最小频率间隔过小的 Example 4（Section 7.1, 10/12）以及随机频移测试集 Example 6/7（9~11/12，Example 6 在 -30 dB 进一步跌至 8/12）即便在 +10 dB 高信噪比下也存在固定漏检，直观揭示算法的真实性能天花板。
+        </div>
+      </div>
+      
+    </section>
+
+    <section class="card" id="sec-intuition">
+      
+      <h2>⚙️ 为什么加它？拿到怎么用？</h2>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作一：把满屏负信噪比 IQ 采样变成结构化脉冲描述字（PDW），喂给下游辐射源分选</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>每条脉冲的四元组参数：起始时刻 $\gamma_p$、脉宽 $d_p$、初始频率 $\omega_p$ 与调频带宽 $B_p$（以及由斜率算出的调频率 $2B_p/d_p$）。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>只靠能量包络检测在 -10 dB 下完全盲视；即便画出传统 2D 时频图，交叉处黏连成一大块 X 形亮点，后端脉冲分选器（Deinterleaver）会把两部不同雷达误合并成一部异常辐射源，导致告警错乱。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>用 Stage 3 拼接输出的线性斜率与起止时间构建每条脉冲的 PDW 表，按重复间隔（PRI）与载频/调频率聚成独立辐射源航迹，实现对多部低截获概率（LPI）雷达的同时建档与跟踪。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>在等幅重叠场景下把 X 交叉导致的整段拟合失效（仿真中 Stage 2 仅检出 3/5 且交叉簇 RMSE 高达 20.6 MHz）拉回至 5/5 完整分离（频率相对 RMSE 降至 0.011%）。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作二：反推匹配滤波器参考波形，实现二次相干积累与微弱回波增强</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>各路线性调频脉冲的精确瞬时相位轨迹 $\hat{\phi}_p(t)$，从而还原出无噪复数参考模板 $\exp(i\hat{\phi}_p(t))$。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>不知道未知辐射源的精确扫频斜率与起止沿，无法做去斜（Dechirp）或脉冲压缩，只能在单采样点上硬扛负信噪比，后续测向或时差定位（TDOA）方差急剧恶化。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>将接收 IQ 数据乘以估计出的共轭参考相位 $\exp(-i\hat{\phi}_p(t))$ 完成去斜压缩，把宽带线性扫频信号全部能量收束到单一窄带直流尖峰上，同时将已估计的强脉冲从原始回波中相干对消（CLEAN 迭代），为下一轮提取更弱目标腾出动态范围。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>可把数十微秒脉宽内的全部采样能量相干叠加以获取 $10\log_{10}(R\cdot d_p)$ 量级的处理增益，并且“先提强、再对消、后提弱”恰好是弥补本文等幅假设短板的直接工程改造路径。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作三：用 Theorem 3.3 定量反算硬件 ADC 采样率与多尺度窗宽配置表</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>连接亚高斯噪声标准差量级参数 $V$（$V^2$ 对应方差代理）、采样率 $R$、窗半宽 $\Delta$、最小频率间隔 $\eta$ 与调频率 $2B/d$（以及原文 Table 5 所记参数 $B_j/d_j$）的显式约束不等式（Eq. 3.12、3.29、3.33）。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>工程上只能靠拍脑袋试 STFT 窗长：在既有慢扫频又有快扫频的混合宽带频谱里，固定一套窗长往往顾此失彼，要么快扫频糊成一片，要么负信噪比下的慢扫频埋在噪底里。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>按论文 Section 6.2 与 Table 5 策略设计多尺度级联窗长：先用小 $\Delta$（如 $10^{-7}\,\text{s}$）扫出高调频参数脉冲（Table 5 对应 $B_j/d_j \in [10^{13}, 10^{14}]\,\text{rad/s}^2$，按 Eq. 1.1 实际瞬时角频斜率为 $2B_j/d_j$）并用 RMSE 验收锁定，再逐步放大 $\Delta$（$5\times 10^{-7}\to 10^{-6}\,\text{s}$）压低噪底去捞低信噪比慢扫频脉冲。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>把盲目调参转化为有物理量纲依据的多窗长级联扫描，并能在系统立项阶段直接算出：若要以单窗探测 -20 dB 目标，ADC 采样率与 FPGA FFT 点数至少需要多少预算。</div>
+      </div>
+      
+      <h2 style="margin-top: 16px;">💡 深入机理与纵向流程</h2>
+      
+      
+      <p style="margin: 10px 0;">这篇论文最巧妙的数学视角转换叫“时频角色倒置”：通常我们把时间采样 $F(\ell/R)$ 当成连续函数的离散切片去做短时傅里叶变换（STFT），会反复纠结连续积分被离散化带来的截断和混叠误差。作者反过来想：干脆把当前小时间窗 $[t^*-\Delta, t^*+\Delta]$ 里的 $2n-1$ 个离散采样直接当成一个 $2\pi$-周期测度的有限个“傅里叶系数”，而把我们要找的未知瞬时频率 $\lambda_j = \phi'_j(t^*)/R$ 当成圆环 $[-\pi, \pi]$ 上几个离散的“未知点源位置”！</p>
+      
+      <p style="margin: 10px 0;">一旦换到这个视角，经典三角逼近论里的王牌武器就派上用场了：给采样序列乘上一个“中间平顶、两边无限次光滑（$C^\infty$）归零”的局部化滤波器 $H(|\ell|/n)$ 再做快速傅里叶变换（FFT），对应的频域点扩散函数 $\Phi_n(x)$ 就像一枚高度聚焦的探针，在远离真实频率的地方以超多项式速度 $|\Phi_n(x)| \le L / (n|x|)^S$ 迅速衰落。更关键的是，对于亚高斯（Sub-Gaussian）复噪声，加权平均后的最大噪底幅值按 $\sqrt{\log(C_3 n/\delta)/n}$ 收缩——只要采样率 $R$ 足够高、同一个短时间窗 $\Delta$ 里塞进的点数 $n=\lfloor R\Delta\rfloor$ 足够多，哪怕噪声功率比信号强 100 倍（-20 dB），噪底也会被大数平均狠狠压扁。</p>
+      
+      <p style="margin: 10px 0;">但作者也很诚实地承认，这套“局部常频近似”在两个现场会天然失灵：一是两条扫频直线撞成 X 交叉时，交点附近频率间距小于分辨极限 $\eta$，单窗核函数根本分不开；二是窗内脉冲突然起止或扫频过快时，常频假设被打破。于是论文补上了极具工程实用味的后两步：先用 DBSCAN 把提峰点云聚成簇，只拿幅值最稳的前 50% 点做线性回归并算整体 RMSE；一旦某簇 RMSE 超过均频的 1%，就判定这里发生了“X 交叉撞车”，立即把该簇沿时间切成 $M$ 小段，把混在一起的交叉切片直接丢掉，只保留左右干净臂段，最后把斜率和截距吻合在 10% 以内的左右臂段重新缝成完整脉冲！</p>
+      
+      <ul style="padding-left: 20px; margin: 8px 0;">
+        
+        <li style="margin: 6px 0;">时频视角倒置与局部化核 SSO：将复数 IQ 离散采样直接视为周期测度的傅里叶系数，构造平顶 $C^\infty$ 核 $H(|\ell|/n)$ 并用零填充 FFT 加速，兼顾比 Hann 窗更窄的 3 dB 主瓣与超多项式远旁瓣衰减。</li>
+        
+        <li style="margin: 6px 0;">亚高斯噪声下的非渐近理论界（Lemma 3.1 & Theorem 3.3）：显式给出最大噪声误差界 $O(V\sqrt{\log(n/\delta)/n})$ 与调频率近似误差界 $\alpha M(t^*)(B(t^*)\Delta+1)\Delta \le m(t^*)/4$（其中 $B(t^*)=\max_j|\phi'_j(t^*)|$ 为瞬时角频最大值），定量揭示采样率 $R$、窗宽 $\Delta$、最小间隔 $\eta$ 与低信噪比耐受度之间的刚性耦合。</li>
+        
+        <li style="margin: 6px 0;">两级 DBSCAN + Top-50% 稳健回归 + RMSE 交叉告警（Algorithm 2）：先在接收机带宽 $B_{\mathrm{rec}}$ 尺度剥离离散噪点与子带，再在最小间隔 $\eta$ 尺度分簇，利用高幅内点回归抗端点畸变，并自动捕捉交叉簇。</li>
+        
+        <li style="margin: 6px 0;">交叉切片剔除与共线缝合（Algorithm 3）：不强行在交叉点硬解病态重叠峰，而是将高 RMSE 簇沿时间切分为 $M$ 段、丢弃超限的交叉污点片，再通过瞬时频率直线一致性（10% 容差）把交叉两侧的脉冲臂精确拼回。</li>
+        
+      </ul>
+      <div class="mermaid-scroll">
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">纵向流程示意图</div>
+        <pre class="mermaid">flowchart TD
+  A["宽带复数 IQ 采样 F(t)"] --> B["滑动局部窗 [t_k-Delta, t_k+Delta]"]
+  B --> C["Stage 1: SSO 局部核 FFT + 分位提峰"]
+  C --> D["Stage 2: 两级 DBSCAN + Top-50% 线性回归"]
+  D --> E{"RMSE > 1% 均频?"}
+  E -- "否 (无交叉)" --> F["输出脉冲参数 (omega, B, d, gamma)"]
+  E -- "是 (交叉告警)" --> G["Stage 3: 切分 M 段并丢弃交叉污点片"]
+  G --> H["共线斜率/截距拼接两侧臂段"]
+  H --> F</pre>
+      </div>
+    </section>
+
+    <section class="card" id="sec-example">
+      <h2>🧮 对照小算例（同一组数字跑两遍）</h2>
+      <div class="box-warm">
+        <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：同一组 9 个交叉提峰点，看朴素聚类如何画错横线 vs Stage 3 如何零误差救回</div>
+        <p style="margin: 6px 0 10px;"><strong>设定：</strong>设在 $t \in [0, 4]\,\mu\text{s}$ 的 5 个离散采样时刻 $t_k \in \{0, 1, 2, 3, 4\}\,\mu\text{s}$ 内，有两条等幅线性调频脉冲在 $t=2\,\mu\text{s}$ 处呈 X 形交叉：上扫频真值为 $f_A(t) = 100 + 10t\,\text{MHz}$，下扫频真值为 $f_B(t) = 140 - 10t\,\text{MHz}$。Stage 1 在 $t=2\,\mu\text{s}$ 处因两峰融合只提取出 1 个合并峰 $(2, 120)$，其余 4 个时刻各提取 2 个峰，共得到 9 个点：$(0,100), (0,140), (1,110), (1,130), (2,120), (3,110), (3,130), (4,100), (4,140)$。</p>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 1 步</span>第 1 步（老方法 / Stage 2 朴素聚类翻车）：由于交点 $(2, 120)$ 把上下两条支路黏连在一起，DBSCAN 会把全部 9 个点并入同一个大簇。对该簇做单直线最小二乘拟合 $\hat{f}(t)=at+b$，先算中心点 $\bar{t}=2\,\mu\text{s}$、$\bar{f}=120\,\text{MHz}$，再算协方差分子 $\sum (t_i-2)(f_i-120) = (-2)(-20)+(-2)(+20)+(-1)(-10)+(-1)(+10)+0+(+1)(-10)+(+1)(+10)+(+2)(-20)+(+2)(+20) = 0$，于是朴素回归给出一条彻底错误的水平线 $\hat{f}(t) \equiv 120\,\text{MHz}$（斜率为 $0$）！
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 2 步</span>第 2 步（计算残差触发交叉告警）：按公式计算这 9 个点到错线 $\hat{f}(t)=120$ 的均方根误差 $\mathrm{RMSE}_{\mathrm{naive}} = \sqrt{\frac{4\times 20^2 + 4\times 10^2 + 0^2}{9}} = \sqrt{\frac{2000}{9}} \approx 14.91\,\text{MHz}$，占均频 $120\,\text{MHz}$ 的 $12.4\%$，远超 Algorithm 2 的 $1\%$ 告警阈值 $\tau_{\mathrm{rmse}} = 0.01 \times 120 = 1.2\,\text{MHz}$，立刻触发交叉告警。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 3 步</span>第 3 步（新方法 / Stage 3 时间切分 + 剔除交点）：Algorithm 3 把该簇切成左 $[0,1]\,\mu\text{s}$、中 $[2,2]\,\mu\text{s}$、右 $[3,4]\,\mu\text{s}$ 三片。左片内 DBSCAN 轻松拆出两段分离支路：$L_1\!:\,(0,100)\to(1,110)$（斜率 $+10\,\text{MHz}/\mu\text{s}$，截距 $100\,\text{MHz}$，$\mathrm{RMSE}=0$）和 $L_2\!:\,(0,140)\to(1,130)$（斜率 $-10\,\text{MHz}/\mu\text{s}$，截距 $140\,\text{MHz}$，$\mathrm{RMSE}=0$）；中片仅含交叉混叠点 $(2,120)$ 直接丢弃；右片拆出 $R_1\!:\,(3,130)\to(4,140)$（斜率 $+10$，截距 $100$）和 $R_2\!:\,(3,110)\to(4,100)$（斜率 $-10$，截距 $140$）。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 4 步</span>第 4 步（共线拼接完整恢复）：比对各干净段的直线方程，发现 $L_1$ 与 $R_1$ 的斜率与截距完全一致（误差 $0\% < 10\%$），拼回 $\hat{f}_A(t)=100+10t$；$L_2$ 与 $R_2$ 一致，拼回 $\hat{f}_B(t)=140-10t$。最终 RMSE 从 $14.91\,\text{MHz}$ 归零至 $0\,\text{MHz}$，两条交叉脉冲完好分离。
+        </div>
+        
+        <p style="margin: 10px 0 0;"><strong>✅ 核心收获：</strong>交叉点的混叠峰在物理上本就信息不可分，强行整体拟合只会让正负斜率互相抵消；切开时间窗、果断弃掉交点、借线性调频的“共线几何不变性”缝合左右干净臂段，才是解开 X 交叉的关键因果。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-connect">
+      <h2>🔬 怎么结合我的雷达研究？</h2>
+      <div class="box-green">
+        <p style="margin: 4px 0 8px;"><strong>直接关联：</strong>与你主攻的低信噪比雷达目标检测及复数 IQ 信号处理高度契合：它不仅适用于电子侦察中的宽带 LFM 脉冲分选，其“复数局部核变换 + 稀疏时频脊提取 + 交叉轨段切分缝合”范式，也可以直接迁移到微多普勒交叉目标检测、强杂波背景下快慢速目标的距离-多普勒（RD）跨单元轨迹分离中。</p>
+        <p style="margin: 6px 0 4px;"><strong>可迁移点：</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          
+          <li style="margin: 4px 0;">把 SSO 的全局 99.9% 分位门限替换为雷达经典的局部自适应 CFAR 门限（如 OS-CFAR）或“强目标提取-相干对消（CLEAN）-弱目标二次提取”迭代架构，即可直接根治原文在远近强弱目标共存下的弱目标漏检死穴。</li>
+          
+          <li style="margin: 4px 0;">把 Mhaskar 平顶局部核换装为可学习参数化复数窗/分数阶傅里叶（FrFT）旋转核：在端到端深度学习检测器前端加入物理可微的局部核 FFT 与斜率匹配层，既保留复数相位与负信噪比相干增益，又能自动适应不同调频率脉冲而不必人工查表调 Δ。</li>
+          
+        </ul>
+        <p style="margin: 6px 0;"><strong>踩坑提示：</strong>若拿本文方法作雷达 LFM 检测对比基线，千万注意三个坑：① 不要只拿 2013 年小波 SST 当陪衬，务必引入标准雷达强基线——分数阶傅里叶变换（FrFT）、Radon-STFT（霍夫变换直线积累）和常规 Blackman-Harris 窗 STFT；② 原文实验全程假设所有脉冲等幅 A_j≡1 且噪声为理想高斯白噪声，在真实非均匀海/地杂波或 +20 dB 近场强干扰下，99.9% 全局分位门限会立刻崩盘；③ 论文依靠 25 GHz 超高采样率才压到 -30 dB，在普通百兆赫兹带宽雷达板卡上不可盲目期待 -20 dB 以下单帧分离效果。</p>
+        <p style="margin: 6px 0 0;"><strong>🚀 1小时小实验：</strong>用 Python（直接复用今日 sim.py 框架）做 1 小时对比实验：在固定底噪（1:1 基准总 SNR=-8 dB、单条弱脉冲活跃 SNR 恒为 -12.0 dB）、强干扰 P1 幅值 6× 的远近效应场景下，把 Stage 1 的全局 99.2% 分位门限替换为“沿频率轴滑动的 1D OS-CFAR（参考窗 32 单元、保护单元 4、取第 24 序统计量）”并对比“提强-相干减除-再提弱”两步迭代，观察 4 条弱脉冲的检出率能否从今日仿真的 0% 直接拉回 75%~100%。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-formula">
+      <h2>📐 核心公式拆步读（5 条）</h2>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">线性调频（LFM）雷达脉冲相位与瞬时频率模型（Eq. 1.1）</div>
+        <div class="formula-meaning"><strong>人话：</strong>脉冲相位是时间的二次抛物线，对时间求导后瞬时频率就变成一条干净的一次直线——这正是后面 Stage 2/3 能用直线回归与共线拼接恢复参数的全部物理前提。</div>
+        <div class="math-scroll">$$ \begin{aligned} \phi(t) &= \omega (t - \gamma) + \frac{B}{d}(t - \gamma)^2 \\ \phi'(t) &= \omega + \frac{2B}{d}(t - \gamma), \quad t \in [\gamma, \gamma + d] \end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\gamma$</div>
+          <div class="sym-desc">单个脉冲的到达/起始时刻（秒）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$d$</div>
+          <div class="sym-desc">脉冲持续宽度（秒）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\omega$</div>
+          <div class="sym-desc">脉冲起始角频率（rad/s，除以 $2\pi$ 得 Hz）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$B$</div>
+          <div class="sym-desc">与总扫频跨度相关的带宽参数（注意因二次项系数为 $B/d$，脉冲内瞬时角频率总变化量为 $2B$，故 Algorithm 2 第 8 行按 $(\max y - \min y)/2$ 恢复 $B_p$）</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">平顶光滑局部化核函数与超多项式衰减界（Eq. 3.5 & 3.7）</div>
+        <div class="formula-meaning"><strong>人话：</strong>在时域用中间平、两边滑的窗 $H$ 给采样加权，相当于在频域造出一把远端极其干净、主瓣又比 Hann 窗略窄的聚焦探针，把每个频率分量锁定在窄尖峰里。</div>
+        <div class="math-scroll">$$ \begin{aligned} \Phi_n(x) &= \hbar_n \sum_{|\ell| < n} H\!\left(\frac{|\ell|}{n}\right) e^{i\ell x}, \qquad \hbar_n = \left(\sum_{|\ell| < n} H\!\left(\frac{|\ell|}{n}\right)\right)^{-1} \\ |\Phi_n(x)| &\le \frac{L(H, S)}{\max\bigl(1, (n|x|)^S\bigr)}, \qquad \forall S \ge 2 \end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$H(t)$</div>
+          <div class="sym-desc">偶对称平顶光滑滤波函数：$|t|\le 1/2$ 时恒为 $1$，$|t|\ge 1$ 时恒为 $0$，过渡带无限次可微</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$n$</div>
+          <div class="sym-desc">半窗采样点数 $n = \lfloor R\Delta \rfloor$，整个局部窗含 $2n-1$ 个采样点</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\hbar_n$</div>
+          <div class="sym-desc">归一化因子，保证主瓣峰值 $\Phi_n(0) = 1$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$S$</div>
+          <div class="sym-desc">任意大的衰减阶数；窗函数越光滑，远旁瓣随 $n|x|$ 跌落得越快（但平顶平台会留下约 $-14.3\,\text{dB}$ 的近旁瓣）</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">信号分离算子 SSO 定义（Definition 3.1, Eq. 3.26）</div>
+        <div class="formula-meaning"><strong>人话：</strong>站在时刻 $t^*$ 向左右各抓 $n-1$ 个复数采样，乘上平顶光滑权重后做一次加零 FFT，就能直接读出这一瞬间空中同时活跃着哪几个频率。</div>
+        <div class="math-scroll">$$ T_{n,R}(F)(t^*; x) = \hbar_n \sum_{|\ell| < n} H\!\left(\frac{|\ell|}{n}\right) F\!\left(t^* - \frac{\ell}{R}\right) e^{i\ell x} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$F(t)$</div>
+          <div class="sym-desc">宽带接收机采集的含噪复数基带 IQ 信号</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$t^*$</div>
+          <div class="sym-desc">当前滑动窗口的中心观测时刻</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$R$</div>
+          <div class="sym-desc">接收机采样率（Hz，如 $0.5\,\text{GHz}$、$1\,\text{GHz}$ 或 $25\,\text{GHz}$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$x \in [-\pi, \pi]$</div>
+          <div class="sym-desc">归一化测试角频率；找到谱峰 $\hat{\lambda}_\ell$ 后乘以 $R$ 即得真实瞬时角频率 $\hat{\phi}'_\ell(t^*) = R\hat{\lambda}_\ell$</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">亚高斯噪声下的最大噪底集中不等式（Lemma 3.1, Eq. 3.12）</div>
+        <div class="formula-meaning"><strong>人话：</strong>这正是论文能硬扛 -20 dB 甚至 -30 dB 负信噪比的数学底气：窗内点数 $n=R\Delta$ 翻 10 倍，噪底上限就按 $\sqrt{\log n / n}$ 往下压——只要硬件把采样率 $R$ 堆得够高，白噪声就能被平均掉。</div>
+        <div class="math-scroll">$$ \mathbb{P}\!\left(\max_{x \in \mathbb{T}} |E_n(x)| \ge C_2 V \sqrt{\frac{\log(C_3 n / \delta)}{n}}\right) \le \delta $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$E_n(x)$</div>
+          <div class="sym-desc">复噪声 $\epsilon(\ell)$ 经过 SSO 局部核加权变换后在全频带残留的噪底分量</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$V$</div>
+          <div class="sym-desc">亚高斯噪声的标准差量级参数（$V^2$ 对应方差代理；注：原文第 4 页正文口误将正态方差写作 $V$，但按 Eq. 3.4 指数项 $-t^2/(4|a|^2 V^2)$ 与 Eq. 3.12 幅度界，其物理量纲严格为标准差）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$n = \lfloor R\Delta \rfloor$</div>
+          <div class="sym-desc">窗口半长点数；噪声压制幅度按 $1/\sqrt{n}$ 缩小</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\delta \in (0,1)$</div>
+          <div class="sym-desc">允许全频带出现噪底越界假警的极小失败概率</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">窗半宽 Δ 的局部常频近似上界约束（Theorem 3.3, Eq. 3.29）</div>
+        <div class="formula-meaning"><strong>人话：</strong>这个不等式同时暴露了 SSO 的两个命门：脉冲扫频越快（$\alpha$ 越大）或瞬时角频越高（$B(t^*)$ 越大），允许的窗宽 $\Delta$ 就越小；而且一旦强干扰与弱脉冲共存导致 $M \gg m$，右侧容忍度 $m/4$ 会瞬间被强干扰的调频误差击穿。</div>
+        <div class="math-scroll">$$ \alpha M(t^*)\bigl(B(t^*)\Delta + 1\bigr)\Delta \le \frac{m(t^*)}{4} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\alpha$</div>
+          <div class="sym-desc">描述瞬时频率相对变化快慢的局部 Lipschitz 常数；严格按 Eq. (1.1) 应正比于 $|2B/d| / \min|\phi'(t)|$（注：原论文 Remark 3.3 遗漏了系数 $2$ 写作 $|B/d|$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$B(t^*)$</div>
+          <div class="sym-desc">当前时刻所有活跃脉冲的最大瞬时角频率 $B(t^*) = \max_{1\le j\le K} |\phi'_j(t^*)|$（注意符号重载：原论文 Eq. 3.19 将 $B(t^*)$ 定义为最大瞬时角频率，与 Eq. 1.1 中的带宽参数 $B$ 完全不是同一物理量！）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$M(t^*)$</div>
+          <div class="sym-desc">当前时刻所有活跃脉冲幅值之和 $\sum |A_j(t^*)|$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$m(t^*)$</div>
+          <div class="sym-desc">当前时刻最弱脉冲的幅值 $\min_j |A_j(t^*)|$（若存在强弱悬殊的远近效应，$M/m$ 会暴涨导致该条件彻底崩塌！）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\Delta$</div>
+          <div class="sym-desc">滑动窗半宽；压噪声要求 $R\Delta$ 尽量大，而本式要求 $\Delta$ 必须足够小，构成刚性 U 形权衡</div>
+        </div>
+        
+      </div>
+      
+    </section>
+
+    <details class="fold-card">
+      <summary>📖 点击展开：英文原文与中英对照翻译</summary>
+      <div class="fold-body">
+        <p><strong>中文精译摘要：</strong>将叠加信号分离为各个独立分量是信号处理领域（尤其是音频与雷达信号领域）的常见难题。Chui 与 Mhaskar 先前提出了信号分离算子（Signal Separation Operator, SSO），用于在瞬时频率与瞬时幅值均随时间连续缓慢变化时提取各分量的瞬时频率与幅值。本文对该算子进行了扩展与改进，使其能够在存在频域交叉（crossovers）、极低信噪比（very low SNR）以及脉冲起止不连续（discontinuities）的情况下分离线性调频（chirp）信号。我们在噪声条件下对 SSO 的行为进行了理论分析，揭示了最小频率间隔、最小幅值、信噪比与采样率之间的定量关系。文中通过若干算例演示了算法流程，并在包含 7 组仿真信号的数据集上报告了数值实验结果。</p>
+        <div class="en-quote"><strong>English Abstract:</strong><br />The task of separating a superposition of signals into its individual components is a common challenge encountered in various signal processing applications, especially in domains such as audio and radar signals. A previous paper by Chui and Mhaskar proposes a method called Signal Separation Operator (SSO) to find the instantaneous frequencies and amplitudes of such superpositions where both of these change continuously and slowly over time. In this paper, we amplify and modify this method in order to separate chirp signals in the presence of crossovers, a very low SNR, and discontinuities. We give a theoretical analysis of the behavior of SSO in the presence of noise to examine the relationship between the minimal separation, minimal amplitude, SNR, and sampling frequency. Our method is illustrated with a few examples, and numerical results are reported on a simulated dataset comprising 7 simulated signals.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 1（Section 1 Introduction / 逆向时频视角）</strong>
+          <div class="en-quote">In our reverse thinking, we now identify the sampling point l*delta in the interval [t* - Delta, t* + Delta] with the 'frequency' l in the sense of trigonometric Fourier series. This has the advantage that we can use the samples directly without having to go through any transformations to convert them into the 'Fourier domain'. In particular, this bypasses problems like discretization, aliasing, circularity, etc. which would arise if we thought in terms of Fourier transform.</div>
+          <p style="margin: 6px 0;">在我们的逆向思维中，将区间 [t*-Δ, t*+Δ] 内的离散采样点 ℓδ 直接视作三角傅里叶级数意义下的“频率索引”ℓ。这样做的好处是可以直接利用原始离散采样，而无需经过任何变换先将其转到“傅里叶域”。特别是，这绕开了如果我们按傅里叶变换思路思考时会产生的离散化误差、混叠与周期延拓等问题。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Trigonometric Fourier series（三角傅里叶级数）：将周期测度按正交复指数展开的经典谐波分析工具 ｜ Aliasing（混叠）：采样率不足或离散化不当时，高频成分折叠进低频带造成的虚假频率重影</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 2（Section 4 Algorithms / 交叉不可分辨性与共线插值策略）</strong>
+          <div class="en-quote">SSO does not work directly when there are crossover frequencies. In fact, the set up itself does not make sense in general in such cases; e.g., whether the crossover of the form X represents two linear frequencies crossing or two V-shaped frequencies touching each other. ... If sufficiently long linear chirps are present on both sides of the crossover, then we can detect those using the previous two algorithms with a smaller value of Delta and interpolate to determine where the crossover happens and which chirps cross each other.</div>
+          <p style="margin: 6px 0;">当存在频率交叉时，SSO 无法直接生效。事实上，一般意义下该问题本身就不适定——例如一个 X 形交点究竟代表两条直线交叉，还是两条 V 形曲线相切……但如果交叉点两侧存在足够长的线性调频段，就可以借助前两步算法并采用更小的 Δ 值检出两侧直线，再通过插值判断交叉位置及哪两条脉冲相互穿越。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Crossover frequencies（交叉频率）：两条脉冲的瞬时频率在某一时刻重合或小于分辨间隔 η 的碰撞现象 ｜ Linear chirp（线性调频信号）：瞬时频率随时间呈严格线性变化的调频脉冲（LFM）</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 3（Section 7.1 & 7.3 Numerical Results / 最小间隔与 SST 对比局限）</strong>
+          <div class="en-quote">Our algorithm works well in case of no crossover and clear crossover signals, but does not work so well when the minimum separation among signals is low. The accuracy improves with a higher sampling rate. ... We also have to note that the computational time for SST is very high that we are not able to run SST on the input signal more than an array of length greater than 10000.</div>
+          <p style="margin: 6px 0;">我们的算法在无交叉或清晰交叉场景下表现良好，但在信号间最小频率间隔过小时表现不佳，需要提高采样率才能改善精度……此外必须指出，同步压缩变换（SST）的计算耗时极高，导致我们无法在长度超过 10,000 点的输入信号上运行 SST。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Synchrosqueezing transform (SST, 同步压缩变换)：基于连续小波/短时傅里叶相位导数对时频能量进行重排的经典时频分析方法 ｜ Minimal separation η（最小频率间隔）：单帧局部核能够分辨两条独立频率峰所需的最小归一化频差</div>
+          
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://doi.org/10.1016/j.sigpro.2026.110810" target="_blank" rel="noopener">🔗 打开 arXiv 原文</a>
+           · <a href="https://arxiv.org/pdf/2507.02262.pdf" target="_blank" rel="noopener">📄 PDF</a>
+        </p>
+      </div>
+    </details>
+    
+
+    <section class="card" id="sec-quick">
+      <h2>⚡ 今日前沿速览（2 篇）</h2>
+      
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">相干 SAR 可微物理反演 / 前沿交叉</span>
+          <span class="badge badge-gray">arXiv Preprint (eess.SP)</span>
+          <span class="badge badge-gray">相关 4/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">DiffCoSAR：面向宽带相干 SAR 电磁参数反演的前向一致多径离散伴随可微求解器</div>
+        <p style="margin: 4px 0; font-size: 15px;">提出端到端全链路可微的宽带相干 SAR 物理光学仿真与反演框架（覆盖 1~2 次弹跳散射、宽带光程回波合成、距离压缩与时域后向投影），通过 GPU 常驻路径带与三频色散展开实现双精度级别（≤4.14×10⁻¹⁵）离散伴随一致性及 6.28 倍加速，在涂覆球体和装甲车多视角杂波基准上实现 1.22%~2.04% 涂层厚度反演误差与 51.48/49.85 dB HH/VV PSNR。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>虽然偏向电磁材料反演而非直接目标检测，但其把距离压缩与相干成像全链路精确可微化的做法，为物理引导深度学习雷达检测器提供了高保真可微正演仿真器的构建蓝本。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2612.25679" target="_blank" rel="noopener">🔗 原文 (2612.25679)</a></div>
+      </div>
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">探地雷达小样本杂波抑制 / 顶刊速览</span>
+          <span class="badge badge-gray">IEEE Transactions on Geoscience and Remote Sensing</span>
+          <span class="badge badge-gray">相关 4/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">MinR-GAN：面向小样本无监督探地雷达钢筋强杂波抑制与弱信号显现框架</div>
+        <p style="margin: 4px 0; font-size: 15px;">正式发表于 IEEE TGRS，针对探地雷达近地表钢筋强杂波掩盖深层缺陷弱回波且标注稀缺的问题，采用对抗、局部对比与恒等三项无配对目标函数，摘要报告在仿真中训练集从 400 降至 5 样本仍有效（单样本 SSIM > 91%），并在 3+5 物理模型样本与 47→15 条公路隧道实测剖面上显现弱缺陷反射。注：因闭源无 PDF 正文与开源代码，无法核验生成器结构及基线对比，故在前闸从精讲降级为速览备查。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>用“无配对对抗 + 局部结构对比 + 无杂波恒等保持”约束小样本杂波抑制网络的训练思路值得记入笔记，但在落地复现前务必核实原文是否丢失相位信息及与经典背景减除/SVD/RPCA 强基线的真实差距。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://doi.org/10.1109/tgrs.2026.3759149" target="_blank" rel="noopener">🔗 原文 (doi:10.1109/tgrs.2026.3759149)</a></div>
+      </div>
+      
+      
+
+      <label class="check-row">
+        <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
+        <span>在手机本地标记本期已精读（提示：电脑端运行「标记今日已读.bat」可同步关闭今晚提醒）</span>
+      </label>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="#sec-focus">⚡<br/>重点</a>
+    <a href="#sec-visual">🧪<br/>仿真</a>
+    <a href="#sec-intuition">⚙️<br/>闭环</a>
+    <a href="#sec-connect">🔬<br/>结合</a>
+    <a href="#sec-formula">📐<br/>公式</a>
+    <a href="#sec-quick">📋<br/>速览</a>
+  </nav>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      document.querySelectorAll('.math-scroll').forEach(function (box) {
+        if (box.scrollWidth > box.clientWidth + 2) {
+          var hint = box.nextElementSibling;
+          if (hint && hint.classList.contains('scroll-hint')) {
+            hint.style.display = 'block';
+          }
+        }
+      });
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+    const key = 'radar_digest_read_2026-12-18';
+    const cb = document.getElementById('localReadCheck');
+    if (localStorage.getItem(key) === '1') cb.checked = true;
+    function saveReadLocal() {
+      localStorage.setItem(key, cb.checked ? '1' : '0');
+    }
+  </script>
+</body>
+</html>
