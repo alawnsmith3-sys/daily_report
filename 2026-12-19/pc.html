@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雷达前沿技术日报｜2026-12-19（电脑精读版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm: #ea580c;
+      --warm-soft: #fff7ed;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --surface: #131a27;
+      --surface-soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm: #f09c5a;
+      --warm-soft: #2a1d14;
+      --green: #58c987;
+      --green-soft: #12281e;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 16px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .layout {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 24px 60px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: 6px 0; }
+    .sidebar a { color: var(--text); display: block; padding: 4px 8px; border-radius: 6px; }
+    .sidebar a:hover { background: var(--surface-soft); text-decoration: none; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero-summary {
+      border-left: 5px solid var(--accent);
+      background: var(--surface);
+    }
+    .hero-summary h1 { margin: 0 0 8px; font-size: 24px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 16px; font-size: 13.5px; color: var(--muted); }
+    .tag {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    h2.sec-title {
+      font-size: 18px;
+      margin: 28px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .callout-blue { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    .callout-warm { background: var(--warm-soft); border-left: 4px solid var(--warm); }
+    .callout-green { background: var(--green-soft); border-left: 4px solid var(--green); }
+    .figure-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    [data-theme="dark"] .figure-box { background: var(--surface-soft); }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
+    [data-theme="dark"] .figure-box img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .figure-caption { font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: left; }
+    .mermaid-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--surface-soft); }
+    .formula-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 18px 0;
+      background: var(--surface-soft);
+    }
+    .formula-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .formula-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .formula-lead {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      margin: 8px 0 12px;
+    }
+    .formula-math {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 20px 24px;
+      border-radius: 10px;
+      overflow-x: auto;
+      text-align: center;
+      margin: 12px 0 14px;
+      font-size: 1.24em;
+      line-height: 1.9;
+    }
+    .formula-math .katex-display { margin: 0.2em 0; }
+    .step-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.85;
+    }
+    .step-badge {
+      flex-shrink: 0;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+    table.symbol-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table.symbol-table th, table.symbol-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.symbol-table th { background: var(--surface-soft); font-weight: 700; }
+    .sym-chip {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 1.06em;
+      white-space: nowrap;
+    }
+    .bilingual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 14px 0;
+    }
+    .lang-pane {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      font-size: 14.5px;
+    }
+    .lang-pane h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
+    }
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+    .takeaway-cell {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .takeaway-cell .tk-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .takeaway-cell.tk-pain .tk-label { color: var(--warm); }
+    .takeaway-cell.tk-gain .tk-label { color: var(--green); }
+    .primer-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .glossary-term {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .glossary-cue {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 3px 8px;
+      display: inline-block;
+    }
+    .demo-card {
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 16px 0 22px;
+      background: var(--surface-soft);
+    }
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .demo-guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0 12px;
+      font-size: 14px;
+    }
+    .demo-guide ol {
+      margin: 4px 0 0;
+      padding-left: 20px;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      display: block;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .vc-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      background: var(--surface-soft);
+    }
+    .vc-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .vc-what {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .vc-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 16px 0 22px;
+    }
+    [data-theme="dark"] .critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .critic-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .critic-origin {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .critic-list {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+    }
+    .critic-list li {
+      margin: 6px 0;
+    }
+    .critic-sub {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .pill-gold {
+      background: var(--warm-soft);
+      color: var(--warm);
+      border: 1px solid var(--warm);
+    }
+    .pill-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .bilingual-grid { grid-template-columns: 1fr; }
+      .takeaway-grid { grid-template-columns: 1fr; }
+      .vc-compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">📡 雷达前沿技术日报</span>
+      <span class="pill">2026-12-19｜电脑精读版</span>
+      <span style="font-size: 13px; color: var(--muted);">预计阅读 14 分钟</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">📚 归档首页</a>
+      <a class="btn" href="../kb.html">🔍 知识库</a>
+      <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>📑 本期精读大纲</h4>
+      <ul>
+        <li><a href="#summary">今日主线概览</a></li>
+        
+        <li><a href="#deep-1">精讲 1：瞬时相关域中的相对多普勒谱雷达转发干扰鉴别（AN-RMD）</a></li>
+        
+        <li><a href="#takeaway-1">↳ 30秒先抓重点</a></li>
+        
+        
+        <li><a href="#critic-1">↳ 🌶️ 二审挑刺泼冷水</a></li>
+        
+        
+        <li><a href="#primer-1">↳ 零基础场景补课</a></li>
+        
+        <li><a href="#visual-1">↳ 交互仿真与图解</a></li>
+        
+        <li><a href="#value-1">↳ 拿到怎么用（闭环）</a></li>
+        
+        <li><a href="#intuition-1">↳ 深入机理直觉</a></li>
+        <li><a href="#example-1">↳ 对照小算例</a></li>
+        <li><a href="#connect-1">↳ 雷达研究结合点</a></li>
+        <li><a href="#formula-1">↳ 公式与符号拆解</a></li>
+        <li><a href="#translate-1">↳ 中英对照翻译</a></li>
+        
+        <li><a href="#quick-reads">前沿速览（3 篇）</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <section class="card hero-summary" id="summary">
+        <h1>解开匹配滤波前的瞬时相关矩阵：用秩一检验识破多抽头转发干扰，兼览 I/Q 自校准与轨迹约束检测</h1>
+        <div class="meta-row">
+          <span>📅 日期：2026-12-19</span>
+          <span>🧠 深度精讲：1 篇</span>
+          <span>⚡ 前沿速览：3 篇</span>
+        </div>
+      </section>
+
+      
+      <article class="card" id="deep-1">
+        <div class="meta-row">
+          <span class="pill">深度精讲 1</span>
+          
+          
+          <span class="pill">arXiv Preprint (18页 · IEEE TAES 投稿版式 · eess.SP)</span>
+          
+          
+          <span class="tag">相关度 ★★★★★</span>
+          <span class="tag">重要性 ★★★★☆</span>
+          
+          <span class="tag">雷达转发干扰鉴别</span>
+          
+          <span class="tag">瞬时相关核</span>
+          
+          <span class="tag">相对多普勒谱</span>
+          
+          <span class="tag">连续原子范数</span>
+          
+          <span class="tag">复基带信号处理</span>
+          
+        </div>
+
+        <h1 style="margin: 6px 0 4px; font-size: 24px;">瞬时相关域中的相对多普勒谱雷达转发干扰鉴别（AN-RMD）</h1>
+        <p style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Repeater Jamming Discrimination in the Instantaneous Correlation Domain via Relative Doppler Spectrum</p>
+        <div class="meta-row">
+          <span>👤 Xinan Zheng, Chun Li, Jiameng Pan, Qinglong Bao 等</span>
+          <span>🗓️ 2026-12-17</span>
+          <a href="https://arxiv.org/abs/2612.27826" target="_blank" rel="noopener">🔗 原文链接</a>
+          
+          <a href="https://arxiv.org/pdf/2612.27826.pdf" target="_blank" rel="noopener">📄 PDF 下载</a>
+          
+        </div>
+
+        <div class="callout callout-blue">
+          <strong>🎯 为什么今天精讲这篇：</strong>DRFM（数字射频存储器）全脉冲转发干扰能直接借用雷达自身发射波形享受同等脉压增益，只需极低功率就能在距离-多普勒谱上造出以假乱真的逼真假目标群。现有对抗路线要么依赖多站组网几何差异（单站雷达用不了），要么依赖发射端敏捷波形协同，要么依赖黑盒深度学习分类器（换个目标散射点数或干扰抽头数就泛化崩盘）。这篇来自国防科大 ATR 重点实验室的 18 页长文回到匹配滤波的物理积分本身，抓住“真实刚体/微动目标多散射点存在相对多普勒，而固定模板转发干扰所有抽头共乘同一整体多普勒”的本质差异，提出在匹配滤波求和之前截取瞬时相关矩阵（ICM）做秩一检验，给出了从物理表征、亚瑞利分辨界到混叠抑制与三类判决的完整理论闭环。
+        </div>
+
+        
+        <h2 class="sec-title" id="takeaway-1">⚡ 30 秒先抓重点（因果一眼看懂）</h2>
+        <div class="takeaway-grid">
+          <div class="takeaway-cell tk-pain">
+            <span class="tk-label">1. 老方法卡在哪里（痛点现场）</span>
+            <div>现代干扰机能录下雷达脉冲并用多抽头模板逼真伪造目标距离像，传统脉冲压缩把脉内细节揉成单点，单站雷达真假难辨。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">2. 这篇加了什么关键动作（核心加料）</span>
+            <div>在匹配滤波求和前截下逐时刻乘积，拼成慢时间×快时间二维矩阵；真目标多点微动令矩阵高秩起伏，固定模板干扰则严格秩一。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">3. 拿到输出后下游怎么用</span>
+            <div>先做整体运动补偿与频域距离窗剔除邻近干扰，再用连续原子范数剥离尺寸外成分，最后用卡方秩一检验输出真目标、干扰或不确定三类判决。</div>
+          </div>
+          <div class="takeaway-cell tk-gain">
+            <span class="tk-label">4. 最终换来的直观收益</span>
+            <div>仿真单源低至-15 dB准确且可亚瑞利分辨，但无实测，且2 m/s速度残差、>17 dB窗内强混叠或20 m内贴近即失效。</div>
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="critic-1">🌶️ 独立二审挑刺与工程冷水（Red-Team Review）</h2>
+        <div class="critic-box">
+          <div class="critic-head">
+            <span class="critic-badge">审稿定性：理论扎实但强假设（无实测）</span>
+            <span class="critic-origin">📋 刊物与成色：arXiv 预印本 (18页 · IEEE TAES 投稿版式) · 国防科大 ATR 重点实验室 · 尚无同行评审 · 无开源代码 · 纯仿真无实测</span>
+          </div>
+          <div><strong>⚠️ 致命局限与审稿人拷问：</strong></div>
+          <ul class="critic-list">
+            
+            <li>硬伤 1（零实测回波 + 理想复高斯白噪声假设在真实杂波下失灵）：全文 18 页、11 张图 100% 基于理想点散射模型与独立同分布复高斯白噪声仿真，无任何实测或半实物暗室回波验证。论文赖以判决的 Marchenko-Pastur 噪声红线 $\sigma_w(\sqrt{M}+\sqrt{N})$ 与卡方门限 $q_\perp = \gamma\chi^2_{\nu_\perp}(1-\alpha)$ 均强依赖“白噪声且方差 $\sigma_w^2$ 精确已知”；一旦进入真实重尾 K 分布海杂波、非均匀地杂波或时空相关多径环境，有色杂波协方差本身呈高秩结构，会直接把秩一干扰的次主奇异值顶穿白噪声门限引发大面积虚警误判。</li>
+            
+            <li>硬伤 2（对抗假设脆弱 + 极窄容错边界直撞电子战痛点）：秩一判据完全建立在“DRFM 干扰机在一个 CPI 内采用固定模板、所有抽头共享同一整体多普勒”的假设上；若敌方升级为抽头级独立微多普勒调制的智能 DRFM（给各抽头加数赫兹伪微动），矩阵瞬间高秩、判据从根基失效；反过来，对平直匀速飞行、微动极弱或远距点状真目标（$\rho_a \to 1$）又易误杀为干扰。更棘手的是容错窗口极窄：原文 Section V.B/C 自曝残余速度误差 1 m/s 时检验比值即升至 0.93、2 m/s 全面误判，且窗内混叠 JSR > 17 dB 或间距落入 20 m 内（恰恰对应电子战最棘手的伴随/拖曳自卫式近距压制与掩护）即彻底失效，而尺寸先验 $L$ 在非合作侦察中往往未知。</li>
+            
+            <li>硬伤 3（离线级重算力完全扛不住脉冲雷达毫秒级实时流水线）：Section V.F 给出原子范数估计复杂度高达 $O(KLMN(N_\vartheta + J n_a))$，在 $M=128, N=3000$（单点迹矩阵 38.4 万复数点）规模下，外层交替迭代嵌套内层滑移 Frank-Wolfe 二维连续 $(f,\dot{f})$ 搜索、近端梯度、球面回缩与 Armijo 回溯，前端还叠加非凸 ISAR 锐度最大化阻尼 Gauss-Newton 迭代。论文完全回避实测耗时，在 1 ms PRI、128 ms CPI 且需同时甄别数十个密集假目标的相控阵雷达实时 DSP/FPGA 流水线上毫无直接部署可能。</li>
+            
+            <li>硬伤 4（跨家族基线设定对有监督方法过于严苛，且缺少传统子空间基线对比）：Section V.D 选用的 DIB（MDPI Remote Sensing）、TF-CNN、REFD-SVM 三个对比基线均只在单一“7 散射点目标 + 5 抽头干扰”构型上标定/训练且不做多构型数据增强或域适应，随后直接测试“5 散射点 + 4 抽头”零适应跨家族场景得出 54.2%~56.9% 的低分；全文既未汇报这些基线的同分布或多构型训练性能，也未对比“局部距离窗 + MUSIC/ESPRIT 慢时间子空间超分辨”等经典物理基线，使得“100% vs ~55%”的对比存在一定实验设定红利。</li>
+            
+          </ul>
+          <div class="critic-sub">
+            <strong>🧪 仿真诚实度审计：</strong>本期 sim.py 严格在论文 S 波段 LFM 复基带参数下执行真实物理回波建模与 100 次蒙特卡洛（8×补零慢时间 FFT + 3 dB 峰谷基线公平且在 k=2.0 全段 100% 成功；混叠抑制模块通过尺寸内连续基 sinc 旁瓣漏泄扣除 $\mathbf{Z}_{\mathrm{out}}' = \mathbf{Z}_{\mathrm{out}} - \mathbf{Z}_{\mathrm{in}}\mathbf{L}_{\mathrm{map}}$ 经复审验证在单源 5~10 dB 下零自消、60~1500 m 混叠下候选能量保留 97.9%~99.96% 且真目标全程 100%）。但仍须向读者彻底交底两层关键简化：（1）算法层面，sim.py 用酉快时间 DFT 频带切分（$K_{\mathrm{in}}=7$ 对应 $\pm 30\text{ kHz} / \pm 45\text{ m}$ 保护带）+ 旁瓣漏泄扣除 SVD 投影 + 二元卡方秩一检验验证核心物理机理，并未实现论文计算沉重的非凸 ISAR 锐度最大化平动补偿（改为直接注入可控速度残差 $\Delta v_{\mathrm{err}}$ 测失效界），更未实现连续滑移 Frank-Wolfe（SFW）矢量原子范数交替优化、连续原子尺寸归属拆分（$\Lambda_{\mathrm{in}}/\Lambda_{\mathrm{out}}$）与“不确定（Undecidable）”三类判决出口；（2）物理环境层面，仿真假设背景为方差精确已知的理想复高斯白噪声、零海/地杂波、零射频通道幅相与 I/Q 失衡、零 ADC 量化截断且目标物理长度 $L=20\text{ m}$ 精确已知；一旦遭遇真实重尾非高斯杂波（如低形状参数 K 分布海杂波）、通道失配或抽头级微动欺骗 DRFM，仿真呈现的清脆秩分离与门限稳定性会显著退化。
+          </div>
+          <div class="critic-sub">
+            <strong>🎯 极简行动指南（白嫖 vs 避坑）：</strong>读这篇只该白嫖它【在匹配滤波求和前截留复数瞬时相关矩阵 ICM，用低维 $M\times K_{\mathrm{in}}$ 复切片的奇异值/秩结构替代 1D 距离像幅度做前端物理特征】以及【留出“不确定（Undecidable）”三类拒识出口】的巧妙设计，千万别在实时板卡上照搬它【$O(KLMN(N_\vartheta+Jn_a))$ 离线级滑移 Frank-Wolfe 连续原子范数求解器】，也别在重尾海/地杂波或智能微动 DRFM 场景下盲信它【依赖理想白噪声假设与 $<1\text{ m/s}$ 严苛补偿精度的裸卡方秩一门限】。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="primer-1">🛰️ 零基础场景补课：先看懂现场：窄带雷达的“脉冲压缩”为什么会被多抽头假目标骗过？</h2>
+        <div class="primer-box">
+          
+          <p style="margin: 0 0 10px;">想象一部工作在 S 波段（载频 3 GHz、带宽 10 MHz）的传统窄带搜索雷达。它每隔 1 毫秒向空中发射一个持续 100 微秒的线性调频脉冲（频率从低到高线性扫过 10 MHz），连续发射 128 个脉冲组成一次相干积累（共 0.128 秒）。因为带宽只有 10 MHz，它的距离分辨能力是 15 米——也就是说，一架 20 米长的真实飞机上分布着机头、进气道、机翼、尾翼等 7 个散射点，经过常规“脉冲压缩（匹配滤波）”把 100 微秒内的回波加权求和成一个复数后，这 7 个点全都糊在同一个 15 米距离格里，看起来只是一个模糊亮斑。</p>
+          
+          <p style="margin: 0 0 10px;">此时，敌方电子战吊舱里的 DRFM 干扰机截获了雷达刚刚发出的那个脉冲，把它原样存进高速数字存储器里，甚至还提前用 5 个微秒/纳秒级延迟抽头叠加出一个“假飞机长度模板”，再统一加上和真实飞机一模一样的飞行距离延迟和径向速度多普勒频移转发回来。雷达做完匹配滤波后，真飞机和 5 抽头假目标在 1D 距离像上几乎严丝合缝，根本分不出真假；如果真飞机的微动（轻微转弯、机身滚转或部件振动）引起的内部速度差小于一个多普勒分辨单元（7.81 Hz），连传统慢时间快速傅里叶变换（FFT）多普勒谱也只看到一个单峰。</p>
+          
+          <p style="margin: 0 0 10px;">这篇论文的破局点极巧妙：既然“匹配滤波 = 逐点相乘再求和”，那最后那一步“沿脉内快时间求和”恰恰把内部结构揉丢了！只要把求和之前的逐点乘积（即“瞬时相关核”）留下来，128 个脉冲排成 128 行，脉内快时间排成列，就得到一张二维矩阵。由于发射的是线性调频信号，不同延迟的散射点在乘完参考共轭后会自动变成不同的快时间拍频；把整体平动补干净之后，5 抽头假目标因为所有抽头被绑死在同一个速度模板上，128 个脉冲的快时间花纹纹丝不动（矩阵严格秩 1）；而真飞机哪怕只做了轻微机动，机头与机尾相对质心速度不同，各散射点之间的相位在 128 个脉冲里互相错位干涉，二维矩阵就会沿着慢时间泛起明暗波纹（矩阵秩 ≥ 2）。</p>
+          
+          
+          <div class="glossary-grid">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">脉冲压缩 / 匹配滤波 (Matched Filtering)</div>
+              <div>雷达接收端把回波与发射脉冲共轭逐点相乘再沿快时间积分求和，用来把长脉冲压成一个高信噪比尖峰的标准操作，但积分会抹掉脉内散射结构。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台图 ③：真目标与 5 抽头干扰被压成高度重合的 1D 距离像主峰</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">瞬时相关矩阵 ICM (Instantaneous Correlation Matrix)</div>
+              <div>在匹配滤波“最后一步求和”之前截下来的复数二维表：每一行是一个脉冲（慢时间），每一列是脉冲内部的采样时刻（快时间）。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台图 ① 热图：真目标呈现明暗波纹起伏，固定模板干扰则是僵直竖条纹</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">相对多普勒谱 RDS (Relative Doppler Spectrum)</div>
+              <div>扣除整架飞机的整体平动速度后，机头、机翼等各散射点因转弯/振动产生的微小相对速度差所对应的谱线集合。</div>
+              
+              <div class="glossary-cue">👀 决定实验台图 ② 中越过噪声红线的独立奇异值个数：固定模板干扰只有 1 条线（秩=1）</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Marchenko-Pastur 噪声红线 (MP Noise Edge)</div>
+              <div>随机矩阵理论给出的纯白噪声最大奇异值物理天花板；只有明显冲破这条红线的奇异值，才代表信号里真的存在多组独立微动结构。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台图 ② 中的红色水平虚线：干扰的 σ2 跌在红线下方，真目标则高高越线</div>
+              
+            </div>
+            
+          </div>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="visual-1">🧪 动手看懂：交互仿真演示与原理图解</h2>
+        
+        <div class="demo-card">
+          <div class="demo-head">
+            <div>
+              <span class="pill">仿真对比 / 机理实验台</span>
+              <strong style="font-size: 16.5px; margin-left: 8px;">交互实验台：瞬时相关矩阵 (ICM) 秩一鉴别与失效边界压测</strong>
+            </div>
+            <a class="btn" href="demos/icd_rank_discrimination_lab.html" target="_blank" rel="noopener">⛶ 新窗口全屏演练</a>
+          </div>
+          <div style="font-size: 14.5px; color: var(--muted);">基于论文 S 波段窄带 LFM 精确物理参数（3 GHz, 10 MHz, 100 μs, 30 MHz 采样, 128 脉冲）构建复基带数值仿真，实时联动展示传统 1D 距离像、8×补零慢时间 FFT、ICM 热图与奇异值谱。</div>
+          <div class="demo-guide">
+            <strong>👀 推荐按这几步观察：</strong>
+            <ol>
+              
+              <li>第 1 步：对比切换顶部【1. 真实目标】与【2. 5抽头 DRFM 固定模板干扰】，观察图 ③ 传统距离像几乎重合，而图 ① ICM 热图从“波纹起伏”瞬间变成“僵直竖条纹”，图 ② 奇异值 σ2 断崖跌入 MP 噪声红线以下。</li>
+              
+              <li>第 2 步：切到【3. 亚瑞利微动对决】，将 k 设为 0.1~0.25 单元，观察图 ④ 公平的 8×补零 FFT 被瑞利极限锁死为单峰；再向左拖动 SNR 滑块至 -15 dB，亲眼验证 ICD 超分辨同样存在清晰的信噪比悬崖。</li>
+              
+              <li>第 3 步：切到红色按钮【4. 失效边界：补偿速度残差】，将残余速度误差 Δv 从 0.0 m/s 拖到 2.0~3.0 m/s，观察僵直条纹微倾导致 σ2 膨胀、T⊥/q⊥ 冲破 1.0，把转发干扰误判为真目标。</li>
+              
+            </ol>
+          </div>
+          <iframe
+            class="demo-frame"
+            data-demo-id="icd_rank_discrimination_lab"
+            src="demos/icd_rank_discrimination_lab.html"
+            title="交互实验台：瞬时相关矩阵 (ICM) 秩一鉴别与失效边界压测"
+            style="height: 730px;"
+            loading="eager"
+          ></iframe>
+        </div>
+        
+
+        
+        <div class="figure-box">
+          <img src="figures/sim_fig1_icm_contrast.png" alt="Python 复基带物理仿真：1D 匹配滤波失效 vs ICM 二维结构与奇异值谱对比（SNR = 10 dB）" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 1｜Python 复基带物理仿真：1D 匹配滤波失效 vs ICM 二维结构与奇异值谱对比（SNR = 10 dB）：</strong>在论文精确 S 波段参数（f0=3 GHz, B=10 MHz, Tp=100 μs, fs=30 MHz, M=128）下运行复基带 LFM 仿真。(a) 传统 1D 匹配滤波距离像中，7 散射点真目标与 5 抽头固定模板干扰在单距离单元（15 m）内高度重合；(b)-(c) 截留脉内快时间构成的 ICM 热图呈现本质差异——真目标沿慢时间剧烈干涉起伏（T⊥/q⊥ = 1518×），5 抽头干扰则保持僵直竖条纹（T⊥/q⊥ = 0.86）；(d) 奇异值谱中点干扰与 5 抽头干扰均在 σ2 处断崖跌入 Marchenko-Pastur 噪声红线（0.0091）以下，真目标前 4 阶奇异值显著越线。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/sim_fig2_subrayleigh_and_failure.png" alt="Python 100 次蒙特卡洛压力测试：亚瑞利分辨的 SNR 代价与运动补偿速度残差失效边界" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 2｜Python 100 次蒙特卡洛压力测试：亚瑞利分辨的 SNR 代价与运动补偿速度残差失效边界：</strong>(a) 双等能量散射点间距 10 m（小于 15 m 距离单元）的亚瑞利微动测试：公平基线 8×补零慢时间 FFT 在 k=2.0 时全段 100% 成功，但在 k≤1.0 处受傅里叶瑞利极限归零；ICD 秩检验可一直分辨到 k=0.05 单元，但明确付出 SNR 代价——间隔减半（如 k=0.1→0.05）门槛右移约 6 dB，印证论文“每缩窄 10 倍需多付约 20 dB SNR”的物理定律。(b) 诚实失效边界：对 5 抽头干扰注入运动补偿残余速度误差，在 SNR=10 dB 下当 Δv_err 达到约 1.8~2.0 m/s 时，归一化统计量 T⊥/q⊥ 击穿 1.0 红线导致干扰被误判为真目标（高 SNR 反倒对残余平动误差更敏感）。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/fig_paper_cross_family_bar.png" alt="论文原实验（Section V.D）：跨家族分布偏移单源场景平均鉴别准确率对比" />
+          <div class="figure-caption">
+            
+            <strong>图 3｜论文原实验（Section V.D）：跨家族分布偏移单源场景平均鉴别准确率对比：</strong>严格摘录自原论文 Section V.D（Fig. 9）：三个数据驱动/特征基线在“7散射点目标 + 5抽头干扰”上训练/标定，测试集切换为“5散射点目标 + 4抽头干扰”（SNR = -15 ~ 20 dB）。监督类基线因未重训遭遇特征分布偏移跌至 54.2%~56.9%，而无需训练的物理模型方法 AN-RMD 保持 100%。注：该跨家族零适应测试设定对有监督基线较为严苛，详见下方二审泼冷水审计。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/fig_sim_sep_sweep.png" alt="Python 简化机理验证：邻近等功率混叠源间距扫描（酉 DFT 旁瓣漏泄扣除 + SVD 投影）" />
+          <div class="figure-caption">
+            
+            <strong>图 4｜Python 简化机理验证：邻近等功率混叠源间距扫描（酉 DFT 旁瓣漏泄扣除 + SVD 投影）：</strong>基于 sim.py 在候选源 SNR=5 dB、邻近混叠源 JSR=0 dB 下进行 40 次蒙特卡洛间距扫描（15 m ~ 1500 m）。本图验证的是简化酉 DFT 频带旁瓣漏泄扣除 + SVD 正交投影（K_in=7 对应 ±30 kHz / ±45 m 保护带，未运行论文完整 SFW 连续原子范数交替优化与三类拒识出口）：无混叠单源审计确认 n_u=0、候选能量保留 100% 零自消；混叠场景下，未投影时干扰候选在 ≤600 m 全军覆没，启用漏泄扣除投影后在 60~1500 m 保持候选能量 97.9%~99.96% 的同时使干扰与真目标候选双双达到 100%，而在 15~35 m（落入 ±45 m 保护带，宽于原文 20 m 连续原子边界）干扰如实跌回 0%。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="value-1">⚙️ 核心闭环：为什么加它？拿到之后到底怎么用？</h2>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作一：把“非黑即白”改为跟踪器前端的三类门控鉴别器（真目标 / 转发干扰 / 不确定）</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>除了常规 CFAR 点迹的距离和速度外，为每个候选点迹额外输出目标尺寸内残差卡方统计量 $T_\perp$、自由度 $\nu_\perp$ 以及是否找到尺寸内微动原子的归属标记 $\Lambda_{\mathrm{in}}$。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>只靠 1D 脉压幅度或简单多普勒特征时，DRFM 密集假目标群会直接涌入后端航迹起始与关联器，瞬间耗光相控阵雷达的跟踪波束资源，甚至把真目标航迹拽偏删批。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>在 CFAR 检测之后、航迹起始/关联之前插入 AN-RMD 三类判决门控：判为 Repeater Jamming ($T_\perp \le q_\perp$) 的假点迹直接剔除不予起批；判为 True Target ($T_\perp > q_\perp$ 且 $\Lambda_{\mathrm{in}} \neq \emptyset$) 的点迹送入主跟踪器；落入 Undecidable（自由度不足或残差能量无法归因于目标尺寸内）的模糊点迹不急于武断杀掉，而是交给多帧积累或下一 CPI 复核。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>在论文仿真单源场景中于 $-15\text{ dB} \sim 20\text{ dB}$ 区间实现 $100\%$ 鉴别准确率，并在存在复杂混叠或自由度退化时通过“不确定”拒识挡住高风险误杀。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作二：用目标物理尺寸先验剥离邻近混叠强干扰，防止“旁边有强源就误杀真目标”</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>由连续原子范数解出的连续快时间频率-斜率原子集合 $\Lambda$，以及按目标物理长度 $L$ 划分的尺寸内集合 $\Lambda_{\mathrm{in}}$ 与尺寸外集合 $\Lambda_{\mathrm{out}}$。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>电子战中干扰机常把假目标刻意紧贴真目标施放（距离重叠在同一个脉宽 $T_p$ 接收窗内）；若直接对整个 ICM 做秩检验，邻近强源带来的额外快时间分量会污染候选源的秩结构，导致干扰被误判成真目标，或像全局特征方法（DIB/TF-CNN/REFD-SVM）那样整条回波被强源主导而错判。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>利用解调频关系 $\delta\tau = -f/K$，把满足 $|\delta\tau_q| \le L/c$ 的原子归给候选目标自身，把 $L/c < |\delta\tau_q| \le L_g/c$ 的尺寸外原子连同残差矩阵 $\mathbf{Z}_{\mathrm{out}}'$ 中超 MP 门限的左奇异向量拼成干扰慢时间子空间 $\mathbf{U}$，执行正交投影 $\mathbf{Z}_U = (\mathbf{I} - \mathbf{U}\mathbf{U}^H)\mathbf{Z}_{\mathrm{in}}$ 干净抹掉邻近源后再做秩一检验。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>论文完整 AN-RMD 仿真表明：面对 $+100\text{ m}$ 窗内与 $+1500\text{ m}$ 窗外高功率混叠源，真目标候选在 JSR 高达 $20\text{ dB}$ 时仍维持 $100\%$ 识别率；固定模板干扰在窗外全程稳健、窗内在 JSR $\le 17\text{ dB}$ 时保持 $100\%$（超过 $18\text{ dB}$ 跌至约 $70\%$）。本刊简化酉 DFT 频带漏泄扣除 + SVD 投影验证（保护带 $\pm 45\text{ m}$，未运行论文完整 SFW 连续原子范数求解器）亦证实：在候选能量保留 $97.9\%\sim 99.96\%$ 无自消前提下，可将 $60\text{ m}\sim 600\text{ m}$ 邻近混叠干扰鉴别率从 $0\%$ 拉升至 $100\%$，同时真目标候选全程保持 $100\%$。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作三：在窄带体制下突破慢时间傅里叶瑞利极限，捕获亚单元级微动证据</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>跨慢时间-快时间联合二维子空间的次主奇异值 $\sigma_2$ 与连续域原子参数 $(f_q, \dot{f}_q)$，不再受限于离散慢时间 FFT 栅格 $1/\mathrm{CPI}$。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>当雷达驻留时间 CPI 较短、或目标机动幅度很小使得两散射点相对多普勒差 $\Delta f \le 1/\mathrm{CPI}$ 时，传统 8 倍补零慢时间 FFT 只能看到合并后的单个谱峰（3 dB 峰谷准则完全失效），雷达无法凭微动区分真假目标。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>只要两散射点在脉内快时间上的解调频模式不完全共线（即使距离间隔 $10\text{ m} < 15\text{ m}$ 距离单元，内积模值 $\rho_b < 1$），便可通过检验 $\sigma_2$ 是否越过 Marchenko-Pastur 噪声红线来判定秩 $\ge 2$，以高信噪比换取亚瑞利多普勒分辨。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>论文 Section V.E 与本刊仿真均证实，该方法在 $k = 0.05 \sim 1.0$ 个多普勒单元内均可突破 FFT 瑞利死区，同时清晰定量给出工程换算律：相对多普勒间隔每缩窄 10 倍，约需额外 $20\text{ dB}$ 信噪比。</div>
+        </div>
+        
+        
+
+        <h2 class="sec-title" id="intuition-1">💡 深入机理直觉与架构流图</h2>
+        
+        <p>要真正吃透这篇文章，最省力的心法是把匹配滤波拆成两步看：常规匹配滤波做的是 $\int r(\eta,t)x^*(t-\tau)\,dt$，相当于先用发射调频波形做“解调频拍频”，再沿快时间 $t$ 一把全加起来。如果发射的是线性调频（LFM）脉冲，不同散射点哪怕只相差几米（远远小于 15 米距离分辨单元），它们各自乘完 $x^*(t-\tau)$ 后对应的快时间正弦频率 $f_p = \Delta f_{D,p} - K\delta\tau_p$ 依然略有不同——也就是说，在“求和”之前，各散射点的身份信息还完好地摊开在快时间维度上；一旦求和，就把它们强行拍扁成一个复数，既混在一起又再也分不清哪条多普勒谱线属于哪个散射点。</p>
+        
+        <p>把“求和前”的瞬时相关核 $C_\tau(\eta,t)$ 保留下来并按“慢时间×快时间”摆成矩阵 $\mathbf{Z} \in \mathbb{C}^{M\times N}$，一个极其硬核的线性代数奇迹就出现了：固定模板 DRFM 干扰机不管在模板里塞了 1 个还是 5 个假散射抽头，只要模板在一个 CPI 内固定且所有抽头共乘同一个脉冲级平动调制 $\kappa_J(\eta)$，那么扣除整体平动后，干扰矩阵一定能写成“一个慢时间列向量 $\times$ 一个快时间行向量”的外积 $\mathbf{a}_J \mathbf{b}_J^H$——它的数学秩严格等于 1！反过来，真实物理目标的各个散射点只要有哪怕很微弱的相对径向速度差（例如轻微转弯、滚转或振动），每个快时间模式前面乘的慢时间相位旋转速度各不相同，矩阵就必然是多个外积之和，秩 $\ge 2$。</p>
+        
+        <p>然而理论优美不等于工程直接能跑，真正落地要跨过三座大山：（1）如果候选源自身在高速平动甚至加速，残余距离走动会让秩一干扰的竖条纹变斜，人为制造虚假高秩——所以必须先用 ISAR 锐度最大化做高精度速度与加速度联合补偿；（2）现实雷达接收窗里常常同时落进邻近距离单元的强目标或强杂波，它们也会撑大矩阵秩——所以必须在解调频频域加 ICD 距离窗截断远端源，再用带目标尺寸先验的连续原子范数把“尺寸外”的窗内混叠源找出来做正交子空间投影剔除；（3）离散字典会有栅格失配漏泄，所以论文采用连续域矢量原子范数（滑移 Frank-Wolfe 求解 + 球面回缩更新主模板），最后对纯净残差做卡方秩一检验，并诚实留出“无法判决（Undecidable）”第三类出口。</p>
+        
+        <ul>
+          
+          <li>【新表征与秩等价定理】将匹配滤波被积函数定义为瞬时相关核（ICK），借助 Hilbert-Schmidt 算子证明快时间子空间维数、相对多普勒谱（RDS）谱线数与瞬时相关矩阵（ICM）行秩三者等价，把反转发干扰转化为严格的矩阵秩一检验问题。</li>
+          
+          <li>【亚瑞利可辨识边界】基于双散射点次主奇异值闭式 $\sigma_2 = \sqrt{g_a g_b}\sqrt{(1-\rho_a)(1-\rho_b)}$ 与 Marchenko-Pastur 噪声奇异值上界 $\sigma_w(\sqrt{M}+\sqrt{N})$，首次推导了 ICD 域内最小可分辨间距与有效信噪比、相对多普勒间隔的定量折衷界。</li>
+          
+          <li>【全链路 AN-RMD 抗混叠算法】串联 ISAR 对比度最大化平动补偿（含速度解模糊与阻尼 Gauss-Newton）、ICD 频域距离窗、连续矢量原子范数交替优化（Sliding Frank-Wolfe + 球面回缩）及基于目标尺寸先验的尺寸外子空间正交投影，最后输出真目标/转发干扰/不确定三类统计判决。</li>
+          
+        </ul>
+        <div class="mermaid-box">
+          <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
+          <pre class="mermaid">flowchart LR
+  A["复基带 LFM 回波 r(η,t)"] --> B["ISAR 锐度最大化平动补偿 (v, a)"]
+  B --> C["瞬时相关核 ICK: r̃(η,t)·x*(t-τ)"]
+  C --> D["ICD 频域距离窗 (|f| ≤ f_g)"]
+  D --> E["连续原子范数交替分解 (Z = a b^H + S + E)"]
+  E --> F["按目标物理尺寸 L 拆分 Λ_in 与 Λ_out"]
+  F --> G["构造尺寸外子空间 U 并正交投影 Z_U"]
+  G --> H["秩一拟合残差卡方检验 (T_⊥ vs q_⊥)"]
+  H --> I["三类判决: 真目标 / 转发干扰 / 不确定"]</pre>
+        </div>
+
+        <h2 class="sec-title" id="example-1">🧮 对照小算例（同一组数字跑两遍）</h2>
+        <div class="callout callout-warm">
+          <h3 style="margin-top: 0;">对照小算例：两组“首脉冲距离像与总能量完全一样”的 $2\times 2$ 矩阵，为什么秩一检验一眼识破假目标？</h3>
+          <p><strong>场景设定：</strong>假设平动补偿后只取 $M = 2$ 个连续脉冲（行）与 $K_{\mathrm{in}} = 2$ 个脉内快时间频点（列），背景复高斯白噪声方差 $\sigma_w^2 = 0.01$，自由度 $\nu_\perp = 2(2-1)(2-1) = 2$，取显著性水平 $\alpha = 10^{-3}$、安全因子 $\gamma = 1.05$，查卡方分位数得判决门限 $q_\perp = 1.05 \times \chi_2^2(0.999) = 1.05 \times 13.8155 = 14.51$。我们构造能量完全相同（$\|\mathbf{Z}\|_F^2 = 8.00$）、且第 0 脉冲输出完全相同的两个候选矩阵：固定模板干扰 $\mathbf{Z}_J$ 与真实微动双散射点目标 $\mathbf{Z}_T$。</p>
+          <div class="step-list">
+            
+            <div class="step-card">
+              <span class="step-badge">Step 1</span>
+              <div style="flex: 1;">第 1 步（固定模板 DRFM 干扰 $\mathbf{Z}_J$）：干扰机用多抽头造出快时间模板 $\mathbf{b}_J = [0.8,\, 0.6]^T$（$\|\mathbf{b}_J\|_2 = 1$），两个脉冲仅整体相移 $90^\circ$（$\mathbf{a}_J = [2.0,\, 2.0j]^T$），因此 $\mathbf{Z}_J = \mathbf{a}_J\mathbf{b}_J^H = \begin{bmatrix} 1.6 & 1.2 \\ 1.6j & 1.2j \end{bmatrix}$。传统匹配滤波沿行求和得脉冲 0 出力 $1.6 + 1.2 = 2.8$、脉冲 1 出力 $2.8j$，幅度恒为 $2.8$。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 2</span>
+              <div style="flex: 1;">第 2 步（真实双散射点微动目标 $\mathbf{Z}_T$）：第 1 散射点占第 1 列、脉间相移 $90^\circ$（$[1.6,\, 1.6j]^T$）；第 2 散射点占第 2 列、因相对微动在脉冲 1 额外旋转 $90^\circ$（总相移 $180^\circ$，即 $[1.2,\, -1.2]^T$），于是 $\mathbf{Z}_T = \begin{bmatrix} 1.6 & 1.2 \\ 1.6j & -1.2 \end{bmatrix}$。注意其脉冲 0 匹配滤波输出同样是 $1.6 + 1.2 = 2.8$，且总能量 $\|\mathbf{Z}_T\|_F^2 = 1.6^2 + 1.2^2 + 1.6^2 + (-1.2)^2 = 8.00$，与干扰完全一致！</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 3</span>
+              <div style="flex: 1;">第 3 步（对干扰 $\mathbf{Z}_J$ 做 SVD 秩一检验）：$\mathbf{Z}_J$ 第 2 列严格等于第 1 列的 $0.75$ 倍，行列式 $\det(\mathbf{Z}_J) = 1.6 \times 1.2j - 1.2 \times 1.6j = 0$，故奇异值为 $\sigma_1 = \sqrt{8.00} \approx 2.8284$、$\sigma_2 = 0$。最佳秩一逼近残差能量 $\|\mathbf{R}_J\|_F^2 = \sigma_2^2 = 0$（含噪声时期望仅 $\sigma_w^2 = 0.01$，对应 $T_\perp \approx 2.0 \ll q_\perp = 14.51$），准确判为【转发干扰】。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 4</span>
+              <div style="flex: 1;">第 4 步（对真目标 $\mathbf{Z}_T$ 做 SVD 秩一检验）：计算 $\mathbf{Z}_T^H\mathbf{Z}_T = \begin{bmatrix} 5.12 & 1.92(1+j) \\ 1.92(1-j) & 2.88 \end{bmatrix}$，其迹为 $8.00$、行列式为 $5.12 \times 2.88 - 2 \times 1.92^2 = 7.3728$，解特征方程 $\lambda^2 - 8.00\lambda + 7.3728 = 0$ 得 $\sigma_1^2 = 6.9372$（$\sigma_1 \approx 2.6339$）、$\sigma_2^2 = 1.0628$（$\sigma_2 \approx 1.0309$）。秩一残差能量 $\|\mathbf{R}_T\|_F^2 = \sigma_2^2 = 1.0628$，代入卡方统计量得 $T_\perp = 2 \times 1.0628 / 0.01 = 212.56$，高达门限 $q_\perp = 14.51$ 的 $14.65\times$，稳稳判为【真实目标】！</div>
+            </div>
+            
+          </div>
+          <p style="margin-bottom: 0;"><strong>✅ 算完这步你该记住的直觉：</strong>固定模板干扰哪怕在单个脉冲里完美复制了多散射点外形，跨脉冲依然被锁死在“单模板缩放”的秩一牢笼里（$\sigma_2 = 0$）；只要真目标不同散射点之间存在一点点相对相位滑移，矩阵立刻裂出非零次主奇异值 $\sigma_2$，让秩一检验一剑封喉。</p>
+        </div>
+
+        <h2 class="sec-title" id="connect-1">🔬 和我的雷达目标检测研究怎么结合？</h2>
+        <div class="callout callout-green">
+          <p><strong>直接关联点：</strong>高度切中“复基带信号表示 + 低信噪比弱结构提取 + 模型与数据双驱动检测”核心研究主线。传统智能雷达检测网络往往直接拿脉压后的 1D 距离像或 2D RD 幅度图当输入，相当于一开局就把脉内快时间相位结构积分销毁了；本文证明在匹配滤波积分之前截留复数瞬时相关矩阵（ICM）并保留复相位，能够暴露连宽带都不具备的亚分辨散射微动物理签名。</p>
+          <p><strong>模块迁移改造思路：</strong></p>
+          <ul>
+            
+            <li>复数前端特征升级：在设计基于深度学习的雷达目标检测/抗干扰网络时，不再只喂入脉压后的 RD 谱幅度，而是针对 CFAR 检出的高疑候选距离门回溯抽取窄带复数 ICM 切片（例如 $M \times K_{\mathrm{in}}$ 小尺寸复矩阵），输入复数卷积或奇异值谱注意力分支，可天然赋予网络物理可解释的秩结构先验。</li>
+            
+            <li>混合模型-数据双驱动门控：把论文中昂贵的连续原子范数迭代（$O(KLMN(N_\vartheta+Jn_a))$）替换为轻量展开网络（Unfolded ISTA/SFW）预测窗内混叠原子位置，同时后端保留无参卡方秩一检验与三类拒识出口，兼得实时算力与跨目标散射点数的零重训泛化能力。</li>
+            
+          </ul>
+          <p><strong>复现 / 对比基线踩坑提醒：</strong>若引入该框架做对比或二次开发，务必警惕三大工程暗坑：（1）必须使用复基带 IQ 原始采样并严格保相，绝不能在包络检波之后构造 ICM；（2）前端平动速度补偿精度必须死守在 $< 1\text{ m/s}$ 级别（高 SNR 下尤其苛刻），否则秩一干扰会因距离走动发生秩膨胀被错判成真目标；（3）论文假设噪声为理想复高斯白噪声，若遇到重尾非高斯海杂波/地杂波尖峰，Marchenko-Pastur 白噪声门限与标准卡方分位数会失效，需先引入杂波白化或稳健协方差估计。</p>
+          <p style="margin-bottom: 0;"><strong>🚀 1 小时最小验证小实验：</strong>直接复用今日 `sim.py` 中的复基带 LFM 与 ICM 构造模块（约 150 行纯 NumPy 代码），在 1 小时内完成两项对照实验：（1）给 5 抽头固定模板干扰的每个抽头分别施加微小独立多普勒频移（模拟下一代智能微动欺骗 DRFM），测出秩一检验失效的最小模拟微动阈值；（2）把复高斯白噪声换成形状参数 $\nu = 0.5 \sim 2.0$ 的重尾 K 分布海杂波，测量原始卡方门限的虚警抬升幅度，并验证先做局部中值/白化预处理能否把门限稳住。</p>
+        </div>
+
+        <h2 class="sec-title" id="formula-1">📐 核心公式逐符号拆解</h2>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 1：瞬时相关核（ICK）与解调频快时间模式（Eq. 11–12）</span>
+            <span class="pill">公式 1</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>这一步就是“在匹配滤波积分之前急刹车”：回波乘上参考共轭后，不同散射点之间的亚米/米级微小距离差不再被积分抹掉，而是被调频率 $K$ 翻译成了快时间轴上的不同频率波纹。</div>
+          <div class="formula-math">$$ \begin{aligned} C_{p,\tau}(\eta, t) &= r_p(\eta, t)\,x^*(t - \tau) \\ &= a_p(\eta, \tau)\,w_p(\eta, \tau, t)\,e^{j2\pi\bigl(f_{D,p}(\eta) + K[\tau - \tau_p(\eta)]\bigr)t} \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$C_{p,\tau}(\eta, t)$</span></td><td>第 $p$ 个散射点在参考延迟 $\tau$ 处、慢时间 $\eta$ 与快时间 $t$ 上的瞬时相关核复数值</td></tr>
+              
+              <tr><td><span class="sym-chip">$x^*(t - \tau)$</span></td><td>发射 LFM 参考波形平移 $\tau$ 后的复共轭，直接乘积相当于脉内解调频</td></tr>
+              
+              <tr><td><span class="sym-chip">$K = B / T_p$</span></td><td>LFM 调频率，把微小相对时延差 $\tau - \tau_p$ 线性映射为快时间拍频 $K(\tau - \tau_p)$</td></tr>
+              
+              <tr><td><span class="sym-chip">$a_p(\eta, \tau)$</span></td><td>携带该散射点复散射系数与慢时间累积多普勒相位 $e^{j\chi_p(\eta)}$ 的慢时间系数</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 2：瞬时相关矩阵（ICM）的秩等价分解（Eq. 15）</span>
+            <span class="pill">公式 2</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>把平动扣干净后，每个具有独立相对多普勒的散射点都往矩阵里贡献一个秩一外积块；固定模板干扰所有抽头共乘同一条 $\boldsymbol{\psi}_J$，永远凑不出第二层独立行空间，所以矩阵秩恒为 1。</div>
+          <div class="formula-math">$$ \begin{aligned} \mathbf{Z} &= \sum_{p=1}^{P} a_p\,\boldsymbol{\psi}_p\,\mathbf{b}_{p,\tau}^{T} \\ \dim\tilde{\mathcal{S}}_\tau &= N_f = \mathrm{rank}(\mathbf{Z}) \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\mathbf{Z} \in \mathbb{C}^{M \times N}$</span></td><td>平动补偿后按 $M$ 个慢时间脉冲为行、$N$ 个快时间采样为列排布的瞬时相关矩阵</td></tr>
+              
+              <tr><td><span class="sym-chip">$\boldsymbol{\psi}_p \in \mathbb{C}^{M}$</span></td><td>第 $p$ 个散射点的慢时间相对多普勒相位向量，第 $m$ 项为 $e^{j2\pi \Delta f_{D,p}\eta_m}$</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathbf{b}_{p,\tau} \in \mathbb{C}^{N}$</span></td><td>第 $p$ 个散射点在 CPI 内近似不变的快时间频率模式向量</td></tr>
+              
+              <tr><td><span class="sym-chip">$N_f$</span></td><td>相对多普勒谱（RDS）中互不相同的谱线数目：固定模板干扰 $N_f = 1$，真目标 $N_f \ge 2$</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 3：Marchenko-Pastur 亚瑞利可辨识边界（Eq. 20–21）</span>
+            <span class="pill">公式 3</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>只要两散射点在慢时间或快时间上不是 100% 重合（$\rho_a < 1$ 且 $\rho_b < 1$），哪怕它们挤在同一个傅里叶分辨格里，只要信噪比 $\mathcal{E}$ 足够高把 $\sigma_2$ 顶出随机噪声天花板，就能分辨出来；反之若 $\Delta f = 0$（$\rho_a = 1$），多高 SNR 也分不开。</div>
+          <div class="formula-math">$$ \begin{aligned} \sigma_2 &= \sqrt{g_a g_b}\sqrt{(1 - \rho_a)(1 - \rho_b)} \ge \sigma_w(\sqrt{M} + \sqrt{N}) \\ &\iff (1 - \rho_a)(1 - \rho_b) \ge \frac{1}{\mathcal{E}} \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\sigma_2$</span></td><td>两个等能量散射点在最不利同相条件下的次主奇异值（决定能否测出秩 $\ge 2$）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\rho_a = |\mathrm{sinc}(\mathrm{CPI}\cdot\Delta f)|$</span></td><td>两个散射点慢时间多普勒向量的归一化内积模值，当 $\Delta f \to 0$ 时 $\rho_a \to 1$</td></tr>
+              
+              <tr><td><span class="sym-chip">$\rho_b = |\mathrm{sinc}(B\Delta\tau - T_p\Delta f)|$</span></td><td>两个散射点快时间模式的归一化内积模值；间距小于距离单元时 $\rho_b < 1$ 仍可分</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathcal{E} = \frac{g_a g_b}{\sigma_w^2(\sqrt{M}+\sqrt{N})^2}$</span></td><td>相对于 Marchenko-Pastur 噪声奇异值上界的有效信噪比</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 4：主模板与连续原子范数微动分量联合分解（Eq. 36）</span>
+            <span class="pill">公式 4</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>把观测矩阵硬拆成“固定主模板 $\mathbf{a}\mathbf{b}^H$ + 少数几个连续频率微动原子 $\mathbf{S}$ + 白噪声”；由于参数在连续域用滑移 Frank-Wolfe 精细滑动，避免了离散网格把能量漏到旁瓣造成的假原子。</div>
+          <div class="formula-math">$$ \begin{aligned} \min_{\mathbf{a},\mathbf{b},\mathbf{S}} &\; \frac{1}{2\sigma_w^2}\bigl\|\mathbf{Z}_{\tau_g} - \mathbf{a}\mathbf{b}^H - \mathbf{S}\bigr\|_F^2 + \lambda_0\|\mathbf{S}\|_{\mathcal{A}(\mathbf{b})} \\ \text{s.t.} &\; \|\mathbf{b}\|_2 = 1,\; \mathbf{S}\mathbf{b} = \mathbf{0} \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\mathbf{Z}_{\tau_g}$</span></td><td>经过 ICD 频域距离窗 $|f| \le f_g$ 带限后的窗内观测矩阵</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathbf{a}\mathbf{b}^H$</span></td><td>主固定快时间模板对应的秩一分量（所有能量都能塞进这里就是转发干扰）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathbf{S}$</span></td><td>与主模板正交（$\mathbf{S}\mathbf{b}=\mathbf{0}$）的剩余微动与窗内混叠分量</td></tr>
+              
+              <tr><td><span class="sym-chip">$\|\mathbf{S}\|_{\mathcal{A}(\mathbf{b})}$</span></td><td>定义在连续参数域 $\boldsymbol{\vartheta}_q = (f_q, \dot{f}_q)$ 上的矢量原子范数，避免离散字典栅格失配</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">公式 5：尺寸外投影后的秩一充要性卡方三类检验（Eq. 50–51）</span>
+            <span class="pill">公式 5</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>在纯白噪声与秩一干扰假设下，扣除秩一主成分与 $n_U$ 维干扰子空间后，归一化残差能量 $T_\perp$ 精确服从卡方分布；超线且能在目标尺寸内找到对应原子才认作真目标，超线却找不到尺寸内原子时则谨慎输出“不确定”。</div>
+          <div class="formula-math">$$ \begin{aligned} T_\perp &= \frac{2\|\mathbf{R}\|_F^2}{\sigma_w^2} \\ \nu_\perp &= 2(M - n_U - 1)(K_{\mathrm{in}} - 1) \\ q_\perp &= \gamma\,\chi^2_{\nu_\perp}(1 - \alpha) \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\mathbf{R} = \mathbf{Z}_U - \hat{\mathbf{a}}\hat{\mathbf{b}}^H$</span></td><td>把尺寸外混叠子空间 $\mathbf{U}$ 投影剔除后，再对纯净目标带 $\mathbf{Z}_U$ 做秩一拟合得到的残差矩阵</td></tr>
+              
+              <tr><td><span class="sym-chip">$n_U = \mathrm{rank}(\mathbf{U})$</span></td><td>被正交投影消掉的窗内尺寸外混叠干扰自由度个数</td></tr>
+              
+              <tr><td><span class="sym-chip">$K_{\mathrm{in}}$</span></td><td>目标物理尺寸对应快时间频带内的正交频点个数</td></tr>
+              
+              <tr><td><span class="sym-chip">$q_\perp$</span></td><td>带安全因子 $\gamma$ 与显著性水平 $\alpha$ 的卡方上分位判决门限（超过且 $\Lambda_{\mathrm{in}} \neq \emptyset$ 判真目标）</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="translate-1">📖 原文核心段落中英对照翻译</h2>
+        <div class="bilingual-grid">
+          <div class="lang-pane">
+            <h4>English Abstract</h4>
+            <p>Repeater jamming generates coherent false-target echoes that closely resemble true-target echoes after matched filtering, making reliable discrimination challenging. The relative motion among scattering centers of a true target induces distinct Doppler components that are generally absent in fixed-template repeater jamming. We characterize this structural difference using the relative Doppler spectrum (RDS), which describes the scattering centers' relative Doppler frequencies and their associated energy distribution. An instantaneous correlation kernel (ICK), defined as the integrand of the matched-filter integral, is further introduced to preserve the fast-time structure of the received signal. By constructing an instantaneous correlation matrix (ICM) in the instantaneous correlation domain (ICD), the relationship between the number of distinct RDS spectral lines and the matrix rank is established under appropriate identifiability conditions, enabling jamming discrimination through a matrix-rank test. Based on this criterion, this article proposes the atomic-norm-assisted relative micro-motion discrimination (AN-RMD) algorithm. The algorithm incorporates range-Doppler migration compensation and ICD-based range windowing to mitigate bulk-motion effects and overlapping echoes, respectively. Continuous-domain atomic norm regularization is employed to jointly estimate the fixed fast-time pattern and the relative micro-motion components. Finally, a rank-one model adequacy test yields one of three decisions: true target, repeater jamming, or inconclusive. Simulation results demonstrate that the proposed algorithm enables accurate jamming discrimination and outperforms the comparison methods in both single-source and mixed-source scenarios.</p>
+          </div>
+          <div class="lang-pane">
+            <h4>中文精译摘要</h4>
+            <p>转发式干扰会生成与雷达发射波形相干的假目标回波，经匹配滤波后在外观上与真实目标回波极为相似，导致可靠鉴别十分困难。真实目标各散射中心之间的相对运动会诱发互异的多普勒分量，而固定模板转发干扰通常不具备这种结构。本文提出相对多普勒谱（RDS）来刻画这一结构差异，描述各散射中心的相对多普勒频率及其能量分布；进一步将匹配滤波积分的被积函数定义为瞬时相关核（ICK），以保留接收信号的快时间内部结构。通过在瞬时相关域（ICD）中构造瞬时相关矩阵（ICM），本文在适当的可辨识条件下建立了不同 RDS 谱线数与矩阵秩之间的等价关系，从而能够通过矩阵秩检验实现干扰鉴别。基于该准则，本文提出原子范数辅助相对微动鉴别（AN-RMD）算法：首先结合距离-多普勒徙动补偿与基于 ICD 的距离加窗分别抑制整体运动效应与邻近混叠回波，随后采用连续域原子范数正则化联合估计固定快时间模式与相对微动分量，最后通过秩一模型充要性检验输出真目标、转发干扰或不确定三类判决。仿真结果表明，所提算法可实现精确的干扰鉴别，并在单源和混叠源场景下均优于对比方法。</p>
+          </div>
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 1：Section III.B / Instantaneous Correlation Kernel (Page 4)</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">It should be noted that the ICK does not introduce any additional physical information. Its primary function is to map the relative delay to fast-time frequency, thereby facilitating the subsequent discrimination algorithm. Integrating the ICK along fast-time yields the matched-filter output.</div>
+            <div class="lang-pane">需要指出的是，瞬时相关核（ICK）本身并未引入任何额外的物理信息。它的核心作用是将相对时延映射为快时间频率，从而为后续鉴别算法提供便利。将 ICK 沿快时间积分即可还原为常规匹配滤波输出。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Integrand（被积函数）：积分号里面的乘积表达式，本文指匹配滤波求和之前的逐时刻相关乘积 ｜ Fast-time frequency（快时间频率）：在单个脉冲内部沿采样时间变化的频率分量，对 LFM 信号而言与相对时延成线性正比
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 2：Section V.B / Compensation Error Tolerance (Page 11)</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">Fig. 5(b) shows the effect of time-varying errors: for a velocity error within 1 m/s, the ratio of the test statistic to the threshold is 0.93, close to the decision threshold; at a velocity error of 2 m/s, this ratio exceeds the threshold and causes a misclassification. Constant errors therefore leave the decision unchanged, whereas the discrimination criterion is highly sensitive to time-varying errors, consistent with the theoretical analysis.</div>
+            <div class="lang-pane">图 5(b) 展示了时变补偿误差的影响：当残余速度误差在 1 m/s 以内时，检验统计量与门限之比为 0.93，已逼近判决门限；当速度误差达到 2 m/s 时，该比值超过门限并导致误判。因此常数误差不会改变判决，但鉴别准则对时变误差高度敏感，这与理论分析一致。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Time-varying error（时变误差）：随慢时间脉冲序号累积漂移的残余距离走动，会令原本固定的快时间模式逐脉冲偏移从而破坏秩一结构 ｜ Rank inflation（秩膨胀）：本应是秩 1 的信号因补偿残差或混叠引入伪分量，导致次主奇异值异常升高
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 3：Section V.E / Doppler Resolution Capability (Page 15)</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">The Doppler resolution of the proposed criterion is not set by the Fourier grid spacing. It is set by the comparison between the second-to-first singular value ratio and the noise floor. This resolution gain comes at the cost of SNR. A tenfold reduction in Doppler separation requires about 20 dB higher SNR.</div>
+            <div class="lang-pane">所提准则的多普勒分辨率不由傅里叶网格间距决定，而是取决于次主奇异值与主奇异值之比和噪声基底的对比。这种超分辨收益以信噪比为代价：相对多普勒间隔每缩窄 10 倍，大约需要提高 20 dB 的信噪比。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Fourier grid spacing（傅里叶网格间距）：常规慢时间 FFT 的自然多普勒分辨单元 1/CPI ｜ Second-to-first singular value ratio（次主与主奇异值比）：σ2/σ1，衡量信号偏离纯秩一结构的相对强度
+          </div>
+          
+        </div>
+        
+      </article>
+      
+
+      <section class="card" id="quick-reads">
+        <h2 style="margin-top: 0;">⚡ 今日前沿速览（3 篇）</h2>
+        
+        <div class="quick-grid">
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">复数雷达硬件校准 / 弱目标检测</span>
+              <span class="tag">arXiv Preprint (13页 · eess.SP · 含 60 GHz 室内空口 OTA 原型实测)</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 5/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">感知在环通感一体化（SIL-IQI）：利用运动目标回波联合估计并补偿收发 I/Q 失衡</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Sensing-in-the-Loop ISAC: Joint TX and RX I/Q Imbalance Compensation from Target Echoes</div>
+            <p style="font-size: 14px; margin: 6px 0;">直接变频 OFDM-ISAC 雷达的发射/接收 I/Q 幅相失衡会在镜像子载波引入共轭虚像，既抬高 RD 谱基底噪声又在相反多普勒处制造假鬼影目标。本文提出无需专用导频或回环硬件的感知在环（SIL）框架：利用运动目标正负多普勒与已知随机通信符号分离出 4 路信号，闭式消去未知目标信道并按逆方差加权拟合宽带频率选择性收发 IQI 系数；在 5 目标 CA-CFAR 仿真中将弱目标检测门限改善约 6 dB，并在 60 GHz USRP X410 室内空口（OTA）原型实测中（数字注入 10/8 dB 频选 TX/RX IQI，两名测试者手持三面角反射器在 4~9.5 m 移动）把鬼影从 -19.8 dB 压至 -37.7 dB、静态杂波基底降低 10.4 dB。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>非常硬核的复数 IQ 物理建模与实测闭环：直接揭示“数据调制星座的逆二阶矩 × I/Q 失衡”如何抬升弱目标检测基底，对宽带复基带雷达弱小目标抗硬件假峰极具参考价值。</p>
+            <a href="https://arxiv.org/abs/2612.21902" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.21902)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">SAR 电磁散射物理 / CA-CFAR 鲁棒性</span>
+              <span class="tag">arXiv Preprint (cs.CV)</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">基于增量三维相干散射的 SAR 目标识别闭环物理对抗攻击</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Closed-Loop Physical Adversarial Attacks Against SAR Target Recognition via Incremental 3-D Coherent Scattering</div>
+            <p style="font-size: 14px; margin: 6px 0;">针对用金属角反射器干扰 SAR 自动目标识别的物理对抗研究，本文通过全场景三维相干射线追踪揭示：传统二维加性散射代理会因忽略车体遮挡（遮挡达 42.2% 反射器顶点）而将条件攻击成功率严重高估 47.8 个百分点（71.1% vs 23.3%）。作者构建了两级增量相干 SBR-PTD 求解器（提速 11.5 倍、复相对 L2 误差 2.43%）并配合极坐标上下文强盗优化，在 120 次在线三维评估内达到 81.9% 攻击成功率，同时优化布局避开 CA-CFAR 参考环污染、使中心目标 CA-CFAR 保留率超 83%。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>提醒雷达深度学习研究者：纯二维图像代理建模会严重脱离三维电磁遮挡物理，而且对抗布局如何规避 CA-CFAR 参考环污染的机理反向启发了抗欺骗检测器设计。</p>
+            <a href="https://arxiv.org/abs/2612.25684" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.25684)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">多帧时空关联 / 弱小目标检测前跟踪 (TBD)</span>
+              <span class="tag">arXiv Preprint (cs.CV)</span>
+              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">TraCE：面向事件流微弱小目标检测的轨迹约束推理框架</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Connecting the Points: Trajectory-Constrained Inference for Event-Based Tiny Object Detection</div>
+            <p style="font-size: 14px; margin: 6px 0;">针对高背景噪声下稀疏、间歇性微弱小目标容易漏检的难题，本文提出以轨迹为中心的证据建模（TraCE），核心思想是将“定义轨迹的高置信锚点”与“等待救回的弱候选点”严格解耦：仅当历史增强头与参考头同时高置信一致时才作为轨迹锚点连成局部轨迹，再由轨迹几何约束把一致的弱候选事件召回而不让弱候选反过来污染轨迹形态。在 EV-UAV 上达 89.61% IoU（超次优 10.59 个百分点），小样本反转泛化更是领先 21.87 个百分点。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>“锚点建轨、候选入轨但不改轨”的解耦推理机制完全可以直接迁移到雷达低信噪比多帧检测前跟踪（TBD）中，用来在强海/地杂波下安全捞回微弱漏检点迹而不引发虚警带偏航迹。</p>
+            <a href="https://arxiv.org/abs/2612.28083" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.28083)</a>
+          </div>
+          
+        </div>
+        
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
