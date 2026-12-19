@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L14｜信噪比与贝叶斯错误率下界——为什么强喂极低 SNR 硬标签是在逼网络记噪声？ - 深度学习第一性原理与底层机理微课</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1e1b4b;
+      --body-text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --indigo-mid: #312e81;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f5f5f4;
+      --sandpit-bg: #18181b;
+      --sandpit-fg: #f4f4f5;
+      --topbar-bg: linear-gradient(135deg, #1e1b4b, #312e81 65%, #3730a3);
+      --topbar-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #e2e8f0;
+      --body-text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --indigo-mid: #7c8cf8;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --sandpit-bg: #0a0d16;
+      --sandpit-fg: #dce3ee;
+      --topbar-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --topbar-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--body-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.8;
+    }
+    a { color: var(--indigo); }
+    .topbar {
+      background: var(--topbar-bg);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-bottom: 4px solid var(--topbar-border);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .kicker {
+      font-size: 13px;
+      color: #fed7aa;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .topbar h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+    .nav-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+    }
+    .pill.accent { background: #c2410c; border-color: #c2410c; }
+    .layout {
+      max-width: 1240px;
+      margin: 26px auto 64px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .sidebar h3 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .toc-item {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--body-text);
+      text-decoration: none;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .toc-item:hover { background: var(--soft); color: var(--terra); }
+    .meta-card {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(30, 27, 75, 0.03);
+    }
+    .section-card.sec-sandpit { border-left: 5px solid #4338ca; }
+    .section-card.sec-radar { border-left: 5px solid #c2410c; background: var(--terra-soft); }
+    .section-card.sec-question { border-left: 5px solid #0f766e; }
+    .section-card h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .section-body p { margin: 10px 0; }
+    .section-body code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9em;
+    }
+    .code-sandpit {
+      background: var(--sandpit-bg);
+      color: var(--sandpit-fg);
+      padding: 16px 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      margin: 14px 0;
+      padding: 10px 14px;
+      background: var(--soft);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    blockquote {
+      margin: 12px 0;
+      padding: 12px 16px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 10px 10px 0;
+    }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .pager a {
+      text-decoration: none;
+      color: var(--body-text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块二：物理世界与张量表征——电磁信号统计、复数相位与流形错配</div>
+        <h1>第 14 讲：信噪比与贝叶斯错误率下界——为什么强喂极低 SNR 硬标签是在逼网络记噪声？</h1>
+        <div style="font-size:13.5px;color:#e0e7ff;">
+          第 14 / 45 讲 · 发布日期 2026-12-19 · 约 12 分钟（7257 字）
+        </div>
+      </div>
+      <div class="nav-pills">
+        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
+        <a class="pill" href="../index.html">🏫 课程总首页</a>
+        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
+        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h3>本讲六大板块</h3>
+      
+      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      
+      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      
+      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      
+      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      
+      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      
+      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      
+
+      <div class="meta-card">
+        <div><strong>一句话带走</strong></div>
+        <p style="margin:6px 0 10px;">极低SNR样本落入噪底核统计不可分，硬标1逼核记忆正交噪声并失配反噬中高SNR目标。</p>
+        <div><strong>前置依赖讲次</strong></div>
+        <p style="margin:4px 0 0;">第 10、11 讲</p>
+        
+      </div>
+    </aside>
+
+    <div>
+      
+      <section id="sec-1" class="section-card ">
+        <h2>【上期回扣 · 30 秒揭秘】</h2>
+        <div class="section-body"><p>锁死恒虚警率 <span class="math-inline">$P_{\text{fa}} = e^{-\gamma_{\text{NP}}} = 10^{-6}$</span> 需功率门限 <span class="math-inline">$\gamma_{\text{NP}} = 6\ln 10 \approx \mathbf{13.82}$</span>（<span class="math-inline">$\mathbf{+11.40\text{ dB}}$</span>），<code>0 dB</code> 瑞利目标检出率仅为 <span class="math-inline">$P_{\text{d}} = e^{-\gamma_{\text{NP}}/2} = \mathbf{10^{-3}}$</span>，高达 <strong><span class="math-inline">$99.9\%$</span></strong> 的真目标物理上落入门限以下！按似然比 <span class="math-inline">$\Lambda(P) = \frac{1}{2}e^{P/2} = 1$</span> 切分得最优边界 <span class="math-inline">$P^* = 2\ln 2 \approx \mathbf{1.386}$</span>，竟有 <span class="math-inline">$1 - e^{-\ln 2} = \mathbf{50\%}$</span> 的真目标跌入纯噪声似然更高的核心重叠区，等先验贝叶斯最小错误率高达 <span class="math-inline">$\frac{1}{2}\times\frac{1}{2} + \frac{1}{2}e^{-2\ln 2} = \mathbf{37.5\%}$</span>（<span class="math-inline">$3/8$</span>）。对单帧统计不可分的样本强贴硬标签 <code>1</code>，正是本讲要解剖的“噪声记忆”毒药。</p></div>
+      </section>
+      
+      <section id="sec-2" class="section-card ">
+        <h2>【案发现场 · 诡异现象】</h2>
+        <div class="section-body"><p>训练单帧距离-多普勒（<code>RD</code>）弱目标检测网时，基线用 <span class="math-inline">$10\sim 25\text{ dB}$</span> 样本训练，锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 时对 <span class="math-inline">$+13\sim 14\text{ dB}$</span> 稳态目标检出率超 <span class="math-inline">$90\%$</span>。为“突破极限提敏”，有人凭仿真器上帝坐标（或外场 <code>AIS / GPS</code> 真值），往训练集强塞大批 <strong><code>0~5 dB</code></strong> 点目标硬标 <code>y = 1</code>，还开高 <span class="math-inline">$\gamma$</span> <code>Focal Loss</code> 猛攻难例。结果训练损失一路下降，验证集锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 时 <code>0~5 dB</code> 照样检不出，反把原本稳检的 <strong><code>+13 dB</code> 目标召回率砸崩二十多个百分点</strong>！<strong>病根不在欠拟合，而在混淆了“物理存在目标”与“当帧信息论可检”——强喂噪底核内的硬标签 <code>1</code>，是在逼网络死记随机噪声纹路。</strong></p></div>
+      </section>
+      
+      <section id="sec-3" class="section-card ">
+        <h2>【白板拆解 · 第一性原理】</h2>
+        <div class="section-body"><p>先钉死分贝量纲：锚定局部热噪底功率 <span class="math-inline">$\sigma_n^2 = \mathbb{E}[|n|^2]$</span>（等效噪声幅度 <span class="math-inline">$\sigma_n$</span>），目标回波幅度 <span class="math-inline">$A_s$</span>、均方功率 <span class="math-inline">$\sigma_s^2 = \mathbb{E}[A_s^2]$</span>，匹配滤波后平均信噪比 <span class="math-inline">$\chi \triangleq \sigma_s^2/\sigma_n^2$</span> 按<strong>线性功率比</strong>计为 <span class="math-inline">$10\log_{10}(\sigma_s^2/\sigma_n^2)$</span>，严格等价于<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}(\sqrt{\sigma_s^2}/\sigma_n)$</span>。强喂极低 <code>SNR</code> 硬标签引发的性能反噬，由三条底层数学铁律锁死：</p>
+<ol>
+<li>
+<p><strong>奈曼-皮尔逊上界与非零贝叶斯错误率（【严格数学定理】Neyman-Pearson 引理与全变差下界）</strong>
+   回扣第 13 讲，白高斯噪声 <span class="math-inline">$\mathbf{n}\sim\mathcal{CN}(\mathbf{0}, \sigma_n^2\mathbf{I})$</span> 中已知归一化点扩散波形 <span class="math-inline">$\tilde{\mathbf{h}}$</span> 时，充分统计量坍缩为单复标量投影 <span class="math-inline">$z = \tilde{\mathbf{h}}^H\mathbf{x}$</span>，正交邻域纯噪声维不含任何目标互信息。归一化 <span class="math-inline">$\sigma_n^2=1$</span> 后，纯噪声功率 <span class="math-inline">$p_0(P)=e^{-P}$</span>，瑞利起伏目标功率 <span class="math-inline">$p_1(P)=\frac{1}{1+\chi}e^{-P/(1+\chi)}$</span>。由奈曼-皮尔逊引理，<strong>任何深度网络在给定 <span class="math-inline">$P_{\text{fa}}$</span> 下的检出率绝不可能逾越似然比检验 <span class="math-inline">$\Lambda(P)=p_1(P)/p_0(P)$</span> 的信息论上界</strong>：
+   <div class="math-block">$$
+P_{\text{d},\max}(\chi, P_{\text{fa}}) = P_{\text{fa}}^{\,\frac{1}{1+\chi}}, \qquad R_{\text{Bayes}}(\chi) = \frac{1}{2}\int_0^\infty \min\!\big(p_0(P),\, p_1(P)\big)\,dP = \frac{1}{2}\!\left[1 - \frac{\chi}{(1+\chi)^{\frac{1+\chi}{\chi}}}\right]
+$$</div>
+   在 <span class="math-inline">$\chi \in [1, 3.16]$</span>（<code>0~5 dB</code>）区间，<span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 时理论极限 <span class="math-inline">$P_{\text{d},\max}$</span> 仅 <strong><span class="math-inline">$0.1\% \sim 3.6\%$</span></strong>，且高达 <strong><span class="math-inline">$50\% \sim 36.3\%$</span></strong> 的真目标样本落在 <span class="math-inline">$\Lambda(P) &lt; 1$</span> 的纯噪声高密度核心区，等先验不可约错误率 <span class="math-inline">$R_{\text{Bayes}}$</span> 高达 <strong><span class="math-inline">$37.5\% \sim 25.8\%$</span></strong>！</p>
+</li>
+<li>
+<p><strong>硬标签 <code>1</code> 的毒梯度与正交噪声维记忆（【严格数学定理】交叉熵梯度恒等式 + 【带高维有限样本过参数化前提的记忆化推导】）</strong>
+   对二元交叉熵 <code>BCE</code>，单样本参数梯度严格等于预测后验与标签残差乘对数几率梯度：
+   <div class="math-block">$$
+\nabla_\theta \mathcal{L}_{\text{BCE}}(\mathbf{x}, y) = \big(\hat{p}(\mathbf{x}) - y\big)\,\nabla_\theta f_\theta(\mathbf{x}), \qquad \eta^*(\mathbf{x}) = \mathbb{P}(H_1\mid\mathbf{x}) = \frac{\pi_1\Lambda(\mathbf{x})}{\pi_1\Lambda(\mathbf{x}) + \pi_0}
+$$</div>
+   当极低 <code>SNR</code> 样本落入噪底核（<span class="math-inline">$\Lambda(\mathbf{x}) &lt; 1$</span>，叠加雷达稀疏先验 <span class="math-inline">$\pi_1 \ll \pi_0$</span> 致真实贝叶斯后验 <span class="math-inline">$\eta^*(\mathbf{x}) \approx 0$</span>）时，物理匹配核输出 <span class="math-inline">$\hat{p}\approx 0$</span>，硬标签 <span class="math-inline">$y=1$</span> 制造出满幅残差 <span class="math-inline">$|\hat{p}-1|\approx 1$</span>（若叠乘 <code>Focal Loss</code> 因子 <span class="math-inline">$(1-\hat{p})^\gamma$</span>，正常高 <code>SNR</code> 样本梯度被压灭，批梯度几乎 <span class="math-inline">$100\%$</span> 被此类不可分样本劫持！）。因中心信号子空间 <span class="math-inline">$\operatorname{span}(\tilde{\mathbf{h}})$</span> 内正负样本分布重叠锁死，在有限训练集上，过参数化 <span class="math-inline">$K\times K$</span> 卷积核只能在 <strong><span class="math-inline">$K^2-1$</span> 个正交纯噪声维</strong> 生长寄生权重 <span class="math-inline">$\mathbf{w}_\perp$</span>，靠死记当帧外围偶然噪声斑点把训练损失强压下去。</p>
+</li>
+<li>
+<p><strong>柯西-施瓦茨失配反噬中高 <code>SNR</code> 目标（【严格数学定理】匹配滤波信噪比不等式 + 【工程经验启发律】可检性门控）</strong>
+   污染后的等效滤波核 <span class="math-inline">$\mathbf{w} = \alpha\tilde{\mathbf{h}} + \mathbf{w}_\perp$</span> 遇测试集新帧时，寄生分量 <span class="math-inline">$\mathbf{w}_\perp$</span> 对真目标信号零贡献，却将输出底噪方差放大为 <span class="math-inline">$(\alpha^2 + \|\mathbf{w}_\perp\|_2^2)\sigma_n^2$</span>！由柯西-施瓦茨不等式，输出有效信噪比跌落因子为 <span class="math-inline">$\frac{\alpha^2}{\alpha^2+\|\mathbf{w}_\perp\|_2^2} &lt; 1$</span>：在锁死测试 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 的铁律下，虚警尾部膨胀迫使判决门限大幅上移，当场腰斩原本稳检的 <code>+13 dB</code> 目标！按 <strong>【工程经验启发律】</strong>，单帧打标必须按当帧瞬时局部信噪比设门控：落入不可分噪底核的真值框改置 <code>Ignore</code> 掩码或似然比软后验标签；真要攻克 <code>0~5 dB</code> 目标，必须靠多脉冲相参积累或多帧检测前跟踪（<code>TBD</code>）物理拉高信噪比。</p>
+</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-4" class="section-card sec-sandpit">
+        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+        <div class="section-body"><p>取 <strong>2 单元复基带切片</strong> <span class="math-inline">$\mathbf{x}=[x_1, x_2]^T$</span>（格 1 为真目标格 <span class="math-inline">$\tilde{\mathbf{h}}=[1, 0]^T$</span>，格 2 为纯背景噪声格；独立热噪底 <span class="math-inline">$\mathbf{n}\sim\mathcal{CN}(\mathbf{0}, I_2)$</span> 即单格均方功率 <span class="math-inline">$\sigma_n^2=1$</span>、<span class="math-inline">$0\text{ dB}$</span>）。对比单位范数<strong>理想匹配滤波核</strong> <span class="math-inline">$\tilde{\mathbf{w}}_{\text{MF}}=[1, 0]^T$</span> 与被低 <code>SNR</code> 硬标签污染的 <code>3-4-5</code> <strong>噪声记忆核</strong> <span class="math-inline">$\tilde{\mathbf{w}}_{\text{mem}}=[0.6, 0.8]^T$</span>（范数平方 <span class="math-inline">$0.6^2+0.8^2=0.36+0.64=\mathbf{1.00}$</span> 严格守恒，故纯噪声下输出检验功率 <span class="math-inline">$T(\mathbf{x})=|\tilde{\mathbf{w}}^H\mathbf{x}|^2$</span> 皆服从标准指数分布，锁死恒虚警率 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 的功率判决门限恒为 <span class="math-inline">$\gamma_{\text{NP}}=6\ln 10\approx\mathbf{13.82}$</span> 即 <span class="math-inline">$\mathbf{+11.40\text{ dB}}$</span>）：</p>
+<ol>
+<li><strong>训练期毒梯度注入（硬标 <code>y = 1</code> 逼核向邻格噪声偏转）</strong>：
+   强喂一帧极低 <code>SNR</code> 样本 <span class="math-inline">$\mathbf{x}_{\text{low}}=[1.5, 2.0]^T$</span>（格 1 弱目标叠加噪声仅 <span class="math-inline">$+3.52\text{ dB}$</span>，格 2 恰逢随机噪声起伏 <span class="math-inline">$n_2=2.0$</span> 即功率 <span class="math-inline">$4$</span>、<span class="math-inline">$+6.02\text{ dB}$</span>）并硬贴 <code>y = 1</code>。在初始匹配核 <span class="math-inline">$\tilde{\mathbf{w}}_{\text{MF}}$</span> 与幅度偏置 <span class="math-inline">$b_0=\sqrt{13.82}\approx 3.72$</span> 处，对数几率 <span class="math-inline">$1.5-3.72=-2.22$</span>，<span class="math-inline">$\hat{p}=\sigma(-2.22)\approx 0.098$</span>；负梯度 <span class="math-inline">$-\nabla_{\mathbf{w}}\mathcal{L}=(1-\hat{p})\mathbf{x}_{\text{low}}\approx [\mathbf{+1.35,\; +1.80}]^T$</span>（反向核验分量比 <span class="math-inline">$1.80/1.35 = 4/3 = 2.0/1.5$</span>），<strong>往纯噪声维 <span class="math-inline">$w_2$</span> 灌入的梯度竟比目标维高出 <span class="math-inline">$33\%$</span></strong>！偏转至 <span class="math-inline">$\tilde{\mathbf{w}}_{\text{mem}}=[0.6, 0.8]^T$</span> 后，<span class="math-inline">$T_{\text{mem}}(\mathbf{x}_{\text{low}})=(0.6\times 1.5 + 0.8\times 2.0)^2 = 2.5^2 = \mathbf{6.25}$</span>（较 <span class="math-inline">$T_{\text{MF}}=2.25$</span> 硬抬 <span class="math-inline">$+4.44\text{ dB}$</span>）；若为迁就它把门限压至 <span class="math-inline">$\gamma'=6.25$</span>，测试虚警率便飙至 <span class="math-inline">$e^{-6.25}\approx\mathbf{1.93\times 10^{-3}}$</span>（<strong>暴涨 <span class="math-inline">$1930$</span> 倍</strong>）！</li>
+<li><strong>测试期反噬稳检目标（锁回 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 后 <code>+13.98 dB</code> 真目标当场漏检）</strong>：
+   输入干净测试真目标 <span class="math-inline">$\mathbf{x}_{\text{test}}=[5, 0]^T$</span>（幅度 <span class="math-inline">$5$</span>、功率 <span class="math-inline">$25$</span>，线性幅度比 <span class="math-inline">$20\log_{10}5$</span> 与线性功率比 <span class="math-inline">$10\log_{10}25$</span> 皆为 <span class="math-inline">$\mathbf{+13.98\text{ dB}}$</span>）：
+   - <strong>理想匹配核 <span class="math-inline">$\tilde{\mathbf{w}}_{\text{MF}}$</span></strong>：<span class="math-inline">$T_{\text{MF}}(\mathbf{x}_{\text{test}}) = |1\times 5 + 0|^2 = \mathbf{25.00}$</span>（<span class="math-inline">$\mathbf{+13.98\text{ dB}}$</span>）<span class="math-inline">$&gt; 13.82$</span>（余量 <span class="math-inline">$+2.58\text{ dB}$</span>，<strong>稳稳检出</strong>）。
+   - <strong>噪声记忆核 <span class="math-inline">$\tilde{\mathbf{w}}_{\text{mem}}$</span></strong>：因 <span class="math-inline">$64\%$</span> 核能量（<span class="math-inline">$0.8^2$</span>）外泄至噪声格，<span class="math-inline">$T_{\text{mem}}(\mathbf{x}_{\text{test}}) = |0.6\times 5 + 0.8\times 0|^2 = 3^2 = \mathbf{9.00}$</span>（<span class="math-inline">$\mathbf{+9.54\text{ dB}}$</span>）<span class="math-inline">$&lt; 13.82$</span>（<strong>当场漏检</strong>！双向闭合核验：功率衰减 <span class="math-inline">$25\times 0.6^2 = 9.00$</span>，反向 <span class="math-inline">$9.00/0.36 = 25.00$</span>；分贝损耗 <span class="math-inline">$20\log_{10}0.6 = 10\log_{10}0.36 \approx \mathbf{-4.44\text{ dB}}$</span>，<span class="math-inline">$13.98 - 4.44 = \mathbf{+9.54\text{ dB}} &lt; +11.40\text{ dB}$</span>）。</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">【训练期: 强喂低SNR样本 x_low=[1.5(格1弱目标), 2.0(格2随机噪声)]^T 并硬标 y=1】
+  -∇_w L = (1-0.098)·[1.5, 2.0]^T = [+1.35, +1.80]^T ──&gt; 纯噪声维梯度反超目标维33%! 逼核偏转为 w_mem=[0.6, 0.8]^T
+  若压门限至 T_mem(x_low)=2.5^2=6.25 强判正 ──&gt; H0虚警率 exp(-6.25)=1.93e-3 (较 1e-6 暴涨 1930 倍!)
+
+【测试期: 锁死 Pfa=1e-6 门限 γ_NP=13.82(+11.40dB)，迎战 +13.98dB 真目标 x_test=[5, 0]^T】
+  理想匹配核 w_MF =[1.0, 0.0]^T : T = |1.0×5 + 0|^2 = 25.00 (+13.98dB) &gt; 13.82 ──&gt; 余量 +2.58dB 稳检!
+  噪声记忆核 w_mem=[0.6, 0.8]^T : T = |0.6×5 + 0|^2 =  9.00 ( +9.54dB) &lt; 13.82 ──&gt; 亏 4.44dB 当场漏检!</code></pre></p></div>
+      </section>
+      
+      <section id="sec-5" class="section-card sec-radar">
+        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+        <div class="section-body"><p>为何视觉检测对模糊小目标标硬标签 <code>1</code> 极少翻车，雷达按上帝真值硬标却自毁长城？</p>
+<ol>
+<li><strong>自然图像的“人眼高信噪比预筛 + 千像素冗余 <span class="math-inline">$\approx 0\%$</span> 贝叶斯错误率”公理</strong>：
+   <code>COCO / ImageNet</code> 框由人类肉眼标注——<strong>凡人眼能认出类别的图像块，天然已通过高信噪比可分性筛选</strong>。日常照片单像素信噪比达 <span class="math-inline">$30\sim 40\text{ dB}$</span>，中小物体横跨 <span class="math-inline">$32\times 32 \approx 10^3$</span> 个强相关轮廓纹理像素，联合判别信噪比逾 <span class="math-inline">$+60\text{ dB}$</span>。正负类分布几乎零交叠（<span class="math-inline">$R_{\text{Bayes}} &lt; 10^{-4}$</span>），“物理存在 <span class="math-inline">$\iff$</span> 单帧可分 <span class="math-inline">$\iff$</span> 硬标签 <code>y = 1</code>”在视觉中天然等价。</li>
+<li><strong>雷达数据的“上帝真值越界 + 瑞利深衰落空帧 + <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 尾部铁律”冲突</strong>：
+   - <strong>物理存在绝不等于当帧可检</strong>：仿真有上帝坐标、外场有 <code>AIS / GPS</code> 真值，但回波受 <span class="math-inline">$R^{-4}$</span> 衰减与相消干涉支配——哪怕平均信噪比 <strong><code>+10 dB</code></strong>（<span class="math-inline">$\chi=10$</span>）的瑞利目标，单帧仍有 <span class="math-inline">$1 - 11^{-0.1} \approx \mathbf{21.3\%}$</span> 概率深衰落跌入 <span class="math-inline">$\Lambda(P) &lt; 1$</span> 噪底核，更有 <span class="math-inline">$1 - (10^{-6})^{1/11} \approx \mathbf{71.5\%}$</span> 帧低于 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 门限！盲目硬标 <code>1</code> 等于拿大批纯噪声帧喂正标签。
+   - <strong>破局靠物理积累升维</strong>：把 <code>0 dB</code> 推过 <span class="math-inline">$+11.40\text{ dB}$</span> 生死线，须靠 <code>64</code> 脉冲相参积累提增益 <span class="math-inline">$10\log_{10}64 \approx \mathbf{+18.06\text{ dB}}$</span> 或多帧 <code>TBD</code> 轨迹积分，而非逼单帧卷积记噪声。</li>
+</ol></div>
+      </section>
+      
+      <section id="sec-6" class="section-card sec-question">
+        <h2>【老司机排障清单 & 30 秒思考题】</h2>
+        <div class="section-body"><p><strong>工程排查动作</strong>：
+1. <strong>加弱目标后中高 <code>SNR</code> 掉点</strong>：锁 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 时 <span class="math-inline">$+13\text{ dB}$</span> 召回暴跌、核呈高频杂斑 → 低 <code>SNR</code> 硬 <code>1</code> 诱发噪声记忆 → 按当帧局部 <code>SNR</code> 门控，噪底核内改 <code>Ignore</code> 或似然比软标签。
+2. <strong>开 <code>Focal</code> 后虚警雪崩</strong>：逾 <span class="math-inline">$80\%$</span> 梯度集中于 <span class="math-inline">$&lt;5\text{ dB}$</span> 格 → 指数放大不可分样本毒梯度 → 低 <code>SNR</code> 区禁用高 <span class="math-inline">$\gamma$</span>，改按瞬时 <span class="math-inline">$\Lambda(\mathbf{x})$</span> 加权。
+3. <strong><code>AIS</code> 自动打标训崩</strong>：航迹帧间闪烁却全标 <code>1</code> → 瑞利深衰落空帧混入 → 加当帧匹配滤波峰值校验，或升维多脉冲 / 多帧输入。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>筛净噪声标签后，同事又套用两条视觉增强：① <strong><code>dB</code> 图 <code>0.5:0.5</code> 线性 <code>Mixup</code></strong>：将 <code>+20 dB</code> 复回波 <span class="math-inline">$z_A = +10$</span>（功率 <span class="math-inline">$100$</span>）与 <code>0 dB</code> 反相噪底 <span class="math-inline">$z_B = -1$</span>（功率 <span class="math-inline">$1$</span>）混合——较之电磁波相干叠加 <span class="math-inline">$0.5 z_A + 0.5 z_B$</span> 的真实功率，<code>dB</code> 图算 <span class="math-inline">$0.5\times 20\text{ dB} + 0.5\times 0\text{ dB}$</span> 伪造的功率偏小多少 <code>dB</code>？② <strong>空间 <code>2×</code> 放大 <code>Resize</code></strong>：在 <span class="math-inline">$c = 3\times 10^8\text{ m/s}$</span>、<span class="math-inline">$B = 150\text{ MHz}$</span>（<span class="math-inline">$\Delta R = \frac{c}{2B} = 1.0\text{ m}$</span>）距离剖面上，将 <code>100 km</code> 点目标切片插值放大 <code>2</code> 倍（距离标尺不变）模拟 <code>50 km</code> 目标，等于把雷达带宽篡改成了多少 <code>MHz</code>？（答案下期揭晓！）</p>
+</blockquote></div>
+      </section>
+      
+
+      
+
+      <div class="pager">
+        <div>
+          <a href="../L13/pc.html">← 上一讲 (L13)</a>
+        </div>
+        <div>
+          <a href="../index.html">返回课程首页 →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
