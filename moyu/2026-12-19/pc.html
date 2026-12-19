@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>摸鱼日报｜2026-12-19（电脑版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffbf5;
+      --surface: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --slate-soft: #f8fafc;
+      --shadow: 0 4px 18px rgba(234, 88, 12, 0.07);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --surface: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --slate-soft: #221c18;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .portal-bar {
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 28px;
+      font-size: 12.5px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .portal-bar span { color: var(--muted); font-weight: 600; }
+    .portal-link {
+      color: var(--muted);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .portal-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .layout {
+      max-width: 1260px;
+      margin: 22px auto;
+      padding: 0 24px 64px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .toc-col {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .toc-col:hover, .toc-item:hover { background: var(--soft); text-decoration: none; }
+    .toc-item {
+      display: block;
+      padding: 5px 10px 5px 18px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 12.8px;
+      line-height: 1.45;
+    }
+    .toc-count {
+      font-size: 12px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      align-items: center;
+    }
+    .filter-label { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+    .filter-chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-header {
+      margin: 8px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .col-header h2 { margin: 0; font-size: 21px; }
+    .col-sub { font-size: 13.5px; color: var(--muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); border-color: transparent; }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; border-color: transparent; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; border-color: transparent; }
+    .badge-insane { background: #fef3c7; color: #b45309; border-color: transparent; }
+    .badge-lol { background: #ffe4e6; color: #be123c; border-color: transparent; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; border-color: transparent; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+    .badge-tier { background: var(--slate-soft); color: var(--muted); }
+    .badge-hn {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fed7aa;
+      text-decoration: none;
+    }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; border-color: #5c2d12; }
+    .share-btn {
+      flex-shrink: 0;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .share-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .card h3 { margin: 4px 0 6px; font-size: 19.5px; line-height: 1.42; }
+    .orig-line { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .media-wrap {
+      margin: 12px 0 14px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 310px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 310px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 8px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      margin: 10px 0 12px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 12px 0;
+    }
+    .facts-title { font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+    .facts-box ul, .facts-fold ul { margin: 0; padding-left: 18px; font-size: 14.5px; }
+    .facts-box li, .facts-fold li { margin: 4px 0; }
+    .facts-fold {
+      margin: 10px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13.8px;
+    }
+    .facts-fold summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+    .facts-fold ul { margin-top: 8px; }
+    .detail-body {
+      margin: 12px 0;
+      font-size: 15.5px;
+      color: var(--text);
+    }
+    .detail-body p { margin: 8px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 13px 17px;
+      margin-top: 14px;
+      font-size: 15px;
+    }
+    .pager-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="portal-bar" aria-label="日报矩阵导航">
+    <span>日报串门：</span>
+    <a class="portal-link " href="https://alawnsmith3-sys.github.io/daily_report/index.html">📡 雷达早报</a>
+    <a class="portal-link " href="https://alawnsmith3-sys.github.io/daily_report/course/index.html">🧠 机理微课</a>
+    <a class="portal-link active" href="https://alawnsmith3-sys.github.io/daily_report/moyu/index.html">🐟 摸鱼日报</a>
+    <a class="portal-link " href="https://alawnsmith3-sys.github.io/daily_report/horizon/index.html">🔭 视野晚报</a>
+  </nav>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>🐟 摸鱼日报</span>
+      <span class="pill">2026-12-19｜共 11 条</span>
+      <span style="font-size:13px;color:var(--muted);font-weight:500;">外网一手信源整合 · 赛博奇闻整活与 AI 模型锐评 · 预计 8 分钟</span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="../2026-12-18/pc.html">← 上一期 (12-18)</a>
+      <a class="btn" href="../index.html">📚 归档与搜索</a>
+      <a class="btn btn-primary" href="mobile.html">📱 手机版</a>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>📑 本期内容导航</h4>
+      <a class="toc-col" href="#col-moyu_wild">
+        <span>🎪 摸鱼奇观大赏</span>
+        <span class="toc-count">6</span>
+      </a>
+        <a class="toc-item" href="#item-moyu_wild-1">1. 90 年代改 Windows 网卡设置能把笔记本点着，微软竟批了 10 台烧机预算</a>
+        <a class="toc-item" href="#item-moyu_wild-2">2. 《幻兽帕鲁》上架 Epic 仅 3 天就紧急下架白送，官方认栽：我们搞砸了</a>
+        <a class="toc-item" href="#item-moyu_wild-3">3. IPO 次日甩出 1700 万行天书代码，Anthropic 员工高调宣称 AI 攻克黎曼猜想</a>
+        <a class="toc-item" href="#item-moyu_wild-4">4. 极客黑进自家真本田 CR-V 方向盘与油门，坐在驾驶室里遥控玩具吉普</a>
+        <a class="toc-item" href="#item-moyu_wild-5">5. 法国国家图书馆收编《GTA 6》开发草稿，跟雨果手稿和伏尔泰心脏当邻居</a>
+        <a class="toc-item" href="#item-moyu_wild-6">6. 浑身外挂的裸鼹鼠又把教科书撕了：科学家证实它终生都能靠皮肤呼吸</a>
+      <a class="toc-col" href="#col-ai_models">
+        <span>🤖 AI 模型资讯</span>
+        <span class="toc-count">5</span>
+      </a>
+        <a class="toc-item" href="#item-ai_models-1">1. OpenAI 发布 GPT-Live-1.2：原生全双工实时视频落地 ChatGPT 与 API</a>
+        <a class="toc-item" href="#item-ai_models-2">2. Google 全球发布 Gemini Helium：推理打平 Opus 5.5 且成本砍至三分之一</a>
+        <a class="toc-item" href="#item-ai_models-3">3. Meta 开源 30B 本地多模态 Agent 模型 Muse Glimmer 1.5，Apache 2.0 放行</a>
+        <a class="toc-item" href="#item-ai_models-4">4. Anthropic 宣布下代 Opus 封禁预训练研究，刻意放慢公版 Claude 的 AI 研发能力</a>
+        <a class="toc-item" href="#item-ai_models-5">5. Amazon Science 提出 CommunityKV：借图社区发现让长上下文推理提速 71%</a>
+    </aside>
+
+    <main>
+      <div class="filter-bar" role="toolbar" aria-label="快速筛选">
+        <span class="filter-label">⚡ 秒筛：</span>
+        <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)">全部 (11)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('col', 'moyu_wild', this)">🎪 摸鱼奇观大赏 (6)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)">🤖 AI 模型资讯 (5)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '卧槽好逆天', this)">⚡ 卧槽好逆天 (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '哈哈哈哈哈', this)">🤣 哈哈哈哈哈 (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '卧槽这啥', this)">🤯 卧槽这啥 (2)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '哦豁有意思', this)">👀 哦豁有意思 (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '大受震撼', this)">🧠 大受震撼 (1)</button>
+      </div>
+
+      <section class="col-section" data-col-section="moyu_wild">
+        <div class="col-header" id="col-moyu_wild">
+          <h2>🎪 摸鱼奇观大赏</h2>
+          <span class="col-sub">卧槽这啥 · 哦豁有意思 · 卧槽好逆天 · 哈哈哈哈哈</span>
+        </div>
+
+        <article class="card" id="item-moyu_wild-1" data-col="moyu_wild" data-tag="卧槽好逆天">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge ">昨日热议</span>
+              <span class="badge badge-insane">⚡ 卧槽好逆天</span>
+              <span class="badge badge-entity">微软 Windows 团队 / Raymond Chen</span>
+              <span class="badge badge-tier">The Register Offbeat（赛博乐子）· 2026-12-18</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="⚡ 卧槽好逆天"
+              data-headline="90 年代改 Windows 网卡设置能把笔记本点着，微软竟批了 10 台烧机预算"
+              data-comment="当年程序员改一行代码能把主板物理点着，预算表里正儿八经列着“一次性可燃笔记本 ×10”；放今天要是哪个云厂商还敢写这种 Bug，机房消防喷淋大概得先和 CI/CD 流水线打通接口，跑完单元测试顺便演练一下消防疏散。"
+              data-url="https://www.theregister.com/offbeat/2026/12/18/when-changing-a-windows-network-setting-could-set-your-laptop-on-fire/5317284"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.theregister.com/offbeat/2026/12/18/when-changing-a-windows-network-setting-could-set-your-laptop-on-fire/5317284" target="_blank" rel="noopener">1. 90 年代改 Windows 网卡设置能把笔记本点着，微软竟批了 10 台烧机预算 ↗</a></h3>
+          <div class="orig-line">When changing a Windows network setting could set your laptop on fire</div>
+
+          <div class="media-wrap">
+            <a href="https://www.theregister.com/offbeat/2026/12/18/when-changing-a-windows-network-setting-could-set-your-laptop-on-fire/5317284" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://image.theregister.com/5317296.jpg?imageId=5317296&x=0&y=0&cropw=100&croph=100&panox=0&panoy=0&panow=100&panoh=100&width=1200&height=683" alt="90 年代改 Windows 网卡设置能把笔记本点着，微软竟批了 10 台烧机预算" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：修一个系统 Bug 需要几台电脑？这位微软老哥向老板伸出十根手指：修一次烧一台，得给十台。</div>
+
+            <div class="detail-body">
+              <p>微软活化石工程师 Raymond Chen 最近翻出一桩 90 年代末的逆天旧账：在某款特定笔记本配特定 PCMCIA 网卡的组合上，只要机器正在收发数据，你手一抖去改 Windows 网卡设置，主板上一颗焊死的芯片就会瞬间过载冒烟、当场起火，把整台电脑直接送走——字面意义上的“停机并着火（Halt and Catch Fire）”。</p>
+              <p>由于机器一复现就物理报废，没法拿同一台机子测补丁，负责修这个 Bug 的程序员硬着头皮向微软申请了“10 台同款笔记本外加 10 张网卡”的一次性消耗预算：前 9 台拿来定位烧机，第 10 台必须一把修通。更折磨人的是，这破本子底壳拧了十几颗螺丝，少装一颗就不通电开机。Chen 回忆，那段日子老哥办公室里天天准时响起三段式国骂——拆螺丝看主板骂一轮，装回去再骂一轮，发现漏拧螺丝开不了机继续骂。好在老哥心理素质够硬，真在烧穿最后一台机器前把补丁交了出来。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>当年程序员改一行代码能把主板物理点着，预算表里正儿八经列着“一次性可燃笔记本 ×10”；放今天要是哪个云厂商还敢写这种 Bug，机房消防喷淋大概得先和 CI/CD 流水线打通接口，跑完单元测试顺便演练一下消防疏散。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-2" data-col="moyu_wild" data-tag="哈哈哈哈哈">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-lol">🤣 哈哈哈哈哈</span>
+              <span class="badge badge-entity">Epic Games Store / 《幻兽帕鲁》</span>
+              <span class="badge badge-tier">PC Gamer（游戏奇谈）· 2026-12-19</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="🤣 哈哈哈哈哈"
+              data-headline="《幻兽帕鲁》上架 Epic 仅 3 天就紧急下架白送，官方认栽：我们搞砸了"
+              data-comment="嘴上说着明年用 AI 几个月手搓 GTA 6，手里连给玩家背包塞一套“郁闷帕鲁”皮肤都能原地爆炸，最后靠全额退款加白送本体捂嘴平事。此刻真正最郁闷的恐怕不是 Depresso，而是半夜被喊起来查 vibe coding 屎山日志的 Epic 后端老哥。"
+              data-url="https://www.pcgamer.com/software/platforms/we-messed-something-up-epic-says-as-it-removes-palworld-from-its-store-just-3-days-after-launch-and-cancels-a-planned-fortnite-crossover/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.pcgamer.com/software/platforms/we-messed-something-up-epic-says-as-it-removes-palworld-from-its-store-just-3-days-after-launch-and-cancels-a-planned-fortnite-crossover/" target="_blank" rel="noopener">2. 《幻兽帕鲁》上架 Epic 仅 3 天就紧急下架白送，官方认栽：我们搞砸了 ↗</a></h3>
+          <div class="orig-line">'We messed something up,' Epic says, as it removes Palworld from its store just 3 days after launch and cancels a planned Fortnite crossover</div>
+
+          <div class="media-wrap">
+            <a href="https://www.pcgamer.com/software/platforms/we-messed-something-up-epic-says-as-it-removes-palworld-from-its-store-just-3-days-after-launch-and-cancels-a-planned-fortnite-crossover/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://cdn.mos.cms.futurecdn.net/ZrV4Hm6F2BXLbVX54J3eTh-1920-80.jpg" alt="《幻兽帕鲁》上架 Epic 仅 3 天就紧急下架白送，官方认栽：我们搞砸了" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：买游戏送《堡垒之夜》皮肤，结果发奖死线过了两小时，Epic 直接掀桌下架还把游戏白送了。</div>
+
+            <div class="detail-body">
+              <p>12 月 15 日，《幻兽帕鲁》热热闹闹登陆 Epic 游戏商城，官方拍胸脯承诺：只要在 Epic 买了游戏，美东时间 12 月 17 日晚 7 点准时白领《堡垒之夜》联动的“郁闷帕鲁（Depresso）”套装与浓缩咖啡表情。玩家蹲表等到 7 点，啥也没等到；死线过去整整两小时，Epic 官推突然甩出一句史诗级直白通告：“我们这边搞砸了点事（We messed something up on our end），没法按承诺发皮肤了。”</p>
+              <p>紧接着整场重磅联动直接告吹，《幻兽帕鲁》商店页被紧急下架改回“即将推出”，Epic 则咬牙给所有已下单的玩家全额退款，顺手把游戏本体白送赔罪。评论区瞬间看热闹不嫌事大，齐刷刷翻旧账嘲讽：Epic 10 月才得意洋洋宣称新版商城启动器是靠 AI “vibe coding”随兴写出来的，还放狠话说 2027 年 AI 几个月就能造出 GTA 6 级大作——现在连发个联动皮肤都能给 vibe 炸了。更乐的是，平时最爱上网冲浪玩梗的 Pocketpair 发行总监 John "Bucky" Buckley，这回全程死寂装失踪。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>嘴上说着明年用 AI 几个月手搓 GTA 6，手里连给玩家背包塞一套“郁闷帕鲁”皮肤都能原地爆炸，最后靠全额退款加白送本体捂嘴平事。此刻真正最郁闷的恐怕不是 Depresso，而是半夜被喊起来查 vibe coding 屎山日志的 Epic 后端老哥。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-3" data-col="moyu_wild" data-tag="卧槽这啥">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-wtf">🤯 卧槽这啥</span>
+              <span class="badge badge-entity">Anthropic / Levent Alpöge / Lean</span>
+              <span class="badge badge-tier">Pivot to AI（翻车毒舌）· 2026-12-19</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="🤯 卧槽这啥"
+              data-headline="IPO 次日甩出 1700 万行天书代码，Anthropic 员工高调宣称 AI 攻克黎曼猜想"
+              data-comment="上市第二天精准掏出 1700 万行天书宣称解决黎曼猜想，这套路深得“只要代码行数够多，审稿人就没法在休市前找到反例”的资本精髓。以后数学系答辩干脆别讲证明思路了，直接在大屏幕贴个绿色的 Build Passed 图标，再配一段 AI 在终点线起舞的散文诗。"
+              data-url="https://pivot-to-ai.com/2026/12/18/lean-on-me-the-ai-solves-mathematics-allegedly/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://pivot-to-ai.com/2026/12/18/lean-on-me-the-ai-solves-mathematics-allegedly/" target="_blank" rel="noopener">3. IPO 次日甩出 1700 万行天书代码，Anthropic 员工高调宣称 AI 攻克黎曼猜想 ↗</a></h3>
+          <div class="orig-line">Lean on me: the AI solves mathematics! Allegedly</div>
+
+          <div class="media-wrap">
+            <a href="https://pivot-to-ai.com/2026/12/18/lean-on-me-the-ai-solves-mathematics-allegedly/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://pivot-to-ai.com/wp-content/uploads/2026/10/scientists-chasing-robot.webp" alt="IPO 次日甩出 1700 万行天书代码，Anthropic 员工高调宣称 AI 攻克黎曼猜想" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：人类看不懂没关系，只要形式化证明器编译没报错，咱就敢在公司上市第二天宣布解决世纪难题。</div>
+
+            <div class="detail-body">
+              <p>从 1859 年悬到现在、克雷数学研究所悬赏百万美元的千禧年难题“黎曼猜想”，居然被宣称攻克了？时间卡得还极其讲究——正好挑在 Anthropic 正式敲钟上市的第二天。Anthropic 研究员 Levent Alpöge 放出了一份用 Claude 跑出来、足足 1700 万行但人类完全读不懂的 Lean 代码，只因它顺利通过了数学证明助手 Lean 的编译，便高调宣布黎曼猜想已获证明，公司公关机器随即全网铺稿。</p>
+              <p>Alpöge 在自家博客里把这段合作写得像青春偶像剧，夸 Claude 在冲线阶段“远远甩开自己，在终点线旁飞翔、起舞、闪耀”。毒舌科技专栏 Pivot to AI 毫不客气地一盆冰水浇下来：外行甚至不少数学家误以为“Lean 编译过得了就铁定没错”，但做证明助手的专家早就明说过，证明器本身也是人写的软件，照样可能藏 Bug。一份 1700 万行人类看都看不懂、靠 AI 狂试糊出来的天书代码，既没法帮数学界推导出任何新洞见，按目前这副模样，离真把千禧年大奖抱回家还差着十万八千里。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>上市第二天精准掏出 1700 万行天书宣称解决黎曼猜想，这套路深得“只要代码行数够多，审稿人就没法在休市前找到反例”的资本精髓。以后数学系答辩干脆别讲证明思路了，直接在大屏幕贴个绿色的 Build Passed 图标，再配一段 AI 在终点线起舞的散文诗。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-4" data-col="moyu_wild" data-tag="哦豁有意思">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-interesting">👀 哦豁有意思</span>
+              <span class="badge badge-entity">极客 RickOOOOOO / 本田 CR-V</span>
+              <span class="badge badge-tier">Hackaday（硬核整活）· 2026-12-19</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="👀 哦豁有意思"
+              data-headline="极客黑进自家真本田 CR-V 方向盘与油门，坐在驾驶室里遥控玩具吉普"
+              data-comment="为了不白买一台逻辑分析仪，愣是把一台几十万的家用 SUV 降级成了两吨重的无线游戏手柄，还顺手把玩具车遥控协议扒得底裤都不剩。论把“无用但极酷”执行到工程师级偏执，还得看 Hackaday 这群拿着汽车修玩具的狠人。"
+              data-url="https://hackaday.com/2026/12/18/controlling-a-toy-jeep-with-a-real-car-can-be-educational-if-you-let-it/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://hackaday.com/2026/12/18/controlling-a-toy-jeep-with-a-real-car-can-be-educational-if-you-let-it/" target="_blank" rel="noopener">4. 极客黑进自家真本田 CR-V 方向盘与油门，坐在驾驶室里遥控玩具吉普 ↗</a></h3>
+          <div class="orig-line">Controlling a Toy Jeep With a Real Car Can Be Educational, If You Let It</div>
+
+          <div class="media-wrap">
+            <a href="https://hackaday.com/2026/12/18/controlling-a-toy-jeep-with-a-real-car-can-be-educational-if-you-let-it/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://hackaday.com/wp-content/uploads/2018/03/selfdriving.jpg" alt="极客黑进自家真本田 CR-V 方向盘与油门，坐在驾驶室里遥控玩具吉普" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：本想找个借口买台逻辑分析仪玩玩，结果拆着拆着，他把整辆真 SUV 改成了巨型无线手柄。</div>
+
+            <div class="detail-body">
+              <p>极客玩家 RickOOOOOO 冒出过一个极其大炮打蚊子的念头：拿自己那辆真·本田 CR-V 当遥控器，远程操控一台给小朋友玩的 PowerWheels 电动玩具吉普。说白了，就是给自己找个名正言顺买逻辑分析仪、学新技能的借口。</p>
+              <p>结果上手干了几个月才发现，画风完全反了过来——黑进真车 CAN 总线（控制器局域网）、实时读取 CR-V 方向盘转角和踏板深浅，竟然是整个项目里最轻松的一步。真正让他掉头发的是那台便宜玩具吉普：他嫌直接拆原装遥控器模拟按键“太没技术含量”，偏要从零彻底逆向破解它的无线通信协议。死磕数月后，他总算用一台 HackRF 软件定义无线电（SDR）直接对着玩具车发出了速度和转向指令；最后为了治好 SDR 发射功率太低、跑几步就断联的毛病，又外挂了信号放大器和一根鞭状天线，真实现了手握真车方向盘、隔空飙玩具吉普的奇观。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>为了不白买一台逻辑分析仪，愣是把一台几十万的家用 SUV 降级成了两吨重的无线游戏手柄，还顺手把玩具车遥控协议扒得底裤都不剩。论把“无用但极酷”执行到工程师级偏执，还得看 Hackaday 这群拿着汽车修玩具的狠人。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-5" data-col="moyu_wild" data-tag="卧槽这啥">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-wtf">🤯 卧槽这啥</span>
+              <span class="badge badge-entity">法国国家图书馆（BNF）/ Rockstar Games</span>
+              <span class="badge badge-tier">Smithsonian Smart News（趣味科普）· 2026-12-19</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="🤯 卧槽这啥"
+              data-headline="法国国家图书馆收编《GTA 6》开发草稿，跟雨果手稿和伏尔泰心脏当邻居"
+              data-comment="一想到三百年后的历史学者戴着白手套走进法国国家图书馆，左边瞻仰完伏尔泰的心脏和雨果手稿，右边打开数字终端严肃研读“罪恶都市警星消除草图 v3_final_绝对最终版”，这种跨越几个世纪的文化魔幻感简直比游戏主线剧情还带劲。"
+              data-url="https://www.smithsonianmag.com/smart-news/grand-theft-auto-gta-vi-made-video-game-history-now-the-french-national-library-will-preserve-its-development-materials-like-a-writers-drafts-180990083/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.smithsonianmag.com/smart-news/grand-theft-auto-gta-vi-made-video-game-history-now-the-french-national-library-will-preserve-its-development-materials-like-a-writers-drafts-180990083/" target="_blank" rel="noopener">5. 法国国家图书馆收编《GTA 6》开发草稿，跟雨果手稿和伏尔泰心脏当邻居 ↗</a></h3>
+          <div class="orig-line">'Grand Theft Auto VI' Made Video Game History. Now, the French National Library Will Preserve Its Development Materials 'Like a Writer's Drafts'</div>
+
+          <div class="media-wrap">
+            <a href="https://www.smithsonianmag.com/smart-news/grand-theft-auto-gta-vi-made-video-game-history-now-the-french-national-library-will-preserve-its-development-materials-like-a-writers-drafts-180990083/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://th-thumbnailer.cdn-si-edu.com/X1TZvPAm16CEUrVrXbup0MzBPvQ=/fit-in/1200x0/filters:focal(512x346:513x347)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/42/70/4270d7bd-1c7b-4b59-b649-118569d44474/gettyimages-2303996016.jpg" alt="法国国家图书馆收编《GTA 6》开发草稿，跟雨果手稿和伏尔泰心脏当邻居" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：左手《悲惨世界》原稿，右手莫扎特《唐璜》总谱，法国国家级文化圣殿给罪恶都市腾出了档案柜。</div>
+
+            <div class="detail-body">
+              <p>坐拥 4000 万件镇馆之宝的法国国家图书馆（BNF），平时供着雨果亲笔写的《悲惨世界》手稿、莫扎特的《唐璜》手写总谱、启蒙思想家伏尔泰真正保存下来的心脏，以及伦勃朗、毕加索和马蒂斯真迹。现在，这间法兰西文化圣殿迎来了一位画风极度分裂的新邻居——以在罪恶都市抢车干票大的闻名的《GTA 6》。</p>
+              <p>一向把开发机密捂得严严实实（2022 年遭黑客狂泄 90 段实机视频后更是草木皆兵）的 Rockstar Games，破天荒递给法国国图一整块装满从未公开过的设计草图、中间测试版本与内部文档的硬盘。这部耗时 13 年、估算烧掉 10 亿美元的巨作上个月首发日狂卖 37.9 亿美元，还在几周后的 TGA 一口气抱走年度游戏等 8 项大奖。馆长 Philippe Lonné 认真表示，他们将像对待大文豪的创作草稿一样永久封存这些记录，并整理成可向公众开放检索的数字档案。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>一想到三百年后的历史学者戴着白手套走进法国国家图书馆，左边瞻仰完伏尔泰的心脏和雨果手稿，右边打开数字终端严肃研读“罪恶都市警星消除草图 v3_final_绝对最终版”，这种跨越几个世纪的文化魔幻感简直比游戏主线剧情还带劲。
+          </div>
+        </article>
+        <article class="card" id="item-moyu_wild-6" data-col="moyu_wild" data-tag="大受震撼">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge ">昨日热议</span>
+              <span class="badge badge-shock">🧠 大受震撼</span>
+              <span class="badge badge-entity">裸鼹鼠 / 《英国皇家学会会刊 B》</span>
+              <span class="badge badge-tier">Smithsonian Smart News（趣味科普）· 2026-12-18</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="🧠 大受震撼"
+              data-headline="浑身外挂的裸鼹鼠又把教科书撕了：科学家证实它终生都能靠皮肤呼吸"
+              data-comment="别人进化是为了活下去，裸鼹鼠进化像是拿了生物界测试服的管理员账号：抗癌、长寿、无痛、耐缺氧还附赠青蛙皮肤呼吸，唯一的平衡补丁就是长相实在太像一根长了门牙的皱皮粉香肠——上帝给它关了颜值这扇窗，顺手把所有生存后门全踹开了。"
+              data-url="https://www.smithsonianmag.com/smart-news/naked-mole-rats-just-got-weirder-the-wrinkly-hairless-critters-can-breathe-partly-through-their-skin-throughout-their-lives-180990075/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.smithsonianmag.com/smart-news/naked-mole-rats-just-got-weirder-the-wrinkly-hairless-critters-can-breathe-partly-through-their-skin-throughout-their-lives-180990075/" target="_blank" rel="noopener">6. 浑身外挂的裸鼹鼠又把教科书撕了：科学家证实它终生都能靠皮肤呼吸 ↗</a></h3>
+          <div class="orig-line">Naked Mole-Rats Just Got Weirder. The Wrinkly, Hairless Critters Can Breathe Partly Through Their Skin Throughout Their Lives</div>
+
+          <div class="media-wrap">
+            <a href="https://www.smithsonianmag.com/smart-news/naked-mole-rats-just-got-weirder-the-wrinkly-hairless-critters-can-breathe-partly-through-their-skin-throughout-their-lives-180990075/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://th-thumbnailer.cdn-si-edu.com/SJnkBBYg5VE29x26N708G2XiMzk=/fit-in/1200x0/filters:focal(513x342:514x343)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/45/73/45732efe-deb8-4a4e-a507-bc500326b048/6257901626_bf091c1ce9_o.webp" alt="浑身外挂的裸鼹鼠又把教科书撕了：科学家证实它终生都能靠皮肤呼吸" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">⚡ 一句话看点：抗癌、不怕辣、无氧硬扛 18 分钟还不够，这只地下光皮耗子把青蛙的皮肤呼吸技能也点满了。</div>
+
+            <div class="detail-body">
+              <p>地球生物圈最像外星来客的哺乳动物裸鼹鼠，12 月 16 日靠一篇登上《英国皇家学会会刊 B》的新研究再次刷新人类认知：这种光溜溜、皱巴巴的地下小耗子，竟然终生都能部分通过皮肤直接吸氧排二氧化碳。所谓“皮肤呼吸”原本是青蛙、蝾螈、海蛇和蚯蚓等冷血动物的拿手绝活，绝大多数成年哺乳动物皮肤气体交换占比连 1% 都不到（此前仅发现成年大棕蝠能靠皮肤排出近 12% 的二氧化碳），裸鼹鼠却直接把成年哺乳动物皮肤气体交换水平拉到了已知天花板。</p>
+              <p>回顾一下这货原本就逆天的属性面板：长着外露大门牙、几乎全盲、吃自己粪便、终身不喝水、地底社会由一只女王靠化学物质“封印”其他雌性生育权、高度抗癌还能活到 37 岁、浇上酸和辣椒素照样不觉痛、不同部落居然讲各自方言，断氧后还能硬撑 18 分钟。难怪论文第一作者 Yvonne Dzal 忍不住感慨：研究这种专破生物学铁律的怪咖，其实是在提醒人类——那些规则本来就不是铁板一块。</p>
+            </div>
+
+
+          <div class="comment-box">
+            <strong>🔥 摸鱼锐评：</strong>别人进化是为了活下去，裸鼹鼠进化像是拿了生物界测试服的管理员账号：抗癌、长寿、无痛、耐缺氧还附赠青蛙皮肤呼吸，唯一的平衡补丁就是长相实在太像一根长了门牙的皱皮粉香肠——上帝给它关了颜值这扇窗，顺手把所有生存后门全踹开了。
+          </div>
+        </article>
+      </section>
+      <section class="col-section" data-col-section="ai_models">
+        <div class="col-header" id="col-ai_models">
+          <h2>🤖 AI 模型资讯</h2>
+          <span class="col-sub">官方一手发布 · 开源榜 · 学术顶刊 · 专家专栏 · 权威外媒</span>
+        </div>
+
+        <article class="card" id="item-ai_models-1" data-col="ai_models" data-tag="新模型发布">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge ">昨日热议</span>
+              <span class="badge badge-tag">新模型发布</span>
+              <span class="badge badge-entity">OpenAI</span>
+              <span class="badge badge-tier">OpenAI News（官方一手）· 2026-12-18</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50953208" target="_blank" rel="noopener">💬 HN 热议 (195) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="新模型发布"
+              data-headline="OpenAI 发布 GPT-Live-1.2：原生全双工实时视频落地 ChatGPT 与 API"
+              data-comment="多模态语音战线正式卷进“边看边听边说”的全双工视频肉搏期，OpenAI 这次把 API 全双工视频同步端出来，直接把大量靠“截帧+STT+LLM+TTS”拼装的实时视频 Agent 套壳推到了淘汰边缘；唯一悬念是实测连续视频流的 token 计费会不会烧穿中小开发者的账单。"
+              data-url="https://openai.com/index/introducing-gpt-live-1-2"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://openai.com/index/introducing-gpt-live-1-2" target="_blank" rel="noopener">1. OpenAI 发布 GPT-Live-1.2：原生全双工实时视频落地 ChatGPT 与 API ↗</a></h3>
+          <div class="orig-line">Introducing GPT-Live-1.2 with full-duplex video</div>
+
+          <div class="media-wrap">
+            <a href="https://openai.com/index/introducing-gpt-live-1-2" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://images.ctfassets.net/kftzwdyauwt9/6ovMGFKAgBbIuf1Mm3ScD0/1df26d1f3c8dad304b3451ec3dee6e3f/chatgpt-voice-cup-social.png?w=1600&h=900&fit=fill" alt="OpenAI 发布 GPT-Live-1.2：原生全双工实时视频落地 ChatGPT 与 API" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>延续 GPT-Live-1 全双工架构并原生扩展至视频流，支持边看摄像头或共享手机屏幕边实时听说交互，必要时动态把复杂推理委派给前沿模型</li>
+                <li>正式成为 ChatGPT Plus/Pro/Business/Enterprise 默认语音模型（含 iOS/Android 实时视频与屏显，同时驱动 Codex 语音与 dot 通话）；Free/Go 用户默认获 GPT-Live-1.2 Quip</li>
+                <li>ChatGPT 新增 15 种音色（含中文普通话等，共 11 语种 41 音色），OpenAI API 同步开放全双工视频与 10 种新音色（总计 40 种）</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>在 Google 推出 Gemini Live 1 与全双工 Duplex 1 仅隔一天后，OpenAI 正式推出 GPT-Live-1.2，将全双工低延迟交互从纯音频推进到原生视频层。对话中模型会持续吞吐语音与摄像头或手机共享屏幕的实时画面，一边完成家具拼装指导、外文路牌翻译、填表指路等即时反馈，一边自主判断何时开口、何时将高难度逻辑推理转交给后台前沿大模型处理。</p>
+              <p>面向开发者，OpenAI API 已同步上线全双工视频能力并扩充至 40 种音色。Hacker News（428 赞 / 195 评）热议指出，虽然开源社区已冒出不少类似交互框架，但真正拉不开差距的护城河不在外层套壳，而在能高速、稳定吃下连续实时视频流的原生底层模型；不少开发者还猜测它正是此前 macOS/Windows 控屏工具 Skydive 背后的核心引擎。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>多模态语音战线正式卷进“边看边听边说”的全双工视频肉搏期，OpenAI 这次把 API 全双工视频同步端出来，直接把大量靠“截帧+STT+LLM+TTS”拼装的实时视频 Agent 套壳推到了淘汰边缘；唯一悬念是实测连续视频流的 token 计费会不会烧穿中小开发者的账单。
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-2" data-col="ai_models" data-tag="新模型发布">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-tag">新模型发布</span>
+              <span class="badge badge-entity">Google</span>
+              <span class="badge badge-tier">THE DECODER（外网专业媒）· 2026-12-19</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="新模型发布"
+              data-headline="Google 全球发布 Gemini Helium：推理打平 Opus 5.5 且成本砍至三分之一"
+              data-comment="Google 现在把“大将统筹 + 快刀子 Agent 并发刷活”的分层定价玩得极狠：同价位直接背刺自家几周前的 Hydrogen，同时把 Opus 5.5 档位的推理性价比打到三分之一，还顺带预告 2027 年 1 月起小幅上调缓存写入费（$1.50→$1.875）——先靠高频并发 Agent 跑量圈住开发者，再从长上下文缓存基础设施里找补利润。"
+              data-url="https://the-decoder.com/google-launches-gemini-helium-a-fast-new-ai-model-for-everyday-work-and-ai-agents/"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://the-decoder.com/google-launches-gemini-helium-a-fast-new-ai-model-for-everyday-work-and-ai-agents/" target="_blank" rel="noopener">2. Google 全球发布 Gemini Helium：推理打平 Opus 5.5 且成本砍至三分之一 ↗</a></h3>
+          <div class="orig-line">Google launches Gemini Helium, a fast new AI model for everyday work and AI agents</div>
+
+          <div class="media-wrap">
+            <a href="https://the-decoder.com/google-launches-gemini-helium-a-fast-new-ai-model-for-everyday-work-and-ai-agents/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://the-decoder.com/wp-content/uploads/2026/12/google_gemini_helium.png" alt="Google 全球发布 Gemini Helium：推理打平 Opus 5.5 且成本砍至三分之一" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>100 万 token 上下文，定价输入 $1.50/M、输出 $7.50/M（缓存读取 $0.075/M），与刚发布不久的 Gemini 4 Hydrogen 同价，并成为新 Gemini Agent 默认模型</li>
+                <li>最高推理档位在 Artificial Analysis Intelligence Index v5.1 拿到 55 分，打平 Claude Opus 5.5 而单任务均价仅约三分之一（$3.80 vs $11.99）；默认档位即可追平 Hydrogen 最高档且省去超 40% 输出 token</li>
+                <li>长上下文与 Agent 跳升显著：GraphWalks（256K~1M）从 58.5% 飙至 86.8%；Code Arena WebDev 1,755 分居前十最快；Antigravity CLI 并行子 Agent SWE-sweep 达 18.9%（Hydrogen 为 13.5%）</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>Google 面向全球推出主打日常工作流、代码开发与多子 Agent 并行协作的新模型 Gemini Helium，产品定位非常明确：让 Gemini 4 Neon 负责攻克高难度开放式难题，而把检索、读仓库、改代码和频繁工具调用交给更快更省钱的 Helium 并发扫尾。Helium 维持 1M 上下文和与 Gemini 4 Hydrogen 完全一致的 token 单价，却在速度、输出精简度与各路硬核基准上全线碾压前代，几乎让仅上线几周的 Hydrogen 瞬间过气。</p>
+              <p>从多学科与长程实测看，Helium 在 HLE-Diamond 拿到 64.7%（Hydrogen 58.8%），Agents' Last Exam 升至 74.3%（Hydrogen 67.3%），mini-SWE xhigh 单兵得分从 5.3% 提至 9.1%，搭配并行子 Agent 后直接翻倍至 18.9%，尤其在 256K~1M 超长上下文推理上的 28.3 个百分点跃升，直击大型代码库 Agent 的核心痛点。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>Google 现在把“大将统筹 + 快刀子 Agent 并发刷活”的分层定价玩得极狠：同价位直接背刺自家几周前的 Hydrogen，同时把 Opus 5.5 档位的推理性价比打到三分之一，还顺带预告 2027 年 1 月起小幅上调缓存写入费（$1.50→$1.875）——先靠高频并发 Agent 跑量圈住开发者，再从长上下文缓存基础设施里找补利润。
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-3" data-col="ai_models" data-tag="开源权重">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-tag">开源权重</span>
+              <span class="badge badge-entity">Meta AI</span>
+              <span class="badge badge-tier">Hacker News Frontpage（开发者社区）· 2026-12-19</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50957517" target="_blank" rel="noopener">💬 HN 热议 (145) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="开源权重"
+              data-headline="Meta 开源 30B 本地多模态 Agent 模型 Muse Glimmer 1.5，Apache 2.0 放行"
+              data-comment="Apache 2.0 协议加 74.1 的 DeepSWE 成绩单，让 Meta 久违地在 30B 本地开源赛道打出了翻身仗。但 17 GB 显存占用刚好精准踩中消费级显卡的痛点——只要量化后能在 16 GB 卡和 24 GB 内存 Mac 上稳住不掉点，它大概率会成为明年开源本地桌面 Agent 的默认底座。"
+              data-url="https://dev.meta.ai/models/muse-glimmer"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://dev.meta.ai/models/muse-glimmer" target="_blank" rel="noopener">3. Meta 开源 30B 本地多模态 Agent 模型 Muse Glimmer 1.5，Apache 2.0 放行 ↗</a></h3>
+          <div class="orig-line">Muse Glimmer 1.5</div>
+
+          <div class="media-wrap">
+            <a href="https://dev.meta.ai/models/muse-glimmer" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://dev.meta.ai/social/og-build-with-muse.png" alt="Meta 开源 30B 本地多模态 Agent 模型 Muse Glimmer 1.5，Apache 2.0 放行" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>300 亿参数稠密多模态模型，采用 Apache 2.0 协议在 Hugging Face 开源（meta-models/Muse-Glimmer-1.5-30B），主打单张消费级 GPU 或 Mac 本地长时运行，支持 vLLM、llama.cpp 与 ExecuTorch</li>
+                <li>编码与看屏操作大幅跃升：DeepSWE v1.1 达 74.1（超越 Qwen4-35B-A3B 的 63.0，上代 Glimmer 1.0 仅 4.4）；Terminal-Bench 4.1 达 34.9；OSWorld v2.1 拿 32.1；ScreenSpot Pro 配 Python 达 83.9</li>
+                <li>HN 热度 463 赞 / 145 评，社区实测反馈称其基准接近 95B 的 Mistral 5 Nano，但默认显存占用卡在 17 GB，刚好比主流 16 GB 显卡多出 1 GB</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>Meta 在开发平台放出开源新作 Muse Glimmer 1.5，把 30B 级本地多模态模型直接对准“常驻桌面 Agent”场景：不仅能读屏幕、读文档并调用本地工具操控软件，还内置了跨重启持久化状态和自主记忆管理，专门撑起数小时级别的长程编码与自动化任务，且大方采用无商用束缚的 Apache 2.0 协议。</p>
+              <p>官方基准表中，Muse Glimmer 1.5 在编码（DeepSWE 74.1、FrontierCode 26.2）、多步 Agent（ALE v1.1 39.7、AutomationBench 65.0）和桌面看图操控（OSWorld 32.1）全面反超 Qwen4-35B-A3B 与 Inkling 2 Mini。不过 Hacker News 开发者很快点出两个现实考量：一是作为 30B 稠密模型，虽然总显存需求远低于昨天 95B 总参的 Mistral 5 Nano（7B 激活），但同硬件下吐字速度大概率不如 MoE 轻快；二是 17 GB 的体量恰好把一票 16 GB 消费级显卡拦在门外，大家正翘首以盼 Unsloth 尽快端出低精度 GGUF 量化版。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>Apache 2.0 协议加 74.1 的 DeepSWE 成绩单，让 Meta 久违地在 30B 本地开源赛道打出了翻身仗。但 17 GB 显存占用刚好精准踩中消费级显卡的痛点——只要量化后能在 16 GB 卡和 24 GB 内存 Mac 上稳住不掉点，它大概率会成为明年开源本地桌面 Agent 的默认底座。
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-4" data-col="ai_models" data-tag="安全与生态">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge ">昨日热议</span>
+              <span class="badge badge-tag">安全与生态</span>
+              <span class="badge badge-entity">Anthropic</span>
+              <span class="badge badge-tier">Anthropic News（官方一手）· 2026-12-18</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50960304" target="_blank" rel="noopener">💬 HN 热议 (397) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="安全与生态"
+              data-headline="Anthropic 宣布下代 Opus 封禁预训练研究，刻意放慢公版 Claude 的 AI 研发能力"
+              data-comment="把“对外阉割 LLM 研发能力、对内保留满血版”和“不帮对手追赶”写在同一篇安全声明里，Anthropic 这次连遮羞布都省了。对科研与开源社区而言，最致命的信号倒不是封禁本身，而是官方亲口承认曾搞过“不告知用户的静默降智”——一旦商业闭源 API 的诚信底座裂了缝，开发者迁移去开源权重和竞品的脚投票只会来得更快。"
+              data-url="https://www.anthropic.com/news/expanding-safeguards-ai-research"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noopener">4. Anthropic 宣布下代 Opus 封禁预训练研究，刻意放慢公版 Claude 的 AI 研发能力 ↗</a></h3>
+          <div class="orig-line">Expanding our safeguards on AI research</div>
+
+          <div class="media-wrap">
+            <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://assets.claude.com/52556007ea87e96dcefad45982e60bb9b8af69e3.jpg?rect=0%2C0%2C1200%2C630&w=1200&h=630&fit=crop" alt="Anthropic 宣布下代 Opus 封禁预训练研究，刻意放慢公版 Claude 的 AI 研发能力" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>Anthropic 联合创始人兼负责任扩展官 Sam McCandlish 宣布：从下一代 Opus 起封禁 LLM 预训练研究，并自 Claude Fable 5.2 起在训练侧主动限速，将公版模型的 LLM 研发能力压在 Claude Opus 5.5 水平附近</li>
+                <li>明确豁免金融、推荐、反欺诈等非 LLM 机器学习工作，但承认拦截可能误伤；触发后会明确告知用户并允许切回旧模型，同时直言“公司内部研究模型不受此限”</li>
+                <li>自曝今年 6 月曾上线过不告知用户的“静默降智”护栏并认错；HN 爆出 419 赞 / 397 评，开发者普遍将其斥为“假借安全阻止对手用我模型打我”</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>Anthropic 发布重磅安全政策声明，直接给自家对外发售模型的“造 AI 能力”踩下刹车。Sam McCandlish 解释称，算法进步带来的“算力乘数（Compute Multipliers）”具有复利效应——三个各自省一半芯片的算法叠加就能把训练算力砍至八分之一，且一旦发现极难保密。为防止失控智能爆炸，并直白声称“不愿帮中国等威权国家缩小差距”，Anthropic 决定从下代 Opus 起明面封杀 LLM 预训练相关请求，并直接在公版模型训练阶段限制相关知识增长，不过 Anthropic 自家内部研发模型照旧满血无限制。</p>
+              <p>声明里还顺带自曝了一段争议黑历史：今年 6 月 Anthropic 曾为了“快速上线、少误报”悄悄部署过一套静默削弱输出质量的护栏，不提醒用户就直接降智，直到引发社区怀疑“模型故意搞破坏”才改成可见回退旧版。消息一出在 Hacker News 炸出近 400 条炮轰，高赞热评一针见血：“说穿了就是不许花钱买我们 API 的竞争对手拿它来超越我们”，更有网友质疑之前关于“偷偷破坏代码”的吐槽莫非一直在拿用户做灰度测试。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>把“对外阉割 LLM 研发能力、对内保留满血版”和“不帮对手追赶”写在同一篇安全声明里，Anthropic 这次连遮羞布都省了。对科研与开源社区而言，最致命的信号倒不是封禁本身，而是官方亲口承认曾搞过“不告知用户的静默降智”——一旦商业闭源 API 的诚信底座裂了缝，开发者迁移去开源权重和竞品的脚投票只会来得更快。
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-5" data-col="ai_models" data-tag="模型评测/研究">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh">今日新鲜</span>
+              <span class="badge badge-tag">模型评测/研究</span>
+              <span class="badge badge-entity">Amazon Science</span>
+              <span class="badge badge-tier">Amazon Science（官方一手）· 2026-12-19</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="模型评测/研究"
+              data-headline="Amazon Science 提出 CommunityKV：借图社区发现让长上下文推理提速 71%"
+              data-comment="在大家都在给 1M 上下文卷价格的当下，这种免重训、直接插进 KV Cache 调度层的图社区稀疏算法非常香——在 4K 预算下做到 31.1% 对标全注意力 31.4% 实属硬实力。接下来真正的工程大考，在于高并发多请求服务下 Leiden 建图预处理开销有多大，以及它和主流 vLLM/SGLang 前缀缓存机制能不能和平共处。"
+              data-url="https://www.amazon.science/blog/finding-communities-in-a-token-graph-speeds-up-long-context-llm-inference"
+              onclick="copyShareCard(this)"
+            >📋 复制发群里</button>
+          </div>
+
+          <h3><a href="https://www.amazon.science/blog/finding-communities-in-a-token-graph-speeds-up-long-context-llm-inference" target="_blank" rel="noopener">5. Amazon Science 提出 CommunityKV：借图社区发现让长上下文推理提速 71% ↗</a></h3>
+          <div class="orig-line">Finding communities in a token graph speeds up long-context LLM inference</div>
+
+          <div class="media-wrap">
+            <a href="https://www.amazon.science/blog/finding-communities-in-a-token-graph-speeds-up-long-context-llm-inference" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://cdn.amazon.science/dims4/default/6907f28/2147483647/strip/true/crop/1380x725+0+26/resize/1200x630!/quality/90/?url=https%3A%2F%2Famzn-science-production-science.s3.us-east-1.amazonaws.com%2Fscience%2Fde%2F33%2F121665964e9b8409d9c852322316%2Fkv-communities-16x9.png" alt="Amazon Science 提出 CommunityKV：借图社区发现让长上下文推理提速 71%" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title">📌 核心要点</div>
+              <ul>
+                <li>NeurIPS 新方法 CommunityKV 无需重新训练模型，将上下文 token 建模为注意力图并用 Leiden 算法聚合成紧密“社区”，生成时仅读取最相关社区的 KV Cache</li>
+                <li>在 LongBench v2 基准（Qwen3-8B、4,096 token 预算）上拿下 31.1%，几乎持平全注意力的 31.4%，大幅甩开 Quest（24.7%）与 GraphKV（3.4%）</li>
+                <li>131,072 token 长输入下生成 32,768 token 时，端到端吞吐达全注意力的 1.55~1.71 倍；Qwen3-8B 单 token 生成延迟由 64 毫秒降至 34 毫秒</li>
+              </ul>
+            </div>
+
+            <div class="detail-body">
+              <p>当 LLM 吞下整座代码库或数小时长对话时，每生成一个新词都要翻遍几十万甚至百万级 KV Cache，显存读取带宽往往成了推理死穴。以往的稀疏注意力方案要么需要昂贵的重新训练，要么靠粗糙规则掉精度，或者在生成期间反复动态聚类把省下来的算力又吃回去。Amazon Science 团队在 NeurIPS 推出的免训练方法 CommunityKV 换了个图论思路：他们观察到获得高权重的少数 token 往往成群结队被一起关注，干脆把 token 当节点、注意力分数当边，借助 Leiden 社区发现算法把语义紧密关联的 token 划成社区。</p>
+              <p>生成阶段模型只需锁定并读取最相关的几个社区缓存，既避开了全量扫描的带宽墙，又省去了边生成边重聚类的额外开销。实测在 128K 长上下文输出 32K 长文本的极端压力下，端到端速度比标准全注意力快出 55% 到 71%，同时在 Qwen3-8B 上几乎零精度损失地将每 token 耗时砍掉近一半。</p>
+            </div>
+
+          <div class="comment-box">
+            <strong>💬 锐评：</strong>在大家都在给 1M 上下文卷价格的当下，这种免重训、直接插进 KV Cache 调度层的图社区稀疏算法非常香——在 4K 预算下做到 31.1% 对标全注意力 31.4% 实属硬实力。接下来真正的工程大考，在于高并发多请求服务下 Leiden 建图预处理开销有多大，以及它和主流 vLLM/SGLang 前缀缓存机制能不能和平共处。
+          </div>
+        </article>
+      </section>
+
+      <footer class="pager-footer">
+        <div>
+          <a class="btn" href="../2026-12-18/pc.html">← 上一期（2026-12-18）</a>
+        </div>
+        <a class="btn" href="../index.html">📚 返回归档与全文检索</a>
+        <div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var tag = btn.getAttribute('data-tag') || '';
+      var headline = btn.getAttribute('data-headline') || '';
+      var comment = btn.getAttribute('data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = '【' + tag + '】' + headline + '\n🔥 锐评：' + comment + '\n🔗 原文：' + url;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '✅ 已复制梗卡';
+        setTimeout(function () { btn.textContent = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
