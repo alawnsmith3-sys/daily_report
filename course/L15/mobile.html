@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>L15｜数据增强的物理合法性——为什么 Mixup、随机缩放与亮度抖动在雷达上是毒药？ - 手机精读版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('dl_course_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #fcfbf8;
+      --card: #ffffff;
+      --soft: #f4f2ec;
+      --text: #1f2937;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --indigo: #1e1b4b;
+      --terra: #c2410c;
+      --terra-soft: #fff7ed;
+      --code-bg: #f3f4f6;
+      --header-bg: linear-gradient(135deg, #1e1b4b, #312e81);
+      --header-border: #c2410c;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f121d;
+      --card: #171c2b;
+      --soft: #22293e;
+      --text: #dce3ee;
+      --muted: #94a3b8;
+      --border: #2b354f;
+      --indigo: #9aa7ff;
+      --terra: #ed9256;
+      --terra-soft: #2a1d16;
+      --code-bg: #1e2538;
+      --header-bg: linear-gradient(135deg, #14132e, #1f1c4a);
+      --header-border: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.78;
+    }
+    a { color: var(--indigo); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 50; }
+    .progress-bar { height: 100%; width: 0%; background: var(--terra); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 3px solid var(--header-border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 19.5px; line-height: 1.4; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 76px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 15px;
+      margin-bottom: 12px;
+    }
+    .card.radar { background: var(--terra-soft); border-left: 4px solid var(--terra); }
+    .card.sandpit { border-left: 4px solid #4338ca; }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--terra);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .card code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 0.88em;
+    }
+    .code-sandpit {
+      background: #18181b;
+      color: #f4f4f5;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .code-sandpit code { background: transparent; padding: 0; color: inherit; }
+    .math-block {
+      background: var(--soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    blockquote {
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-left: 4px solid var(--terra);
+      border-radius: 0 8px 8px 0;
+    }
+    .mermaid-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--soft); }
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .footer-nav a {
+      text-decoration: none;
+      color: var(--indigo);
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>第 15 / 45 讲 · 12 分钟</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <a href="pc.html">💻 电脑版</a>
+        <a href="../supplements.html">🔍 子刊</a>
+        <a href="../index.html">🏫 首页</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>第 15 讲：数据增强的物理合法性——为什么 Mixup、随机缩放与亮度抖动在雷达上是毒药？</h1>
+    <div style="font-size:13px;color:#e0e7ff;">模块二：物理世界与张量表征——电磁信号统计、复数相位与流形错配</div>
+  </header>
+
+  <main class="container">
+    
+    <section class="card ">
+      <h2>【上期回扣 · 30 秒揭秘】</h2>
+      <div><p>复回波相干叠加 <span class="math-inline">$z_{\text{phys}} = 0.5(10) + 0.5(-1) = \mathbf{4.5}$</span>，真实功率 <span class="math-inline">$4.5^2 = \mathbf{20.25}$</span>（<span class="math-inline">$\mathbf{+13.06\text{ dB}}$</span>，稳超 <span class="math-inline">$+11.40\text{ dB}$</span> 门限）；<code>dB</code> 图 <code>0.5:0.5</code> <code>Mixup</code> 退化为几何平均功率 <span class="math-inline">$\sqrt{100\times 1} = \mathbf{10}$</span>（<span class="math-inline">$\mathbf{+10.00\text{ dB}}$</span>），凭空偏小 <strong><code>3.06 dB</code></strong> 反致真目标漏检！点目标由 <code>100 km</code> 移至 <code>50 km</code> 仅按 <span class="math-inline">$R^{-4}$</span> 提功率 <span class="math-inline">$+12.04\text{ dB}$</span>，<code>sinc</code> 主瓣宽度 <span class="math-inline">$\Delta R = \frac{c}{2B} = \mathbf{1.0\text{ m}}$</span> 由硬件带宽锁死绝不随距离缩放。空间插值放大 <code>2</code> 倍将主瓣拉宽至 <span class="math-inline">$2.0\text{ m}$</span>，等于伪造出带宽腰斩为 <span class="math-inline">$B_{\text{fake}} = \frac{c}{2\times 2.0} = \mathbf{75\text{ MHz}}$</span> 的假雷达，直击本讲要害。</p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【案发现场 · 诡异现象】</h2>
+      <div><p>外场距离-多普勒（<code>RD</code>）实测样本稀缺，小样本检测网易过拟合。有人直接照搬视觉检测标配的“增强三件套”：① <strong><code>0.5× ~ 2.0×</code> 随机多尺度 <code>Resize</code></strong>；② <strong>亮度/对比度抖动</strong>（对 <code>dB</code> 图做随机斜率乘缩与偏置平移）；③ <strong><code>dB</code> 图线性 <code>Mixup</code></strong>。原以为损失曲线更平滑、泛化必涨，不料在锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 的真实外场测试集上，虚警率暴涨十余倍，中弱目标召回率反比“零增强基线”<strong>血崩 <code>15~25</code> 个百分点</strong>！反复微调缩放比例与 <code>Beta</code> 超参却越调越差。<strong>病根不在增强幅度，而在物理越界——这三项视觉增强全部撕裂了电磁回波生成流形，往训练集批量投喂自然界绝不存在的“假雷达毒样本”。</strong></p></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【白板拆解 · 第一性原理】</h2>
+      <div><p>先钉死分贝量纲：复基带回波 <span class="math-inline">$z \in \mathbb{C}$</span> 幅度 <span class="math-inline">$A = |z|$</span>、功率 <span class="math-inline">$P = |z|^2$</span>，相对参考噪底 <span class="math-inline">$P_0 = A_0^2$</span> 的分贝值按<strong>线性功率比</strong>计为 <span class="math-inline">$X_{\text{dB}} = 10\log_{10}(P/P_0)$</span>，严格等价于<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}(A/A_0)$</span>。视觉增强在雷达上沦为毒药，由四条底层物理与群论边界锁死：</p>
+<ol>
+<li>
+<p><strong>增强的对称变换群铁律（【严格数学定理】群不变/等变风险自洽条件）</strong>
+   设硬件参数 <span class="math-inline">$\Theta = \{B, f_c, T_{\text{cpi}}, D\}$</span> 锁定的雷达正向算子 <span class="math-inline">$\mathcal{F}_{\Theta}$</span> 将物理场景映射至合法数据流形 <span class="math-inline">$\mathcal{M}_{\Theta} \subset \mathbb{C}^{M\times N}$</span>。<strong>一项数据增强 <span class="math-inline">$(g_X, g_Y)$</span> 物理合法，当且仅当它保持生成流形闭合且与真实贝叶斯后验 <span class="math-inline">$\eta^*$</span> 严格对易</strong>：
+   <div class="math-block">$$
+g_X(\mathbf{Z}) \in \mathcal{M}_{\Theta}, \qquad \eta^*\!\big(g_X(\mathbf{Z})\big) = g_Y\!\big(\eta^*(\mathbf{Z})\big)
+$$</div>
+   一旦 <span class="math-inline">$g_X(\mathbf{Z}) \notin \mathcal{M}_{\Theta}$</span>，增广经验风险便强迫分类超平面向流形外伪样本弯曲，直接扭曲真实流形 <span class="math-inline">$\mathcal{M}_{\Theta}$</span> 上的奈曼-皮尔逊似然比判决面。</p>
+</li>
+<li>
+<p><strong>毒药一：<code>dB</code> / 模值域 <code>Mixup</code> 违背电磁波相干叠加律（【严格数学定理】麦克斯韦线性叠加与对数同态恒等式，回扣第 7、8 讲）</strong>
+   真实电磁波遵循<strong>复基带（<code>I/Q</code>）线性叠加</strong> <span class="math-inline">$z = \alpha z_1 + \beta z_2$</span>，功率含相位干涉项 <span class="math-inline">$|z|^2 = \alpha^2 P_1 + \beta^2 P_2 + 2\alpha\beta\sqrt{P_1 P_2}\cos\Delta\varphi$</span>；而在 <code>dB</code> 图上做凸组合 <span class="math-inline">$\tilde{X}_{\text{dB}} = \lambda X_{1,\text{dB}} + (1-\lambda)X_{2,\text{dB}}$</span>（<span class="math-inline">$\lambda\in(0,1)$</span>），还原至线性功率域实为<strong>非物理的几何幂乘积</strong>：
+   <div class="math-block">$$
+\tilde{P}_{\text{dB-mix}} = P_0\cdot 10^{\tilde{X}_{\text{dB}}/10} = P_1^{\lambda}\,P_2^{1-\lambda} \le \lambda P_1 + (1-\lambda)P_2
+$$</div>
+   对数严格凹性令强目标峰值一旦与 <code>0 dB</code> 噪底几何相乘便指数坍缩；即便改在模值图 <span class="math-inline">$|z|$</span> 做线性 <code>Mixup</code>，亦等价于强锁两波零相差 <span class="math-inline">$\Delta\varphi \equiv 0$</span>，且会把独立瑞利噪底二阶矩压窄为 <span class="math-inline">$1 - 2\lambda(1-\lambda)(1-\frac{\pi}{4}) &lt; 1$</span>，篡改底噪分布。</p>
+</li>
+<li>
+<p><strong>毒药二：<code>dB</code> 对比度缩放扭曲威布尔噪声尾部与副瓣比（【严格数学定理】指数分布幂次变换律）</strong>
+   对 <code>dB</code> 图施加视觉亮度/对比度变换 <span class="math-inline">$\tilde{X}_{\text{dB}} = \gamma_{\text{c}} X_{\text{dB}} + \beta_{\text{b}}$</span>：加法偏置 <span class="math-inline">$\beta_{\text{b}}$</span> 对应合法接收机线性增益漂移（信噪比不变）；但乘性斜率 <span class="math-inline">$\gamma_{\text{c}} \neq 1$</span> 在功率域等价于<strong>非线性幂次畸变</strong> <span class="math-inline">$\tilde{P} = P_0(P/P_0)^{\gamma_{\text{c}}}$</span>！它将纯热噪声的标准指数尾部 <span class="math-inline">$\mathbb{P}(P&gt;t)=e^{-t}$</span> 篡改为形状参数 <span class="math-inline">$1/\gamma_{\text{c}}$</span> 的威布尔尾部 <span class="math-inline">$\mathbb{P}(\tilde{P}&gt;t)=\exp(-t^{1/\gamma_{\text{c}}})$</span>，彻底击穿网络内置的恒虚警门限标尺，并把第 13 讲锁死的 <code>-13.26 dB</code> 辛格第一副瓣比例强行扭曲为 <span class="math-inline">$-13.26\gamma_{\text{c}}\text{ dB}$</span>。</p>
+</li>
+<li>
+<p><strong>毒药三：空间 <code>Resize</code> 伪造硬件带宽 + 物理合法增强群处方（【带理想平坦通带与远场点源假设的近似推导】+【工程经验启发律】）</strong>
+   距离与多普勒分辨力 <span class="math-inline">$\Delta R = \frac{c}{2B}$</span>、<span class="math-inline">$\Delta v = \frac{\lambda}{2T_{\text{cpi}}}$</span> 由硬件刚性锁死，点目标无论远近皆占相同 <code>sinc</code> 主瓣门宽；空间插值缩放 <span class="math-inline">$s$</span> 倍等于伪造假带宽 <span class="math-inline">$B/s$</span> 并篡改海杂波相关长度。按 <strong>【工程经验启发律】</strong>，合法雷达增强必须退回复基带 <code>I/Q</code> 域：① <strong><span class="math-inline">$U(1)$</span> 全局随机旋相</strong> <span class="math-inline">$\mathbf{Z}\mapsto e^{j\theta}\mathbf{Z}$</span>（<span class="math-inline">$\theta\sim\mathcal{U}[0,2\pi)$</span>）；② <strong>无插值整格平移</strong>（或频域乘线性相位坡做严格 <code>sinc</code> 亚像素平移）；③ <strong>复基带相干目标注入（<code>Complex Copy-Paste</code>）</strong>：在真实杂波复帧上叠加带系统复 <code>PSF</code> 与随机初相的目标波包，并按当帧真实局部 <code>SCNR</code> 动态赋签（回扣第 14 讲）。</p>
+</li>
+</ol></div>
+    </section>
+    
+    <section class="card sandpit">
+      <h2>【纸笔验算 · 极简微缩沙盘】</h2>
+      <div><p>锚定热噪底方差 <span class="math-inline">$\sigma_n^2 = 1$</span>（<span class="math-inline">$0\text{ dB}$</span>），锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 的功率判决门限 <span class="math-inline">$\gamma_{\text{NP}} = 6\ln 10 \approx \mathbf{13.82}$</span>（<span class="math-inline">$\mathbf{+11.40\text{ dB}}$</span>），硬件带宽 <span class="math-inline">$B = 150\text{ MHz}$</span>（<span class="math-inline">$\Delta R = \frac{c}{2B} = \mathbf{1.0\text{ m}}$</span>，<code>0.5 m</code> 网格下点目标主瓣零点全宽恒占 <strong><code>4</code> 格</strong>）。对同一目标复回波格 <span class="math-inline">$z_1 = +8$</span>（幅度 <span class="math-inline">$8$</span>、功率 <span class="math-inline">$P_1 = 64$</span>，<span class="math-inline">$20\log_{10}8 = 10\log_{10}64 \approx \mathbf{+18.06\text{ dB}}$</span>）与独立正交噪底格 <span class="math-inline">$z_2 = +j\,1$</span>（功率 <span class="math-inline">$P_2 = 1$</span>、<span class="math-inline">$\mathbf{0\text{ dB}}$</span>）做双向闭合验算：</p>
+<ol>
+<li><strong>复基带保方差混叠 vs <code>dB</code> 图 <code>0.5:0.5</code> <code>Mixup</code>（真目标当场被砍漏检）</strong>：
+   - <strong>合法 <code>I/Q</code> 保噪底叠加</strong> <span class="math-inline">$\tilde{z}_{\text{IQ}} = \frac{1}{\sqrt{2}}z_1 + \frac{1}{\sqrt{2}}z_2 = \frac{8+j}{\sqrt{2}}$</span>（纯噪声区方差 <span class="math-inline">$\frac{1}{2}+\frac{1}{2}=\mathbf{1}$</span> 严格守恒）：目标功率 <span class="math-inline">$P_{\text{IQ}} = \frac{8^2+1^2}{2} = \mathbf{32.50}$</span>（<span class="math-inline">$10\log_{10}32.50 \approx \mathbf{+15.12\text{ dB}} &gt; +11.40\text{ dB}$</span>，稳检；反向核验 <span class="math-inline">$32.50\times 2 - 1 = 64 = 8^2$</span>）。
+   - <strong>毒药 <code>dB</code> 线性 <code>Mixup</code></strong>：<span class="math-inline">$\tilde{X}_{\text{dB}} = 0.5\times 18.06 + 0.5\times 0 = \mathbf{+9.03\text{ dB}}$</span>，等效线性功率 <span class="math-inline">$\tilde{P} = \sqrt{64\times 1} = \mathbf{8.00} &lt; 13.82$</span>（反向核验 <span class="math-inline">$8.00^2 = 64$</span>），<strong>功率较物理真值暴跌 <span class="math-inline">$4.06$</span> 倍（亏 <code>-6.09 dB</code>），把 <code>+18 dB</code> 强目标直接拽入漏检区</strong>！</li>
+<li><strong>毒药 <code>dB</code> 对比度拉伸 <span class="math-inline">$\gamma_{\text{c}} = 1.25$</span>（虚警飙升 <code>283</code> 倍反噬判决线）</strong>：
+   <code>dB</code> 值乘 <span class="math-inline">$1.25$</span> 后，纯噪底仅需波动至 <span class="math-inline">$11.40 / 1.25 = \mathbf{+9.12\text{ dB}}$</span>（原始线性功率 <span class="math-inline">$13.82^{0.8} \approx \mathbf{8.17}$</span>，反向核验 <span class="math-inline">$8.17^{1.25} \approx 13.82$</span>）即越过 <span class="math-inline">$+11.40\text{ dB}$</span> 门限！纯噪声虚警率从 <span class="math-inline">$e^{-13.82} = \mathbf{10^{-6}}$</span> 暴涨至 <span class="math-inline">$e^{-8.17} \approx \mathbf{2.83\times 10^{-4}}$</span>（<strong>激增 <code>283</code> 倍</strong>），且第 13 讲 <code>-13.26 dB</code> 辛格第一副瓣比例被扭曲为 <span class="math-inline">$-13.26\times 1.25 = \mathbf{-16.58\text{ dB}}$</span>；网络为压住训练虚警被迫将内部判决线抬至 <span class="math-inline">$11.40\times 1.25 = \mathbf{+14.25\text{ dB}}$</span>，导致测试集真实 <code>+11.4 ~ +14.2 dB</code> 目标全数陪葬！</li>
+<li><strong>毒药空间 <code>0.5×</code> <code>Resize</code>（孔径失配折损 <code>-3.01 dB</code>）</strong>：
+   真实主瓣恒占 <code>4</code> 格（归一化模板 <span class="math-inline">$\mathbf{w}_4 = \frac{1}{2}[1,1,1,1]^T$</span>），<code>0.5×</code> 缩放伪造出 <code>2</code> 格窄脉冲 <span class="math-inline">$\mathbf{s}_2 = \frac{1}{\sqrt{2}}[1,1,0,0]^T$</span>（假带宽 <span class="math-inline">$300\text{ MHz}$</span>）：两者内积功率 <span class="math-inline">$|\mathbf{w}_4^H\mathbf{s}_2|^2 = (\frac{2}{2\sqrt{2}})^2 = \mathbf{0.50}$</span>（反向核验 <span class="math-inline">$0.50\times 2 = 1$</span>），<strong>单次 <code>2</code> 倍尺度错配即白白折损 <code>-3.01 dB</code> 相参增益</strong>！</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">【同一目标格 z1=+8 (+18.06dB, P=64) 与噪底格 z2=+j1 (0dB, P=1) | CFAR门限 γ_NP=13.82 (+11.40dB)】
+  ✓ 合法 I/Q 保方差叠加 (z1+z2)/√2 : P_IQ = (64+1)/2 = 32.50 (+15.12dB) &gt; 13.82 ──&gt; 噪底守恒且稳检!
+  ✗ 毒药1 dB图 0.5:0.5 Mixup       : P_fake = √(64×1) =  8.00 ( +9.03dB) &lt; 13.82 ──&gt; 亏6.09dB强目标漏检!
+  ✗ 毒药2 dB对比度拉伸 γ_c = 1.25  : H0越限功率降至 13.82^0.8 = 8.17 -&gt; Pfa=2.83e-4 (暴涨283倍! 逼门限上移至+14.25dB)
+  ✗ 毒药3 空间 0.5x~2x Resize      : 4格主瓣(150MHz)被篡改为 2格(300MHz)/8格(75MHz) ──&gt; 核尺度失配!</code></pre></p></div>
+    </section>
+    
+    <section class="card radar">
+      <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
+      <div><p>为何这套增强三件套在 <code>COCO / ImageNet</code> 百试百灵，搬到雷达却步步踩雷？</p>
+<ol>
+<li><strong>自然图像的“透视缩放 + 光照解耦 + 高信噪比语义流形”三大公理</strong>：
+   - <strong><span class="math-inline">$1/Z$</span> 针孔透视投影律</strong>：焦距 <span class="math-inline">$f_{\text{cam}}$</span> 相机将距离 <span class="math-inline">$Z$</span> 处尺寸 <span class="math-inline">$L$</span> 的面源投射为 <span class="math-inline">$N_{\text{pix}} \propto f_{\text{cam}} L / Z$</span> 个像素——汽车从 <code>100 m</code> 驶至 <code>10 m</code>，像素跨度连续放大 <strong><code>10</code> 倍</strong>，<code>Resize</code> 完美复现相机远近移动群！
+   - <strong>朗伯照度解耦与无 <code>CFAR</code> 约束</strong>：亮度 <span class="math-inline">$I(x)=E_{\text{illum}}\rho(x)$</span>，对比度抖动仅模拟环境光照与 <code>ISP</code> 漂移，轮廓语义不变；且日常图像信噪比逾 <span class="math-inline">$30\text{ dB}$</span>，<code>Mixup</code> 仅做语义边界平滑，无需守恒 <span class="math-inline">$10^{-6}$</span> 噪底尾部。</li>
+<li><strong>雷达回波的“带宽锁死尺度 + 相干复场 + <code>CFAR</code> 刚性标尺”三重现实</strong>：
+   - <strong>分辨尺度与距离彻底解耦</strong>：雷达测双程时延 <span class="math-inline">$\tau = 2R/c$</span>，距离门宽 <span class="math-inline">$\Delta R = \frac{c}{2B}$</span> 唯由发射带宽锁死！点目标无论在 <strong><code>10 km</code> 还是 <code>100 km</code></strong>，距离轴上恒占相同 <code>sinc</code> 主瓣门宽（仅功率按 <span class="math-inline">$R^{-4}$</span> 差 <span class="math-inline">$40\log_{10}10 = \mathbf{40\text{ dB}}$</span>），空间 <code>Resize</code> 实为伪造发射带宽与杂波相关长度！
+   - <strong>相干干涉与绝对尾部测度</strong>：雷达跨 <span class="math-inline">$60\sim 100\text{ dB}$</span> 动态范围（第 10 讲），靠 <code>I/Q</code> 相位消副瓣（第 13 讲）并以噪声/杂波尾部密度锚定 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span>——脱离复基带算子的非线性增强必砸毁统计判决标尺。</li>
+</ol></div>
+    </section>
+    
+    <section class="card ">
+      <h2>【老司机排障清单 & 30 秒思考题】</h2>
+      <div><p><strong>工程排查动作</strong>：
+1. <strong>开增强后锁 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 掉点</strong>：噪底偏离指数分布 → <code>dB</code> 对比度或 <code>Mixup</code> 扭曲尾部 → 禁 <code>dB</code> 非线性增强，回 <code>I/Q</code> 域做 <span class="math-inline">$U(1)$</span> 旋相 <span class="math-inline">$e^{j\theta}$</span>。
+2. <strong><code>Resize</code> 后点目标漏检</strong>：首层核宽偏离 <span class="math-inline">$\frac{c}{2B}$</span> 主瓣 → 插值伪造带宽撕裂相位 → 禁插值缩放，改整格平移或频域线性相移。
+3. <strong>贴目标边缘爆虚警</strong>：框周现相位断崖 → 模值硬贴毁相干性 → 改 <code>I/Q</code> 域相干叠加复 <code>PSF</code> 并按 <code>SCNR</code> 赋签。</p>
+<p><strong>本期 30 秒思考题</strong>：</p>
+<blockquote>
+<p>迁回 <code>I/Q</code> 域（输入 <span class="math-inline">$\mathbb{E}[|z_0|^2] = 1$</span>）后，手写<strong>无 <code>BN</code> 的 <code>20</code> 层复卷积网</strong>：每层扇入 <span class="math-inline">$n_{\text{in}} = 100$</span>，复内积 <span class="math-inline">$s_l = \sum_{i=1}^{100} w_{l,i} z_{l-1,i}$</span> 后实虚部分别过 <code>ReLU</code>（<span class="math-inline">$z_l = \operatorname{ReLU}(\Re s_l) + j\operatorname{ReLU}(\Im s_l)$</span>），权重 <span class="math-inline">$w_{l,i} = u_{l,i} + j v_{l,i}$</span> 独立取 <span class="math-inline">$u_{l,i}, v_{l,i} \sim \mathcal{N}(0, 0.01^2)$</span>（方差 <span class="math-inline">$\sigma^2 = 10^{-4}$</span>）。试算：① 第 <code>20</code> 层复均方功率 <span class="math-inline">$\mathbb{E}[|z_{20}|^2]$</span> 跌至多少（合多少 <code>dB</code>，对比 <code>FP32</code> 最小正规数 <span class="math-inline">$1.18\times 10^{-38}$</span> 意味着什么）？② 要令每层 <span class="math-inline">$\mathbb{E}[|z_l|^2] = \mathbb{E}[|z_{l-1}|^2]$</span> 守恒，<span class="math-inline">$\sigma^2$</span> 应取多少？（答案下期揭晓！）</p>
+</blockquote></div>
+    </section>
+    
+
+    
+
+    <div class="footer-nav">
+      <a href="../L14/mobile.html">← 上一讲</a>
+      <a href="../index.html">🏫 课程总首页</a>
+    </div>
+  </main>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var pct = max > 0 ? Math.min(100, (doc.scrollTop / max) * 100) : 0;
+      document.getElementById("pbar").style.width = pct + "%";
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('dl_course_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
