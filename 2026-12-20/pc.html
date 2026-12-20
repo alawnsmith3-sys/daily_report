@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雷达前沿技术日报｜2026-12-20（电脑精读版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm: #ea580c;
+      --warm-soft: #fff7ed;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --surface: #131a27;
+      --surface-soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm: #f09c5a;
+      --warm-soft: #2a1d14;
+      --green: #58c987;
+      --green-soft: #12281e;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 16px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .layout {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 24px 60px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: 6px 0; }
+    .sidebar a { color: var(--text); display: block; padding: 4px 8px; border-radius: 6px; }
+    .sidebar a:hover { background: var(--surface-soft); text-decoration: none; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero-summary {
+      border-left: 5px solid var(--accent);
+      background: var(--surface);
+    }
+    .hero-summary h1 { margin: 0 0 8px; font-size: 24px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 16px; font-size: 13.5px; color: var(--muted); }
+    .tag {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    h2.sec-title {
+      font-size: 18px;
+      margin: 28px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .callout-blue { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    .callout-warm { background: var(--warm-soft); border-left: 4px solid var(--warm); }
+    .callout-green { background: var(--green-soft); border-left: 4px solid var(--green); }
+    .figure-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    [data-theme="dark"] .figure-box { background: var(--surface-soft); }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
+    [data-theme="dark"] .figure-box img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .figure-caption { font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: left; }
+    .mermaid-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--surface-soft); }
+    .formula-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 18px 0;
+      background: var(--surface-soft);
+    }
+    .formula-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .formula-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .formula-lead {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      margin: 8px 0 12px;
+    }
+    .formula-math {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 20px 24px;
+      border-radius: 10px;
+      overflow-x: auto;
+      text-align: center;
+      margin: 12px 0 14px;
+      font-size: 1.24em;
+      line-height: 1.9;
+    }
+    .formula-math .katex-display { margin: 0.2em 0; }
+    .step-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.85;
+    }
+    .step-badge {
+      flex-shrink: 0;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+    table.symbol-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table.symbol-table th, table.symbol-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.symbol-table th { background: var(--surface-soft); font-weight: 700; }
+    .sym-chip {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 1.06em;
+      white-space: nowrap;
+    }
+    .bilingual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 14px 0;
+    }
+    .lang-pane {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      font-size: 14.5px;
+    }
+    .lang-pane h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
+    }
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+    .takeaway-cell {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .takeaway-cell .tk-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .takeaway-cell.tk-pain .tk-label { color: var(--warm); }
+    .takeaway-cell.tk-gain .tk-label { color: var(--green); }
+    .primer-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .glossary-term {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .glossary-cue {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 3px 8px;
+      display: inline-block;
+    }
+    .demo-card {
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 16px 0 22px;
+      background: var(--surface-soft);
+    }
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .demo-guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0 12px;
+      font-size: 14px;
+    }
+    .demo-guide ol {
+      margin: 4px 0 0;
+      padding-left: 20px;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      display: block;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .vc-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      background: var(--surface-soft);
+    }
+    .vc-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .vc-what {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .vc-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 16px 0 22px;
+    }
+    [data-theme="dark"] .critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .critic-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .critic-origin {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .critic-list {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+    }
+    .critic-list li {
+      margin: 6px 0;
+    }
+    .critic-sub {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .pill-gold {
+      background: var(--warm-soft);
+      color: var(--warm);
+      border: 1px solid var(--warm);
+    }
+    .pill-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .bilingual-grid { grid-template-columns: 1fr; }
+      .takeaway-grid { grid-template-columns: 1fr; }
+      .vc-compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">📡 雷达前沿技术日报</span>
+      <span class="pill">2026-12-20｜电脑精读版</span>
+      <span style="font-size: 13px; color: var(--muted);">预计阅读 14 分钟</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">📚 归档首页</a>
+      <a class="btn" href="../kb.html">🔍 知识库</a>
+      <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>📑 本期精读大纲</h4>
+      <ul>
+        <li><a href="#summary">今日主线概览</a></li>
+        
+        <li><a href="#deep-1">精讲 1：牛顿化正交匹配追踪（NOMP）：面向连续频率域的超分辨估计与恒虚警检测基石</a></li>
+        
+        <li><a href="#takeaway-1">↳ 30秒先抓重点</a></li>
+        
+        
+        <li><a href="#critic-1">↳ 🌶️ 二审挑刺泼冷水</a></li>
+        
+        
+        <li><a href="#primer-1">↳ 零基础场景补课</a></li>
+        
+        <li><a href="#visual-1">↳ 交互仿真与图解</a></li>
+        
+        <li><a href="#value-1">↳ 拿到怎么用（闭环）</a></li>
+        
+        <li><a href="#intuition-1">↳ 深入机理直觉</a></li>
+        <li><a href="#example-1">↳ 对照小算例</a></li>
+        <li><a href="#connect-1">↳ 雷达研究结合点</a></li>
+        <li><a href="#formula-1">↳ 公式与符号拆解</a></li>
+        <li><a href="#translate-1">↳ 中英对照翻译</a></li>
+        
+        <li><a href="#quick-reads">前沿速览（3 篇）</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <section class="card hero-summary" id="summary">
+        <h1>经典基石补课：牛顿化正交匹配追踪（NOMP）连续频率超分辨与 CFAR 停机，兼览频域 TTA 与主动毫米波扫描</h1>
+        <div class="meta-row">
+          <span>📅 日期：2026-12-20</span>
+          <span>🧠 深度精讲：1 篇</span>
+          <span>⚡ 前沿速览：3 篇</span>
+        </div>
+      </section>
+
+      
+      <article class="card" id="deep-1">
+        <div class="meta-row">
+          <span class="pill">深度精讲 1</span>
+          
+          <span class="pill pill-gold">🏛️ 经典基石补课</span>
+          
+          
+          <span class="pill">🏆 IEEE Transactions on Signal Processing (Tier-S 经典基石 · arXiv v2 2016-04-28)</span>
+          
+          
+          <span class="pill pill-green">💻 含开源代码</span>
+          
+          <span class="tag">相关度 ★★★★★</span>
+          <span class="tag">重要性 ★★★★★</span>
+          
+          <span class="tag">经典基石</span>
+          
+          <span class="tag">连续频率超分辨</span>
+          
+          <span class="tag">离网稀疏恢复</span>
+          
+          <span class="tag">CFAR停机准则</span>
+          
+          <span class="tag">多普勒与测角</span>
+          
+        </div>
+
+        <h1 style="margin: 6px 0 4px; font-size: 24px;">牛顿化正交匹配追踪（NOMP）：面向连续频率域的超分辨估计与恒虚警检测基石</h1>
+        <p style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Newtonized Orthogonal Matching Pursuit: Frequency Estimation over the Continuum</p>
+        <div class="meta-row">
+          <span>👤 Babak Mamandipoor, Dinesh Ramasamy, Upamanyu Madhow</span>
+          <span>🗓️ 2015-09-07</span>
+          <a href="https://arxiv.org/abs/1509.01942" target="_blank" rel="noopener">🔗 原文链接</a>
+          
+          <a href="https://arxiv.org/pdf/1509.01942.pdf" target="_blank" rel="noopener">📄 PDF 下载</a>
+          
+        </div>
+
+        <div class="callout callout-blue">
+          <strong>🎯 为什么今天精讲这篇：</strong>今日 arXiv 雷达核心检测源遭遇限流缺位，且初筛候选 `2612.11859` 在前闸 PDF 验身中被查出仅 5 页会议短文、属典型 UNet+全连接+Transformer 拼接且仅在 15~25 dB 高信噪比高斯白噪下测试，已严格执行宁缺毋滥一票否决。借此窗口，我们从 Tier-S 经典基石池请出 UC Santa Barbara 团队发表于 IEEE TSP 的必读名作 **NOMP**（Newtonized Orthogonal Matching Pursuit）——它与昨日精讲的连续原子范数（AN-RMD）一脉相承，却用“4 倍过采样 FFT 粗搜 + 解析牛顿微调 + 循环决策反馈 + 恒虚警（CFAR）自动停机”将单次求解需 3.4~3.9 秒（300 次批跑耗时 1020~1180 秒）的连续原子范数（AST-ADMM）超分辨压缩至单次约 23~48 毫秒（300 次仅 6.88~14.26 秒，实测提速约 71~163 倍），直接统一了雷达测角（DOA）、慢时间多普勒谱估与步进频距离成像三大核心任务。
+        </div>
+
+        
+        <h2 class="sec-title" id="takeaway-1">⚡ 30 秒先抓重点（因果一眼看懂）</h2>
+        <div class="takeaway-grid">
+          <div class="takeaway-cell tk-pain">
+            <span class="tk-label">1. 老方法卡在哪里（痛点现场）</span>
+            <div>真实目标频率永远落在离散傅里叶栅格缝隙里，常规稀疏算法硬往格点靠会漏出大片残留能量、生出假目标，且越早判错越没法反悔。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">2. 这篇加了什么关键动作（核心加料）</span>
+            <div>先用 4 倍补零快速初检，再用解析牛顿步把目标滑到连续真值，每次新剥出目标后回头循环微调老目标（决策反馈），并用恒虚警门限自动停机。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">3. 拿到输出后下游怎么用</span>
+            <div>无需预知目标总数即可直接输出连续精确的频率、复幅度与目标个数，无缝替代雷达测角、多普勒估计和步进频成像里的离散网格搜索。</div>
+          </div>
+          <div class="takeaway-cell tk-gain">
+            <span class="tk-label">4. 最终换来的直观收益</span>
+            <div>充分分离时逼近理论极限且比凸优化快约百倍，但等强近距（0.5格）会败给子空间法，且停机门限强依赖已知精确白噪方差。</div>
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="critic-1">🌶️ 独立二审挑刺与工程冷水（Red-Team Review）</h2>
+        <div class="critic-box">
+          <div class="critic-head">
+            <span class="critic-badge">审稿定性：经典基石必读（强白噪假设）</span>
+            <span class="critic-origin">📋 刊物与成色：IEEE TSP 经典基石 (16页 · UCSB 团队 · arXiv v2 2016-04-28 · 附开源 MATLAB 代码 [1])</span>
+          </div>
+          <div><strong>⚠️ 致命局限与审稿人拷问：</strong></div>
+          <ul class="critic-list">
+            
+            <li>硬伤1（强白噪方差先验死穴，遇重尾/有色杂波 CFAR 直接失守）：论文的停机门限 τ = -σ² ln(1 - (1 - P_fa)^(1/N)) 严格建立在「残差为已知精确方差 σ² 的独立同分布复高斯白噪」假设之上，全文所有实验均直接代入真值 σ² 而未检验未知或有偏方差工况。一旦换入同等平均功率的复合高斯 K 分布海杂波（ν=1.5），相干 FFT 无法把慢变纹理平均成白噪，实测过估计虚警率从标称 1%~12% 暴涨至 13.75%~27.50%；即便在纯高斯白噪下，噪声方差低估 3~4 dB 即诱发 65.0%~95.0% 过估计虚警，高估 4~5 dB 又令弱目标漏检率飙至 44.4%~74.2%。</li>
+            
+            <li>硬伤2（等强超近距贪心合并无解，且理论收敛率留有缺口）：NOMP 本质是单峰序贯剥离加局部坐标微调，强依赖相邻目标间的信噪比差（先剥强目标、再靠循环反馈修位置）。论文 Fig. 10b（Scenario 2）已自曝，本刊对称度量复现（Δω=0.60 格）亦证实：当两个近距目标强度相近且相位不利时，贪心初始化合并留存 9.3%~14.3% 漏检，在 30~35 dB 高 SNR 下撞死在误差地板（等强 -13.70/-14.44 dB、非等强 -17.51/-17.58 dB），被盲定阶 Root-MUSIC (MDL)（等强 -20.56/-28.62 dB、非等强 -25.97/-30.92 dB）全面反超；此外，论文 Theorem 3 的收敛率界含 (1 - 2π/γ)^(-1) 因子，数学上要求 γ > 2π ≈ 6.28 界才非空，但全文实验均取 γ=4，且循环牛顿反馈本身并无理论收敛率证明。</li>
+            
+            <li>硬伤3（脆弱的理想点正弦流形假设，抗通道失配与扩展目标能力差）：解析牛顿步要求观测严格符合单位范数复正弦流形 x(ω) 且一、二阶导数精确已知。真实相控阵与脉冲多普勒雷达中普遍存在阵元幅相误差、通道互耦、目标径向加速引起的多普勒展宽以及多散射中心扩展目标；流形失配会让单个真实目标在纯正弦字典下不再稀疏，残差能量无法压低到 τ 以下，反会诱导 NOMP 在同一目标周围反复分裂出多个虚假散射点去「拟合」模型残差。</li>
+            
+            <li>硬伤4（密集目标下 O(R_c K² N + N K³) 实时算力瓶颈与相位中心化暗坑）：在 K=16 稀疏场景下 NOMP 虽比 AST-ADMM 快 71~163 倍（单次约 23~48 ms），但其循环精修开销随目标数平方增长 O(R_c K² N)，每轮最小二乘投影若直接求伪逆更高达 O(N K³ + K⁴)（论文 Section II-C 仅口头建议换共轭梯度而未做实测验证）。在强杂波切片或密集编队（K 达数十上百）且需在毫秒级脉冲重复周期内并行处理上千距离门的 FPGA/DSP 雷达板卡上，串行迭代极易超预算；此外，若照搬论文 Eq. (1) 非中心化索引 n=0..N-1 直接跑单步牛顿（R_s=1），固定增益曲率 S̈ 会比相位无关 GLRT 曲率大近 4 倍，单步仅走约四分之一步长，工程实现必须做相位中心化改造。</li>
+            
+          </ul>
+          <div class="critic-sub">
+            <strong>🧪 仿真诚实度审计：</strong>本期 sim.py 严格从第一性原理实现精确 NOMP、DOMP（γ=20）、NOMP- 与盲定阶前向-后向 Root-MUSIC（W=48, MDL）以及精确单/多目标 CRB 与 ZZB，并采用 ZZB 均匀先验对称截断平方误差（漏检与圆周离群匹配统一封顶于 N²/12 ≈ +31.35 dB）杜绝不对称打分偏差；但相对原论文与真实雷达工况仍存在四处需透明交底的简化：(1) 为控制离线重跑耗时，将规模由论文的 N=256、K=16、300~1000 次缩减至 N=128、K=3/6/12、40~160 次蒙特卡洛，未复现 AST-ADMM、SpaRSA Lasso/NLasso、BIC 停机及压缩感知扩展；(2) 为确保单步牛顿（R_s=1）达到二次收敛，实现采用中心化时间索引 n_c = n - (N-1)/2 并增设单步步长截断 0.5·Δ_dft（原论文 Algorithm 1 正文未显式写出）；(3) 信号模型仍为理想无通道失配点正弦波，重尾海杂波压测采用单 CPI 共享 Gamma 纹理（ν=1.5）叠加白散斑的简化复合高斯模型，未引入空时有色杂波谱与杂波边缘；(4) 交互实验台预设 4 为直观演示重尾击穿机理，特意选取了一帧真实的 Gamma 上尾尖峰样本（纹理倍数 3.17×，并在徽章与旁白中显式标出）。一旦遇到真实强有色海/地杂波、阵元幅相失配或扩展目标，NOMP 相对理想白噪仿真的优势会进一步收窄。
+          </div>
+          <div class="critic-sub">
+            <strong>🎯 极简行动指南（白嫖 vs 避坑）：</strong>读这篇只该白嫖它【4 倍过采样 FFT 锁入主瓣凹谷 + 中心化单步解析牛顿 + 循环决策反馈消除离网与贪心历史误差】的极简连续超分辨引擎，千万别直接照搬它【假设精确白噪方差的固定 CFAR 停机门限】去硬扛重尾有色杂波，也别指望【纯贪心单峰初始化】在等强超近距（≤0.6 格）或密集目标毫秒级实时板卡上包打天下。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="primer-1">🛰️ 零基础场景补课：先看懂现场：雷达里的“测角、测速、步进频测距”为什么全是同一道“拆正弦波”题？</h2>
+        <div class="primer-box">
+          
+          <p style="margin: 0 0 10px;">把一部雷达剥掉外壳，最底层的三大核心测量其实长得一模一样：（1）相控阵测角时，一排 $N$ 个均匀天线阵元接收同一远场目标的回波，相邻阵元因为波程差多出一个固定相位差 $\omega = 2\pi(d/\lambda)\sin\theta$，把 $N$ 个阵元的复数采样排成一列，它就是一段复正弦波；（2）脉冲多普勒雷达测速时，连续发射 $N$ 个脉冲，目标径向运动让相邻脉冲的回波相位均匀旋转 $\omega = 2\pi f_D \cdot \mathrm{PRI}$（其中 $\mathrm{PRI}$ 为脉冲重复间隔），排成一列还是复正弦波；（3）步进频连续波（SFCW）雷达测距时，每次把载频步进 $\Delta f$，不同距离散射点对应不同频域振荡频率 $\omega = -2\pi \Delta f \tau$，依然是复正弦波的叠加。因此，空中同时有 $K$ 个目标，雷达拿到的原始复数向量 $\mathbf{y} \in \mathbb{C}^N$ 就是 $K$ 条不同频率的复正弦波叠加上背景噪声。</p>
+          
+          <p style="margin: 0 0 10px;">最直观的拆波工具是快速傅里叶变换（FFT），它相当于在 $[0, 2\pi)$ 频率轴上均匀钉了 $N$ 根等距标尺（每格宽度 $\Delta_{\mathrm{dft}} = 2\pi/N$）。问题在于：现实中的飞机不会乖乖按雷达的尺子刻度飞行！只要真实频率落在两根刻度线之间（例如第 24.42 格），就会发生“栅格失配（Basis Mismatch）”——目标的能量无法收拢到单个格点，而是像水波涟漪一样向两侧泄露成一长串旁瓣，既会把附近 0.75 格内的弱目标彻底埋掉，又会在你减掉一个错误格点上的“假模板”后留下一大块去不掉的残差，逼得传统贪心算法（如离散正交匹配追踪 DOMP）在真目标旁边疯狂捏造“鬼影假目标”。</p>
+          
+          <p style="margin: 0 0 10px;">更隐蔽的坑在于“贪心不可逆”：就算把格点加密 20 倍甚至 100 倍，只要有两个目标靠得够近（小于 1 个傅里叶格宽），第一个被找出来的强目标峰值早已被邻居的相干旁瓣拽偏了位置（向左还是向右取决于两目标相对相位）；离散 OMP 找完一个就永久锁死它的位置，之后再剥离第二个目标时也没法回头把历史偏差拽回正轨。NOMP 的神来之笔，就是用极其轻量的解析牛顿步（求一阶导和二阶导）让目标脱离死板格点、在连续频率轴上自由滑动，并且每新剥出一个目标，就把所有老目标轮流放回残差里“再微调几轮”（循环决策反馈），最后只要全谱最高残差峰掉进高斯白噪的恒虚警红线 $\tau$ 以下就果断停手。</p>
+          
+          
+          <div class="glossary-grid">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">栅格失配 / 离网效应 (Basis Mismatch)</div>
+              <div>真实目标频率落在离散 FFT 格点缝隙中，强行用最邻近格点去减会产生大片无法消除的旁瓣残留能量。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台右图：浅灰竖线是离散 DFT 格点，绿色虚线（如 24.42、25.17）卡在格缝中，橙色 DOMP 残差明显高出一截</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">单点牛顿精修 (Single Newton Refinement)</div>
+              <div>先在 4 倍加密网格上找个大概位置，再用精确的一阶导和二阶导算出局部抛物线顶点，一步把频率滑到连续精确极值点。</div>
+              
+              <div class="glossary-cue">👀 对应实验台【2. 逐步回放】右图中，detect 步骤画出的空心蓝圆（4 倍粗网格初值）经“粗→牛顿”横线跃迁到实心蓝圆（连续精修值）</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">循环决策反馈 (Cyclic Refinement)</div>
+              <div>每新发现一个目标，就轮流把以前检出的老目标临时加回残差重新做牛顿微调，消除早期被邻居旁瓣拽偏的历史旧账。</div>
+              
+              <div class="glossary-cue">👀 对应实验台【2. 逐步回放】第 8 步（cyclic_3）右图中的红色虚线旧位与回调标注：T2 从 25.259 大幅回调 -0.092 格至 25.168，T1 从偏左的 24.400 回到 24.414</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">恒虚警自动停机门限 (CFAR Threshold τ)</div>
+              <div>根据已知白噪方差和允许虚警率算出的全谱噪声天花板；一旦剥离后剩余谱峰全落在这条红线下方，算法立刻停止，自动给出目标总数。</div>
+              
+              <div class="glossary-cue">👀 对应实验台左图完整 [0, 128) 全谱里的红色水平虚线 τ；切至【4. 诚实边界 B】可见海杂波尖峰（3.17× 纹理）或噪声低估 -3 dB 时全谱多处假峰直接越线生出蓝色虚警圆点</div>
+              
+            </div>
+            
+          </div>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="visual-1">🧪 动手看懂：交互仿真演示与原理图解</h2>
+        
+        <div class="demo-card">
+          <div class="demo-head">
+            <div>
+              <span class="pill">仿真对比 / 机理实验台</span>
+              <strong style="font-size: 16.5px; margin-left: 8px;">交互实验台：NOMP 离网剥离、循环牛顿反馈回放与两大诚实失效边界</strong>
+            </div>
+            <a class="btn" href="demos/nomp_continuum_lab.html" target="_blank" rel="noopener">⛶ 新窗口全屏演练</a>
+          </div>
+          <div style="font-size: 14.5px; color: var(--muted);">全部数据由 Python sim.py 实时运行精确 NOMP（γ=4, Rc=3）、公平基线 DOMP（γ=20）、盲定阶 Root-MUSIC（MDL）与多目标 CRB 计算生成；左图展示完整 [0, 128) 全谱（确保所有虚警可见），右图放大近距主瓣并严格使用每步真实残差。</div>
+          <div class="demo-guide">
+            <strong>👀 推荐按这几步观察：</strong>
+            <ol>
+              
+              <li>第 1 步（看离网超分辨）：保持默认【1. 离网超分辨对比 (0.75格)】（与图 1a 完全同源），观察右图 24.42 与 25.17 两个离网目标——蓝色圆点（NOMP）精准压在绿线上（RMSE=0.024 格），优于橙色 DOMP γ=20（0.062 格）与盲定阶 Root-MUSIC（0.237 格）。</li>
+              
+              <li>第 2 步（看单步牛顿 + 循环回调动画）：点击顶部【2. 逐步回放】并单步走到 Step 7 → Step 8，观察 detect 步空心粗网格圆点跳向实心蓝点，以及 Step 8（cyclic_3）红色回调标注把 T2 从 25.259 一举拉回 25.168、T1 从 24.400 修正至 24.414，最终全谱峰跌破 τ=9.76 dB 停机。</li>
+              
+              <li>第 3 步（亲手测两大诚实失效边界）：点红色按钮【3. 诚实边界 A】观察等强 0.60 格同相双目标下 NOMP 贪心合并裂变（K_est=4, RMSE=0.308 格）被盲定阶 Root-MUSIC（K_est=3, RMSE=0.087 格）彻底反超；再点【4. 诚实边界 B】在完整 [0, 128) 全谱中切换“海杂波尖峰帧（纹理 3.17×）”与“噪声低估 -3 dB”，亲见全谱多处假峰越过红线生成 2 个虚警鬼影（K_est=5）。</li>
+              
+            </ol>
+          </div>
+          <iframe
+            class="demo-frame"
+            data-demo-id="nomp_continuum_lab"
+            src="demos/nomp_continuum_lab.html"
+            title="交互实验台：NOMP 离网剥离、循环牛顿反馈回放与两大诚实失效边界"
+            style="height: 740px;"
+            loading="eager"
+          ></iframe>
+        </div>
+        
+
+        
+        <div class="figure-box">
+          <img src="figures/sim_fig1_mechanism_and_convergence.png" alt="Python 物理数值仿真：NOMP 离网剥离、无噪循环收敛（复现 Fig. 5）、Dirichlet 吸引域与复合高斯 CFAR 失效边界" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 1｜Python 物理数值仿真：NOMP 离网剥离、无噪循环收敛（复现 Fig. 5）、Dirichlet 吸引域与复合高斯 CFAR 失效边界：</strong>基于论文精确算法（N=128）复现四大核心机理：(a) 间距 0.75 格的 28 dB + 19 dB 近距离网双目标实景中，NOMP（RMSE=0.024 格）精准还原两个连续频率且残差干净压低，DOMP（γ=20）偏离至 0.062 格；(b) 无噪 12 目标 40 次蒙特卡洛收敛曲线复现论文 Fig. 5——迭代至 m=K=12 时，DOMP（-14.30 dB）与无循环反馈的 NOMP-（-14.93 dB）均停滞，而启用循环反馈的 NOMP（Rc=1 达 -42.02 dB，Rc=3 直坠 -81.00 dB）迅速触及 -147.35 dB 机器精度；(c) 复现论文 Section IV，标出牛顿二次收敛安全区 |x|<0.45，说明 γ=1 最坏初值（±0.50）越界而 γ=4（±0.125）稳落凹谷；(d) 160 次蒙特卡洛验证 AWGN 下实测虚警紧贴标称对角线，但换用同等平均功率的复合高斯 K 分布海杂波（ν=1.5）后，实测虚警暴涨至 13.75%~27.50%。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/sim_fig2_crb_benchmark_and_failure.png" alt="Python 对称度量蒙特卡洛公平对决（含盲 MDL 定阶）：场景 1 贴合 CRB/ZZB、近距 0.60 格等强反超与噪声方差偏差双边剪刀差" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 2｜Python 对称度量蒙特卡洛公平对决（含盲 MDL 定阶）：场景 1 贴合 CRB/ZZB、近距 0.60 格等强反超与噪声方差偏差双边剪刀差：</strong>全图采用 ZZB 均匀先验对称截断平方误差（漏检与圆周离群匹配统一封顶于 N²/12 ≈ +31.35 dB），且 Root-MUSIC 全程启用盲 MDL 自动定阶，杜绝不对称打分偏差：(a) 充分分离场景（N=128, K=6, Δω≥2.5 格, 60 次蒙特卡洛）：低 SNR（10~14 dB）时 NOMP 与所有基线共同遭遇 ZZB 门限悬崖（NOMP 漏检率 50.3%→18.9%→3.6%，MSE 位于 +28.17→+16.20 dB；Root-MUSIC MDL 漏检率 81.7%→48.1%→6.7%）；越过 16 dB 门限后 NOMP（γ=4, Rc=1）以 0% 漏检全程紧贴 CRB（30 dB 时 -38.46 dB vs CRB -38.18 dB），而 DOMP（γ=20）与 NOMP-（Rc=0）分别撞在 -30.93 dB 与 -32.29 dB 地板；(b) 诚实近距对决（全样本锁死 Δω=0.60 格, 70 次蒙特卡洛，图中同时绘出非等强 12 dB 与等强 0 dB 两组 NOMP 及 Root-MUSIC MDL 曲线）：25 dB 非等强组 NOMP 凭借强弱差率先压至 -16.61 dB 胜过 Root-MUSIC MDL（+12.91 dB），但进入 30~35 dB 高 SNR 后，NOMP 因贪心初始化在最坏相对相位下合并留存 9.3%~14.3% 漏检而撞在地板（非等强 -17.51/-17.58 dB、等强 -13.70/-14.44 dB），盲定阶 Root-MUSIC 则凭子空间低秩结构将漏检压至 0%~2.9% 实现全面反超（等强 -20.56/-28.62 dB、非等强 -25.97/-30.92 dB），呼应论文 Fig. 10b；(c) 弱目标（14.5 dB）下 σ̂² 估计偏差扫描（-4~+5 dB）：低估 4 dB 诱发 95.0% 过估计虚警（K̂=9.43），高估 5 dB 导致 74.2% 漏检（K̂=1.55）。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/fig_paper_table3_runtime.png" alt="论文原实验（Table III，场景 4）：300 次蒙特卡洛运行总耗时对比（N=256, K=16）" />
+          <div class="figure-caption">
+            
+            <strong>图 3｜论文原实验（Table III，场景 4）：300 次蒙特卡洛运行总耗时对比（N=256, K=16）：</strong>严格摘录自原论文 Section VI-B Table III 的 Scenario 4（非等强近距 Δω_min=0.5Δ_dft, SNR~Uniform[15,35] dB, 300 次运行总耗时，单位秒）。注：Table III 对应 Figs. 6~11 中的 DOMP (γ=10)（耗时 2.80 s；原文 Section VI-C 另注明 γ=20 耗时 3.25 s），虽最快但撞严重误差地板且阶数过估计；NOMP（Rc=3）仅需 14.19 s（场景 1/3 中 Rc=1 更仅需 6.92/6.88 s），快于 Root-MUSIC（19.69 s）、Lasso（33.71 s）和 NLasso（36.37 s）。凸优化基线 AST（ADMM 实现）在同场景耗时高达 1180 s（超出纵轴 30 倍，为 NOMP 的 83 倍），故未并入同轴柱状图以免压缩可读性。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="value-1">⚙️ 核心闭环：为什么加它？拿到之后到底怎么用？</h2>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作一：把离散网格搜索升级为“粗检 + 连续牛顿微调”，彻底拔掉离网漏泄与鬼影虚警</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>不再受限于 $\Delta_{\mathrm{dft}} = 2\pi/N$ 死格点的连续频率估计 $\hat{\omega}_l \in [0, 2\pi)$ 及严格正交投影后的复振幅 $\hat{g}_l$。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>雷达做常规 FFT 或离散 OMP 测角/测速时，离网目标会把能量漏泄成高旁瓣；即使把字典加密到 $\gamma=20$ 甚至 $\gamma=100$，离散硬判决仍会撞上精度天花板，而且把残留漏泄当成“新目标”造成阶数严重过估计（论文 Fig. 13 & Fig. 16）。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>在 4 倍补零 FFT 粗检找到主瓣峰值 $\omega_c$ 后，仅花 $O(N)$ 代价计算一次解析导数 $\dot{S}, \ddot{S}$，检验局部凹性 $\ddot{S}<0$ 与能量单调提升准则（RAC）后执行牛顿更新 $\hat{\omega}' = \hat{\omega} - \dot{S}/\ddot{S}$，将单个目标的残留能量一次压降 2~4 个数量级。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>在充分分离场景（论文 Scenario 1 & 本刊仿真 Fig. 2a）下，只需 $\gamma=4, R_s=1, R_c=1$ 即可让频率均方误差紧贴信息论克拉美-罗下界（CRB），无需把字典盲目加密到 $\gamma=50\sim 100$。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作二：用“循环决策反馈”破解贪心算法历史误差锁定，百倍提速替代重型半定规划凸优化</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>每新增第 $m$ 个目标后，通过 $R_c \in \{1, 3\}$ 轮坐标牛顿回调，获得全局耦合最优的联合连续频率集合 $\mathcal{P}_m$。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>前向贪心算法（如 OMP 或无循环反馈的 NOMP-）在强弱目标紧邻时，第一步被邻居拽偏的强目标频率永远无法修正；而原子范数软阈值（AST）虽能做连续联合优化，却要在每轮交替方向乘子法（ADMM）里对 $(N+1)\times(N+1)$ 半定规划（SDP）矩阵做 $O(N^3)$ 特征值阈值分解，根本跑不进实时雷达。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>在迭代主循环中按序把每个已检出原子 $(g_l, \omega_l)$ 临时加回当前残差 $\mathbf{y}_r$ 形成局部单目标观测 $\mathbf{y}_r + g_l \mathbf{x}(\omega_l)$，复用单频牛顿步微调后以最小二乘 $\mathbf{X}^\dagger \mathbf{y}$ 重算全部复增益；常规场景设 $R_c=1$，密集近距场景设 $R_c=3$（论文 Fig. 12 证实超过 3 轮边际收益递减）。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>论文 Table III 实测（$N=256, K=16$, 300 次运行）：NOMP 仅需 $6.88\sim 14.26\text{ s}$，比 AST-ADMM（$1020\sim 1180\text{ s}$）快 **$71\times \sim 163\times$**，甚至快于需要协方差分解的 Root-MUSIC（$19.69\sim 20.15\text{ s}$），同时在非等强近距场景（Scenario 4）拿到全场最低 MSE。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作三：用免预知目标数的 CFAR 残差停机闭环，直接衔接雷达检测-估计一体化前端</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>无需像 MUSIC 那样先跑信息论定阶准则猜目标个数 $K$，算法在剥离残差最大 DFT 峰低于门限 $\tau$ 时自动输出目标数 $\hat{K}$ 与全部点迹参数。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>经典子空间方法（MUSIC/ESPRIT）若模型阶数 $K$ 靠最小描述长度（MDL）或赤池信息量准则（AIC）估错哪怕 1 个，信号/噪声子空间正交性立即崩塌；而 Lasso 在加密网格上会围绕同一个真目标吐出一整簇尖峰，必须外挂启发式聚类才不致虚警泛滥。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>先在无目标保护参考区稳健估计噪声方差 $\hat{\sigma}^2$（工程落地强烈建议用有序统计/中位数抗重尾估计替代裸样本方差，避免 Fig. 2c 所示的低估爆虚警），代入 $\tau = -\hat{\sigma}^2 \ln(1-(1-P_{\mathrm{fa}})^{1/N})$ 作为循环退出判据；单帧残差全数跌破 $\tau$ 即交付后端航迹起始器。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>在白噪声方差准确前提下，实测过估计虚警率严格贴合标称 $P_{\mathrm{fa}}$（论文 Fig. 2 & 本刊 Fig. 1d），且单音 Marcum-Q 漏检公式（Eq. 15）即可高精度预测多目标受试者工作特征（ROC，即漏检-虚警权衡）曲线。</div>
+        </div>
+        
+        
+
+        <h2 class="sec-title" id="intuition-1">💡 深入机理直觉与架构流图</h2>
+        
+        <p>如果要用一句最直白的话记住 NOMP，它就是把传统雷达里“先打网格找峰值（FFT/OMP）”和“连续微积分找山顶（Newton 法）”拼在了一起，再塞进一个**“事后诸葛亮回调开关（Cyclic Refinement）”**。</p>
+        
+        <p>先拆第一层：为什么直接对原信号跑牛顿法不行？因为复正弦波的 GLRT 能量谱长成一根极细的主瓣配上漫山遍野的震荡旁瓣（Dirichlet 核 $|h(x)|^2$），它高度非凸，随便扔个初值几乎百分百掉进旁瓣假山头。所以 NOMP 把活拆成两步：第一步用 4 倍补零 FFT 全盘扫一遍，论文 Section IV 严格证明只要过采样倍率 $\gamma > 1.12$（实际取 $\gamma=4$ 留足余量），离真山顶最近的粗格点（最坏偏移 $\pm 0.125$ 格）就必定落入主瓣的严格凹谷区（$|x| < 0.45$ 格）；第二步在凹谷里只走 1 步解析牛顿法（$R_s=1$），利用二次收敛特性一步到位把误差压缩 1~2 个数量级，同时配两把安全锁——必须满足二阶导 $\ddot{S} < 0$（确保往上爬山顶而非往下滑谷底）和 RAC 检验（精修后 GLRT 能量必须严格变大），靠这两把锁在 Theorem 1 里轻而易举证明了残差能量单调递减、必在有限步内收敛。</p>
+        
+        <p>再拆第二层，也是 NOMP 真正甩开普通 OMP 的灵魂所在：**循环决策反馈（Cyclic Refinement）**。假设 24.42 格藏着 28 dB 强目标，旁边仅 0.75 格的 25.17 格还紧贴着 19 dB 弱目标。第一轮剥离时，算法还不知道 25.17 格有东西，两束复正弦波相干叠加使强目标峰值被邻居旁瓣拉偏（偏左还是偏右取决于相对相位——在今日回放中 T1 被略微拉向左方的 24.400 格，随后第 3 轮初检出的 T2 则被反推至偏右的 25.259 格）；如果像普通 DOMP 那样此时锁死历史频率，先前留下的偏移残渣永远清不干净，甚至逼着算法在后续轮次凭空捏造假目标来填坑。NOMP 的做法优雅得像剥洋葱：刚把弱目标剥出来，立刻回头把老目标“重新放回残差里”再做 $R_c$ 轮单频牛顿微调——此时邻居的干扰已经被扣除，T2 瞬间从 25.259 格大幅回退至 25.168 格，T1 也从 24.400 格修正回 24.414 格！最后再解一次小规模最小二乘 $\mathbf{X}^\dagger \mathbf{y}$ 让残差与当前频率子空间严格正交。当然，这套贪心剥离也有诚实的物理死穴：当两个近距目标（0.5~0.60 格）**强度相近**时，它们的主瓣极易融合成一个正中单峰，第一轮贪心抓到的中点既不是左也不是右，高信噪比下反而会败给直接利用协方差低秩结构的 Root-MUSIC——这正是论文 Fig. 10b 与本刊 Fig. 2b 如实揭示的算法边界。</p>
+        
+        <ul>
+          
+          <li>【两阶段连续化 + 双重安全锁】用 $\gamma=4$ 倍过采样 FFT 把初值锁定在 Dirichlet 核二次收敛凹谷（$|x|<0.45$），再以 $O(N)$ 解析牛顿步（配合 $\ddot{S}<0$ 凹性检查与 RAC 能量单调验收）消除栅格失配，并借此严格证明收敛步数上界 $\min\{N, \|\mathbf{y}\|^2/\tau\}$ 与 $O((m+1)^{-1/2})$ 残差衰减界。</li>
+          
+          <li>【循环牛顿决策反馈（Cyclic Refinement）】打破前向贪心算法（OMP/DOMP）“历史硬判决不可逆”的根本瓶颈：每检出一个新原子即轮流对全部已检出原子做 $R_c \in \{1,3\}$ 轮局部牛顿回调，在无噪与非等强近距场景中将残差与估计误差压至近 CRB 水平。</li>
+          
+          <li>【免预知阶数的 CFAR 停机与解析 ROC】基于纯白噪 DFT 最大值的极值分布给出闭式停机门限 $\tau = -\sigma^2\ln(1-(1-P_{\mathrm{fa}})^{1/N})$（大 $N$ 渐近式 $\sigma^2\ln N - \sigma^2\ln\ln(1/(1-P_{\mathrm{fa}}))$）及含平均离网衰减因子 $0.88$ 的 Marcum-Q 漏检近似，实现检测与连续参数估计一体化，且支持向压缩感知字典 $\mathbf{A}\mathbf{x}(\omega)$ 直接推广。</li>
+          
+        </ul>
+        <div class="mermaid-box">
+          <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
+          <pre class="mermaid">flowchart LR
+  A["复基带采样向量 y (长度 N)"] --> B["检验 N 点 DFT 残差最大值 > τ ?"]
+  B -->|"否 (落入噪声底)"| H["CFAR 停机: 输出 K̂ 与 {(g_l, ω_l)}"]
+  B -->|"是 (仍有目标)"| C["γ=4 倍补零 FFT 粗检最值 ω_c"]
+  C --> D["单点解析牛顿精修 (R_s=1, 凹性+RAC 锁)"]
+  D --> E["循环决策反馈 (R_c=1~3 轮回调全部老目标)"]
+  E --> F["最小二乘联合更新复增益 g = X† y"]
+  F --> G["计算正交残差 y_r = y - X g"]
+  G --> B</pre>
+        </div>
+
+        <h2 class="sec-title" id="example-1">🧮 对照小算例（同一组数字跑两遍）</h2>
+        <div class="callout callout-warm">
+          <h3 style="margin-top: 0;">对照小算例：8 点离网正弦波跑三遍（普通 DFT 漏掉 42% 能量 vs 4 倍网格 vs NOMP 1 步牛顿压到 0.001%）</h3>
+          <p><strong>场景设定：</strong>设采样点数 $N = 8$，DFT 格距 $\Delta_{\mathrm{dft}} = 2\pi/8 = 0.7854\text{ rad}$，采用中心化时间索引 $n_c = n - 3.5 \in \{-3.5, -2.5, \dots, 3.5\}$ 构造单位范数原子 $\mathbf{x}(\omega)[n] = \frac{1}{\sqrt{8}}e^{j n_c \omega}$（与非中心化原子仅差常数全局相位，$|\mathbf{x}^H \mathbf{y}|^2$ 完全一致，且让单步固定增益牛顿曲率与相位无关 GLRT 峰顶曲率严格对齐）。现有一个无噪单目标落在格缝中：真实频率 $\omega_{\mathrm{true}} = 2.40\,\Delta_{\mathrm{dft}} = 1.8850\text{ rad}$，复增益 $g = 4.0$，总信号能量 $\|\mathbf{y}\|^2 = 16.0$。</p>
+          <div class="step-list">
+            
+            <div class="step-card">
+              <span class="step-badge">Step 1</span>
+              <div style="flex: 1;">第 1 步（老方法：常规 $\gamma=1$ 离散 DFT / 格上 OMP 翻车）：只能选最近的整数格点 $\omega_{\mathrm{dft}} = 2.00\,\Delta_{\mathrm{dft}}$（离网误差高达 $0.40$ 格）。投影复增益幅度仅 $|\hat{g}_{\mathrm{dft}}| = 3.0398$，抓到的能量 $G = |\hat{g}_{\mathrm{dft}}|^2 = 9.2403$，减掉它后残差能量高达 $\|\mathbf{y}_r\|^2 = 16.0 - 9.2403 = 6.7597$（整整 $42.25\%$ 的能量漏泄在残差里！如果门限在噪声底附近，下一轮立刻会在旁边捏造虚假鬼影目标）。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 2</span>
+              <div style="flex: 1;">第 2 步（NOMP 粗检阶段：$\gamma=4$ 倍过采样网格初定位）：网格步长缩至 $0.25$ 格，最高峰落在 $\omega_c = 2.50\,\Delta_{\mathrm{dft}} = 1.9635\text{ rad}$（误差降至 $0.10$ 格，稳稳落入 $|x|<0.45$ 牛顿凹谷）。此时复增益 $\hat{g}_c = 3.9355$，能量 $G_c = 15.4885$，但残差仍有 $\|\mathbf{y}_r\|^2 = 0.5115$（占总能量 $3.20\%$，若这是强目标，这 $3.2\%$ 漏泄仍足以淹没旁边的弱目标）。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 3</span>
+              <div style="flex: 1;">第 3 步（NOMP 单点解析牛顿精修 $R_s = 1$）：在 $\omega_c = 1.9635\text{ rad}$ 处计算导数向量 $\mathbf{x}' = j n_c \odot \mathbf{x}$ 与 $\mathbf{x}'' = -n_c^2 \odot \mathbf{x}$，代入 Eq. (7)-(8) 得一阶导 $\dot{S} = -6.4295$、二阶导 $\ddot{S} = -80.3015 < 0$（通过局部凹性检验）。计算牛顿步长 $\Delta\omega = -\dot{S}/\ddot{S} = -(-6.4295)/(-80.3015) = -0.0801\text{ rad} = -0.1019\,\Delta_{\mathrm{dft}}$。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 4</span>
+              <div style="flex: 1;">第 4 步（更新与 RAC 验收）：更新频率 $\hat{\omega}' = 1.9635 - 0.0801 = 1.8834\text{ rad} = 2.3981\,\Delta_{\mathrm{dft}}$，仅 1 步就把频率误差从 $0.1000$ 格骤降 **52 倍** 至 $0.0019$ 格！重算增益得 $|\hat{g}'| = 4.0000$，能量 $G' = 15.9998 > 15.4885$（通过 RAC 验收），残差能量骤降至 $\|\mathbf{y}_r\|^2 = 0.0002$（漏泄仅剩 $0.0012\%$，彻底扫清旁瓣残渣）。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 5</span>
+              <div style="flex: 1;">第 5 步（顺带验算 CFAR 门限 Eq. 12-13）：若将点数扩到本刊仿真的 $N = 128$、白噪方差 $\sigma^2 = 1.0$、设计虚警率 $P_{\mathrm{fa}} = 0.01$，精确式 $\tau = -\ln(1-(1-0.01)^{1/128}) = 9.4522$（即 $9.76\text{ dB}$），大 $N$ 渐近式 $\ln(128) - \ln\ln(1/0.99) = 4.8520 + 4.6001 = 9.4522$，两者精确吻合到小数点后 4 位。</div>
+            </div>
+            
+          </div>
+          <p style="margin-bottom: 0;"><strong>✅ 算完这步你该记住的直觉：</strong>把离散格点留作“找对山头（落入凹谷）”的廉价定位器，把连续精度交给 1 步解析牛顿微调——既不用把字典加密 100 倍，又把 42.25% 的灾难级旁瓣漏泄一举压到 0.0012%。</p>
+        </div>
+
+        <h2 class="sec-title" id="connect-1">🔬 和我的雷达目标检测研究怎么结合？</h2>
+        <div class="callout callout-green">
+          <p><strong>直接关联点：</strong>NOMP 是雷达信号处理进入“连续超分辨 + 恒虚警一体化”的必经地基：其复正弦模型直接覆盖相控阵 DOA、脉冲多普勒 MTD 与步进频距离像，更是近年来 NOMP-CFAR（未知噪声功率改进版）、2D-NOMP（距离-多普勒/方位-俯仰联合超分辨）及深度展开 NOMP-Net（将牛顿步与循环反馈展开为可微物理层）的共同源头。</p>
+          <p><strong>模块迁移改造思路：</strong></p>
+          <ul>
+            
+            <li>【未知/重尾杂波 CFAR 升级】直接针对本刊 Fig. 1d 与 Fig. 2c 暴露的死穴，把 NOMP 固定白噪门限 $\tau(\sigma^2)$ 替换为基于残差有序统计（OS-CFAR）或局部中位数估计的自适应门限（如后续经典 NOMP-CFAR 路线），并用复合高斯纹理白化预处理抑制海杂波尖峰。</li>
+            
+            <li>【深度展开可微超分辨层（Deep Unfolded NOMP）】将 NOMP 的“4 倍 FFT 初始化 + 可微解析牛顿步 + $R_c$ 轮循环反馈”嵌入复数神经网络末端，用可学习步长/阻尼因子和特征白化矩阵替代理想高斯假设，既保留 100% 复数相位与连续频率物理归纳偏置，又能学习抗非高斯杂波与通道幅相失配。</li>
+            
+            <li>【与昨日 AN-RMD 的工程串联】昨日精讲的 AN-RMD 在瞬时相关域（ICM）受困于滑移 Frank-Wolfe 连续原子范数的离线级重算力，可将 NOMP 扩展至 2D $(f, \dot{f})$ 连续字典作为快时间-慢时间前端快速原子提取器，换取数十倍实时提速。</li>
+            
+          </ul>
+          <p><strong>复现 / 对比基线踩坑提醒：</strong>若将 NOMP 拿作论文强基线或嵌入自己的雷达系统，切记三个工程坑：（1）**切勿直接把样本总能量或裸方差代入 $\tau$**——强目标未剥离前样本方差被目标污染，剥离完后若背景为 K 分布海杂波或有色杂波则严重失守；（2）**等强超近距目标（$\Delta\omega < 0.7\Delta_{\mathrm{dft}}$）**不要指望纯贪心 NOMP 靠提高 SNR 自动劈开双峰，需配合局部双峰分裂检验或混合子空间精修；（3）实现单步牛顿（$R_s=1$）时务必使用**中心化时间索引 $n_c = n - (N-1)/2$**（否则固定增益下的 $\ddot{S}$ 会比相位无关 GLRT 曲率大 4 倍，单步只走四分之一路程！）。</p>
+          <p style="margin-bottom: 0;"><strong>🚀 1 小时最小验证小实验：</strong>直接复用今日 `data/daily/2026-12-20/sim.py` 中的 `run_nomp`：（1）把固定 $\sigma^2$ 门限替换为用每轮残差 DFT 功率的 $75\%$ 分位数估算局部背景功率的 OS-CFAR 门限，重跑 Exp 3（复合高斯海杂波）与 Exp 6（$\hat{\sigma}^2$ 偏差），观察虚警率能否从 $14\%\sim 28\%$ 压回 $1\%\sim 3\%$；（2）在 `run_nomp` 中加入双峰分裂检测（当单目标残差在 $\pm 0.5$ 格内仍超门限时尝试 1 分为 2 初始化），重跑 Exp 5 等强 0.60 格场景对比改善幅度。</p>
+        </div>
+
+        <h2 class="sec-title" id="formula-1">📐 核心公式逐符号拆解</h2>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">复正弦混合观测模型与积累信噪比（Eq. 1–2）</span>
+            <span class="pill">公式 1</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>把均匀线阵测角、脉冲多普勒测速与步进频测距统一抽象为“$K$ 条未知连续频率与复幅度的单位能量复正弦波 + 复高斯白噪”。特别注意文中 $\mathrm{SNR} = 25\text{ dB}$ 在 $N=256$ 时仅相当于每采样点约 $1\text{ dB}$。</div>
+          <div class="formula-math">$$ \begin{aligned} \mathbf{y} &= \sum_{l=1}^{K} g_l \mathbf{x}(\omega_l) + \mathbf{z} \\ \mathbf{x}(\omega) &\triangleq \frac{1}{\sqrt{N}} [1, e^{j\omega}, \dots, e^{j(N-1)\omega}]^T \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\mathbf{y} \in \mathbb{C}^N$</span></td><td>雷达采集到的长度 $N$ 的复基带等间隔观测向量（阵元/慢时间脉冲/步进频点）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathbf{x}(\omega) \in \mathbb{C}^N$</span></td><td>单位范数复正弦原子（$\|\mathbf{x}(\omega)\|^2 = 1$），$\omega \in [0, 2\pi)$ 为连续角频率</td></tr>
+              
+              <tr><td><span class="sym-chip">$g_l \in \mathbb{C}$</span></td><td>第 $l$ 个目标的未知复增益，其积累信噪比定义为 $\mathrm{SNR}_l = |g_l|^2/\sigma^2$（单采样信噪比为 $\mathrm{SNR}_l/N$）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathbf{z} \sim \mathcal{CN}(\mathbf{0}, \sigma^2 \mathbf{I}_N)$</span></td><td>复高斯白噪声向量，每维方差为 $\sigma^2$</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">单频最大似然目标与 GLRT 粗检代价函数（Eq. 3–5）</span>
+            <span class="pill">公式 2</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>在 $\gamma=4$ 倍补零 FFT 网格上扫出能量最高峰作为粗定位初值，代价仅 $O(\gamma N\log(\gamma N))$，确保初值落入真实主瓣的牛顿收敛凹谷。</div>
+          <div class="formula-math">$$ \begin{aligned} G_{\mathbf{y}_r}(\omega) &= \frac{|\mathbf{x}(\omega)^H \mathbf{y}_r|^2}{\|\mathbf{x}(\omega)\|^2} \\ \hat{\omega}_c &= \arg\max_{\omega \in \Omega} G_{\mathbf{y}_r}(\omega) \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\mathbf{y}_r \in \mathbb{C}^N$</span></td><td>扣除当前已检出目标后的残差复向量</td></tr>
+              
+              <tr><td><span class="sym-chip">$\Omega$</span></td><td>$\gamma$ 倍过采样离散频率网格 $\{k\cdot 2\pi/(\gamma N)\}_{k=0}^{\gamma N-1}$，论文默认 $\gamma = 4$</td></tr>
+              
+              <tr><td><span class="sym-chip">$G_{\mathbf{y}_r}(\omega)$</span></td><td>消去最优复增益 $\hat{g} = \mathbf{x}(\omega)^H \mathbf{y}_r / \|\mathbf{x}(\omega)\|^2$ 后的广义似然比（GLRT）能量谱</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">单频解析牛顿精修步（Eq. 6–8）</span>
+            <span class="pill">公式 3</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>用当前估计点处的斜率除以曲率，一步跳向连续谱的真正山顶；每次迭代仅做两次长度 $N$ 的向量内积，计算量 $O(N)$，既摆脱格点误差又保证残差单调下降。</div>
+          <div class="formula-math">$$ \begin{aligned} \hat{\omega}' &= \hat{\omega} - \frac{\dot{S}(\hat{g}, \hat{\omega})}{\ddot{S}(\hat{g}, \hat{\omega})} \\ \dot{S}(g,\omega) &= \Re\!\left\{ (\mathbf{y}_r - g\mathbf{x}(\omega))^H g \frac{d\mathbf{x}(\omega)}{d\omega} \right\} \\ \ddot{S}(g,\omega) &= \Re\!\left\{ (\mathbf{y}_r - g\mathbf{x}(\omega))^H g \frac{d^2\mathbf{x}(\omega)}{d\omega^2} \right\} - |g|^2 \left\|\frac{d\mathbf{x}(\omega)}{d\omega}\right\|^2 \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\dot{S}, \ddot{S}$</span></td><td>单频残差目标函数 $S(g,\omega) = 2\Re\{\mathbf{y}_r^H g\mathbf{x}(\omega)\} - |g|^2\|\mathbf{x}(\omega)\|^2$ 关于 $\omega$ 的一、二阶导（同除以常数 2，比值不变）</td></tr>
+              
+              <tr><td><span class="sym-chip">$d\mathbf{x}/d\omega, d^2\mathbf{x}/d\omega^2$</span></td><td>复正弦原子对频率的解析导数，逐点乘 $jn$ 与 $-n^2$ 即可（中心化索引 $n_c = n - (N-1)/2$ 时单步曲率与 GLRT 峰值完全匹配）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\ddot{S} < 0$ 与 RAC</span></td><td>双重安全锁：仅在局部严格凹且更新后满足 $G_{\mathbf{y}_r}(\hat{\omega}') > G_{\mathbf{y}_r}(\hat{\omega})$ 时才接受更新</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">恒虚警（CFAR）停机门限（Eq. 12–13）</span>
+            <span class="pill">公式 4</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>利用酉 DFT 保持复高斯白噪独立同分布的特性，算出 $N$ 个独立指数分布噪声峰的最大值极值门限；当剩余信号压到连白噪声最大峰值都比不过时，说明所有真目标已剥完。</div>
+          <div class="formula-math">$$ \tau = -\sigma^2 \ln\!\left(1 - (1 - P_{\mathrm{fa}})^{1/N}\right) \approx \sigma^2 \ln N - \sigma^2 \ln\ln\!\left(\frac{1}{1 - P_{\mathrm{fa}}}\right) $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\tau$</span></td><td>算法停机门限；当 $N$ 点正交 DFT 残差最大能量 $\|\mathbf{F}\mathbf{y}_r\|_\infty^2 < \tau$ 时停止剥离</td></tr>
+              
+              <tr><td><span class="sym-chip">$\sigma^2$</span></td><td>背景复高斯白噪声的方差（要求精确已知或稳健估计）</td></tr>
+              
+              <tr><td><span class="sym-chip">$P_{\mathrm{fa}}$</span></td><td>设计标称过估计虚警率（纯白噪所有 $N$ 个正交 DFT 通道中至少一个越线的概率）</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">单目标克拉美-罗下界与离网漏检率近似（Eq. 10 & Eq. 15）</span>
+            <span class="pill">公式 5</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>左式给出任意算法都跨不过的最高测频精度天花板；右式把离散网格导致的平均 12% 幅度衰减计入莱斯分布，无需跑海量仿真就能解析算出不同信噪比与虚警率下的漏检率 ROC。</div>
+          <div class="formula-math">$$ \begin{aligned} \mathrm{CRB}(\mathrm{SNR}) &= \frac{6}{\mathrm{SNR}\cdot(N^2 - 1)} \\ P_{\mathrm{miss}} &\approx 1 - Q_1\!\left(0.88\sqrt{2\,\mathrm{SNR}},\; \sqrt{\frac{2\tau}{\sigma^2}}\right) \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\mathrm{CRB}(\mathrm{SNR})$</span></td><td>任意无偏频率估计器方差的物理下界（单位 $\text{rad}^2$），随 $N^2$ 和 $\mathrm{SNR}$ 反比衰减</td></tr>
+              
+              <tr><td><span class="sym-chip">$Q_1(a, b)$</span></td><td>一阶 Marcum Q 函数，描述莱斯分布峰值超过门限 $\sqrt{\tau}$ 的检测概率</td></tr>
+              
+              <tr><td><span class="sym-chip">$0.88$</span></td><td>目标频率在 DFT 格内均匀随机分布时，Dirichlet 核离网幅度衰减因子 $\alpha$ 的数学期望 $\mathbb{E}[\alpha] = 0.88$</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="translate-1">📖 原文核心段落中英对照翻译</h2>
+        <div class="bilingual-grid">
+          <div class="lang-pane">
+            <h4>English Abstract</h4>
+            <p>We propose a fast sequential algorithm for the fundamental problem of estimating frequencies and amplitudes of a noisy mixture of sinusoids. The algorithm is a natural generalization of Orthogonal Matching Pursuit (OMP) to the continuum using Newton refinements, and hence is termed Newtonized OMP (NOMP). Each iteration consists of two phases: detection of a new sinusoid, and sequential Newton refinements of the parameters of already detected sinusoids. The refinements play a critical role in two ways: (1) sidestepping the potential basis mismatch from discretizing a continuous parameter space, (2) providing feedback for locally refining parameters estimated in previous iterations. We characterize convergence, and provide a Constant False Alarm Rate (CFAR) based termination criterion. By benchmarking against the Cramér Rao Bound, we show that NOMP achieves near-optimal performance under a variety of conditions. We compare the performance of NOMP with classical algorithms such as MUSIC and more recent Atomic norm Soft Thresholding (AST) and Lasso algorithms, both in terms of frequency estimation accuracy and run time.</p>
+          </div>
+          <div class="lang-pane">
+            <h4>中文精译摘要</h4>
+            <p>本文针对含噪复正弦混合信号的频率与幅度估计这一基础问题，提出了一种快速序贯算法。该算法利用牛顿精修将正交匹配追踪（OMP）自然推广至连续频率域，因此命名为牛顿化正交匹配追踪（NOMP）。每次迭代包含两个阶段：检测一条新的正弦分量，以及对所有已检出正弦分量的参数执行序贯牛顿精修。精修环节在两方面发挥关键作用：（1）绕开离散化连续参数空间导致的潜在栅格失配（basis mismatch）；（2）引入决策反馈机制，局部修正前期迭代估计出的参数。本文刻画了算法的收敛性，并提出了一种基于恒虚警率（CFAR）的终止准则。通过与克拉美-罗下界（Cramér-Rao Bound）对标，结果表明 NOMP 在多种工况下均达到了近最优性能。我们还将 NOMP 与经典 MUSIC 算法以及较新的原子范数软阈值（AST）和 Lasso 算法在频率估计精度与运行耗时两方面进行了系统对比。</p>
+          </div>
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 1：Section II-B / 循环精修的决策反馈本质</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">CYCLIC REFINEMENT (Step 9) is where NOMP diverges from forward greedy methods (in particular OMP) by providing feedback for local refinements of previously detected sinusoids. This gives them an opportunity to better explain the received signal in light of new information regarding the presence of another sinusoid.</div>
+            <div class="lang-pane">循环精修（第 9 步）正是 NOMP 与前向贪心方法（尤其是 OMP）分道扬镳之处：它为先前已检出的正弦分量提供了局部精修的反馈机制，使其在获悉新正弦分量存在的最新信息后，有机会重新调整以更准确地解释接收信号。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Forward greedy methods（前向贪心方法）：每步选完原子便永久固定、不再回溯修正的迭代稀疏算法 ｜ Cyclic refinement（循环精修）：逐个将已检出原子放回残差中重新局部优化的坐标下降反馈环
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 2：Section III-A / CFAR 停机准则的核心逻辑</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">Here, we use the CFAR criterion to estimate model order (i.e. number of sinusoids in the mixture K): if the residual signal can be explained 'well enough' by noise, up to a target false alarm rate, then we stop.</div>
+            <div class="lang-pane">在此，我们利用恒虚警（CFAR）准则来估计模型阶数（即混合信号中的正弦分量个数 K）：如果残差信号已经能够以目标虚警率为界被噪声“足够好地”解释，算法即刻停止。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Model order（模型阶数）：回波中实际包含的独立散射点或目标分量个数 K ｜ Constant False Alarm Rate, CFAR（恒虚警率）：仅依赖噪声统计模型设定门限、保持背景误报概率恒定的雷达检测原则
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 3：Section VI-A & VI-C / 论文自曝的等强近距局限与 DOMP 误差地板根源</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">Figure 10-b corresponds to Scenario 2, where the separation between frequencies can be very small. We see that MUSIC is the only algorithm that benefits from increasing the nominal SNR... The performance limitation of DOMP is not just due to the off-grid error, but also a consequence of making 'hard-decisions' at each iteration.</div>
+            <div class="lang-pane">图 10-b 对应场景 2，其中频率间隔可以非常小。我们看到 MUSIC 是唯一能随标称信噪比升高而持续受益的算法……而 DOMP 的性能局限不仅源于离网误差，更是在每轮迭代做出不可逆“硬判决”的直接后果。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Hard-decisions（硬判决）：一旦在离散网格选中某索引便永久锁定、无法在后续迭代连续微调的机制 ｜ Asymptotic optimality（渐近最优性）：当信噪比趋向无穷大时估计误差趋向零的理论性质（MUSIC 在无噪极限下可分辨任意近距频率）
+          </div>
+          
+        </div>
+        
+      </article>
+      
+
+      <section class="card" id="quick-reads">
+        <h2 style="margin-top: 0;">⚡ 今日前沿速览（3 篇）</h2>
+        
+        <div class="quick-grid">
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">雷达-红外多模态目标识别 / IEEE TGRS</span>
+              
+              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 3/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">TCCSDNet：面向雷达 HRRP 与红外多模态抗干扰空中目标识别的 Transformer-胶囊融合网络及 MRILT-9 基准</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">TCCSDNet: Transformer-Capsule Fusion Network With Clustering Self-Distillation for Multimodal Target Recognition</div>
+            <p style="font-size: 14px; margin: 6px 0;">针对单一雷达在电磁干扰下退化、红外在恶劣气象杂波下失效的问题，邢孟道团队在 IEEE TGRS 推出高精度电磁仿真生成的 9 类空中目标严格配对 HRRP+红外基准 MRILT-9，并提出 TCCSDNet：用轻量 NTK-RoPE 稀疏 Transformer 提取一维距离像散射时序特征、胶囊网络提取红外姿态不变结构特征，再借助无教师自适应聚类自蒸馏在预测空间对齐异构模态。需注意该文为闭源订阅且数据完全来自仿真，网络结构偏多模块融合，核心价值在干扰场景多模态配对基准与免教师对齐思路。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>提示在强电子干扰导致单部雷达 HRRP 严重畸变时，可利用无教师预测空间子类对齐思路低成本引入异源（如红外/光电）互补特征，而不必强行在底层像素空间做脆性配准。</p>
+            <a href="https://doi.org/10.1109/tgrs.2026.3752821" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (doi:10.1109/tgrs.2026.3752821)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">前沿频域深度学习 / 测试时自适应</span>
+              
+              <span style="font-size: 12px; color: var(--muted);">相关 3/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">FreTA：面向非平稳多变量时序分布偏移的频域测试时自适应（Spectral TTA）</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Spectral Test-Time Adaptation for Multivariate Time Series Forecasting</div>
+            <p style="font-size: 14px; margin: 6px 0;">针对深度时序模型在非平稳分布偏移下性能退化、而传统时域测试时自适应（TTA）易把趋势/周期偏移与噪声纠缠在一起且忽视多通道耦合的痛点，提出即插即用的频域测试时适配器 FreTA。它用勒让德趋势适配器（Legendre Trend Adapter）和频谱整形器（Spectrum Shaper）解耦低阶趋势与分频段畸变，再用低秩频域跨变量混合器建模通道间动态相关性，以极低开销微调冻结骨干，在 144 组实验配置上使平均 MSE 较冻结基线降低 9.70%。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>其“冻结主干 + 测试时频域谱整形与低秩跨通道校准”思路高度契合雷达跨海况/跨天候杂波频谱漂移下的在线域适应需求，可直接迁移至多通道距离-多普勒或慢时间回波处理。</p>
+            <a href="https://arxiv.org/abs/2612.18035" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.18035)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">毫米波雷达主动感知与扫描规划</span>
+              
+              <span style="font-size: 12px; color: var(--muted);">相关 3/5 · 重要 3/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">mmGrasp：面向遮挡环境下机器人抓取的强化学习主动毫米波雷达扫描（RL-Scan）</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Efficient mmWave Perception for Through-Occlusion Robotic Retrieval</div>
+            <p style="font-size: 14px; margin: 6px 0;">为解决视觉相机在全遮挡仓储/工业场景失效而全孔径毫米波雷达扫描耗时过长的问题，作者在 Franka 机械臂腕部搭载商用毫米波雷达构建 mmGrasp 系统：首先用 RL-Scan 强化学习策略在目标位置与外观未知条件下主动决定下一步去哪采集雷达回波，将扫描耗时直接减半；再通过 OccGrasp 将穿透遮挡成像转为抓取候选并在物理仿真器中验证，实机 110 次全遮挡抓取测试成功 98 次（89.1%）。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>虽属机器人近距应用，但其“未知目标位置下的 RL 主动采样轨迹规划以半数驻留换全扫描分辨率”与认知雷达/相控阵自适应波束驻留调度在底层决策问题上高度同构。</p>
+            <a href="https://arxiv.org/abs/2612.16163" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.16163)</a>
+          </div>
+          
+        </div>
+        
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
