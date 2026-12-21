@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>雷达日报 2026-12-21｜手机竖屏版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm-soft: #fff7ed;
+      --warm: #c2410c;
+      --warm-border: #fed7aa;
+      --green-soft: #f0fdf4;
+      --green: #15803d;
+      --header-bg: linear-gradient(135deg, #1d4ed8, #2563eb);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --card: #131a27;
+      --soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm-soft: #2a1d14;
+      --warm: #f09c5a;
+      --warm-border: #5a3822;
+      --green-soft: #12281e;
+      --green: #58c987;
+      --header-bg: linear-gradient(135deg, #111c33, #172747);
+      --nav-bg: rgba(19, 26, 39, 0.94);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); }
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 60;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s ease-out;
+    }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      opacity: 0.92;
+      margin-bottom: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px 92px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge {
+      font-size: 12.5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .badge-gray {
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .box-blue {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-warm {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-green {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .fig-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--card);
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .fig-card { background: var(--soft); }
+    .fig-card img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    [data-theme="dark"] .fig-card img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .fig-cap { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+    .mermaid-scroll {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    [data-theme="dark"] .mermaid-scroll { background: var(--soft); }
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin: 10px 0 6px;
+      font-size: 1.08em;
+      line-height: 1.85;
+    }
+    .math-scroll .katex-display { margin: 0.15em 0; }
+    .scroll-hint {
+      display: none;
+      text-align: center;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .formula-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .formula-meaning {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 15px;
+      margin: 8px 0;
+      line-height: 1.65;
+    }
+    .sym-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+    .sym-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 1.04em;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .sym-desc { font-size: 15px; color: var(--text); line-height: 1.6; }
+    .m-step-card {
+      background: var(--card);
+      border: 1px solid var(--warm-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+    .m-step-tag {
+      display: inline-block;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    details.fold-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    details.fold-card summary {
+      padding: 15px 16px;
+      font-weight: 700;
+      font-size: 16.5px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      color: var(--text);
+    }
+    details.fold-card summary::after {
+      content: "展开 ▾";
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    details.fold-card[open] summary::after {
+      content: "收起 ▴";
+    }
+    .fold-body {
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 15.5px;
+    }
+    .en-quote {
+      background: var(--soft);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-radius: 10px;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12.5px;
+    }
+    .bottom-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .bottom-nav a:active { background: var(--accent-soft); color: var(--accent); }
+    .m-takeaway-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .m-takeaway-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .m-glossary-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+    .m-glossary-cue {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 8px;
+      display: inline-block;
+    }
+    .m-demo-box {
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0 14px;
+      background: var(--soft);
+    }
+    .m-demo-btn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      display: block;
+      margin-top: 10px;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .m-vc-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .m-vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 14.5px;
+    }
+    .m-critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin: 12px 0 14px;
+      font-size: 15px;
+    }
+    [data-theme="dark"] .m-critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .m-critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .m-critic-sub {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>📡 2026-12-21 · 约 14 分钟</span>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <a href="../index.html">归档</a>
+        <a href="../kb.html">🔍 知识库</a>
+        <a href="pc.html">💻 电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>复数神经网络基石精读：如何让深度网络原生读懂雷达 I/Q 相位，并看清 4 倍算力与相位等变边界</h1>
+  </header>
+
+  <main class="container">
+    
+    <section class="card" id="sec-focus">
+      <div class="badges">
+        <span class="badge">深度精讲</span>
+        
+        <span class="badge" style="background: var(--warm-soft); color: var(--warm);">🏛️ 经典基石补课</span>
+        
+        
+        <span class="badge">🏆 ICLR 2018 (Foundational Complex-Valued DL)</span>
+        
+        
+        <span class="badge" style="background: var(--green-soft); color: var(--green);">💻 开源代码</span>
+        
+        <span class="badge badge-gray">相关 ★★★★★</span>
+        <span class="badge badge-gray">重要 ★★★★★</span>
+        
+        <span class="badge badge-gray">复数神经网络</span>
+        
+        <span class="badge badge-gray">雷达 I/Q 相位表示</span>
+        
+        <span class="badge badge-gray">复数批归一化</span>
+        
+        <span class="badge badge-gray">经典基石必读</span>
+        
+        <span class="badge badge-gray">ICLR 2018</span>
+        
+      </div>
+      <h2 style="font-size: 20px; line-height: 1.4;">深度复数网络（Deep Complex Networks）：构建相位感知深度学习的底层原子组件基石</h2>
+      <div style="font-size: 13.5px; color: var(--muted); margin-bottom: 12px;">Deep Complex Networks</div>
+      <div class="box-blue" style="margin-bottom: 14px;">
+        <strong>🎯 为什么读它：</strong>今日 arXiv 雷达新文接口遭遇限流、初筛候选偏离雷达核心，按「宁缺毋滥」机制触发前闸否决，启用常青池 Tier-S 基石名作《Deep Complex Networks》（Trabelsi & Yoshua Bengio, ICLR 2018）。雷达原始回波天然是含幅度和相位的复数基带 I/Q 信号，但绝大多数入门者做智能雷达检测时，要么直接取模扔掉相位，要么把 I 和 Q 当两张互不相干的灰度图喂给普通实数 CNN。这篇奠基之作首次把复数卷积、2×2 协方差白化批归一化、瑞利模长初始化和复数激活函数做成了一整套可端到端训练的深层组件——读透它（包括它的真实边界与 4 倍算力账单），你就掌握了复数雷达深度学习的全部地基。
+      </div>
+
+      
+      <h2>⚡ 30 秒先抓重点</h2>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label" style="color: var(--warm);">1. 老方法卡在哪</span>
+        <div>雷达原始回波带幅度与相位：取模会丢掉相位（分不清目标靠近还是远离），把实虚当独立实通道又缺旋转耦合先验，而朴素复数归一化会在深层引发数值崩盘。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">2. 这篇加了什么关键动作</span>
+        <div>将复数乘法嵌入卷积权重共享，用 2×2 协方差逆平方根白化消除实虚偏移（复数批归一化），并按瑞利分布初始化复数权重模长。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">3. 拿到输出后下游怎么用</span>
+        <div>直接用复数卷积提取雷达多普勒/相位相干特征、用白化保证深网稳定收敛，或在未知载波相移场景切换无偏置圆对称归一化与保相位激活。</div>
+      </div>
+      <div class="m-takeaway-item" style="margin-bottom: 12px;">
+        <span class="m-takeaway-label" style="color: var(--green);">4. 直观收益</span>
+        <div>原论文在复数音频频谱 MusicNet 提点 +3.3%（参数反降 12%），但纯图像任务仅持平且推理算力飙至约 4 倍，原版 CBN 与 ℂReLU 均不保载波相移等变。</div>
+      </div>
+      
+
+      
+      <h2 id="sec-critic">🌶️ 独立二审挑刺与泼冷水</h2>
+      <div class="m-critic-box">
+        <span class="m-critic-badge">经典基石（慎防算力相移坑）</span>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">📋 ICLR 2018 正式发表 (19页) · MILA / Yoshua Bengio 组 · 含官方开源代码（旧版 Theano/Keras）</div>
+        <div style="font-weight: 700;">⚠️ 审稿人拷问与致命局限：</div>
+        <ul style="padding-left: 18px; margin: 6px 0 8px;">
+          
+          <li style="margin: 5px 0;">硬伤1（核心组件双双破坏载波相移等变性，直套相干雷达会翻车）：原论文主推的 ℂReLU 按实虚象限硬截断，且 2×2 协方差白化 CBN 在测试期依赖固定的训练 running_mean、非各向同性 running_V^{-1/2}、非标量对称缩放 γ 和平移 β，二者在数学上均破坏复信号对未知全局载波相移（z → z·e^{jΔφ}）的旋转等变性。若雷达目标因半波长微距变化引发初相漂移，直接套用论文原版组件就会明显掉点；若为保严格相移不变而改用 modReLU 并被迫绕开 2×2 白化 CBN（如本仿真 complex_modrelu 的做法），网络叠深后又会重新暴露于椭圆塌缩风险之中。</li>
+          
+          <li style="margin: 5px 0;">硬伤2（算力账单暴涨 2×~4× 且 CBN 缺乏硬件算子融合，毫秒级雷达板卡难扛）：1 次复乘需消耗 4 次实乘与 2 次实加，在同参数量预算下复数卷积实数乘加量约翻倍（本仿真 69.3K vs 38.0K = 1.82×），原论文 CIFAR/SVHN 架构实测推理量更飙升至约 4 倍（1030 vs 265 MFLOPS），且 2×2 协方差解析逆平方根缺少主流推理引擎与 FPGA/DSP 级算子融合。对要求毫秒级吞吐的脉冲雷达前端而言，全网堆叠复数卷积的能耗与延迟性价比偏低，且原论文在纯实数图像上并无精度红利。</li>
+          
+          <li style="margin: 5px 0;">硬伤3（高斯样本二阶矩 CBN 极度脆弱于重尾海杂波与强散射尖峰）：论文 2×2 白化建立在普通样本均值与样本协方差之上，缺乏抗离群点稳健性。真实海面 K-分布尖峰、强地物杂波或近距角反射器的动态范围动辄数十 dB，批次中仅混入极少数强尖峰就会劫持样本协方差估算，把微弱目标主体点云压扁向原点（本仿真注入 2 个尖峰即导致主体条件数退化至 2.62、半径缩至 0.833）；同时该网络本身不含恒虚警门限控制机制，未重训遭遇重尾杂波时掉点显著。</li>
+          
+          <li style="margin: 5px 0;">硬伤4（零实测雷达回波验证，且未与「随机相移增强实数基线」公平死磕）：原论文实验局限于自然图像与相对平稳的音频频谱（MusicNet/TIMIT），全程未在真实非平稳高动态雷达 I/Q 回波上验证；且对比的实数双通道基线未引入物理对称性数据增强，容易高估复数卷积在样本相位覆盖充足时的收益（本仿真全相位覆盖下，公平同参实数 2 通道 CNN 在 -4 dB 反而以 59.0% 略胜论文原版 ℂReLU 的 53.3%）。</li>
+          
+        </ul>
+        <div class="m-critic-sub"><strong>🧪 仿真诚实度审计：</strong>本期 sim.py 确实执行了真实 PyTorch CPU 训练与精确白化 MTD 物理上限计算，未劣化实数基线也无硬编码假曲线，但存在四项必须透明交底的理想化简化：（1）仅模拟单距离门 16 脉冲慢时间一维序列，假设通道无时变幅相失配、目标无跨距离门走动（RCM）与多普勒谱展宽；（2）背景杂波仅由 2 个近零频窄带散射体叠加构造，重尾压力测试仅做了未重训 K-分布（ν=0.5）纹理调制，未模拟实测海杂波时空非平稳演化；（3）场景 B 为构造严格相位等变对照，sim.py 中的 complex_modrelu 实际关闭了卷积偏置并绕开了论文 2×2 白化 CBN（改用零均值圆对称标量能量归一化），该简化仅在 3 层浅网稳定，扩展至 10+ 层深网时不能直接套用；（4）场景 B 将训练集目标初相限定在 ±25° 以凸显非等变风险，若工程上对实数 2 通道 CNN 施加随机全局相移增强，其相移掉点幅度将大幅收窄。</div>
+        <div class="m-critic-sub"><strong>🎯 白嫖 vs 避坑：</strong>读这篇只该白嫖它【复数卷积的实数分块耦合实现、瑞利模长-半酉初始化准则，以及 2×2 协方差白化防深层椭圆塌缩的底层机理】，千万别在未知载波初相的相干雷达前端无脑照搬它的【破坏相位等变性的 ℂReLU 与普通样本 2×2 CBN】，也别在毫秒级嵌入式雷达板卡上全网硬跑【带来 2×~4× 算力膨胀的深层纯复数主干】。</div>
+      </div>
+      
+
+      
+      <h2>🛰️ 零基础补课：先看懂现场：真实雷达接收机吐出的「复数 I/Q 信号」到底是什么？</h2>
+      
+      <p style="margin: 8px 0;">如果你没摸过真实雷达，可以先把它想象成一只会测速的「高精度回声探测仪」。雷达朝空中发射高频电磁波，碰到飞机或舰船弹回来后，接收机并不会直接把几万兆赫兹的高频波存进电脑，而是用两路相位差 90° 的本地振荡器（余弦和正弦）把高频载波剥掉，分别解调出两串低频数字序列：同相分量 I（实部）和正交分量 Q（虚部）。把它们合在一起写成一个复数 z = I + jQ，就能在二维平面上画成一根带长度和角度的箭头——箭头长度 |z| 代表目标回波有多强，箭头转动的角度 θ 代表目标此刻的相位。</p>
+      
+      <p style="margin: 8px 0;">为什么雷达工程师死活不肯扔掉相位 θ？因为当目标朝着雷达飞过来时，连续发射 16 个脉冲（慢时间序列）的回波箭头会逆时针匀速旋转（正多普勒频率 +fd）；而目标远离雷达时，箭头会顺时针旋转（负多普勒频率 -fd）；原地不动的地面高楼或慢飘海面（强杂波）箭头则几乎停在原地不动（fd ≈ 0）。只要保留了这根复数箭头的旋转方向和节奏，雷达就能在 +12 dB 强杂波（即杂波功率约为接收机热噪声的 16 倍）里把目标能量相干叠加起来，精准揪出比噪声还弱的运动目标；一旦第一步就取模 |z| 扔掉相位，箭头只剩长度没有方向，靠近的目标和远离的假干扰就彻底混成一团。</p>
+      
+      <p style="margin: 8px 0;">那么把 I 和 Q 当作两张普通图片通道直接喂给实数卷积神经网络行不行？能稳定跑通，但有两个核心痛点：第一，普通实数卷积不知道 I 和 Q 必须满足复数旋转耦合规则，在小样本或有限发射相位场景下只能靠数据硬背，泛化易失配；第二，一旦你改用复数网络、却试图沿用标量思路做朴素复数归一化（仅除以标量复标准差，即总方差平方根 √Γ），它无法修正实部与虚部之间的倾斜相关性，网络叠深几层后复平面点云就会被压成一条细线，引发梯度爆炸和 NaN（数值溢出导致的「非数字」报错）崩盘。这篇经典论文正是为解决「如何让深层网络原生、稳定地处理复数箭头」而生的。</p>
+      
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">复数基带 I/Q 信号（Complex I/Q）</div>
+        <div>雷达接收机解调出的实部（I）与虚部（Q）配对数据，几何上是一根同时记录回波强度（长度）和相位（角度）的 2D 箭头。</div>
+        <div class="m-glossary-cue">👀 对应下方实验台页签①坐标平面里的每一个散点（横轴 Re/I，纵轴 Im/Q）以及页签③的虚线输入箭头</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">2×2 复数协方差白化（Complex BatchNorm, CBN）</div>
+        <div>把二维平面里歪斜拉扁的复数点云，通过乘以 2×2 协方差矩阵的逆平方根，强行「揉回正圆」，让实部和虚部方差相等且互不相关。</div>
+        <div class="m-glossary-cue">👀 对应页签①右画布中无论网络叠到第几层都稳稳贴合参考虚线圆的绿色椭圆</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">条件数 κ(V) 与椭圆塌缩（Elliptical Collapse）</div>
+        <div>椭圆长轴方差与短轴方差的比值；比值越大说明点云越扁，趋近无穷大时整个二维分布压成一维直线，直接触发训练 NaN（数值溢出「非数字」报错）。</div>
+        <div class="m-glossary-cue">👀 对应页签①左画布中随层数加深越拉越细的红色直线，以及指标栏飙升的 NCBN 条件数</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">多普勒相位旋转与等变性（Phase Equivariance）</div>
+        <div>目标初始距离变化半个波长以内，整个回波箭头的起始角度就会随机整体旋转 Δφ；好检测器不应因为起跑角度变了就漏掉真目标。</div>
+        <div class="m-glossary-cue">👀 对应页签②「模式 B」拖动 Δφ 滑块时，绿色曲线（modReLU）纹丝不动而蓝色/橙色曲线明显掉点的对照</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">复数激活分区（ℂReLU vs modReLU）</div>
+        <div>ℂReLU 分别把负实部和负虚部砍成 0（会掰弯箭头角度）；modReLU 只在原点挖一个去噪小圆洞，洞外完全保住原始箭头角度。</div>
+        <div class="m-glossary-cue">👀 对应页签③三张复平面图中，拖动相位 θ 时蓝色箭头被拍扁到坐标轴、而绿色箭头始终与原虚线重合</div>
+      </div>
+      
+      
+    </section>
+
+    <section class="card" id="sec-visual">
+      <h2>🧪 动手看懂：交互仿真与图解</h2>
+      
+      <div class="m-demo-box">
+        <div class="badges" style="margin-bottom: 6px;">
+          <span class="badge">机理实验台 / 雷达公平对比</span>
+        </div>
+        <div style="font-weight: 700; font-size: 16px;">复数神经网络双阶段交互实验台：2×2 白化防崩盘 + 雷达 I/Q 公平检测与相位透视</div>
+        <div style="font-size: 14.5px; color: var(--muted); margin-top: 4px;">基于 sim.py 真实 NumPy 与 PyTorch 训练数据，亲手验证朴素复数归一化为何在深层塌缩成直线（复现原论文附录 Fig. 5），并同台对比最优白化 MTD 上限、实数 CNN、论文 ℂReLU 复数 CNN 与相位等变 modReLU 在 SNR、载波相移及重尾 K-杂波下的真实表现。</div>
+        <div style="font-size: 14px; margin-top: 8px;">
+          <strong>👀 推荐观察步骤：</strong>
+          <ol style="margin: 4px 0 0; padding-left: 20px;">
+            
+            <li>第 1 步（页签①）：点击「▶ 播放深度演化」或将层数从 L=0 拖到 L=12，对比左图 NCBN 椭圆如何坍缩成细线（κ 飙破 10⁴）与右图 CBN 如何每层回圆；再打开「⚡ 注入雷达强尖峰」查看样本 CBN 被离群海尖峰压扁主体云的真实短板。</li>
+            
+            <li>第 2 步（页签②）：在「模式 A」拖动 SNR 滑块观察各模型真实检出率与经典 MTD 物理上限的差距；再切到「模式 B」拖动未知载波相移 Δφ 从 0° 到 180°，亲眼见证实数 CNN 与论文原版 ℂReLU 双双掉点，而 modReLU 全程锁死 61.3%。</li>
+            
+            <li>第 3 步（页签③）：拖动目标相位 θ 至 135°（第二象限）或 -135°（第三象限），直观对比 ℂReLU 的相位拍扁、zReLU 的三象限抹零与 modReLU 的零相位畸变特性。</li>
+            
+          </ol>
+        </div>
+        <a class="m-demo-btn" href="demos/complex_radar_lab.html" target="_blank" rel="noopener">⛶ 全屏单独打开演示</a>
+        <iframe
+          class="demo-frame"
+          data-demo-id="complex_radar_lab"
+          src="demos/complex_radar_lab.html"
+          title="复数神经网络双阶段交互实验台：2×2 白化防崩盘 + 雷达 I/Q 公平检测与相位透视"
+          style="height: 820px;"
+          loading="eager"
+        ></iframe>
+      </div>
+      
+
+      
+      <div class="fig-card">
+        <img src="figures/sim_cbn_whitening.png" alt="Python 数值仿真：复现附录 Fig. 5 —— 2×2 复数白化 (CBN) vs 朴素归一化 (NCBN) 与海杂波尖峰压力测试" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 1｜Python 数值仿真：复现附录 Fig. 5 —— 2×2 复数白化 (CBN) vs 朴素归一化 (NCBN) 与海杂波尖峰压力测试：</strong>左图显示朴素归一化（仅除以标量复标准差）在第 4、8 层逐步将复点云拉扁成一维直线（L=12 时条件数 κ ≥ 10⁶，直接解释原论文 Table 2 中 5/6 实验出现 NaN 的原因）；中图显示论文 2×2 逆平方根白化每层精确回圆（κ=1.00）；右图橙色虚线同时诚实揭示：一旦批次混入 2 个 14 倍强海杂波尖峰，未经稳健化改造的样本 CBN 主体点云条件数会退化至 2.62、有效半径被压缩至 0.833。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/sim_radar_iq_benchmark.png" alt="Python 真实训练仿真：16 脉冲雷达 I/Q 弱目标检测公平对比（同参数量 ~2.5K，Pfa=5%）" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 2｜Python 真实训练仿真：16 脉冲雷达 I/Q 弱目标检测公平对比（同参数量 ~2.5K，Pfa=5%）：</strong>左图（全相位训练 SNR 扫描）：丢相位幅值 CNN（灰线）全线瘫痪（2.7%~13.7%）；已知协方差的最优白化 MTD（黑虚线）在 -4 dB 达 75.0%，显著高于所有 2.5K 参数神经网络；在全相位覆盖下，论文原版 CReLU 复数 CNN（-4 dB 53.3%）略逊于公平实数 2 通道 CNN（59.0%），而相位等变 modReLU（61.0%）在 -6 dB 领先 7 个百分点。中图（载波相移 Δφ 压力测试）：训练集仅含 ±25° 相位时，实数 CNN 从 55.3% 跌至 32.0%，论文 CReLU+CBN 亦跌至 42.3%，仅无偏置圆对称 modReLU 严格保持 61.3% 水平直线。右图（重尾 K-杂波 ν=0.5 未重训）：所有具备有效检测能力的实数/复数 CNN 均掉点 4~10 个百分点（丢相位幅值 CNN 始终徘徊在 3%~8% 随机猜测区）。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/fig_musicnet_table3.png" alt="原论文 Table 3 原始数据：MusicNet 自动音乐转录 Average Precision (%)" />
+        <div class="fig-cap">
+          
+          <strong>图 3｜原论文 Table 3 原始数据：MusicNet 自动音乐转录 Average Precision (%)：</strong>严格摘自原论文 Section 4.2 与 Table 3：浅层实/复网络（66.1% vs 66.0%）输入的是原始时域音频波形（浅层复数网络将虚部置零），因此二者几乎打平；而当深层 VGG 架构直接输入天然包含实部与虚部的复数 FFT 频谱时，深层复数 VGG 以更少参数量（8.8M vs 10.0M）实现 72.9% AP，领先同等深度实数 VGG +3.3 个百分点。
+        </div>
+      </div>
+      
+    </section>
+
+    <section class="card" id="sec-intuition">
+      
+      <h2>⚙️ 为什么加它？拿到怎么用？</h2>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作一：用「复数卷积权重耦合」替代独立双通道卷积，锁住 I/Q 旋转与多普勒符号结构</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>复数卷积强制输出满足实部 (A*x - B*y) 与虚部 (B*x + A*y) 的复数旋转耦合分块结构，使每个卷积核天然等价于一个复数带通/相移滤波器，而非两组互不约束的实数模板。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>❌ 直接取模 |z| 会彻底抹掉正负多普勒符号（本仿真中检测率全线低于 14%）；即便把 I、Q 拆成 2 个实通道喂给普通 CNN，在小样本或有限发射相位场景下也难以学出全局旋转对称性（本仿真 Δφ=180° 时从 55.3% 暴跌至 32.0%）。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>✅ 在雷达慢时间脉冲串、距离-多普勒复谱或 SAR 单视复数图（SLC）的前端主干中，用 ComplexConv 替换首段实数卷积层，并在末端配合相干幅值池化或 CFAR 门限头输出检测统计量。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>原论文在复数音频频谱 MusicNet 上用少 12% 参数（8.8M vs 10.0M）将 AP 从 69.6% 提至 72.9%（+3.3 个百分点），在 TIMIT 语音复频谱预测上以同等 88K 参数将测试 MSE 从 12.18 降至 11.90。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作二：用「2×2 协方差白化 (CBN) + 瑞利模长初始化」解决深层复数网络梯度崩盘</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>每一层激活的 2×2 实虚协方差矩阵被解析逆平方根 V^{-1/2} 精确去相关（Γ=1, C=0），且每层初始权重模长按瑞利分布精确对齐 Glorot/He 方差准则，不再靠盲目调小学习率勉强续命。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>❌ 直接沿用标量复标准差（总方差平方根 √Γ）做朴素复数归一化（NCBN）无法消除实虚部相关性，点云在深层逐级拉扁成 1D 直线，原论文 Table 2 中 6 组实验有 5 组直接报 NaN 炸毁。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>✅ 凡是超过 4 层的复数残差网络或复数 Conv-LSTM，一律以 2×2 解析白化 CBN（加 Tikhonov 正则 εI）替代普通 BN；若应用于真实强海尖峰雷达数据，需将样本协方差替换为截断/收缩稳健协方差（如 Tyler 收缩估计）防离群点挤压弱目标。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>原论文全部 6 组 CBN 深层实验 100% 稳定收敛；本仿真中 12 层深网条件数从 NCBN 的 ≥10⁶ 稳稳压回 1.00。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作三：按任务「是否要求载波相移不变」精准选配 ℂReLU 与 modReLU，拒绝无脑照搬</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>明确区分两种复数非线性算子的物理分工：ℂReLU 将复平面拆成 4 区提供更强分类表达力，而 modReLU 在保留任意载波相位的同时用可学习死区半径 |b| 做幅值软门控去噪。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>❌ 若在相干雷达检测中盲目套用论文原版的 2×2 白化 CBN 与 ℂReLU，非各向同性测试统计量与负半轴截断会双双破坏旋转等变性，面对未见载波初始相移时检测率同样大幅波动（本仿真中从峰值 60.7% 跌至 42.3%）；反之，若在非时序深层视觉分类硬塞 modReLU，表达力不足（原论文 CIFAR-10 错率高达 22.49%~23.63%）。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>✅ 面对相干脉冲雷达/未知初相目标检测，采用「无偏置 ComplexConv + 零均值圆对称能量归一化 + modReLU + 末端取模」构成严格相位等变前端（注意需控制浅层深度以免缺乏 2×2 白化）；面对已对齐相位或仅需频谱幅度判别的后端分类头，再切入 2×2 白化 CBN + ℂReLU 或轻量实数头以兼顾深度稳定与算力。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>本仿真载波相移测试（0°~180°）中，相位等变 modReLU 变体以最少参数量（2,257 个）全程锁定 61.3% 检测率，在极端 180° 相移下反超公平实数 CNN 29.3 个百分点、反超原版 ℂReLU 19.0 个百分点。</div>
+      </div>
+      
+      <h2 style="margin-top: 16px;">💡 深入机理与纵向流程</h2>
+      
+      
+      <p style="margin: 10px 0;">如果用一句话概括《Deep Complex Networks》的历史地位：它并不是靠发明某种花哨的「黑魔法注意力」刷榜，而是像盖大楼前把钢筋、水泥和水平仪标准化一样，第一次把深层复数神经网络最缺的四块砖——复数卷积、2×2 白化批归一化、瑞利-半酉初始化、复数激活评测——系统性地打通并开源，让全社区第一次能把几十层的复数残差网络和复数 Conv-LSTM 真正训起来。</p>
+      
+      <p style="margin: 10px 0;">拆开来看，这篇论文最容易被读者忽略、却最值钱的洞见藏在「2×2 复数白化」里。很多人以为把复数归一化就是减均值、除以标准差，但复数是二维向量，只除一个标量好比把一根被压扁的斜橡皮筋等比例缩一缩——它还是扁的、斜的！经过几层随机线性变换后，所有信号都被挤到同一个方向上，实部和虚部高度共线，数值求逆与反向传播立刻爆出 NaN。论文用非常便宜的 2×2 矩阵解析逆平方根把椭圆强行拉回正圆，再交给可学习的 2×2 对称矩阵 γ 和复偏置 β 决定下一层想要什么形状，既解决了数值稳定又避免实虚特征共适应。</p>
+      
+      <p style="margin: 10px 0;">同时，我们必须用极端冷静的眼光看待它的实验边界：在纯实数自然图像（CIFAR-10、SVHN*）上，哪怕作者特意加了一层残差块替图片「凭空学出虚部」，复数网络也只是和实数网络打平甚至略低 0.17%~0.20%，却要付出约 4 倍推理 FLOPs（1030 vs 265 MFLOPS）的代价；只有当输入本身天然带有物理复频谱与相位结构（如 MusicNet 复 FFT 频谱、TIMIT 复 STFT 语谱，以及我们的相干雷达 I/Q 回波）时，复数卷积的相位耦合结构红利才会真正显现。</p>
+      
+      <ul style="padding-left: 20px; margin: 8px 0;">
+        
+        <li style="margin: 6px 0;">复数卷积实数分块实现（Eq. 1–2）：将通道对半分作实部与虚部，通过复数旋转耦合分块矩阵 [A, -B; B, A] 执行复乘卷积。按不同对齐口径看开销：将 N 个实通道对半折为 N/2 复通道时，独立参数较普通实数卷积层减半、实数乘加量持平；同等滤波器数量（C 复核 vs C 实核）下需 4 倍实数乘加；同等参数量预算下约为 2 倍实数乘加（如本仿真 69.3K vs 38.0K = 1.82×；原论文 Appendix 6.4 架构实测为 1030 vs 265 MFLOPS 约 4 倍）。</li>
+        
+        <li style="margin: 6px 0;">2×2 协方差白化复数批归一化（CBN，Eq. 6–7）：抛弃仅除标量复标准差（方差平方根）的朴素做法（5/6 实验 NaN），利用 2×2 协方差矩阵解析逆平方根 V^{-1/2} 将复特征严格白化为圆对称标准复正态（Γ=1, C=0），配 3 自由度对称缩放矩阵 γ 与 2 自由度平移 β。</li>
+        
+        <li style="margin: 6px 0;">瑞利模长 + 半酉复数权重初始化（Eq. 8–10）：推导证明零均值圆对称复权重方差完全由瑞利分布尺度决定 Var(W)=2σ²、与均匀相位无关，从而给出复数版 Glorot（σ=1/√(n_in+n_out)）与 He（σ=1/√n_in）准则并结合半酉正交化去相关。</li>
+        
+        <li style="margin: 6px 0;">系统评测三类复数 ReLU 变体与跨领域实证：揭示深层前馈网络中 ℂReLU 因 4 分区相位编码远胜 zReLU 与 modReLU，并在 MusicNet（72.9% vs 69.6% AP，参数更少）和 TIMIT（11.90 vs 12.18 MSE）创下当年 SOTA。</li>
+        
+      </ul>
+      <div class="mermaid-scroll">
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">纵向流程示意图</div>
+        <pre class="mermaid">flowchart TD
+  A["复数雷达 I/Q 输入 z = x + iy"] --> B{"需严格载波相移不变?"}
+  B -- "是 (相干检测)" --> C1["无偏置 ComplexConv"]
+  C1 --> D1["零均值圆对称能量归一化"]
+  D1 --> E1["modReLU 保相位 + 幅值池化"]
+  B -- "否 (深层频谱)" --> C2["复数卷积 ComplexConv"]
+  C2 --> D2["2×2 白化 CBN + 仿射 (γ, β)"]
+  D2 --> E2["ℂReLU 四分区激活"]
+  E1 --> F["下游检测统计量 / CFAR"]
+  E2 --> F</pre>
+      </div>
+    </section>
+
+    <section class="card" id="sec-example">
+      <h2>🧮 对照小算例（同一组数字跑两遍）</h2>
+      <div class="box-warm">
+        <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：4 个倾斜 I/Q 采样点跑两遍（朴素 NCBN 为何去不掉倾斜 vs 论文 2×2 白化 CBN 一招揉圆）</div>
+        <p style="margin: 6px 0 10px;"><strong>设定：</strong>设某层输出一个 4 点零均值复数微批次（模拟存在 I/Q 通道串扰的雷达回波）：$z_1 = 2 + 2i$、$z_2 = -2 - 2i$、$z_3 = 1 - i$、$z_4 = -1 + i$。按实虚 2D 向量计算其 $2\times 2$ 样本协方差矩阵得 $V_{rr} = \frac{4+4+1+1}{4} = 2.5$、$V_{ii} = 2.5$、$V_{ri} = \frac{4+4-1-1}{4} = 1.5$，即 $\mathbf{V} = \begin{pmatrix} 2.5 & 1.5 \\ 1.5 & 2.5 \end{pmatrix}$。其特征值为 $\lambda_1 = 4$、$\lambda_2 = 1$，条件数 $\kappa = 4.0$，实虚相关系数 $\rho_{RI} = 1.5/2.5 = 0.60$，总复方差 $\Gamma = 2.5 + 2.5 = 5.0$，伪协方差 $C = 0 + 3i$（圆度失真 $|C|/\Gamma = 60\%$）。</p>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 1 步</span>第 1 步（❌ 老方法 NCBN：仅除以标量复标准差 $\sqrt{\Gamma} = \sqrt{5} \approx 2.236$）：4 个点同步缩放为 $z_1^{\mathrm{NCBN}} \approx 0.894 + 0.894i$、$z_3^{\mathrm{NCBN}} \approx 0.447 - 0.447i$（$z_2, z_4$ 取负号）。重算协方差得 $\mathbf{V}_{\mathrm{NCBN}} = \frac{1}{5}\mathbf{V} = \begin{pmatrix} 0.5 & 0.3 \\ 0.3 & 0.5 \end{pmatrix}$。虽然总方差变成 $0.5 + 0.5 = 1$，但相关系数依然是 $\rho_{RI} = 0.3/0.5 = 0.60$、条件数依然是 $\kappa = 0.8/0.2 = 4.0$！点云的倾斜椭圆丝毫未改，叠到第 8~12 层便被连乘拉成一维细线触发 NaN。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 2 步</span>第 2 步（✅ 论文 CBN：求解析逆平方根 $\mathbf{V}^{-1/2}$）：算行列式 $s = 2.5^2 - 1.5^2 = 4$，故 $t = \sqrt{s} = 2$；迹 $\tau = 2.5 + 2.5 = 5$，得 $\sqrt{\tau + 2t} = \sqrt{9} = 3$。代入 $2\times 2$ 解析公式：$\mathbf{V}^{-1/2} = \frac{1}{t\sqrt{\tau+2t}}\begin{pmatrix} V_{ii}+t & -V_{ri} \\ -V_{ri} & V_{rr}+t \end{pmatrix} = \frac{1}{6}\begin{pmatrix} 4.5 & -1.5 \\ -1.5 & 4.5 \end{pmatrix} = \begin{pmatrix} 0.75 & -0.25 \\ -0.25 & 0.75 \end{pmatrix}$。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 3 步</span>第 3 步（✅ 左乘白化并施加默认初始缩放 $\boldsymbol{\gamma}_0 = \frac{1}{\sqrt{2}}\mathbf{I}_2$）：算白化输出 $\tilde{\mathbf{z}} = \mathbf{V}^{-1/2}\mathbf{z}$，得 $\tilde{z}_1 = (0.75\times 2 - 0.25\times 2) + i(-0.25\times 2 + 0.75\times 2) = 1 + i$、$\tilde{z}_2 = -1 - i$、$\tilde{z}_3 = (0.75\times 1 + 0.25\times 1) + i(-0.25\times 1 - 0.75\times 1) = 1 - i$、$\tilde{z}_4 = -1 + i$。此时 4 个点恰好落在等半径对称圆周上，新协方差 $\tilde{\mathbf{V}} = \mathbf{I}_2$；再乘以 $\boldsymbol{\gamma}_0 = \mathrm{diag}(1/\sqrt{2}, 1/\sqrt{2})$，最终协方差为 $\mathbf{V}_{\mathrm{CBN}} = \begin{pmatrix} 0.5 & 0 \\ 0 & 0.5 \end{pmatrix}$，满足 $\Gamma = 1$、$C = 0$、$\rho_{RI} = 0$、$\kappa = 1.0$！
+        </div>
+        
+        <p style="margin: 10px 0 0;"><strong>✅ 核心收获：</strong>朴素标量缩放只改「大小」不改「形状」，相当于把歪椭圆等比缩小；2×2 逆平方根白化同时压缩长轴（缩小 $1/\sqrt{4}=0.5$ 倍）并保持短轴（缩放 $1/\sqrt{1}=1$ 倍），一举消灭实虚相关性与跨层数值塌缩。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-connect">
+      <h2>🔬 怎么结合我的雷达研究？</h2>
+      <div class="box-green">
+        <p style="margin: 4px 0 8px;"><strong>直接关联：</strong>与你主攻的「低信噪比复数雷达目标检测与杂波抑制」完全底层咬合。现代雷达前端（脉冲压缩后 I/Q 回波、距离-多普勒复谱、多通道阵列协方差）全部是原生复数信号；理解本文的复数卷积、2×2 白化与复数激活特性，是你看懂后续所有复数 SAR/HRRP/RD 谱检测网络与物理-数据双驱动检测器的必备基石。</p>
+        <p style="margin: 6px 0 4px;"><strong>可迁移点：</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          
+          <li style="margin: 4px 0;">混合「复数浅层前端 + 实数轻量化后端」架构：只在提取慢时间多普勒/空时相干特征的前 2~3 层使用无偏置 ComplexConv + 零均值圆对称能量归一化 + 相位等变 modReLU，进入高维语义或恒虚警检测头前取幅值转回实数网络，兼顾相位相干收益与避免全网 2×~4× 算力爆表。</li>
+          
+          <li style="margin: 4px 0;">用稳健收缩协方差升级 CBN 以对抗海杂波尖峰：借鉴我们此前精读过的陈-Wiesel-Hero（1009.5331）收缩 Tyler 估计思想，把本文 CBN 里的普通样本 2×2 协方差矩阵替换为抗离群点稳健协方差，消除强角反射器/海尖峰把微弱目标压扁向原点的副作用。</li>
+          
+        </ul>
+        <p style="margin: 6px 0;"><strong>踩坑提示：</strong>拿 Deep Complex Networks 做雷达检测基线时有三大典型深坑：① 绝对不要在未知载波初相的场景下无脑套用论文的 ℂReLU 与普通样本 2×2 CBN（二者在推理期均不保相位旋转等变），必须对比无偏置圆对称 modReLU 变体或给基线加入随机全局相移数据增强；② 严禁与「丢相位幅值网络」比赢就沾沾自喜，必须同台对比「公平同参数实数 2 通道 CNN」和「经典 MTI/MTD 杂波白化匹配滤波上限」；③ 在嵌入式板卡部署时，必须如实汇报 2×~4× MACs 成本与 CBN 算子融合延迟。</p>
+        <p style="margin: 6px 0 0;"><strong>🚀 1小时小实验：</strong>直接修改今日 `sim.py` 中的 `ComplexRadarNet`（30 行内可完成）：① 在强杂波 + 未知载波相移场景下，给公平实数 2 通道 CNN 加上随机全局相移增强 `z * exp(j * U[-pi, pi])`，验证数据增强能否抹平实数 CNN 与复数 modReLU 的差距；② 将 CBN 中的样本 2×2 协方差替换为截断分位数协方差，在重尾 K-杂波（ν=0.5）下复测检测率能否回升。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-formula">
+      <h2>📐 核心公式拆步读（3 条）</h2>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">复数卷积的实数分块矩阵实现（Eq. 1–2）</div>
+        <div class="formula-meaning"><strong>人话：</strong>人话就是：把普通 2D/1D 卷积层拆成实部和虚部两半，按照复数乘法口诀「实实减虚虚、实虚加虚实」交叉做 4 次实数卷积，从而用标准深度学习框架原生模拟复数相移与旋转滤波。</div>
+        <div class="math-scroll">$$ \begin{bmatrix} \Re(\mathbf{W} * \mathbf{h}) \\ \Im(\mathbf{W} * \mathbf{h}) \end{bmatrix} = \begin{bmatrix} \mathbf{A} & -\mathbf{B} \\ \mathbf{B} & \mathbf{A} \end{bmatrix} * \begin{bmatrix} \mathbf{x} \\ \mathbf{y} \end{bmatrix} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{W} = \mathbf{A} + i\mathbf{B}$</div>
+          <div class="sym-desc">复数卷积核张量，$\mathbf{A}, \mathbf{B}$ 分别为实部与虚部实数卷积核</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{h} = \mathbf{x} + i\mathbf{y}$</div>
+          <div class="sym-desc">输入复数特征图，$\mathbf{x}, \mathbf{y}$ 分别占前 $N/2$ 与后 $N/2$ 个实数通道</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$*$</div>
+          <div class="sym-desc">实数卷积算子，1 次复数卷积等价于 4 次实数卷积的线性组合</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">2×2 协方差白化复数批归一化（Eq. 6–7）</div>
+        <div class="formula-meaning"><strong>人话：</strong>先把歪斜椭圆沿两个主轴拉回标准正圆（彻底去掉实部和虚部的线性串扰），再把缩放形状的权力交还给 5 个可学习实参数，既防深层 NaN 又保留网络表达力。</div>
+        <div class="math-scroll">$$ \begin{aligned} \tilde{\mathbf{x}} &= (\mathbf{V} + \epsilon \mathbf{I})^{-1/2}(\mathbf{x} - \mathbb{E}[\mathbf{x}]), \quad \mathbf{V} = \begin{pmatrix} V_{rr} & V_{ri} \\ V_{ir} & V_{ii} \end{pmatrix} \\ \mathrm{BN}(\tilde{\mathbf{x}}) &= \boldsymbol{\gamma}\tilde{\mathbf{x}} + \boldsymbol{\beta}, \quad \boldsymbol{\gamma} = \begin{pmatrix} \gamma_{rr} & \gamma_{ri} \\ \gamma_{ri} & \gamma_{ii} \end{pmatrix} \end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{V}$</div>
+          <div class="sym-desc">单通道实部与虚部构成的 $2\times 2$ 样本协方差矩阵，加 $\epsilon\mathbf{I}$ 确保正定可逆</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\tilde{\mathbf{x}}$</div>
+          <div class="sym-desc">经过 2D 主轴白化后的标准复特征，实虚方差均为 1 且互不相关</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\boldsymbol{\gamma}, \boldsymbol{\beta}$</div>
+          <div class="sym-desc">可学习仿射参数：3 个自由度的对称缩放矩阵 $\boldsymbol{\gamma}$（对角初始化为 $1/\sqrt{2}$ 使总复方差 $\Gamma=1$）和 2 个自由度的复平移 $\boldsymbol{\beta}$</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">瑞利模长复数权重初始化方差公式（Eq. 8–10）</div>
+        <div class="formula-meaning"><strong>人话：</strong>复数权重的方差竟然与初始相位角度无关，只取决于模长的瑞利分布尺度 $\sigma$；按此设置再配半酉矩阵正交化，就能像实数 He/Glorot 初始化一样避免深层复数梯度消失或爆炸。</div>
+        <div class="math-scroll">$$ \mathrm{Var}(W) = \mathrm{Var}(|W|) + (\mathbb{E}[|W|])^2 = \frac{4-\pi}{2}\sigma^2 + \frac{\pi}{2}\sigma^2 = 2\sigma^2 $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$W = |W|e^{i\theta}$</div>
+          <div class="sym-desc">极坐标表示的复数权重，模长 $|W|$ 服从瑞利分布，相位 $\theta \sim \mathcal{U}[-\pi, \pi]$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\sigma$</div>
+          <div class="sym-desc">瑞利分布尺度参数：Glorot 准则取 $\sigma = 1/\sqrt{n_{\mathrm{in}} + n_{\mathrm{out}}}$，He 准则取 $\sigma = 1/\sqrt{n_{\mathrm{in}}}$</div>
+        </div>
+        
+      </div>
+      
+    </section>
+
+    <details class="fold-card">
+      <summary>📖 点击展开：英文原文与中英对照翻译</summary>
+      <div class="fold-body">
+        <p><strong>中文精译摘要：</strong>目前，绝大多数深度学习的构建模块、技术与架构均建立在实数运算和实数表示之上。然而，近期循环神经网络的相关工作与早期基础理论分析表明，复数不仅具有更丰富的表达能力，还能够促成抗噪声的记忆检索机制。尽管复数具备诸多诱人特性并有望开启全新的神经网络架构，但由于缺乏设计此类模型所需的基础构建模块，复数深度神经网络一直处于边缘地位。在本工作中，我们为复数深度神经网络提供了一整套关键原子组件，并将其应用于卷积前馈网络与卷积长短期记忆网络（Conv-LSTM）。具体而言，我们依托复数卷积，提出了复数批归一化（Complex Batch-Normalization）算法与面向复数神经网络的复数权重初始化策略，并在端到端训练方案中进行了系统实验。结果表明，此类复数模型与对应的实数架构具有强劲竞争力。我们在多项计算机视觉任务、基于 MusicNet 数据集的自动音乐转录任务以及基于 TIMIT 数据集的语音谱预测任务上测试了深度复数模型，并在这些音频相关任务上取得了当时最先进（SOTA）的性能。</p>
+        <div class="en-quote"><strong>English Abstract:</strong><br />At present, the vast majority of building blocks, techniques, and architectures for deep learning are based on real-valued operations and representations. However, recent work on recurrent neural networks and older fundamental theoretical analysis suggests that complex numbers could have a richer representational capacity and could also facilitate noise-robust memory retrieval mechanisms. Despite their attractive properties and potential for opening up entirely new neural architectures, complex-valued deep neural networks have been marginalized due to the absence of the building blocks required to design such models. In this work, we provide the key atomic components for complex-valued deep neural networks and apply them to convolutional feed-forward networks and convolutional LSTMs. More precisely, we rely on complex convolutions and present algorithms for complex batch-normalization, complex weight initialization strategies for complex-valued neural nets and we use them in experiments with end-to-end training schemes. We demonstrate that such complex-valued models are competitive with their real-valued counterparts. We test deep complex models on several computer vision tasks, on music transcription using the MusicNet dataset and on Speech Spectrum Prediction using the TIMIT dataset. We achieve state-of-the-art performance on these audio-related tasks.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 1（Section 3.5 Complex Batch Normalization (p. 5–6)）</strong>
+          <div class="en-quote">To standardize an array of complex numbers to the standard normal complex distribution, it is not sufficient to translate and scale them such that their mean is 0 and their variance 1. This type of normalization does not ensure equal variance in both the real and imaginary components, and the resulting distribution is not guaranteed to be circular; It will be elliptical, potentially with high eccentricity. We instead choose to treat this problem as one of whitening 2D vectors, which implies scaling the data by the square root of their variances along each of the two principal components.</div>
+          <p style="margin: 6px 0;">要将一组复数标准化为标准复正态分布，仅仅通过平移和缩放使其均值为 0、方差为 1 是不够的。这种归一化无法保证实部与虚部具有相等的方差，所得分布也不能保证是圆形的——它会呈椭圆状，甚至可能具有极高的偏心率。相反，我们将该问题视为对二维向量的白化处理，即沿两个主成分方向按各自方差的平方根对数据进行缩放。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Circular / Elliptical with high eccentricity（圆对称 / 高偏心率椭圆）：复平面点云在实虚两轴及对角方向是否各向同性，高偏心率即被压扁成细长椭圆 ｜ Whitening 2D vectors（二维向量白化）：左乘协方差矩阵逆平方根，使两个主轴方差归一且互不相关</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 2（Section 4.1 & 4.2 Experimental Ablations (p. 9–10)）</strong>
+          <div class="en-quote">The Naive variant of the Complex Batch Normalization performed very poorly; In 5 out of 6 experiments, training failed with the appearance of NaNs. By way of contrast, all 6 complex-valued Batch Normalization experiments converged. ... With significantly fewer parameters than its real counterpart, the VGG-based deep complex model, achieves 72.9% average precision which is the state of the art to the best of our knowledge.</div>
+          <p style="margin: 6px 0;">朴素版复数批归一化表现极差：在 6 组实验中有 5 组训练因出现 NaN 而失败。相比之下，全部 6 组（白化版）复数批归一化实验均稳定收敛。……在参数量显著少于对应实数模型（8.8M vs 10.0M）的情况下，基于 VGG 的深度复数模型在 MusicNet 上取得了 72.9% 的平均精度（AP），达到了据我们所知的最佳水平。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Naive variant of CBN (NCBN，朴素复数批归一化)：仅除以标量复标准差（方差平方根）而不消除实虚相关性的简化版归一化 ｜ Average Precision (AP，平均精度)：精确率-召回率曲线下面积，用于多标签检测/转录任务评估</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 3（Appendix 6.4 Computational Complexity and FLOPs (p. 17)）</strong>
+          <div class="en-quote">However, as a complex multiplication is 4 times more expensive than its real counterpart, all complex convolutions are 4 times more expensive as well. ... It is ~265 MFLOPS for the R-valued variant and ~1030 MFLOPS for the C-valued variant of the architecture, approximately quadruple.</div>
+          <p style="margin: 6px 0;">然而，由于一次复数乘法比实数乘法昂贵 4 倍，所有复数卷积的开销同样贵出 4 倍。……（在约 1.7M 参数的 CIFAR/SVHN 架构上）实数版本的单样本推理计算量约为 265 MFLOPS，而复数版本约为 1030 MFLOPS，大致为 4 倍。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：MFLOPS（百万次浮点运算）：衡量单次前向推理的算力硬成本，直接关系到雷达嵌入式 DSP/FPGA 延迟预算</div>
+          
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://arxiv.org/abs/1705.09792" target="_blank" rel="noopener">🔗 打开 arXiv 原文</a>
+           · <a href="https://arxiv.org/pdf/1705.09792.pdf" target="_blank" rel="noopener">📄 PDF</a>
+        </p>
+      </div>
+    </details>
+    
+
+    <section class="card" id="sec-quick">
+      <h2>⚡ 今日前沿速览（2 篇）</h2>
+      
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">雷达与 ISAC 行业标准 / 顶刊专栏</span>
+          <span class="badge badge-gray">IEEE Signal Processing Magazine</span>
+          <span class="badge badge-gray">相关 4/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">IEEE 信号处理学会计算成像与传感标准进展（下）：ISAC 性能指标 P3383 与分布式合成孔径同步 P3343</div>
+        <p style="margin: 4px 0; font-size: 15px;">发表于 IEEE SPM 的标准专栏，系统梳理了 IEEE 合成孔径标准委员会下属两个核心工作组：P3383 聚焦通感一体化（ISAC）如何把「信号/波形设计」与「参数估计器」解耦评估（突破单看 CRLB 或 BER 无法公平对比 OTFS/AFDM 与雷达啁啾波形的僵局）；P3343 聚焦分布式多雷达/声纳节点的时空相干同步，以合成超大虚拟孔径。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>清晰区分了定位（合作设备）与雷达式 ISAC（非合作目标感知）及分布式节点相干成像的工程指标体系，非常适合做论文引言定位与指标设计参考。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://doi.org/10.1109/msp.2026.3680073" target="_blank" rel="noopener">🔗 原文 (2510.04913)</a></div>
+      </div>
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">多模态小目标检测 / 物理可靠性先验</span>
+          <span class="badge badge-gray">arXiv Preprint (cs.CV, 11页)</span>
+          <span class="badge badge-gray">相关 3/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">并非所有特征都需融合：面向可见光-红外微弱小目标检测的物理互补适配器（Phy-Adapter）</div>
+        <p style="margin: 4px 0; font-size: 15px;">针对低照度下可见光噪声反噬红外主干的问题，提出轻量级 Phy-Adapter：用光照图作为空间可靠性先验过滤可见光低信噪区噪声（VSP），并通过热辐射代理重构分离温度与发射率特征（MER），仅将互补材质细节选择性注入红外基础模型，在 FLIR、LLVIP 与 RGBT-Tiny 小目标集上验证（无开源代码）。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>「用物理信噪可靠性先验门控跨模态融合、拒绝把强噪声通道硬拼进主干」的思路可直接迁移到雷达+光电/红外弱小目标联合检测，但属纯视觉预印本且未开源，仅建议借鉴其可靠性门控理念。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2612.28114" target="_blank" rel="noopener">🔗 原文 (2612.28114)</a></div>
+      </div>
+      
+      
+
+      <label class="check-row">
+        <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
+        <span>在手机本地标记本期已精读（提示：电脑端运行「标记今日已读.bat」可同步关闭今晚提醒）</span>
+      </label>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="#sec-focus">⚡<br/>重点</a>
+    <a href="#sec-visual">🧪<br/>仿真</a>
+    <a href="#sec-intuition">⚙️<br/>闭环</a>
+    <a href="#sec-connect">🔬<br/>结合</a>
+    <a href="#sec-formula">📐<br/>公式</a>
+    <a href="#sec-quick">📋<br/>速览</a>
+  </nav>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      document.querySelectorAll('.math-scroll').forEach(function (box) {
+        if (box.scrollWidth > box.clientWidth + 2) {
+          var hint = box.nextElementSibling;
+          if (hint && hint.classList.contains('scroll-hint')) {
+            hint.style.display = 'block';
+          }
+        }
+      });
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+    const key = 'radar_digest_read_2026-12-21';
+    const cb = document.getElementById('localReadCheck');
+    if (localStorage.getItem(key) === '1') cb.checked = true;
+    function saveReadLocal() {
+      localStorage.setItem(key, cb.checked ? '1' : '0');
+    }
+  </script>
+</body>
+</html>
