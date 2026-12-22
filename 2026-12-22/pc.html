@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雷达前沿技术日报｜2026-12-22（电脑精读版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm: #ea580c;
+      --warm-soft: #fff7ed;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --surface: #131a27;
+      --surface-soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm: #f09c5a;
+      --warm-soft: #2a1d14;
+      --green: #58c987;
+      --green-soft: #12281e;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 16px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .layout {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 24px 60px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: 6px 0; }
+    .sidebar a { color: var(--text); display: block; padding: 4px 8px; border-radius: 6px; }
+    .sidebar a:hover { background: var(--surface-soft); text-decoration: none; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero-summary {
+      border-left: 5px solid var(--accent);
+      background: var(--surface);
+    }
+    .hero-summary h1 { margin: 0 0 8px; font-size: 24px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 16px; font-size: 13.5px; color: var(--muted); }
+    .tag {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    h2.sec-title {
+      font-size: 18px;
+      margin: 28px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .callout-blue { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    .callout-warm { background: var(--warm-soft); border-left: 4px solid var(--warm); }
+    .callout-green { background: var(--green-soft); border-left: 4px solid var(--green); }
+    .figure-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    [data-theme="dark"] .figure-box { background: var(--surface-soft); }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
+    [data-theme="dark"] .figure-box img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .figure-caption { font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: left; }
+    .mermaid-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--surface-soft); }
+    .formula-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 18px 0;
+      background: var(--surface-soft);
+    }
+    .formula-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .formula-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .formula-lead {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      margin: 8px 0 12px;
+    }
+    .formula-math {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 20px 24px;
+      border-radius: 10px;
+      overflow-x: auto;
+      text-align: center;
+      margin: 12px 0 14px;
+      font-size: 1.24em;
+      line-height: 1.9;
+    }
+    .formula-math .katex-display { margin: 0.2em 0; }
+    .step-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.85;
+    }
+    .step-badge {
+      flex-shrink: 0;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+    table.symbol-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table.symbol-table th, table.symbol-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.symbol-table th { background: var(--surface-soft); font-weight: 700; }
+    .sym-chip {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 1.06em;
+      white-space: nowrap;
+    }
+    .bilingual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 14px 0;
+    }
+    .lang-pane {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      font-size: 14.5px;
+    }
+    .lang-pane h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
+    }
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+    .takeaway-cell {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .takeaway-cell .tk-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .takeaway-cell.tk-pain .tk-label { color: var(--warm); }
+    .takeaway-cell.tk-gain .tk-label { color: var(--green); }
+    .primer-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .glossary-term {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .glossary-cue {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 3px 8px;
+      display: inline-block;
+    }
+    .demo-card {
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 16px 0 22px;
+      background: var(--surface-soft);
+    }
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .demo-guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0 12px;
+      font-size: 14px;
+    }
+    .demo-guide ol {
+      margin: 4px 0 0;
+      padding-left: 20px;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      display: block;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .vc-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      background: var(--surface-soft);
+    }
+    .vc-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .vc-what {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .vc-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 16px 0 22px;
+    }
+    [data-theme="dark"] .critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .critic-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .critic-origin {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .critic-list {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+    }
+    .critic-list li {
+      margin: 6px 0;
+    }
+    .critic-sub {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .pill-gold {
+      background: var(--warm-soft);
+      color: var(--warm);
+      border: 1px solid var(--warm);
+    }
+    .pill-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .bilingual-grid { grid-template-columns: 1fr; }
+      .takeaway-grid { grid-template-columns: 1fr; }
+      .vc-compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">📡 雷达前沿技术日报</span>
+      <span class="pill">2026-12-22｜电脑精读版</span>
+      <span style="font-size: 13px; color: var(--muted);">预计阅读 14 分钟</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">📚 归档首页</a>
+      <a class="btn" href="../kb.html">🔍 知识库</a>
+      <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>📑 本期精读大纲</h4>
+      <ul>
+        <li><a href="#summary">今日主线概览</a></li>
+        
+        <li><a href="#deep-1">精讲 1：Mamba：基于选择性状态空间的线性时间序列建模基石（含雷达慢时间门控与复数 I/Q 边界实测）</a></li>
+        
+        <li><a href="#takeaway-1">↳ 30秒先抓重点</a></li>
+        
+        
+        <li><a href="#critic-1">↳ 🌶️ 二审挑刺泼冷水</a></li>
+        
+        
+        <li><a href="#primer-1">↳ 零基础场景补课</a></li>
+        
+        <li><a href="#visual-1">↳ 交互仿真与图解</a></li>
+        
+        <li><a href="#value-1">↳ 拿到怎么用（闭环）</a></li>
+        
+        <li><a href="#intuition-1">↳ 深入机理直觉</a></li>
+        <li><a href="#example-1">↳ 对照小算例</a></li>
+        <li><a href="#connect-1">↳ 雷达研究结合点</a></li>
+        <li><a href="#formula-1">↳ 公式与符号拆解</a></li>
+        <li><a href="#translate-1">↳ 中英对照翻译</a></li>
+        
+        <li><a href="#quick-reads">前沿速览（0 篇）</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <section class="card hero-summary" id="summary">
+        <h1>经典基石补课：Mamba 选择性状态空间机理、雷达慢时间门控仿真与复数 I/Q 边界实测</h1>
+        <div class="meta-row">
+          <span>📅 日期：2026-12-22</span>
+          <span>🧠 深度精讲：1 篇</span>
+          <span>⚡ 前沿速览：0 篇</span>
+        </div>
+      </section>
+
+      
+      <article class="card" id="deep-1">
+        <div class="meta-row">
+          <span class="pill">深度精讲 1</span>
+          
+          <span class="pill pill-gold">🏛️ 经典基石补课</span>
+          
+          
+          <span class="pill">🏆 COLM / Foundational Selective SSM (Mamba)</span>
+          
+          
+          <span class="pill pill-green">💻 含开源代码</span>
+          
+          <span class="tag">相关度 ★★★★☆</span>
+          <span class="tag">重要性 ★★★★★</span>
+          
+          <span class="tag">状态空间模型</span>
+          
+          <span class="tag">Mamba</span>
+          
+          <span class="tag">线性长序列</span>
+          
+          <span class="tag">雷达多帧积累</span>
+          
+          <span class="tag">经典基石</span>
+          
+        </div>
+
+        <h1 style="margin: 6px 0 4px; font-size: 24px;">Mamba：基于选择性状态空间的线性时间序列建模基石（含雷达慢时间门控与复数 I/Q 边界实测）</h1>
+        <p style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</p>
+        <div class="meta-row">
+          <span>👤 Albert Gu, Tri Dao</span>
+          <span>🗓️ 2023-12-01</span>
+          <a href="https://arxiv.org/abs/2312.00752" target="_blank" rel="noopener">🔗 原文链接</a>
+          
+          <a href="https://arxiv.org/pdf/2312.00752.pdf" target="_blank" rel="noopener">📄 PDF 下载</a>
+          
+        </div>
+
+        <div class="callout callout-blue">
+          <strong>🎯 为什么今天精讲这篇：</strong>今日新抓预印本（15 篇）均为纯大模型对齐、视频生成或纯数学跑题文，按「宁缺毋滥」铁律触发经典基石池补位，精讲现代线性序列架构基石 Mamba（Gu & Dao, 36 页，开源官方 CUDA 实现）。它把经典状态空间滤波（类似卡尔曼滤波的连续递推）升级为「按输入内容动态开关记忆阀门」的选择性机制，已成为多帧雷达检测前跟踪（TBD）、SAR 图像扫描与长脉冲序列建模的热门骨干；但论文自己也坦诚在平滑连续波形上存在「无免费午餐」短板，今天用 PyTorch 真实仿真把它的红利与雷达落地死穴一次讲透。
+        </div>
+
+        
+        <h2 class="sec-title" id="takeaway-1">⚡ 30 秒先抓重点（因果一眼看懂）</h2>
+        <div class="takeaway-grid">
+          <div class="takeaway-cell tk-pain">
+            <span class="tk-label">1. 老方法卡在哪里（痛点现场）</span>
+            <div>传统自注意力算长序列算力和显存二次爆炸；而老状态空间滤波参数全程锁死，没法按内容挡掉强杂波或遇界清零。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">2. 这篇加了什么关键动作（核心加料）</span>
+            <div>把离散时间步长与读写权重改成由当前输入动态生成的「智能阀门」，并配合显卡片上高速缓存融合扫描实现线性加速。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">3. 拿到输出后下游怎么用</span>
+            <div>给多帧雷达弱目标检测装上「内容门控」：噪声空帧锁住记忆、强杂波尖峰关门拒收、航迹切换瞬间清零，且推理显存恒定不涨。</div>
+          </div>
+          <div class="takeaway-cell tk-gain">
+            <span class="tk-label">4. 最终换来的直观收益</span>
+            <div>长序列外推与流式显存优势巨大，但在短序列伪装杂波或原始带相位平滑正弦波上不占优，弱于复数线性模型与相干频谱积累。</div>
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="critic-1">🌶️ 独立二审挑刺与工程冷水（Red-Team Review）</h2>
+        <div class="critic-box">
+          <div class="critic-head">
+            <span class="critic-badge">审稿定性：经典基石（雷达跨界强前提）</span>
+            <span class="critic-origin">📋 刊物与成色：COLM 2024 / arXiv v2 (36页) · CMU & Princeton · 含官方开源 CUDA 代码（非雷达原生论文）</span>
+          </div>
+          <div><strong>⚠️ 致命局限与审稿人拷问：</strong></div>
+          <ul class="critic-list">
+            
+            <li>硬伤1（非雷达原生实数纯衰减极点，直接吃原始复数 I/Q 回波天然处于物理劣势）：论文默认采用实数对角矩阵 $A_n = -(n+1)$（仅有纯实数指数衰减极点、缺乏复数载波旋转振荡能力），全部实验集中在文本、DNA 与 8-bit 量化音频，零实测雷达回波验证。原论文 Section 5 与附录 Fig. 10 亦坦承，在均匀采样的平滑连续波形上，S6 选择性与实数参数化均逊于复数 LTI-S4；本期实验 2 进一步证实，在原始复数 I/Q 多普勒正弦一步预测上，论文默认实数 Mamba-S6（0 dB MSE=0.2748）既不如复数 LTI-S4（0.2541），更被非学习的经典相干 FFT（0.0578）甩开近 5 倍。跳过脉冲压缩与相干多普勒处理而拿原版实数 Mamba 硬啃原始 I/Q，只会白白丧失相干积累增益。</li>
+            
+            <li>硬伤2（固定容量隐状态存在不可逆「状态投毒」，低可分度重尾海杂波下反被全历史注意力反杀）：Mamba 靠固定尺寸 $(D_{\mathrm{inner}}, N)$ 隐状态压缩历史换取 $O(1)$ 推理显存，代价是单帧输入门控一旦误判，虚假强回波能量就会不可逆地写入状态且无法回溯原始帧纠偏。真实海面低形状参数 K-分布重尾海尖峰常持续多帧且多普勒展宽与慢速弱目标高度重叠，单帧特征难以可靠区分敌我；本期实验 1 压测已铁证，当特征可分度 $q$ 从 $1.35$ 跌至 $0.55 \to 0.00$，Mamba-S6 检测率从 $97.20\%$ 暴跌至 $62.73\% \to 24.43\%$，在 $q \le 0.90$ 全程落后于无损保留历史 KV 的短序列 Causal Attention（$92.03\% \to 38.17\%$），且网络本身不含恒虚警（CFAR）闭环门限控制。</li>
+            
+            <li>硬伤3（短 CPI 场景无算力红利，4~5 倍吞吐强绑定 GPU 片上 SRAM 融合 CUDA 核，难以直落雷达 FPGA/DSP）：常规脉冲多普勒雷达单 CPI 慢时间脉冲常仅 $L=32\sim 256$、多帧 TBD 窗口亦常仅数十帧，远低于论文 Section 4.5 在 A100 上反超 FlashAttention-2 的长度拐点（$L \approx 2048$），短序列下其低算术强度反而吃不满 GPU Tensor Core。更致命的是，论文 20~40 倍扫描加速强依赖针对 NVIDIA GPU 显存层级手写的片上 SRAM 融合并行扫描 CUDA 核（且递推状态需保持 FP32 防数值漂移）；一旦移植至机载/舰载雷达 FPGA 或嵌入式 DSP，逐通道动态 $\exp(\Delta_t A)$ 指数离散化、定点量化误差累积与前缀扫描流水线会带来远高于标准 1D 卷积/FFT 的硬件资源与毫秒级延迟负担。</li>
+            
+            <li>硬伤4（一维因果扫描天然割裂 2D 距离-多普勒空间邻域，且纯数据驱动门控缺少跨海况抗偏移护栏）：原生 Mamba-S6 是严格一维因果算子，直接展平二维距离-多普勒（RD）谱或 SAR 切片会破坏距离/多普勒双向局部结构（若改成 4 向/双向扫描则状态与开销成倍膨胀）；同时输入门控投影 $(s_\Delta, s_B, s_C)$ 完全依赖逐帧精细真值监督学习，面对真实海况突变、脉冲重复频率（PRF）切换或未见强杂波边缘时缺乏物理不变性约束，极易出现门控分布漂移。</li>
+            
+          </ul>
+          <div class="critic-sub">
+            <strong>🧪 仿真诚实度审计：</strong>经逐行审计 sim.py 源码，本期三组仿真均为真实 PyTorch CPU 训练与精确解析/FFT 计算，无硬编码假曲线也未恶意劣化基线（最优固定指数滤波经 72 组网格搜索选取，LTI-S4 与 Causal Attention 参数量均高于 Mamba-S6，且 Causal Attention 在 $L=48$ 同分布与 $q \le 0.90$ 伪装压测中均反超 Mamba-S6，经典相干 FFT 与复数 LTI-S4 在复数 I/Q 实验中亦诚实压制实数 Mamba-S6）。但须向读者透明交底四项理想化简化：(1) 实验 1 将雷达帧抽象为预提取的 3 维高斯特征通道 $[a_t, c_t, r_t]$ 并提供干净显式的边界脉冲 $r_t=1$，未模拟真实重尾非平稳 K-分布海杂波、目标跨距离门走动（RCM）与无先验提示的航迹机动；(2) 仿真中的 Mamba-S6 仅隔离实现了核心 S6 选择性状态层（直接投影 3 维输入，省去完整 Mamba 块的 1D 因果卷积、通道扩展与 SwiGLU 门控分支），且 Causal Attention 采用绝对位置编码（复现论文 Table 11 的 MHA-Abs，未对比 RoPE/ALiBi）；(3) 实验 2 仅模拟复高斯白噪中的单频理想点正弦波，复数 LTI-S4 的虚部极点 $\omega_n$ 初始化覆盖了目标多普勒通带 $[0.5, 2.3]$ 且 $\overline{B}$ 采用欧拉近似而非精确 ZOH；(4) 实验 3 的 0.891 MB 状态显存按全 FP16 解析估算（官方 CUDA 核通常以 FP32 维护递推状态防溢出，实际状态显存约为 1.64 MB），且理论 FLOPs 比值未计入短序列下 GPU Tensor Core 利用率差异。
+          </div>
+          <div class="critic-sub">
+            <strong>🎯 极简行动指南（白嫖 vs 避坑）：</strong>读这篇只该白嫖它【用输入依赖动态步长 $\Delta_t$ 与读写投影 $(B_t, C_t)$ 给低维状态空间滤波装上「内容门控 + 边界重置」开关】的底层思路（放在脉冲压缩/相干多普勒前端之后做长时多帧 TBD 关联），千万别照搬它的【默认实数纯衰减极点去硬啃原始雷达复数 I/Q 连续波形】，也别在常规短 CPI（$L \le 256$）或毫秒级雷达 FPGA/DSP 板卡上盲目照搬【强绑定 GPU SRAM 融合 CUDA 核的线性加速假设与不可逆压缩状态】。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="primer-1">🛰️ 零基础场景补课：先看懂现场：雷达连续盯几十上百帧时，算法怎么「记住真弱目标、忘掉假杂波」？</h2>
+        <div class="primer-box">
+          
+          <p style="margin: 0 0 10px;">想象一部对海警戒雷达每隔几毫秒发出一串电磁脉冲：接收机先把回波解调成保留完整幅度与相位的两路复数波形——工程上叫「复数 I/Q 回波」（同相路 I 和正交路 Q 拼成一个复数），再在一小段连续脉冲里做「相干 FFT（快速傅里叶频谱积累）」，把运动目标稳定的多普勒相位对齐叠加，从而在强噪声里初步抠出距离-速度二维网格图。接着，雷达把同一个距离-速度格子在不同时刻（每隔一帧）的响应排成一条时间长队（叫「慢时间序列」）。真实海面非常恶劣：一架隐身低慢小目标或微弱船只，受海浪遮挡和姿态起伏影响，并不是每帧都亮，而是隔 4~10 帧才微弱地闪现一次；与此同时，海面碎浪尖峰会随机炸出比弱目标高出两三倍的虚假强回波。此外，当相控阵雷达突然把波束切到下一个空域或换盯另一条航迹时，前面攒下的历史必须立刻清空，否则旧目标的「影子」会串进新空域变成假警。</p>
+          
+          <p style="margin: 0 0 10px;">面对这条长长的回波流水线，深度学习之前只有两条尴尬的老路：第一条路是 Transformer 自注意力——它像个「过目不忘但极度费纸的抄写员」，把过去每一帧的原稿全存在显存小本本（KV-Cache）里，每来一帧就翻遍所有旧账，序列一拉长到几千上万帧，计算量按长度平方爆炸、显存直接撑爆；第二条路是传统线性时不变状态空间模型（LTI-S4）或固定指数滤波——它像个「死板水桶」，无论这一帧进来的是真目标还是海浪尖峰，都按固定死比例倒进桶里、按固定死速度漏水，结果要么漏得太快记不住弱目标，要么把强海杂波尖峰一股脑灌进桶里炸出虚警。</p>
+          
+          <p style="margin: 0 0 10px;">Mamba 干的最核心一件事，就是给这只「恒定容量的记忆水桶」装上了一套「看内容自动开合的智能水龙头」（动态步长 $\Delta_t$ 与写入闸门 $B_t$）：看到无回波的纯噪声空帧，把水龙头拧小到接近 0（保鲜盒模式，原封不动留住弱目标记忆）；看到突发海杂波尖峰，压住写入阀防止脏水污染桶内状态；看到波束切换边界，把阀门猛地拧大，一瞬间冲刷掉旧水重新接新水。全程只维护一只固定大小的「水桶」，所以不管雷达连续扫 100 帧还是 10 万帧，单步推理显存与耗时始终恒定不变。</p>
+          
+          
+          <div class="glossary-grid">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">隐状态水桶（Latent State $h_t$）</div>
+              <div>把过去所有历史回波浓缩进一个固定尺寸的小向量，不用像注意力机制那样把每帧历史原样堆在显存里。</div>
+              
+              <div class="glossary-cue">👀 对应下方实验台阶段 A 第③面板中随帧平滑累积的蓝色置信度曲线，以及阶段 B2 中拉长序列后始终横平的绿色显存条。</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">线性时不变（LTI / 固定门控）</div>
+              <div>衰减速度和写入比例全程焊死不变，对真弱目标、噪声空帧和强海杂波尖峰一视同仁。</div>
+              
+              <div class="glossary-cue">👀 对应阶段 A 第②面板中一成不变的橙色水平虚线，以及第③面板里被红色尖峰反复顶高的橙色虚线输出。</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">选择性步长阀门（Selective $\Delta_t$）</div>
+              <div>由当前帧内容动态决定的「时间快慢旋钮」：$\Delta_t$ 极小时忽略当前帧、牢记过去；$\Delta_t$ 较大时快速冲刷旧状态、重新接纳新上下文。</div>
+              
+              <div class="glossary-cue">👀 对应阶段 A 第②面板中随回波事件动态起伏的蓝色通道平均保留率曲线 $\overline{A}_t = \exp(\Delta_t A)$：在边界帧 $t=24$ 处它由约 $0.78$ 下探至约 $0.53\sim 0.56$，配合读写门控将第③面板的目标置信度从约 $0.99$ 瞬间清零至约 $0.01$。</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">硬件感知融合扫描（SRAM Fused Scan）</div>
+              <div>把展开后的庞大隐状态留在显卡极速片上小缓存（SRAM）里算完再写回主显存（HBM），避免频繁搬运把显存带宽堵死。</div>
+              
+              <div class="glossary-cue">👀 对应阶段 B2 画布底部「朴素扫描（紫）vs SRAM 融合（蓝）」的 HBM 读写量对比，访存直接压低约 $N \approx 16$ 倍。</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">复数 I/Q 回波与相干 FFT</div>
+              <div>复数 I/Q 是雷达接收机保留完整幅度和相位的同相/正交两路原始波形；相干 FFT 则是利用相位连续性把多脉冲微弱回波按速度频率对齐叠加的经典物理工具。</div>
+              
+              <div class="glossary-cue">👀 对应阶段 B3 画布中的绿色星号基准线（经典相干 FFT）与浅蓝实线（复数 LTI-S4），直观展示平滑复数正弦波上为何不宜直接套用实数 Mamba。</div>
+              
+            </div>
+            
+          </div>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="visual-1">🧪 动手看懂：交互仿真演示与原理图解</h2>
+        
+        <div class="demo-card">
+          <div class="demo-head">
+            <div>
+              <span class="pill">机理实验台 / 诚实边界对比</span>
+              <strong style="font-size: 16.5px; margin-left: 8px;">Mamba (S6) 选择性门控机理、长序列算力与复数 I/Q 边界两阶段交互实验台</strong>
+            </div>
+            <a class="btn" href="demos/mamba_ssm_lab.html" target="_blank" rel="noopener">⛶ 新窗口全屏演练</a>
+          </div>
+          <div style="font-size: 14.5px; color: var(--muted);">全部曲线与轨迹均由 sim.py 在 PyTorch 上对四类同预算模型真实训练产出（非硬编码假数据）。先在阶段 A 逐帧透视 $\Delta_t$ 阀门如何挡尖峰、过空帧、遇界清零，再到阶段 B 亲手拉动滑块验证长度外推红利、显存算力拐点，以及伪装杂波与原始复数 I/Q 正弦波上的两处真实翻车边界。</div>
+          <div class="demo-guide">
+            <strong>👀 推荐按这几步观察：</strong>
+            <ol>
+              
+              <li>第 1 步（阶段 A）：在「场景1：弱目标+强尖峰」点【播放逐帧扫描】，盯住第②面板的蓝色保留率 $\overline{A}_t$ 与橙色 LTI 僵硬直线，再拖动门限滑块 $\gamma$ 观察前半段 4 次强尖峰下谁疯狂报虚警。</li>
+              
+              <li>第 2 步（阶段 A）：切到「场景2：驻留边界防串味」并拖到 $t=24$ 边界帧，观察 Mamba 拉高 $\Delta_t$ 下压保留率并瞬间清零第③面板置信度；再切到「场景3：伪装尖峰失效边界」，亲眼看当杂波特征酷似目标时 Mamba 同样会误门控。</li>
+              
+              <li>第 3 步（阶段 B1 & B2）：拖动外推长度 $L$（$48 \to 384$）看 Causal Attention 掉分而 Mamba 保持 $99.1\%$ 检测率；把可分度 $q$ 拖到 $0.00$ 看未压缩 KV-Cache 的 Attention 反超 Mamba；在 B2 拖动 $L$ 对比短序列（$<2\text{K}$）与长序列（$\ge 8\text{K}$）的算力与显存收益。</li>
+              
+              <li>第 4 步（阶段 B3）：拖动复数 I/Q 信噪比滑块（$-6\text{ dB} \to +6\text{ dB}$），直观看清论文默认实数 Mamba-S6 在平滑复数正弦回波上为何逊于经典相干 FFT 与中/高 SNR 复数 LTI-S4。</li>
+              
+            </ol>
+          </div>
+          <iframe
+            class="demo-frame"
+            data-demo-id="mamba_ssm_lab"
+            src="demos/mamba_ssm_lab.html"
+            title="Mamba (S6) 选择性门控机理、长序列算力与复数 I/Q 边界两阶段交互实验台"
+            style="height: 680px;"
+            loading="eager"
+          ></iframe>
+        </div>
+        
+
+        
+        <div class="figure-box">
+          <img src="figures/sim_selective_gate_tbd.png" alt="Python 数值仿真：雷达慢时间多帧积累、零重训外推与双面诚实压力测试（PyTorch 真实训练）" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 1｜Python 数值仿真：雷达慢时间多帧积累、零重训外推与双面诚实压力测试（PyTorch 真实训练）：</strong>在同数据集同优化器下训练 4 类模型（最优固定指数滤波 3 参、LTI-S4 253 参、Causal Attention 1309 参、Mamba-S6 193 参）：(a) 强海杂波尖峰下 Mamba-S6 保持近零虚警并稳步积累变间隔弱目标；(b) 零重训外推至 $L=384$（8 倍训练长度）时，Mamba-S6 检测率维持 $99.10\%$（$P_{\mathrm{fa}}=5\%$），而绝对位置编码 Causal Attention 由 $97.17\%$ 骤降至 $54.19\%$；(c) 当海杂波局部特征伪装逼近目标（$q$ 从 $1.35$ 降至 $0.00$），Mamba-S6 检测率回落至 $24.43\%$，反而低于保留全量无损历史 KV 的短序列 Attention（$38.17\%$）；(d) 原始平滑复数 I/Q 多普勒正弦一步预测上，经典相干 FFT（MSE $0.0182\sim 0.4003$）大幅领先所有神经 SSM，且在 $-3\sim +6\text{ dB}$ 下复数 LTI-S4 均优于论文默认实数 Mamba-S6。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/sim_complexity_memory.png" alt="Python 数值仿真：Attention $O(L^2)$ vs Mamba $O(L)$ 计算量、恒定隐状态显存与 SRAM 融合减带宽解析" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 2｜Python 数值仿真：Attention $O(L^2)$ vs Mamba $O(L)$ 计算量、恒定隐状态显存与 SRAM 融合减带宽解析：</strong>按 $D=512$、扩展比 $E=2$（$D_{\mathrm{inner}}=1024$）、状态维数 $N=16$、24 层 FP16 精确解析计算：(a) 随着脉冲/多帧序列长度 $L$ 从 $128$ 增至 $65536$，自注意力单层核心计算量按 $O(L^2 D)$ 呈二次爆炸（$L=16384$ 时达 $549.76$ GFLOPs），而 Mamba 选择性扫描仅线性增长至 $1.61$ GFLOPs（论文 Section 4.5 在 A100 实测超过 $L\approx 2\text{K}$ 后反超 FlashAttention-2）；(b) 24 层流式推理中 Transformer KV-Cache 随 $L$ 飙升至 $768$ MB（$L=16384$），Mamba 隐状态按全 FP16 估算始终恒定在 $0.891$ MB（官方 FP32 状态实操约 $1.64$ MB），且片上 SRAM 融合扫描将单层 HBM 访存量相对朴素扫描压缩约 16 倍。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/fig_paper_table7_ablation.png" alt="原论文 Table 7 消融实测：开启不同选择性参数对语言建模困惑度的影响（越低越好）" />
+          <div class="figure-caption">
+            
+            <strong>图 3｜原论文 Table 7 消融实测：开启不同选择性参数对语言建模困惑度的影响（越低越好）：</strong>数据严格摘自原论文第 16 页 Table 7（370M 规模模型，状态维数 $N=16$）。可见单独开启 $\Delta$ 选择性收益最大（困惑度由 $10.93$ 降至 $9.81$），印证 Theorem 1 中 $\Delta$ 充当广义遗忘/更新门的主导作用；而 $\Delta$、$B$、$C$ 三者同时选择性协同后进一步降至 $8.71$。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="value-1">⚙️ 核心闭环：为什么加它？拿到之后到底怎么用？</h2>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作一：把选择性阀门 $(\Delta_t, B_t, C_t)$ 接到多帧弱目标积累（TBD）与抗杂波尖峰链路</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>对每一帧雷达距离-多普勒（RD）特征向量 $x_t$，网络不再用固定衰减率，而是实时算出当前帧的记忆保留率 $\overline{A}_t = \exp(\Delta_t A)$ 与写入权重 $\overline{B}_t$，并输出压缩后的多帧累积特征 $y_t$。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>固定参数指数平滑或 LTI-S4 面临两难：衰减设慢了，海面碎浪尖峰和旧航迹余辉会冲进状态引发大片虚警（仿真 $L=48$ 跨界串味 MSE=$0.1532$、$P_d$ 仅 $66.68\%$）；衰减设快了，弱目标隔几帧没回波就被遗忘漏检。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>在每个候选距离-多普勒单元的时间轴上运行选择性扫描：前端先提取幅值与局部帧间多普勒一致性送入 $s_\Delta(x_t)$、$s_B(x_t)$，噪声空帧自动输出小 $\Delta_t$ 锁死记忆，宽带杂波尖峰压低写入门，波束驻留边界触发大 $\Delta_t$ 冲刷旧状态，最后将输出 $y_t$ 送入恒虚警门限判决。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>在特征具备可分性（$q=1.35$）的仿真基准中，Mamba-S6 仅用 193 参数就在 $P_{\mathrm{fa}}=5\%$ 下将多帧检测率从 LTI-S4 的 $66.68\%$ 提至 $96.34\%$，跨界串味误差压低 $58\%$（$0.1532\to 0.0645$），且零重训外推到 8 倍序列长度（$L=384$）仍稳守 $99.10\%$。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作二：用 $O(1)$ 恒定隐状态替代 KV-Cache，支撑长时多帧流式雷达实时推流</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>推理阶段每层只需维护一个尺寸固定为 $(D_{\mathrm{inner}}, N)$ 的递归隐状态矩阵 $h_t$（外加极短的局部 1D 卷积缓存），完全抛弃随时间无限膨胀的 KV-Cache。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>若把长时多帧雷达回波或大尺寸 SAR 切片拉平喂给标准 Transformer，每新来一帧都要重算与全部历史帧的注意力，显存随监测时长线性暴涨、算力按平方爆炸，部署在长驻留监控或低算力边缘机上极易 OOM 崩溃。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>训练阶段在 GPU 上利用片上 SRAM 融合并行扫描（Parallel Scan）高效吞下数千至数万长度序列；在线实时监测部署时直接切到单步递推模式 $h_t = \overline{A}_t h_{t-1} + \overline{B}_t x_t$，每来一帧新 CPI 原地覆写固定显存块并即时吐出检测分数。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>按论文 24 层典型配置解析，$L=16384$ 时单路流式推理常驻状态显存从 Transformer KV-Cache 的 $768$ MB 骤降至全 FP16 估算的恒定 $0.891$ MB（压缩约 862 倍）；论文在 A100 实测超过 $L\approx 2\text{K}$ 序列后扫描速度反超 FlashAttention-2，吞吐提升 $4\sim 5$ 倍。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作三（避坑架构）：遵循「无免费午餐」法则，前端保留相干/复数 LTI，后端再用 Mamba-S6</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>看清原论文 Section 5 与附录 Fig.10 的核心实证——默认实数对角 Mamba-S6 只有纯衰减实极点（$A_n = -(n+1)$），擅长「离散/特征级内容筛选」，却不擅长直接拟合原始平滑连续振荡波（如原始复数 I/Q 多普勒正弦）。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>如果盲目把 Mamba 当万能神器直接套在原始雷达基带复数 I/Q 慢时间采样上替代匹配滤波/多普勒 FFT 或复数滤波器，既丢了物理相干积累增益，又难以精确追踪载波旋转相位（仿真 $0\text{ dB}$ 下实数 Mamba-S6 预测 MSE=$0.2748$，差于复数 LTI-S4 的 $0.2541$，更远逊于经典相干 FFT 的 $0.0578$）。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>采用「物理前端 + 选择性后端」混合管线：底层原始 I/Q 波形坚持由脉冲压缩、相干多普勒 FFT（MTD）或复数 LTI-S4 负责完成能量相干积累与去噪，把连续信号压缩为高信噪比的 RD 特征 Token 序列后，再在高层多帧关联与杂波抑制阶段接入 Mamba-S6。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>既守住雷达前端的相干积累物理上限（避免实数衰减极点毁掉相位信息），又在中高层多帧时序上吃满 Mamba 的内容门控与线性长序列红利。</div>
+        </div>
+        
+        
+
+        <h2 class="sec-title" id="intuition-1">💡 深入机理直觉与架构流图</h2>
+        
+        <p>要真正吃透 Mamba，必须先跳出「RNN 和 Transformer 谁更强」的表面口水战，抓住论文 Section 3.1 提出的第一性原理：「一切序列建模的本质，都是在做上下文状态压缩」。Transformer 为什么强又慢？因为它根本不做压缩——把历史上看过的每一个 Token 原封不动存入 KV-Cache，推理时随查随取，所以表现力近乎无损，但代价是训练复杂度 $O(L^2)$、推理每步必须搬运全部历史显存。相反，经典循环网络和此前所有结构化状态空间模型（S4、H3、Hyena、RWKV）为什么快却在离散推理任务上干不过注意力？因为它们把状态压进了有限向量，却为了能用快速全局卷积（FFT）加速而被迫锁死成「线性时不变（LTI）系统」——递推矩阵 $\overline{\mathbf{A}}, \overline{\mathbf{B}}$ 对每一个时间步完全一样，导致模型只能按固定节拍机械记忆，根本看不懂当前输入是关键信号还是垃圾填充噪点。</p>
+        
+        <p>Mamba 给出的破局动作出人意料地简洁（Algorithm 2，作者称为 S6）：只保留对角衰减基矩阵 $\mathbf{A}$ 为静态参数，而把离散化步长 $\Delta_t$、输入映射 $\mathbf{B}_t$ 和输出读出 $\mathbf{C}_t$ 全部改造成当前输入 $x_t$ 的线性投影函数。论文 Theorem 1 进一步证明了一个极富启发性的数学等价：当状态维度退化为 $N=1$、$A=-1, B=1$ 时，对连续方程做零阶保持（ZOH）离散化并配 $\tau_\Delta = \mathrm{softplus}$，选择性 SSM 会严格退化为经典门控循环单元 $h_t = (1-g_t)h_{t-1} + g_t x_t$，其中步长 $\Delta_t$ 本质上就是广义遗忘/更新门！这一下子赋予了 $\Delta_t$ 清晰的物理直觉：$\Delta_t \to 0$ 表示当前时间步被「快进跳过」，旧状态完好封存（过滤噪声空帧与杂波尖峰）；$\Delta_t \to \infty$ 表示系统长时间停留在当前帧，旧状态彻底衰减清零（实现航迹/文档边界重置）。</p>
+        
+        <p>但一旦 $\Delta_t, \mathbf{B}_t, \mathbf{C}_t$ 随时间变化，卷积核不再固定，原先靠 FFT 全局卷积加速的路瞬间断了！如果老老实实把尺寸高达 $(B, L, D, N)$ 的离散化张量和中间隐状态写进 GPU 主显存（HBM），显存带宽会被瞬间堵死，比朴素循环还慢。Tri Dao 把他在 FlashAttention 里炉火纯青的「硬件感知 IO 优化」搬了过来：既然瓶颈在 HBM 带宽而非算力，干脆写一个融合 CUDA 核，只把紧凑参数 $(\Delta, \mathbf{A}, \mathbf{B}, \mathbf{C})$ 读进速度高出数量级的片上 SRAM，在 SRAM 内部当场完成离散化与并行前缀扫描（Blelloch Parallel Scan），只把最终输出 $y$（尺寸 $(B, L, D)$）写回 HBM，反向传播时不存中间状态而是现场重算（Recomputation）。正是「内容选择性（S6）」与「SRAM 融合并行扫描」这一软一硬双轮驱动，让 Mamba 成为首个在语言、基因组与语音长序列上以线性复杂度正面抗衡 Transformer 的架构——同时论文也在 Section 5 保持了难得的学术诚实：这种为离散信息筛选而生的选择性偏置，并不免费，面对平滑均匀采样的连续信号（如原始音频/雷达基带波形），底层反而更适合复数 LTI 偏置。</p>
+        
+        <ul>
+          
+          <li>选择性状态空间（S6，Algorithm 2）：令离散步长 $\Delta_t$ 与投影矩阵 $B_t, C_t$ 成为输入 $x_t$ 的函数，打破 S4 的线性时不变（LTI）枷锁，在 Selective Copying 任务上将准确率从无门控 S4 的 $18.3\%$ 拉升至 $97.0\%$（配 Mamba 块达 $99.8\%$）。</li>
+          
+          <li>连续离散化与 RNN 门控的理论统一（Theorem 1）：严格证明 ZOH 离散化在 $N=1, A=-1, B=1$ 条件下等价于经典门控递推 $h_t = (1-g_t) h_{t-1} + g_t x_t$，且 Table 7 消融证实 $\Delta$ 是最关键的选择性参数（单独开启使困惑度从 $10.93$ 降至 $9.81$，三者协同降至 $8.71$）。</li>
+          
+          <li>硬件感知片上 SRAM 融合并行扫描（Section 3.3）：不在 HBM 显式物化 $(B, L, D, N)$ 隐状态，结合核融合、并行前缀扫描与反向重算，在 A100 上比未融合 PyTorch 标准并行扫描快 $20\sim 40$ 倍，超过 $L \approx 2\text{K}$ 后反超 FlashAttention-2，推理吞吐达同规模 Transformer 的 $4\sim 5$ 倍。</li>
+          
+          <li>极简同构 Mamba 块与诚实的连续-离散边界披露：融合 H3 与 SwiGLU 门控 MLP 取消独立注意力/MLP 交替堆叠；同时在附录 Fig.10（YouTubeMix 16 kHz 音频）中诚实披露，贴近原始平滑连续波形的外层更适合复数 LTI-S4 而非实数 S6。</li>
+          
+        </ul>
+        <div class="mermaid-box">
+          <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
+          <pre class="mermaid">flowchart LR
+  A["雷达多帧序列 x_t (B, L, D)"] --> B["线性扩展与局部 1D 卷积"]
+  B --> C["内容投影 s_Delta / s_B / s_C"]
+  C --> D["片上 SRAM ZOH 离散化 (A_bar_t, B_bar_t)"]
+  D --> E["并行前缀扫描递推 h_t (恒定状态 DN)"]
+  E --> F["SiLU 门控支路相乘并输出投影"]
+  F --> G["下游应用: TBD 积累 / 杂波免疫 / 恒虚警判决"]</pre>
+        </div>
+
+        <h2 class="sec-title" id="example-1">🧮 对照小算例（同一组数字跑两遍）</h2>
+        <div class="callout callout-warm">
+          <h3 style="margin-top: 0;">对照小算例：同一组 4 帧雷达回波跑两遍（固定 LTI 炸虚警串味 vs Mamba 动态 $\Delta_t$ 稳抓弱目标）</h3>
+          <p><strong>场景设定：</strong>套用论文 Theorem 1 的最简标量情况（$N=1, A=-1, B=1, C=1$，初始隐状态 $h_0=0$），精确 ZOH 离散化给出记忆保留率 $\overline{A}_t = e^{-\Delta_t}$ 与写入增益 $\overline{B}_t = 1 - e^{-\Delta_t}$，递推式为 $h_t = e^{-\Delta_t} h_{t-1} + (1 - e^{-\Delta_t}) x_t$。假设连续 4 帧慢时间输入幅值为 $x = [1.0, 0.0, 3.0, 0.0]$：其中 $t=1$ 为相干弱目标回波（$x_1=1.0$），$t=2$ 为纯噪声空帧（$x_2=0.0$），$t=3$ 为突发强海杂波宽带尖峰（$x_3=3.0$，幅值是目标 3 倍但相位不相干），$t=4$ 为波束切换到无目标新空域的边界帧（$x_4=0.0$）。以下均按所示小数逐步四舍五入，方便直接用计算器逐项核对。</p>
+          <div class="step-list">
+            
+            <div class="step-card">
+              <span class="step-badge">Step 1</span>
+              <div style="flex: 1;">第 1 步（老方法 LTI-S4，固定 $\Delta = 0.50$）：每帧保留率锁死为 $\overline{A} = e^{-0.50} \approx 0.6065$，写入增益锁死为 $\overline{B} = 1 - 0.6065 = 0.3935$。逐帧递推：$t=1$ 得 $h_1 = 0.6065 \times 0 + 0.3935 \times 1.0 = 0.3935$；$t=2$ 空帧立刻衰减为 $h_2 = 0.6065 \times 0.3935 \approx 0.2387$（弱目标能量几乎掉一半）。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 2</span>
+              <div style="flex: 1;">第 2 步（老方法在 $t=3, 4$ 彻底翻车）：$t=3$ 海杂波尖峰 $x_3=3.0$ 撞上来，LTI 无法关门，算出 $h_3 = 0.6065 \times 0.2387 + 0.3935 \times 3.0 \approx 0.1448 + 1.1805 = 1.3253$（瞬间冲高至真目标的 $3.4$ 倍，炸出强虚警）；$t=4$ 切到空的新空域后，旧尖峰仍残留 $h_4 = 0.6065 \times 1.3253 \approx 0.8038$，严重跨界串味！</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 3</span>
+              <div style="flex: 1;">第 3 步（新方法 Mamba-S6，内容动态输出 $\Delta_t$）：$t=1$ 识别到相干弱目标，开中门 $\Delta_1=1.0$（$\overline{A}_1 = e^{-1.0} \approx 0.3679$，$\overline{B}_1 \approx 0.6321$），写入 $h_1 = 0.3679 \times 0 + 0.6321 \times 1.0 = 0.6321$；$t=2$ 遇噪声空帧，缩步长 $\Delta_2=0.05$（$\overline{A}_2 = e^{-0.05} \approx 0.9512$），牢牢锁住 $h_2 = 0.9512 \times 0.6321 \approx 0.6013$（保留超 $95\%$ 记忆）。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 4</span>
+              <div style="flex: 1;">第 4 步（新方法在 $t=3$ 拒尖峰、$t=4$ 瞬清零）：$t=3$ 识别出宽带海杂波尖峰，立刻压小步长 $\Delta_3=0.01$（保留 5 位小数：$\overline{A}_3 = e^{-0.01} \approx 0.99005$，$\overline{B}_3 = 1 - e^{-0.01} \approx 0.00995$），算出 $h_3 = 0.99005 \times 0.6013 + 0.00995 \times 3.0 \approx 0.5953 + 0.0299 = 0.6252$（$3.0$ 强尖峰仅渗入 $0.0299$，状态纹丝不动）；$t=4$ 遇到驻留切换边界，拉满步长 $\Delta_4=4.0$（$\overline{A}_4 = e^{-4.0} \approx 0.0183$），得 $h_4 = 0.0183 \times 0.6252 \approx 0.0114$，干净清零无串味！</div>
+            </div>
+            
+          </div>
+          <p style="margin-bottom: 0;"><strong>✅ 算完这步你该记住的直觉：</strong>把同一套线性递推的步长 $\Delta_t$ 从常数解放成输入函数后，单一公式同时获得了「保鲜盒锁记忆（$\Delta_t \to 0$）」与「水龙头瞬间冲刷重置（$\Delta_t \gg 1$）」两种相反能力；但也请记住：这一魔法的前提是前端特征能让网络在 $t=3$ 正确判别出 $x_3$ 是杂波而非目标，否则一旦误判也会发生反向投毒。</p>
+        </div>
+
+        <h2 class="sec-title" id="connect-1">🔬 和我的雷达目标检测研究怎么结合？</h2>
+        <div class="callout callout-green">
+          <p><strong>直接关联点：</strong>与你主攻的「低信噪比多帧时空关联（TBD）」和「强重尾海/地杂波下的微弱目标检测」高度契合：多帧慢时间检测本质上就是在充满变间隔目标闪烁、突发脉冲杂波与波束切换边界的长序列里做内容选择性状态压缩，而 Mamba 提供了比 Transformer 轻量得多且可外推至超长观测窗口的底层算子；同时原论文对「连续波形 vs 离散特征」的诚实消融直接帮你规避了在原始雷达 I/Q 回波上乱用实数 Mamba 的常见科研坑。</p>
+          <p><strong>模块迁移改造思路：</strong></p>
+          <ul>
+            
+            <li>混合雷达时空 TBD 架构（物理前端 + S6 后端）：绝不用实数 Mamba 直接吃原始 I/Q 采样；先用脉冲压缩 + 相干多普勒 FFT（或复数 LTI-S4）提取复数相干特征与局部多普勒一致性，再沿慢时间轴接入 2~4 层 Mamba-S6 完成跨帧弱目标能量积累与杂波尖峰屏蔽。</li>
+            
+            <li>面向 2D 距离-多普勒（RD）谱的双向/多方向选择性扫描（Bidirectional / Cross-Scan S6）：由于单向 Mamba 是因果的，将其改造为距离维与多普勒维双向扫描以替代传统 CFAR 固定参考窗，在强杂波边缘或多目标邻近干扰下动态压低受污染参考单元的写入步长（$\Delta_t \to 0$），实现内容自适应软参考窗估计。</li>
+            
+            <li>复数极点选择性扩展（Complex-$A$ Selective SSM）：针对需要跨 CPI 保持相位相干性的长时间相干积累（如 Keystone/Radon-Fourier 替代探索），借鉴本文 Section 4.4.1（YouTubeMix 音频实验）的做法，将实数对角矩阵 $A_n = -(n+1)$ 替换为复数振荡极点 $A_n = -\alpha_n + j\omega_n$，使选择性门控同时兼容多普勒相位旋转。</li>
+            
+          </ul>
+          <p><strong>复现 / 对比基线踩坑提醒：</strong>（1）短 CPI 陷阱：雷达单帧相干脉冲数常仅 $32\sim 256$，在此长度下 Mamba 相对优化良好的 Attention 或短卷积几乎没有速度优势，切忌在 $L=64$ 的小实验里空谈「线性加速」；（2）状态投毒风险：如本期仿真压力测试①所示，当海杂波尖峰在特征空间与慢速弱目标高度混淆（$q \to 0$）时，单帧误判会污染有限隐状态，表现反不如无损保留历史帧的注意力机制，因此前端多普勒/极化物理特征区分度不可偷工减料；（3）硬件口径区分：论文 Section 4.5 与 Appendix E.5 实测的「最高快 $20\sim 40$ 倍」是在 NVIDIA A100 GPU 上对比未核融合的标准 PyTorch 并行扫描（后者会把 $(B, L, D, N)$ 显式物化到 HBM）；而移植到机载/舰载雷达 FPGA 或嵌入式 DSP 则是另一套硬件瓶颈——FPGA/DSP 虽有片上 BRAM 流式优势，但逐通道动态指数离散化 $\exp(\Delta_t A)$ 的定点量化精度、查表/逻辑资源与毫秒级流水线延迟预算远比标准 FFT/1D 卷积苛刻，必须独立做定点硬件评估。</p>
+          <p style="margin-bottom: 0;"><strong>🚀 1 小时最小验证小实验：</strong>用 1 小时在实测海杂波数据（如 IPIX / 实测对海扫描 RD 切片）或公开雷达 TBD 合成数据上搭建三组严格同参数量对照实验（每组仅约 5K 参数，慢时间长度 $L=64$ 并测试零重训外推至 $L=256$）：(A) 固定参数 1D-Conv/LTI-S4；(B) 局部帧间幅相特征 + 单层 Mamba-S6；(C) 仅输入原始取模幅值（去掉相位一致性通道）+ Mamba-S6。对比三者在 $P_{\mathrm{fa}}=10^{-3}$ 下的 $P_d$ 与海杂波尖峰虚警数，并用钩子打印 Mamba 学出的 $\Delta_t$ 曲线，肉眼检验它是否在海浪尖峰帧真正学会了自动压低写入门控。</p>
+        </div>
+
+        <h2 class="sec-title" id="formula-1">📐 核心公式逐符号拆解</h2>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">连续与离散状态空间递推方程（Paper Eq. 1 & Eq. 2）</span>
+            <span class="pill">公式 1</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>用一个固定容量的隐状态向量 $h_t$，每来一帧新输入 $x_t$ 就把旧状态衰减保留一部分（$\overline{\mathbf{A}} h_{t-1}$），再把新输入按权重写进去（$\overline{\mathbf{B}} x_t$），最后用 $\mathbf{C}$ 投影读出结果。</div>
+          <div class="formula-math">$$ \begin{aligned} h'(t) &= \mathbf{A} h(t) + \mathbf{B} x(t), \quad y(t) = \mathbf{C} h(t) \\ h_t &= \overline{\mathbf{A}} h_{t-1} + \overline{\mathbf{B}} x_t, \quad y_t = \mathbf{C} h_t \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$x_t, y_t \in \mathbb{R}$</span></td><td>单个通道在离散时间步 $t$ 的标量输入与输出（对 $D$ 个通道独立并行施加）</td></tr>
+              
+              <tr><td><span class="sym-chip">$h_t \in \mathbb{R}^N$</span></td><td>维度为 $N$（论文默认 $N=16$）的隐状态向量，负责压缩历史上下文</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathbf{A} \in \mathbb{R}^{N \times N}$</span></td><td>结构化对角状态演化矩阵（S4D-Real 初始化为 $A_n = -(n+1)$）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\overline{\mathbf{A}}, \overline{\mathbf{B}}$</span></td><td>经离散化步长 $\Delta$ 转换后的离散状态转移矩阵与输入写入矩阵</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">零阶保持（ZOH）精确离散化公式（Paper Eq. 4）</span>
+            <span class="pill">公式 2</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>把连续微分方程按步长 $\Delta$ 切成离散每帧的更新系数：步长 $\Delta$ 越大，$e^{\Delta A_n}$ 越接近 $0$（遗忘越狠）；步长 $\Delta$ 越小，$e^{\Delta A_n}$ 越接近 $1$（保留越牢）。</div>
+          <div class="formula-math">$$ \begin{aligned} \overline{\mathbf{A}} &= \exp(\Delta \mathbf{A}) \\ \overline{\mathbf{B}} &= (\Delta \mathbf{A})^{-1} (\exp(\Delta \mathbf{A}) - \mathbf{I}) \cdot \Delta \mathbf{B} \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\Delta > 0$</span></td><td>离散化时间步长，控制连续系统在当前输入上停留的时间跨度</td></tr>
+              
+              <tr><td><span class="sym-chip">$\exp(\Delta \mathbf{A})$</span></td><td>当 $\mathbf{A}$ 为负对角矩阵时退化为逐元素衰减因子 $e^{\Delta A_n} \in (0, 1)$</td></tr>
+              
+              <tr><td><span class="sym-chip">$(\Delta \mathbf{A})^{-1}(\exp(\Delta \mathbf{A})-\mathbf{I})$</span></td><td>零阶保持积分修正项，在 $\Delta \mathbf{A} \to 0$ 时平滑趋近于单位阵 $\mathbf{I}$（近似 $\overline{\mathbf{B}} \approx \Delta \mathbf{B}$）</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">选择性参数化 S6（Paper Algorithm 2）</span>
+            <span class="pill">公式 3</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>Mamba 的核心改写仅这三行：把原本所有帧共享的静态 $(\Delta, \mathbf{B}, \mathbf{C})$ 改成随每帧输入 $x_t$ 实时变化的动态门控，代价是失去卷积等价性，必须靠片上 SRAM 并行扫描计算。</div>
+          <div class="formula-math">$$ \begin{aligned} \mathbf{B}_t &= s_B(x_t) = \mathrm{Linear}_N(x_t) \\ \mathbf{C}_t &= s_C(x_t) = \mathrm{Linear}_N(x_t) \\ \Delta_t &= \tau_\Delta\!\left(\mathrm{Parameter} + \mathrm{Broadcast}_D(\mathrm{Linear}_1(x_t))\right) \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$x_t \in \mathbb{R}^D$</span></td><td>第 $t$ 帧的 $D$ 维输入特征向量（含所有特征通道）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathbf{B}_t, \mathbf{C}_t \in \mathbb{R}^N$</span></td><td>由当前输入实时生成的时变写入/读出向量（张量形状升维为 $(B, L, N)$）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\Delta_t \in \mathbb{R}_+^D$</span></td><td>经低秩投影与 $\tau_\Delta = \mathrm{softplus}$ 激活得到的逐通道正实数步长（形状 $(B, L, D)$）</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">选择性 SSM 与经典门控 RNN 的严格等价（Paper Theorem 1, Eq. 5）</span>
+            <span class="pill">公式 4</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>在 $N=1, A=-1, B=1$ 的特例下，Mamba 的连续步长离散化在数学上不多不少正好化简成经典门控循环网络，证明了「动态步长 $\Delta_t$ = 广义内容门控」。</div>
+          <div class="formula-math">$$ \begin{aligned} g_t &= \sigma(\mathrm{Linear}(x_t)) \\ h_t &= (1 - g_t) h_{t-1} + g_t x_t \end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$g_t \in (0, 1)$</span></td><td>由 $\Delta_t = \mathrm{softplus}(\mathrm{Linear}(x_t))$ 经 $g_t = 1 - e^{-\Delta_t} = \sigma(\mathrm{Linear}(x_t))$ 严格导出的经典 RNN 更新门</td></tr>
+              
+              <tr><td><span class="sym-chip">$1 - g_t$</span></td><td>旧状态保留权重（对应 $\overline{A}_t = e^{-\Delta_t}$），$g_t \to 0$ 时完全忽略噪声帧，$g_t \to 1$ 时彻底重置旧状态</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="translate-1">📖 原文核心段落中英对照翻译</h2>
+        <div class="bilingual-grid">
+          <div class="lang-pane">
+            <h4>English Abstract</h4>
+            <p>Foundation models, now powering most of the exciting applications in deep learning, are almost universally based on the Transformer architecture and its core attention module. Many subquadratic-time architectures such as linear attention, gated convolution and recurrent models, and structured state space models (SSMs) have been developed to address Transformers' computational inefficiency on long sequences, but they have not performed as well as attention on important modalities such as language. We identify that a key weakness of such models is their inability to perform content-based reasoning, and make several improvements. First, simply letting the SSM parameters be functions of the input addresses their weakness with discrete modalities, allowing the model to selectively propagate or forget information along the sequence length dimension depending on the current token. Second, even though this change prevents the use of efficient convolutions, we design a hardware-aware parallel algorithm in recurrent mode. We integrate these selective SSMs into a simplified end-to-end neural network architecture without attention or even MLP blocks (Mamba). Mamba enjoys fast inference (5× higher throughput than Transformers) and linear scaling in sequence length, and its performance improves on real data up to million-length sequences. As a general sequence model backbone, Mamba achieves state-of-the-art performance across several modalities such as language, audio, and genomics. On language modeling, our Mamba-3B model outperforms Transformers of the same size and matches Transformers twice its size, both in pretraining and downstream evaluation.</p>
+          </div>
+          <div class="lang-pane">
+            <h4>中文精译摘要</h4>
+            <p>如今驱动深度学习绝大多数前沿应用的基础模型，几乎都建立在 Transformer 架构及其核心注意力模块之上。为了解决 Transformer 在长序列上的计算低效问题，学界提出了线性注意力、门控卷积与循环模型以及结构化状态空间模型（SSM）等诸多亚二次方时间架构，但它们在语言等重要模态上的表现一直不及注意力机制。本文指出，这类模型的核心短板在于无法执行基于内容的推理，并据此作出多项改进。首先，只需让 SSM 参数成为输入的函数，即可弥补其在离散模态上的弱点，使模型能够依据当前词元（token）沿序列长度维度选择性地传播或遗忘信息。其次，尽管这一改动使高效全局卷积不再适用，我们在循环模式下设计了一套硬件感知的并行扫描算法。我们将这种选择性 SSM 融入一个不含注意力甚至不含独立 MLP 块的极简端到端网络架构（Mamba）。Mamba 具备极快的推理速度（吞吐量达同规模 Transformer 的 5 倍）以及随序列长度线性增长的开销，并且在长达百万级序列的真实数据上性能持续提升。作为通用序列建模骨干，Mamba 在语言、音频与基因组学等多个模态上均达到最先进水平；在语言建模中，Mamba-3B 无论预训练还是下游评测都超越同规模 Transformer，并追平两倍参数规模的 Transformer。</p>
+          </div>
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 1：Section 3.1 / 核心动机：选择性即状态压缩</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">We argue that a fundamental problem of sequence modeling is compressing context into a smaller state. ... For example, attention is both effective and inefficient because it explicitly does not compress context at all. ... On the other hand, recurrent models are efficient because they have a finite state, implying constant-time inference and linear-time training. However, their effectiveness is limited by how well this state has compressed the context.</div>
+            <div class="lang-pane">我们认为，序列建模的一个根本问题是将上下文压缩进一个更小的状态中……例如，注意力机制既强效又低效，正是因为它根本不对上下文做任何压缩……另一方面，循环模型之所以高效，是因为它只维护有限状态，从而天然具备常数时间单步推理与线性时间训练；但其效果上限完全取决于该有限状态对上下文压缩得好不好。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Compressing context into a smaller state（上下文状态压缩）：把长历史信息浓缩进固定维数隐向量的过程，是恒定显存推理的数学前提 ｜ Constant-time inference（常数时间推理）：每新来一帧的计算与显存访问量不随历史总长度 $L$ 增加，即 $O(1)$
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 2：Section 3.5.2 / 离散步长 $\Delta$ 的物理解释</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">In general, $\Delta$ controls the balance between how much to focus or ignore the current input $x_t$. It generalizes RNN gates (e.g. $g_t$ in Theorem 1): mechanically, a large $\Delta$ resets the state $h$ and focuses on the current input $x$, while a small $\Delta$ persists the state and ignores the current input.</div>
+            <div class="lang-pane">总体而言，$\Delta$ 控制着在多大程度上聚焦或忽略当前输入 $x_t$。它推广了 RNN 门控机制（如 Theorem 1 中的 $g_t$）：从动力学上看，较大的 $\Delta$ 会重置旧状态 $h$ 并聚焦于当前输入 $x$，而较小的 $\Delta$ 则保持现有隐状态不变并忽略当前输入。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Persists the state（保持状态不衰减）：通过缩小 $\Delta_t$ 让 $\exp(\Delta_t A)$ 逼近 $1$，从而跨过无关空帧或突发杂波保护先前积累的目标状态 ｜ Boundary Resetting（边界重置）：在独立片段或新航迹驻留边界拉大 $\Delta_t$，切断旧历史向新目标的串味泄漏
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 3：Section 5 & Appendix E.4.1 / 无免费午餐：连续信号边界警告</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">No Free Lunch: Continuous-Discrete Spectrum. Structured SSMs were originally defined as discretizations of continuous systems (1), and have had a strong inductive bias toward continuous-time data modalities such as perceptual signals (e.g. audio, video). ... the selection mechanism overcomes their weaknesses on discrete modalities such as text and DNA; but this conversely can impede their performance on data that LTI SSMs excel on.</div>
+            <div class="lang-pane">没有免费午餐：连续-离散模态谱。结构化 SSM 最初源于连续时间系统的离散化，对音频、视频等连续感知信号具有极强的归纳偏置……选择性机制克服了它们在文本、DNA 等离散模态上的弱点，但反过来也可能削弱其在原本适合 LTI SSM 的连续数据上的表现。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Inductive bias（归纳偏置）：模型结构本身暗含的物理/数学先验，如复数 LTI 极点天然匹配窄带正弦相干振荡 ｜ Continuous-Discrete Spectrum（连续-离散模态谱）：原始雷达 I/Q 基带波形偏连续平滑，而经过 RD 变换/点迹提取后的多帧目标序列偏离散事件流
+          </div>
+          
+        </div>
+        
+      </article>
+      
+
+      <section class="card" id="quick-reads">
+        <h2 style="margin-top: 0;">⚡ 今日前沿速览（0 篇）</h2>
+        
+        <p style="color: var(--muted); margin: 8px 0 0;">今日其余新候选未达质量红线，按“宁缺毋滥”原则轮空速览，建议把精力集中在上方硬核精读与交互仿真。</p>
+        
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
