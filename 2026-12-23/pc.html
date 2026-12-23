@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雷达前沿技术日报｜2026-12-23（电脑精读版）</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm: #ea580c;
+      --warm-soft: #fff7ed;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --surface: #131a27;
+      --surface-soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm: #f09c5a;
+      --warm-soft: #2a1d14;
+      --green: #58c987;
+      --green-soft: #12281e;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 16px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .layout {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 24px 60px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: 6px 0; }
+    .sidebar a { color: var(--text); display: block; padding: 4px 8px; border-radius: 6px; }
+    .sidebar a:hover { background: var(--surface-soft); text-decoration: none; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero-summary {
+      border-left: 5px solid var(--accent);
+      background: var(--surface);
+    }
+    .hero-summary h1 { margin: 0 0 8px; font-size: 24px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 16px; font-size: 13.5px; color: var(--muted); }
+    .tag {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    h2.sec-title {
+      font-size: 18px;
+      margin: 28px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .callout-blue { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    .callout-warm { background: var(--warm-soft); border-left: 4px solid var(--warm); }
+    .callout-green { background: var(--green-soft); border-left: 4px solid var(--green); }
+    .figure-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    [data-theme="dark"] .figure-box { background: var(--surface-soft); }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
+    [data-theme="dark"] .figure-box img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .figure-caption { font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: left; }
+    .mermaid-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .mermaid-box { background: var(--surface-soft); }
+    .formula-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 18px 0;
+      background: var(--surface-soft);
+    }
+    .formula-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .formula-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .formula-lead {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      margin: 8px 0 12px;
+    }
+    .formula-math {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 20px 24px;
+      border-radius: 10px;
+      overflow-x: auto;
+      text-align: center;
+      margin: 12px 0 14px;
+      font-size: 1.24em;
+      line-height: 1.9;
+    }
+    .formula-math .katex-display { margin: 0.2em 0; }
+    .step-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.85;
+    }
+    .step-badge {
+      flex-shrink: 0;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+    table.symbol-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table.symbol-table th, table.symbol-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.symbol-table th { background: var(--surface-soft); font-weight: 700; }
+    .sym-chip {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 1.06em;
+      white-space: nowrap;
+    }
+    .bilingual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 14px 0;
+    }
+    .lang-pane {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      font-size: 14.5px;
+    }
+    .lang-pane h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
+    }
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+    .takeaway-cell {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .takeaway-cell .tk-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .takeaway-cell.tk-pain .tk-label { color: var(--warm); }
+    .takeaway-cell.tk-gain .tk-label { color: var(--green); }
+    .primer-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .glossary-term {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .glossary-cue {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 3px 8px;
+      display: inline-block;
+    }
+    .demo-card {
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 16px 0 22px;
+      background: var(--surface-soft);
+    }
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .demo-guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0 12px;
+      font-size: 14px;
+    }
+    .demo-guide ol {
+      margin: 4px 0 0;
+      padding-left: 20px;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      display: block;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .vc-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      background: var(--surface-soft);
+    }
+    .vc-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .vc-what {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .vc-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 16px 0 22px;
+    }
+    [data-theme="dark"] .critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .critic-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .critic-origin {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .critic-list {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+    }
+    .critic-list li {
+      margin: 6px 0;
+    }
+    .critic-sub {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .pill-gold {
+      background: var(--warm-soft);
+      color: var(--warm);
+      border: 1px solid var(--warm);
+    }
+    .pill-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .bilingual-grid { grid-template-columns: 1fr; }
+      .takeaway-grid { grid-template-columns: 1fr; }
+      .vc-compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">📡 雷达前沿技术日报</span>
+      <span class="pill">2026-12-23｜电脑精读版</span>
+      <span style="font-size: 13px; color: var(--muted);">预计阅读 14 分钟</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">📚 归档首页</a>
+      <a class="btn" href="../kb.html">🔍 知识库</a>
+      <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>📑 本期精读大纲</h4>
+      <ul>
+        <li><a href="#summary">今日主线概览</a></li>
+        
+        <li><a href="#deep-1">精讲 1：面向低信噪比视频检测与跟踪的保校准无源域检测器自适应（TRACE + GATER）</a></li>
+        
+        <li><a href="#takeaway-1">↳ 30秒先抓重点</a></li>
+        
+        
+        <li><a href="#critic-1">↳ 🌶️ 二审挑刺泼冷水</a></li>
+        
+        
+        <li><a href="#primer-1">↳ 零基础场景补课</a></li>
+        
+        <li><a href="#visual-1">↳ 交互仿真与图解</a></li>
+        
+        <li><a href="#value-1">↳ 拿到怎么用（闭环）</a></li>
+        
+        <li><a href="#intuition-1">↳ 深入机理直觉</a></li>
+        <li><a href="#example-1">↳ 对照小算例</a></li>
+        <li><a href="#connect-1">↳ 雷达研究结合点</a></li>
+        <li><a href="#formula-1">↳ 公式与符号拆解</a></li>
+        <li><a href="#translate-1">↳ 中英对照翻译</a></li>
+        
+        <li><a href="#quick-reads">前沿速览（3 篇）</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <section class="card hero-summary" id="summary">
+        <h1>低信噪比检测自训练为何涨排序却崩跟踪：用跨帧持久性与源密度重映射守住跟踪门限</h1>
+        <div class="meta-row">
+          <span>📅 日期：2026-12-23</span>
+          <span>🧠 深度精讲：1 篇</span>
+          <span>⚡ 前沿速览：3 篇</span>
+        </div>
+      </section>
+
+      
+      <article class="card" id="deep-1">
+        <div class="meta-row">
+          <span class="pill">深度精讲 1</span>
+          
+          
+          <span class="pill">arXiv Preprint (Caltech Perona Lab, 36 pages with code)</span>
+          
+          
+          <span class="pill pill-green">💻 含开源代码</span>
+          
+          <span class="tag">相关度 ★★★★★</span>
+          <span class="tag">重要性 ★★★★☆</span>
+          
+          <span class="tag">低SNR目标检测</span>
+          
+          <span class="tag">置信度校准</span>
+          
+          <span class="tag">检测后跟踪</span>
+          
+          <span class="tag">无源域自适应</span>
+          
+          <span class="tag">声呐与雷达迁移</span>
+          
+        </div>
+
+        <h1 style="margin: 6px 0 4px; font-size: 24px;">面向低信噪比视频检测与跟踪的保校准无源域检测器自适应（TRACE + GATER）</h1>
+        <p style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Calibration-Preserving Source-Free Detector Adaptation for Detection and Tracking in Low-SNR Video</p>
+        <div class="meta-row">
+          <span>👤 Suzanne Stathatos, Markus Marks, Michael Hobley, Pietro Perona</span>
+          <span>🗓️ 2026-12-18</span>
+          <a href="https://arxiv.org/abs/2612.31701" target="_blank" rel="noopener">🔗 原文链接</a>
+          
+          <a href="https://arxiv.org/pdf/2612.31701.pdf" target="_blank" rel="noopener">📄 PDF 下载</a>
+          
+        </div>
+
+        <div class="callout callout-blue">
+          <strong>🎯 为什么今天精讲这篇：</strong>智能雷达与声呐部署到陌生海域或新环境时，手里往往只有预训练模型和大量无标注回波视频（无源域自适应）。传统做法习惯盯着单帧排序指标（mAP）做自训练，却忽略了低信噪比下自训练会剧烈抬高置信度、冲垮下游跟踪器的固定起批门限（类似于恒虚警门限漂移冲爆航迹起批器）。本文由 Caltech Perona 组在真实低信噪比成像声呐（CFC22）、低信噪比细胞显微（Fluo-N2DL-HeLa）与移动相机自然视频（AnimalTrack）三个数据集及两类检测器（YOLOv5 / Deformable DETR）上，系统拆解了“自训练涨 mAP 却掉跟踪 HOTA”的校准断层，并给出训练期 TRACE 与测试期 GATER 两套零边界框标注修复方案，附开源代码与 24 页附录消融与对比，对雷达检测-跟踪一体化兼具方法启发与反面警示价值。
+        </div>
+
+        
+        <h2 class="sec-title" id="takeaway-1">⚡ 30 秒先抓重点（因果一眼看懂）</h2>
+        <div class="takeaway-grid">
+          <div class="takeaway-cell tk-pain">
+            <span class="tk-label">1. 老方法卡在哪里（痛点现场）</span>
+            <div>低信噪比（低 SNR）换新环境做传统自训练时，检测器给杂波也打高分，单帧排序分看似涨了，固定门限的下游跟踪器却被海量虚警冲垮。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">2. 这篇加了什么关键动作（核心加料）</span>
+            <div>训练期只信连续多帧成轨的持久目标并加窗口计数上限（TRACE）；推理期做前后帧均值平滑并把输出框密度拉回源模型刻度（GATER）。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label">3. 拿到输出后下游怎么用</span>
+            <div>无需新环境目标框标注、也不重调下游跟踪器固定门限，即可把杂波虚警挡在起批线外，同时保住弱目标的续跟得分。</div>
+          </div>
+          <div class="takeaway-cell tk-gain">
+            <span class="tk-label">4. 最终换来的直观收益</span>
+            <div>声呐 CFC22 上跟踪综合得分（HOTA）与单帧排序分（mAP50）反超源模型，但分裂显微、静态强杂波与高信噪比场景下会退化或落后强基线。</div>
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="critic-1">🌶️ 独立二审挑刺与工程冷水（Red-Team Review）</h2>
+        <div class="critic-box">
+          <div class="critic-head">
+            <span class="critic-badge">审稿定性：校准诊断犀利（强假设前提）</span>
+            <span class="critic-origin">📋 刊物与成色：arXiv 预印本 (36页，正文8页+附录24页) · Caltech Perona 组 · 尚无同行评审 · 含开源代码（Page 9 披露实验代码与基线移植由 Claude Opus 5.5 辅助，全表均为单次运行无多种子方差）</span>
+          </div>
+          <div><strong>⚠️ 致命局限与审稿人拷问：</strong></div>
+          <ul class="critic-list">
+            
+            <li>硬伤 1（雷达物理域断层与静态杂波反客为主）：方法完全基于 2D 强度图边界框，抛弃了相干脉冲雷达最关键的复数 IQ 相位积累与径向多普勒速度分离能力；时间持久性前提在雷达中存在致命盲区——近场固定地物、礁石与多径静态强杂波同样跨帧常驻且回波强于弱目标，导致 TRACE 的 Top-N_i 置信度截断反而保留静态强杂波、把弱动目标降级为负样本（原论文 Sec. 6.1 与附录 F 承认含此类杂波片段上 TRACE 落后全部移植基线）；一旦目标进出或分裂打破窗口计数守恒，Fluo-N2DL-HeLa (Def-DETR) 上 TRACE-U 的 mAP50（0.739→0.702）与 HOTA（0.497→0.470）直接跌破未适配源模型。</li>
+            
+            <li>硬伤 2（双向滑窗不可实时落地，源密度假设遇密度跃变即崩）：GATER 第 1 步需要对视频正反双向跑跟踪器并取前后 ±5 帧管段均值，带来不可避免的未来帧因果延迟与整段回溯缓存，无法直接部署到毫秒级相干处理间隔（CPI）的脉冲雷达实时板卡；第 2 步重映射强依赖“源域每帧出框数 ≈ 目标域真实目标数”，一旦源模型保守漏检（如 AnimalTrack-YOLOv5 源出 10.4 框/帧而真值 17.3 框/帧，重映射让所有适配运行 D-ECE 全面恶化）或雷达从稀疏海况切入密集编队，强行套源密度会直接砍掉大量真目标；且 Table 16 显示在 Fluo (Def-DETR) 上 GATER 平均 D-ECE（0.176）明显输给更简单的无标签分位数映射 q-map（0.104）。</li>
+            
+            <li>硬伤 3（训练期 TRACE 净增益偏窄，高 SNR 下全面落后强基线）：对照原论文 Table 2，CFC22-YOLOv5 上直接给未适配 Source 或普通 Self-training 挂上 GATER 就能拿到 0.462 HOTA（普通自训练重映射后 D-ECE 更低至 0.018），TRACE 训练期耗费整套轨迹筛选与计数损失，同口径下仅多挤出 +0.010 HOTA（0.472）；CFC22-Def-DETR 上无标注版 TRACE-U（0.349）反而低于源模型（0.378），而给基线补上同等计数损失后（Table 19），MIC+count 与 DDT+count 的 mAP50（均达 0.540）双双反超 TRACE（0.514）；在高 SNR 移动相机数据 AnimalTrack 上，TRACE+GATER（HOTA 0.372）也明显落后 MIC/DDT/TITAN/WSCo（0.398–0.416），暴露出持久性过滤只能删假框却无法补回源漏检的上限。</li>
+            
+            <li>硬伤 4（单次运行无方差与 LLM 移植外部基线的复现隐患）：作者在 Sec. 6.1 与 Sec. B.2 明确说明全部实验为固定轮次的单次运行（single run），无多种子均值与标准差，面对 0.462 vs 0.472 这类 1% 级别的微弱涨幅缺乏统计显著性保障；同时 Page 9 披露实验代码及 6 个外部基线向共享 Def-DETR 的移植均由 Claude Opus 5.5 辅助完成，其中 CGSA、AT joint、CleanAdapt 多组移植直接崩盘至 mAP50≈0，外部基线的塌陷究竟源自算法本身还是移植实现与超参失配，尚待同行评审与独立复现检验。</li>
+            
+          </ul>
+          <div class="critic-sub">
+            <strong>🧪 仿真诚实度审计：</strong>本期 sim.py 的核心优化、双门限 ByteTrack、HOTA 与 D-ECE 计算均为真实数值迭代且各基线共享完全一致的超参（另增补严格高门限自训练基线），无硬编码假曲线；但它做了四项显著理想化简化：(1) 用 4 维合成高斯特征与线性逻辑回归头替代真实深度检测网络及复数雷达回波/重尾非高斯海杂波（K 分布/帕累托尖峰）；(2) 适配与评测共用同一 60 帧序列且目标匀速运动、独立 5% 丢帧，未模拟强机动转弯、交叉遮挡与跨视频泛化；(3) 用近似恒定的每帧目标数（count_cap×0.92）替代真实长序列中目标频繁进出导致的“窗口唯一轨迹数 N_i 远大于单帧框数”失配；(4) 场景 B 中静态杂波源置信度高于弱目标时，Top-N_i 截断反而保杂波、弃真目标，正说明无多普勒速度筛选时纯空间持久性在雷达杂波下极易失效。
+          </div>
+          <div class="critic-sub">
+            <strong>🎯 极简行动指南（白嫖 vs 避坑）：</strong>读这篇只该白嫖它【用跨帧持久性净洗伪标签 + 以无标签输出密度对齐拆解校准漂移与真检测增益】的方法论（迁移到雷达可结合多普勒动目标掩码改造为在线 CFAR 恒虚警密度校准层），千万别照搬它【丢弃复数 IQ 相位与径向速度、仅靠空间驻留硬扛静态地物杂波】的视觉前提，也别在实时脉冲雷达板卡上硬套【双向 ±5 帧离线回溯重打分 + 强假设目标密度不变的源密度重映射】。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="primer-1">🛰️ 零基础场景补课：先看懂现场：低信噪比（低 SNR）检测器与下游“双门限跟踪器”是怎么接力的？</h2>
+        <div class="primer-box">
+          
+          <p style="margin: 0 0 10px;">把声呐或雷达的监视屏幕想象成一场大雾里的夜间河道监控：这里所谓的低信噪比（Low-SNR），就是目标回波信号非常微弱、几乎被周围密密麻麻的随机散斑杂波与漂浮杂物淹没。整套检测与跟踪系统分两棒接力：第一棒是“目标检测器”，它在每一帧画面上扫一遍，给所有可疑亮斑画框并打一个 0 到 1 之间的置信度分数（代表“我有多确定这是真目标”）。</p>
+          
+          <p style="margin: 0 0 10px;">第二棒是“双门限跟踪器”（本文使用经典 ByteTrack 规则），它手里捏着两道写死的“安检门槛”：一道高门槛（0.30）和一道低门槛（0.10）。任何可疑亮斑想“新建一条航迹”，分数必须越过 0.30 的高门槛；如果某个目标之前已经在跟踪名单里了，这一帧突然变暗、分数掉到 0.10 到 0.30 之间，跟踪器会放它一马，允许它顺着预测轨迹“续命”不断链。这两道门槛是在旧环境（源域）的验证数据上调好并锁死的，搬到陌生新环境时没有人工标注，根本没法重调。</p>
+          
+          <p style="margin: 0 0 10px;">灾难就出在这里：很多算法工程师为了适应新环境，会把旧模型在新环境里超过 0.10 的预测框直接当“伪标签”反复回炉训练（传统自训练）。但在低信噪比下，0.10 到 0.30 这条缝隙里大部分是杂波假警！越练模型越盲目自信——哪怕真目标依然排在杂波前面（所以只看排名的单帧检测排序分 mAP50 反而涨了），杂波的绝对分数也集体从 0.18 涨到了 0.45，瞬间跨过 0.30 高门槛涌进跟踪器，把原本干净的航迹系统淹成满屏红框假航迹，导致衡量真实跟踪质量的跟踪综合得分（HOTA）直接暴跌。</p>
+          
+          
+          <div class="glossary-grid">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">信噪比与低信噪比场景（SNR / Low-SNR）</div>
+              <div>有用目标回波能量与背景杂波噪声能量的比值；低信噪比意味着单帧里弱目标亮斑与随机杂波斑点几乎难分真假。</div>
+              
+              <div class="glossary-cue">👀 对应下方画布里随时闪烁的灰色/红色背景杂波框，以及偶尔会掉进蓝色虚线低分区的微弱真目标</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">双门限跟踪门槛（High / Low Gates, τ_h / τ_ℓ）</div>
+              <div>跟踪器写死的两道分数线：高门槛（0.30）决定谁能起新航迹，低门槛（0.10）只许老航迹在目标变暗时临时续命。</div>
+              
+              <div class="glossary-cue">👀 对应下方交互画布里的实线框（≥0.30，绿=真目标、红=虚警）与蓝/灰虚线小框（0.10~0.30 低门限候选）</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">置信度失准 / 通胀（Miscalibration & D-ECE）</div>
+              <div>模型喊着“我有 80% 把握”，实际十次里只有两次是真的；D-ECE 衡量预测分数和真实命中率之间的平均虚高差距，越小越靠谱。</div>
+              
+              <div class="glossary-cue">👀 对应下方左下角「校准可靠性曲线」中实线掉到灰色虚对角线下方越远，说明过度自信越严重</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">单帧排序分 vs 跟踪综合得分（mAP50 vs HOTA）</div>
+              <div>mAP50 只看真目标排在假警前面没有，不在乎绝对分数高低；HOTA 则真实卡住 0.30 门槛跑完跟踪，分数虚高就会被假航迹直接拉崩。</div>
+              
+              <div class="glossary-cue">👀 对应下方双屏看板里“左屏传统自训练 mAP50 看似不差或上涨，但红框满屏导致 HOTA 暴跌”的反差</div>
+              
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">源密度重映射（GATER Density Remap）</div>
+              <div>不改模型权重也不改排序，只把适配后虚高的分数尺子整体往回拉，让新模型每帧放过 0.30 门槛的框数重新对齐源模型习惯的流量。</div>
+              
+              <div class="glossary-cue">👀 对应下方右下角「n(τ) 曲线」中绿色实线在 τ_h=0.30 处精准压回灰色虚线（源密度 ρ₀）</div>
+              
+            </div>
+            
+          </div>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="visual-1">🧪 动手看懂：交互仿真演示与原理图解</h2>
+        
+        <div class="demo-card">
+          <div class="demo-head">
+            <div>
+              <span class="pill">仿真对比 / 边界压力测试台</span>
+              <strong style="font-size: 16.5px; margin-left: 8px;">低 SNR 目标检测校准失真与 TRACE / GATER 双屏跟踪实验台</strong>
+            </div>
+            <a class="btn" href="demos/calibration_tracking_lab.html" target="_blank" rel="noopener">⛶ 新窗口全屏演练</a>
+          </div>
+          <div style="font-size: 14.5px; color: var(--muted);">基于真实数值优化与 ByteTrack 双门限（0.30 / 0.10）在线跟踪，直观对比传统自训练引发的置信度通胀洪峰与 TRACE + GATER 的修复效果，并开放两类真实失效边界场景供亲自“玩坏”验证。</div>
+          <div class="demo-guide">
+            <strong>👀 推荐按这几步观察：</strong>
+            <ol>
+              
+              <li>第 1 步（看默认场景 A）：观察左屏「传统自训练」满屏红色虚警框冲破 0.30 门槛（每帧 18.93 框）导致 HOTA 跌至 0.351，再看右屏「TRACE + GATER」稳在 3.92 框/帧、绿线稳稳锁住 4 个移动真目标（HOTA 0.699）。</li>
+              
+              <li>第 2 步（验证非稻草人基线）：把左屏下拉框切到「高门限自训练 (≥0.30)」，观察即使收紧伪标签门限，mAP50 从 0.532 涨到 0.574，HOTA 仍因过门限框数膨胀至 9.23 框/帧而从 0.618 跌到 0.520。</li>
+              
+              <li>第 3 步（亲测论文两大死穴）：依次点击顶部橙色按钮「B. 持续静态近场杂波」和「C. 源严重漏检」——在场景 B 中因为静态杂波源分（约 0.40）高于移动弱目标（约 0.36），不仅纯轨迹过滤被骗过，连 TRACE 的 Top-N_i 计数截断都会保住 3 个静态杂波而挤掉 3 个真目标（原始 TRACE HOTA 仅 0.458 低于源 0.537）；在场景 C 中源严重漏检时，GATER 强行压缩密度反倒让 HOTA 从 0.672 腰斩至 0.317！</li>
+              
+            </ol>
+          </div>
+          <iframe
+            class="demo-frame"
+            data-demo-id="calibration_tracking_lab"
+            src="demos/calibration_tracking_lab.html"
+            title="低 SNR 目标检测校准失真与 TRACE / GATER 双屏跟踪实验台"
+            style="height: 780px;"
+            loading="eager"
+          ></iframe>
+        </div>
+        
+
+        
+        <div class="figure-box">
+          <img src="figures/sim_epoch_drift.png" alt="Python 数值仿真：低 SNR 自训练 Epoch 演化中的置信度通胀与 mAP50 / HOTA 背离" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 1｜Python 数值仿真：低 SNR 自训练 Epoch 演化中的置信度通胀与 mAP50 / HOTA 背离：</strong>基于论文机理的 Python 数值仿真（30 轮完全相同优化器与学习率）。左列显示无论按低门限 (≥0.10) 还是严格高门限 (≥0.30) 做传统自训练，背景杂波平均得分与每帧过门限框数都一路攀升，出现“高门限自训练 mAP50 上涨、固定门限 HOTA 反跌”的典型背离；右列 TRACE 仅以跨帧持久轨迹作正样本并辅以计数约束，杂波得分全程压在 0.17 以下（约 0.16），稳住检测与跟踪协同演化。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/sim_calibration_remap.png" alt="Python 数值仿真：校准可靠性曲线、GATER 源密度对齐与两类真实失效边界" />
+          <div class="figure-caption">
+            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <strong>图 2｜Python 数值仿真：校准可靠性曲线、GATER 源密度对齐与两类真实失效边界：</strong>(a) 可靠性曲线显示传统自训练整体塌陷在对角线下方（严重过度自信，D-ECE=0.465），TRACE 贴近对角线（0.100），而 TRACE+GATER 虽然大幅抬升跟踪 HOTA，但在高精度提升后分段线性压缩会带来局部保守低估（D-ECE=0.245）；(b) 直观展示 GATER 将适配后的临界分位 τ̂_h=0.52 映射回固定门限 0.30 对齐源密度；(c) 三场景柱状图诚实揭示：遇持续静态强杂波时纯轨迹法（0.34）与原始 TRACE（0.46）均低于源模型（0.54），遇源模型严重漏检时 GATER 反而导致 HOTA 崩跌（0.67→0.32）。
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img src="figures/fig_paper_table2_cfc22.png" alt="原论文 Table 2 实测对比：CFC22 声呐（YOLOv5）固定门限与等密度同口径 HOTA" />
+          <div class="figure-caption">
+            
+            <strong>图 3｜原论文 Table 2 实测对比：CFC22 声呐（YOLOv5）固定门限与等密度同口径 HOTA：</strong>数据严格摘自原论文 Table 2（CFC22 实测声呐，YOLOv5 检测器，真值密度 3.2 框/帧），同时列出固定门限与等密度（+GATER）两组同口径读数。可见传统自训练在固定门限下 HOTA 从 44.7% 暴跌至 35.9%，但一旦给 Source 或 Self-training 都补上 GATER 等密度校准，两者即可齐平到 46.2%——同口径下 TRACE 训练期带来的净增幅实际为 +1.0 个百分点（47.2%，TRACE-U+GATER 为 47.5%），说明测试期校准贡献大于训练期本身。
+          </div>
+        </div>
+        
+
+        
+        <h2 class="sec-title" id="value-1">⚙️ 核心闭环：为什么加它？拿到之后到底怎么用？</h2>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作一：把“高分选伪标签”换成“跨帧轨迹长度 + 窗口计数上限”（训练期 TRACE）</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>一组经离线跟踪器筛选的干净正样本轨迹集合（长度 ≥ 12 帧，且受窗口唯一目标数上限 N_i 截断）与短命不稳定轨迹构成的弱负样本集合。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>传统自训练直接把单帧分数超过低门限（0.10）的框全当正样本；低 SNR 下该区间绝大多数是杂波尖峰，导致检测头把杂波特征当目标学进去、全局置信度一路通胀。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>冻结初始伪标签不逐轮刷新（防滚雪球发散），对长轨正样本做一对一匈牙利匹配监督，对短轨弱负样本施加温和压低项，再用 Top-K 软计数 Huber 损失与超计数自适应背景惩罚把每帧输出总置信度死死拽住。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>在 CFC22 真实声呐（真值 3.2 框/帧）上，YOLOv5 每帧过门限检测框数（≥0.30）从传统自训练的 7.6 框/帧压回 4.2 框/帧、固定门限 HOTA 从 0.359 救回 0.450；Deformable DETR 上更是把惨遭崩盘的 34.3 框/帧与 HOTA 0.136 救回至 3.7 框/帧与 0.402（但需注意：CFC22-Def-DETR 的无标注版 TRACE-U 仅得 0.306 低于源模型 0.378，且细胞分裂的 Fluo-N2DL-HeLa Def-DETR 上加计数约束的 TRACE-U 同样低于不加计数的 Trajectory-only 与源模型）。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作二：推理期先双向管段均值平滑，再用源密度把分数尺子掰回旧门槛（测试期 GATER）</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>一套零标注、不改模型权重的测试期校准得分：第 1 步借前后帧平滑改善连续目标排序，第 2 步保序地恢复旧门限（0.30 / 0.10）对应的每帧放行密度。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>哪怕用 TRACE 训练完，检测器仍残留一定过度自信（如 CFC22-YOLOv5 的 D-ECE 仍有 0.296），且弱目标在单帧回波衰落时容易断链；若拿不到目标域人工标签，传统温度缩放或 Platt 校准无法拟合。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>先正反双向跑冻结跟踪器形成管段，把每个管段内检测框的分数替换成前后 ±5 帧邻域均值；再统计源模型与新模型过 0.30/0.10 门限的每帧框数曲线，求解等密度分位点并做分段线性重映射。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>在 CFC22-YOLOv5 上，TRACE+GATER 最终达成 mAP50=0.666（源+GATER 为 0.623）、HOTA=0.472（同口径源+GATER 与自训练+GATER 均为 0.462，TRACE 训练期净增 +1.0 个百分点；无标签 TRACE-U+GATER 达 0.475）；在 27 组适配的 Def-DETR 实验里有 23 组降低 D-ECE 并在 19 组上击败目标标注温度缩放，但在 Fluo-N2DL-HeLa 上重映射平均 D-ECE（0.176）不如分位数映射 q-map（0.104），且在源严重漏检时会直接恶化校准。</div>
+        </div>
+        
+        <div class="vc-card">
+          <div class="vc-title">动作三：评估域自适应跟踪器时，用“固定门限 vs 等密度匹配”拆出真涨点与假红利</div>
+          <div class="vc-what"><strong>拿到什么信号：</strong>同一适配模型的两套 HOTA 读数：冻结源门限 HOTA 与源密度对齐后 HOTA，外加门限处高估量 OC(τ_h)。</div>
+          <div class="vc-compare">
+            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>只看单帧 mAP50 无法预判下游跟踪崩盘；只看固定门限 HOTA 又分不清某个方法涨点是因为特征真变强了，还是瞎猫碰死耗子刚好把偏保守的分数整体抬高了一截。</div>
+            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>对比两套 HOTA 与 mAP50 的 Spearman 秩相关，并检查每帧过门限框数与真实密度是否失配；在雷达/声呐算法选型中，先通过源密度对齐看净检测力，再判断要不要补门限校准。</div>
+          </div>
+          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>论文借此在 AnimalTrack 上证明固定门限 HOTA 与 mAP50 相关性仅 +0.30，对齐密度后立刻跃升至 +0.79（CFC22 从 +0.82 升至 +0.87，Fluo 从 +0.71 升至 +0.84），精准剥离出传统基准评测中被混为一谈的“纯校准漂移假象”。</div>
+        </div>
+        
+        
+
+        <h2 class="sec-title" id="intuition-1">💡 深入机理直觉与架构流图</h2>
+        
+        <p>这篇论文最狠的洞察其实非常朴素：单帧目标检测评测（mAP）和真实工程里的视频跟踪系统，看的根本不是同一种分数。mAP 像考场排名，只关心真目标考得比假杂波高不高；就算所有人的分数集体加上 30 分，只要排名没乱，mAP 一分都不会掉。但下游跟踪器（或者雷达里的航迹起批器）是一台严格卡死录取分数线的机器：它只看绝对分够不够 0.30。无源域自训练在没有真实标签纠偏的情况下，每次迭代都在把疑似目标往 1.0 推，相当于给全考场普遍放水加分——原本考 0.18 被挡在门外的海量杂波，摇身一变成了 0.45 的“高分目标”，直接把跟踪器挤爆。</p>
+        
+        <p>解决这个悖论需要把时间维度的物理先验用足两遍。第一遍用在训练期（TRACE）：在低信噪比声呐或雷达图像里，单帧瞬态杂波和微弱目标在外观上几乎分不清，但物理世界里的真实目标有质量、有惯性，不会凭空闪一帧就蒸发。让离线跟踪器先把连续存活至少 12 帧的轨迹挑出来当正样本、把一闪而过的短轨当弱负样本，再用窗口级唯一目标数上限砍掉多余长轨并施加重计数惩罚，就能在源头掐断“拿杂波喂模型”的恶性循环。</p>
+        
+        <p>第二遍用在推理期（GATER）：即便训练期已经克制很多，神经网络在自训练后仍容易残留绝对分值漂移。GATER 先像短时多帧积累一样，把一条连续管段上前后 ±5 帧的分数取平均，帮短暂陷入衰落凹坑的弱目标撑住分数；紧接着借用“每帧过门限框数守恒”这根无标签锚点，把新模型的得分曲线分段线性地掰回源模型的输出流量。当然，这套机制也有几条必须盯紧的真实边界：在细胞不断分裂、窗口数量不守恒的低信噪比显微数据 Fluo-N2DL-HeLa（Def-DETR）上，加了计数约束的 TRACE-U（mAP50 跌至 0.702、HOTA 0.470）反而不如源模型（0.739 / 0.500）和纯轨迹过滤（0.819 / 0.501），普通自训练加 GATER 反而拿到最高 HOTA（0.515）；在无标注的 CFC22-Def-DETR 上，TRACE-U（0.349）同样低于源模型（0.378）；一旦场景存在持续静态近场强杂波或源模型本身严重漏检，持久性过滤与源密度重映射更会直接反噬。</p>
+        
+        <ul>
+          
+          <li>首次在无源域视频检测-跟踪闭环中定量揭示“mAP50 上涨但 D-ECE 暴涨、固定门限 HOTA 暴跌”的校准断层现象（在 6 组数据集×检测器设定中有 5 组触发自训练过度自信与固定门限 HOTA 下滑）。</li>
+          
+          <li>提出训练期 TRACE 框架：以离线多帧轨迹持久性（L_min=12 帧）取代单帧高置信度筛选一次性冻结伪标签，引入窗口计数上限 N_i、Top-K 软计数 Huber 损失与超计数自适应背景惩罚权重，并提供无目标标注的 TRACE-U 变体（但在 CFC22-Def-DETR 与分裂细胞 Fluo-Def-DETR 上无标注计数约束会出现退化）。</li>
+          
+          <li>提出测试期零标注两步校准模块 GATER：第 1 步双向 ±5 帧管段均值重打分会改变框排序与 mAP50（在 CFC22 上提分，但在 Fluo-Def-DETR 上将 TRACE-U 的 mAP50 从 0.723 拉低至 0.702）；第 2 步源密度分段线性重映射严格保序、不改 mAP50，在 27 组适配 Def-DETR 实验中有 23 组降低 D-ECE（但在 Fluo 上均值 0.176 弱于无标签分位数映射 q-map 的 0.104）。</li>
+          
+          <li>建立公平评测基准：将 MIC、TITAN、DDT、WSCo、Adaptive Teacher、CGSA 等 6 种近年无源域自适应方法全部移植到同一 Deformable DETR 基座下，并用固定门限 vs 等密度匹配双读数把校准效应从净检测增益中剥离出来。</li>
+          
+        </ul>
+        <div class="mermaid-box">
+          <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
+          <pre class="mermaid">flowchart LR
+  A["无标注目标域低SNR视频"] --> B["冻结源检测器输出候选框"]
+  B --> C["离线双门限跟踪器 (L_min>=12)"]
+  C --> D["长轨正样本 D_match (计数上限 N_i 截断)"]
+  C --> E["短轨/溢出弱负样本 D_ut"]
+  D --> F["TRACE 自适应训练 (L_track + L_count)"]
+  E --> F
+  F --> G["GATER 第1步: 双向 +-5帧管段均值重打分"]
+  G --> H["GATER 第2步: 源密度对齐重映射 n(tau_hat)=n0(tau)"]
+  H --> I["冻结源门限 ByteTrack (tau_h=0.30, tau_l=0.10)"]</pre>
+        </div>
+
+        <h2 class="sec-title" id="example-1">🧮 对照小算例（同一组数字跑两遍）</h2>
+        <div class="callout callout-warm">
+          <h3 style="margin-top: 0;">对照小算例：同一帧 4 个低 SNR 候选框，看 GATER 如何把虚警挡回 0.30 门槛外</h3>
+          <p><strong>场景设定：</strong>设某低 SNR 帧内有 4 个检测框：真目标 $A, B$（$y_A=y_B=1$）和瞬态杂波 $C, D$（$y_C=y_D=0$）。下游跟踪器冻结门限为 $\tau_h = 0.30$、$\tau_\ell = 0.10$，源模型在旧域标定出的正常放行密度为 $n_0(0.30) = 2$ 框/帧、$n_0(0.10) = 3$ 框/帧。</p>
+          <div class="step-list">
+            
+            <div class="step-card">
+              <span class="step-badge">Step 1</span>
+              <div style="flex: 1;">第 1 步（老方法：传统自训练后置信度通胀）：由于自训练把杂波伪标签也推向 $1$，4 个框得分集体虚高为 $s_A = 0.92$、$s_B = 0.80$、$s_C = 0.62$、$s_D = 0.46$。注意真目标 $A, B$ 依然排在前两位，所以排序指标 $\mathrm{AP} = 1.00$ 看似完美！</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 2</span>
+              <div style="flex: 1;">第 2 步（老方法送进冻结跟踪器直接翻车）：因为 $s_A, s_B, s_C, s_D$ 全部 $\ge 0.30$，跟踪器每帧被迫放行全部 $4$ 个框（$2$ 真 $2$ 假，虚警率 $50\%$），立刻用 $C, D$ 新建假航迹。按原文 Eq. (4) 算门限处高估：$\mathrm{OC}(0.30) = \frac{(0.92-1)+(0.80-1)+(0.62-0)+(0.46-0)}{4} = \frac{0.80}{4} = +0.200$，严重过度自信。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 3</span>
+              <div style="flex: 1;">第 3 步（新方法 GATER 第 1 步：双向管段均值平滑）：真目标 $A, B$ 在前后 $\pm 5$ 帧持续现身，管段均值给出 $s'_A = 0.88$、$s'_B = 0.76$；杂波 $C, D$ 为孤立单帧尖峰，保持 $s'_C = 0.62$、$s'_D = 0.46$，排序保持 $A > B > C > D$。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 4</span>
+              <div style="flex: 1;">第 4 步（新方法 GATER 第 2 步：源密度分段线性重映射）：为对齐 $n_0(0.30)=2$ 与 $n_0(0.10)=3$，取第 2 高分得 $\hat{\tau}_h = 0.76$、第 3 高分得 $\hat{\tau}_\ell = 0.62$，将分段区间 $[0, 0.62, 0.76, 1.00]$ 线性映射回 $[0, 0.10, 0.30, 1.00]$：目标 $A$ 变为 $\tilde{s}_A = 0.30 + \frac{0.88-0.76}{1.00-0.76}\times(1.00-0.30) = 0.65$；目标 $B$ 落在 $\tilde{s}_B = 0.30$；杂波 $C$ 压至 $\tilde{s}_C = 0.10$（无法起新批）；杂波 $D$ 压至 $\tilde{s}_D = \frac{0.46}{0.62}\times 0.10 \approx 0.074$（低于 $\tau_\ell$ 直接滤除）。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 5</span>
+              <div style="flex: 1;">第 5 步（结果核对与副作用透明披露）：重映射后排序完全不变（$0.65 > 0.30 > 0.10 > 0.074$，$\mathrm{mAP}$ 零损失），过 $\tau_h = 0.30$ 的框数从 $4$ 框（$2$ 假）变为 $2$ 框（$0$ 假）。但同时注意：因为此时过门限的两个框真实精确率高达 $100\%$，重映射后门限处偏差变为 $\mathrm{OC}_{\text{after}}(0.30) = \frac{(0.65-1)+(0.30-1)}{2} = -0.525$（偏保守低估），这直观解释了为什么分段线性重映射能精准稳住跟踪门限流量，却在精度大涨或源密度偏低时容易引入保守低估偏差。</div>
+            </div>
+            
+          </div>
+          <p style="margin-bottom: 0;"><strong>✅ 算完这步你该记住的直觉：</strong>高排序分（mAP）只保证真目标排在前面，守住固定跟踪门限必须把分数刻度对齐回下游认可的放行密度；同时要警惕源密度不准时重映射带来的反向低估。</p>
+        </div>
+
+        <h2 class="sec-title" id="connect-1">🔬 和我的雷达目标检测研究怎么结合？</h2>
+        <div class="callout callout-green">
+          <p><strong>直接关联点：</strong>与你主攻的“低 SNR 弱小目标检测 + 恒虚警（CFAR）门限 + 多帧时空关联/检测前跟踪（TBD）”完全同构。智能雷达检测器在无标注新海况/新地物下做在线自训练时，同样面临“验证集 ROC/AP 涨了、但实际恒虚警率（P_fa）与后端 M/N 航迹起批门限全面失控”的核心工程痛点；GATER 的无标签密度对齐本质上就是深度学习版的“恒虚警（CFAR）输出流量控制”！</p>
+          <p><strong>模块迁移改造思路：</strong></p>
+          <ul>
+            
+            <li>迁移点 1（把 GATER 源密度对齐改造成“雷达 CFAR 恒虚警输出密度校准层”）：在距离-多普勒（RD）谱神经网络检测头之后，不依赖标注、在线统计每个海况/杂波扇区的虚警流量曲线 n(τ)，按设计虚警率 P_fa 反解自适应重映射分位点 τ̂，直接稳住后端航迹起批器与波束调度器的固定门限。</li>
+            
+            <li>迁移点 2（给 TRACE 的轨迹持久性补上“多普勒速度 + 静止杂波掩码”）：原论文在声呐图像里只看空间位移，因此会被近场静止强杂波骗过；迁移到相干脉冲多普勒雷达时，把多普勒径向速度 |v_r| > v_min 或 MTI 动目标能量作为持久轨迹的准入前提，就能一次性封死“持续静态地物/近场杂波被学成正样本”的死穴！</li>
+            
+            <li>迁移点 3（将双向 ±5 帧改为雷达实时因果滑窗积累）：原论文 GATER 的双向 ±5 帧管段重打分只适合离线回放分析；在实装脉冲雷达里应改为单向因果前向滑窗（如过去 5~8 个 CPI 的 M/N 滑窗加权平滑），兼顾低延迟与弱目标抗闪烁。</li>
+            
+          </ul>
+          <p><strong>复现 / 对比基线踩坑提醒：</strong>若拿本文做雷达对比基线或二次改进，必须避开 4 个坑：① 原论文工作在 2D 强度图像边界框上，完全没有利用相干雷达的复数 IQ 相位与径向多普勒速度；② 静态强杂波/近场反射体在多帧同样“持久”，不加运动学/多普勒门槛就会毒化伪标签；③ GATER 依赖“源域输出框密度 ≈ 目标域真实目标密度”，一旦目标域目标数量翻倍（如从稀疏海域突然进入密集编队场景），强行套源密度会直接砍掉半数真目标；④ 双向管段重打分存在未来帧延迟，在线雷达板卡不可照搬。</p>
+          <p style="margin-bottom: 0;"><strong>🚀 1 小时最小验证小实验：</strong>用 Python 生成 100 帧含 4 个慢动弱目标 + 2 个零多普勒静态强地物 + K 分布海杂波的 2D 距离-多普勒（RD）切片序列，先训一个小型 CNN/ResNet 源检测器，再对比“传统阈值自训练”vs“纯空间轨迹 TRACE”vs“加零多普勒剔除的雷达版 TRACE + 因果 CFAR 密度重映射”，1 小时内即可量化验证静态杂波不再污染伪标签且固定 M/N 起批门限下的虚警率被稳稳压住。</p>
+        </div>
+
+        <h2 class="sec-title" id="formula-1">📐 核心公式逐符号拆解</h2>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">TRACE 轨迹感知检测损失（Eq. 1 & Eq. 5）</span>
+            <span class="pill">公式 1</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>只给连续成轨的稳态目标发正向奖励，把一闪而过的短轨和闲散背景往 0 分压，而且窗口里一旦报多了轨迹，就自动加大对背景框的打压力度。</div>
+          <div class="formula-math">$$ \mathcal{L}_{\mathrm{track}} = w_{\mathrm{ce}}\mathcal{L}_{\mathrm{ce}} + w_{\mathrm{bbox}}\mathcal{L}_{\mathrm{bbox}} + w_{\mathrm{giou}}\mathcal{L}_{\mathrm{giou}} + w_{\mathrm{ut}}\mathcal{L}_{\mathrm{ut}} + w_{\mathrm{bg}}\bigl(1 + \lambda_{\mathrm{adapt}}\max(0, \hat{N} - N_i)\bigr)\mathcal{L}_{\mathrm{bg}} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$\mathcal{L}_{\mathrm{ce}}, \mathcal{L}_{\mathrm{bbox}}, \mathcal{L}_{\mathrm{giou}}$</span></td><td>经匈牙利一对一匹配到长轨迹正样本集合 $\mathcal{D}_{\mathrm{match}}$ 的分类二元交叉熵、边框 $L_1$ 与 GIoU 损失</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathcal{L}_{\mathrm{ut}}, w_{\mathrm{ut}}$</span></td><td>短轨/不稳定轨弱负样本集合 $\mathcal{D}_{\mathrm{ut}}$ 的降权负样本惩罚（Def-DETR 中 $w_{\mathrm{ut}}=0.5$，YOLOv5 中 $w_{\mathrm{ut}}=0$）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathcal{L}_{\mathrm{bg}}, w_{\mathrm{bg}}$</span></td><td>未匹配背景预测框的平均置信度压低项（$w_{\mathrm{bg}}=0.3$）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\hat{N}, N_i, \lambda_{\mathrm{adapt}}$</span></td><td>当前窗口预测轨迹数 $\hat{N}$、窗口目标轨迹数上限 $N_i$ 与超计数放大系数 $\lambda_{\mathrm{adapt}}$（Def-DETR 取 $0.5$，一旦多报就加大背景压制）</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">窗口软计数约束与总目标（Eq. 2）</span>
+            <span class="pill">公式 2</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>把一帧里前 $K$ 个高分框的置信度加起来当作“软目标总数”，逼它贴近该时间窗里的真实轨迹数 $N_i$；加总高了就集体降温，低了就温和托举。</div>
+          <div class="formula-math">$$ \mathcal{L} = \lambda_{\mathrm{track}}\mathcal{L}_{\mathrm{track}} + \lambda_{\mathrm{count}}\,\mathrm{Huber}\!\left(\sum_{j \in K_t} \hat{p}_j^{(t)},\; N_i\right) $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$K_t$</span></td><td>第 $t$ 帧中得分最高的 $K$ 个候选框集合（$K$ 截断在 $[10, 100]$；注：YOLOv5 采用仅对已匹配预测求和的 matched soft-count 变体以防把全图压成零）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\hat{p}_j^{(t)}$</span></td><td>第 $t$ 帧第 $j$ 个候选框的预测置信度</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathrm{Huber}(\cdot, N_i)$</span></td><td>软计数总和与窗口轨迹数 $N_i$ 之间的 Huber 损失，对 $\pm 30\%$ 的计数噪声不敏感</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">GATER 源密度分段线性重映射（Sec. 3.3）</span>
+            <span class="pill">公式 3</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>在完全不偷看目标域标签、也不打乱任何两个框先后顺序的前提下，用源模型习惯的每帧出框流量当尺子，把适配后膨胀的得分重新压缩回旧门限坐标系。</div>
+          <div class="formula-math">$$ \begin{aligned}
+n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
+[0,\, \hat{\tau}_\ell,\, \hat{\tau}_h,\, 1] &\xrightarrow{\text{piecewise linear}} [0,\, \tau_\ell,\, \tau_h,\, 1]
+\end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$n_0(\tau), n(\tau)$</span></td><td>源模型与适配后模型在目标视频上平均每帧输出置信度 $\ge \tau$ 的检测框数量</td></tr>
+              
+              <tr><td><span class="sym-chip">$\tau_h, \tau_\ell$</span></td><td>下游跟踪器冻结的高/低门限（本文统一为 $\tau_h = 0.3, \tau_\ell = 0.1$）</td></tr>
+              
+              <tr><td><span class="sym-chip">$\hat{\tau}_h, \hat{\tau}_\ell$</span></td><td>适配后模型中与源模型每帧过门限框数完全相等的两个临界分位点</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="formula-card">
+          <div class="formula-head">
+            <span class="formula-title">检测期望校准误差 D-ECE 与门限处高估 OC（Eq. 3 & Eq. 4）</span>
+            <span class="pill">公式 4</span>
+          </div>
+          <div class="formula-lead"><strong>一句话先懂：</strong>D-ECE 测全分数段的平均“吹牛幅度”，而 $\mathrm{OC}(\tau_h)$ 专门盯着决定跟踪器生死的起批高门限上方，直接量化放进来的框到底有多水。</div>
+          <div class="formula-math">$$ \begin{aligned}
+\mathrm{D\text{-}ECE} &= \sum_{b=1}^{15} \frac{n_b}{N}\,|a_b - c_b| \\
+\mathrm{OC}(\tau_h) &= \frac{1}{|\mathcal{D}_h|} \sum_{d \in \mathcal{D}_h} (s_d - y_d)
+\end{aligned} $$</div>
+          
+          <table class="symbol-table">
+            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+            <tbody>
+              
+              <tr><td><span class="sym-chip">$n_b, N$</span></td><td>得分 $\ge \tau_\ell$ 的检测框按 15 个等宽分箱后，第 $b$ 箱内框数与总框数</td></tr>
+              
+              <tr><td><span class="sym-chip">$c_b, a_b$</span></td><td>第 $b$ 箱的平均预测置信度与在 $\mathrm{IoU} \ge 0.5$ 下的真实精确率</td></tr>
+              
+              <tr><td><span class="sym-chip">$\mathcal{D}_h, s_d, y_d$</span></td><td>越过起批高门限 $\tau_h$ 的检测集合 $\{d : s_d \ge \tau_h\}$、对应置信度 $s_d$ 与真假标签 $y_d \in \{0,1\}$；$\mathrm{OC} > 0$ 表示过度自信</td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+
+        <h2 class="sec-title" id="translate-1">📖 原文核心段落中英对照翻译</h2>
+        <div class="bilingual-grid">
+          <div class="lang-pane">
+            <h4>English Abstract</h4>
+            <p>In imagery and video with low signal-to-noise ratios (SNR), including cell microscopy, sonar surveys, and wildlife video, self-training approaches for domain adaptation result in higher detector performance at the cost of detector miscalibration. We show how existing self-training methods boost detections' confidence scores, which boosts detector performance, but makes source-defined tracking thresholds ineffective. We demonstrate this phenomenon across three datasets and two detectors. We propose a modified self-training approach that uses temporal persistence to keep the confidence distribution closer to that of the source model. We also add a weak count label to existing unsupervised source-free adaptation methods, and show when this additional weak signal improves detection and tracking performance. Our framework allows for fair comparison across adaptation methods, and our method increases both mAP50 and HOTA target performance on low-SNR datasets.</p>
+          </div>
+          <div class="lang-pane">
+            <h4>中文精译摘要</h4>
+            <p>在细胞显微成像、声呐探测与野生动物监控等低信噪比（SNR）图像与视频中，基于自训练（self-training）的域自适应方法虽然能提升检测器指标，却以破坏检测器置信度校准（miscalibration）为代价。我们揭示了现有自训练方法如何整体抬高检测框置信度——这虽然提升了检测排名性能，却使源域标定的跟踪门限彻底失效，并在三个数据集与两类检测器上验证了这一现象。为此，我们提出一种利用时序持久性（temporal persistence）的改进自训练方法，使适配后的置信度分布更贴近源模型；同时将弱计数标签引入现有的无监督无源域自适应方法中，分析该弱监督信号何时能改善检测与跟踪表现。我们的评估框架支持跨自适应方法的公平对比，且所提方法在低 SNR 数据集上同时提升了目标域的 mAP50 与 HOTA 跟踪性能。</p>
+          </div>
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 1：Introduction / 核心悖论揭示（Page 1）</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">mAP, a detection metric, is threshold-free. It sweeps thresholds over every detection, so it depends only on how a detector ranks its boxes, never on the scores themselves. A 'two-stage' tracker is nothing but thresholds. For a detection to be considered by a tracker, it needs to pass a threshold. A detector can gain mAP and lose tracking performance simultaneously.</div>
+            <div class="lang-pane">检测指标 mAP 是无门限的。它会在所有检测框上扫描阈值，因此只取决于检测器如何给框排序，完全不关心绝对分数值本身。而“两阶段”跟踪器本质上就是一连串门限：一个检测框想被跟踪器采纳，必须先跨过门限。因此，一个检测器完全可能在 mAP 上涨的同时把跟踪性能越练越差。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Threshold-free metric（无门限指标）：像 mAP/AUC 这类只依赖相对排序的评测标准，对全局置信度缩放失真完全免疫 ｜ Two-stage tracker（两阶段跟踪器）：指 Detect-then-Track 范式（如 ByteTrack），依赖高/低固定置信度门限控制航迹起批与续跟
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 2：Methods / GATER 重映射局限披露（Page 4, Sec. 3.3）</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">The adapted detector passes as many boxes through each threshold as the source does, so its tracking score is comparable to the source's and to every other remapped detector's. The rescaling keeps the order of the confidences, so mAP50 does not change. Noted limitation. The remap assumes the source predicts the right number of boxes. If the source misses objects, copying its density drops true detections and hurts it.</div>
+            <div class="lang-pane">重映射后，适配检测器在每个门限上放行的框数都与源模型一致，因此其跟踪得分可与源模型及其他重映射检测器直接公平比较；且单调缩放不改变置信度排序，故 mAP50 保持不变。需要指出的局限在于：重映射假设源模型原本预测的框数基本正确——若源模型本身严重漏检，照搬它的输出密度反而会砍掉真实目标并伤害性能。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Matched density（源密度匹配）：通过求解 n(τ̂)=n₀(τ) 让不同检测器以相同每帧检测流量喂给下游跟踪器 ｜ Order-preserving rescaling（保序缩放）：单调分段线性变换，保证 ROC/PR 曲线与 mAP 绝对不变
+          </div>
+          
+        </div>
+        
+        <div style="margin-top: 16px;">
+          <div style="font-weight: 600; margin-bottom: 6px;">片段 3：Discussion / 持久性过滤的两大边界（Page 8, Sec. 6.1）</div>
+          <div class="bilingual-grid">
+            <div class="lang-pane">Persistence admits clutter that persists, and the detector learns it. Sonar near-field noise and nuclei cut by a tile border persist as false tracks. On clips with this clutter, TRACE trails every ported method (Sec. F). Persistence removes false pseudo-labels and cannot add missed objects. On AnimalTrack its pseudo-labels are mostly correct but miss half the animals, and TRACE does not recover them.</div>
+            <div class="lang-pane">时间持久性会把同样持久存在的杂波放进来，进而让检测器把杂波当目标学进去。声呐近场噪声与切片边缘截断的细胞核会持续形成假航迹，在包含这类杂波的视频片段上 TRACE 落后于所有移植基线（附录 F）。此外，持久性只能剔除假伪标签，却无法凭空补回漏掉的目标：在 AnimalTrack 上，它挑出的伪标签虽大多准确却漏掉了一半动物，TRACE 无法把它们找回来。</div>
+          </div>
+          
+          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
+            <strong>术语卡片：</strong>Persistent clutter（持续性杂波）：雷达/声呐中的固定地物、近场强反射体、海面孤立礁石或静止多径虚像，单靠时间驻留长度无法与真目标区分
+          </div>
+          
+        </div>
+        
+      </article>
+      
+
+      <section class="card" id="quick-reads">
+        <h2 style="margin-top: 0;">⚡ 今日前沿速览（3 篇）</h2>
+        
+        <div class="quick-grid">
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">低SNR雷达信号识别 / IEEE SPL</span>
+              
+              <span style="font-size: 12px; color: var(--muted);">相关 5/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">基于信噪比预测与递推信噪比增强的低截获概率（LPI）雷达波形识别（SP-RSE）</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">LPI Radar Waveform Recognition via SNR Prediction and Recursive SNR Enhancement</div>
+            <p style="font-size: 14px; margin: 6px 0;">IEEE SPL（Tier A）新作直击低 SNR 下时频图（TFI）严重劣化导致 LPI 雷达波形识别暴跌的难题，指出传统以 PSNR 保真为目标的去噪器几乎都会抹掉判别纹理（对比中无一传统去噪器能在不掉准确率前提下把 PSNR 提高超过 0.15 dB）。作者提出 SP-RSE，先预测当前 TFI 的 SNR，再以预测 SNR 为条件用条件生成模型每次按固定步长递推抬升 SNR 直至达标；在 13 种 LPI 波形与 6 种提取器上验证，把 SOTA ResNeSt 在 -10 dB 和 -15 dB SNR 下的准确率分别拉升 12.5 和 6.0 个百分点。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>点破“高 PSNR 去噪 ≠ 保住雷达判别特征”的经典陷阱，这种按预测 SNR 条件分步渐进增强的思路可直接迁移到极低 SNR 下的 RD 谱微弱目标特征恢复（需注意闭源论文且多步迭代的实时延迟开销）。</p>
+            <a href="https://doi.org/10.1109/lsp.2026.3761872" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (doi:10.1109/lsp.2026.3761872)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">频域微弱小目标检测 / AAAI-27</span>
+              
+              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">SALT：面向微弱小目标检测的频域扰动主动学习（AAAI 2027）</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Spectral Perturbation based Active Learning for Tiny Object Detection</div>
+            <p style="font-size: 14px; margin: 6px 0;">AAAI 2027 录用论文指出，传统主动学习只检查模型“已经检出的框”的不确定性，完全忽略了小目标检测中占大头的漏检（False Negatives）。作者发现深层卷积特征里小目标的判别信息主要集中在中低频带，而高频残差里充斥混叠噪声，据此提出 SALT：对特征图施加自适应低通滤波，通过对比滤波前后预测框的“新冒出（潜伏漏检）”与“崩塌（脆弱检测）”差异来精准挑选最有标注价值的难样本。在 4 个小目标基准与 3 类检测器上，仅用 25% 标注数据就在 RareSpot（YOLOv5）与 VisDrone（Faster R-CNN AP50 / FCOS AP）上反超 100% 全量标注训练。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>用频域自适应低通扰动主动“逼出”隐匿的微弱漏检目标，不仅适用于雷达稀疏实测数据的低成本筛选标注，也为低 SNR 特征图的频带信杂分离提供了免重训探测手段。</p>
+            <a href="https://arxiv.org/abs/2612.29998" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.29998)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill">低SNR实测声呐数据集与弱监督</span>
+              
+              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
+            </div>
+            <h3 style="margin: 4px 0; font-size: 16.5px;">LADS：含逆采样弱计数标签的大规模低 SNR 实测声呐长视频数据集</h3>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">LADS: A low-SNR Sonar Video Counting Dataset with Weak Inverse-Sampled Labels</div>
+            <p style="font-size: 14px; margin: 6px 0;">与今日精讲出自同一 Caltech Perona 团队的姊妹篇，公开发布覆盖 3 个月、5 台声呐传感器、总计 3,622 小时与 44 万个独立移动目标的真实低 SNR 声呐长视频基准 LADS（已开源数据与代码）。针对海量低 SNR 视频逐帧标框成本过高、且 1/5 片段里专家只标了前 F 个目标就停手的现实，提出基于“到达第 F 个目标耗时”的逆采样弱计数学习范式，训出的计数模型反而超过用更强点标注或框标注训练的基线。</p>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>极稀缺的大规模真实跨季低 SNR 成像声呐公开基准，非常适合拿来直接压力测试你自己的弱小目标检测/TBD 算法在跨时段背景漂移下的真实泛化能力。</p>
+            <a href="https://arxiv.org/abs/2612.31672" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.31672)</a>
+          </div>
+          
+        </div>
+        
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+</body>
+</html>
