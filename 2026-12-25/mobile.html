@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>雷达日报 2026-12-25｜手机竖屏版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm-soft: #fff7ed;
+      --warm: #c2410c;
+      --warm-border: #fed7aa;
+      --green-soft: #f0fdf4;
+      --green: #15803d;
+      --header-bg: linear-gradient(135deg, #1d4ed8, #2563eb);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --card: #131a27;
+      --soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm-soft: #2a1d14;
+      --warm: #f09c5a;
+      --warm-border: #5a3822;
+      --green-soft: #12281e;
+      --green: #58c987;
+      --header-bg: linear-gradient(135deg, #111c33, #172747);
+      --nav-bg: rgba(19, 26, 39, 0.94);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); }
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 60;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s ease-out;
+    }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      opacity: 0.92;
+      margin-bottom: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px 92px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge {
+      font-size: 12.5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .badge-gray {
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .box-blue {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-warm {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-green {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .fig-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--card);
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .fig-card { background: var(--soft); }
+    .fig-card img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    [data-theme="dark"] .fig-card img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .fig-cap { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+    .mermaid-scroll {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    [data-theme="dark"] .mermaid-scroll { background: var(--soft); }
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin: 10px 0 6px;
+      font-size: 1.08em;
+      line-height: 1.85;
+    }
+    .math-scroll .katex-display { margin: 0.15em 0; }
+    .scroll-hint {
+      display: none;
+      text-align: center;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .formula-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .formula-meaning {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 15px;
+      margin: 8px 0;
+      line-height: 1.65;
+    }
+    .sym-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+    .sym-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 1.04em;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .sym-desc { font-size: 15px; color: var(--text); line-height: 1.6; }
+    .m-step-card {
+      background: var(--card);
+      border: 1px solid var(--warm-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+    .m-step-tag {
+      display: inline-block;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    details.fold-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    details.fold-card summary {
+      padding: 15px 16px;
+      font-weight: 700;
+      font-size: 16.5px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      color: var(--text);
+    }
+    details.fold-card summary::after {
+      content: "展开 ▾";
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    details.fold-card[open] summary::after {
+      content: "收起 ▴";
+    }
+    .fold-body {
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 15.5px;
+    }
+    .en-quote {
+      background: var(--soft);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-radius: 10px;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12.5px;
+    }
+    .bottom-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .bottom-nav a:active { background: var(--accent-soft); color: var(--accent); }
+    .m-takeaway-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .m-takeaway-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .m-glossary-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+    .m-glossary-cue {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 8px;
+      display: inline-block;
+    }
+    .m-demo-box {
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0 14px;
+      background: var(--soft);
+    }
+    .m-demo-btn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      display: block;
+      margin-top: 10px;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .m-vc-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .m-vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 14.5px;
+    }
+    .m-critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin: 12px 0 14px;
+      font-size: 15px;
+    }
+    [data-theme="dark"] .m-critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .m-critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .m-critic-sub {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>📡 2026-12-25 · 约 14 分钟</span>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <a href="../index.html">归档</a>
+        <a href="../kb.html">🔍 知识库</a>
+        <a href="pc.html">💻 电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>从像素重合走向连通结构：ICLR 2027 雷达立方持久同调与非平衡最优传输精讲</h1>
+  </header>
+
+  <main class="container">
+    
+    <section class="card" id="sec-focus">
+      <div class="badges">
+        <span class="badge">深度精讲</span>
+        
+        
+        <span class="badge">🏆 ICLR 2027</span>
+        
+        
+        <span class="badge badge-gray">相关 ★★★★★</span>
+        <span class="badge badge-gray">重要 ★★★★★</span>
+        
+        <span class="badge badge-gray">多视图雷达分割</span>
+        
+        <span class="badge badge-gray">距离-多普勒谱</span>
+        
+        <span class="badge badge-gray">持久同调</span>
+        
+        <span class="badge badge-gray">非平衡最优传输</span>
+        
+        <span class="badge badge-gray">ICLR 2027</span>
+        
+      </div>
+      <h2 style="font-size: 20px; line-height: 1.4;">TopoRadar：面向多视图雷达语义分割的持久拓扑结构学习</h2>
+      <div style="font-size: 13.5px; color: var(--muted); margin-bottom: 12px;">TopoRadar: Learning Persistent Topological Structure for Multi-View Radar Semantic Segmentation</div>
+      <div class="box-blue" style="margin-bottom: 14px;">
+        <strong>🎯 为什么读它：</strong>今天是 ICLR 2027 正式接收的雷达原生硬核工作：传统雷达多视图深度分割只用逐像素交叉熵与重合度损失监督，哪怕格子重合率刷得不错，输出结果仍常把一辆车切碎成两半或在空旷背景里留下一堆杂波小斑点。TopoRadar 把代数拓扑的立方持久同调与非平衡最优传输同时嵌进特征编码和训练损失，把“单个目标连不连贯、背景多不多假斑”直接变成可微优化目标；同时原文在附录里透明披露了类无关拓扑损失在距离-角度视图骑行者细粒度分类上的退化，非常值得拆开细看。
+      </div>
+
+      
+      <h2>⚡ 30 秒先抓重点</h2>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label" style="color: var(--warm);">1. 老方法卡在哪</span>
+        <div>传统逐格重合度损失只管单格涂得准不准，同等得分下常把一辆车的雷达回波打碎成两半，还在空地上放过孤立杂波假斑。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">2. 这篇加了什么关键动作</span>
+        <div>特征端用双方向立方持久同调模块（DuoPerLay）提炼连通块与孔洞门控，训练端用非平衡最优传输对齐预测与真值的主连通块。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">3. 拿到输出后下游怎么用</span>
+        <div>推理时借拓扑门控压低杂波、稳住目标连通轮廓；训练时借分布松弛罚项直接压扁多余假斑，为下游跟踪器送出更干净的目标量测质心。</div>
+      </div>
+      <div class="m-takeaway-item" style="margin-bottom: 12px;">
+        <span class="m-takeaway-label" style="color: var(--green);">4. 直观收益</span>
+        <div>CARRADA 距离-多普勒平均交并比达 64.87%（较已发表 TransRadar 涨 0.97 个百分点），相对重训主干连通误差降约 30%、假斑降约 35%，RADIal 达 83.17%（涨 2.07 个百分点、略逊 HyperRadar 的 83.4%）；但距离-角度视图 45.26% 仍落后已发表 TransRadar（47.5%）与 MARSS（46.97%），且骑行者结构指标反升。</div>
+      </div>
+      
+
+      
+      <h2 id="sec-critic">🌶️ 独立二审挑刺与泼冷水</h2>
+      <div class="m-critic-box">
+        <span class="m-critic-badge">顶会新思路（强假设高算力）</span>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">📋 ICLR 2027 正式接收 (22页) · 拉筹伯大学/GIFT/CSIRO · 暂未开源代码 · 单次 seed=40</div>
+        <div style="font-weight: 700;">⚠️ 审稿人拷问与致命局限：</div>
+        <ul style="padding-left: 18px; margin: 6px 0 8px;">
+          
+          <li style="margin: 5px 0;">硬伤1（丢弃复数 IQ 相位且跨视图与基准口径存在明显落差）：实验仅在实数幅值投影 CARRADA（RA/RD/AD）与单视图 RADIal 上验证，彻底丢弃了雷达复数基带 IQ 相位，无法服务相干积累或低信噪比重尾海/地杂波下的相位特征检测；全文所有结果均来自 seed=40 单次训练且无方差报告，更关键的是“连通误差降 30%、假斑降 35%”全部相对其自重训的偏弱 TransRadar 主干（RD 62.10%/RA 43.10%，大幅低于已发表的 63.9%/47.5%），横向对比已发表 SOTA 时，CARRADA RA 视图（45.26%）明显落后 TransRadar（47.5%）与 MARSS（46.97%），RADIal（83.17% mIoU / 98.27% AP）亦略逊 HyperRadar（83.4% / 98.5%）。</li>
+          
+          <li style="margin: 5px 0;">硬伤2（类无关前景拓扑损失牺牲细粒度类别与近邻分辨能力）：L_SC 将所有目标并成单张类无关前景图，无力区分回波微弱、多普勒展宽的弱目标类别——在 CARRADA RA 视图中，骑行者 IoU 仅 9.50%（单类拖累 mIoU 3.0 个百分点），其 B0Err/Frag/Merge/Spur 四项结构指标更是全线倒退（0.92→0.97、0.12→0.13、0.08→0.09、0.64→0.68）；同时固定 Top-K=5 截断会漏监密集场景第 6 个之后的弱目标，双目标贴近且旁瓣鞍部抬高时连通偏好反而诱发 Merge 误合并，且附录 C 的 detached max 归一化在单目标 1×1 矩阵或混入远端孤立杂波时会严重扭曲匹配代价尺度。</li>
+          
+          <li style="margin: 5px 0;">硬伤3（千级 GFLOPs 重型主干与毫秒级雷达板卡实时预算完全脱节）：整网推理算力高达 1146.32 GFLOPs、峰值显存 3.34 GB，即便在桌面级 RTX 5090 单帧推理也仅 9.31 FPS（单帧约 107 ms），远远突破车载/舰载/机载脉冲雷达 10~50 ms 级帧周期和嵌入式 DSP/FPGA/车规 SoC 算力红线；虽然 L_SC 推理零开销，但捆绑 8 块自适应注意力重型主干与 DuoPerLay 一起部署在实时雷达端完全扛不住。</li>
+          
+          <li style="margin: 5px 0;">硬伤4（重度依赖逐帧稠密像素级真值，真实低 SNR 雷达场景极难标定）：无论是像素监督还是 UOT 持久分量匹配，都以逐帧精确的 RA/RD 掩码为前提（CARRADA 与 RADIal 均依赖同步光学相机投影生成标签）；一旦进入夜间暴雨、海面强脉冲杂波或远距极弱点目标等相机失灵的真实雷达工况，根本标不出可靠的前景连通块真值。</li>
+          
+        </ul>
+        <div class="m-critic-sub"><strong>🧪 仿真诚实度审计：</strong>本期 sim.py 在 5 组模型间严格共享相同的 16 通道双层非线性骨干、seed=40 与 60 轮预算，无硬编码假曲线也未劣化基线，修复连续概率背景截断（P<0.08）并改用 3×1/1×3 局部上下文后，24 帧测试集真实跑出纯像素（IoU 44.97%, B0Err 3.12, Spur 2.25）→ 仅 DuoPerLay（44.49%, 2.50, 1.62）→ 平衡 OT（44.82%, 2.33, 1.46）→ TopoRadar（44.85%, 2.29, 1.42）的逐级递减及 τ=0.8 的 U 型谷底，demos/toporadar_lab.html 亦严格自包含无外部依赖。仍需向读者透明交底五项理想化简化与实验边界：(1) 用 32×32 实数高斯斑 + Gamma 背景 + 孤立尖峰替代真实复数 IQ 回波、旁瓣泄漏与重尾 K 分布海杂波；(2) DuoPerLay 简化为在原始输入上离线预计算的 6 维拓扑统计量，未做编码特征上的 M=8 可微多滤过与 STE 反传，L_SC 亦仅实现上水平单分支；(3) 轻量 1×1 空间头缺乏长程注意力桥接，导致像素与拓扑变体的碎裂率均停在 Frag=0.36（仅同参数池化门控降至 0.33）；(4) 同参数无拓扑池化门控在该小代理上以 IoU 跌至 44.08% 换得更低 Spur=1.29，且 2.2× 极端杂波下平衡 OT（Spur 3.75）略低于 TopoRadar（4.00）；(5) 双目标间距缩至 5.6 格时 TopoRadar 提前出现 Merge=0.59 粘连（纯像素仅 0.08）。真实强杂波或密集目标工况下，该方法的净收益会进一步受限。</div>
+        <div class="m-critic-sub"><strong>🎯 白嫖 vs 避坑：</strong>读这篇只该白嫖它【训练期冻结持续性 π、用非平衡最优传输 UOT 在零推理开销下压制孤立杂波块并拉齐质心】的损失设计思路，千万别照搬它【1146 GFLOPs、RTX 5090 仅 9.31 FPS 的重型多视图主干】，也别把【类无关前景并集 + 固定 Top-K=5】直接套进密集多目标或易混淆弱小目标（如 RA 骑行者）任务。</div>
+      </div>
+      
+
+      
+      <h2>🛰️ 零基础补课：先看懂现场：车载雷达热力图里的目标为什么老是“缺胳膊少腿”？</h2>
+      
+      <p style="margin: 8px 0;">把汽车雷达想象成一面给前方道路拍“回波体检表”的扫描仪，每次扫描会输出三张互补的二维网格图：距离-多普勒图（RD，横轴看目标径向跑多快、纵轴看离多远）、距离-角度图（RA，看目标在左前方还是右前方）以及角度-多普勒图（AD）。在真实道路上，电磁波照到一辆车时，前保险杠、金属轮拱和尾箱反射极强，车身平滑侧板却常把电波反射偏，加上地面多径干涉，这辆车在 RD 谱上往往表现成两团亮斑夹着一条暗沟，四周还飘着护栏和路面反回来的零星亮斑。</p>
+      
+      <p style="margin: 8px 0;">传统雷达分割网络把这三张网格图送进编码器后，只靠逐像素重合率打分——最常用的是交并比（IoU，预测掩码与真值掩码的交集面积除以并集面积，所有类别取平均叫 mIoU）和重合度系数（Dice，两倍交集除以预测与真值面积之和）。对这类逐格指标来说，“一个完整目标边缘漏了 2 格”和“一个目标从正中间被拦腰斩断成 2 块”扣分完全相同；如果背景多蹦出几个 1 格宽的孤立杂波假斑，因为占地太小，像素 IoU 几乎不掉，网络懒得管它们。可下游多目标跟踪器拿到二值掩码做 8 邻域聚类提质心时，被斩断的车会起批成两条重复航迹，孤立假斑则会不断触发虚假航迹。</p>
+      
+      <p style="margin: 8px 0;">TopoRadar 的解法很像给水库慢慢放水：把前景概率图当成高低起伏的地形，从 1.0 高峰往下逐级降水位（上水平滤过），真目标像高耸厚实的主峰，很早露出水面且一路挺到背景基底，存活跨度极长；杂波毛刺像浅滩小石子，要么峰值弱、要么很快被吞并。网络先把这套存活跨度做成通道门控，训练时再把排名前 5 的连通块打包交给非平衡最优传输——靠广义 KL 散度（衡量两组质量分布差多少的柔性罚项）允许两端块数不等，多出来的杂波假斑不必硬配给真目标，直接吃未匹配罚分被压扁。</p>
+      
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">交并比与重合度 (IoU / mIoU & Dice)</div>
+        <div>衡量分割掩码格子重合程度的传统像素指标：IoU = 交集/并集，mIoU 是各类 IoU 均值，Dice = 2×交集/(预测面积+真值面积)；它们只数格子对错，看不出目标是否断裂成多块。</div>
+        <div class="m-glossary-cue">👀 对应下方实验台底部卡片里的 IoU 百分比，以及手算算例中同样 75.0% IoU 却截然不同的完整 vs 碎裂轮廓</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">立方滤过与归一化持续性 π (Cubical Filtration & Persistence)</div>
+        <div>按 N=16 档阈值逐级切分二维雷达网格，记录每个连通亮斑从诞生 b 到合并消亡 d 的归一化跨度 π = (d−b)/N；条越长说明结构越稳固，越短越像浅层毛刺。</div>
+        <div class="m-glossary-cue">👀 对应下方交互实验台 Tab 1 左图随滑块 θ 变化的彩色轮廓块，以及右图从左向右伸展的 H0 持续性条形码长度</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">双方向拓扑门控 (DuoPerLay)</div>
+        <div>同时从高到低（上水平）和从低到高（下水平）扫描编码特征，提取连通块（H0）与内部孔洞（H1）的向量描述，用来按通道动态调制特征权重。</div>
+        <div class="m-glossary-cue">👀 对应下方 Tab 1 工具栏的「上水平 Superlevel / 下水平 Sublevel」切换按钮与调制后的 TopoRadar 概率热力图</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">非平衡最优传输与 KL 散度 (UOT & KL Relaxation)</div>
+        <div>把预测连通块集合软匹配到真值连通块集合的计分器；广义 KL 散度作为柔性边际罚项，允许两端块数不等，把多余杂波直接丢弃并给出压低概率的梯度。</div>
+        <div class="m-glossary-cue">👀 对应下方 Tab 2 右图里连接预测节点 P 与真值节点 G 的蓝色粗细连线，以及杂波节点旁的红色虚线「KL丢弃惩罚」</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">结构四指标 (B0Err / Frag. / Merge / Spur.)</div>
+        <div>在 θ=0.5 阈值下按 8 邻域查账：B0Err 算块数差、Frag. 算单个真目标被切碎几段、Merge 算相邻真目标被粘连几对、Spur. 算凭空多出的杂波假块数。</div>
+        <div class="m-glossary-cue">👀 对应下方实验台底部四格 KPI 实时读数，以及场景 C 中双目标贴近后飙升的 Merge 合并误差</div>
+      </div>
+      
+      
+    </section>
+
+    <section class="card" id="sec-visual">
+      <h2>🧪 动手看懂：交互仿真与图解</h2>
+      
+      <div class="m-demo-box">
+        <div class="badges" style="margin-bottom: 6px;">
+          <span class="badge">机理实验台 + 同台实战对比</span>
+        </div>
+        <div style="font-weight: 700; font-size: 16px;">TopoRadar 交互仿真实验台：立方持久同调滤过、条形码与 UOT 传输计划</div>
+        <div style="font-size: 14.5px; color: var(--muted); margin-top: 4px;">在 32×32 雷达 RD 数值仿真网格上实时运行精确 8 邻域并查集持久同调（背景基底 P<0.08 截断对齐真值）与 30 步 log-Sinkhorn 非平衡最优传输，直观对比强杂波压制以及 7 目标超 Top-K 与极近邻双目标粘连两类诚实失效边界。</div>
+        <div style="font-size: 14px; margin-top: 8px;">
+          <strong>👀 推荐观察步骤：</strong>
+          <ol style="margin: 4px 0 0; padding-left: 20px;">
+            
+            <li>第 1 步（Tab 1）：在「场景 A：凹槽+杂波」拖动 θ 滑块到 0.50，观察纯像素基线除了车辆中部相干凹槽碎裂（Frag=0.33）外还激活了 6 个孤立杂波块（总激活 10 块、IoU=38.2%）；点击「当前地图」切到 TopoRadar，其中 3 个孤立弱杂波块的峰值概率被压落到 0.50 门限以下消失，另 1 个紧邻右上目标的强杂波块因桥接格概率抬升与右上目标并合为同一连通块，共同令独立假斑 Spur 由 6 降至 2、IoU 升至 43.9%，右图第 5 条持续性同步缩短至 π=0.88（同时也可见轻量 1×1 头仍保留 Frag=0.33 凹槽碎裂）。</li>
+            
+            <li>第 2 步（Tab 2）：切换到「基线 vs UOT 同台实战」，依次点击 τ=0.3 / 0.8 / Balanced OT，对比平衡 OT 强迫 100% 质量硬配对与非平衡 UOT 用红虚线把冗余杂波送入 KL 丢弃惩罚的机制差异。</li>
+            
+            <li>第 3 步（失效边界检验）：点击顶部红色「场景 C：极近邻粘连(失效)」与「场景 B：7目标超Top-K」，亲眼验证双目标中心仅隔 3.6 格时连通偏好诱发合并误差，以及 7 目标超出默认 K=5 截断上限时的约束。</li>
+            
+          </ol>
+        </div>
+        <a class="m-demo-btn" href="demos/toporadar_lab.html" target="_blank" rel="noopener">⛶ 全屏单独打开演示</a>
+        <iframe
+          class="demo-frame"
+          data-demo-id="toporadar_lab"
+          src="demos/toporadar_lab.html"
+          title="TopoRadar 交互仿真实验台：立方持久同调滤过、条形码与 UOT 传输计划"
+          style="height: 780px;"
+          loading="eager"
+        ></iframe>
+      </div>
+      
+
+      
+      <div class="fig-card">
+        <img src="figures/sim_filtration_barcode.png" alt="Python 数值仿真：上水平立方滤过切片与 H0 持续性条形码对比" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 1｜Python 数值仿真：上水平立方滤过切片与 H0 持续性条形码对比：</strong>上排展示场景 A 纯像素基线预测在 4 档上水平滤过阈值下的激活演变：中部车辆（约距离 10–16、多普勒 13）因相干凹槽分裂为两块（Frag=0.33），θ=0.50 时共激活 10 个连通块（含 6 个分布于四周的孤立杂波斑）。左下为前 5 条 H0 归一化持续性条形码（基线前 5 块因高杂波峰值均达 π=1.00，TopoRadar 第 5 条缩短至 π=0.88）；右下对比 θ=0.50 最终掩码：TopoRadar 将虚假杂波块 Spur 从 6 压降至 2、B0Err 从 7 降至 3、单帧 IoU 从 38.2% 升至 43.9%，但受限于轻量 1×1 空间头无长程感受野，车辆凹槽碎裂（Frag=0.33）尚未消除。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/sim_uot_ablation_and_boundary.png" alt="Python 数值仿真：5 组受控消融、τ 敏感性、杂波压力测试与双目标粘连失效边界" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 2｜Python 数值仿真：5 组受控消融、τ 敏感性、杂波压力测试与双目标粘连失效边界：</strong>全部 5 组模型共享相同 16 通道双层非线性骨干与 44 帧训练集：(a) 24 帧独立测试集上，纯像素基线（IoU 44.97%, B0Err 3.12, Spur 2.25）→ 仅 DuoPerLay（44.49%, 2.50, 1.62）→ 平衡 OT（44.82%, 2.33, 1.46）→ TopoRadar（44.85%, B0Err 2.29 降 26.6%, Spur 1.42 降 36.9%, SCost 0.12）逐级收紧结构误差；需如实指出两点边界：一是轻量代理下同参数无拓扑池化门控拿到更低 Spur=1.29 但以 IoU 掉至 44.08% 为代价，二是除同参数池化门控为 0.33 外，其余四组 Frag 均停在 0.36（轻量局部头无注意力桥接能力）。(b) τ 扫描在默认 τ=0.8 处取得 Spur 谷底（1.42）与较高 IoU（44.85%）的最佳综合平衡（τ=0.5 并列 Spur 1.42 但 IoU 仅 44.49%，τ=4.0 虽 IoU 略高至 44.91% 但 Spur 升至 1.50，平衡 OT 为 1.46/44.82%）。(c) 2.2× 强杂波下纯像素 Spur 飙至 8.06，TopoRadar 压至 4.00（降 50%），平衡 OT 为 3.75 略低。(d) 双目标间距缩至 5.6 格时，TopoRadar 比纯像素基线（Merge 0.08）提前飙升至 Merge 0.59，复现原文附录 F 的近邻粘连失效边界。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/fig1_carrada_table1.png" alt="原论文 Table 1 实测对比：CARRADA 距离-多普勒（RD）视图 mIoU (%)" />
+        <div class="fig-cap">
+          
+          <strong>图 3｜原论文 Table 1 实测对比：CARRADA 距离-多普勒（RD）视图 mIoU (%)：</strong>严格摘自原论文 Table 1：TopoRadar 在 CARRADA RD 视图以 64.87% mIoU 领先已发表 TransRadar（63.9%）0.97 个百分点、领先 HyperRadar（63.8%）1.07 个百分点、领先 MARSS（63.26%）1.61 个百分点；需同步注意，在 RA 视图上 TopoRadar（45.26%）虽高于 HyperRadar（44.4%），但仍落后于已发表 TransRadar（47.5%）与 MARSS（46.97%），且在 RADIal 上 83.17% 略低于 HyperRadar（83.4%）。
+        </div>
+      </div>
+      
+    </section>
+
+    <section class="card" id="sec-intuition">
+      
+      <h2>⚙️ 为什么加它？拿到怎么用？</h2>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作一：推理期用 DuoPerLay 拓扑门控净化 RD/RA 掩码，减少下游跟踪器虚假起批</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>从多视图编码特征 X 在 64×64 紧凑分辨率上实时算出的 256 维双方向持久同调描述符 v_dual（同时汇总上/下水平 H0 连通分量与 H1 孔洞）。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>无拓扑条件调制时，网络只靠局部卷积和注意力做像素判别；在 CARRADA 重训 TransRadar 基线上，RD 视图每帧残留 1.84 个杂波假斑（RA 高达 2.27 个），下游对掩码做阈值化与 8 邻域聚类抽质心送入卡尔曼/多目标跟踪器时，这些假斑会持续触发虚假航迹起批并挤占关联门限。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>在进入自适应注意力解码前，用 Eq.(3) 门控块 X_topo = X + X ⊙ σ(W1 v_dual) + W2 v_dual 动态重加权特征通道，输出更干净的 RD/RA 前景概率图；下游在 θ=0.5 二值化并执行 8 邻域连通聚类，将每个稳定连通块的概率加权质心 (距离, 多普勒/角度) 作为单一点迹量测喂给跟踪器（推理期完全卸载 UOT，仅增加 +7.75 GFLOPs）。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>仅加入 DuoPerLay 即把重训基线 CARRADA RD/RA mIoU 从 62.10%/43.10% 提到 63.48%/44.18%，高于同参数无拓扑全局池化门控（62.82%/43.54%），显著压低传入后端跟踪器的孤立虚警点迹数。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作二：训练期用非平衡最优传输（UOT）压扁杂波与拉齐碎裂质心，缓解下游重复起批与 ID 跳变</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>预测与真值前景图各自排名前 K=5 的持久分量三元组 s(c) = [软质心 m(c), 前景质量 a(c), 归一化持续性 π(c)] 及其 30 步 Sinkhorn 传输计划 T。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>若只用平衡 OT（τ→∞），多出来的杂波块被迫把 100% 质量搬运到真值目标上、拉偏真目标质心梯度；若只用逐像素 Dice/BCE，被多径凹槽拦腰截断的车体会产出 2 个碎片聚类质心，导致下游多目标跟踪器对同一辆车起批两条并行假航迹或反复发生航迹 ID 跳变。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>训练反传时冻结离散分量支集与 π(c)，只经软质心、软质量和 Sinkhorn 目标反传：对未匹配杂波施加 KL 边际梯度 τ(1 − (T1)_i/μ_i) > 0 压低其前景概率，对碎裂预测块施加拉向真值质心的纠偏梯度；部署推理时彻底移除 UOT 求解器，零额外推理延迟地把更完整、单质心的目标量测送入下游滤波与数据关联模块。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>联合 DuoPerLay 后，相对重训 TransRadar 主干在 CARRADA 双视图上将连通块误差 B0Err 由 2.46→1.71（RD）与 3.18→2.22（RA，降约 30%），碎裂率 Frag. 由 0.31→0.22 与 0.38→0.27（降约 29%），假斑 Spur. 由 1.84→1.19 与 2.27→1.48（降约 35%），直接减少下游航迹分裂与虚警起批。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作三：在下游关联前识别类无关拓扑边界，防止近邻目标粘连漏批与弱小类混淆</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>基于类无关前景并集图 P_fg = 1 − Y_bg 的全局结构约束，以及按语义类别拆解的 Table 6 结构诊断对照。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>若把前景并集连通度提升直接等同于全类别与全密度稳健，下游跟踪器会在两类场景翻车：一是 RA 视图中弱骑行者容易并入或错分为行人，二是间距极近的双目标一旦在前景掩码中被焊成 1 个连通块，8 邻域聚类只输出 1 个合并质心，直接造成跟踪器漏批或航迹合并。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>在多目标密集跟踪或细粒度分类场景落地时，需在聚类送入跟踪器前结合多普勒速度分离通道或类别感知分支（勿仅靠类无关二值前景做聚类），并在目标数常超 5 个的稠密雷达场景放宽固定 Top-K=5 截断上限，同时监控 Merge 合并指标。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>提前规避原文 Table 6 暴露的 RA 骑行者全指标回退（IoU 仅 9.50%，B0Err 0.92→0.97、Merge 0.08→0.09）以及近邻双目标粘连漏检风险。</div>
+      </div>
+      
+      <h2 style="margin-top: 16px;">💡 深入机理与纵向流程</h2>
+      
+      
+      <p style="margin: 10px 0;">像素重合率衡量的是“格子涂对了多少”，拓扑结构衡量的是“物体是不是还完整、空地上有没有多出不该有的孤岛”。在雷达距离-多普勒谱和距离-角度谱里，目标回波本来就稀疏断续，强杂波又经常在空白处炸出单点尖峰，导致两个像素 IoU 完全相同的分割掩码，交给下游跟踪器后的命运天差地别：完整的掩码顺滑起批 1 条航迹，碎裂加杂波的掩码直接报出 3 个假目标。</p>
+      
+      <p style="margin: 10px 0;">TopoRadar 用两道工序堵住这个缺口。第一道工序 DuoPerLay 驻留在网络中间层：它先学出 8 张可微滤过响应图，把每张图离散成 16 档台阶，分别从低到高（Sublevel）和从高到低（Superlevel）做立方滤过，算出 0 维连通分量（H0）和 1 维孔洞（H1）的诞生-消亡对，再用三角形点变换向量化成 256 维描述符，通过残差门控注入主干特征。直觉上，网络在解码之前先拿到一份“整帧画面里到底有几个稳固主峰、多少短命毛刺”的全局体检报告。</p>
+      
+      <p style="margin: 10px 0;">第二道工序 Structural Consistency Loss 只在训练期开工：它把预测前景图和真值前景图各自排名前 5 的持久连通块浓缩成三元组（质心、软质量、持续性），用熵正则非平衡最优传输（UOT）做软匹配。这里最妙的工程细节在于梯度切断：离散选块和持续性数值在反向传播时被冻结，梯度只流经软质心、软质量和 30 步 Sinkhorn 计划。原因很务实：真值是二值图，其持续性恒定，如果强行把碎裂预测块的持续性往真值对齐，反而会把碎片练得更“顽固”；冻结持续性、用 UOT 搬运质量与质心，才能逼碎片向主峰靠拢并把多余杂波直接罚灭。</p>
+      
+      <ul style="padding-left: 20px; margin: 8px 0;">
+        
+        <li style="margin: 6px 0;">双方向可微立方持久同调模块 DuoPerLay：在 64×64 特征网格上学习 M=8 组滤过图与 N=16 离散台阶（直通估计器反传），融合上/下水平 H0 连通分量与 H1 孔洞描述符，经门控块调制编码特征且推理仅增加 +7.75 GFLOPs。</li>
+        
+        <li style="margin: 6px 0;">非平衡最优传输结构一致性损失 L_SC：用 [软质心, 前景质量, 归一化持续性] 三元组表征 Top-K=5 持久分量，靠广义 KL 边际松弛（τ=0.8, ε=0.05, 30 步 Sinkhorn）容忍分量数不等并惩罚缺失、碎裂与虚假杂波，推理期完全零开销。</li>
+        
+        <li style="margin: 6px 0;">克制且扎实的消融控制（Table 9）：专门构造同参数无拓扑全局门控（62.82% vs DuoPerLay 63.48%）及无持续性排序连通块监督（62.96% vs L_SC 63.21%），并在 Table 6 诚实披露 RA 骑行者四项结构指标全部回退。</li>
+        
+      </ul>
+      <div class="mermaid-scroll">
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">纵向流程示意图</div>
+        <pre class="mermaid">flowchart TD
+  A["多视图雷达输入 (RA / RD / AD)"] --> B["多视图编码特征 X"]
+  B --> C["DuoPerLay 立方持久同调 (Sublevel + Superlevel)"]
+  C --> D["门控条件融合 X_topo"]
+  B --> D
+  D --> E["自适应注意力解码 -> RD / RA 掩码"]
+  E --> F["像素与多视图损失 L_pix"]
+  E --> G["训练期 UOT 结构一致性损失 L_SC (Top-K=5)"]
+  E --> H["8邻域聚类质心 -> 下游多目标跟踪器"]</pre>
+      </div>
+    </section>
+
+    <section class="card" id="sec-example">
+      <h2>🧮 对照小算例（同一组数字跑两遍）</h2>
+      <div class="box-warm">
+        <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：同样 75.0% 像素 IoU，纯像素损失分不出好坏，持久同调 + UOT 一眼揪出碎裂</div>
+        <p style="margin: 6px 0 10px;"><strong>设定：</strong>设一段长度 $6$ 格的一维雷达距离剖面，归一化坐标 $u \in \{0.0, 0.2, 0.4, 0.6, 0.8, 1.0\}$，真值前景为连续 $4$ 格车辆 $Y = [1, 1, 1, 1, 0, 0]$。取离散滤过台阶 $N = 10$（上水平滤过值 $Z^{\mathrm{sup}} = \lfloor 10(1-P) \rfloor$，激活层级 $t = Z^{\mathrm{sup}} + 1$，终止层级 $d = N + 1 = 11$），对比两组预测概率：完整预测 $P_A = [0.90, 0.85, 0.80, 0.30, 0.00, 0.00]$ 与中部凹槽碎裂预测 $P_B = [0.90, 0.30, 0.85, 0.80, 0.00, 0.00]$。</p>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 1 步</span>第 1 步（老方法：按 $\theta = 0.50$ 算像素 IoU 与 Dice，完全失明）：二值化得 $\hat{Y}_A = [1, 1, 1, 0, 0, 0]$、$\hat{Y}_B = [1, 0, 1, 1, 0, 0]$。两者与 $Y$ 的交集都是 $3$ 格、并集都是 $4$ 格，因此 $\mathrm{IoU}_A = \mathrm{IoU}_B = 3/4 = 75.0\%$，$\mathrm{Dice}_A = \mathrm{Dice}_B = 2\times 3 / (3+4) \approx 85.7\%$；像素指标认为两者完全一样好，尽管 $P_B$ 已经把一辆车切碎成两半（$N_P = 2$, $\mathrm{B0Err} = 1$, $\mathrm{Frag.} = 1.0$）。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 2 步</span>第 2 步（新方法：上水平立方滤过提取持久分量）：真值 $Y$ 给出 $Z_Y = [0,0,0,0,10,10]$（$t_Y=[1,1,1,1,11,11]$），仅 $1$ 个主分量，摘要 $m_Y = (0.0+0.2+0.4+0.6)/4 = 0.300$、$a_Y = 4/6 \approx 0.667$、$\pi_Y = (11-1)/10 = 1.00$。预测 $P_A$ 给出 $Z_A = [1,1,2,7,10,10]$（$t_A=[2,2,3,8,11,11]$），格 1–4 依次贴邻并入同 $1$ 个分量（$b_1=2, d_1=11$），$\pi_1 = (11-2)/10 = 0.90$、$a_1 = (0.90+0.85+0.80+0.30)/6 = 2.85/6 = 0.475$、$m_1 = (0.90\times 0.0 + 0.85\times 0.2 + 0.80\times 0.4 + 0.30\times 0.6)/2.85 = 0.67/2.85 \approx 0.235$。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 3 步</span>第 3 步（预测 $P_B$ 的碎裂立刻被持续同调抓现行）：$Z_B = [1,7,1,2,10,10]$（$t_B=[2,8,2,3,11,11]$）。在 $t=2$ 时，格 1 与格 3 被凹槽格 2（$t=8$）隔开，同时诞生 $2$ 个独立分量；直到 $t=8$ 凹槽激活才合并，由长者规则（行优先）令次分量 $\Omega_2 = \{3,4\}$ 在 $d_2 = 8$ 消亡，留下额外碎裂对 $\pi_2 = (8-2)/10 = 0.60$、$a_2 = (0.85+0.80)/6 = 1.65/6 = 0.275$、$m_2 = (0.85\times 0.4 + 0.80\times 0.6)/1.65 = 0.82/1.65 \approx 0.497$；合并后的主分量 $\Omega_{1,B}=\{1,2,3,4\}$ 存活至 $d_1=11$（$\pi_{1,B}=0.90$、$a_{1,B}=2.85/6=0.475$、$m_{1,B}=(0.90\times 0.0+0.30\times 0.2+0.85\times 0.4+0.80\times 0.6)/2.85 = 0.88/2.85 \approx 0.309$）。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 4 步</span>第 4 步（代入未归一化原始 Eq. 6 代价区分胜负）：取 $\alpha = \beta = \gamma = 1$（此处比较附录 C 脱离计算图最大值归一化前的原始代价），完整预测 $P_A$ 仅 $1$ 个分量与真值一对一匹配，代价 $C_A = |0.235-0.300| + |0.475-0.667| + |0.90-1.00| = 0.065 + 0.192 + 0.100 = 0.357$；碎裂预测 $P_B$ 的主分量代价虽为 $C_{1,1} = |0.309-0.300| + |0.475-0.667| + |0.90-1.00| = 0.009 + 0.192 + 0.100 = 0.301$，但多出来的次分量 $c_{P,2}$ 到真值代价高达 $C_{2,1} = |0.497-0.300| + |0.275-0.667| + |0.60-1.00| = 0.197 + 0.392 + 0.400 = 0.989$（近 $3$ 倍），UOT 立刻产生把次分量质心拉向 $m_Y=0.300$ 或借 KL 松弛项压制多余分裂质量的梯度，迫使网络填平凹槽。
+        </div>
+        
+        <p style="margin: 10px 0 0;"><strong>✅ 核心收获：</strong>像素 IoU 只数“有几个格子猜对”，对断裂位置完全麻木；上水平滤过把“两座山峰隔着一道多深的沟”量化成额外的诞生-消亡对，再用 UOT 代价把碎裂误差转成可微纠偏梯度。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-connect">
+      <h2>🔬 怎么结合我的雷达研究？</h2>
+      <div class="box-green">
+        <p style="margin: 4px 0 8px;"><strong>直接关联：</strong>与你关注的“低信杂比 RD 谱弱小目标检测与压低虚警”高度契合：在重尾海/地杂波与多径衰落背景下，CFAR 或深度检测头极易输出“单个目标碎裂成多簇检测点 + 孤立杂波尖峰误报”，TopoRadar 的训练期 UOT 持久分量损失恰好可以无推理开销地插到现有 RD 谱检测/分割网络末端。</p>
+        <p style="margin: 6px 0 4px;"><strong>可迁移点：</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          
+          <li style="margin: 4px 0;">零推理开销迁移 L_SC：把本文的“Superlevel Top-K 持久分量 + 30 步 Sinkhorn UOT 损失”直接加在你的低 SNR 雷达 RD 谱检测头训练目标上，推理时彻底卸载，不增加任何 FPGA/DSP 毫秒级延迟，重点检验能否在同等检测率下把传入后端跟踪器的虚假连通杂波块压低 25%~35%。</li>
+          
+          <li style="margin: 4px 0;">面向海面/多目标检测的改进：针对本文“类无关 + 固定 Top-K=5 + 丢弃复数相位”的短板，可改为在复数特征模值与多普勒速度双通道上做自适应 K 值持久分量提取，并对近邻目标引入排斥性鞍部深度约束以抑制 Merge 粘连。</li>
+          
+        </ul>
+        <p style="margin: 6px 0;"><strong>踩坑提示：</strong>若直接复现或作对比基线，有三个实坑需提前避开：(1) 原文尚未开源代码，且全表基于 RTX 5090 单次 seed=40 跑出，基线重训 RD 62.10%/RA 43.10% 明显低于 TransRadar 原文发表值 63.9%/47.5%，对比时必须同口径重训；(2) 整网 1146.32 GFLOPs、RTX 5090 仅 9.31 FPS，若直接套用原主干完全无法跑进实时雷达板卡预算，应只拆走 L_SC 损失或超轻量版 DuoPerLay；(3) CARRADA 仅用幅度投影、丢失了复数 IQ 相位信息。</p>
+        <p style="margin: 6px 0 0;"><strong>🚀 1小时小实验：</strong>用今天 `sim.py` 里现成的纯 NumPy 8 邻域并查集持久同调函数与 30 步 log-Sinkhorn UOT 损失，把它插进你手头已有的一个轻量 RD 谱 U-Net/CFAR-Net 训练脚本（固定种子、对比纯 BCE+Dice 与 +0.5·L_SC），在含孤立 K 分布杂波尖峰的合成 RD 数据上跑 20 分钟，专门统计相同 Pd 下的 Spur. 虚警块数与近邻双目标 Merge 粘连率。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-formula">
+      <h2>📐 核心公式拆步读（4 条）</h2>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">双方向立方离散滤过构造（Paper Eq. 4）</div>
+        <div class="formula-meaning"><strong>人话：</strong>把同一张可学习特征图正反各切 16 档台阶，既从高能量目标峰往下扫，也从低值谷底往上扫，避免硬性假设特征数值越大就一定代表前景。</div>
+        <div class="math-scroll">$$ Z_r^{\mathrm{sub}} = \lfloor N Z_r \rfloor, \quad Z_r^{\mathrm{sup}} = \lfloor N (1 - Z_r) \rfloor $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$Z_r \in [0, 1]^{H_z \times W_z}$</div>
+          <div class="sym-desc">DuoPerLay 学出的第 r 张归一化响应图（默认 M=8 张，分辨率 64×64）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$N$</div>
+          <div class="sym-desc">离散滤过台阶数（默认 N=16），反向传播采用直通估计器（STE）绕过取整</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$Z_r^{\mathrm{sub}}, Z_r^{\mathrm{sup}}$</div>
+          <div class="sym-desc">下水平（低值先激活）与上水平（高值先激活）两组互补滤过索引图</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">拓扑条件门控特征融合（Paper Eq. 3）</div>
+        <div class="formula-meaning"><strong>人话：</strong>在保留原始雷达特征残差的前提下，用整帧持久拓扑体检报告按通道放大干净目标通路、抑制杂波通路，并注入全局结构偏置。</div>
+        <div class="math-scroll">$$ X_{\mathrm{topo}} = X + X \odot \sigma(W_1 v^{\mathrm{dual}}) + W_2 v^{\mathrm{dual}} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$X \in \mathbb{R}^{C_X \times H \times W}$</div>
+          <div class="sym-desc">多视图编码器输出的融合雷达特征张量</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$v^{\mathrm{dual}} \in \mathbb{R}^{D}$</div>
+          <div class="sym-desc">拼接上/下水平 H0 与 H1 持久图向量化后的双方向拓扑描述符（默认 D=256）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$W_1, W_2 \in \mathbb{R}^{C_X \times D}$</div>
+          <div class="sym-desc">可学习线性映射，分别生成通道乘性门控与加性结构偏置（按空间维度广播）</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">持久分量对间结构代价（Paper Eq. 6）</div>
+        <div class="formula-meaning"><strong>人话：</strong>衡量第 i 个预测连通块与第 j 个真值连通块像不像：位置越偏、面积差越大、持续稳定性越不对等，搬运代价就越高。</div>
+        <div class="math-scroll">$$ C_{ij}^{v,\xi} = \alpha \lVert m(c_{P,i}^{v,\xi}) - m(c_{Y,j}^{v,\xi}) \rVert_1 + \beta \lvert a(c_{P,i}^{v,\xi}) - a(c_{Y,j}^{v,\xi}) \rvert + \gamma \lvert \pi(c_{P,i}^{v,\xi}) - \pi(c_{Y,j}^{v,\xi}) \rvert $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$m(c) \in [0,1]^2$</div>
+          <div class="sym-desc">分量 c 在其支集上的前景概率加权软质心（归一化坐标）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$a(c)$</div>
+          <div class="sym-desc">分量 c 的归一化前景支持质量（概率和除以 $H_v W_v$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\pi(c) = (d_c - b_c)/N$</div>
+          <div class="sym-desc">分量 c 的归一化持续性（反向传播时冻结不求导，仅参与选块与匹配偏置）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\alpha, \beta, \gamma$</div>
+          <div class="sym-desc">位置、质量与持续性三项权重（原文默认均取 1，且代价矩阵除以脱离计算图的最大值 detached max 归一化）</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">熵正则非平衡最优传输目标（Paper Eq. 7）</div>
+        <div class="formula-meaning"><strong>人话：</strong>允许预测与真值块数不等的柔性匹配损失：代价太高的孤立杂波不必硬连到真值目标，直接留给广义 KL 散度松弛项扣罚并借梯度压低概率。</div>
+        <div class="math-scroll">$$ \mathcal{T}^{v,\xi} = \min_{T \ge 0} \langle T, C^{v,\xi} \rangle + \varepsilon \sum_{i,j} T_{ij}(\log T_{ij} - 1) + \tau \mathrm{KL}(T\mathbf{1} \parallel \mu^{v,\xi}) + \tau \mathrm{KL}(T^\top \mathbf{1} \parallel \nu^{v,\xi}) $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathcal{T}^{v,\xi}$</div>
+          <div class="sym-desc">视图 $v \in \{\mathrm{RA},\mathrm{RD}\}$、方向 $\xi \in \{\mathrm{sub},\mathrm{sup}\}$ 下的非平衡最优传输标量目标值（汇总为 Eq. 8 中的 $\mathcal{L}_{\mathrm{SC}}$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$T \in \mathbb{R}_+^{K_P \times K_Y}$</div>
+          <div class="sym-desc">待优化的软传输计划矩阵，记录预测 Top-K 分量与真值 Top-K 分量间搬运的质量（默认 K=5）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$C^{v,\xi}$</div>
+          <div class="sym-desc">由 Eq. (6) 计算并经 detached max 归一化后的分量对间结构代价矩阵</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mu^{v,\xi}, \nu^{v,\xi}$</div>
+          <div class="sym-desc">预测与真值保留分量的归一化前景质量边际分布（加稳定常数 $\kappa = 10^{-8}$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathrm{KL}(\cdot \parallel \cdot)$</div>
+          <div class="sym-desc">广义 Kullback-Leibler 散度，用于惩罚未匹配的多余杂波或缺失真值质量</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\varepsilon, \tau$</div>
+          <div class="sym-desc">熵正则系数（默认 0.05，用于 30 步 Sinkhorn 迭代求解）与 KL 边际松弛系数（默认 0.8）</div>
+        </div>
+        
+      </div>
+      
+    </section>
+
+    <details class="fold-card">
+      <summary>📖 点击展开：英文原文与中英对照翻译</summary>
+      <div class="fold-body">
+        <p><strong>中文精译摘要：</strong>雷达语义分割需要从稀疏且碎裂的观测中恢复前景目标结构。距离-角度、距离-多普勒与角度-多普勒投影提供了互补的空间与运动信息，但不同的投影几何会导致目标响应分裂或合并，而逐像素监督并未显式约束由此产生的连通性误差。本文将多视图雷达语义分割建模为拓扑结构恢复问题，在尊重各视图差异的同时恢复与标注一致的前景结构。我们提出 TopoRadar，将持久拓扑特征条件调制与分量级结构监督相结合：其 DuoPerLay 模块从学得的多视图特征中计算下水平与上水平立方持久同调，跨滤过阈值刻画连通性与孔洞结构以调制分割表示；结构一致性损失则利用最优传输在每个输出视图内对齐预测与标注的持久分量摘要，提供分量级前景结构监督。在 CARRADA 上，TopoRadar 取得 64.87% 距离-多普勒 mIoU，分别超过已发表的 TransRadar 与近期 HyperRadar 0.97 和 1.07 个百分点；在距离-角度视图中超过 HyperRadar，但仍低于 TransRadar 与 MARSS。相较于本协议下重新训练的 TransRadar 主干，TopoRadar 在双视图上将连通分量误差降低约 30%、虚假分量数量降低约 35%。单视图适配版在 RADIal 上取得 83.17% mIoU，较 TransRadar 提升 2.07 个百分点。</p>
+        <div class="en-quote"><strong>English Abstract:</strong><br />Radar semantic segmentation requires recovering foreground structure from sparse and fragmented observations. Range--angle, range--Doppler, and angle--Doppler projections provide complementary spatial and motion information, yet their different projection geometries can separate or merge object responses. Pixel-wise supervision does not explicitly constrain the resulting connectivity errors. We formulate multi-view radar semantic segmentation as a topological structural recovery problem, seeking to recover annotation-consistent foreground structure while respecting differences between views. We introduce TopoRadar, which couples persistent feature conditioning with component-level structural supervision. Its DuoPerLay module computes sublevel and superlevel cubical persistence from learned multi-view features, characterising connectivity and holes across filtration thresholds to condition the segmentation representation. A structural consistency loss uses optimal transport to align persistent component summaries between predictions and annotations within each output view, providing component-level supervision for foreground structure. On CARRADA, TopoRadar achieves 64.87% range--Doppler mIoU, outperforming the published TransRadar and recent HyperRadar results by 0.97 and 1.07 percentage points, respectively; in the range--angle view, it exceeds HyperRadar while remaining below TransRadar and MARSS. Relative to a TransRadar backbone re-trained under our protocol, TopoRadar reduces connected-component error by approximately 30% and spurious-component counts by approximately 35% across both views. A single-view adaptation achieves 83.17% mIoU on RADIal, improving TransRadar by 2.07 percentage points.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 1（Sec. 3.1 / 冻结持续性梯度的工程动因）</strong>
+          <div class="en-quote">It also holds component supports and persistence values fixed in the backward pass. Persistence therefore determines which components are compared and biases which pairs are matched, while the unbalanced transport supplies the corrective signal: it pulls matched components towards annotated locations, adjusts their foreground-support mass, and penalises excess or missing mass through the relaxed marginals. We adopt this division because annotated masks are binary, so their component persistence is nearly constant and offers little target signal. Moreover, when several predicted fragments are transported to one annotated component, optimising their persistence against the annotation would stabilise each fragment rather than encourage them to merge.</div>
+          <p style="margin: 6px 0;">它在反向传播中还将分量支集与持续性数值保持固定。因此，持续性负责决定哪些分量参与比较并偏置配对倾向，而非平衡最优传输负责提供纠偏信号：将匹配分量拉向标注位置、调整其前景支持质量，并通过松弛边际惩罚多余或缺失的质量。我们采用这种分工是因为标注掩码为二值，其分量持续性近似恒定、几乎不提供有效目标梯度；此外，当多个预测碎片被传输到同一个标注分量时，若直接拿它们的持续性去拟合标注，反而会加固每一块碎片，而不是促使它们合并。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Relaxed marginals（松弛边际）：非平衡最优传输中允许源/目标总质量不必严格守恒的广义 KL 惩罚约束 ｜ Component support（分量支集 Ω_c）：某个连通分量在合并消亡前一刻（层级 d_c−1）所占据的网格像素集合</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 2（Sec. 4 & Appendix D.1 / RA 骑行者诚实披露与结构误差拆解）</strong>
+          <div class="en-quote">In RA, TopoRadar obtains 45.26% mIoU and 55.63% mDice, below TransRadar and MARSS but above HyperRadar overall. This gap is largely driven by cyclists, lowering mIoU by 3.0 points on its own... For RA cyclist, however, B0Err increases from 0.92 to 0.97, fragmentation from 0.12 to 0.13, merge error from 0.08 to 0.09, and spurious component count from 0.64 to 0.68... This distinction shows that improved aggregate foreground structure does not necessarily imply uniform improvements in semantic-class discrimination.</div>
+          <p style="margin: 6px 0;">在 RA 视图上，TopoRadar 取得 45.26% mIoU 与 55.63% mDice，整体低于 TransRadar 与 MARSS 但高于 HyperRadar。这一差距主要由骑行者类别造成，仅此一项就拉低了 3.0 个百分点 mIoU……然而对于 RA 骑行者，B0Err 从 0.92 升至 0.97，碎裂率从 0.12 升至 0.13，合并误差从 0.08 升至 0.09，虚假分量数从 0.64 升至 0.68……这一区分表明，整体前景结构的改善并不必然意味着语义类别判别能力在所有类别上均匀提升。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Class-agnostic foreground（类无关前景）：把所有非背景目标合并为一张二值前景并集图 P_fg = 1 − Y_bg ｜ Merge error（合并误差）：每个预测连通块平均错误粘连了多少个额外真值目标的指标</div>
+          
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://arxiv.org/abs/2612.34784" target="_blank" rel="noopener">🔗 打开 arXiv 原文</a>
+           · <a href="https://arxiv.org/pdf/2612.34784.pdf" target="_blank" rel="noopener">📄 PDF</a>
+        </p>
+      </div>
+    </details>
+    
+
+    <section class="card" id="sec-quick">
+      <h2>⚡ 今日前沿速览（3 篇）</h2>
+      
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">复数选择性状态空间模型与流式雷达</span>
+          <span class="badge badge-gray">WACV 2027</span>
+          <span class="badge badge-gray">相关 4/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">基于复数选择性状态空间模型的流式随时非视距雷达成像</div>
+        <p style="margin: 4px 0; font-size: 15px;">WACV 2027 接收工作。针对非视距雷达高分辨重建需长时间积累大孔径或数十分钟离线优化的痛点，作者把重建改写为逐帧流式任务，并设计复数状态转移矩阵 A = −exp(a) + jω 的选择性状态空间模型（SSM）。在 44 个真实遮挡物体实测中，模型仅用 2% 孔径数据、毫秒级逐帧延迟即达质量饱和，F-score 达 0.70（接近离线 SOTA 的 0.73），端到端耗时从数十分钟压到 1 分钟以内。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>复数状态转移 A = −exp(a) + jω 直接把相干相位演化写进选择性 SSM 内核，是把 Mamba 迁移到雷达慢时间相干积累与流式弱目标检测前跟踪的极佳原生算子参考。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2612.37912" target="_blank" rel="noopener">🔗 原文 (2612.37912)</a></div>
+      </div>
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">雷达物理特征解耦与多模态检测 / IEEE SPL</span>
+          <span class="badge badge-gray">IEEE Signal Processing Letters</span>
+          <span class="badge badge-gray">相关 4/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">TRVNet：面向 3D 目标检测与跟踪的物理增强编码 Transformer 雷达-视觉融合</div>
+        <p style="margin: 4px 0; font-size: 15px;">IEEE Signal Processing Letters 正式发表。针对纯视觉深度模糊易产生鬼影虚警、而毫米波雷达回波稀疏杂乱难直接拼接的问题，作者提出物理增强雷达编码模块，将几何位置状态与物理信号属性（RCS 散射截面、径向多普勒）显式解耦，并辅以雷达分割损失学习置信度感知特征，随后在 Transformer 解码器中做稠密拼接与稀疏雷达引导查询初始化。在 nuScenes 验证集取得 58.2% NDS / 50.5% mAP / 52.7% AMOTA，测试集达 60.0% NDS / 51.9% mAP。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>把几何坐标与 RCS/多普勒物理属性解耦编码并用辅助分割损失滤除杂波点的设计，可直接迁移到纯雷达点云/稀疏 RD 检测框的特征前端设计。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://doi.org/10.1109/lsp.2026.3761869" target="_blank" rel="noopener">🔗 原文 (doi:10.1109/lsp.2026.3761869)</a></div>
+      </div>
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">前沿频域动态全局卷积机理</span>
+          <span class="badge badge-gray">arXiv Preprint</span>
+          <span class="badge badge-gray">相关 4/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">Vision Fluxer：具备动态全局感受野的空域生成频域卷积骨干</div>
+        <p style="margin: 4px 0; font-size: 15px;">14 页硬核机理文。现有频域 FFT 卷积虽具 O(N log N) 全局感受野但滤波器静态固定；本文首次指出当动态核生成器为非线性时，“频域直接逐点生成滤波器”与“空域逐点投影生成核后再做 FFT 变换”不再等价。作者采用空域动态核构造 Vision Fluxer（实质为同一特征图两个非线性视图的全局双线性混合），在 ImageNet-1K 消融中证明频域逐点生成只能追回静态滤波器与 Fluxer 间极小一部分差距，在分类、检测与分割上实现更优精度-算力权衡。</p>
+        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>对大尺寸距离-多普勒谱（如 512×256）做全局杂波背景建模与长程旁瓣抑制时，O(N log N) 空域动态核 FFT 卷积比 O(N²) 自注意力省算力得多，且点明了别在频域直接硬套逐点门控的底层陷阱。</div>
+        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2612.35230" target="_blank" rel="noopener">🔗 原文 (2612.35230)</a></div>
+      </div>
+      
+      
+
+      <label class="check-row">
+        <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
+        <span>在手机本地标记本期已精读（提示：电脑端运行「标记今日已读.bat」可同步关闭今晚提醒）</span>
+      </label>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="#sec-focus">⚡<br/>重点</a>
+    <a href="#sec-visual">🧪<br/>仿真</a>
+    <a href="#sec-intuition">⚙️<br/>闭环</a>
+    <a href="#sec-connect">🔬<br/>结合</a>
+    <a href="#sec-formula">📐<br/>公式</a>
+    <a href="#sec-quick">📋<br/>速览</a>
+  </nav>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      document.querySelectorAll('.math-scroll').forEach(function (box) {
+        if (box.scrollWidth > box.clientWidth + 2) {
+          var hint = box.nextElementSibling;
+          if (hint && hint.classList.contains('scroll-hint')) {
+            hint.style.display = 'block';
+          }
+        }
+      });
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+    const key = 'radar_digest_read_2026-12-25';
+    const cb = document.getElementById('localReadCheck');
+    if (localStorage.getItem(key) === '1') cb.checked = true;
+    function saveReadLocal() {
+      localStorage.setItem(key, cb.checked ? '1' : '0');
+    }
+  </script>
+</body>
+</html>
