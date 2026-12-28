@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>雷达日报 2026-12-28｜手机竖屏版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm-soft: #fff7ed;
+      --warm: #c2410c;
+      --warm-border: #fed7aa;
+      --green-soft: #f0fdf4;
+      --green: #15803d;
+      --header-bg: linear-gradient(135deg, #1d4ed8, #2563eb);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --card: #131a27;
+      --soft: #1b2436;
+      --text: #d8e1ee;
+      --muted: #8c9bb3;
+      --border: #243147;
+      --accent: #6ea8fe;
+      --accent-soft: #16243d;
+      --warm-soft: #2a1d14;
+      --warm: #f09c5a;
+      --warm-border: #5a3822;
+      --green-soft: #12281e;
+      --green: #58c987;
+      --header-bg: linear-gradient(135deg, #111c33, #172747);
+      --nav-bg: rgba(19, 26, 39, 0.94);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); }
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 60;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s ease-out;
+    }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      opacity: 0.92;
+      margin-bottom: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px 92px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge {
+      font-size: 12.5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .badge-gray {
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .box-blue {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-warm {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .box-green {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15.5px;
+    }
+    .fig-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--card);
+      margin: 12px 0;
+    }
+    [data-theme="dark"] .fig-card { background: var(--soft); }
+    .fig-card img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    [data-theme="dark"] .fig-card img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
+    .fig-cap { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+    .mermaid-scroll {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    [data-theme="dark"] .mermaid-scroll { background: var(--soft); }
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin: 10px 0 6px;
+      font-size: 1.08em;
+      line-height: 1.85;
+    }
+    .math-scroll .katex-display { margin: 0.15em 0; }
+    .scroll-hint {
+      display: none;
+      text-align: center;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .formula-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .formula-meaning {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 15px;
+      margin: 8px 0;
+      line-height: 1.65;
+    }
+    .sym-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+    .sym-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 1.04em;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .sym-desc { font-size: 15px; color: var(--text); line-height: 1.6; }
+    .m-step-card {
+      background: var(--card);
+      border: 1px solid var(--warm-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+    .m-step-tag {
+      display: inline-block;
+      background: var(--warm);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    details.fold-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    details.fold-card summary {
+      padding: 15px 16px;
+      font-weight: 700;
+      font-size: 16.5px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      color: var(--text);
+    }
+    details.fold-card summary::after {
+      content: "展开 ▾";
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    details.fold-card[open] summary::after {
+      content: "收起 ▴";
+    }
+    .fold-body {
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 15.5px;
+    }
+    .en-quote {
+      background: var(--soft);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-radius: 10px;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12.5px;
+    }
+    .bottom-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .bottom-nav a:active { background: var(--accent-soft); color: var(--accent); }
+    .m-takeaway-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .m-takeaway-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .m-glossary-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+    .m-glossary-cue {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 8px;
+      display: inline-block;
+    }
+    .m-demo-box {
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0 14px;
+      background: var(--soft);
+    }
+    .m-demo-btn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      display: block;
+      margin-top: 10px;
+    }
+    .sim-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .m-vc-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .m-vc-bad {
+      background: var(--warm-soft);
+      border-left: 4px solid var(--warm);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 14.5px;
+    }
+    .m-vc-gain {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 14.5px;
+    }
+    .m-critic-box {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin: 12px 0 14px;
+      font-size: 15px;
+    }
+    [data-theme="dark"] .m-critic-box {
+      border-color: #ef4444;
+      background: #281419;
+    }
+    .m-critic-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .m-critic-sub {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>📡 2026-12-28 · 约 13 分钟</span>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <a href="../index.html">归档</a>
+        <a href="../kb.html">🔍 知识库</a>
+        <a href="pc.html">💻 电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+      </div>
+    </div>
+    <h1>IEEE TGRS 顶刊精读：星载 SAR 地形散射互扰的 CFAR 软门控正则化斜子空间投影</h1>
+  </header>
+
+  <main class="container">
+    
+    <section class="card" id="sec-focus">
+      <div class="badges">
+        <span class="badge">深度精讲</span>
+        
+        
+        <span class="badge">🏆 IEEE Transactions on Geoscience and Remote Sensing</span>
+        
+        
+        <span class="badge badge-gray">相关 ★★★★★</span>
+        <span class="badge badge-gray">重要 ★★★★</span>
+        
+        <span class="badge badge-gray">雷达干扰抑制</span>
+        
+        <span class="badge badge-gray">斜子空间投影</span>
+        
+        <span class="badge badge-gray">CFAR软门控</span>
+        
+        <span class="badge badge-gray">复数脉压回波</span>
+        
+        <span class="badge badge-gray">IEEE TGRS</span>
+        
+      </div>
+      <h2 style="font-size: 20px; line-height: 1.4;">基于正则化斜子空间投影的星载 SAR 地形散射互扰（MRFI）抑制方法</h2>
+      <div style="font-size: 13.5px; color: var(--muted); margin-bottom: 12px;">Oblique Subspace Projection-Based Mitigation of Terrain-Scattered Mutual RFI Between Spaceborne SARs</div>
+      <div class="box-blue" style="margin-bottom: 14px;">
+        <strong>🎯 为什么读它：</strong>随着商业星载合成孔径雷达（SAR）星座密集部署，非合作宽带雷达之间经地面散射产生的「地形散射互扰（MRFI）」已成为破坏雷达成像与弱目标检测的棘手难题。本篇 2026 年 12 月刚见刊于 IEEE TGRS 顶刊的工作直接在复数脉冲压缩回波域建模，用「重叠距离块稳健能量估计 + 类 CFAR 软门控 + 单参数二次正则化斜子空间投影（OSP）」精准拆解宽带条纹干扰与有用目标信号高度重叠的矛盾，并经仿真与实测数据双重验证。需透明说明：该篇为闭源正式发表顶刊（目前仅官方完整摘要可公开访问，无开源代码），本期所有图表与交互实验台均严格标注为「基于论文机理的 Python 数值仿真」，绝不编造闭源正文中的实验表百分比；同时今日其余 25 篇候选中多为大模型代理、光学分割或通用优化文，按「宁缺毋滥」原则轮空速览。
+      </div>
+
+      
+      <h2>⚡ 30 秒先抓重点</h2>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label" style="color: var(--warm);">1. 老方法卡在哪</span>
+        <div>别的卫星雷达打到地面的宽带乱波会在回波里拉出亮条纹；传统垂直扣除法会连带削掉有用目标，普通斜向扣除在波形相近时又会把噪声炸飞。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">2. 这篇加了什么关键动作</span>
+        <div>先用重叠滑窗和抗干扰背景估计算出平滑的干扰强弱指数，再按目标相似度与干扰强度用单参数二次正则项动态微调斜向投影力度。</div>
+      </div>
+      <div class="m-takeaway-item">
+        <span class="m-takeaway-label">3. 拿到输出后下游怎么用</span>
+        <div>干净脉冲自动原样放行零损伤，受扰条纹在不削弱目标主瓣、不抬高旁瓣的前提下被压平，让下游检测器重新抠出被条纹吞没的弱目标。</div>
+      </div>
+      <div class="m-takeaway-item" style="margin-bottom: 12px;">
+        <span class="m-takeaway-label" style="color: var(--green);">4. 直观收益</span>
+        <div>已知子空间机理仿真中，高重叠区间（0.78~0.94）领先正交投影 2.8~4.4 dB、领先无正则法 0.4~1.3 dB（极端 0.96~0.98 扩大至 2.5~3.7 dB）；有限样本二维场景下两者整场相近，且近共线或干扰占空比超 50% 时仍会退化。</div>
+      </div>
+      
+
+      
+      <h2 id="sec-critic">🌶️ 独立二审挑刺与泼冷水</h2>
+      <div class="m-critic-box">
+        <span class="m-critic-badge">顶刊实用改进（闭源强假设）</span>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">📋 IEEE TGRS 正式发表 (2026-12) · 闭源仅官方摘要可见 · 无开源代码与公开定量指标</div>
+        <div style="font-weight: 700;">⚠️ 审稿人拷问与致命局限：</div>
+        <ul style="padding-left: 18px; margin: 6px 0 8px;">
+          
+          <li style="margin: 5px 0;">硬伤1（盲态目标子空间建模与高秩地物死穴）：斜子空间投影无偏保住目标主瓣的数学前提，是先验掌握或精准分离出期望信号子空间 $\mathbf{S}$ 与干扰子空间 $\mathbf{U}$。但在真实星载 SAR 检测前的原始脉压回波中，期望地物散射遍布全部距离门（本质接近满秩，而非稀疏孤立点目标），且地形散射互扰经多径漫散射展宽后的有效秩会随地貌起伏剧烈波动。一旦 $\mathbf{S}$、$\mathbf{U}$ 存在子空间估计误差或秩错配，求逆算子 $(\mathbf{U}^H\mathbf{P}_{\mathbf{S}}^\perp\mathbf{U}+\boldsymbol{\Lambda})^{-1}$ 会直接把估计误差耦合进目标复数相位，造成方位向压缩散焦或抹平正则化增益。</li>
+          
+          <li style="margin: 5px 0;">硬伤2（单全局超参难扛真实高动态干噪比剧变与近共线天花板）：按最小均方误差（MMSE）理论，斜投影最优正则项应反比于绝对干噪比（$\lambda^* \propto 1/\mathrm{INR}$），而星载 SAR 跨轨互扰功率随两星波束交会角与地表散射系数起伏，动态范围可达 $20\sim 40\text{ dB}$。仅凭归一化到 $[0,1]$ 的软门控指数加单一全局强度参数，在弱扰区容易欠正则放大底噪、在极强突发干扰区又易过正则残留亮条纹；且当非合作 SAR 调频率高度逼近本机（$\rho > 0.94$）时，单通道脉压域线性子空间本质上无法分离同构波形。</li>
+          
+          <li style="margin: 5px 0;">硬伤3（50% 占空比崩溃点与星上实时算力开销）：前端类 CFAR 软门控依赖沿方位向的稳健背景统计量，其理论崩溃点死锁在 $50\%$ 干扰占空比——若面临密集商业 SAR 星座叠加或高重频长时窗压制干扰（受扰脉冲占比过半），背景中位数被整体抬高后门控将直接失效；此外，对重叠距离分段逐段执行复数协方差估计、特征分解与矩阵求逆，其算力与缓存开销远高于传统频域陷波，在星上/机载 FPGA 或 DSP 的毫秒级实时流水线上部署代价不低。</li>
+          
+          <li style="margin: 5px 0;">硬伤4（闭源黑盒导致基线成色与复杂杂波退化无法核验）：本文虽见刊于 IEEE TGRS 并声明完成了仿真与实测数据验证，但正文闭源且无开源代码，无法核查实验对比基线是否仅选择了偏弱的传统正交投影/频域滤波（是否与现代低秩稀疏分解、多通道空时自适应处理正面较量），也无法验证其在干涉 SAR 复数相位保真以及强城市角反射器旁瓣、非均匀重尾海/地杂波下的定量退化幅度。</li>
+          
+        </ul>
+        <div class="m-critic-sub"><strong>🧪 仿真诚实度审计：</strong>本期 sim.py 做了四项关键理想化简化必须向读者透明交底：（1）因原论文闭源，类 CFAR 软门控（Median/MAD + Sigmoid）与单参数二次正则矩阵 $\boldsymbol{\Lambda}_m = (\mu/g_m^2)(\mathbf{U}^H\mathbf{S}\mathbf{S}^H\mathbf{U})$ 均为遵循摘要物理机理构造的代理实现，不等同于原论文正文未公开的精确公式；（2）实验一二维场景虽用协方差差分数据驱动估计了干扰子空间 $\hat{\mathbf{U}}$，但期望目标子空间 $\mathbf{S}$ 直接使用了 3 个已知真值点目标位置的先验秩-1 向量，且已知真实干扰秩 $r_u=4$，大幅简化了真实盲态分布式地物回波的子空间分离难度；（3）背景杂波与热噪简化为各向同性复循环高斯分布，未包含真实雷达常见的非均匀重尾海/地杂波（K 分布/复合高斯尖峰）、强孤立散射体旁瓣泄露与通道幅相失配，真实重尾杂波下样本协方差差分估计 $\hat{\mathbf{U}}$ 会显著恶化；（4）实验三占空比压测的对照组仅采用了非迭代全局均值/标准差门限，弱于工程中常用的迭代剔除或滑动窗 OS-CFAR。一旦切入真实复杂地/海杂波与未知多目标盲场景，本文方法的实得收益会较已知子空间仿真明显收窄。</div>
+        <div class="m-critic-sub"><strong>🎯 白嫖 vs 避坑：</strong>读这篇只该白嫖它【类 CFAR 稳健软门控保护干净回波 + 按子空间主夹角加权的自适应正则斜投影防热噪爆炸】这两个干净的复数线性代数模块，千万别盲信它【单个全局超参就能通吃高动态真实干噪比与盲态复杂地物子空间】，也别指望在【干扰占空比超 50% 或非合作雷达调频率近共线】的极端工况下靠单通道脉压域投影力挽狂澜。</div>
+      </div>
+      
+
+      
+      <h2>🛰️ 零基础补课：先看懂现场：卫星雷达的回波图上为什么会莫名冒出亮条纹，又为什么不能一刀切掉？</h2>
+      
+      <p style="margin: 8px 0;">想象一颗在几百公里高空飞行的合成孔径雷达（SAR）卫星：它每隔不到一毫秒就朝地面发射一串频率随时间线性扫过的宽带电磁脉冲（叫「线性调频脉冲」）。回波传回卫星后，接收机先用自己发射波形的共轭模板做一道「脉冲压缩」——好比拿一把专属钥匙去开锁：自家发射出去并经目标反射回来的回波与钥匙严丝合缝，瞬间压缩成一根又尖又亮的针（即「距离脉冲响应主瓣」），旁边只剩极低的波纹（旁瓣）；把每次脉冲压缩后的结果按卫星飞行先后排成一排，就得到一张横轴是距离、纵轴是飞行时间（方位脉冲）的二维复数回波图。</p>
+      
+      <p style="margin: 8px 0;">麻烦出在近几年天上商业雷达卫星越来越多。当另一颗非合作卫星碰巧扫过同一片地面时，它发出的宽带电磁波经粗糙地形四处散射后钻进了自家接收机。由于对方的扫频速度（调频率）和自家不匹配，这股外来回波穿过自家脉冲压缩器时压不成一根尖针，而是被拉长摊开成一整片横贯距离方向的明亮条纹，且随着两颗卫星脉冲发射节奏不同步，条纹在方位向时有时无地闪现——这就是论文要对付的「地形散射互扰（MRFI）」。更棘手的是，它和自家回波共享同一段宽频带，没法像滤除单频窄带电台那样在频谱上直接挖个小洞。</p>
+      
+      <p style="margin: 8px 0;">于是工程师把一段距离回波拆成两个空间方向：一条代表「自家目标脉压主瓣长什么样」（目标子空间），另一条代表「外来条纹长什么样」（干扰子空间）。如果用传统的「正交投影」，做法相当于朝干扰方向的垂直方向砸下去——干扰确实清零了，但只要目标和干扰方向不是 90° 垂直，目标自己的能量也会被顺手砍掉一大截。如果换成教科书里的「无正则斜投影」，数学上能斜着把干扰清零且 100% 保住目标幅度，可一旦两颗卫星波形越接近（两条轴夹角越小），斜投影求逆会把原本微不足道的背景热噪声拉伸放大十几倍，直接把弱目标重新淹没。这篇 TGRS 论文干的活，就是先用类似恒虚警（CFAR）的稳健滑窗给每个位置打出 0 到 1 的连续干扰强度分，再在斜投影求逆的分母里塞进一个由「目标相似度」和「干扰强度」共同控制的二次刹车项（正则化），干净的地方原封不动，受扰的地方既保主瓣又防噪声爆炸。</p>
+      
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">脉压距离脉冲响应（Range Impulse Response, RIR）</div>
+        <div>自家雷达发出的宽带扫频脉冲经接收机匹配压缩后，在单个目标位置聚成的尖峰主瓣及其两侧小波纹，是必须保护的核心结构。</div>
+        <div class="m-glossary-cue">👀 对应下方实验台「视图 A」左图里 3 条竖直贯通的亮线（T1/T2/T3），以及右图 1D 剖面里的绿色虚线参考尖峰。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">地形散射互扰（Terrain-Scattered MRFI）</div>
+        <div>另一颗非合作宽带 SAR 经地面散射窜入本机接收机的失配回波，脉冲压缩后聚不成点，反而拉成横贯距离向的明亮条纹并抬高旁瓣底噪。</div>
+        <div class="m-glossary-cue">👀 对应「视图 A」原始含干扰热力图中横着穿过的 3 条亮带，以及 1D 距离剖面里把弱目标 T3 淹没的灰色杂乱锯齿。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">类 CFAR 软门控干扰指数（Soft-Gating Index $g \in [0,1]$）</div>
+        <div>利用重叠距离块与抗污染背景中位数算出的连续干扰评分：干净脉冲打分接近 0 自动旁路，受强条纹冲击的脉冲打分逼近 1 全力启动抑制。</div>
+        <div class="m-glossary-cue">👀 对应「视图 A」二维热力图最右侧的「门控 g」竖条（红色亮段标出被抓出的受扰脉冲）和 1D 剖面底部的淡红阴影带。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">特征子空间正交投影 vs 斜子空间投影（Eigen-Subspace Projection, ESP vs OSP）</div>
+        <div>特征子空间正交投影（ESP）是雷达干扰抑制经典基线，通过把回波垂直投到干扰子空间的正交补上来清零干扰，但会顺手砍短非正交目标；斜子空间投影（OSP）则沿干扰轴斜着投回目标轴，数学上可零衰减保住目标主瓣。</div>
+        <div class="m-glossary-cue">👀 对应「视图 B」左侧几何图里被砍短的橙色目标条（正交投影 ESP）与完整保住的绿色目标轴，以及右侧 400 次压测曲线中橙线与蓝线的落差。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">二次正则化噪声刹车（Quadratic Regularization $\lambda$）</div>
+        <div>当目标与干扰子空间夹角太小（相似度 $\rho$ 很高）时，往斜投影求逆分母里按二次规则加入阻尼项，阻止热噪声按 $1/(1-\rho^2)$ 剧烈拉伸爆炸。</div>
+        <div class="m-glossary-cue">👀 对应「视图 B」左侧几何图里，把无正则 OSP 剧烈拉扁的红色大椭圆（热噪爆炸）勒紧成蓝色紧凑椭圆的效果。</div>
+      </div>
+      
+      
+    </section>
+
+    <section class="card" id="sec-visual">
+      <h2>🧪 动手看懂：交互仿真与图解</h2>
+      
+      <div class="m-demo-box">
+        <div class="badges" style="margin-bottom: 6px;">
+          <span class="badge">仿真对比 + 几何机理实验台</span>
+        </div>
+        <div style="font-weight: 700; font-size: 16px;">星载 SAR 地形散射互扰（MRFI）与正则化斜子空间投影交互实验台</div>
+        <div style="font-size: 14.5px; color: var(--muted); margin-top: 4px;">基于论文物理机理的真实复数脉压与斜投影数值仿真：视图 A 展示 128 方位脉冲 × 128 距离门场景下四种方法的二维条纹消除与 1D 距离剖面对比；视图 B 用二维子空间几何直观拆解正交削峰、无正则斜投影热噪爆炸以及二次正则化的实时权衡。</div>
+        <div style="font-size: 14px; margin-top: 8px;">
+          <strong>👀 推荐观察步骤：</strong>
+          <ol style="margin: 4px 0 0; padding-left: 20px;">
+            
+            <li>第 1 步在「视图 A」依次点击「原始含干扰 → 正交投影 → 无正则斜投影 → 自适应正则 OSP」，紧盯二维热力图里 T1/T2/T3 三条竖线在条纹带处有没有被正交投影挖出暗坑，再看右侧 1D 剖面与弱目标 T3 的输出 SINR 变化。</li>
+            
+            <li>第 2 步把「视图 A」里的子空间相似度滑块从 0.35 一路拖到 0.96，亲眼对比低重叠区与逼近共线边界时各方法的主瓣保真度与 SINR 退化。</li>
+            
+            <li>第 3 步切到「视图 B」，把相似度滑块 ρ 慢慢拖向 0.96~0.98，观察红色无正则噪声椭圆如何剧烈拉爆（热噪放大飙到 +14 dB），再拖动单参数正则强度 μ 和 CFAR 软门控 g，直观体会「干净脉冲无损旁路」与「高相似极限下残余泄露与噪声抑制的折中」。</li>
+            
+          </ol>
+        </div>
+        <a class="m-demo-btn" href="demos/osp_mrfi_lab.html" target="_blank" rel="noopener">⛶ 全屏单独打开演示</a>
+        <iframe
+          class="demo-frame"
+          data-demo-id="osp_mrfi_lab"
+          src="demos/osp_mrfi_lab.html"
+          title="星载 SAR 地形散射互扰（MRFI）与正则化斜子空间投影交互实验台"
+          style="height: 760px;"
+          loading="eager"
+        ></iframe>
+      </div>
+      
+
+      
+      <div class="fig-card">
+        <img src="figures/sim_sar_mrfi_maps.png" alt="基于论文机理的 Python 数值仿真：星载 SAR 二维脉压回波条纹抑制与 1D 距离剖面对比" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 1｜基于论文机理的 Python 数值仿真：星载 SAR 二维脉压回波条纹抑制与 1D 距离剖面对比：</strong>干扰子空间由协方差差分数据驱动估计、期望目标子空间 S 与干扰秩 r_u=4 为已知先验（128 方位脉冲 × 128 距离门，主模态 INR=12 dB，ρ=0.88，μ=0.06）的复数仿真结果（2D 展示前 64 脉冲细节）。公平软门控特征子空间正交投影（b）虽压掉条纹，却把目标主瓣保真度砍到仅剩 54.3%（3 条竖目标线在条纹带处明显变暗断层）；正则化斜投影（d）将主瓣保真度拉回 85.2%，弱目标 T3 输出 SINR 从 -1.64 dB 救回 +2.15 dB。同时诚实可见：在有限样本协方差差分估计下，子空间估计误差使正则 OSP（6.02 dB）与无正则 OSP（6.08 dB）的整场 SINR 非常接近。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/sim_osp_stress_curves.png" alt="基于论文机理的 Python 数值仿真：子空间相似度压测与 50% 占空比崩溃边界" />
+        <div class="fig-cap">
+          <span class="sim-badge">🧪 数值仿真</span>
+          <strong>图 2｜基于论文机理的 Python 数值仿真：子空间相似度压测与 50% 占空比崩溃边界：</strong>左图与中图（每点 400 次复数蒙特卡洛试验，严格单位噪底标定 SNR=12 dB、INR=12 dB）：在 ρ=0.78~0.85 的中高重叠区间，自适应正则 OSP（μ=0.06）领先正交投影 +4.06~4.37 dB；在 ρ=0.94~0.98 极端红区，无正则 OSP 因热噪暴涨 +9.1~14.1 dB 跌至 -2.26 dB，正则 OSP 将热噪压在 +7.14 dB 以内守住 +1.43 dB（领先 +3.69 dB），但也诚实揭示了近共线波形的物理上限。右图展示稳健 Median/MAD 软门控在 ≤45% 干扰占空比下保持 100% 召回（传统均值法在 20% 占空比已崩至 0.9%），而突破 50% 中位数崩溃点后召回率同样断崖归零。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/fig1_sim_sinr_tradeoff.png" alt="基于论文机理的 Python 数值仿真：输出目标 SINR 随子空间相似度 ρ 演化对比" />
+        <div class="fig-cap">
+          
+          <strong>图 3｜基于论文机理的 Python 数值仿真：输出目标 SINR 随子空间相似度 ρ 演化对比：</strong>取自 sim.py 400 次复数蒙特卡洛压测（SNR=12 dB，模式 INR=12 dB，μ=0.06）。重点观察两条分界：当 ρ > 0.55 时正交投影（橙线）因目标主瓣持续遭削弱而快速掉队；当 ρ > 0.90 时无正则 OSP（红线）因热噪按 1/(1-ρ²) 爆炸而断崖塌陷至 -2.26 dB；自适应正则 OSP（蓝线）全程领跑，但在 ρ → 0.98 时也诚实跌回 +1.43 dB。
+        </div>
+      </div>
+      
+    </section>
+
+    <section class="card" id="sec-intuition">
+      
+      <h2>⚙️ 为什么加它？拿到怎么用？</h2>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作一：用重叠距离块 + 类 CFAR 软门控为每个脉冲/区段打出连续干扰指数 $g \in [0,1]$</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>从原始复数脉压回波中得到一张平滑、归一化且抗强条纹自污染的局部干扰强度图 $g(m,b) \in [0,1]$。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>要么全图无差别做子空间投影，把原本干净的 70% 正常回波也白白引入投影失真和噪底波动；要么用简单硬门限，在条纹边缘产生生硬截断伪影，且强干扰脉冲一多就会拉高普通均值背景导致整段漏检。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>将 $g$ 直接作为分段斜投影的连续门控权重（干净段 $g \approx 0$ 自动旁路原样放行），同时将 $g$ 送入二次正则化规则作为干扰强弱依据，并在受扰脉冲与干净脉冲的协方差差分中精准切分样本池。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>在主仿真场景中，干净脉冲软门控 $g$ 的中位数为 $0.000$、均值约 $0.010$，干净回波相对 $L_2$ 失真仅约 $0.6\%$；实验三硬门限虚警率在 $10\%$ 占空比下为 $0.06\%$、$\ge 20\%$ 占空比下为 $0.00\%$，且在高达 $45\%$ 干扰占空比下仍维持 $100\%$ 干扰脉冲召回（普通均值法在 $20\%$ 占空比已跌至 $0.9\%$）。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作二：用分段斜子空间投影替代正交投影，无偏抠除宽带条纹并保住目标主瓣与旁瓣</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>在脉压域同时对期望 SAR 距离脉冲响应子空间 $\mathbf{S}$ 与失配干扰子空间 $\mathbf{U}$ 建模，输出干扰被压制、但目标复数主瓣幅度与相位结构完整保留的复数回波 $\hat{\mathbf{y}}$。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>面对与目标带宽重叠的宽带地形散射互扰，传统正交投影 $\mathbf{I}-\mathbf{U}\mathbf{U}^H$ 每次扣除干扰都会按 $\cos^2\theta$ 的比例同步削掉目标能量（仿真中 $\rho=0.88$ 时目标主瓣仅剩 $54.3\%$），导致下游方位向压缩散焦或弱点目标直接低于 CFAR 检测门限漏警。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>在每个距离段内用 $\mathbf{P}_{\mathbf{S}}^\perp$ 先把目标子空间屏蔽掉，只在目标正交补空间上解算干扰系数 $\hat{\boldsymbol{\theta}}_u$ 再扣回 $\mathbf{U}\hat{\boldsymbol{\theta}}_u$，使目标分量 $\mathbf{s} \in \langle\mathbf{S}\rangle$ 在算子作用下满足严格保真。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>在已知子空间仿真（$\rho=0.85$）中将目标主瓣保真度从特征子空间正交投影（ESP）的 $27.7\%$ 提至 $100\%$，输出 SINR 提升 $+4.37\text{ dB}$；在二维场景（干扰子空间数据驱动估计、目标子空间与秩先验已知）中将弱目标 T3 输出 SINR 从 $-1.64\text{ dB}$ 抬升至 $+2.15\text{ dB}$。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作三：用单参数二次正则项给高相似度斜投影装上「热噪防爆刹车」</div>
+        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>仅靠 1 个全局强度超参 $\mu$，结合每段实测目标相似度 $\rho$ 与干扰指数 $g$ 动态生成局部正则强度 $\lambda$，无需逐段手动调参。</div>
+        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>无正则斜投影依赖 $(\mathbf{U}^H\mathbf{P}_{\mathbf{S}}^\perp\mathbf{U})^{-1}$ 求逆；一旦非合作 SAR 调频率靠近本机（$\rho \ge 0.90$），最小特征值 $1-\rho^2$ 逼近零，热噪声和杂波背景会被瞬间放大 $+7\sim 14\text{ dB}$，反把滤完干扰的回波淹死在剧烈粗噪刺里。</div>
+        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>在斜投影求逆的格拉姆矩阵对角/重叠模态上叠加二次正则项，仅对与目标高度重合的干扰模态施加阻尼、对正交干扰模态保持零阻尼全额抑制，在残余干扰泄露与热噪放大之间自动落地到最小均方误差折中点。</div>
+        <div class="m-vc-gain"><strong>📈 收益：</strong>在 400 次蒙特卡洛高相似度压测（$\rho=0.96\sim 0.98$）中，将热噪声放大峰值从无正则 OSP 的 $+10.4\sim 14.1\text{ dB}$ 锁死在 $+6.4\sim 7.1\text{ dB}$，使目标输出 SINR 稳定反超无正则 OSP $+2.49\sim 3.69\text{ dB}$。</div>
+      </div>
+      
+      <h2 style="margin-top: 16px;">💡 深入机理与纵向流程</h2>
+      
+      
+      <p style="margin: 10px 0;">把雷达信号抑制想成在二维平面上把两根不垂直的木棍拆开。期望的目标距离响应是一根指向正东方的木棍 $\mathbf{S}$，非合作雷达打到地面再反弹回来的宽带互扰是一根指向东北方的木棍 $\mathbf{U}$，两根木棍之间夹着一个锐角 $\theta$。传统特征子空间正交投影（ESP）的做法简单粗暴：不管三七二十一，只保留严格垂直于东北方的分量，结果东北方向的干扰确实一干二净，可正东方那根目标木棍也被斜着砍断，夹角越小砍得越狠（沿目标轴的剩余投影幅度只剩 $\sin^2\theta = 1-\rho^2$，投影向量本身的欧氏长度缩为 $\sin\theta$）。</p>
+      
+      <p style="margin: 10px 0;">教科书里的斜子空间投影（Behrens & Scharf, 1994）换了个聪明的几何思路：既然我知道干扰沿东北方向、目标沿正东方向，那我干脆先站到正东方向的垂直轴（南北轴）上观察——目标在这条轴上的影子严格为零，所以南北轴上看到的动静全来自干扰和噪声！拿南北轴上的读数除以 $\sin\theta$，就能反推出东北方向干扰的真实长度并原封不动减掉，从而 100% 保住正东方的目标。但这一招藏着一个致命弱点：当两根木棍越靠越近（$\theta$ 极小、$\sin\theta \to 0$），南北轴上的任何一丁点热噪声在除以 $\sin\theta$ 时都会被成倍放大，方差按 $1/\sin^2\theta$ 疯狂膨胀。</p>
+      
+      <p style="margin: 10px 0;">这篇 IEEE TGRS 论文的骨架正是补齐了斜投影落地前的最后两块工程拼图：前端用重叠距离块、稳健背景估计与类 CFAR 软门控把「哪几个脉冲真的中招、中招多深」量化成连续指数 $g \in [0,1]$，确保没中招的干净区域近乎无损；后端在分段斜投影的求逆分母里引入由目标相似度与干扰强度共同决定的单参数二次正则项，相当于在 $\sin\theta$ 危险逼近零时主动垫高分母，宁可保留一丝可控的微弱残余干扰，也绝不放任热噪声把整个距离剖面炸穿。正如我们在实验一和实验二中同步验出的：该框架在子空间准确估计且 $\rho \in [0.4, 0.94]$ 时优势显著，但工程上仍严密受限于两点——干扰子空间本身必须估计得够准，且受扰脉冲占比不能超过稳健背景估计器的 50% 崩溃红线。</p>
+      
+      <ul style="padding-left: 20px; margin: 8px 0;">
+        
+        <li style="margin: 6px 0;">脉压域双子空间建模：直接在复数脉冲压缩回波域将期望 SAR 距离脉冲响应与宽带失配地形散射互扰（MRFI）表征为两个非正交响应子空间，避免传统窄带陷波或粗暴正交扣除对目标主瓣与旁瓣结构的破坏。</li>
+        
+        <li style="margin: 6px 0;">重叠距离块方位能量估计与类 CFAR 软门控：结合重叠距离分块、稳健背景估计与受 CFAR 启发的平滑软门控，输出连续归一化干扰指数 $g \in [0,1]$，兼顾抗强干扰自污染与干净回波的无损过渡。</li>
+        
+        <li style="margin: 6px 0;">分段自适应正则化斜子空间投影（Regularized OSP）：基于局部干扰指数在距离分段内执行斜向干扰消除，保真保留期望距离脉冲响应的同时抑制失配互扰分量与抬高的旁瓣能量。</li>
+        
+        <li style="margin: 6px 0;">单参数二次正则化规则：仅需 1 个全局强度参数，由局部目标相似度与估计干扰强度通过二次规则联合决定正则化力度，减少逐场景人工调参负担并在仿真与实测 MRFI 数据上完成验证。</li>
+        
+      </ul>
+      <div class="mermaid-scroll">
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">纵向流程示意图</div>
+        <pre class="mermaid">flowchart TD
+  A["复数脉压 SAR 回波 (方位 × 距离)"] --> B["重叠距离块方位能量估计"]
+  B --> C["稳健背景估计 + 类 CFAR 软门控"]
+  C --> D["归一化连续干扰指数 g (0~1)"]
+  A --> E["双子空间建模: 目标 S 与干扰 U"]
+  D --> F["单参数二次正则强度 λ"]
+  E --> F
+  F --> G["分段正则化斜子空间投影 (OSP)"]
+  G --> H["干净脉压回波 (保主瓣 + 压旁瓣)"]</pre>
+      </div>
+    </section>
+
+    <section class="card" id="sec-example">
+      <h2>🧮 对照小算例（同一组数字跑两遍）</h2>
+      <div class="box-warm">
+        <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：用二维向量手算一遍正交投影、无正则斜投影与正则化斜投影</div>
+        <p style="margin: 6px 0 10px;"><strong>设定：</strong>设极简二维实数回波空间中，目标单位基 $\mathbf{s} = [1,\, 0]^T$（真目标幅度 $a = 2.0$，即 $\mathbf{s}_{\mathrm{true}} = [2.0,\, 0]^T$），宽带干扰单位基与目标高度重叠（相似度 $\rho = \cos\theta = 0.90$，$\delta = 1 - \rho^2 = 0.19$，$\sin\theta = \sqrt{0.19} \approx 0.4359$），即 $\mathbf{u} = [0.90,\, 0.4359]^T$。强干扰幅度 $i = 2.0$，各向同性热噪声 $\mathbf{n} = [n_1,\, n_2]^T$ 满足 $\mathrm{Var}(n_1)=\mathrm{Var}(n_2)=\sigma_n^2 = 0.25$（此时 $\mathrm{SNR}=\mathrm{INR}=2.0^2/0.25=16 \approx 12.04\text{ dB}$，与仿真实验二完全同口径）。强干扰脉冲软门控 $g = 1.0$，正则强度参数 $\mu = 0.06$。我们读取目标通道输出 $\hat{a} = \mathbf{s}^T\hat{\mathbf{y}}$，同时核对单次实现（取 $n_1=0, n_2=+0.50$，总观测 $\mathbf{y} = [3.80,\, 1.3718]^T$）与不挑符号的严格均方误差 $\mathrm{MSE} = \mathbb{E}[(\hat{a}-2.0)^2]$。</p>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 1 步</span>第 1 步（无处理对照）：直接读第一维得 $\hat{a}_{\mathrm{raw}} = 2.0 + 2.0\times 0.90 + n_1 = 3.80 + n_1$。干扰残余偏置高达 $+1.80$，总 $\mathrm{MSE}_{\mathrm{raw}} = 1.80^2 + 0.25 = 3.490$（输出 $\mathrm{SINR} = 10\log_{10}(4.0/3.490) = 0.59\text{ dB}$）。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 2 步</span>第 2 步（老方法一：正交投影 $\hat{\mathbf{y}}_{\mathrm{orth}} = \mathbf{y} - (\mathbf{u}^T\mathbf{y})\mathbf{u}$）：单次实现中 $\mathbf{u}^T\mathbf{y} = 0.90\times 3.80 + 0.4359\times 1.3718 = 4.0180$，扣完后目标通道仅剩 $\hat{a}_{\mathrm{orth}} = 3.80 - 4.0180\times 0.90 = 0.184$！按解析式拆分，真目标 $2.0$ 被砍成 $2.0\times (1-0.90^2) = 0.38$（幅度保真度暴跌至 $19\%$，偏置 $-1.62$），耦合噪声方差 $0.19\times 0.25 = 0.0475$，总 $\mathrm{MSE}_{\mathrm{orth}} = 1.62^2 + 0.0475 = 2.672$，输出 $\mathrm{SINR} = 1.75\text{ dB}$（与 400 次仿真结果 $1.74\text{ dB}$ 误差仅 $0.01\text{ dB}$）。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 3 步</span>第 3 步（老方法二：无正则斜投影 $\lambda = 0$）：先用 $\mathbf{P}_{\mathbf{s}}^\perp$ 屏蔽第一维，仅取第二维估计干扰系数 $\hat{c}_{\mathrm{naive}} = (\mathbf{u}^T\mathbf{P}_{\mathbf{s}}^\perp\mathbf{y})/\delta = (0.4359\times 1.3718)/0.19 = 3.147$（真干扰本为 $2.0$，但 $n_2=+0.50$ 被放大 $1/0.4359=2.294$ 倍），扣完得单次输出 $\hat{a}_{\mathrm{naive}} = 3.80 - 3.147\times 0.90 = 0.968$。虽然目标偏置严格为 $0$，但 $n_2$ 经斜投影传回第一维的方差暴涨为 $(0.90/0.4359)^2\times 0.25 = 1.066$，加上 $n_1$ 的 $0.25$，总 $\mathrm{MSE}_{\mathrm{naive}} = 1.316$，输出 $\mathrm{SINR} = 4.83\text{ dB}$（与仿真 $4.81\text{ dB}$ 吻合）。
+        </div>
+        
+        <div class="m-step-card">
+          <span class="m-step-tag">第 4 步</span>第 4 步（新方法：自适应正则斜投影 $\lambda = \mu(\rho/g)^2 = 0.06\times 0.90^2 / 1.0^2 = 0.0486$）：分母由 $0.19$ 抬高至 $\delta + \lambda = 0.2386$。单次干扰估计收敛到 $\hat{c}_{\mathrm{reg}} = 0.5980 / 0.2386 = 2.506$，输出 $\hat{a}_{\mathrm{reg}} = 3.80 - 2.506\times 0.90 = 1.545$（误差仅 $-0.455$）。严格检验不挑符号的全期望误差：可控残余干扰偏置 $= 1.80\times (0.0486/0.2386) = 0.3666$（平方 $0.1344$），压制后的 $n_2$ 噪声方差 $= (0.90\times 0.4359/0.2386)^2\times 0.25 = 0.6759$，加上 $n_1$ 方差 $0.25$，总 $\mathrm{MSE}_{\mathrm{reg}} = 0.1344 + 0.6759 + 0.25 = 1.060$，输出 $\mathrm{SINR} = 10\log_{10}(4.0/1.060) = 5.77\text{ dB}$（与仿真 $5.75\text{ dB}$ 几乎严丝合缝）！
+        </div>
+        
+        <p style="margin: 10px 0 0;"><strong>✅ 核心收获：</strong>在高相似度（$\rho=0.90$）下，正则化斜投影主动用极小的一点残余干扰偏置平方（$0.134$，对应偏置幅度 $0.367$），换掉了无正则斜投影剧烈膨胀的热噪方差（从 $1.066$ 压到 $0.676$），总均方误差比无正则法再降 $19.4\%$、比正交投影大降 $60.3\%$，完美体现了偏差-方差权衡的线性代数本质。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-connect">
+      <h2>🔬 怎么结合我的雷达研究？</h2>
+      <div class="box-green">
+        <p style="margin: 4px 0 8px;"><strong>直接关联：</strong>与你主攻的「强杂波/强干扰下的低信噪比雷达目标检测」「复数脉压信号表示」以及「统计检测器（CFAR/子空间投影）与深度学习模型数据双驱动融合」高度同源：无论是星载 SAR 互扰条纹还是海面/地物非均匀强杂波，底层都是『期望目标子空间与背景干扰子空间非正交』这一共性线性代数难题；前端类 CFAR 稳健软门控 + 后端正则化斜投影可以直接无缝接入你的脉压/距离-多普勒前端预处理链路。</p>
+        <p style="margin: 6px 0 4px;"><strong>可迁移点：</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          
+          <li style="margin: 4px 0;">把「正则化斜投影层」做进可微复数雷达检测网络前端：利用本机已知发射波形构造解析目标脉压响应基 $\mathbf{S}$，用轻量复数编码器或可微局部 SVD 估计杂波/干扰基 $\mathbf{U}$，将带二次正则项的斜投影写成一个无须重新发明轮子的可微物理滤波层，前端先稳健保真去杂波、后端再做弱目标检测，既保留复数相位又大幅降低网络过拟合风险。</li>
+          
+          <li style="margin: 4px 0;">把「类 CFAR 稳健软门控 $g \in [0,1]$」迁移到传统 CA/OS-CFAR 或深度学习多帧杂波抑制的残差旁路：常规神经去杂波网络常把干净场景里微弱目标也顺手磨平，借鉴本文思路加一条由稳健滑窗驱动的软门控残差通道 $\hat{\mathbf{y}} = \mathbf{y} - g \cdot f_\theta(\mathbf{y})$，让网络只在确认存在强杂波/干扰异常的区域动手。</li>
+          
+          <li style="margin: 4px 0;">结合非均匀重尾海杂波（K 分布/复合高斯）升级稳健子空间估计：用之前精讲过的收缩 Tyler 稳健协方差估计（Chen-Wiesel-Hero, IEEE TSP）替换普通样本协方差差分来提取干扰子空间 $\mathbf{U}$，可同步缓解脉冲尖峰杂波污染子空间与有限样本误差两大瓶颈。</li>
+          
+        </ul>
+        <p style="margin: 6px 0;"><strong>踩坑提示：</strong>（1）子空间估计瓶颈：本期二维仿真诚实暴露了当受扰脉冲数与距离段长度相当时，有限样本协方差估计误差会吞噬掉正则化相对于无正则 OSP 的部分 SINR 红利，盲目切太长的距离段或选错干扰秩 $r_u$ 都会导致目标泄露或欠抑制；（2）高占空比失效陷阱：基于方位中位数/MAD 的稳健背景估计理论崩溃点为 50%，一旦面对连续全时段压制干扰（占空比 >50%），必须在距离维或多通道/极化维引入先验参考；（3）波形近共线物理天花板：若外来雷达调频率与本机极度接近（$\rho > 0.94$），任何单通道脉压域线性子空间投影都无法无损剥离，需结合多通道空域波束形成或慢时间多普勒差异协同抑制。</p>
+        <p style="margin: 6px 0 0;"><strong>🚀 1小时小实验：</strong>1~2 小时最小验证实验：直接在现有 `sim.py` 上做两项消融——（1）将实验一的复高斯背景噪声替换为不同形状参数（$\nu = 0.5, 1.5, 5.0$）的重尾 K 分布海杂波，测出样本协方差差分 $\hat{\mathbf{R}}_{\mathrm{hi}} - \hat{\mathbf{R}}_{\mathrm{cl}}$ 与收缩 Tyler 协方差在估计干扰子空间 $\hat{\mathbf{U}}$ 时的子空间夹角误差与弱目标检测率差距；（2）把单参数 $\mu$ 从 $0.01$ 扫到 $0.30$，画出在不同干噪比（$\mathrm{INR} = 6, 12, 18\text{ dB}$）下的最优 $\mu^*$ 敏感度曲线，验证实际系统中是否需要根据实时估计的 $\mathrm{INR}$ 自适应重标定 $\mu$。</p>
+      </div>
+    </section>
+
+    <section class="card" id="sec-formula">
+      <h2>📐 核心公式拆步读（4 条）</h2>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">脉压域局部距离段双子空间信号模型（基于论文摘要机理建模）</div>
+        <div class="formula-meaning"><strong>人话：</strong>把每一小段脉冲压缩后的复数回波拆成三股：想留下的本机目标响应、想干掉的外来条纹干扰，以及随机底噪；难点在于前两股的基底并不垂直。</div>
+        <div class="math-scroll">$$ \mathbf{y}_m = \mathbf{S}\boldsymbol{\theta}_{s,m} + \mathbf{U}\boldsymbol{\theta}_{u,m} + \mathbf{n}_m $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{y}_m \in \mathbb{C}^{M}$</div>
+          <div class="sym-desc">第 $m$ 个方位脉冲在某局部距离分段（长度 $M$）上的复数脉冲压缩回波向量</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{S} \in \mathbb{C}^{M \times r_s}$</div>
+          <div class="sym-desc">期望 SAR 距离脉冲响应子空间的标准正交基（表征本机匹配滤波后的目标主瓣与结构特征）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{U} \in \mathbb{C}^{M \times r_u}$</div>
+          <div class="sym-desc">非合作宽带地形散射互扰（MRFI）子空间的标准正交基，与 $\mathbf{S}$ 非正交（$\mathbf{S}^H\mathbf{U} \neq \mathbf{0}$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{n}_m \in \mathbb{C}^{M}$</div>
+          <div class="sym-desc">复循环高斯热噪声与未建模杂波残差</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">重叠距离块稳健能量估计与类 CFAR 软门控（机理仿真代理实现）</div>
+        <div class="formula-meaning"><strong>人话：</strong>先拿中位数稳稳量出这片回波平时的安静底噪，再看当前脉冲高出底噪多少倍标准差，把超出程度平滑压成 0 到 1 的连续分数（注：因原论文闭源，此式为遵循摘要机制的物理仿真代理式）。</div>
+        <div class="math-scroll">$$ g_{m,b} = \sigma\!\left(\kappa\left(\frac{E_{m,b} - \mathrm{median}_k(E_{k,b})}{1.4826\,\mathrm{MAD}_k(E_{k,b})} - \tau_{\mathrm{CFAR}}\right)\right) $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$E_{m,b}$</div>
+          <div class="sym-desc">第 $m$ 个方位脉冲在第 $b$ 个重叠距离块内的截尾平均回波能量（剔除极少数孤立强点目标主瓣）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathrm{median}_k, \mathrm{MAD}_k$</div>
+          <div class="sym-desc">沿方位向计算的中位数与中位绝对偏差，构成抗强条纹自污染的稳健背景估计（理论崩溃点为 $50\%$ 干扰占空比）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\tau_{\mathrm{CFAR}}, \kappa$</div>
+          <div class="sym-desc">类恒虚警门限与平滑斜率参数，$\sigma(\cdot)$ 为 Sigmoid 软门控函数</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$g_{m,b} \in [0, 1]$</div>
+          <div class="sym-desc">经重叠块融合后的归一化连续干扰指数，用于驱动分段斜投影启停与正则强度</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">分段自适应正则化斜子空间投影算子（Regularized OSP）</div>
+        <div class="formula-meaning"><strong>人话：</strong>先用 $\mathbf{P}_{\mathbf{S}}^\perp$ 蒙住目标的眼睛只估干扰强度，求逆时靠正则矩阵 $\boldsymbol{\Lambda}_m$ 托底防噪声炸穿，最后乘上软门控 $g_m$ 从原始复数回波里精准减去干扰。</div>
+        <div class="math-scroll">$$ \hat{\mathbf{y}}_m = \mathbf{y}_m - g_m\,\mathbf{U}\!\left(\mathbf{U}^H \mathbf{P}_{\mathbf{S}}^\perp \mathbf{U} + \boldsymbol{\Lambda}_m\right)^{-1} \mathbf{U}^H \mathbf{P}_{\mathbf{S}}^\perp \mathbf{y}_m $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{P}_{\mathbf{S}}^\perp = \mathbf{I} - \mathbf{S}\mathbf{S}^H$</div>
+          <div class="sym-desc">目标子空间 $\mathbf{S}$ 的正交补投影矩阵，满足 $\mathbf{P}_{\mathbf{S}}^\perp \mathbf{S} = \mathbf{0}$，保证期望目标主瓣不被误扣</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathbf{U}^H \mathbf{P}_{\mathbf{S}}^\perp \mathbf{U}$</div>
+          <div class="sym-desc">干扰子空间在目标正交补上的格拉姆矩阵，其特征值为 $1 - \rho_k^2 = \sin^2\theta_k$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\boldsymbol{\Lambda}_m \succeq \mathbf{0}$</div>
+          <div class="sym-desc">局部自适应正则化矩阵：$\boldsymbol{\Lambda}_m = \mathbf{0}$ 时退化为无正则斜投影，高相似度时提供数值阻尼防止热噪按 $1/\sin^2\theta_k$ 爆炸</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$g_m \in [0, 1]$</div>
+          <div class="sym-desc">当前分段软门控干扰指数：$g_m \to 0$ 时算子退化为恒等映射 $\hat{\mathbf{y}}_m = \mathbf{y}_m$</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 16.5px;">主夹角加权的单参数二次正则化矩阵（MMSE 一致机理实现）</div>
+        <div class="formula-meaning"><strong>人话：</strong>在各主模态上按相似度与干扰强度的比值平方自动分配阻尼：和目标正交的干扰模态（$\rho_k=0$）零阻尼彻底清零，和目标高度纠缠的模态自动加阻尼护住噪底（注：因原论文闭源未公开正文精确代数式，此式为满足单参数、二次规则、基不变性与 MMSE 最优趋势的机理实现）。</div>
+        <div class="math-scroll">$$ \begin{aligned} \boldsymbol{\Lambda}_m &= \frac{\mu}{g_m^2}\left(\mathbf{U}^H \mathbf{S}\mathbf{S}^H \mathbf{U}\right) \\ \lambda_k &= \mu\left(\frac{\rho_k}{g_m}\right)^2 \end{aligned} $$</div>
+        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mu > 0$</div>
+          <div class="sym-desc">全局唯一的正则化强度超参数（量级对应典型干扰模态干噪比的倒数 $1/\mathrm{INR}$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\rho_k = \cos\theta_k \in [0, 1)$</div>
+          <div class="sym-desc">干扰子空间与目标子空间的第 $k$ 个主夹角余弦（目标相似度），满足 $\mathbf{U}^H\mathbf{S}\mathbf{S}^H\mathbf{U}$ 的特征值为 $\rho_k^2$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$g_m \in (0, 1]$</div>
+          <div class="sym-desc">当前分段归一化干扰强度指数（激活态）；干扰越弱、目标相似度越高，正则阻尼按二次规律越强</div>
+        </div>
+        
+      </div>
+      
+    </section>
+
+    <details class="fold-card">
+      <summary>📖 点击展开：英文原文与中英对照翻译</summary>
+      <div class="fold-body">
+        <p><strong>中文精译摘要：</strong>随着商业航天产业的快速发展，星载合成孔径雷达（SAR）系统之间的相互射频干扰（Mutual RFI）正变得愈发普遍。特别是，由非合作宽带或超宽带 SAR 系统产生的地形散射互扰（Terrain-Scattered MRFI）会严重劣化 SAR 成像质量。与窄带射频干扰不同，地形散射互扰在空间上呈分布式且随时间变化，常在回波域表现为条纹状图样，给传统抑制方法带来严峻挑战。为此，本文提出一种自适应正则化斜子空间投影（OSP）框架。在脉冲压缩域中，期望 SAR 回波与结构化干扰分别由两个响应子空间加以建模。首先，设计了一种基于距离块的方位能量估计器以量化局部干扰强度，融合重叠距离分块、稳健背景估计以及受恒虚警率（CFAR）检测启发的软门控机制，生成归一化且连续的干扰指数。基于该指数，进一步构建分段斜子空间投影抑制方法，在抑制失配干扰分量的同时保留期望的距离脉冲响应。局部正则化强度由目标相似度与估计干扰强度通过含单一强度参数的二次规则共同决定。基于仿真数据与受地形散射互扰污染的实测数据的实验均表明，所提出的正则化 OSP 框架在有效抑制干扰特征与抬高旁瓣能量的同时，能够良好保持期望 SAR 回波的结构特征。</p>
+        <div class="en-quote"><strong>English Abstract:</strong><br />With the rapid growth of the commercial space industry, mutual radio frequency interference (RFI) among spaceborne synthetic aperture radar (SAR) systems has become increasingly prevalent. In particular, terrain-scattered mutual RFI (MRFI) generated by noncooperative wideband or ultrawideband SAR systems can severely degrade SAR image quality. Unlike narrowband RFI, terrain-scattered MRFI is spatially distributed and time-varying and often manifests as stripe-like patterns in the echo domain, challenging conventional suppression methods. To address this challenge, an adaptive regularized oblique subspace projection (OSP) framework is proposed. In the pulse-compressed domain, the desired SAR echoes and structured interference are modeled using two response subspaces. First, a range-block-based azimuth energy estimator is developed to quantify the local interference intensity. Overlapping range blocks, robust background estimation, and a soft-gating mechanism inspired by constant-false-alarm-rate (CFAR) detection are incorporated to produce a normalized and continuous interference index. Based on this index, a segmented OSP suppression method is then constructed to preserve the desired range impulse response while suppressing mismatched interference components. Target similarity and the estimated interference intensity jointly determine the local regularization strength through a quadratic rule with one strength parameter. Experiments using both simulated data and measured data contaminated by terrain-scattered MRFI demonstrate that the regularized OSP framework effectively suppresses interference signatures and elevated sidelobe energy while preserving the structural characteristics of the desired SAR echoes.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 1（摘自官方论文摘要 / 问题特性与脉压域建模）</strong>
+          <div class="en-quote">Unlike narrowband RFI, terrain-scattered MRFI is spatially distributed and time-varying and often manifests as stripe-like patterns in the echo domain, challenging conventional suppression methods. To address this challenge, an adaptive regularized oblique subspace projection (OSP) framework is proposed. In the pulse-compressed domain, the desired SAR echoes and structured interference are modeled using two response subspaces.</div>
+          <p style="margin: 6px 0;">与窄带射频干扰不同，地形散射互扰在空间上呈分布式且随时间变化，常在回波域表现为条纹状图样，给传统抑制方法带来严峻挑战。为此，本文提出一种自适应正则化斜子空间投影（OSP）框架。在脉冲压缩域中，期望 SAR 回波与结构化干扰分别由两个响应子空间加以建模。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Terrain-scattered mutual RFI / MRFI（地形散射互扰）：非合作雷达发射信号经地表漫散射后进入本机接收机形成的分布式宽带干扰，区别于传统点源直达窄带 RFI ｜ Pulse-compressed domain（脉冲压缩域）：回波经本机匹配滤波压缩后的复数距离-方位域，目标已聚焦为尖峰而失配干扰展宽为条纹 ｜ Response subspaces（响应子空间）：分别张成期望脉压冲激响应与失配干扰形态的两个非正交低维线性子空间</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 2（摘自官方论文摘要 / 类 CFAR 软门控干扰估计）</strong>
+          <div class="en-quote">First, a range-block-based azimuth energy estimator is developed to quantify the local interference intensity. Overlapping range blocks, robust background estimation, and a soft-gating mechanism inspired by constant-false-alarm-rate (CFAR) detection are incorporated to produce a normalized and continuous interference index.</div>
+          <p style="margin: 6px 0;">首先，设计了一种基于距离块的方位能量估计器以量化局部干扰强度，融合重叠距离分块、稳健背景估计以及受恒虚警率（CFAR）检测启发的软门控机制，生成归一化且连续的干扰指数。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Robust background estimation（稳健背景估计）：用中位数/截尾统计替代普通均值估计底噪，避免强干扰样本反向抬高门限（抗自遮蔽） ｜ Soft-gating mechanism（软门控机制）：输出连续权重 $g \in [0,1]$ 而非 0/1 硬开关，消除分段接缝处的边界跳变伪影</div>
+          
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 3（摘自官方论文摘要 / 分段正则化斜投影与二次选参规则）</strong>
+          <div class="en-quote">Based on this index, a segmented OSP suppression method is then constructed to preserve the desired range impulse response while suppressing mismatched interference components. Target similarity and the estimated interference intensity jointly determine the local regularization strength through a quadratic rule with one strength parameter.</div>
+          <p style="margin: 6px 0;">基于该指数，进一步构建分段斜子空间投影抑制方法，在抑制失配干扰分量的同时保留期望的距离脉冲响应。局部正则化强度由目标相似度与估计干扰强度通过含单一强度参数的二次规则共同决定。</p>
+          
+          <div style="font-size: 13.5px; color: var(--muted);">术语：Oblique subspace projection / OSP（斜子空间投影）：沿干扰子空间方向斜向投影以同时满足目标无偏保真与干扰零陷的线性代数算子 ｜ Range impulse response（距离脉冲响应）：雷达单点目标经距离脉压后的主瓣与旁瓣复数包络，其保真度直接决定成像聚焦与弱目标检出 ｜ Quadratic rule（二次规则）：令正则项随目标相似度或干扰强度的平方平滑变化，在低重叠时接近无偏、高重叠时快速抬高阻尼防噪底爆炸</div>
+          
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://doi.org/10.1109/tgrs.2026.3761803" target="_blank" rel="noopener">🔗 打开 arXiv 原文</a>
+          
+        </p>
+      </div>
+    </details>
+    
+
+    <section class="card" id="sec-quick">
+      <h2>⚡ 今日前沿速览（0 篇）</h2>
+      
+      <p style="font-size: 15px; color: var(--muted);">今日其余新候选未达质量红线，按“宁缺毋滥”原则轮空速览，把精力留给上方精读。</p>
+      
+
+      <label class="check-row">
+        <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
+        <span>在手机本地标记本期已精读（提示：电脑端运行「标记今日已读.bat」可同步关闭今晚提醒）</span>
+      </label>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="#sec-focus">⚡<br/>重点</a>
+    <a href="#sec-visual">🧪<br/>仿真</a>
+    <a href="#sec-intuition">⚙️<br/>闭环</a>
+    <a href="#sec-connect">🔬<br/>结合</a>
+    <a href="#sec-formula">📐<br/>公式</a>
+    <a href="#sec-quick">📋<br/>速览</a>
+  </nav>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      document.querySelectorAll('.math-scroll').forEach(function (box) {
+        if (box.scrollWidth > box.clientWidth + 2) {
+          var hint = box.nextElementSibling;
+          if (hint && hint.classList.contains('scroll-hint')) {
+            hint.style.display = 'block';
+          }
+        }
+      });
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        var compact = btn.getAttribute('data-compact') === '1';
+        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMediaChange = function (e) {
+        var hasSaved = false;
+        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
+        if (hasSaved) return;
+        var next = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeUI(next);
+        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+      else if (mq.addListener) mq.addListener(onMediaChange);
+    }
+  </script>
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+    const key = 'radar_digest_read_2026-12-28';
+    const cb = document.getElementById('localReadCheck');
+    if (localStorage.getItem(key) === '1') cb.checked = true;
+    function saveReadLocal() {
+      localStorage.setItem(key, cb.checked ? '1' : '0');
+    }
+  </script>
+</body>
+</html>
