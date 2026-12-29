@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>L14｜信噪比与贝叶斯错误率下界——为什么强喂极低 SNR 硬标签是在逼网络记噪声？ - 手机精读版</title>
+  <title>L14｜信噪比与贝叶斯错误率下界：为什么强喂极低 SNR 硬标签是在逼网络记噪声？ - 手机精读版</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -184,8 +184,8 @@
         <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
       </div>
     </div>
-    <h1>第 14 讲：信噪比与贝叶斯错误率下界——为什么强喂极低 SNR 硬标签是在逼网络记噪声？</h1>
-    <div style="font-size:13px;color:#e0e7ff;">模块二：物理世界与张量表征——电磁信号统计、复数相位与流形错配</div>
+    <h1>第 14 讲：信噪比与贝叶斯错误率下界：为什么强喂极低 SNR 硬标签是在逼网络记噪声？</h1>
+    <div style="font-size:13px;color:#e0e7ff;">模块二：物理世界与张量表征：电磁信号统计、复数相位与流形错配</div>
   </header>
 
   <main class="container">
@@ -197,7 +197,7 @@
     
     <section class="card ">
       <h2>【案发现场 · 诡异现象】</h2>
-      <div><p>训练单帧距离-多普勒（<code>RD</code>）弱目标检测网时，基线用 <span class="math-inline">$10\sim 25\text{ dB}$</span> 样本训练，锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 时对 <span class="math-inline">$+13\sim 14\text{ dB}$</span> 稳态目标检出率超 <span class="math-inline">$90\%$</span>。为“突破极限提敏”，有人凭仿真器上帝坐标（或外场 <code>AIS / GPS</code> 真值），往训练集强塞大批 <strong><code>0~5 dB</code></strong> 点目标硬标 <code>y = 1</code>，还开高 <span class="math-inline">$\gamma$</span> <code>Focal Loss</code> 猛攻难例。结果训练损失一路下降，验证集锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 时 <code>0~5 dB</code> 照样检不出，反把原本稳检的 <strong><code>+13 dB</code> 目标召回率砸崩二十多个百分点</strong>！<strong>病根不在欠拟合，而在混淆了“物理存在目标”与“当帧信息论可检”——强喂噪底核内的硬标签 <code>1</code>，是在逼网络死记随机噪声纹路。</strong></p></div>
+      <div><p>训练单帧距离-多普勒（<code>RD</code>）弱目标检测网时，基线用 <span class="math-inline">$10\sim 25\text{ dB}$</span> 样本训练，锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 时对 <span class="math-inline">$+13\sim 14\text{ dB}$</span> 稳态目标检出率超 <span class="math-inline">$90\%$</span>。为“突破极限提敏”，有人凭仿真器上帝坐标（或外场 <code>AIS / GPS</code> 真值），往训练集强塞大批 <strong><code>0~5 dB</code></strong> 点目标硬标 <code>y = 1</code>，还开高 <span class="math-inline">$\gamma$</span> <code>Focal Loss</code> 猛攻难例。结果训练损失一路下降，验证集锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 时 <code>0~5 dB</code> 照样检不出，反把原本稳检的 <strong><code>+13 dB</code> 目标召回率砸崩二十多个百分点</strong>！<strong>病根不在欠拟合，而在混淆了“物理存在目标”与“当帧信息论可检”：强喂噪底核内的硬标签 <code>1</code>，是在逼网络死记随机噪声纹路。</strong></p></div>
     </section>
     
     <section class="card ">
@@ -252,9 +252,9 @@ $$</div>
       <div><p>为何视觉检测对模糊小目标标硬标签 <code>1</code> 极少翻车，雷达按上帝真值硬标却自毁长城？</p>
 <ol>
 <li><strong>自然图像的“人眼高信噪比预筛 + 千像素冗余 <span class="math-inline">$\approx 0\%$</span> 贝叶斯错误率”公理</strong>：
-   <code>COCO / ImageNet</code> 框由人类肉眼标注——<strong>凡人眼能认出类别的图像块，天然已通过高信噪比可分性筛选</strong>。日常照片单像素信噪比达 <span class="math-inline">$30\sim 40\text{ dB}$</span>，中小物体横跨 <span class="math-inline">$32\times 32 \approx 10^3$</span> 个强相关轮廓纹理像素，联合判别信噪比逾 <span class="math-inline">$+60\text{ dB}$</span>。正负类分布几乎零交叠（<span class="math-inline">$R_{\text{Bayes}} &lt; 10^{-4}$</span>），“物理存在 <span class="math-inline">$\iff$</span> 单帧可分 <span class="math-inline">$\iff$</span> 硬标签 <code>y = 1</code>”在视觉中天然等价。</li>
+   <code>COCO / ImageNet</code> 框由人类肉眼标注：<strong>凡人眼能认出类别的图像块，天然已通过高信噪比可分性筛选</strong>。日常照片单像素信噪比达 <span class="math-inline">$30\sim 40\text{ dB}$</span>，中小物体横跨 <span class="math-inline">$32\times 32 \approx 10^3$</span> 个强相关轮廓纹理像素，联合判别信噪比逾 <span class="math-inline">$+60\text{ dB}$</span>。正负类分布几乎零交叠（<span class="math-inline">$R_{\text{Bayes}} &lt; 10^{-4}$</span>），“物理存在 <span class="math-inline">$\iff$</span> 单帧可分 <span class="math-inline">$\iff$</span> 硬标签 <code>y = 1</code>”在视觉中天然等价。</li>
 <li><strong>雷达数据的“上帝真值越界 + 瑞利深衰落空帧 + <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 尾部铁律”冲突</strong>：
-   - <strong>物理存在绝不等于当帧可检</strong>：仿真有上帝坐标、外场有 <code>AIS / GPS</code> 真值，但回波受 <span class="math-inline">$R^{-4}$</span> 衰减与相消干涉支配——哪怕平均信噪比 <strong><code>+10 dB</code></strong>（<span class="math-inline">$\chi=10$</span>）的瑞利目标，单帧仍有 <span class="math-inline">$1 - 11^{-0.1} \approx \mathbf{21.3\%}$</span> 概率深衰落跌入 <span class="math-inline">$\Lambda(P) &lt; 1$</span> 噪底核，更有 <span class="math-inline">$1 - (10^{-6})^{1/11} \approx \mathbf{71.5\%}$</span> 帧低于 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 门限！盲目硬标 <code>1</code> 等于拿大批纯噪声帧喂正标签。
+   - <strong>物理存在绝不等于当帧可检</strong>：仿真有上帝坐标、外场有 <code>AIS / GPS</code> 真值，但回波受 <span class="math-inline">$R^{-4}$</span> 衰减与相消干涉支配：哪怕平均信噪比 <strong><code>+10 dB</code></strong>（<span class="math-inline">$\chi=10$</span>）的瑞利目标，单帧仍有 <span class="math-inline">$1 - 11^{-0.1} \approx \mathbf{21.3\%}$</span> 概率深衰落跌入 <span class="math-inline">$\Lambda(P) &lt; 1$</span> 噪底核，更有 <span class="math-inline">$1 - (10^{-6})^{1/11} \approx \mathbf{71.5\%}$</span> 帧低于 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 门限！盲目硬标 <code>1</code> 等于拿大批纯噪声帧喂正标签。
    - <strong>破局靠物理积累升维</strong>：把 <code>0 dB</code> 推过 <span class="math-inline">$+11.40\text{ dB}$</span> 生死线，须靠 <code>64</code> 脉冲相参积累提增益 <span class="math-inline">$10\log_{10}64 \approx \mathbf{+18.06\text{ dB}}$</span> 或多帧 <code>TBD</code> 轨迹积分，而非逼单帧卷积记噪声。</li>
 </ol></div>
     </section>
@@ -267,7 +267,7 @@ $$</div>
 3. <strong><code>AIS</code> 自动打标训崩</strong>：航迹帧间闪烁却全标 <code>1</code> → 瑞利深衰落空帧混入 → 加当帧匹配滤波峰值校验，或升维多脉冲 / 多帧输入。</p>
 <p><strong>本期 30 秒思考题</strong>：</p>
 <blockquote>
-<p>筛净噪声标签后，同事又套用两条视觉增强：① <strong><code>dB</code> 图 <code>0.5:0.5</code> 线性 <code>Mixup</code></strong>：将 <code>+20 dB</code> 复回波 <span class="math-inline">$z_A = +10$</span>（功率 <span class="math-inline">$100$</span>）与 <code>0 dB</code> 反相噪底 <span class="math-inline">$z_B = -1$</span>（功率 <span class="math-inline">$1$</span>）混合——较之电磁波相干叠加 <span class="math-inline">$0.5 z_A + 0.5 z_B$</span> 的真实功率，<code>dB</code> 图算 <span class="math-inline">$0.5\times 20\text{ dB} + 0.5\times 0\text{ dB}$</span> 伪造的功率偏小多少 <code>dB</code>？② <strong>空间 <code>2×</code> 放大 <code>Resize</code></strong>：在 <span class="math-inline">$c = 3\times 10^8\text{ m/s}$</span>、<span class="math-inline">$B = 150\text{ MHz}$</span>（<span class="math-inline">$\Delta R = \frac{c}{2B} = 1.0\text{ m}$</span>）距离剖面上，将 <code>100 km</code> 点目标切片插值放大 <code>2</code> 倍（距离标尺不变）模拟 <code>50 km</code> 目标，等于把雷达带宽篡改成了多少 <code>MHz</code>？（答案下期揭晓！）</p>
+<p>筛净噪声标签后，同事又套用两条视觉增强：① <strong><code>dB</code> 图 <code>0.5:0.5</code> 线性 <code>Mixup</code></strong>：将 <code>+20 dB</code> 复回波 <span class="math-inline">$z_A = +10$</span>（功率 <span class="math-inline">$100$</span>）与 <code>0 dB</code> 反相噪底 <span class="math-inline">$z_B = -1$</span>（功率 <span class="math-inline">$1$</span>）混合：较之电磁波相干叠加 <span class="math-inline">$0.5 z_A + 0.5 z_B$</span> 的真实功率，<code>dB</code> 图算 <span class="math-inline">$0.5\times 20\text{ dB} + 0.5\times 0\text{ dB}$</span> 伪造的功率偏小多少 <code>dB</code>？② <strong>空间 <code>2×</code> 放大 <code>Resize</code></strong>：在 <span class="math-inline">$c = 3\times 10^8\text{ m/s}$</span>、<span class="math-inline">$B = 150\text{ MHz}$</span>（<span class="math-inline">$\Delta R = \frac{c}{2B} = 1.0\text{ m}$</span>）距离剖面上，将 <code>100 km</code> 点目标切片插值放大 <code>2</code> 倍（距离标尺不变）模拟 <code>50 km</code> 目标，等于把雷达带宽篡改成了多少 <code>MHz</code>？（答案下期揭晓！）</p>
 </blockquote></div>
     </section>
     

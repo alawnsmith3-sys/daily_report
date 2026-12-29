@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雷达前沿技术日报｜2026-12-27（电脑精读版）</title>
+  <title>RadarKernel | 2026-12-27 交互仿真精读</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
   <script>
@@ -13,12 +13,11 @@
         saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
       } catch (e) {}
       var theme = (saved === 'dark' || saved === 'light') ? saved : (
-        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
-         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
       var meta = document.getElementById('themeColorMeta');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
     })();
   </script>
   <link rel="stylesheet" href="../assets/katex/katex.min.css" />
@@ -30,28 +29,32 @@
       --text: #0f172a;
       --muted: #475569;
       --border: #e2e8f0;
-      --accent: #2563eb;
+      --accent: #1d4ed8;
       --accent-soft: #eff6ff;
-      --warm: #ea580c;
-      --warm-soft: #fff7ed;
+      --warm: #b45309;
+      --warm-soft: #fffbeb;
       --green: #15803d;
       --green-soft: #f0fdf4;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
     }
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg: #0c111b;
-      --surface: #131a27;
-      --surface-soft: #1b2436;
-      --text: #d8e1ee;
-      --muted: #8c9bb3;
-      --border: #243147;
-      --accent: #6ea8fe;
-      --accent-soft: #16243d;
-      --warm: #f09c5a;
-      --warm-soft: #2a1d14;
-      --green: #58c987;
-      --green-soft: #12281e;
+      --bg: #080d17;
+      --surface: #111827;
+      --surface-soft: #1a2436;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #243249;
+      --accent: #60a5fa;
+      --accent-soft: #16243f;
+      --warm: #fbbf24;
+      --warm-soft: #261e10;
+      --green: #4ade80;
+      --green-soft: #11261c;
+      --red: #f87171;
+      --red-soft: #2a1518;
       --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
     * { box-sizing: border-box; }
@@ -60,7 +63,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      line-height: 1.75;
+      line-height: 1.72;
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
@@ -70,48 +73,50 @@
       z-index: 40;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 28px;
+      padding: 12px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
+      flex-wrap: wrap;
     }
-    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .brand { font-weight: 700; font-size: 16px; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { font-weight: 800; font-size: 15.5px; color: var(--text); }
+    .brand:hover { text-decoration: none; }
     .pill {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 2px 10px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 600;
     }
-    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .pill-gold { background: var(--warm-soft); color: var(--warm); border: 1px solid var(--warm); }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .btn {
-      padding: 6px 13px;
+      padding: 6px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
       font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      font-family: inherit;
     }
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
     .layout {
-      max-width: 1320px;
+      max-width: 1300px;
       margin: 24px auto;
-      padding: 0 24px 60px;
+      padding: 0 22px 64px;
       display: grid;
-      grid-template-columns: 260px minmax(0, 1fr);
-      gap: 28px;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 26px;
       align-items: start;
     }
     .sidebar {
@@ -124,10 +129,10 @@
       box-shadow: var(--shadow);
       font-size: 13.5px;
     }
-    .sidebar h4 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .sidebar h4 { margin: 0 0 10px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .sidebar ul { list-style: none; padding: 0; margin: 0; }
-    .sidebar li { margin: 6px 0; }
-    .sidebar a { color: var(--text); display: block; padding: 4px 8px; border-radius: 6px; }
+    .sidebar li { margin: 5px 0; }
+    .sidebar a { color: var(--text); display: block; padding: 5px 8px; border-radius: 6px; }
     .sidebar a:hover { background: var(--surface-soft); text-decoration: none; }
     .card {
       background: var(--surface);
@@ -135,358 +140,191 @@
       border-radius: 16px;
       padding: 26px 30px;
       box-shadow: var(--shadow);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
-    .hero-summary {
-      border-left: 5px solid var(--accent);
-      background: var(--surface);
-    }
-    .hero-summary h1 { margin: 0 0 8px; font-size: 24px; }
-    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 16px; font-size: 13.5px; color: var(--muted); }
+    .hero-summary { border-left: 4px solid var(--accent); }
+    .hero-summary h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.35; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0 14px; font-size: 13px; color: var(--muted); }
     .tag {
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 2px 10px;
+      padding: 2px 9px;
       font-size: 12px;
       color: var(--text);
     }
-    h2.sec-title {
+    h2.layer-title {
       font-size: 18px;
       margin: 28px 0 12px;
-      padding-bottom: 6px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
       display: flex;
-      align-items: center;
-      gap: 8px;
+      align-items: baseline;
+      gap: 10px;
     }
-    .callout {
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin: 14px 0;
-    }
-    .callout-blue { background: var(--accent-soft); border-left: 4px solid var(--accent); }
-    .callout-warm { background: var(--warm-soft); border-left: 4px solid var(--warm); }
-    .callout-green { background: var(--green-soft); border-left: 4px solid var(--green); }
-    .figure-box {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin: 16px 0;
-      text-align: center;
-    }
-    [data-theme="dark"] .figure-box { background: var(--surface-soft); }
-    .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
-    [data-theme="dark"] .figure-box img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
-    .figure-caption { font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: left; }
-    .mermaid-box {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin: 14px 0;
-      overflow-x: auto;
-    }
-    [data-theme="dark"] .mermaid-box { background: var(--surface-soft); }
-    .formula-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px 22px;
-      margin: 18px 0;
-      background: var(--surface-soft);
-    }
-    .formula-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-    .formula-title {
-      font-size: 16.5px;
+    .layer-num {
+      font-size: 12px;
       font-weight: 700;
-      color: var(--text);
-    }
-    .formula-lead {
-      background: var(--accent-soft);
-      border-left: 4px solid var(--accent);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 14.5px;
-      margin: 8px 0 12px;
-    }
-    .formula-math {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      padding: 20px 24px;
-      border-radius: 10px;
-      overflow-x: auto;
-      text-align: center;
-      margin: 12px 0 14px;
-      font-size: 1.24em;
-      line-height: 1.9;
-    }
-    .formula-math .katex-display { margin: 0.2em 0; }
-    .step-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
-    .step-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 15px;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      line-height: 1.85;
-    }
-    .step-badge {
-      flex-shrink: 0;
-      background: var(--warm);
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-      margin-top: 3px;
-    }
-    table.symbol-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14.5px;
-      margin-top: 12px;
-      background: var(--surface);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    table.symbol-table th, table.symbol-table td {
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      text-align: left;
-      vertical-align: middle;
-    }
-    table.symbol-table th { background: var(--surface-soft); font-weight: 700; }
-    .sym-chip {
-      display: inline-block;
-      background: var(--accent-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px 10px;
-      font-size: 1.06em;
-      white-space: nowrap;
-    }
-    .bilingual-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin: 14px 0;
-    }
-    .lang-pane {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
+      padding: 2px 8px;
+      border-radius: 6px;
       background: var(--surface-soft);
-      font-size: 14.5px;
-    }
-    .lang-pane h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-    }
-    .quick-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      background: var(--surface-soft);
+      color: var(--accent);
+      letter-spacing: 0.03em;
     }
     .takeaway-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin: 14px 0 18px;
+      gap: 12px;
+      margin: 14px 0 8px;
     }
     .takeaway-cell {
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px 16px;
-    }
-    .takeaway-cell .tk-label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 5px;
-      display: block;
-    }
-    .takeaway-cell.tk-pain .tk-label { color: var(--warm); }
-    .takeaway-cell.tk-gain .tk-label { color: var(--green); }
-    .primer-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin: 14px 0;
-    }
-    .glossary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-    .glossary-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
       padding: 12px 14px;
-      font-size: 14px;
+      font-size: 14.5px;
     }
-    .glossary-term {
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-    .glossary-cue {
-      margin-top: 6px;
-      font-size: 12.5px;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border-radius: 6px;
-      padding: 3px 8px;
-      display: inline-block;
-    }
-    .demo-card {
-      border: 2px solid var(--accent);
-      border-radius: 14px;
-      padding: 18px;
-      margin: 16px 0 22px;
+    .tk-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .callout {
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border: 1px solid var(--border);
       background: var(--surface-soft);
+    }
+    .callout-blue { background: var(--accent-soft); border-color: rgba(29, 78, 216, 0.25); }
+    .callout-green { background: var(--green-soft); border-color: rgba(21, 128, 61, 0.25); }
+    .callout-warm { background: var(--warm-soft); border-color: rgba(180, 83, 9, 0.25); }
+    .demo-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
+      margin: 14px 0 18px;
     }
     .demo-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
-    .demo-guide {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin: 10px 0 12px;
-      font-size: 14px;
-    }
-    .demo-guide ol {
-      margin: 4px 0 0;
-      padding-left: 20px;
-    }
-    .demo-frame {
+    .demo-guide { font-size: 13.5px; margin: 8px 0 12px; }
+    .demo-guide ol { margin: 4px 0 0; padding-left: 20px; }
+    iframe.demo-frame {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 10px;
-      background: var(--surface);
-      display: block;
+      background: #ffffff;
     }
+    .figure-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+      margin: 14px 0;
+      text-align: center;
+    }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 6px; }
+    .figure-caption { font-size: 13.5px; color: var(--muted); text-align: left; margin-top: 8px; }
     .sim-badge {
       display: inline-block;
-      background: var(--green-soft);
-      color: var(--green);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
       font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
       margin-right: 6px;
     }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+    }
+    .glossary-term { font-weight: 700; margin-bottom: 3px; }
+    .glossary-cue { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
     .vc-card {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 18px;
-      margin: 14px 0;
+      padding: 14px 16px;
+      margin: 12px 0;
+      background: var(--surface);
+    }
+    .vc-title { font-weight: 700; margin-bottom: 6px; }
+    .vc-what { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+    .vc-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
+    .vc-bad { background: var(--warm-soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+    .vc-good { background: var(--green-soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+    .vc-gain { background: var(--accent-soft); border-radius: 8px; padding: 7px 12px; font-size: 14px; }
+    .mermaid-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
       background: var(--surface-soft);
+      overflow-x: auto;
+      margin: 14px 0;
     }
-    .vc-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .vc-what {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .vc-compare {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-    .vc-bad {
-      background: var(--warm-soft);
-      border-left: 4px solid var(--warm);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-    .vc-good {
-      background: var(--green-soft);
-      border-left: 4px solid var(--green);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-    .vc-gain {
-      background: var(--accent-soft);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 14px;
-    }
-    .critic-box {
-      border: 1.5px solid #dc2626;
-      background: #fef2f2;
-      border-radius: 14px;
-      padding: 18px 22px;
-      margin: 16px 0 22px;
-    }
-    [data-theme="dark"] .critic-box {
-      border-color: #ef4444;
-      background: #281419;
-    }
-    .critic-head {
+    .step-list { display: grid; gap: 8px; margin: 10px 0; }
+    .step-card {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
       gap: 10px;
-      margin-bottom: 10px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14.5px;
     }
-    .critic-badge {
-      display: inline-block;
-      background: #dc2626;
-      color: #ffffff;
-      font-size: 12.5px;
+    .step-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
       font-weight: 700;
-      padding: 3px 11px;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .formula-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 12px 0;
+      background: var(--surface);
+    }
+    .formula-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .formula-title { font-weight: 700; font-size: 15.5px; }
+    .formula-lead { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+    .formula-math { overflow-x: auto; padding: 6px 0; }
+    .symbol-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+    .symbol-table th, .symbol-table td { border-top: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    .sym-chip { font-weight: 600; }
+    .audit-box {
+      border: 1px solid var(--red);
+      background: var(--red-soft);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0 18px;
+    }
+    .audit-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .audit-badge {
+      background: var(--red);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
       border-radius: 999px;
     }
-    .critic-origin {
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .critic-list {
-      margin: 8px 0 12px;
-      padding-left: 20px;
-    }
-    .critic-list li {
-      margin: 6px 0;
-    }
-    .critic-sub {
+    .audit-sub {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -494,64 +332,68 @@
       font-size: 14px;
       margin-top: 8px;
     }
-    .pill-gold {
-      background: var(--warm-soft);
-      color: var(--warm);
-      border: 1px solid var(--warm);
+    details.fold-panel {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      padding: 12px 16px;
+      margin-top: 12px;
     }
-    .pill-green {
-      background: var(--green-soft);
-      color: var(--green);
+    details.fold-panel summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+    .bilingual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+    .lang-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .lang-pane h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+    .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
     }
     @media (max-width: 960px) {
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
-      .bilingual-grid { grid-template-columns: 1fr; }
-      .takeaway-grid { grid-template-columns: 1fr; }
-      .vc-compare { grid-template-columns: 1fr; }
+      .takeaway-grid, .vc-compare, .bilingual-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <span class="brand">📡 雷达前沿技术日报</span>
-      <span class="pill">2026-12-27｜电脑精读版</span>
-      <span style="font-size: 13px; color: var(--muted);">预计阅读 14 分钟</span>
+      <a class="brand" href="../index.html">RadarKernel</a>
+      <span class="pill">2026-12-27 · 电脑精读版</span>
+      <span style="font-size: 13px; color: var(--muted);">约 14 分钟</span>
     </div>
     <div class="topbar-actions">
-      <a class="btn" href="../index.html">📚 归档首页</a>
-      <a class="btn" href="../kb.html">🔍 知识库</a>
-      <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
-      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+      <a class="btn" href="../index.html">官网首页</a>
+      <a class="btn" href="../radar.html">全部归档</a>
+      <a class="btn" href="../kb.html">知识库</a>
+      <a class="btn btn-primary" href="mobile.html">手机竖屏版</a>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">夜间模式</button>
     </div>
   </header>
 
   <div class="layout">
     <aside class="sidebar">
-      <h4>📑 本期精读大纲</h4>
+      <h4>本期目录（五层结构）</h4>
       <ul>
-        <li><a href="#summary">今日主线概览</a></li>
+        <li><a href="#summary">本期主线</a></li>
         
-        <li><a href="#deep-1">精讲 1：STARS：面向重杂波多目标联合检测与跟踪的结构化跨维 Rao-Blackwell 化吉布斯采样器</a></li>
-        
-        <li><a href="#takeaway-1">↳ 30秒先抓重点</a></li>
-        
-        
-        <li><a href="#critic-1">↳ 🌶️ 二审挑刺泼冷水</a></li>
-        
-        
-        <li><a href="#primer-1">↳ 零基础场景补课</a></li>
-        
-        <li><a href="#visual-1">↳ 交互仿真与图解</a></li>
-        
-        <li><a href="#value-1">↳ 拿到怎么用（闭环）</a></li>
-        
-        <li><a href="#intuition-1">↳ 深入机理直觉</a></li>
-        <li><a href="#example-1">↳ 对照小算例</a></li>
-        <li><a href="#connect-1">↳ 雷达研究结合点</a></li>
-        <li><a href="#formula-1">↳ 公式与符号拆解</a></li>
-        <li><a href="#translate-1">↳ 中英对照翻译</a></li>
+        <li><a href="#layer1-1">01 执行摘要与定性</a></li>
+        <li><a href="#layer2-1">02 交互仿真实验台</a></li>
+        <li><a href="#layer3-1">03 机理、算例与公式</a></li>
+        <li><a href="#layer4-1">04 工程局限与迁移评估</a></li>
+        <li><a href="#layer5-1">05 原文对照与折叠附录</a></li>
         
         <li><a href="#quick-reads">前沿速览（3 篇）</a></li>
       </ul>
@@ -561,9 +403,9 @@
       <section class="card hero-summary" id="summary">
         <h1>剑桥/爱丁堡 STARS 重杂波多目标贝叶斯检测跟踪深度拆解与海事雷达仿真实测</h1>
         <div class="meta-row">
-          <span>📅 日期：2026-12-27</span>
-          <span>🧠 深度精讲：1 篇</span>
-          <span>⚡ 前沿速览：3 篇</span>
+          <span>日期：2026-12-27</span>
+          <span>深度精讲：1 篇</span>
+          <span>前沿速览：3 篇</span>
         </div>
       </section>
 
@@ -572,171 +414,68 @@
         <div class="meta-row">
           <span class="pill">深度精讲 1</span>
           
-          
           <span class="pill">arXiv Preprint (19 pages, submitted to IEEE Transactions on Signal Processing)</span>
           
-          
-          <span class="tag">相关度 ★★★★★</span>
-          <span class="tag">重要性 ★★★★★</span>
-          
-          <span class="tag">雷达多目标检测跟踪</span>
-          
-          <span class="tag">重杂波抑制</span>
-          
-          <span class="tag">扩展目标跟踪</span>
-          
-          <span class="tag">RJMCMC</span>
-          
-          <span class="tag">Rao-Blackwell化</span>
-          
-          <span class="tag">海事雷达</span>
-          
+          <span class="tag">相关度 5/5</span>
+          <span class="tag">重要性 5/5</span>
+          <span class="tag">雷达多目标检测跟踪</span><span class="tag">重杂波抑制</span><span class="tag">扩展目标跟踪</span><span class="tag">RJMCMC</span><span class="tag">Rao-Blackwell化</span><span class="tag">海事雷达</span>
         </div>
 
-        <h1 style="margin: 6px 0 4px; font-size: 24px;">STARS：面向重杂波多目标联合检测与跟踪的结构化跨维 Rao-Blackwell 化吉布斯采样器</h1>
+        <h1 style="margin: 6px 0 4px; font-size: 24px; line-height: 1.35;">STARS：面向重杂波多目标联合检测与跟踪的结构化跨维 Rao-Blackwell 化吉布斯采样器</h1>
         <p style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Scalable Multi-object Tracking with STARS: A Structured Trans-dimensional Rao-Blackwellised Gibbs Sampler</p>
         <div class="meta-row">
-          <span>👤 Qing Li, Runze Gan, Sara Wade, Víctor Elvira 等</span>
-          <span>🗓️ 2026-12-22</span>
-          <a href="https://arxiv.org/abs/2612.36289" target="_blank" rel="noopener">🔗 原文链接</a>
-          
-          <a href="https://arxiv.org/pdf/2612.36289.pdf" target="_blank" rel="noopener">📄 PDF 下载</a>
-          
+          <span>作者：Qing Li, Runze Gan, Sara Wade, Víctor Elvira 等</span>
+          <span>发表时间：2026-12-22</span>
+          <a href="https://arxiv.org/abs/2612.36289" target="_blank" rel="noopener">原文链接</a>
+          <a href="https://arxiv.org/pdf/2612.36289.pdf" target="_blank" rel="noopener">PDF</a>
         </div>
 
+        <h2 class="layer-title" id="layer1-1">
+          <span class="layer-num">01</span>
+          <span>执行摘要与定性</span>
+        </h2>
         <div class="callout callout-blue">
-          <strong>🎯 为什么今天精讲这篇：</strong>高分辨海事/车载雷达里，一艘船往往反射出一团散点，淹没在每帧数百上千个海浪假点里，而且船只数量随时增减、频繁交叉。现有顶流随机有限集滤波器（PMBM）和置信传播跟踪器（SPA）在超重杂波和几十上百个目标下会遭遇假设爆炸、严重漏检甚至内存崩溃；传统跨维蒙特卡洛（RJMCMC）又因为历史轨迹和当前增删强耦合而极度发黏。剑桥 Simon Godsill 组与爱丁堡 Víctor Elvira 组这篇投稿 IEEE TSP 的 19 页长文给出了一套把 RJMCMC 嵌入阻塞吉布斯采样器并结合解析早停与分区近似的完整贝叶斯方案，在重杂波合成基准和真实内河海事雷达点云上均直面 PMBM 与 SPA 做正面对决。
+          <strong>选题背景：</strong>高分辨海事/车载雷达里，一艘船往往反射出一团散点，淹没在每帧数百上千个海浪假点里，而且船只数量随时增减、频繁交叉。现有顶流随机有限集滤波器（PMBM）和置信传播跟踪器（SPA）在超重杂波和几十上百个目标下会遭遇假设爆炸、严重漏检甚至内存崩溃；传统跨维蒙特卡洛（RJMCMC）又因为历史轨迹和当前增删强耦合而极度发黏。剑桥 Simon Godsill 组与爱丁堡 Víctor Elvira 组这篇投稿 IEEE TSP 的 19 页长文给出了一套把 RJMCMC 嵌入阻塞吉布斯采样器并结合解析早停与分区近似的完整贝叶斯方案，在重杂波合成基准和真实内河海事雷达点云上均直面 PMBM 与 SPA 做正面对决。
         </div>
-
         
-        <h2 class="sec-title" id="takeaway-1">⚡ 30 秒先抓重点（因果一眼看懂）</h2>
         <div class="takeaway-grid">
-          <div class="takeaway-cell tk-pain">
-            <span class="tk-label">1. 老方法卡在哪里（痛点现场）</span>
+          <div class="takeaway-cell">
+            <span class="tk-label">现有瓶颈</span>
             <div>重杂波下多目标数量随时变动，主流多假设跟踪器易因组合爆炸严重漏检甚至爆内存，老派跨维采样又因状态强耦合极慢。</div>
           </div>
           <div class="takeaway-cell">
-            <span class="tk-label">2. 这篇加了什么关键动作（核心加料）</span>
+            <span class="tk-label">核心机制</span>
             <div>把跨维增删采样塞进阻塞吉布斯内循环，用聚类引导新生提议，靠部分解析消元让被拒跳转提前止损，再以分区近似应对百目标。</div>
           </div>
           <div class="takeaway-cell">
-            <span class="tk-label">3. 拿到输出后下游怎么用</span>
-            <div>直接吐出带持久身份批号的船只轨迹、存在概率与椭圆外形，还能把检出的静止礁石/桥梁沉淀成杂波图反哺后续扫描。</div>
+            <span class="tk-label">下游用途</span>
+            <div>直接吐出带持久身份批号的船只轨迹、存在概率与椭圆外形，还能把检出的静止礁石/桥梁积累成杂波图反哺后续扫描。</div>
           </div>
-          <div class="takeaway-cell tk-gain">
-            <span class="tk-label">4. 最终换来的直观收益</span>
+          <div class="takeaway-cell">
+            <span class="tk-label">实测收益与边界</span>
             <div>超重杂波误差近乎腰斩且提速26倍，但中杂波虚警高于PMBM，且海事实测缺真值与多普勒、单帧耗时达秒级。</div>
           </div>
         </div>
         
 
-        
-        <h2 class="sec-title" id="critic-1">🌶️ 独立二审挑刺与工程冷水（Red-Team Review）</h2>
-        <div class="critic-box">
-          <div class="critic-head">
-            <span class="critic-badge">审稿定性：重杂波实用改进（强先验前提）</span>
-            <span class="critic-origin">📋 刊物与成色：arXiv 预印本 (19页，在投 IEEE TSP) · 爱丁堡/剑桥组 · 尚无同行评审与开源代码</span>
-          </div>
-          <div><strong>⚠️ 致命局限与审稿人拷问：</strong></div>
-          <ul class="critic-list">
-            
-            <li>硬伤1（丢弃复数 IQ 与多普勒特征，天生分不清静止杂波与低速目标）：STARS 的输入停留在前端 CFAR 门限后的二维笛卡尔点迹 $(x, y)$，把雷达最关键的复数基带相位、径向多普勒速度与回波幅度全部丢弃；在真实内河海事雷达数据（Section VI-F）中，桥墩、浮标与岸线强反射在空间似然下和静止船只完全无法区分，算法只能先全部当真目标建批，再靠事后位移阈值人工标红剔除，既白烧采样算力，遇到慢速靠泊船或遮蔽区也极易误杀。</li>
-            
-            <li>硬伤2（强依赖已知准确先验与空间均匀 $1/V$ 杂波假设）：Table I 全部定量基准（Data 1–3）均假设目标泊松点率 $\Lambda_{n,k}$、均匀杂波点率 $\Lambda_{n,0}$、过程噪声 $Q$ 与固定形状 $R_{n,k}$ 精确已知且与数据生成完全同分布；真实海面重尾杂波（K 分布/威布尔尖峰）高度空间非均匀且船只回波点数随姿态与浪涌剧烈起伏，一旦先验失配（如本期桥梁热点实验），似然比会立刻失效并催生持久假航迹，而论文把点率估计与在线杂波图学习留作「可类比扩展」，并未在主实验验证其鲁棒性。</li>
-            
-            <li>硬伤3（单帧秒级 CPU 延迟与实时雷达板卡严重脱节，且低门限伴随高虚警代价）：Apple M1 Pro 上 Data 3 单帧耗时达 0.9–2.8 s（每帧需串行推进 10 次预热 + 10–20 个粒子 × 50 步内层 RJMCMC），仅勉强适配 1–2 秒一转的慢速岸基旋转航海雷达，离相控阵/车载雷达 10–50 ms 级 FPGA/DSP 实时预算差了两个数量级；同时 STARS 为压低漏检把声明门限压到极宽的 0.2（SPA 为 0.5），在 Table I Data 2 上 STARSP50 的虚警误差高达 8.9、接近 PMBM（2.3）的 4 倍，定位误差也略逊于 PMBM（34.6 vs 31.8）。</li>
-            
-            <li>硬伤4（唯一实测雷达实验无真值定量背书，且无开源代码复现门槛高）：Section VI-F 的 140 帧内河海事雷达数据（均值 4018 点/帧）既没有 AIS/GPS 真值轨迹做定量 GOSPA 评测，也未披露该实测场景下的单帧耗时，仅凭最终帧叠加图用蓝/绿框肉眼标注 PMBM 疑似漏检与虚警，说服力明显偏弱；加上全文尚未开源代码，且对比基线 PMBM/SPA 的剪枝与聚类上限对重杂波结果高度敏感，外部复现与公平复核成本极高。</li>
-            
-          </ul>
-          <div class="critic-sub">
-            <strong>🧪 仿真诚实度审计：</strong>本期 sim.py 的全局最近邻卡尔曼滤波（GNN-KF）公平基线与 STARS/STARSP/STARS-U 均由真实 NumPy 概率采样和卡尔曼滤波计算生成，未假造曲线也未恶意劣化基线（热点失配实验亦与 $\Lambda_0=45$ 基准严格配对同种子同生率）；但相比原论文与真实雷达仍存在四处理想化简化：(1) 固定已知各向同性目标形状 $R = 64 I_2$，未实现 Appendix D 的逆威沙特动态椭圆形状估计；(2) 除专门的桥梁热点失配测试外，默认已知准确的泊松点率 $\Lambda_{n,k}$、$\Lambda_{n,0}$ 与过程噪声 $Q$；(3) 省略了原论文 Section VI-B/E/F 启用的 Step 2(c) 局域 Gibbs 步，采用 0.30 的存在概率门限（原文为 0.20），并将 STARS-U 候选池截断至最多 50 点（独立复测确认该截断略微改善而非劣化了 STARS-U）；(4) 场景规模与蒙特卡洛次数大幅缩小（最多 150 杂波点/帧、约 25 目标、3–5 次运行），且未在本地复现耗时的 PMBM/SPA。若换成真实重尾非均匀海杂波、未知起伏点率或强机动目标，STARS 的优势会显著收窄且高算力开销依旧突出。
-          </div>
-          <div class="critic-sub">
-            <strong>🎯 极简行动指南（白嫖 vs 避坑）：</strong>读这篇只该白嫖它【阻塞吉布斯解耦跨维 RJMCMC + 部分解析混合似然早停（Eq. 28）+ 非坍缩并行关联采样】这套高混合效率贝叶斯骨架，千万别照搬它【纯二维坐标、空间均匀 $1/V$ 杂波与已知固定泊松点率】的理想建模前提，也别指望把串行 MCMC 直接塞进毫秒级相控阵或车载雷达实时板卡。
-          </div>
-        </div>
-        
-
-        
-        <h2 class="sec-title" id="primer-1">🛰️ 零基础场景补课：先看懂现场：高分辨海事雷达是怎么在一屏幕雪花点里盯住几十艘船的？</h2>
-        <div class="primer-box">
-          
-          <p style="margin: 0 0 10px;">把岸基或舰载海事监视雷达想象成一台每 1~2 秒旋转一圈的探照灯。每转完一圈（称为一帧扫描），雷达前端的恒虚警检测器（CFAR）会把强于局部背景的回波挑出来，在二维海图上打出一堆坐标点迹。因为现代雷达距离和方位分辨率很高，一艘几米到几十米长的船在屏幕上往往呈现为一小团散点（例如每帧平均 3~8 个点，也可能某帧刚好被波浪遮挡变成 0 个点），工程上称作「扩展目标」。</p>
-          
-          <p style="margin: 0 0 10px;">真正让跟踪算法头疼的是，同一张屏幕里同时混杂着大量海浪尖峰、岸线反光和桥梁折射带来的虚警点（海杂波），一帧里可能冒出几百甚至四千多个点。雷达系统根本不知道此刻江面上到底有几艘船（每帧都有新船闯入视野，也有旧船驶出边界），也不知道屏幕上哪几个点属于哪艘船、哪几个点纯属海浪捣乱。如果像传统全局最近邻卡尔曼滤波（GNN-KF，Global Nearest Neighbor Kalman Filter，注意这里的 GNN 是经典雷达跟踪术语，与图神经网络无关）那样，先用聚类把靠得近的点硬生生捆成一团，再做一对一航迹配对，一旦两艘船擦肩而过点团粘在一起，或者海浪随机聚成一小堆假点，系统就会把两艘船合批吞掉，或者把海浪误判成幽灵船。</p>
-          
-          <p style="margin: 0 0 10px;">STARS 走的是另一条路：它绝不草率地把点迹硬切死，而是把「现在有几艘船、每艘船叫什么编号、每个雷达点归谁、船的位置和速度是多少」放在同一个贝叶斯概率框架里反复抽样评估。每抽一轮，它先回头核对上一帧的历史轨迹，再在当前帧连续试探性地「加一艘船」或「删一艘船」，只有算出来确实能更好解释整屏雷达点云的试探才会被放行，最后把连续状态的猜测交给精确的卡尔曼滤波解析收口，从而在密密麻麻的杂波雪花里稳稳拎出每一艘船的轨迹。</p>
-          
-          
-          <div class="glossary-grid">
-            
-            <div class="glossary-card">
-              <div class="glossary-term">扩展目标与非均匀泊松点云（NHPP, Non-Homogeneous Poisson Process）</div>
-              <div>高分辨雷达照到一艘大船时会返回随机个数的一小团回波点（泊松分布），偶尔也会出现 0 个点的瞬间漏检，而海浪杂波则随机撒满整个海面。</div>
-              
-              <div class="glossary-cue">👀 对应下方画布里绿色圆点组成的小点团（船只回波）与遍布全屏的灰色散点（海杂波）。</div>
-              
-            </div>
-            
-            <div class="glossary-card">
-              <div class="glossary-term">跨维生/死跳转（RJMCMC, 可逆跳转马尔可夫链蒙特卡洛）</div>
-              <div>因为目标数量未知且每帧变化，状态向量维度会跟着变长变短；算法在采样中反复试探「新增一个船只编号」或「注销一个船只编号」，并按概率接受或拒绝。</div>
-              
-              <div class="glossary-cue">👀 对应仿真 Tab 1 中 t=4 新船进入时的蓝圈新建批号，以及 Tab 2 里随迭代上下跳动的目标数曲线。</div>
-              
-            </div>
-            
-            <div class="glossary-card">
-              <div class="glossary-term">部分解析早停（Early Termination）</div>
-              <div>试探增删一艘船时，靠数学消元直接算出整屏混合似然比来决定同意还是驳回；一旦驳回就立刻止损，省掉给全屏几百上千个点逐一重分归属的昂贵开销。</div>
-              
-              <div class="glossary-cue">👀 对应仿真看板里的「早停跳过关联采样比例」（杂波扫描 92.2%–95.3%，演示与混合实验 96.3%–98.2%）以及 Tab 2 的耗时指标。</div>
-              
-            </div>
-            
-            <div class="glossary-card">
-              <div class="glossary-term">GOSPA 综合跟踪误差</div>
-              <div>多目标跟踪领域的统一考卷，把每一帧的误差拆成三笔账：跟准了但位置偏多少（定位误差）、多报了几个假目标（虚警惩罚）、漏掉了几艘真船（漏检惩罚），越低越好。</div>
-              
-              <div class="glossary-cue">👀 对应仿真画布顶部徽章的实时 GOSPA 拆解读数，以及图 1B 的三色堆叠柱状图。</div>
-              
-            </div>
-            
-            <div class="glossary-card">
-              <div class="glossary-term">分区独立边缘近似（STARSP）</div>
-              <div>当船只多到几十上百艘、粒子预算又很紧时，要求单个粒子同时猜对所有船的历史组合必然失效；STARSP 允许每艘船独立挑选各自最靠谱的历史预测分量。</div>
-              
-              <div class="glossary-cue">👀 对应仿真 Tab 3 中高密度场景下绿色实线（STARSP）比蓝色实线（STARS）更紧贴黑色虚线真值。</div>
-              
-            </div>
-            
-          </div>
-          
-        </div>
-        
-
-        <h2 class="sec-title" id="visual-1">🧪 动手看懂：交互仿真演示与原理图解</h2>
+        <h2 class="layer-title" id="layer2-1">
+          <span class="layer-num">02</span>
+          <span>交互仿真实验台</span>
+        </h2>
         
         <div class="demo-card">
           <div class="demo-head">
             <div>
               <span class="pill">仿真对比 / 机理实验台</span>
-              <strong style="font-size: 16.5px; margin-left: 8px;">STARS 重杂波海事多目标雷达跟踪与采样机理交互实验台</strong>
+              <strong style="font-size: 16px; margin-left: 8px;">STARS 重杂波海事多目标雷达跟踪与采样机理交互实验台</strong>
             </div>
-            <a class="btn" href="demos/stars_clutter_tracker.html" target="_blank" rel="noopener">⛶ 新窗口全屏演练</a>
+            <a class="btn" href="demos/stars_clutter_tracker.html" target="_blank" rel="noopener">新窗口全屏打开</a>
           </div>
-          <div style="font-size: 14.5px; color: var(--muted);">基于真实 NumPy 实现的全局最近邻卡尔曼滤波（GNN-KF）公平基线、STARS、STARS-U 与 STARSP 算法，在同随机种子海事雷达点云上直观演示多船同步进出、近距交叉、零回波漏检、非均匀杂波热点失效边界以及 RJMCMC 混合早停规律。</div>
+          <div style="font-size: 14px; color: var(--muted);">基于真实 NumPy 实现的全局最近邻卡尔曼滤波（GNN-KF）公平基线、STARS、STARS-U 与 STARSP 算法，在同随机种子海事雷达点云上直观演示多船同步进出、近距交叉、零回波漏检、非均匀杂波热点失效边界以及 RJMCMC 混合早停规律。</div>
           <div class="demo-guide">
-            <strong>👀 推荐按这几步观察：</strong>
+            <strong>建议观察步骤：</strong>
             <ol>
-              
-              <li>第 1 步在 Tab 1 保持「中杂波基准」点击 t=4（两船同步进入，可点下一帧观察稀疏点团船在 t=5 补齐建批）、t=10（两船近距交叉）和 t=14（目标 1 零回波），对比左屏全局最近邻基线（GNN-KF）与右屏 STARS 的批号连续性与 GOSPA 变化。</li>
-              
-              <li>第 2 步切到「重杂波强压」看传统硬聚类误建假批，再特意切到红色按钮「非均匀热点 (失效边界!)」，亲眼观察 STARS 在未建模桥梁/礁石杂波热点上同样会误建静态假目标。</li>
-              
-              <li>第 3 步切到 Tab 2 依次点击 $M_{\mathrm{RJ}}=1 \to 35 \to \text{STARS-U}$，体会内层链长度和聚类提议如何把链条从发黏拉到快速混合，并查看早停跳过的关联采样比例；最后在 Tab 3 切换低/高密度，对比 STARS 与 STARSP 的互有胜负。</li>
-              
+              <li>第 1 步在 Tab 1 保持「中杂波基准」点击 t=4（两船同步进入，可点下一帧观察稀疏点团船在 t=5 补齐建批）、t=10（两船近距交叉）和 t=14（目标 1 零回波），对比左屏全局最近邻基线（GNN-KF）与右屏 STARS 的批号连续性与 GOSPA 变化。</li><li>第 2 步切到「重杂波强压」看传统硬聚类误建假批，再特意切到红色按钮「非均匀热点 (失效边界!)」，亲眼观察 STARS 在未建模桥梁/礁石杂波热点上同样会误建静态假目标。</li><li>第 3 步切到 Tab 2 依次点击 $M_{\mathrm{RJ}}=1 \to 35 \to \text{STARS-U}$，体会内层链长度和聚类提议如何把链条从发黏拉到快速混合，并查看早停跳过的关联采样比例；最后在 Tab 3 切换低/高密度，对比 STARS 与 STARSP 的互有胜负。</li>
             </ol>
           </div>
           <iframe
@@ -754,7 +493,7 @@
         <div class="figure-box">
           <img src="figures/stars_gospa_clutter_sweep.png" alt="Python 数值仿真：杂波扫描、GOSPA 误差拆解、热点失配与耗时权衡" />
           <div class="figure-caption">
-            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <span class="sim-badge">Python 数值仿真</span>
             <strong>图 1｜Python 数值仿真：杂波扫描、GOSPA 误差拆解、热点失配与耗时权衡：</strong>在 $1000\,\mathrm{m}\times 1000\,\mathrm{m}$ 海区（每帧目标泊松点率 $4.0$、5 次蒙特卡洛 $\times 12$ 帧）实测：A 图显示随均匀杂波率 $\Lambda_0$ 从 $15$ 升至 $150$，STARS/STARSP 将平均 GOSPA 压在 $58.0\text{--}93.2$，优于收紧参数后的公平全局最近邻卡尔曼滤波基线（GNN-KF，$112.5\text{--}160.3$）和均匀提议 STARS-U（$70.0\text{--}108.5$）；但在同种子同生率配对的 $\Lambda_0=45$ 场景加入未建模岸线热点（每帧 $+10$ 静态杂波点）后，红叉标出 STARS 误差立刻从 $79.2$ 恶化至 $155.95$。B 图拆解 $\Lambda_0=150$ 误差来源；C 图诚实展示 GNN-KF 单帧仅需 $2.7\,\mathrm{ms}$，而 Python 版 STARS 需 $35.8\,\mathrm{ms}$（STARSP 为 $35.7\,\mathrm{ms}$），精度收益是以十余倍算力换来的。
           </div>
         </div>
@@ -762,7 +501,7 @@
         <div class="figure-box">
           <img src="figures/stars_mixing_and_scalability.png" alt="Python 数值仿真：内层 RJMCMC 步数 $M_{\mathrm{RJ}}$ 混合诊断与高密度 STARSP 扩展性" />
           <div class="figure-caption">
-            <span class="sim-badge">🧪 Python 数值仿真</span>
+            <span class="sim-badge">Python 数值仿真</span>
             <strong>图 2｜Python 数值仿真：内层 RJMCMC 步数 $M_{\mathrm{RJ}}$ 混合诊断与高密度 STARSP 扩展性：</strong>A/B 图复现原论文 Section VI-C 共享前序粒子协议（3 条独立链 $\times 70$ 样本）：用相对有效样本量（RESS，衡量去除链条自相关后的独立样本占比）和每秒有效样本数（ESS/s，衡量单位时间采样效率）评估混合质量。当 $M_{\mathrm{RJ}}=1$ 时目标数自相关拖尾严重、RESS 仅 $15.2\%$；增至 $M_{\mathrm{RJ}}=35$ 时自相关 $1\text{--}2$ 步内归零、RESS 达 $100\%$ 且 ESS/s 登顶 $362.4$（同时早停跳过约 $97.6\%$ 被拒跳转的关联计算）；继续加到 $M_{\mathrm{RJ}}=60$ 后 ESS/s 反降至 $283.8$。C 图在紧粒子预算 $N_p=8$ 下验证双向边界：低密度（约 $7$ 目标）时 STARS（$44.3$）略优于 STARSP（$48.6$），高密度（约 $25$ 目标）时 STARSP（$236.2$）反超 STARS（$244.8$）。
           </div>
         </div>
@@ -776,64 +515,100 @@
         </div>
         
 
+        <h2 class="layer-title" id="layer3-1">
+          <span class="layer-num">03</span>
+          <span>原理解析、算例与公式</span>
+        </h2>
         
-        <h2 class="sec-title" id="value-1">⚙️ 核心闭环：为什么加它？拿到之后到底怎么用？</h2>
+        <div class="callout">
+          <strong>场景基础：先看懂现场：高分辨海事雷达是怎么在一屏幕雪花点里盯住几十艘船的？</strong>
+          
+          <p style="margin: 8px 0 0;">把岸基或舰载海事监视雷达想象成一台每 1~2 秒旋转一圈的探照灯。每转完一圈（称为一帧扫描），雷达前端的恒虚警检测器（CFAR）会把强于局部背景的回波挑出来，在二维海图上打出一堆坐标点迹。因为现代雷达距离和方位分辨率很高，一艘几米到几十米长的船在屏幕上往往呈现为一小团散点（例如每帧平均 3~8 个点，也可能某帧刚好被波浪遮挡变成 0 个点），工程上称作「扩展目标」。</p>
+          
+          <p style="margin: 8px 0 0;">真正让跟踪算法头疼的是，同一张屏幕里同时混杂着大量海浪尖峰、岸线反光和桥梁折射带来的虚警点（海杂波），一帧里可能冒出几百甚至四千多个点。雷达系统根本不知道此刻江面上到底有几艘船（每帧都有新船闯入视野，也有旧船驶出边界），也不知道屏幕上哪几个点属于哪艘船、哪几个点纯属海浪捣乱。如果像传统全局最近邻卡尔曼滤波（GNN-KF，Global Nearest Neighbor Kalman Filter，注意这里的 GNN 是经典雷达跟踪术语，与图神经网络无关）那样，先用聚类把靠得近的点硬生生捆成一团，再做一对一航迹配对，一旦两艘船擦肩而过点团粘在一起，或者海浪随机聚成一小堆假点，系统就会把两艘船合批吞掉，或者把海浪误判成幽灵船。</p>
+          
+          <p style="margin: 8px 0 0;">STARS 走的是另一条路：它绝不草率地把点迹硬切死，而是把「现在有几艘船、每艘船叫什么编号、每个雷达点归谁、船的位置和速度是多少」放在同一个贝叶斯概率框架里反复抽样评估。每抽一轮，它先回头核对上一帧的历史轨迹，再在当前帧连续试探性地「加一艘船」或「删一艘船」，只有算出来确实能更好解释整屏雷达点云的试探才会被放行，最后把连续状态的猜测交给精确的卡尔曼滤波解析收敛，从而在密密麻麻的杂波雪花里稳稳拎出每一艘船的轨迹。</p>
+          
+          
+          <div class="glossary-grid">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">扩展目标与非均匀泊松点云（NHPP, Non-Homogeneous Poisson Process）</div>
+              <div>高分辨雷达照到一艘大船时会返回随机个数的一小团回波点（泊松分布），偶尔也会出现 0 个点的瞬间漏检，而海浪杂波则随机撒满整个海面。</div>
+              <div class="glossary-cue">对应画面：对应下方画布里绿色圆点组成的小点团（船只回波）与遍布全屏的灰色散点（海杂波）。</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">跨维生/死跳转（RJMCMC, 可逆跳转马尔可夫链蒙特卡洛）</div>
+              <div>因为目标数量未知且每帧变化，状态向量维度会跟着变长变短；算法在采样中反复试探「新增一个船只编号」或「注销一个船只编号」，并按概率接受或拒绝。</div>
+              <div class="glossary-cue">对应画面：对应仿真 Tab 1 中 t=4 新船进入时的蓝圈新建批号，以及 Tab 2 里随迭代上下跳动的目标数曲线。</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">部分解析早停（Early Termination）</div>
+              <div>试探增删一艘船时，靠数学消元直接算出整屏混合似然比来决定同意还是驳回；一旦驳回就立刻止损，省掉给全屏几百上千个点逐一重分归属的昂贵开销。</div>
+              <div class="glossary-cue">对应画面：对应仿真看板里的「早停跳过关联采样比例」（杂波扫描 92.2%–95.3%，演示与混合实验 96.3%–98.2%）以及 Tab 2 的耗时指标。</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">GOSPA 综合跟踪误差</div>
+              <div>多目标跟踪领域的统一考卷，把每一帧的误差拆成三笔账：跟准了但位置偏多少（定位误差）、多报了几个假目标（虚警惩罚）、漏掉了几艘真船（漏检惩罚），越低越好。</div>
+              <div class="glossary-cue">对应画面：对应仿真画布顶部徽章的实时 GOSPA 拆解读数，以及图 1B 的三色堆叠柱状图。</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">分区独立边缘近似（STARSP）</div>
+              <div>当船只多到几十上百艘、粒子预算又很紧时，要求单个粒子同时猜对所有船的历史组合必然失效；STARSP 允许每艘船独立挑选各自最靠谱的历史预测分量。</div>
+              <div class="glossary-cue">对应画面：对应仿真 Tab 3 中高密度场景下绿色实线（STARSP）比蓝色实线（STARS）更紧贴黑色虚线真值。</div>
+            </div>
+            
+          </div>
+          
+        </div>
+        
+
+        <p>如果把多目标跟踪看成一场「在暴风雪里数移动车灯」的游戏，普通跨维采样（标准 RJMCMC）之所以跑不动，是因为它每次提议「多加一辆车」时，必须同时把上一帧的历史轨迹、这一帧所有车的坐标、以及全屏上千片雪花分别归谁全都打包一起碰运气，稍微有一处没对上整次提议就作废，链条卡死在原地动弹不得。</p><p>STARS 做了四步极其克制的拆骨手术。第一步是「阻塞切分（Blocked Gibbs）」：每轮先把上一帧的历史粒子固定好，再专门开一个内层小循环跑 $M_{\mathrm{RJ}}$ 次单目标增删微调（允许一帧里多次进出），最后再用两轮局域吉布斯精修把连续位置和点迹归属拧紧，把高维耦合拆成了三个顺滑的小条件分布。</p><p>第二步是「算完似然比再决定要不要分点（部分解析早停）」：由于泊松点云下每个点迹的归属在给定目标位置时相互独立，把归属提议设成精确满条件分布后，接受率公式里的所有归属变量会神奇地全部抵消，只剩一个极快算出的混合似然比。于是被拒绝的 92%–98% 无效跳转当场退回，压根不用浪费算力给全屏点迹重新摇号分配。</p><p>第三步是「先聚团、再对齐、能复活」：用单一阈值的 DBSCAN 圈出密集点团做高斯混合新生提议，再用马氏距离门限检查它是不是已有老船（防止一船双号），同时允许把上一帧存在但当前步被临时删掉的老船直接拉回。第四步是「百目标拆包（STARSP）」：目标少时整条历史粒子能保留跨目标关联；目标一多粒子不够分，就改成每艘船各自独立挑选自己的历史卡尔曼预测，用一点可控的边缘独立近似换来百目标场景下的不漏估。</p>
+        <ul>
+          <li>三段式阻塞吉布斯 + 持续内层 RJMCMC 链（Algorithm 1）：先重采样历史离散路径，再在缩减条件空间连跑 $M_{\mathrm{RJ}}$ 次单目标生/死跳转（支持单帧多生多死与已有目标复活），最后做状态-关联局域精修，显著缓解跨维采样发黏。</li><li>部分解析结构实现精确早停（Eq. 26–29）：令关联提议等于精确条件后验，令 $\theta_n$ 在 RJ-MH 接受率中完全解析抵消，仅靠 NHPP 混合似然评估即可提前拒掉无效跳转，不改变平稳分布且在本期杂波扫描中跳过 $92.2\%\text{--}95.3\%$（演示与混合实验跳过 $96.3\%\text{--}98.2\%$）的冗余关联采样。</li><li>非坍缩 Rao-Blackwell 化（Section III）：采样期保留连续状态 $X_n$ 以维持 $M_n$ 个点迹关联的完全并行采样结构，收敛后丢弃 $X_n$ 样本并用卡尔曼滤波解析恢复精确高斯混合后验，兼顾低方差与并行扩展性。</li><li>高密度分区先验近似 STARSP（Algorithm 2）：把联合历史粒子替换为逐标签经验边缘的乘积，使各目标历史预测可按标签独立并行选取，在 50–100 目标紧预算下显著抑制完整粒子退化导致的基数低估。</li>
+        </ul>
+
+        
+        <h3 style="font-size: 16px; margin: 18px 0 8px;">信号流与下游作用</h3>
         
         <div class="vc-card">
           <div class="vc-title">动作一：用后验存在概率与基数不确定带取代硬门限起批/删批</div>
-          <div class="vc-what"><strong>拿到什么信号：</strong>STARS 每帧输出 $N_p$ 组 Rao-Blackwell 化卡尔曼高斯分量，既给出每个目标编号的边缘存在概率 $r_\ell$，也给出全屏目标总数 $K_n$ 的后验均值与 $\pm 2\sigma$ 置信带。</div>
+          <div class="vc-what"><strong>新增输出：</strong>STARS 每帧输出 $N_p$ 组 Rao-Blackwell 化卡尔曼高斯分量，既给出每个目标编号的边缘存在概率 $r_\ell$，也给出全屏目标总数 $K_n$ 的后验均值与 $\pm 2\sigma$ 置信带。</div>
           <div class="vc-compare">
-            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>传统全局最近邻卡尔曼滤波（GNN-KF）或统计硬判决一旦遇到某帧泊松回波数为 0 或杂波成团，就会触发不可逆的硬删批或硬建假批；PMBM 在重杂波下为控算力做剪枝与聚类截断后，在原论文 Data 2/3 上出现大面积漏检（Missed 分别达 46.2 与 117.4）。</div>
-            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>下游态势融合或告警模块直接按任务风险调节 $r_\ell$ 声明门限（论文基准取 $0.2$），对高不确定度边界航迹保留假设而不贸然删批，并把 $\pm 2\sigma$ 基数波动喂给上游波束调度器安排重点重照。</div>
+            <div class="vc-bad"><strong>缺乏该模块时：</strong>传统全局最近邻卡尔曼滤波（GNN-KF）或统计硬判决一旦遇到某帧泊松回波数为 0 或杂波成团，就会触发不可逆的硬删批或硬建假批；PMBM 在重杂波下为控算力做剪枝与聚类截断后，在原论文 Data 2/3 上出现大面积漏检（Missed 分别达 46.2 与 117.4）。</div>
+            <div class="vc-good"><strong>下游使用方式：</strong>下游态势融合或告警模块直接按任务风险调节 $r_\ell$ 声明门限（论文基准取 $0.2$），对高不确定度边界航迹保留假设而不贸然删批，并把 $\pm 2\sigma$ 基数波动喂给上游波束调度器安排重点重照。</div>
           </div>
-          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>在原论文 Table I Data 2 上将漏检误差从 PMBM 的 46.2 压到 STARSP50 的 5.1，Data 3 上从 117.4 压到 STARSP20 的 18.9。但必须看清这一激进低门限（$0.2$）的双向代价：在 Data 2 上 PMBM 的定位误差（$31.8$ 优于 STARSP50 的 $34.6$）和虚警误差（$2.3$ 优于 STARSP50 的 $8.9$，近 4 倍差距）反而胜过 STARS 系列；在较轻杂波的 Data 1 上 PMBM 虚警也更低（$3.7$ vs $4.5/5.9$）且耗时持平（$0.1\,\mathrm{s}$），同时 STARSP10 总误差（$43.5$）略逊于 STARS10（$41.8$）。工程部署需按漏检/虚警代价重新标定声明门限。</div>
+          <div class="vc-gain"><strong>预期收益：</strong>在原论文 Table I Data 2 上将漏检误差从 PMBM 的 46.2 压到 STARSP50 的 5.1，Data 3 上从 117.4 压到 STARSP20 的 18.9。但必须看清这一激进低门限（$0.2$）的双向代价：在 Data 2 上 PMBM 的定位误差（$31.8$ 优于 STARSP50 的 $34.6$）和虚警误差（$2.3$ 优于 STARSP50 的 $8.9$，近 4 倍差距）反而胜过 STARS 系列；在较轻杂波的 Data 1 上 PMBM 虚警也更低（$3.7$ vs $4.5/5.9$）且耗时持平（$0.1\,\mathrm{s}$），同时 STARSP10 总误差（$43.5$）略逊于 STARS10（$41.8$）。工程部署需按漏检/虚警代价重新标定声明门限。</div>
         </div>
         
         <div class="vc-card">
           <div class="vc-title">动作二：自带持久身份批号与共轭椭圆形状估计，打通检测-跟踪-形态一体化</div>
-          <div class="vc-what"><strong>拿到什么信号：</strong>每条新生航迹永久绑定唯一标签 $(n, i_b)$，并在 Appendix D 的逆威沙特（Inverse-Wishart）共轭扩展下同步输出每艘船的 $2\times 2$ 空间椭圆协方差 $R_{n,\ell}$。</div>
+          <div class="vc-what"><strong>新增输出：</strong>每条新生航迹永久绑定唯一标签 $(n, i_b)$，并在 Appendix D 的逆威沙特（Inverse-Wishart）共轭扩展下同步输出每艘船的 $2\times 2$ 空间椭圆协方差 $R_{n,\ell}$。</div>
           <div class="vc-compare">
-            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>标准扩展目标 PMBM（如文献 [5] 实现）仅输出无标签的逐帧目标集合，下游必须再外挂一套航迹关联器才能拼出连续轨迹，在船只交叉超车场景极易发生批号互换。</div>
-            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>直接以标签 $(n, i_b)$ 索引每艘船的完整历史航迹和时变椭圆主轴长度，无需额外航迹拼接即可送入碰撞预警、航道流量统计或船型尺寸分类模块。</div>
+            <div class="vc-bad"><strong>缺乏该模块时：</strong>标准扩展目标 PMBM（如文献 [5] 实现）仅输出无标签的逐帧目标集合，下游必须再外挂一套航迹关联器才能拼出连续轨迹，在船只交叉超车场景极易发生批号互换。</div>
+            <div class="vc-good"><strong>下游使用方式：</strong>直接以标签 $(n, i_b)$ 索引每艘船的完整历史航迹和时变椭圆主轴长度，无需额外航迹拼接即可送入碰撞预警、航道流量统计或船型尺寸分类模块。</div>
           </div>
-          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>在原论文 Section VI-F 的 140 帧内河海事雷达实测（均值 4,018 点/帧）中，STARS 一次性输出连续带标轨迹与贴合点云几何的船体椭圆，避免了 SPA 的内存溢出与 PMBM 的无标签碎片输出。</div>
+          <div class="vc-gain"><strong>预期收益：</strong>在原论文 Section VI-F 的 140 帧内河海事雷达实测（均值 4,018 点/帧）中，STARS 一次性输出连续带标轨迹与贴合点云几何的船体椭圆，避免了 SPA 的内存溢出与 PMBM 的无标签碎片输出。</div>
         </div>
         
         <div class="vc-card">
           <div class="vc-title">动作三：利用连续跟踪轨迹反推近静止背景，构建数据驱动杂波图（Clutter Map）</div>
-          <div class="vc-what"><strong>拿到什么信号：</strong>STARS 在未提前输入地图的情况下，会把桥梁、锚泊船、浮标和岸线强反射点持续跟踪为稳定批号，且速度估计长期接近零。</div>
+          <div class="vc-what"><strong>新增输出：</strong>STARS 在未提前输入地图的情况下，会把桥梁、锚泊船、浮标和岸线强反射点持续跟踪为稳定批号，且速度估计长期接近零。</div>
           <div class="vc-compare">
-            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>真实内河/近岸海事雷达杂波极度空间非均匀，如果后端一直死守均匀杂波密度 $1/V$ 假设，桥梁和岸线每一帧都会持续污染新生提议并催生大量静态虚警。</div>
-            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>对 STARS 输出轨迹做轻量位移筛选，将长期零位移批号标定为静态环境散射体（如原论文 Fig. 9c 红色椭圆），把其空间分布沉淀为非均匀杂波强度先验图 $\Lambda_{n,0}(x)$，在后续扫描周期直接抑制静态区虚警。</div>
+            <div class="vc-bad"><strong>缺乏该模块时：</strong>真实内河/近岸海事雷达杂波极度空间非均匀，如果后端一直死守均匀杂波密度 $1/V$ 假设，桥梁和岸线每一帧都会持续污染新生提议并催生大量静态虚警。</div>
+            <div class="vc-good"><strong>下游使用方式：</strong>对 STARS 输出轨迹做轻量位移筛选，将长期零位移批号标定为静态环境散射体（如原论文 Fig. 9c 红色椭圆），把其空间分布积累为非均匀杂波强度先验图 $\Lambda_{n,0}(x)$，在后续扫描周期直接抑制静态区虚警。</div>
           </div>
-          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>无需人工测绘岸线掩膜即可自适应隔离桥墩、浮标与码头固定杂波，把有限采样预算集中到真正运动的航行船只上。</div>
+          <div class="vc-gain"><strong>预期收益：</strong>无需人工测绘岸线掩膜即可自适应隔离桥墩、浮标与码头固定杂波，把有限采样预算集中到真正运动的航行船只上。</div>
         </div>
         
         
 
-        <h2 class="sec-title" id="intuition-1">💡 深入机理直觉与架构流图</h2>
-        
-        <p>如果把多目标跟踪看成一场「在暴风雪里数移动车灯」的游戏，普通跨维采样（标准 RJMCMC）之所以跑不动，是因为它每次提议「多加一辆车」时，必须同时把上一帧的历史轨迹、这一帧所有车的坐标、以及全屏上千片雪花分别归谁全都打包一起碰运气，稍微有一处没对上整次提议就作废，链条卡死在原地动弹不得。</p>
-        
-        <p>STARS 做了四步极其克制的拆骨手术。第一步是「阻塞切分（Blocked Gibbs）」：每轮先把上一帧的历史粒子固定好，再专门开一个内层小循环跑 $M_{\mathrm{RJ}}$ 次单目标增删微调（允许一帧里多次进出），最后再用两轮局域吉布斯精修把连续位置和点迹归属拧紧，把高维耦合拆成了三个顺滑的小条件分布。</p>
-        
-        <p>第二步是「算完似然比再决定要不要分点（部分解析早停）」：由于泊松点云下每个点迹的归属在给定目标位置时相互独立，把归属提议设成精确满条件分布后，接受率公式里的所有归属变量会神奇地全部抵消，只剩一个极快算出的混合似然比。于是被拒绝的 92%–98% 无效跳转当场退回，压根不用浪费算力给全屏点迹重新摇号分配。</p>
-        
-        <p>第三步是「先聚团、再对齐、能复活」：用单一阈值的 DBSCAN 圈出密集点团做高斯混合新生提议，再用马氏距离门限检查它是不是已有老船（防止一船双号），同时允许把上一帧存在但当前步被临时删掉的老船直接拉回。第四步是「百目标拆包（STARSP）」：目标少时整条历史粒子能保留跨目标关联；目标一多粒子不够分，就改成每艘船各自独立挑选自己的历史卡尔曼预测，用一点可控的边缘独立近似换来百目标场景下的不漏估。</p>
-        
-        <ul>
-          
-          <li>三段式阻塞吉布斯 + 持续内层 RJMCMC 链（Algorithm 1）：先重采样历史离散路径，再在缩减条件空间连跑 $M_{\mathrm{RJ}}$ 次单目标生/死跳转（支持单帧多生多死与已有目标复活），最后做状态-关联局域精修，显著缓解跨维采样发黏。</li>
-          
-          <li>部分解析结构实现精确早停（Eq. 26–29）：令关联提议等于精确条件后验，令 $\theta_n$ 在 RJ-MH 接受率中完全解析抵消，仅靠 NHPP 混合似然评估即可提前拒掉无效跳转，不改变平稳分布且在本期杂波扫描中跳过 $92.2\%\text{--}95.3\%$（演示与混合实验跳过 $96.3\%\text{--}98.2\%$）的冗余关联采样。</li>
-          
-          <li>非坍缩 Rao-Blackwell 化（Section III）：采样期保留连续状态 $X_n$ 以维持 $M_n$ 个点迹关联的完全并行采样结构，收敛后丢弃 $X_n$ 样本并用卡尔曼滤波解析恢复精确高斯混合后验，兼顾低方差与并行扩展性。</li>
-          
-          <li>高密度分区先验近似 STARSP（Algorithm 2）：把联合历史粒子替换为逐标签经验边缘的乘积，使各目标历史预测可按标签独立并行选取，在 50–100 目标紧预算下显著抑制完整粒子退化导致的基数低估。</li>
-          
-        </ul>
         <div class="mermaid-box">
-          <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
+          <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 6px;">方法架构流图</div>
           <pre class="mermaid">flowchart LR
   A["当前帧雷达点云 Z_n 与上帧粒子池"] --> B["Step 1: 历史回溯采样 (STARS整粒子 / STARSP逐标签独立)"]
   A --> C["帧级预处理: DBSCAN 聚类 + χ² 对齐构造 GM 新生候选池"]
@@ -846,61 +621,43 @@
   F --> G["非坍缩 Rao-Blackwell 化输出: 持久批号 + 轨迹 + 椭圆形状"]</pre>
         </div>
 
-        <h2 class="sec-title" id="example-1">🧮 对照小算例（同一组数字跑两遍）</h2>
         <div class="callout callout-warm">
-          <h3 style="margin-top: 0;">对照小算例：5 个雷达点迹走一遍「均匀盲猜无早停」vs「STARS 聚类提议 + 解析早停」</h3>
-          <p><strong>场景设定：</strong>设海区面积 $V = 10^6\,\mathrm{m}^2$（$1000\,\mathrm{m} \times 1000\,\mathrm{m}$），均匀杂波期望点率 $\Lambda_{n,0} = 50$，单船期望点率 $\Lambda_{n,k} = 5$，船体回波协方差 $R = 100 I_2$（标准差 $10\,\mathrm{m}$）。当前帧收到 $M_n = 5$ 个检测点：$z_1=(102,100),\,z_2=(98,103)$ 来自已知 1 号船 $(100,100)$；$z_3=(600,600),\,z_4=(608,604)$ 来自刚闯入的 2 号新船；$z_5=(300,300)$ 是孤立海浪杂波点。设新增第 2 艘船时的先验与提议综合惩罚因子为 $C_{\mathrm{prior\cdot prop}} = 0.002$。</p>
+          <h3 style="margin-top: 0; font-size: 16px;">对照小算例：5 个雷达点迹走一遍「均匀盲猜无早停」vs「STARS 聚类提议 + 解析早停」</h3>
+          <p><strong>算例设定：</strong>设海区面积 $V = 10^6\,\mathrm{m}^2$（$1000\,\mathrm{m} \times 1000\,\mathrm{m}$），均匀杂波期望点率 $\Lambda_{n,0} = 50$，单船期望点率 $\Lambda_{n,k} = 5$，船体回波协方差 $R = 100 I_2$（标准差 $10\,\mathrm{m}$）。当前帧收到 $M_n = 5$ 个检测点：$z_1=(102,100),\,z_2=(98,103)$ 来自已知 1 号船 $(100,100)$；$z_3=(600,600),\,z_4=(608,604)$ 来自刚闯入的 2 号新船；$z_5=(300,300)$ 是孤立海浪杂波点。设新增第 2 艘船时的先验与提议综合惩罚因子为 $C_{\mathrm{prior\cdot prop}} = 0.002$。</p>
           <div class="step-list">
             
             <div class="step-card">
-              <span class="step-badge">Step 1</span>
+              <span class="step-badge">步骤 1</span>
               <div style="flex: 1;">第 1 步（计算当前 $K=1$ 的混合似然基准）：此时总点率 $\Lambda_s = 50 + 5 = 55$，单个杂波点背景密度为 $(\Lambda_{n,0}/\Lambda_s)/V = 9.091\times 10^{-7}$。代入 Eq. (10) 算得 5 个点的混合密度依次为 $[1.427\times 10^{-4},\, 1.365\times 10^{-4},\, 9.091\times 10^{-7},\, 9.091\times 10^{-7},\, 9.091\times 10^{-7}]$，对数似然 $\log p(Z_n\mid X_n^{[r]}) = -59.4863$。</div>
             </div>
             
             <div class="step-card">
-              <span class="step-badge">Step 2</span>
-              <div style="flex: 1;">第 2 步（老方法翻车——均匀提议盲猜杂波点 + 无早停白算关联）：若按均匀单点提议（类似 STARS-U）选中孤立杂波 $z_5=(300,300)$ 建假船，传统 RJMCMC 必须先耗算力给全部 5 个点采样一遍归属向量 $\theta'_n$。此时 $K=2$、$\Lambda_s=60$，仅 $z_5$ 密度升至 $1.335\times 10^{-4}$，其余 4 点因分母变大略被稀释，对数似然只涨到 $-54.8452$（似然比 $e^{4.6411}=103.66$），乘以惩罚因子 $0.002$ 得接受率 $\rho_{\mathrm{bad}} = 0.2073$——近 79.3% 概率直接被拒，前面全屏关联采样彻底白干。</div>
+              <span class="step-badge">步骤 2</span>
+              <div style="flex: 1;">第 2 步（老方法翻车：均匀提议盲猜杂波点 + 无早停白算关联）：若按均匀单点提议（类似 STARS-U）选中孤立杂波 $z_5=(300,300)$ 建假船，传统 RJMCMC 必须先耗算力给全部 5 个点采样一遍归属向量 $\theta'_n$。此时 $K=2$、$\Lambda_s=60$，仅 $z_5$ 密度升至 $1.335\times 10^{-4}$，其余 4 点因分母变大略被稀释，对数似然只涨到 $-54.8452$（似然比 $e^{4.6411}=103.66$），乘以惩罚因子 $0.002$ 得接受率 $\rho_{\mathrm{bad}} = 0.2073$：近 79.3% 概率直接被拒，前面全屏关联采样彻底白干。</div>
             </div>
             
             <div class="step-card">
-              <span class="step-badge">Step 3</span>
-              <div style="flex: 1;">第 3 步（STARS 做法——DBSCAN-GM 提议直击点团 + Eq. (28) 免关联早停）：STARS 先聚类锁定 2 点密集簇 $\{z_3, z_4\}$ 在 $(604,602)$ 处提议新船，且因 Eq. (29) 消掉了 $\theta_n$，不采样归属直接算混合似然：$z_3$ 与 $z_4$ 密度同时跃升至 $1.208\times 10^{-4}$，对数似然跳至 $-49.9677$（似然比 $e^{9.5185}=13609.72$），乘以 $0.002$ 得 $\rho_{\mathrm{good}} = 27.22 \Rightarrow \alpha = \min(1, 27.22) = 1.0$，立刻 100% 放行。</div>
+              <span class="step-badge">步骤 3</span>
+              <div style="flex: 1;">第 3 步（STARS 做法：DBSCAN-GM 提议直击点团 + Eq. (28) 免关联早停）：STARS 先聚类锁定 2 点密集簇 $\{z_3, z_4\}$ 在 $(604,602)$ 处提议新船，且因 Eq. (29) 消掉了 $\theta_n$，不采样归属直接算混合似然：$z_3$ 与 $z_4$ 密度同时跃升至 $1.208\times 10^{-4}$，对数似然跳至 $-49.9677$（似然比 $e^{9.5185}=13609.72$），乘以 $0.002$ 得 $\rho_{\mathrm{good}} = 27.22 \Rightarrow \alpha = \min(1, 27.22) = 1.0$，立刻 100% 放行。</div>
             </div>
             
             <div class="step-card">
-              <span class="step-badge">Step 4</span>
+              <span class="step-badge">步骤 4</span>
               <div style="flex: 1;">第 4 步（仅在接受后并行采样归属 $\theta_n$）：放行后才执行 Eq. (27)，对 $z_3=(600,600)$ 计算杂波权重 $w_0 = 50/10^6 = 5.0\times 10^{-5}$、2 号船权重 $w_2 = 5\times 1.440\times 10^{-3} = 7.200\times 10^{-3}$，于是以 $99.31\%$ 概率把 $z_3$ 归给 2 号船；而前面那类落在孤立杂波上的坏提议一旦被拒，关联采样开销严格为 0。</div>
             </div>
             
           </div>
-          <p style="margin-bottom: 0;"><strong>✅ 算完这步你该记住的直觉：</strong>把孤立杂波与成团真目标的似然比差距（$103.66$ vs $13609.72$，相差超 130 倍）交给无须归属采样的混合似然直接裁决，既靠聚类把新生火力打在刀刃上，又靠解析早停把 92%–98% 被拒跳转的算力当场止损。</p>
+          <p style="margin-bottom: 0;"><strong>算例结论：</strong>把孤立杂波与成团真目标的似然比差距（$103.66$ vs $13609.72$，相差超 130 倍）交给无须归属采样的混合似然直接裁决，既靠聚类把新生火力打在刀刃上，又靠解析早停把 92%–98% 被拒跳转的算力当场止损。</p>
         </div>
 
-        <h2 class="sec-title" id="connect-1">🔬 和我的雷达目标检测研究怎么结合？</h2>
-        <div class="callout callout-green">
-          <p><strong>直接关联点：</strong>你主攻的低信噪比/低信杂比雷达目标检测与多帧检测前跟踪（TBD），核心瓶颈之一就是前端 CFAR 门限调低保弱目标后会涌入成百上千个虚警点。STARS 给出了一条极其扎实的后端多帧联合检测-跟踪出路：直接吞进低门限 CFAR 吐出的高虚警点云，在变维贝叶斯框架里同时完成真假目标甄别（检测）与跨帧轨迹关联（跟踪），与前端低门限检波天然互补。</p>
-          <p><strong>模块迁移改造思路：</strong></p>
-          <ul>
-            
-            <li>把径向多普勒速度和回波幅度塞进 STARS 的空间似然 $\ell(Z_{n,j}; X_{n,k})$：原论文只用了二维笛卡尔坐标 $(x, y)$，直接导致桥梁/岸线静止点被当成静止船；只要在似然里拼上多普勒观测项或幅度信噪比似然，静态杂波和低速海杂波就会在 Eq. (28) 的早停判定里被瞬间秒杀。</li>
-            
-            <li>用轻量化神经网络替换手写 DBSCAN 构造新生提议池 $\mathcal{B}_n$：STARS 的收敛正确性由 RJ-MH 接受率兜底，不要求新生提议完美——这意味着可以把深度小目标检测器（在低 SCR 距离-多普勒图上输出候选热图）直接作为 STARS 的高斯混合新生提议器，既吃到深度学习提取弱特征的红利，又保留严格的贝叶斯不确定性与恒稳跟踪框架。</li>
-            
-            <li>将「非坍缩并行关联 + 静态轨迹反哺杂波图 $\Lambda_{n,0}(x)$」搬进强地/海杂波体制：把均一常数 $1/V$ 替换成在线更新的网格杂波密度图，专门克制近岸礁石、海浪破碎带或雷达旁瓣泄露区。</li>
-            
-          </ul>
-          <p><strong>复现 / 对比基线踩坑提醒：</strong>若拿 STARS 当论文基线或二次开发有四个必须提前踩准的坑：(1) 原文尚未开源代码，且 Table I Data 1–3 用的是与仿真生成完全匹配的已知泊松点率 $\Lambda_{n,k}, \Lambda_{n,0}$ 和已知固定形状 $R_{n,k}$，真实雷达里这些参数未知且随海况剧烈漂移，直接套固定值容易失配；(2) 单帧 CPU 耗时在重杂波下达 0.9–2.8 s（Apple M1 Pro），若要上毫秒级相控阵/车载雷达，必须把并行的 Eq. (27) 关联采样和 Eq. (10) 混合似然向量化搬到 C++/GPU 或缩减到滑动门限局部子区域；(3) 条件似然 Eq. (10) 刻意省略了总点数泊松项 $p(M_n \mid X_n)$，在目标点率极低或杂波骤变时建议按正文提醒把计数似然比补回接受率；(4) 低密度场景别盲目开 STARSP，原文 Data 1 与本期仿真都验证了目标少时 STARSP 会比完整 STARS 略差。</p>
-          <p style="margin-bottom: 0;"><strong>🚀 1 小时最小验证小实验：</strong>直接复用本期 `E:/lbz/radar_daily_digest/data/daily/2026-12-27/sim.py`，在 `mismatch`（非均匀桥梁热点）场景里做 1 小时对照实验：给每个雷达点迹额外生成 1 维径向多普勒速度 $v_r$（船只满足运动学投影 $v_r \approx \mathbf{u}\cdot\mathbf{v} + \epsilon$，静止桥梁杂波 $v_r \sim \mathcal{N}(0, 0.5^2)$），只改 `single_obj_dens_2d` 把 1 维多普勒高斯似然乘进去，观察桥梁热点处的虚假建批数和 GOSPA 是否从 125.4 直接回落到接近无热点基准（32.3）。</p>
-        </div>
-
-        <h2 class="sec-title" id="formula-1">📐 核心公式逐符号拆解</h2>
+        <h3 style="font-size: 16px; margin: 20px 0 8px;">核心公式与符号说明</h3>
         
         <div class="formula-card">
           <div class="formula-head">
             <span class="formula-title">NHPP 扩展目标条件混合似然（Eq. 10）</span>
             <span class="pill">公式 1</span>
           </div>
-          <div class="formula-lead"><strong>一句话先懂：</strong>把每一个雷达点迹看作来自「海面均匀杂波」或「$K_n$ 艘船中某一艘的高斯散点团」的概率混合，把 $M_n$ 个点乘在一起，无需提前指认点迹归属就能直接给当前目标配置打分。</div>
+          <div class="formula-lead"><strong>含义概述：</strong>把每一个雷达点迹看作来自「海面均匀杂波」或「$K_n$ 艘船中某一艘的高斯散点团」的概率混合，把 $M_n$ 个点乘在一起，无需提前指认点迹归属就能直接给当前目标配置打分。</div>
           <div class="formula-math">$$ \begin{aligned}
 p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_{n,k}}{\Lambda_{s_n}} \ell(Z_{n,j}; X_{n,k}) \right] \\
 \Lambda_{s_n} &= \sum_{k=0}^{K_n} \Lambda_{n,k}
@@ -926,7 +683,7 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
             <span class="formula-title">部分解析早停 RJ-MH 接受率（Eq. 28–29）</span>
             <span class="pill">公式 2</span>
           </div>
-          <div class="formula-lead"><strong>一句话先懂：</strong>判定要不要增删一艘船时，全屏点迹归属向量 $\theta_n$ 从接受率里彻底消失了，只剩混合似然比、运动预测比、标签转移比和提议矫正比四项；算完若拒掉，直接省去给所有点分配归属的步骤。</div>
+          <div class="formula-lead"><strong>含义概述：</strong>判定要不要增删一艘船时，全屏点迹归属向量 $\theta_n$ 从接受率里彻底消失了，只剩混合似然比、运动预测比、标签转移比和提议矫正比四项；算完若拒掉，直接省去给所有点分配归属的步骤。</div>
           <div class="formula-math">$$ \begin{aligned}
 \rho &= \frac{p(Z_n \mid X'_n, M_n)}{p(Z_n \mid X_n^{[r]}, M_n)} \cdot \frac{p(X'_n \mid \theta_{1:n-1}^m, L_{1:n-1}^m, L'_n, Z_{1:n-1})}{p(X_n^{[r]} \mid \theta_{1:n-1}^m, L_{1:n-1}^m, L_n^{[r]}, Z_{1:n-1})} \\
 &\quad \times \frac{p(L'_n \mid L_{n-1}^m)}{p(L_n^{[r]} \mid L_{n-1}^m)} \cdot \frac{q(X_n^{[r]}, L_n^{[r]} \mid X'_n, L'_n, Z_n)}{q(X'_n, L'_n \mid X_n^{[r]}, L_n^{[r]}, Z_n)}
@@ -952,7 +709,7 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
             <span class="formula-title">非坍缩 Rao-Blackwell 化状态后验（Eq. 14–15）</span>
             <span class="pill">公式 3</span>
           </div>
-          <div class="formula-lead"><strong>一句话先懂：</strong>采样过程中暂时留着连续坐标 $X_n$ 让所有点迹归属能并行抽样，采样收敛后把粗糙的 $X_n$ 样本直接扔掉，改用每个离散粒子对应的精确卡尔曼高斯分布做均值融合，把蒙特卡洛方差大幅压低。</div>
+          <div class="formula-lead"><strong>含义概述：</strong>采样过程中暂时留着连续坐标 $X_n$ 让所有点迹归属能并行抽样，采样收敛后把粗糙的 $X_n$ 样本直接扔掉，改用每个离散粒子对应的精确卡尔曼高斯分布做均值融合，把蒙特卡洛方差大幅压低。</div>
           <div class="formula-math">$$ p(X_n \mid Z_{1:n}) \approx \frac{1}{N_p} \sum_{p=1}^{N_p} \prod_{\ell \in L_n^{(p)}} \mathcal{N}\!\left(X_{n,\ell};\, \mu_{n|n,\ell}^{(p)},\, \Sigma_{n|n,\ell}^{(p)}\right) $$</div>
           
           <table class="symbol-table">
@@ -973,7 +730,7 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
             <span class="formula-title">高密度分区先验近似 STARSP（Eq. 43–44）</span>
             <span class="pill">公式 4</span>
           </div>
-          <div class="formula-lead"><strong>一句话先懂：</strong>不再强迫全屏上百艘船捆绑继承同一个历史粒子，而是把联合历史拆成每艘船各自独立的边缘分布，让每艘船并行挑出最贴合当前帧的历史预测，避免紧粒子预算下的组合退化。</div>
+          <div class="formula-lead"><strong>含义概述：</strong>不再强迫全屏上百艘船捆绑继承同一个历史粒子，而是把联合历史拆成每艘船各自独立的边缘分布，让每艘船并行挑出最贴合当前帧的历史预测，避免紧粒子预算下的组合退化。</div>
           <div class="formula-math">$$ \begin{aligned}
 \tilde{p}(J_{n-1} \mid Z_{1:n-1}) &= \prod_{\ell \in \mathcal{L}_{n-1}^E} \tilde{p}(J_\ell \mid Z_{1:n-1}) \\
 \tilde{p}(J_\ell \mid Z_{1:n-1}) &= \begin{cases} 1 - r_\ell, & J_\ell = 0 \\ r_\ell / |\mathcal{P}_\ell|, & J_\ell \in \mathcal{P}_\ell \end{cases}
@@ -995,62 +752,98 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
         </div>
         
 
-        <h2 class="sec-title" id="translate-1">📖 原文核心段落中英对照翻译</h2>
-        <div class="bilingual-grid">
-          <div class="lang-pane">
-            <h4>English Abstract</h4>
-            <p>This paper proposes STARS, a structured trans-dimensional Rao-Blackwellised Gibbs sampler for joint multi-object detection and tracking in clutter under a non-homogeneous Poisson process measurement model. We formulate multi-object tracking directly in a variable-dimensional state space and perform Bayesian inference over object number, kinematic states, extents, and data associations without pre-specifying a maximum object count. STARS embeds reversible jump Markov chain Monte Carlo (RJMCMC) moves within a sequential blocked Gibbs sampler that restricts RJMCMC to a reduced conditional space for more effective trans-dimensional exploration. In particular, it departs from standard RJMCMC by decoupling the strong dependencies between cardinality changes and state estimation into more tractable conditional updates. Computational efficiency is further enhanced by problem-informed proposals and early termination of rejected RJMCMC moves, and by a non-collapsed Rao-Blackwellisation that preserves a parallelisable structure. To improve scalability in high-cardinality regimes, we introduce a partition approximation that improves sampling efficiency under limited computational budgets. Results show that the proposed methods compare favourably with existing trackers in challenging cluttered scenarios, offering strong tracking performance at competitive computational cost. A real maritime radar dataset further illustrates the practical applicability of the proposed framework for joint estimation of interacting vessel trajectories and shapes in the presence of non-uniform clutter.</p>
+        <h2 class="layer-title" id="layer4-1">
+          <span class="layer-num">04</span>
+          <span>工程局限与迁移评估</span>
+        </h2>
+        
+        <div class="audit-box">
+          <div class="audit-head">
+            <span class="audit-badge">工程定性：重杂波实用改进（强先验前提）</span>
+            <span style="font-size: 13px; color: var(--muted); font-weight: 600;">来源与成色：arXiv 预印本 (19页，在投 IEEE TSP) · 爱丁堡/剑桥组 · 尚无同行评审与开源代码</span>
           </div>
-          <div class="lang-pane">
-            <h4>中文精译摘要</h4>
-            <p>本文提出 STARS——一种面向非均匀泊松过程（NHPP）量测模型下杂波环境多目标联合检测与跟踪的结构化跨维 Rao-Blackwell 化吉布斯采样器。该方法直接在变维状态空间中构建多目标跟踪问题，无需预设最大目标数上限，即可对目标数量、运动学状态、扩展外形及数据关联进行联合贝叶斯推断。STARS 将可逆跳转马尔可夫链蒙特卡洛（RJMCMC）嵌入序贯阻塞吉布斯采样器中，把 RJMCMC 限制在缩减后的条件空间内以实现更高效的跨维探索，从而打破标准 RJMCMC 中目标基数变化与状态估计之间的强耦合。通过问题导向的新生提议、被拒绝 RJMCMC 跳转的提前终止以及保留可并行结构的非坍缩 Rao-Blackwell 化策略，计算效率得到进一步提升。针对高目标密度场景，本文还引入分区近似以改善有限计算预算下的采样效率。实验表明，该方法在强杂波挑战场景中相较现有跟踪器表现优越，以具有竞争力的计算代价取得强健的跟踪精度；一组真实海事雷达数据集进一步展示了该框架在空间非均匀杂波中联合估计交互船只轨迹与外形的实用潜力。</p>
-          </div>
+          <div><strong>技术局限与仿真假设审计（Technical Limitations &amp; Simulation Audit）：</strong></div>
+          <ul style="margin: 8px 0 10px; padding-left: 20px;">
+            <li>硬伤1（丢弃复数 IQ 与多普勒特征，天生分不清静止杂波与低速目标）：STARS 的输入停留在前端 CFAR 门限后的二维笛卡尔点迹 $(x, y)$，把雷达最关键的复数基带相位、径向多普勒速度与回波幅度全部丢弃；在真实内河海事雷达数据（Section VI-F）中，桥墩、浮标与岸线强反射在空间似然下和静止船只完全无法区分，算法只能先全部当真目标建批，再靠事后位移阈值人工标红剔除，既白烧采样算力，遇到慢速靠泊船或遮蔽区也极易误杀。</li><li>硬伤2（强依赖已知准确先验与空间均匀 $1/V$ 杂波假设）：Table I 全部定量基准（Data 1–3）均假设目标泊松点率 $\Lambda_{n,k}$、均匀杂波点率 $\Lambda_{n,0}$、过程噪声 $Q$ 与固定形状 $R_{n,k}$ 精确已知且与数据生成完全同分布；真实海面重尾杂波（K 分布/威布尔尖峰）高度空间非均匀且船只回波点数随姿态与浪涌剧烈起伏，一旦先验失配（如本期桥梁热点实验），似然比会立刻失效并催生持久假航迹，而论文把点率估计与在线杂波图学习留作「可类比扩展」，并未在主实验验证其鲁棒性。</li><li>硬伤3（单帧秒级 CPU 延迟与实时雷达板卡严重脱节，且低门限伴随高虚警代价）：Apple M1 Pro 上 Data 3 单帧耗时达 0.9–2.8 s（每帧需串行推进 10 次预热 + 10–20 个粒子 × 50 步内层 RJMCMC），仅勉强适配 1–2 秒一转的慢速岸基旋转航海雷达，离相控阵/车载雷达 10–50 ms 级 FPGA/DSP 实时预算差了两个数量级；同时 STARS 为压低漏检把声明门限压到极宽的 0.2（SPA 为 0.5），在 Table I Data 2 上 STARSP50 的虚警误差高达 8.9、接近 PMBM（2.3）的 4 倍，定位误差也略逊于 PMBM（34.6 vs 31.8）。</li><li>硬伤4（唯一实测雷达实验无真值定量背书，且无开源代码复现门槛高）：Section VI-F 的 140 帧内河海事雷达数据（均值 4018 点/帧）既没有 AIS/GPS 真值轨迹做定量 GOSPA 评测，也未披露该实测场景下的单帧耗时，仅凭最终帧叠加图用蓝/绿框肉眼标注 PMBM 疑似漏检与虚警，说服力明显偏弱；加上全文尚未开源代码，且对比基线 PMBM/SPA 的剪枝与聚类上限对重杂波结果高度敏感，外部复现与公平复核成本极高。</li>
+          </ul>
+          <div class="audit-sub"><strong>仿真假设说明：</strong>本期 sim.py 的全局最近邻卡尔曼滤波（GNN-KF）公平基线与 STARS/STARSP/STARS-U 均由真实 NumPy 概率采样和卡尔曼滤波计算生成，未假造曲线也未恶意劣化基线（热点失配实验亦与 $\Lambda_0=45$ 基准严格配对同种子同生率）；但相比原论文与真实雷达仍存在四处理想化简化：(1) 固定已知各向同性目标形状 $R = 64 I_2$，未实现 Appendix D 的逆威沙特动态椭圆形状估计；(2) 除专门的桥梁热点失配测试外，默认已知准确的泊松点率 $\Lambda_{n,k}$、$\Lambda_{n,0}$ 与过程噪声 $Q$；(3) 省略了原论文 Section VI-B/E/F 启用的 Step 2(c) 局域 Gibbs 步，采用 0.30 的存在概率门限（原文为 0.20），并将 STARS-U 候选池截断至最多 50 点（独立复测确认该截断略微改善而非劣化了 STARS-U）；(4) 场景规模与蒙特卡洛次数大幅缩小（最多 150 杂波点/帧、约 25 目标、3–5 次运行），且未在本地复现耗时的 PMBM/SPA。若换成真实重尾非均匀海杂波、未知起伏点率或强机动目标，STARS 的优势会显著收窄且高算力开销依旧突出。</div>
+          <div class="audit-sub"><strong>借鉴与规避建议：</strong>建议优先借鉴它【阻塞吉布斯解耦跨维 RJMCMC + 部分解析混合似然早停（Eq. 28）+ 非坍缩并行关联采样】这套高混合效率贝叶斯骨架，千万别照搬它【纯二维坐标、空间均匀 $1/V$ 杂波与已知固定泊松点率】的理想建模前提，也别指望把串行 MCMC 直接塞进毫秒级相控阵或车载雷达实时板卡。</div>
         </div>
         
-        <div style="margin-top: 16px;">
-          <div style="font-weight: 600; margin-bottom: 6px;">片段 1：Section IV-B2 / 部分解析早停机制</div>
+
+        <div class="callout callout-green">
+          <h3 style="margin-top: 0; font-size: 16px;">工程迁移与最小验证方案（Engineering Transfer &amp; Minimal Verification）</h3>
+          <p><strong>直接关联场景：</strong>你主攻的低信噪比/低信杂比雷达目标检测与多帧检测前跟踪（TBD），核心瓶颈之一就是前端 CFAR 门限调低保弱目标后会涌入成百上千个虚警点。STARS 给出了一条极其扎实的后端多帧联合检测-跟踪出路：直接吞进低门限 CFAR 吐出的高虚警点云，在变维贝叶斯框架里同时完成真假目标甄别（检测）与跨帧轨迹关联（跟踪），与前端低门限检波天然互补。</p>
+          <p style="margin-bottom: 4px;"><strong>模块迁移思路：</strong></p>
+          <ul style="margin-top: 4px;">
+            <li>把径向多普勒速度和回波幅度塞进 STARS 的空间似然 $\ell(Z_{n,j}; X_{n,k})$：原论文只用了二维笛卡尔坐标 $(x, y)$，直接导致桥梁/岸线静止点被当成静止船；只要在似然里拼上多普勒观测项或幅度信噪比似然，静态杂波和低速海杂波就会在 Eq. (28) 的早停判定里被瞬间秒杀。</li><li>用轻量化神经网络替换手写 DBSCAN 构造新生提议池 $\mathcal{B}_n$：STARS 的收敛正确性由 RJ-MH 接受率保底，不要求新生提议完美：这意味着可以把深度小目标检测器（在低 SCR 距离-多普勒图上输出候选热图）直接作为 STARS 的高斯混合新生提议器，既吃到深度学习提取弱特征的红利，又保留严格的贝叶斯不确定性与恒稳跟踪框架。</li><li>将「非坍缩并行关联 + 静态轨迹反哺杂波图 $\Lambda_{n,0}(x)$」搬进强地/海杂波体制：把均一常数 $1/V$ 替换成在线更新的网格杂波密度图，专门克制近岸礁石、海浪破碎带或雷达旁瓣泄露区。</li>
+          </ul>
+          <p><strong>对比基线与常见陷阱：</strong>若拿 STARS 当论文基线或二次开发有四个必须提前踩准的坑：(1) 原文尚未开源代码，且 Table I Data 1–3 用的是与仿真生成完全匹配的已知泊松点率 $\Lambda_{n,k}, \Lambda_{n,0}$ 和已知固定形状 $R_{n,k}$，真实雷达里这些参数未知且随海况剧烈漂移，直接套固定值容易失配；(2) 单帧 CPU 耗时在重杂波下达 0.9–2.8 s（Apple M1 Pro），若要上毫秒级相控阵/车载雷达，必须把并行的 Eq. (27) 关联采样和 Eq. (10) 混合似然向量化搬到 C++/GPU 或缩减到滑动门限局部子区域；(3) 条件似然 Eq. (10) 刻意省略了总点数泊松项 $p(M_n \mid X_n)$，在目标点率极低或杂波骤变时建议按正文提醒把计数似然比补回接受率；(4) 低密度场景别盲目开 STARSP，原文 Data 1 与本期仿真都验证了目标少时 STARSP 会比完整 STARS 略差。</p>
+          <p style="margin-bottom: 0;"><strong>最小验证实验：</strong>直接复用本期 `本期数值仿真脚本`，在 `mismatch`（非均匀桥梁热点）场景里做 1 小时对照实验：给每个雷达点迹额外生成 1 维径向多普勒速度 $v_r$（船只满足运动学投影 $v_r \approx \mathbf{u}\cdot\mathbf{v} + \epsilon$，静止桥梁杂波 $v_r \sim \mathcal{N}(0, 0.5^2)$），只改 `single_obj_dens_2d` 把 1 维多普勒高斯似然乘进去，观察桥梁热点处的虚假建批数和 GOSPA 是否从 125.4 直接回落到接近无热点基准（32.3）。</p>
+        </div>
+
+        <h2 class="layer-title" id="layer5-1">
+          <span class="layer-num">05</span>
+          <span>原文对照与折叠附录</span>
+        </h2>
+        <details class="fold-panel">
+          <summary>展开查看：英文摘要与关键段落中英对照</summary>
           <div class="bilingual-grid">
-            <div class="lang-pane">Most importantly, the association proposal in (26) yields the partial analytic structure of [25]: $\theta'_n$ need not be sampled unless the proposed RJ-MH move in $(X'_n, L'_n)$ is accepted, while preserving the valid joint transition for $(\theta_n, L_n, X_n)$.</div>
-            <div class="lang-pane">最为关键的是，式 (26) 中的关联提议带来了文献 [25] 所述的部分解析结构：除非对 $(X'_n, L'_n)$ 的 RJ-MH 跳转提议获得接受，否则根本无需对 $\theta'_n$ 进行采样，同时仍严格保持对 $(\theta_n, L_n, X_n)$ 的合法联合转移。</div>
+            <div class="lang-pane">
+              <h4>English Abstract</h4>
+              <p style="margin: 0;">This paper proposes STARS, a structured trans-dimensional Rao-Blackwellised Gibbs sampler for joint multi-object detection and tracking in clutter under a non-homogeneous Poisson process measurement model. We formulate multi-object tracking directly in a variable-dimensional state space and perform Bayesian inference over object number, kinematic states, extents, and data associations without pre-specifying a maximum object count. STARS embeds reversible jump Markov chain Monte Carlo (RJMCMC) moves within a sequential blocked Gibbs sampler that restricts RJMCMC to a reduced conditional space for more effective trans-dimensional exploration. In particular, it departs from standard RJMCMC by decoupling the strong dependencies between cardinality changes and state estimation into more tractable conditional updates. Computational efficiency is further enhanced by problem-informed proposals and early termination of rejected RJMCMC moves, and by a non-collapsed Rao-Blackwellisation that preserves a parallelisable structure. To improve scalability in high-cardinality regimes, we introduce a partition approximation that improves sampling efficiency under limited computational budgets. Results show that the proposed methods compare favourably with existing trackers in challenging cluttered scenarios, offering strong tracking performance at competitive computational cost. A real maritime radar dataset further illustrates the practical applicability of the proposed framework for joint estimation of interacting vessel trajectories and shapes in the presence of non-uniform clutter.</p>
+            </div>
+            <div class="lang-pane">
+              <h4>中文参考译文</h4>
+              <p style="margin: 0;">本文提出 STARS：一种面向非均匀泊松过程（NHPP）量测模型下杂波环境多目标联合检测与跟踪的结构化跨维 Rao-Blackwell 化吉布斯采样器。该方法直接在变维状态空间中构建多目标跟踪问题，无需预设最大目标数上限，即可对目标数量、运动学状态、扩展外形及数据关联进行联合贝叶斯推断。STARS 将可逆跳转马尔可夫链蒙特卡洛（RJMCMC）嵌入序贯阻塞吉布斯采样器中，把 RJMCMC 限制在缩减后的条件空间内以实现更高效的跨维探索，从而打破标准 RJMCMC 中目标基数变化与状态估计之间的强耦合。通过问题导向的新生提议、被拒绝 RJMCMC 跳转的提前终止以及保留可并行结构的非坍缩 Rao-Blackwell 化策略，计算效率得到进一步提升。针对高目标密度场景，本文还引入分区近似以改善有限计算预算下的采样效率。实验表明，该方法在强杂波挑战场景中相较现有跟踪器表现优越，以具有竞争力的计算代价取得强健的跟踪精度；一组真实海事雷达数据集进一步展示了该框架在空间非均匀杂波中联合估计交互船只轨迹与外形的实用潜力。</p>
+            </div>
           </div>
           
-          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
-            <strong>术语卡片：</strong>Partial analytic structure（部分解析结构）：通过对离散关联变量解析求和消元，在不改变马尔可夫链平稳分布的前提下延迟或跳过高开销子变量采样。 ｜ RJ-MH move（可逆跳转 Metropolis-Hastings 步）：在不同维度状态空间之间保持细致平衡的增删跳转机制。
+          <div style="margin-top: 16px;">
+            <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 1：Section IV-B2 / 部分解析早停机制</div>
+            <div class="bilingual-grid">
+              <div class="lang-pane">Most importantly, the association proposal in (26) yields the partial analytic structure of [25]: $\theta'_n$ need not be sampled unless the proposed RJ-MH move in $(X'_n, L'_n)$ is accepted, while preserving the valid joint transition for $(\theta_n, L_n, X_n)$.</div>
+              <div class="lang-pane">最为关键的是，式 (26) 中的关联提议带来了文献 [25] 所述的部分解析结构：除非对 $(X'_n, L'_n)$ 的 RJ-MH 跳转提议获得接受，否则根本无需对 $\theta'_n$ 进行采样，同时仍严格保持对 $(\theta_n, L_n, X_n)$ 的合法联合转移。</div>
+            </div>
+            
+            <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+              <strong>术语说明：</strong>Partial analytic structure（部分解析结构）：通过对离散关联变量解析求和消元，在不改变马尔可夫链平稳分布的前提下延迟或跳过高开销子变量采样。 ｜ RJ-MH move（可逆跳转 Metropolis-Hastings 步）：在不同维度状态空间之间保持细致平衡的增删跳转机制。
+            </div>
+            
           </div>
           
-        </div>
-        
-        <div style="margin-top: 16px;">
-          <div style="font-weight: 600; margin-bottom: 6px;">片段 2：Section VI-B2 / 超重杂波基准（Table I Data 3）</div>
-          <div class="bilingual-grid">
-            <div class="lang-pane">Specifically, up to 30 objects can be present simultaneously, with object Poisson rate 8. The clutter intensity is $5\times 10^{-4}$ per unit area, yielding clutter rates ranging from 736 to 2665 across the 100 MC runs... STARS-based methods achieve the lowest GOSPA errors at substantially lower computational cost.</div>
-            <div class="lang-pane">具体而言，Data 3 最多可同时存在 30 个目标，目标泊松点率为 8；杂波强度为每单位面积 $5\times 10^{-4}$，在 100 次蒙特卡洛运行中对应的每帧杂波点率高达 736 至 2665……STARS 系列方法以明显更低的计算代价取得了最低的 GOSPA 误差。</div>
+          <div style="margin-top: 16px;">
+            <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 2：Section VI-B2 / 超重杂波基准（Table I Data 3）</div>
+            <div class="bilingual-grid">
+              <div class="lang-pane">Specifically, up to 30 objects can be present simultaneously, with object Poisson rate 8. The clutter intensity is $5\times 10^{-4}$ per unit area, yielding clutter rates ranging from 736 to 2665 across the 100 MC runs... STARS-based methods achieve the lowest GOSPA errors at substantially lower computational cost.</div>
+              <div class="lang-pane">具体而言，Data 3 最多可同时存在 30 个目标，目标泊松点率为 8；杂波强度为每单位面积 $5\times 10^{-4}$，在 100 次蒙特卡洛运行中对应的每帧杂波点率高达 736 至 2665……STARS 系列方法以明显更低的计算代价取得了最低的 GOSPA 误差。</div>
+            </div>
+            
+            <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+              <strong>术语说明：</strong>Clutter intensity（杂波强度）：单位监视面积内的期望虚警点数，乘以监视面积 $V$ 即每帧期望杂波总数 $\Lambda_{n,0}$。 ｜ GOSPA（广义最优子模式分配度量）：将多目标误差分解为定位、虚警、漏检三项的标准指标。
+            </div>
+            
           </div>
           
-          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
-            <strong>术语卡片：</strong>Clutter intensity（杂波强度）：单位监视面积内的期望虚警点数，乘以监视面积 $V$ 即每帧期望杂波总数 $\Lambda_{n,0}$。 ｜ GOSPA（广义最优子模式分配度量）：将多目标误差分解为定位、虚警、漏检三项的标准指标。
+          <div style="margin-top: 16px;">
+            <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 3：Section VI-F / 真实海事雷达实测与真值缺口</div>
+            <div class="bilingual-grid">
+              <div class="lang-pane">The dataset comprises 140 time frames with an average of 4018 detections per frame... SPA is not included because it exceeded the available memory on the laptop used here. Ground truth is unavailable for this dataset; however, the measurement pattern reveals several likely missed and false estimates.</div>
+              <div class="lang-pane">该真实海事雷达数据集包含 140 帧扫描，平均每帧有 4018 个检测点……对比中未纳入 SPA，因为它在所用笔记本电脑上超出了可用内存。该数据集缺乏真实轨迹真值（ground truth）；但从点云分布模式仍可看出对比基线存在若干疑似漏检与虚警估计。</div>
+            </div>
+            
+            <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+              <strong>术语说明：</strong>Measurement-occupancy map（量测占据图）：统计每个网格单元在多少帧内至少出现过一次检测，用来定位岸线、桥梁、浮标等持续性静止强杂波区。 ｜ Ground truth unavailable（无真值）：意味着实测海事雷达部分目前只能做定性目视比对，尚未给出定量 GOSPA 得分。
+            </div>
+            
           </div>
           
-        </div>
-        
-        <div style="margin-top: 16px;">
-          <div style="font-weight: 600; margin-bottom: 6px;">片段 3：Section VI-F / 真实海事雷达实测与真值缺口</div>
-          <div class="bilingual-grid">
-            <div class="lang-pane">The dataset comprises 140 time frames with an average of 4018 detections per frame... SPA is not included because it exceeded the available memory on the laptop used here. Ground truth is unavailable for this dataset; however, the measurement pattern reveals several likely missed and false estimates.</div>
-            <div class="lang-pane">该真实海事雷达数据集包含 140 帧扫描，平均每帧有 4018 个检测点……对比中未纳入 SPA，因为它在所用笔记本电脑上超出了可用内存。该数据集缺乏真实轨迹真值（ground truth）；但从点云分布模式仍可看出对比基线存在若干疑似漏检与虚警估计。</div>
-          </div>
-          
-          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
-            <strong>术语卡片：</strong>Measurement-occupancy map（量测占据图）：统计每个网格单元在多少帧内至少出现过一次检测，用来定位岸线、桥梁、浮标等持续性静止强杂波区。 ｜ Ground truth unavailable（无真值）：意味着实测海事雷达部分目前只能做定性目视比对，尚未给出定量 GOSPA 得分。
-          </div>
-          
-        </div>
-        
+        </details>
       </article>
       
 
       <section class="card" id="quick-reads">
-        <h2 style="margin-top: 0;">⚡ 今日前沿速览（3 篇）</h2>
+        <h2 style="margin-top: 0; font-size: 19px;">前沿速览（3 篇）</h2>
         
         <div class="quick-grid">
           
@@ -1060,11 +853,11 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
               <span class="tag">arXiv Preprint (Open Code + Field Trials)</span>
               <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
             </div>
-            <h3 style="margin: 4px 0; font-size: 16.5px;">FAQC-DETR：面向海面强杂波小目标检测的前景先验引导非对称查询竞争</h3>
+            <h3 style="margin: 4px 0; font-size: 16px;">FAQC-DETR：面向海面强杂波小目标检测的前景先验引导非对称查询竞争</h3>
             <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">FAQC-DETR:Foreground Prior-Guided Asymmetric Query Competition for Maritime Small Object Detection</div>
             <p style="font-size: 14px; margin: 6px 0;">针对海面搜救小目标容易被背景剪枝误杀、又在 DETR 查询槽竞争中输给强海面波浪杂波的问题，提出基于背景原型模糊度匹配的软前景先验，并设计「非对称查询竞争」：前景先验超过均值的候选位置会获得随视觉置信度升高而递减的有界增益（重点托举弱目标），其余先验未超均值的位置保持原分，保留全图信息的同时降低计算开销，在 SeaDronesSee、TinyWOD 和实景海试中均表现优于对比基线并已开源代码。</p>
-            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>非对称增益的思路可直接迁移到雷达 DETR/端到端检测器的查询初始化：用物理 CFAR/信杂比先验对高先验弱回波施加递减有界托举，避免查询槽全被强海杂波尖峰抢光。</p>
-            <a href="https://arxiv.org/abs/2612.36696" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.36696)</a>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>非对称增益的思路可直接迁移到雷达 DETR/端到端检测器的查询初始化：用物理 CFAR/信杂比先验对高先验弱回波施加递减有界托举，避免查询槽全被强海杂波尖峰抢光。</p>
+            <a href="https://arxiv.org/abs/2612.36696" target="_blank" rel="noopener" style="font-size: 13px;">查看原文 (2612.36696)</a>
           </div>
           
           <div class="quick-card">
@@ -1073,11 +866,11 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
               <span class="tag">AAAI 2027 (Accepted)</span>
               <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
             </div>
-            <h3 style="margin: 4px 0; font-size: 16.5px;">S²-POEM：面向反无人机事件流微小目标检测的极性编码运动脉冲稀疏网络（AAAI 2027）</h3>
+            <h3 style="margin: 4px 0; font-size: 16px;">S²-POEM：面向反无人机事件流微小目标检测的极性编码运动脉冲稀疏网络（AAAI 2027）</h3>
             <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">$S^2$-POEM: Spiking Sparse Networks with Polarity-Encoded Motion Learning for Event-Based Small Object Detection</div>
             <p style="font-size: 14px; margin: 6px 0;">针对高速微弱无人机目标缺乏外观纹理、传统事件检测器又把正负极性仅当二值输入浪费运动线索的短板，提出脉冲稀疏卷积框架 S²-POEM：用极性编码运动模块（POEM）解耦正负极性异步交互以强化运动一致性响应，并用自适应整数漏电积分发火神经元（AI-LIF）动态调整衰减时间常数适配异构运动模式，在 EV-UAV 上实现 +15.03% IoU 和 +9.45% 准确率提升。</p>
-            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>AI-LIF 根据局部特征自适应调节时间衰减常数，本质上类似慢时间多帧积累的自适应遗忘因子，对处理低慢小无人机跨多普勒/跨距离单元的稀疏微弱轨迹积累很有启发。</p>
-            <a href="https://arxiv.org/abs/2612.41171" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.41171)</a>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>AI-LIF 根据局部特征自适应调节时间衰减常数，本质上类似慢时间多帧积累的自适应遗忘因子，对处理低慢小无人机跨多普勒/跨距离单元的稀疏微弱轨迹积累很有启发。</p>
+            <a href="https://arxiv.org/abs/2612.41171" target="_blank" rel="noopener" style="font-size: 13px;">查看原文 (2612.41171)</a>
           </div>
           
           <div class="quick-card">
@@ -1086,11 +879,11 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
               <span class="tag">arXiv Preprint (Real PandaX-4T Detector Data)</span>
               <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
             </div>
-            <h3 style="margin: 4px 0; font-size: 16.5px;">BambooSR：面向稀疏非规则坏通道阵列微弱信号定位的物理感知隐式神经超分辨</h3>
+            <h3 style="margin: 4px 0; font-size: 16px;">BambooSR：面向稀疏非规则坏通道阵列微弱信号定位的物理感知隐式神经超分辨</h3>
             <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">BambooSR: Super-Resolving Dark Matter Detection with Physics-Aware Implicit Neural Representation</div>
             <p style="font-size: 14px; margin: 6px 0;">针对 PandaX-4T 暗物质探测器中 169 通道稀疏非规则阵列的微弱光信号重构难题（含失效坏通道与器壁边界反射畸变），BambooSR 不直接从传感器计数回归坐标，而是融入直达传播与边界反射物理先验重建连续信号场，再在有限传感器孔径上积分生成更密虚拟阵列读数（含坏通道补全）；在 112,890 组仿真与 5,583 例真实器壁事件上把标定定位分辨率提升 39.6%（作者声明计划开源代码与数据集，目前尚未放出链接）。</p>
-            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>直达波+边界反射物理先验叠加连续场隐式表示，再向更密虚拟阵元重采样的范式，与稀疏/受损相控阵雷达的坏通道插值及近边界多径畸变补偿同构。</p>
-            <a href="https://arxiv.org/abs/2612.31909" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2612.31909)</a>
+            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>直达波+边界反射物理先验叠加连续场隐式表示，再向更密虚拟阵元重采样的范式，与稀疏/受损相控阵雷达的坏通道插值及近边界多径畸变补偿同构。</p>
+            <a href="https://arxiv.org/abs/2612.31909" target="_blank" rel="noopener" style="font-size: 13px;">查看原文 (2612.31909)</a>
           </div>
           
         </div>
@@ -1169,12 +962,11 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? '日间模式' : '夜间模式';
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
       syncDemoThemes(theme);
     }
     function toggleTheme() {
@@ -1190,20 +982,6 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
     }
     window.toggleTheme = toggleTheme;
     updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
-    }
   </script>
 </body>
 </html>

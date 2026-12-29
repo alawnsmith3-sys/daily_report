@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>L11｜高斯假设的破产——乘性散斑与重尾海杂波如何击穿标准线性卷积？ - 深度学习第一性原理与底层机理微课</title>
+  <title>L11｜高斯假设的破产：乘性散斑与重尾海杂波如何击穿标准线性卷积？ - 深度学习第一性原理与底层机理微课</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -237,8 +237,8 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div>
-        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块二：物理世界与张量表征——电磁信号统计、复数相位与流形错配</div>
-        <h1>第 11 讲：高斯假设的破产——乘性散斑与重尾海杂波如何击穿标准线性卷积？</h1>
+        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块二：物理世界与张量表征：电磁信号统计、复数相位与流形错配</div>
+        <h1>第 11 讲：高斯假设的破产：乘性散斑与重尾海杂波如何击穿标准线性卷积？</h1>
         <div style="font-size:13.5px;color:#e0e7ff;">
           第 11 / 45 讲 · 发布日期 2026-12-17 · 约 12 分钟（5646 字）
         </div>
@@ -288,7 +288,7 @@
       
       <section id="sec-2" class="section-card ">
         <h2>【案发现场 · 诡异现象】</h2>
-        <div class="section-body"><p>做海面小目标（小艇、浮标、潜望镜）检测时，团队常在合成复高斯杂波（幅度瑞利、功率指数分布）上训练 <code>Conv2d + BN + ReLU</code>，离线在 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 下检出率达 <span class="math-inline">$99\%$</span>。可一跑 4~5 级高海况、低擦地角（<span class="math-inline">$&lt;5^\circ$</span>）高分辨实测海杂波，哪怕前端已用局部均值对齐背景功率，热力图仍全屏炸满高置信度“雪花虚警”！盲目调 <code>Focal Loss</code>、加正则或叠深残差块，虚警刚压住，同信杂比真目标也一并团灭。<strong>真凶不在分类头欠拟合，而在高分辨海杂波早已背叛加性高斯假设——乘性纹理与孤立海尖峰直接击穿了线性卷积的二阶矩防线。</strong></p></div>
+        <div class="section-body"><p>做海面小目标（小艇、浮标、潜望镜）检测时，团队常在合成复高斯杂波（幅度瑞利、功率指数分布）上训练 <code>Conv2d + BN + ReLU</code>，离线在 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 下检出率达 <span class="math-inline">$99\%$</span>。可一跑 4~5 级高海况、低擦地角（<span class="math-inline">$&lt;5^\circ$</span>）高分辨实测海杂波，哪怕前端已用局部均值对齐背景功率，热力图仍全屏炸满高置信度“雪花虚警”！盲目调 <code>Focal Loss</code>、加正则或叠深残差块，虚警刚压住，同信杂比真目标也一并团灭。<strong>真凶不在分类头欠拟合，而在高分辨海杂波早已背叛加性高斯假设：乘性纹理与孤立海尖峰直接击穿了线性卷积的二阶矩防线。</strong></p></div>
       </section>
       
       <section id="sec-3" class="section-card ">
@@ -348,7 +348,7 @@ $$</div>
         <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
         <div class="section-body"><p>为何视觉网络默认加性高斯噪声与 <code>Conv + BN + ReLU</code> 稳如磐石，一遇高分辨海杂波就崩盘？</p>
 <ol>
-<li><strong>自然图像的“万级非相参光子积分 + 加性轻尾 + 多像素拓扑”护城河</strong>：
+<li><strong>自然图像的“万级非相参光子积分 + 加性轻尾 + 多像素拓扑”壁垒</strong>：
    常规曝光下 <code>CMOS</code> 单像素汇集 <span class="math-inline">$10^3\sim 10^4$</span> 个<strong>非相参光子</strong>，无相参干涉引发的 <span class="math-inline">$20\text{ dB}$</span> 乘性散斑闪烁，泊松散粒噪声极快收敛于轻尾高斯（超额峰度 <span class="math-inline">$\approx 0$</span>）。一次 <span class="math-inline">$3\times 3$</span> 均值卷积即令加性噪声方差降 <span class="math-inline">$9$</span> 倍，超 <span class="math-inline">$5\sigma$</span> 孤立噪点概率仅 <span class="math-inline">$\sim 3\times 10^{-7}$</span>；且视觉目标横跨数十至数百像素、具丰富轮廓拓扑，绝不会与单像素毛刺混淆。</li>
 <li><strong>高分辨雷达的“分辨率反噬 + 海尖峰与点目标空间同构”死局</strong>：
    - <strong>带宽越宽，高斯越破产</strong>：带宽从 <span class="math-inline">$5\text{ MHz}$</span> 扩至 <span class="math-inline">$300\text{ MHz}$</span>（距离格从 <span class="math-inline">$30\text{ m}$</span> 缩至 <span class="math-inline">$0.5\text{ m}$</span>），单格面积骤缩 <span class="math-inline">$60$</span> 倍！破碎浪舌独占单格，令 K 分布形状参数从 <span class="math-inline">$\nu &gt; 10$</span> 跌至 <span class="math-inline">$\nu \in [0.1, 0.5]$</span>，频发高出背景 <span class="math-inline">$+15\sim +25\text{ dB}$</span> 的<strong>海尖峰（Sea Spikes）</strong>。

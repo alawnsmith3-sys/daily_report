@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadarKernel | 雷达前沿技术与交互仿真归档</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --hero-bg: linear-gradient(135deg, #0b132b, #1d4ed8);
+      --hero-shadow: 0 10px 26px rgba(29, 78, 216, 0.2);
+      --pill-border: #cbd5e1;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #080d17;
+      --card: #111827;
+      --soft: #1a2436;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #243249;
+      --accent: #60a5fa;
+      --accent-soft: #16243f;
+      --accent-border: #2b4570;
+      --hero-bg: linear-gradient(135deg, #0b132b, #173066);
+      --hero-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      --pill-border: #2e3d57;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.7;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 16px; color: var(--text); }
+    .brand:hover { text-decoration: none; }
+    .nav-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13.5px; }
+    .nav-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 26px 18px 60px; }
+    .hero {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 28px 26px;
+      margin-bottom: 24px;
+      box-shadow: var(--hero-shadow);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 25px; }
+    .hero p { margin: 0 0 16px; opacity: 0.92; font-size: 15px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-block;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+    .btn-light { background: #ffffff; color: #0f172a; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.36); }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .item h3 { margin: 4px 0; font-size: 17.5px; }
+    .meta { font-size: 13.5px; color: var(--muted); }
+    .links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .link-pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--pill-border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .link-pill.primary { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .badge-inline { color: var(--accent); font-weight: 700; }
+    .badge-audit { color: #b45309; font-weight: 700; }
+    [data-theme="dark"] .badge-audit { color: #fbbf24; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">RadarKernel · 雷达仿真实验台</a>
+    <div class="nav-row">
+      <a class="nav-btn" href="index.html">官网首页</a>
+      <a class="nav-btn" href="kb.html">文献知识库</a>
+      <a class="nav-btn" href="course/index.html">机理微课</a>
+      <a class="nav-btn" href="horizon/index.html">Horizon 简报</a>
+      <a class="nav-btn" href="moyu/index.html">Tech Pulse</a>
+      <button type="button" class="nav-btn" id="themeBtn" onclick="toggleTheme()">夜间模式</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="hero">
+      <h1>雷达信号处理与前沿检测精读归档</h1>
+      <p>围绕弱小目标检测、强杂波抑制与深度学习机理，按刊物门槛筛选文献，附带可调参交互仿真、数值验证图与技术局限审计。</p>
+      
+      <div style="margin-bottom: 14px; font-size: 15px;">
+        <strong>最新一期（2026-12-28）：</strong>基于正则化斜子空间投影的星载 SAR 地形散射互扰（MRFI）抑制方法
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-light" href="2026-12-28/pc.html">打开电脑精读版</a>
+        <a class="btn btn-ghost" href="2026-12-28/mobile.html">打开手机竖屏版</a>
+        <a class="btn btn-ghost" href="kb.html">检索科研知识库</a>
+      </div>
+      
+      <div style="margin-top: 12px; font-size: 13.5px; opacity: 0.9;">
+        当前收录 <strong>393</strong> 篇文献（深度精讲 29 篇 · 速览 48 篇 · 术语 226 条）
+      </div>
+      
+      
+    </section>
+
+    <h2 style="font-size: 19px; margin-bottom: 12px;">全部归档期次（共 22 期）</h2>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-28 ｜ 约 13 分钟 ｜ 速览 0 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+          
+        </div>
+        <h3>基于正则化斜子空间投影的星载 SAR 地形散射互扰（MRFI）抑制方法</h3>
+        <div class="meta">IEEE TGRS 顶刊精读：星载 SAR 地形散射互扰的 CFAR 软门控正则化斜子空间投影</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-28/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-28/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-27 ｜ 约 14 分钟 ｜ 速览 3 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+          
+        </div>
+        <h3>STARS：面向重杂波多目标联合检测与跟踪的结构化跨维 Rao-Blackwell 化吉布斯采样器</h3>
+        <div class="meta">剑桥/爱丁堡 STARS 重杂波多目标贝叶斯检测跟踪深度拆解与海事雷达仿真实测</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-27/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-27/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-26 ｜ 约 14 分钟 ｜ 速览 3 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+          
+        </div>
+        <h3>基于去噪得分匹配的目标检测：以平滑尺度调谐单侧 Rao 检验的统计理论与盲点网络 DARTS</h3>
+        <div class="meta">用去噪得分匹配连接经典统计检测：从重尾杂波崩塌、平滑尺度匹配到雷达跨域恒虚警与多基地感知</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-26/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-26/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-25 ｜ 约 14 分钟 ｜ 速览 3 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+          
+        </div>
+        <h3>TopoRadar：面向多视图雷达语义分割的持久拓扑结构学习</h3>
+        <div class="meta">从像素重合走向连通结构：ICLR 2027 雷达立方持久同调与非平衡最优传输精讲</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-25/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-25/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-23 ｜ 约 14 分钟 ｜ 速览 3 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+          
+        </div>
+        <h3>面向低信噪比视频检测与跟踪的保校准无源域检测器自适应（TRACE + GATER）</h3>
+        <div class="meta">低信噪比检测自训练为何涨排序却崩跟踪：用跨帧持久性与源密度重映射守住跟踪门限</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-23/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-23/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-22 ｜ 约 14 分钟 ｜ 速览 0 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+           ｜ <span class="badge-audit">经典基石</span>
+        </div>
+        <h3>Mamba：基于选择性状态空间的线性时间序列建模基石（含雷达慢时间门控与复数 I/Q 边界实测）</h3>
+        <div class="meta">经典基石补课：Mamba 选择性状态空间机理、雷达慢时间门控仿真与复数 I/Q 边界实测</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-22/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-22/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-21 ｜ 约 14 分钟 ｜ 速览 2 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+           ｜ <span class="badge-audit">经典基石</span>
+        </div>
+        <h3>深度复数网络（Deep Complex Networks）：构建相位感知深度学习的底层原子组件基石</h3>
+        <div class="meta">复数神经网络基石精读：如何让深度网络原生读懂雷达 I/Q 相位，并看清 4 倍算力与相位等变边界</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-21/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-21/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-20 ｜ 约 14 分钟 ｜ 速览 3 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+           ｜ <span class="badge-audit">经典基石</span>
+        </div>
+        <h3>牛顿化正交匹配追踪（NOMP）：面向连续频率域的超分辨估计与恒虚警检测基石</h3>
+        <div class="meta">经典基石补课：牛顿化正交匹配追踪（NOMP）连续频率超分辨与 CFAR 停机，兼览频域 TTA 与主动毫米波扫描</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-20/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-20/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-19 ｜ 约 14 分钟 ｜ 速览 3 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+          
+        </div>
+        <h3>瞬时相关域中的相对多普勒谱雷达转发干扰鉴别（AN-RMD）</h3>
+        <div class="meta">解开匹配滤波前的瞬时相关矩阵：用秩一检验识破多抽头转发干扰，兼览 I/Q 自校准与轨迹约束检测</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-19/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-19/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-18 ｜ 约 14 分钟 ｜ 速览 2 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+          
+        </div>
+        <h3>基于局部化核的线性调频雷达信号分离：负信噪比、频域交叉与脉冲间断的理论与算法</h3>
+        <div class="meta">宽带负信噪比雷达脉冲盲分离：局部化核 SSO 如何解开交叉调频，以及它在远近效应下的真实边界</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-18/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-18/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-17 ｜ 约 14 分钟 ｜ 速览 2 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+          
+        </div>
+        <h3>面向层析 SAR 多散射体检测的无网格多视广义似然比检测器（M-GD-GLRT）</h3>
+        <div class="meta">多视无网格 GLRT：用邻域协方差与连续梯度攻克低信噪比紧邻多目标检测</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-17/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-17/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-16 ｜ 约 14 分钟 ｜ 速览 2 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+          
+        </div>
+        <h3>面向多雷达车载跟踪的分辨率感知图聚类与多普勒一致跨帧恢复</h3>
+        <div class="meta">从稀疏雷达点云的三大物理死穴出发：分辨率感知图聚类、多普勒跨帧抢救与异步多雷达信息矩阵融合</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-16/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-16/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-15 ｜ 约 14 分钟 ｜ 速览 2 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+          
+        </div>
+        <h3>低信噪比下基于统计模型的滚动轴承故障检测：重尾色噪声广义局部最优（GLO）检测器</h3>
+        <div class="meta">重尾色噪声低信噪比统计检测第一性原理：广义局部最优包络与雷达弱目标迁移</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-15/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-15/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-14 ｜ 约 14 分钟 ｜ 速览 0 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+           ｜ <span class="badge-audit">经典基石</span>
+        </div>
+        <h3>注意力局部对比度网络（ALCNet）：将物理局部对比度无参嵌入深度网络的弱小目标检测基石</h3>
+        <div class="meta">宁缺毋滥精读 IEEE TGRS 经典 ALCNet：把局部对比度无参嵌入网络与自底向上调制</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-14/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-14/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-11-aerial-sense ｜ 约 16 分钟 ｜ 速览 0 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+          
+        </div>
+        <h3>英伟达 Aerial Sense：用 5G 上行 SRS 做探测与跟踪的开源 ISAC 工具链（SDK + NeuralMTI + 实测数据集）</h3>
+        <div class="meta">子刊：英伟达 Aerial Sense 如何用手机的 5G 上行信号探测并跟踪行人和车</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-11-aerial-sense/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-11-aerial-sense/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-11 ｜ 约 14 分钟 ｜ 速览 3 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+           ｜ <span class="badge-audit">经典基石</span>
+        </div>
+        <h3>高维重尾协方差矩阵的稳健收缩估计：收缩 Tyler 固定点理论与闭式选参</h3>
+        <div class="meta">承接昨日重尾海杂波痛点：经典基石收缩 Tyler 如何在小样本下稳住雷达自适应检测</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-11/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-11/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-10 ｜ 约 14 分钟 ｜ 速览 3 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+           ｜ <span class="badge-audit">含局限审计</span>
+          
+        </div>
+        <h3>面向雷达目标检测协方差估计的归一化信噪比理论与 KL 度量纠偏</h3>
+        <div class="meta">雷达自适应检测的协方差度量纠偏：用 KL 散度守住最坏弱目标信噪比</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-10/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-10/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-09 ｜ 约 14 分钟 ｜ 速览 3 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+          
+          
+        </div>
+        <h3>RaSTAR：基于毫米波雷达的运动中多人联合跟踪与交互角色感知活动识别</h3>
+        <div class="meta">毫米波雷达无显式关联多目标跟踪与角色识别，兼顾点云时序与双站同步</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-09/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-09/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-08 ｜ 约 14 分钟 ｜ 速览 3 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+          
+          
+        </div>
+        <h3>RaDiGen：基于多通道条件扩散的雷达数据生成框架与复数回波反演分析</h3>
+        <div class="meta">分距离门多通道扩散生成雷达回波，并定量揭示跨门相位模糊与汉明窗反演放大陷阱</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-08/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-08/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-07 ｜ 约 14 分钟 ｜ 速览 3 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+          
+          
+        </div>
+        <h3>基于检测感知 Whittle 指数初始化强化学习的相控阵雷达多目标跟踪波束调度</h3>
+        <div class="meta">检测感知 Whittle 指数与集合注意力打破相控阵调度瓶颈，联动 4D 稀疏融合与互易 RD 估计</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-07/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-07/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-06 ｜ 约 14 分钟 ｜ 速览 3 篇
+           ｜ <span class="badge-inline">含交互仿真</span>
+          
+          
+        </div>
+        <h3>面向生成模型的概率 Transformer：免重训 Token 级不确定性建模与解析传播</h3>
+        <div class="meta">免重训不确定性传播支持表征校准，联动强干扰抑制、波形规则审计与时空动静分离</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-06/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-06/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+    <div class="item">
+      <div style="flex: 1; min-width: 240px;">
+        <div class="meta">
+          2026-12-05 ｜ 约 12 分钟 ｜ 速览 3 篇
+          
+          
+          
+        </div>
+        <h3>不完整标签监督下背景引导的智能雷达目标检测器训练方法</h3>
+        <div class="meta">弱标注低信杂比雷达检测与“去硬门限/稀疏状态空间”新范式</div>
+      </div>
+      <div class="links">
+        <a class="link-pill primary" href="2026-12-05/pc.html">电脑精读版</a>
+        <a class="link-pill" href="2026-12-05/mobile.html">手机竖屏版</a>
+      </div>
+    </div>
+    
+  </div>
+
+  <script>
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
+      var btn = document.getElementById('themeBtn');
+      if (btn) btn.textContent = theme === 'dark' ? '日间模式' : '夜间模式';
+    }
+    function toggleTheme() {
+      var cur = document.documentElement.getAttribute('data-theme') || 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+    });
+  </script>
+</body>
+</html>
