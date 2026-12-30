@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>RadarKernel | 2026-12-30 手机精读版</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --warm: #b45309;
+      --warm-soft: #fffbeb;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #080d17;
+      --card: #111827;
+      --soft: #1a2436;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #243249;
+      --accent: #60a5fa;
+      --accent-soft: #16243f;
+      --warm: #fbbf24;
+      --warm-soft: #261e10;
+      --green: #4ade80;
+      --green-soft: #11261c;
+      --red: #f87171;
+      --red-soft: #2a1518;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding-bottom: 72px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.72;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; background: transparent; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); }
+    .header {
+      background: linear-gradient(135deg, #0b132b, #1d4ed8);
+      color: #ffffff;
+      padding: 16px 16px 18px;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; margin-bottom: 8px; }
+    .header-top a, .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .header h1 { margin: 0; font-size: 19px; line-height: 1.4; }
+    .container { padding: 14px 12px; max-width: 720px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .layer-num {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--soft);
+      color: var(--accent);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge-gray { background: var(--soft); color: var(--muted); }
+    .box-blue { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 15px; }
+    .box-warm { background: var(--warm-soft); border-left: 3px solid var(--warm); border-radius: 8px; padding: 12px; font-size: 15px; }
+    .box-green { background: var(--green-soft); border-left: 3px solid var(--green); border-radius: 8px; padding: 12px; font-size: 15px; }
+    .m-takeaway-item {
+      background: var(--soft);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin: 7px 0;
+      font-size: 14.5px;
+    }
+    .m-takeaway-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+    .m-demo-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--soft); margin-bottom: 12px; }
+    .m-demo-btn { display: inline-block; margin: 10px 0 8px; padding: 7px 14px; border-radius: 8px; background: var(--accent); color: #ffffff; font-size: 13.5px; font-weight: 600; }
+    iframe.demo-frame { width: 100%; border: 1px solid var(--border); border-radius: 9px; background: #ffffff; }
+    .fig-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 12px; }
+    .fig-card img { width: 100%; height: auto; border-radius: 6px; }
+    .fig-cap { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+    .sim-badge { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 5px; }
+    .m-glossary-card { background: var(--soft); border-radius: 9px; padding: 9px 11px; margin: 7px 0; font-size: 14px; }
+    .m-glossary-cue { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .m-vc-card { border: 1px solid var(--border); border-radius: 10px; padding: 11px; margin: 10px 0; }
+    .m-vc-bad { background: var(--warm-soft); border-radius: 7px; padding: 7px 9px; margin: 5px 0; font-size: 14px; }
+    .m-vc-good { background: var(--green-soft); border-radius: 7px; padding: 7px 9px; margin: 5px 0; font-size: 14px; }
+    .m-vc-gain { background: var(--accent-soft); border-radius: 7px; padding: 7px 9px; font-size: 14px; }
+    .m-step-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: 14.5px; }
+    .m-step-tag { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 6px; }
+    .mermaid-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--soft); margin-top: 10px; }
+    .formula-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 10px 0; }
+    .formula-meaning { font-size: 14px; color: var(--muted); margin: 4px 0 8px; }
+    .math-scroll { overflow-x: auto; padding: 4px 0; }
+    .scroll-hint { display: none; font-size: 12px; color: var(--muted); text-align: center; }
+    .sym-item { display: flex; gap: 8px; border-top: 1px solid var(--border); padding: 6px 0; font-size: 13.5px; }
+    .sym-badge { font-weight: 700; min-width: 68px; }
+    .m-audit-box { border: 1px solid var(--red); background: var(--red-soft); border-radius: 12px; padding: 13px; margin-bottom: 12px; font-size: 14.5px; }
+    .m-audit-badge { display: inline-block; background: var(--red); color: #ffffff; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin-bottom: 6px; }
+    .m-audit-sub { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-top: 8px; font-size: 14px; }
+    details.fold-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    details.fold-card summary { font-weight: 700; cursor: pointer; font-size: 15px; }
+    .en-quote { background: var(--soft); border-radius: 8px; padding: 10px; font-size: 13.5px; color: var(--muted); margin: 8px 0; }
+    .check-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; padding: 10px; border-radius: 10px; background: var(--soft); font-size: 13.5px; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 50;
+      font-size: 12px;
+      text-align: center;
+    }
+    .bottom-nav a { padding: 10px 2px; color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>RadarKernel · 2026-12-30 · 约 15 分钟</span>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <a href="../index.html">官网</a>
+        <a href="../radar.html">归档</a>
+        <a href="../kb.html">知识库</a>
+        <a href="pc.html">电脑版</a>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">夜间</button>
+      </div>
+    </div>
+    <h1>ICLR 经典基石精读：傅里叶神经算子（FNO）频域全局卷积机理与雷达弱点目标检测迁移红线</h1>
+  </header>
+
+  <main class="container">
+    
+    <section class="card" id="sec-focus">
+      <div class="badges">
+        <span class="badge">深度精讲</span>
+        <span class="badge" style="background: var(--warm-soft); color: var(--warm);">经典基石文献</span>
+        <span class="badge">ICLR 2021 (Foundational Spectral/FFT Operator)</span>
+        <span class="badge" style="background: var(--green-soft); color: var(--green);">含开源代码</span>
+        <span class="badge badge-gray">相关 4/5</span>
+        <span class="badge badge-gray">重要 5/5</span>
+        <span class="badge badge-gray">傅里叶神经算子</span><span class="badge badge-gray">频域复数卷积</span><span class="badge badge-gray">分辨率不变性</span><span class="badge badge-gray">雷达杂波抑制迁移</span><span class="badge badge-gray">ICLR经典基石</span>
+      </div>
+      <h2 style="font-size: 19px; line-height: 1.4; margin-bottom: 4px;">傅里叶神经算子（FNO）：参数化偏微分方程的频域积分核学习与跨分辨率算子基石</h2>
+      <div style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">Fourier Neural Operator for Parametric Partial Differential Equations</div>
+
+      <h2><span class="layer-num">01</span><span>执行摘要与定性</span></h2>
+      <div class="box-blue" style="margin-bottom: 10px;">
+        <strong>选题背景：</strong>今日多源抓取期间，顶刊检索接口与两路雷达 arXiv 主查询均遇到 429 限流，新进预印本池里缺少直接面向雷达目标检测的高质量长文。遵循宁缺毋滥原则，本期启用经典基石常青池中的 ICLR 2021 开山名作《Fourier Neural Operator》（FNO，16 页全文与开源代码齐全）。对于雷达信号处理研究者而言，FNO 把空间积分核卷积直接搬到傅里叶频域做复数矩阵乘法，既对应雷达最熟悉的快速傅里叶变换（FFT）谱域滤波直觉，又解决了传统卷积网络换采样网格就失灵的老难题；更关键的是，本文在精讲原文机理的同时，通过参数对齐的偏微分方程对照和真实 2 层复数 FNO 雷达数值仿真，点破去局域旁路直接低频截断引发振铃自掩蔽的陷阱，也诚实比对线性频域维纳滤波与重尾海尖峰的真实边界。
+      </div>
+      
+      <div class="m-takeaway-item"><span class="m-takeaway-label">现有瓶颈</span><div>传统卷积网络权重锁死在固定像素步长上，一旦雷达采样网格或物理场分辨率加密，局部感受野按比例缩水导致直接迁移误差飙升。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label">核心机制</span><div>将空间全局积分核直接参数化在傅里叶频域，用快速傅里叶变换、低频复数权重乘法和逆变换并联逐点局域线性旁路构成跨网格算子层。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label">下游用途</span><div>在雷达中切忌去掉局域旁路直接用低频截断预测窄点目标，应将其改为跨分辨率光滑杂波估计器，相减后送入有序统计恒虚警检测器检出弱目标。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label">收益与边界</span><div>原论文在粘性系数 1e-3、256×256 贝叶斯反问题上单次推理仅 0.005 秒（快 440 倍，但离线训练耗 12 小时）；强湍流小样本误差超 15%，重尾高频海尖峰也会吞噬雷达增益。</div></div>
+      
+    </section>
+
+    <section class="card" id="sec-visual">
+      <h2><span class="layer-num">02</span><span>交互仿真实验台</span></h2>
+      
+      <div class="m-demo-box">
+        <div class="badges" style="margin-bottom: 6px;"><span class="badge">两阶段联动机理实验台</span></div>
+        <div style="font-weight: 700; font-size: 15.5px;">傅里叶神经算子（FNO）频域机理与 2 层复数 FNO 雷达迁移实验台</div>
+        <div style="font-size: 14px; color: var(--muted); margin-top: 4px;">全部曲线与权重均由 sim.py 真实求解 1D Burgers 方程和训练 2 层复数 FNO（含复数旁路 W 与非线性激活）产出：阶段 A 做参数量对齐（7261 vs 7281 实数参）的跨网格对比；阶段 B 切换经典 OS-CFAR、去 W 低频消融、2 层复数 FNO 残差、线性维纳对照及多普勒非对称红线。</div>
+        <div style="font-size: 13.5px; margin-top: 8px;">
+          <strong>建议观察步骤：</strong>
+          <ol style="margin: 4px 0 0; padding-left: 20px;">
+            <li>第 1 步在「阶段 A」先看训练网格 s=64：参数量对齐的 4 层空洞 CNN（测试平均误差 6.50%）略胜 2 层 FNO（8.07%），证实基线完全公平；再切到「128」「256」，观察直接迁移的空洞 CNN 误差飙升至 61.9%~85.2%，而 FNO 与降采样-插值基线双双保持平直。</li><li>第 2 步切到「阶段 B」，在 0% 光滑杂波下依次对比「1. 公平基线 OS-CFAR → 2. 消融反例 去 W 纯低频支路 → 3. 正确迁移 2 层复数 FNO 残差」，看清去 W 低频截断如何诱发振铃自掩蔽，而残差减杂波如何把两枚弱目标稳稳托过绿色门限。</li><li>第 3 步把重尾海尖峰占比 β 切到 25% 和 85%（观察蓝线在 β≥20% 红区跌破经典 OS-CFAR），再点击模式 4 区分「实值共轭对称核误杀 -0.18 PRF 真目标」与「丢弃正交 Q 路造出 -0.34 PRF 镜像鬼影」两类不同物理错误。</li>
+          </ol>
+        </div>
+        <a class="m-demo-btn" href="demos/fno_spectral_lab.html" target="_blank" rel="noopener">新窗口全屏打开</a>
+        <iframe
+          class="demo-frame"
+          data-demo-id="fno_spectral_lab"
+          src="demos/fno_spectral_lab.html"
+          title="傅里叶神经算子（FNO）频域机理与 2 层复数 FNO 雷达迁移实验台"
+          style="height: 790px;"
+          loading="eager"
+        ></iframe>
+      </div>
+      
+
+      
+      <div class="fig-card">
+        <img src="figures/sim_fno_burgers_resolution.png" alt="Python 数值仿真：参数对齐的 1D Burgers 零样本超分辨与统一脉宽频谱截断冲突" />
+        <div class="fig-cap">
+          <span class="sim-badge">数值仿真</span>
+          <strong>图 1｜Python 数值仿真：参数对齐的 1D Burgers 零样本超分辨与统一脉宽频谱截断冲突：</strong>左图与中图对比在 s=64 上充分训练的 2 层 FNO（7,261 实数参，SiLU 激活）与参数对齐的 4 层多尺度空洞 CNN（7,281 实数参，有效感受野覆盖 86% 全域）：同分辨率 s=64 上空洞 CNN（6.50%）甚至略优于 FNO（8.07%），其降采样-谱插值版在 s=64~512 保持 6.49%~6.50%；而直接零样本迁移时，空洞 CNN 因像素步长缩水飙升至 61.87%~93.69%，FNO 严格恒定在 8.07%。右图使用与实验二完全相同的统一雷达点目标核（固定物理带宽 28）：k_max=12 保留了 Burgers 场 100.0% 能量，却只留住雷达点目标 50.37% 能量（损失 49.63%）。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/sim_fno_radar_boundary.png" alt="Python 数值仿真：2 层复数 FNO 残差杂波抑制、线性维纳对照与 β≥20% 重尾尖峰失效边界" />
+        <div class="fig-cap">
+          <span class="sim-badge">数值仿真</span>
+          <strong>图 2｜Python 数值仿真：2 层复数 FNO 残差杂波抑制、线性维纳对照与 β≥20% 重尾尖峰失效边界：</strong>全部检测器统一采用物理尺度一致的公平 OS-CFAR（N_ref=16, N_guard=2, k=12）并在独立纯杂波池严格标定虚警率 1e-3。左图与中图（CNR=15 dB，光滑相关杂波，220 次复数蒙特卡洛）：在 SCNR=0 dB 时，真实训练的 2 层复数 FNO（6,738 实数参，含复数旁路 W 与分裂 SiLU）残差相减将检出率从公平 OS-CFAR 的 6.36% 抬升至 89.77%（局部输出 SCNR 从 4.78 dB 升至 14.07 dB），但诚实可见在平稳线性高斯杂波下略逊于单层线性维纳谱减（96.14%）；而去掉 W 旁路的纯低频截断支路因拖尾振铃引发自掩蔽，即便 SCNR 升到 +12 dB 检出率仍跌至 1.14%。右图（SCNR=+6 dB）按真实交叉点在 β≥20% 标红：一旦重尾宽带海尖峰占比达 25%，2 层复数 FNO 残差检出率（22.05%）即跌破经典 OS-CFAR（23.18%）。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/fig1_paper_burgers_res.png" alt="原论文 Table 3 实测数据：1D Burgers 方程同分辨率跨网格相对 L2 误差对比" />
+        <div class="fig-cap">
+          
+          <strong>图 3｜原论文 Table 3 实测数据：1D Burgers 方程同分辨率跨网格相对 L2 误差对比：</strong>数据严格摘自原论文附录 Table 3（N=1000，每个网格分辨率均采用同分辨率训练并测试）。传统全卷积网络 FCN 的误差随网格加密单调恶化（从 9.58% 飙升至 32.38%），而 FNO 误差全程稳定在 1.39%~1.60%，显著优于图神经算子 GNO 与低秩算子 LNO。
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img src="figures/fig2_paper_ns_table1.png" alt="原论文 Table 1 实测数据：2D 湍流 Navier-Stokes (ν=1e-4, 64×64) 数据充足 vs 样本不足误差对比" />
+        <div class="fig-cap">
+          
+          <strong>图 4｜原论文 Table 1 实测数据：2D 湍流 Navier-Stokes (ν=1e-4, 64×64) 数据充足 vs 样本不足误差对比：</strong>数据严格摘自原论文 Table 1（ν=1e-4, T=30）。左组为充足样本（N=10000）下 FNO-3D 的最低误差 8.20%（对比 U-Net 11.90%、ResNet 23.11%）；右组诚实呈现原论文报告的样本不足区（N=1000）：FNO-3D 误差升至 19.18%、FNO-2D 为 15.59%，揭示其高度依赖大规模数值训练对的瓶颈。
+        </div>
+      </div>
+      
+    </section>
+
+    <section class="card" id="sec-mechanics">
+      <h2><span class="layer-num">03</span><span>原理解析、算例与公式</span></h2>
+      
+      <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">场景基础：先看懂现场：为什么换了网格密度，普通卷积网络直接迁移会失灵，而雷达又为什么不能去旁路照抄低频截断？</div>
+      <p style="margin: 6px 0;">把物理场或雷达回波想成一条连续的波浪，计算机只能每隔固定间距打一个采样点来记录它。普通卷积神经网络（CNN）的 7 点卷积核或固定步长空洞卷积，本质上记住了「每隔几个离散格子怎么加权」。即便我们把 4 层多尺度空洞卷积网络的参数量和感受野调到与傅里叶神经算子完全对齐、让它在 64 点训练网格上取得极低误差，只要实际部署把网格加密 4 倍到 256 点，同样像素步长对应的物理跨度会瞬间缩水成原来的四分之一，直接套用权重就会预测脱轨（除非额外加一层降采样与谱插值工程管线）。</p><p style="margin: 6px 0;">傅里叶神经算子（FNO）换了一个思路：它先把输入波浪做快速傅里叶变换（FFT），拆成从慢到快的一排正弦波频率分量（物理波数 $k = 0, 1, 2, \dots$）。不管物理空间里打了 64 个点还是 256 个点，波数 $k=3$ 永远代表「整个空间里刚好震荡 3 个完整周期」的物理波。FNO 只对低频物理波数 $|k| \le k_{\max}$ 学习复数权重矩阵 $R_k$，做完乘法再经逆变换返回空间域，同时强制并联一条逐点局域线性旁路 $W$ 来保住非周期边界和局部高频突变。只要物理规律没变，同一套频域权重可以直接零样本部署到 2 倍、4 倍甚至 8 倍加密的新网格上。</p><p style="margin: 6px 0;">把这套思路搬进相干雷达检测系统时，必须看清三个物理事实：第一，流体偏微分方程能量集中在低频，截断高于 $k_{\max}=12$ 的模态仍保留 100% 能量；而雷达脉冲压缩后的弱小点目标是窄冲激响应（与本仿真实验二同一脉宽下），截断 $|k| > 12$ 会直接切掉约 49.6% 的目标能量，若还去掉局域旁路 $W$ 直接预测目标，主瓣展宽与拖尾振铃会漏入下游有序统计恒虚警检测器（OS-CFAR，通过排序参考窗中指定次序的样本估计背景门限）的参考窗触发自掩蔽，检出率惨跌。第二，改用「完整双支路复数 FNO 估计慢变杂波 + 残差相减」在光滑相关杂波下能大幅抬升信杂噪比（SCNR，即目标峰值功率与杂波加噪声总功率之比），但若背景本身是线性平稳高斯杂波，经典的单层线性频域维纳减法同样能做到甚至略优，且一旦出现宽带重尾海尖峰，低频杂波减法会很快跌破经典 OS-CFAR。第三，相干雷达接收的是同相/正交两路复数基带信号（I/Q），脉冲重复频率（PRF）内的正多普勒（靠近）与负多普勒（远离）并不对称，强行施加实值共轭对称卷积核会在抑制偏移杂波时误杀对称频率上的真目标，而粗暴取实部丢弃正交 Q 路则会凭空折叠出等强镜像鬼影。</p>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">神经算子与离散不变性（Neural Operator & Discretization Invariance）</div>
+        <div>学习从「输入函数」到「输出函数」的连续映射，权重按物理波数而非像素格子编号，支持一套权重跨粗细网格推理。</div>
+        <div class="m-glossary-cue">对应画面：对应下方实验台「阶段 A」左图里，从 s=64 切换到 s=256 后紧贴黑色真值线的蓝色虚线（FNO），以及直接迁移后脱轨的红色实线（空洞 CNN）。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">低频模态截断与局域旁路（Mode Truncation $k_{\max}$ & Local Bypass $W$）</div>
+        <div>频域支路只保留前 $k_{\max}$ 个低波数做全局复数卷积，旁路 $W$ 同步对每个空间点做局部通道直通，两者相加再过非线性激活，缺了 $W$ 就会丢失非周期边界与高频细节。</div>
+        <div class="m-glossary-cue">对应画面：对应「阶段 A」右图红色截断线两侧的蓝/灰频谱柱，以及「阶段 B」模式 2 去掉旁路 W 后触发振铃自掩蔽的红色虚线。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">有序统计恒虚警检测器与信杂噪比（OS-CFAR & SCNR）</div>
+        <div>OS-CFAR 对待测单元两侧参考窗内的背景功率从小到大排序，取第 $k$ 个值乘以标定系数作为自适应门限，用以在指定虚警率下抵御强干扰；SCNR 是目标峰值功率相对杂波与热噪总功率的比值。</div>
+        <div class="m-glossary-cue">对应画面：对应「阶段 B」左图里的绿色虚线门限（标定虚警率 1e-3）以及看板里的「目标输出局部 SCNR」读数。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">杂噪比与重尾宽带海尖峰（CNR & Heavy-Tailed Sea Spikes）</div>
+        <div>杂噪比（CNR）衡量背景杂波相对接收机热噪声的强弱；海尖峰是指浪花破碎产生的陡峭脉冲回波，频谱展宽至全频段，无法被低频滤波器剥离。</div>
+        <div class="m-glossary-cue">对应画面：对应「阶段 B」右图里从 20% 占比开始的淡红警示区，蓝色复数 FNO 曲线在此交叉跌破橙色经典 OS-CFAR 曲线。</div>
+      </div>
+      
+      <div class="m-glossary-card">
+        <div style="font-weight: 700;">同相/正交复数基带与脉冲重复频率（I/Q Baseband & PRF）</div>
+        <div>相干雷达把回波拆成同相（I，实部）与正交（Q，虚部）两路复数以区分目标靠近（正多普勒）还是远离（负多普勒）；PRF 是每秒发射脉冲数，决定了可测速度带宽范围。</div>
+        <div class="m-glossary-cue">对应画面：对应「阶段 B」模式 4 左图横轴（-0.5 到 +0.5 PRF），清晰对比非对称复数核（蓝线）、共轭对称核误杀 -0.18 真目标（红虚线）以及丢 Q 路造出 -0.34 鬼影（紫点线）。</div>
+      </div>
+      
+      
+
+      <p style="margin: 10px 0;">理解傅里叶神经算子（FNO），最直观的切入点是看清「像素索引」和「物理频率」的分水岭。传统卷积神经网络哪怕堆叠多尺度空洞卷积、把参数量和感受野都做到足够大（例如我们在实验一里配出 7,281 参数、覆盖 86% 全域的 4 层空洞 CNN），它在训练网格 64 点上完全可以比轻量 2 层 FNO 还要精准（6.50% 对 8.07%）。可一旦测试网格加密到 256 点，固定像素间隔的卷积核物理跨度瞬间缩水 4 倍，直接推理误差立刻爆到 85.2%；工程上要救回 CNN，只能先降采样回 64 点算完再谱插值回去。</p><p style="margin: 10px 0;">数学物理里早有不依赖网格的全局工具，即全域核积分算子，但直接在空间域逐点积分的复杂度高达 $O(n^2)$。FNO 利用卷积定理把空间全域卷积搬到傅里叶频域，转化成每个物理波数 $k$ 上的复数矩阵乘，借助快速傅里叶变换把复杂度压到 $O(n \log n)$。由于权重张量 $R_k$ 绑定在物理波数 $|k| \le k_{\max}$ 而非像素坐标上，网格无论多密，物理低频波数的含义恒定不变；同时每层并联的逐点局域线性旁路 $W$ 与逐点非线性激活 $\sigma$ 协同负责处理非周期边界，并通过多层混频补回高于 $k_{\max}$ 的高频谐波。</p><p style="margin: 10px 0;">但把 FNO 迁移进雷达弱小目标检测车间，必须清醒承认三条硬约束：第一，雷达窄脉压点目标的能量均匀铺在中高频，绝不能去掉局域旁路 $W$ 去用低频截断直接预测目标，否则既损失约一半目标能量，截断振铃还会漏进有序统计恒虚警检测器的参考窗触发严重自掩蔽；第二，改用残差杂波相减在光滑相关杂波中确实有效且具备跨网格不变性，但在纯线性平稳高斯杂波里，简单的单层线性频域维纳滤波其实比有限样本训练的多层非线性复数 FNO 还要略准、更省算力；第三，只要海面出现宽带重尾尖峰（本仿真中能量占比达到 20%~25% 附近），低频杂波减法既滤不掉高频尖峰，又会剥离平滑底噪暴露出更陡峭的重尾残差推高恒虚警门限，检出率迅速跌破老牌 OS-CFAR。</p>
+      <ul style="padding-left: 20px; margin: 8px 0;">
+        <li style="margin: 5px 0;">频域直接参数化积分核：借卷积定理将空间全域核积分等价转化为频域复数张量乘法 $\mathcal{F}^{-1}(R_\phi \cdot \mathcal{F}(v_t))$，单层即具备全局感受野且借助 FFT 将复杂度压至 $O(n \log n)$。</li><li style="margin: 5px 0;">离散无关参数化与多网格泛化：权重绑定在物理波数集 $Z_{k_{\max}}$ 而非像素索引上。原论文在 Table 3/4 的「同分辨率训练并测试」中证实其误差跨分辨率恒定（如 2D Darcy 流 $s=85$ 到 $421$ 为 0.0108~0.0098），并在第 5.4 节定性展示了从 $64\times 64\times 20$ 到 $256\times 256\times 80$ 的零样本超分辨切片图（原文未公布该零样本配置的定量误差表）。</li><li style="margin: 5px 0;">双支路互补结构（全局频域 + 局域空间）：频域截断支路负责长程平滑耦合，并联的逐点局域线性旁路 $W$ 与非线性激活 $\sigma$ 协同追踪非周期边界条件并恢复高于 $k_{\max}$ 的高频谐波。</li><li style="margin: 5px 0;">可微高速物理代理（含离线成本）：在 $\nu=10^{-3}, T=50$ 的 $256\times 256$ 贝叶斯反问题中以 0.005 秒/次实现约 440 倍前向加速（30,000 次 MCMC 采样 2.5 分钟对比传统求解器 18 小时以上），前提是先投入约 12 小时完成离线数值求解数据生成与训练。</li>
+      </ul>
+
+      
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作一：保留完整双支路结构并将低频复数 FNO 改造成「光滑杂波背景估计器」，执行残差相减后再检测</div>
+        <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>一个按物理双边波数 $|k| \le k_{\max}$ 参数化的 2 层复数 FNO 算子（含全带复数 FFT、独立正负频权重 $R_k$、复数局域旁路 $W$ 与非线性激活），直接输出整段距离剖面的慢变相关杂波背景估计 $\hat{c}$。</div>
+        <div class="m-vc-bad"><strong>缺乏该模块时：</strong>在杂噪比（CNR）15 dB 的强相关杂波下，背景起伏整体抬高经典有序统计恒虚警检测器（OS-CFAR）的排序门限（信杂噪比 SCNR=0 dB 时检出率仅 6.36%）；若去掉局域旁路 $W$ 并直接用低频截断（$|k| \le 12$）预测窄点目标，不仅会切掉目标 49.63% 的中高频能量，还会因窄带截断振铃漏入参考窗触发 OS-CFAR 自掩蔽，SCNR 升至 +12 dB 时检出率反而跌到 1.14%。</div>
+        <div class="m-vc-good"><strong>下游使用方式：</strong>先让复数 FNO 专门拟合慢变杂波估计 $\hat{c}$，再计算残差 $r = x - \hat{c}$ 把中高频点目标完整放行，最后送入物理尺度标定的 OS-CFAR 判决；同时按场景复杂度权衡：若杂波近似线性平稳高斯，单层线性频域维纳谱减已是更省算力的强基线，多层非线性复数 FNO 的价值集中在非平稳、非线性空间-频谱耦合杂波场景。</div>
+        <div class="m-vc-gain"><strong>预期收益：</strong>在光滑相关杂波（CNR=15 dB, SCNR=0 dB, 虚警率 $10^{-3}$）的 220 次复数蒙特卡洛仿真中，2 层复数 FNO 残差方案将局部输出 SCNR 从 +4.78 dB 抬升至 +14.07 dB，检出率从 6.36% 提至 89.77%（单层线性维纳对照为 96.14%，已知杂波理想上界为 100.0%）。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作二：利用物理波数绑定实现「变脉冲积累长度 / 变 FFT 补零网格」下的零样本跨分辨率复用</div>
+        <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>一套独立于离散网格点数 $N$ 的物理波数权重张量 $R_k$，单次训练即可无缝运行于不同采样密度的均匀网格。</div>
+        <div class="m-vc-bad"><strong>缺乏该模块时：</strong>雷达实际工作常在搜索态（短驻留、粗多普勒网格，如 64 点）和跟踪确认态（长驻留、细网格，如 128/256 点）间切换；即便采用参数量对齐的 4 层空洞卷积网络，直接零样本迁移到 2~8 倍加密网格时，像素步长缩水也会让 Burgers 测试误差从 6.50% 飙升至 61.87%~93.69%（若要补救，就必须额外维护一套前向降采样加后向谱插值的重采样管线）。</div>
+        <div class="m-vc-good"><strong>下游使用方式：</strong>按物理双边整数波数索引复数权重 $R_k$，在任意新均匀网格 $N'$ 上直接执行 $N'$ 点复数 FFT、对对应物理低频段乘以 $R_k$ 并叠加逐点局域旁路 $W$，实现端到端免重训的分辨率无缝切换。</div>
+        <div class="m-vc-gain"><strong>预期收益：</strong>在雷达跨网格零样本复数蒙特卡洛仿真中，仅在 $N=64$ 训练的 2 层复数 FNO 直接部署到 $N=64/128/256$（SCNR=0 dB）时，检出率稳定保持在 92.75%、91.75% 与 98.50%（经典 OS-CFAR 为 4.25%~11.00%）；原论文亦在同分辨率训练评测（Table 3/4）中证实 FNO 在 2D Darcy 流 $s=85$ 到 $421$ 误差稳定于 0.0108~0.0098。</div>
+      </div>
+      
+      <div class="m-vc-card">
+        <div style="font-weight: 700; margin-bottom: 4px;">动作三：解除实值共轭对称并严守正交 I/Q 完整性，兼顾非对称多普勒抑止与可微物理代理加速</div>
+        <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>正负多普勒权重 $R(+k)$ 与 $R(-k)$ 完全解耦的全带复数频域卷积层，以及在复杂电磁/流体反问题中提速两个数量级的可微代理算子。</div>
+        <div class="m-vc-bad"><strong>缺乏该模块时：</strong>原论文面向实值流场施加的共轭对称卷积核 $R(-k)=R^*(k)$ 会强迫正负多普勒幅频响应完全对称（$|H(-f_d)|=|H(+f_d)|$），当海风或载机运动把杂波脊偏移到 $+0.18\,\text{PRF}$ 时，抑止该杂波会连带误杀位于 $-0.18\,\text{PRF}$ 的真目标；而若为了凑实值网络粗暴取回波实部、丢弃正交 Q 路，更会在 $-0.34\,\text{PRF}$ 凭空折叠出等强虚假镜像鬼影。</div>
+        <div class="m-vc-good"><strong>下游使用方式：</strong>将谱层改造为完整复数 `fft/ifft` 并为正负多普勒波数分配独立复数权重；在需要数万次前向迭代的贝叶斯反问题（如马尔可夫链蒙特卡洛采样，MCMC）或参数反演中，用预训练 FNO 替代耗时数值求解器执行快速前向评估与梯度反传。</div>
+        <div class="m-vc-gain"><strong>预期收益：</strong>多普勒对照仿真显示非对称复数核可精准清除 $+0.18\,\text{PRF}$ 偏移杂波并同时保住 $-0.18\,\text{PRF}$ 与 $+0.34\,\text{PRF}$ 两枚真目标且零鬼影；原论文在粘性系数 $\nu=10^{-3}, T=50$ 的 $256\times 256$ 贝叶斯反问题中，单次推理耗时从 2.2 秒降至 0.005 秒（提速 440 倍），30,000 次 MCMC 采样总耗时从 18 小时以上缩至 2.5 分钟（需计入约 12 小时离线数据生成与训练成本）。</div>
+      </div>
+      
+      
+
+      <div class="mermaid-scroll">
+        <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 6px;">纵向流程示意图</div>
+        <pre class="mermaid">flowchart TD
+  A["输入场/复数回波 a(x)"] --> B["升维网络 P (d_v 通道)"]
+  B --> C["上支路: 全带复数 FFT"]
+  C --> D["低频 |k|<=k_max 乘独立复数权重 R"]
+  D --> E["iFFT 返空间域"]
+  B --> F["下支路: 局域线性旁路 W"]
+  E --> G["相加 + 激活 σ (多层堆叠)"]
+  F --> G
+  G --> H["降维 Q 输出解 / 杂波残差"]</pre>
+      </div>
+
+      <div class="box-warm" style="margin-top: 14px;">
+        <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：4 点雷达距离回波跑两遍（去旁路低频截断抹平目标 vs 补回残差旁路救回目标）</div>
+        <p style="margin: 4px 0 8px;"><strong>算例设定：</strong>设一段长度为 $N=4$ 的雷达距离门回波 $x = c + s$，由平稳杂波背景 $c = [4, 4, 4, 4]$ 与第 2 号距离门上的弱点目标 $s = [0, 0, 2, 0]$ 叠加而成，得到观测 $x = [4, 4, 6, 4]$。在原始回波功率 $|x|^2 = [16, 16, 36, 16]$ 中，目标与背景的功率比仅为 $36 / 16 = 2.25$（即 $+3.52\text{ dB}$）。下面用同一个仅保留直流低频模态 $k=0$（截断高频 $k=1,2,3$）的傅里叶谱核跑两遍。</p>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 1</span>第 1 步（先做 4 点离散傅里叶变换拆解频谱）：按 $X[k] = \sum_{n=0}^{3} x[n] e^{-i 2\pi k n / 4}$ 算得 $X[0] = 4+4+6+4 = 18$，$X[1] = 4 - 4i - 6 + 4i = -2$，$X[2] = 4 - 4 + 6 - 4 = 2$，$X[3] = 4 + 4i - 6 - 4i = -2$。平稳杂波能量全挤在低频 $k=0$，而窄点目标能量均匀铺满 $k=0,1,2,3$ 全部四个频点。</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 2</span>第 2 步（消融反例：去掉局域旁路 $W$、仅靠低频截断 $R_0 = 1$ 且 $R_1 = R_2 = R_3 = 0$ 直接预测）：频域相乘得 $Y_{\text{low}} = [18, 0, 0, 0]$，逆变换返回空间域 $y_{\text{low}}[n] = \frac{1}{4} \times 18 = 4.5$，即 $y_{\text{low}} = [4.5, 4.5, 4.5, 4.5]$。功率变为 $[20.25, 20.25, 20.25, 20.25]$，目标与背景功率比跌至 $1.00$（$0.00\text{ dB}$），弱点目标被彻底抹平。</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 3</span>第 3 步（正确迁移：保留直通残差旁路 $W=I$、将低频输出作为光滑杂波估计 $\hat{c} = y_{\text{low}}$ 并相减）：计算 $r = x - \hat{c} = [4-4.5,\; 4-4.5,\; 6-4.5,\; 4-4.5] = [-0.5,\; -0.5,\; +1.5,\; -0.5]$。取功率得 $|r|^2 = [0.25,\; 0.25,\; 2.25,\; 0.25]$，目标与背景功率比跃升至 $2.25 / 0.25 = 9.00$（$+9.54\text{ dB}$），净提升 $+6.02\text{ dB}$ 局部信杂噪比。</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 4</span>第 4 步（顺手验证重尾尖峰失效边界）：若背景换成第 0 号门上的宽带脉冲尖峰 $c_{\text{spike}} = [4, 0, 0, 0]$，总回波变为 $x_{\text{spike}} = [4, 0, 2, 0]$，则 $X[0] = 6$、$\hat{c} = [1.5, 1.5, 1.5, 1.5]$，残差 $r = [+2.5, -1.5, +0.5, -1.5]$。此时真目标功率 $|r[2]|^2 = 0.25$ 反而低于背景残余 $2.25$ 与尖峰残余 $6.25$，直观印证高频重尾尖峰会让低频残差减法失效。</div>
+        
+        <p style="margin: 8px 0 0;"><strong>算例结论：</strong>同一个低频傅里叶截断核，去掉直通旁路直接预测窄目标会把目标抹成平地，改用残差旁路估计光滑杂波再相减则能抠出 +6.02 dB 局部增益；但只要杂波本身带有尖锐高频脉冲，低频减法就失去分离依据。</p>
+      </div>
+
+      <div style="font-weight: 700; font-size: 15.5px; margin: 16px 0 6px;">核心公式说明（3 条）</div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 15.5px;">神经算子逐层迭代更新（论文 Eq. 2）</div>
+        <div class="formula-meaning"><strong>含义：</strong>每一层都把「本地逐点通道变换」和「全域积分汇总」两条支路相加，再过一道非线性激活，把全图长程信息与局部细节融合在一起。</div>
+        <div class="math-scroll">$$ v_{t+1}(x) := \sigma\!\left( W v_t(x) + \left(\mathcal{K}(a;\phi) v_t\right)(x) \right), \quad \forall x \in D $$</div>
+        <div class="scroll-hint">左右滑动查看完整公式</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$v_t(x)$</div>
+          <div class="sym-desc">第 $t$ 层在物理坐标 $x$ 处的隐状态函数值，维度 $\mathbb{R}^{d_v}$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$W$</div>
+          <div class="sym-desc">逐点局域线性旁路矩阵（$d_v \times d_v$），等价于 $1\times 1$ 卷积，负责非周期边界与高频残差直通</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathcal{K}(a;\phi)$</div>
+          <div class="sym-desc">由参数 $\phi$ 决定的全域线性核积分算子，负责全局长程空间交互</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\sigma$</div>
+          <div class="sym-desc">逐点非线性激活函数（原论文使用 ReLU），与线性积分层交替堆叠以逼近非线性算子并恢复高频谐波</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 15.5px;">傅里叶积分算子与卷积定理参数化（论文 Eq. 4）</div>
+        <div class="formula-meaning"><strong>含义：</strong>先把整张特征图做快速傅里叶变换搬到频域，对每个低频波数乘上可学习的复数矩阵完成全局卷积，再逆变换回空间域。</div>
+        <div class="math-scroll">$$ \left(\mathcal{K}(\phi) v_t\right)(x) = \mathcal{F}^{-1}\!\left( R_{\phi} \cdot (\mathcal{F} v_t) \right)(x), \quad \forall x \in D $$</div>
+        <div class="scroll-hint">左右滑动查看完整公式</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$\mathcal{F},\; \mathcal{F}^{-1}$</div>
+          <div class="sym-desc">连续或离散傅里叶正变换与逆变换（在均匀网格上用快速傅里叶变换实现，复杂度 $O(n \log n)$）</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$(\mathcal{F} v_t)(k)$</div>
+          <div class="sym-desc">第 $t$ 层特征在频率波数 $k$ 处的复数谱向量，维度 $\mathbb{C}^{d_v}$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$R_{\phi}$</div>
+          <div class="sym-desc">直接定义在频域的可学习复数权重张量，仅保留低频截断模态，维度 $\mathbb{C}^{k_{\max} \times d_v \times d_v}$</div>
+        </div>
+        
+      </div>
+      
+      <div class="formula-item">
+        <div style="font-weight: 700; font-size: 15.5px;">低频截断模态逐波数复数矩阵乘（论文 Eq. 5）</div>
+        <div class="formula-meaning"><strong>含义：</strong>不同波数分量互不串门，在同一个物理波数 $k$ 内部对 $d_v$ 个通道做一次复数加权混合；由于 $k_{\max}$ 绑定为物理波数上限，均匀网格加密时这套矩阵无需改动任何参数。</div>
+        <div class="math-scroll">$$ \begin{aligned} \left( R \cdot (\mathcal{F} v_t) \right)_{k,l} &= \sum_{j=1}^{d_v} R_{k,l,j} (\mathcal{F} v_t)_{k,j}, \\ k &= 1,\dots,k_{\max} \end{aligned} $$</div>
+        <div class="scroll-hint">左右滑动查看完整公式</div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$k$</div>
+          <div class="sym-desc">被保留的离散低频物理波数索引，超过 $k_{\max}$ 的高频分量在频域支路中置零</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$j,\; l$</div>
+          <div class="sym-desc">输入通道索引与输出通道索引，范围 $1,\dots,d_v$</div>
+        </div>
+        
+        <div class="sym-item">
+          <div class="sym-badge">$R_{k,l,j}$</div>
+          <div class="sym-desc">第 $k$ 个物理波数上从通道 $j$ 到通道 $l$ 的复数滤波增益（同时调节幅度和相位）</div>
+        </div>
+        
+      </div>
+      
+    </section>
+
+    <section class="card" id="sec-audit">
+      <h2><span class="layer-num">04</span><span>工程局限与迁移评估</span></h2>
+      
+      <div class="m-audit-box">
+        <span class="m-audit-badge">经典基石必读（强假设前提）</span>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">来源与成色：ICLR 2021 正式发表（16 页全文 + 开源代码）· 频域神经算子开山之作</div>
+        <div style="font-weight: 700;">技术局限与仿真假设审计：</div>
+        <ul style="padding-left: 18px; margin: 6px 0 8px;">
+          <li style="margin: 4px 0;">硬伤 1（均匀网格强绑定与高维参数爆炸）：快速傅里叶变换（FFT）强依赖规则均匀采样网格，难以直接适配参差脉冲重复间隔（非均匀 PRI）、稀疏相控阵或极坐标雷达扫描；同时频域复数权重张量按 $k_{\max}^d d_v^2$ 随维度急剧膨胀，原论文三维时空版（FNO-3D）参数高达 655.9 万。论文报告的 0.005 秒单次推理测自 NVIDIA V100 显卡上的 $\nu=10^{-3}$ 工况，距离机载或弹载现场可编程门阵列（FPGA）及数字信号处理器（DSP）的微秒至亚毫秒级确定性延迟预算仍有巨大鸿沟。</li><li style="margin: 4px 0;">硬伤 2（低频截断与实值共轭对称假设和雷达弱目标物理特性冲突）：原论文面向实值光滑偏微分方程，在频域默认截断高于 $k_{\max}=12$（一维为 16）的高频模态并施加实值共轭对称约束。然而雷达脉冲压缩后的弱小点目标是能量横跨全频段的窄冲激响应，且相干基带同相/正交（I/Q）慢时间多普勒谱的正负速度天然不对称。若去掉局域直通旁路 $W$ 直接照搬低频截断预测目标，会截断近半数高频能量并因主瓣展宽振铃在有序统计恒虚警检测器（OS-CFAR）中引发自掩蔽；若在复数多普勒域施加实值共轭对称核则会在抑止偏移杂波时误杀对称频点真目标，粗暴取实部丢弃正交支路更会直接造出等强镜像假峰。</li><li style="margin: 4px 0;">硬伤 3（强依赖海量精确数值真值对，高动态小样本退化显著）：原论文 Table 1 诚实暴露了其样本瓶颈，在强湍流小样本工况（$\nu=10^{-4}$ 与 $10^{-5}$、$N=1000$）下，全部对比方法的相对误差均超过 15%（FNO-3D 分别高达 19.18% 与 18.93%），必须把训练样本扩充至 $N=10000$ 并承担约 12 小时离线仿真与训练开销，才把误差压到 8.20%。在实测海面或复杂地物雷达任务中，很难低成本标定上万组精确分离的纯杂波与弱目标真值，海况分布偏移时也缺乏免重训保障。</li><li style="margin: 4px 0;">硬伤 4（零样本超分辨缺乏定量误差验证，简单平稳场景难敌经典线性滤波）：原论文 Table 3 与 Table 4 报告的跨分辨率恒定误差均为「同分辨率训练并测试」结果，第 5.4 节从 $64\times 64\times 20$ 到 $256\times 256\times 80$ 的零样本超分辨仅给出了定性可视化切片，未报告定量相对 L2 误差，也未与「降采样后过强卷积主干再谱插值」等工程基线同场定量对比；此外在雷达平稳线性高斯杂波中，单层线性频域维纳谱减在有限样本下即可取得略优于多层非线性复数 FNO 的检出率且算力开销低得多。</li>
+        </ul>
+        <div class="m-audit-sub"><strong>仿真假设说明：</strong>本期 sim.py 在保持参数对齐与复数反传真实训练的基础上，仍包含若干明确的理想化简化。实验一仅在 110 条周期边界一维 Burgers 光滑波形（$\nu=0.02, T=0.35$）上训练轻量 2 层 FNO（7,261 实数参）与参数对齐的 4 层空洞 CNN（7,281 实数参），实测可见加装降采样与谱插值管线的工程基线在全分辨率上仍以 6.49%~6.50% 略胜轻量 FNO 的 8.07%。实验二虽真实训练了 2 层复数 FNO（6,738 实数参，含全带复数 FFT、复数局域旁路 $W$ 与分裂 SiLU），但训练集仅为 160 条均匀采样、噪声方差平稳、无阵元幅相误差且无跨距离门走动的合成复数剖面（且多普勒非对称对照采用解析频域掩膜以剥离演示两类复数机制）；实测也诚实显示，在平稳线性高斯杂波下 2 层复数 FNO（SCNR=0 dB 时检出率 89.77%）略逊于单层线性频域维纳谱减（96.14%），且一旦宽带重尾 K 分布海尖峰能量占比达到 20%~25% 以上，低频残差减法会因剥离平滑底噪暴露出更尖锐的重尾残差而推高恒虚警门限，检出率迅速跌破经典有序统计恒虚警检测器（OS-CFAR）。</div>
+        <div class="m-audit-sub"><strong>借鉴与规避建议：</strong>建议优先借鉴其【按物理波数在频域直接参数化全局积分核，并联逐点局域线性旁路 $W$ 的双支路算子结构】，用于设计跨 FFT 点数或跨驻留长度的非平稳慢变杂波背景估计模块；不建议直接照搬面向实值光滑流体的【去旁路低频截断预测窄点目标与实值共轭对称约束】，也不宜在平稳线性杂波（线性频域维纳更轻更准）、强重尾突发海尖峰工况或亚毫秒级实时处理板卡上直接部署高维全张量 2D/3D FNO。</div>
+      </div>
+      
+
+      <div class="box-green">
+        <p style="margin: 4px 0 8px;"><strong>直接关联场景：</strong>FNO 是频域神经网络与复数谱卷积的一手基石架构，与雷达信号处理里距离-多普勒（RD）谱滤波、杂波频域抑制及多工作模式（变脉冲数或变补零点数）下的分辨率泛化直接挂钩。更关键的是，剖析其低频截断假设、局域旁路 $W$ 的必要性以及复数多普勒非对称性，能帮雷达检测研究者精准划清「何时该用传统线性频域维纳滤波 / OS-CFAR，何时才值得上多层非线性复数 FNO」的工程分水岭。</p>
+        <p style="margin: 6px 0 4px;"><strong>模块迁移思路：</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          <li style="margin: 4px 0;">思路 1（完整双支路复数残差杂波估计器）：在复数 RD 谱或脉压回波前端，保留逐点复数局域旁路 $W$ 并采用全带复数 FFT（解除共轭对称，独立学习正负多普勒权重），用低频截断复数 FNO 专门拟合非平稳慢变杂波背景 $\hat{c}$，把残差 $r = x - \hat{c}$ 送入 OS-CFAR 或深度学习检测头，兼顾跨网格杂波建模与高频弱目标保真。</li><li style="margin: 4px 0;">思路 2（轴向分解的轻量复数谱层）：为规避 2D/3D 标准 FNO 复数权重按 $k_{\max}^d d_v^2$ 急剧膨胀（原论文 FNO-3D 达 655.9 万参数），改用「距离维 1D 全带复数谱层 + 多普勒维 1D 非对称带通谱层」的轴向分解结构，仅在杂波凹口和目标多普勒带分配细粒度复数参数，贴近机载实时板卡算力预算。</li>
+        </ul>
+        <p style="margin: 6px 0;"><strong>对比基线与陷阱：</strong>拿 FNO 做雷达对比基线或模块改造时有五个硬坑必须避开：第一，严禁去掉局域旁路 $W$ 直接对窄点目标输出端使用低频截断（统一带宽 28 的目标在 $k_{\max}=12$ 时丢失 49.63% 能量且振铃触发 OS-CFAR 自掩蔽）；第二，严禁混淆复数两类错误：对完整复数回波施加实值共轭对称卷积核 $R(-k)=R^*(k)$ 会迫使正负多普勒增益对称从而在抑止偏移杂波时误杀对称真目标，而对同相/正交（I/Q）信号直接取实部丢弃正交支路则会折叠出等强虚假镜像鬼影；第三，在平稳线性高斯杂波下务必把单层线性频域维纳滤波纳入强基线对照，防止拿多层非线性网络在简单场景虚报增益；第四，重尾高频海尖峰能量占比超过约 20%~25% 时低频残差减法反而劣于经典 OS-CFAR，必须结合空域稳健统计门控；第五，标准 FFT 依赖均匀网格，参差脉冲重复间隔或稀疏阵列不可直接套用。</p>
+        <p style="margin: 6px 0 0;"><strong>最小验证实验：</strong>在一组 64×64 复数合成海杂波（含偏移零频的多普勒杂波脊 + 弱点目标）RD 图上，用 1 小时对比四种方法在同分辨率（64×64）和零样本补零加密网格（128×128）下的恒虚警检测率（固定虚警率 $10^{-3}$）：(1) 公平空洞 2D CNN 及降采样-谱插值 CNN；(2) 单层线性复数频域维纳杂波减法；(3) 2 层完整复数 FNO 残差杂波估计 + OS-CFAR；(4) 实值共轭对称核消融。再逐步注入 K 分布海尖峰验证性能反转临界点。</p>
+      </div>
+    </section>
+
+    <details class="fold-card">
+      <summary>05 展开查看：英文原文与中英对照翻译</summary>
+      <div style="margin-top: 10px;">
+        <p style="margin: 6px 0;"><strong>中文参考译文：</strong>经典神经网络的发展主要聚焦于学习有限维欧氏空间之间的映射。近期，这一范式被推广至学习函数空间之间映射的神经算子（Neural Operators）。对于偏微分方程（PDE），神经算子直接学习从任意函数参数依赖到方程解的映射，从而一次性学会整族 PDE 的求解算子，与每次只解单个方程实例的经典数值方法形成对照。本文通过直接在傅里叶空间中参数化积分核，提出了一种兼具表达能力与计算效率的新型神经算子架构。我们在 Burgers 方程、Darcy 渗流与 Navier-Stokes 方程上开展了系统实验：傅里叶神经算子是首个成功以零样本超分辨（zero-shot super-resolution）建模湍流的机器学习方法，相比传统 PDE 求解器速度提升最高可达三个数量级，同时在固定分辨率下也取得了优于既往数据驱动求解器的精度。</p>
+        <div class="en-quote"><strong>English Abstract:</strong><br />The classical development of neural networks has primarily focused on learning mappings between finite-dimensional Euclidean spaces. Recently, this has been generalized to neural operators that learn mappings between function spaces. For partial differential equations (PDEs), neural operators directly learn the mapping from any functional parametric dependence to the solution. Thus, they learn an entire family of PDEs, in contrast to classical methods which solve one instance of the equation. In this work, we formulate a new neural operator by parameterizing the integral kernel directly in Fourier space, allowing for an expressive and efficient architecture. We perform experiments on Burgers' equation, Darcy flow, and Navier-Stokes equation. The Fourier neural operator is the first ML-based method to successfully model turbulent flows with zero-shot super-resolution. It is up to three orders of magnitude faster compared to traditional PDE solvers. Additionally, it achieves superior accuracy compared to previous learning-based solvers under fixed resolution.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 1（Section 4 / 频域参数化与离散不变性）</strong>
+          <div class="en-quote">The Fourier layers are discretization-invariant because they can learn from and evaluate functions which are discretized in an arbitrary way. Since parameters are learned directly in Fourier space, resolving the functions in physical space simply amounts to projecting on the basis e^{2\pi i <x,k>} which are well-defined everywhere on R^d. This allows us to achieve zero-shot super-resolution as shown in Section 5.4.</div>
+          <p style="margin: 6px 0;">傅里叶层具备离散不变性，因为它们可以从任意离散化的函数数据中学习并在任意离散化网格上求值。由于参数直接学习在傅里叶空间中，将函数还原回物理空间本质上只是投影到在全空间 $\mathbb{R}^d$ 处处良定义的基函数 $e^{2\pi i \langle x, k \rangle}$ 上，这使得模型能够实现第 5.4 节所展示的零样本超分辨。</p>
+          <div style="font-size: 13px; color: var(--muted);">术语：Discretization-invariant（离散不变性）：模型精度与参数不随均匀采样网格疏密改变的性质 ｜ Zero-shot super-resolution（零样本超分辨）：在低分辨率网格训练后免微调直接推理更高分辨率网格</div>
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 2（Section 5.3 & 5.5 / 强湍流样本敏感性与非周期边界机制）</strong>
+          <div class="en-quote">For the configurations where the amount of data is insufficient (nu = 1e-4, N = 1000 and nu = 1e-5, N = 1000), all methods have > 15% error with FNO-2D achieving the lowest. ... Traditional Fourier methods work only with periodic boundary conditions. However, the Fourier neural operator does not have this limitation. This is due to the linear transform W (the bias term) which keeps the track of non-periodic boundary.</div>
+          <p style="margin: 6px 0;">在训练数据不足的配置下（$\nu = 10^{-4}, N = 1000$ 与 $\nu = 10^{-5}, N = 1000$），所有方法的误差均超过 15%，其中 FNO-2D 误差最低。……传统傅里叶谱方法仅适用于周期性边界条件，但傅里叶神经算子不受这一限制，原因在于局域线性变换 $W$（空间旁路项）持续追踪并保留了非周期边界信息。</p>
+          <div style="font-size: 13px; color: var(--muted);">术语：Viscosity $\nu$（粘性系数）：流体粘性越小，雷诺数越高、高频混沌涡旋越剧烈，建模难度陡增 ｜ Periodic boundary condition（周期边界条件）：默认信号左右首尾无缝相接的数学边界假设，雷达有限距离窗内通常不满足该假设</div>
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://arxiv.org/abs/2010.08895" target="_blank" rel="noopener">打开原文</a>
+           · <a href="https://arxiv.org/pdf/2010.08895.pdf" target="_blank" rel="noopener">PDF</a>
+        </p>
+      </div>
+    </details>
+    
+
+    <section class="card" id="sec-quick">
+      <h2>前沿速览（3 篇）</h2>
+      
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">分数阶傅里叶域 MIMO 采样与重建</span>
+          <span class="badge badge-gray">arXiv Preprint (32页, eess.SP)</span>
+          <span class="badge badge-gray">相关 4/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">灵活 MIMO 采样下的多带信号分数阶傅里叶域重建及误差与稳定性分析</div>
+        <p style="margin: 4px 0; font-size: 14.5px;">本文针对多输入多输出（MIMO）周期非均匀采样，在分数阶傅里叶变换（FrFT）域建立了一套统一的多带信号闭式重建框架。相比既往要求每个通道各自满足独立采样约束的 FrFT-MIMO 方案，作者推导出仅依赖全部输出通道总周期采样序列数的宽松完美重建条件，并给出频谱模型失配下的误差上界及受扰测量下的稳定性界（由等效混叠矩阵最小奇异值控制）。</p>
+        <div style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>线性调频（LFM）宽带雷达回波在恰当阶数的 FrFT 域天然呈现稀疏窄带冲激结构，本文的跨通道总速率宽松条件与奇异值稳定性界可直接指导宽带 MIMO 雷达欠采样接收机设计，并用来量化通道幅相误差带来的混叠放大风险。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.43445" target="_blank" rel="noopener">原文 (2612.43445)</a></div>
+      </div>
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">频率选择性信道非相干统计检测</span>
+          <span class="badge badge-gray">arXiv Preprint (26页, eess.SP)</span>
+          <span class="badge badge-gray">相关 3/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">噪声 OFDM：频率选择性信道下基于噪声方差调制的统计估计与最优非相干检测</div>
+        <p style="margin: 4px 0; font-size: 14.5px;">针对频率选择性多径信道下依赖噪声波形方差传信的混合功率难题，作者提出加入循环前缀与离散傅里叶变换的 Noise-OFDM 体制，将记忆信道解耦为并行平坦子载波。文章严格推导了精确可分离似然、信道功率响应可辨识性、费雪信息与结构化最大似然估计器（贴合克拉美罗界），并证明最优非相干检测器为谱加权能量检测器，同时给出了短块长度（T < L）下循环前缀开销劣于时域精确检测器的诚实边界。</p>
+        <div style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>其「频域解耦 + 谱加权能量最优非相干检测 + 信道估计误差二阶惩罚分析」的完整统计检验链条，可直接迁移至随机噪声波形雷达、非相干多频带能量积累检测及有限训练样本下的门限损失分析。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.45230" target="_blank" rel="noopener">原文 (2612.45230)</a></div>
+      </div>
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge">视觉 Transformer 频域高频瓶颈分析</span>
+          <span class="badge badge-gray">AAAI-27 (9页, 含开源代码)</span>
+          <span class="badge badge-gray">相关 3/5</span>
+        </div>
+        <div style="font-weight: 700; margin-bottom: 4px;">打破 SAM3 复杂场景分割的高频传递瓶颈：语义引导高频恢复框架（HFTR）</div>
+        <p style="margin: 4px 0; font-size: 14.5px;">这篇 AAAI-27 开源工作从频域剖析了 SAM3 在伪装与透明复杂目标上边缘模糊的成因，发现预训练编码器虽保留了高频边界线索，但在 SimpleFPN 各分支传递中出现严重不均（高频传递瓶颈），同时预训练视觉 Transformer 中存在高范数异常背景 Token，盲目做高频增强反而会放大无关背景杂波。作者据此设计了内外部双路语义引导净化与高频恢复模块，在抑制背景纹理噪声的同时显著提升复杂边界精度。</p>
+        <div style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>与今日精讲 FNO 揭示的高频截断问题形成呼应：雷达微弱小目标同样面临特征金字塔高频衰减与强杂波高范数误激活，本文的「先语义净化异常背景再回注浅层高频」思路可直接借鉴到视觉 Transformer 雷达小目标检测器改造中。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.33088" target="_blank" rel="noopener">原文 (2612.33088)</a></div>
+      </div>
+      
+      
+
+      <label class="check-row">
+        <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
+        <span>在当前浏览器本地标记本期已读（仅保存在本机，不上传服务器）</span>
+      </label>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="#sec-focus">摘要</a>
+    <a href="#sec-visual">仿真</a>
+    <a href="#sec-mechanics">原理</a>
+    <a href="#sec-audit">评估</a>
+    <a href="#sec-quick">速览</a>
+  </nav>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      document.querySelectorAll('.math-scroll').forEach(function (box) {
+        if (box.scrollWidth > box.clientWidth + 2) {
+          var hint = box.nextElementSibling;
+          if (hint && hint.classList.contains('scroll-hint')) {
+            hint.style.display = 'block';
+          }
+        }
+      });
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      if (!mermaidEls.length) return;
+      mermaidEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: mermaidEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function syncDemoThemes(theme) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        syncDemoThemes(cur);
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '日间' : '夜间';
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
+      syncDemoThemes(theme);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    window.toggleTheme = toggleTheme;
+    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+    const key = 'radar_digest_read_2026-12-30';
+    const cb = document.getElementById('localReadCheck');
+    if (localStorage.getItem(key) === '1') cb.checked = true;
+    function saveReadLocal() {
+      localStorage.setItem(key, cb.checked ? '1' : '0');
+    }
+  </script>
+</body>
+</html>
