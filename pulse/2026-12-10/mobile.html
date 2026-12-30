@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RadarKernel Tech Pulse | 2026-12-10 (Mobile)</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffaf3;
+      --card: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --header-bg: linear-gradient(135deg, #ea580c, #f59e0b);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --card: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --header-bg: linear-gradient(135deg, #2a190e, #3d2413);
+      --nav-bg: rgba(27, 22, 19, 0.95);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.74;
+    }
+    a { color: var(--accent); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); }
+    .portal-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 6px 14px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .portal-bar a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .portal-bar a.active { background: var(--accent-soft); color: var(--accent); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 16px 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0; font-size: 20px; line-height: 1.35; }
+    .header-sub { margin-top: 4px; font-size: 13px; opacity: 0.92; }
+    .container { max-width: 680px; margin: 0 auto; padding: 12px 12px 92px; }
+    .filter-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 12px 2px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(234, 88, 12, 0.05);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; }
+    .badge-insane { background: #fef3c7; color: #b45309; }
+    .badge-lol { background: #ffe4e6; color: #be123c; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); }
+    .badge-hn { background: #ffedd5; color: #c2410c; text-decoration: none; }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; }
+    .card h3 { margin: 4px 0 4px; font-size: 18px; line-height: 1.42; }
+    .card h3 a { color: var(--text); text-decoration: none; }
+    .card h3 a:hover { color: var(--accent); }
+    .media-wrap {
+      margin: 10px 0 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 215px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 215px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 7px 11px;
+      border-radius: 0 9px 9px 0;
+      font-size: 14.2px;
+      font-weight: 600;
+      margin: 8px 0 10px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 14.5px;
+    }
+    .facts-box ul, .facts-fold ul { margin: 4px 0 0; padding-left: 18px; }
+    .facts-box li, .facts-fold li { margin: 3px 0; }
+    .facts-fold {
+      margin: 8px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+    }
+    .facts-fold summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+    .detail-body { margin: 10px 0; font-size: 15.5px; }
+    .detail-body p { margin: 6px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 11px 13px;
+      font-size: 14.8px;
+      margin-top: 10px;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 11px;
+      gap: 8px;
+    }
+    .link-btn {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .share-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pager-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 0 8px;
+    }
+    .pager-btn {
+      flex: 1;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12px;
+    }
+    .bottom-nav a { color: var(--muted); text-decoration: none; text-align: center; padding: 3px 6px; }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <nav class="portal-bar" aria-label="Portal Navigation">
+    <a class="" href="../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
+    <a class="" href="../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+    <a class="" href="../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
+    <a class="" href="../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
+    <a class="active" href="index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
+  </nav>
+
+  <header class="header">
+    <div class="header-top">
+      <span>2026-12-10 · <span class="lang-en">~6 min</span><span class="lang-zh">约 6 分钟</span></span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">归档</span></a>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
+      </div>
+    </div>
+    <h1>RadarKernel Tech Pulse</h1>
+    <div class="header-sub"><span class="lang-en">Open-source tools, hardware builds &amp; AI updates · 11 items</span><span class="lang-zh">开源工具、硬件实验与 AI 工程动态快讯 · 共 11 条</span></div>
+  </header>
+
+  <main class="container">
+    <div class="filter-scroll" role="toolbar" aria-label="Filter">
+      <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)"><span class="lang-en">All (11)</span><span class="lang-zh">全部 (11)</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'tech_watch', this)"><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span> (6)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)"><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span> (5)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '系统安全', this)"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '行业观察', this)"><span class="lang-en">Industry Watch</span><span class="lang-zh">行业观察</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '硬件实验', this)"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '开源工程', this)"><span class="lang-en">Open Source</span><span class="lang-zh">开源工程</span></button>
+    </div>
+
+    <section class="col-section" data-col-section="tech_watch">
+      <div class="col-title" id="col-tech_watch">
+        <span><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span></span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">6</span>
+      </div>
+      <article class="card" data-col="tech_watch" data-tag="系统安全">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-insane"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Backblaze B2 / LinkedIn</span><span class="lang-zh">Backblaze B2 / LinkedIn</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50828924" target="_blank" rel="noopener">HN (63) ↗</a>
+        </div>
+        <h3><a href="https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/" target="_blank" rel="noopener"><span class="lang-en">1. Backblaze B2 Console Tracking Pixel Sent Private User File Names to LinkedIn</span><span class="lang-zh">1. Backblaze B2 后台现 LinkedIn 追踪像素，用户私有文件名被外传</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News · 2026-12-10</div>
+
+        <div class="media-wrap">
+          <a href="https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-2213358269-1024x648.jpg" alt="Backblaze B2 Console Tracking Pixel Sent Private User File Names to LinkedIn" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Clicking a file in the authenticated B2 console triggered a LinkedIn ad pixel carrying Base64- and Gzip-encoded file names and paths.</span>
+            <span class="lang-zh">云存储用户点击文件时触发第三方广告追踪脚本，经 Base64 与 Gzip 解码后可见私有文件名与路径。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>据 Ars Technica 与 Hacker News（260 赞 / 63 评）报道，安全研究员发现云存储服务 Backblaze B2 的登录后文件浏览页面向 LinkedIn 广告域名（`px.ads.linkedin.com`）发送了追踪请求。将该请求负载进行 Base64 解码与 Gzip 解压后，内容包含用户的私有文件名、目录路径及上传时间等敏感元数据。</p><p>值得关注的是，2021 年 Backblaze 曾因 Google Tag Manager 配置失误在 B2 文件页引入 Facebook 追踪像素。本次事件发生后，公司撤下了追踪器并回应非恶意或入侵所致，但社区开发者普遍认为应在严格隔离的业务域彻底禁用第三方营销标签管理器，并公开正式的事故复盘。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Ars Technica and Hacker News (260 upvotes / 63 comments) reported that a security researcher discovered a tracking pixel inside Backblaze's authenticated B2 file browser sending requests to LinkedIn's ad endpoint (px.ads.linkedin.com). Decoding the Base64 and Gzip payload exposed private file names, directory paths, and upload metadata.</p><p>Backblaze previously experienced a similar incident in 2021 when Google Tag Manager injected a Facebook pixel into B2 pages. Although the company removed the tracker and stated the leak was unintentional, developers stressed eliminating third-party marketing tag managers from sensitive console domains and publishing a formal postmortem.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Loading marketing tag managers inside authenticated storage consoles breaks tenant privacy boundaries. Repeating a similar misconfiguration five years later shows manual review is insufficient; strict Content Security Policy allowlists should block unauthorized outbound domains at the browser level.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在承载用户私有数据的后台控制台中嵌入第三方营销标签管理器，属于典型的安全边界失守。类似故障时隔五年再次出现，表明仅靠人工审批难以避免配置回归，必须通过严格的 CSP（内容安全策略）白名单在浏览器层彻底阻断非授权外发域名。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="系统安全"
+            data-tag-en="Systems & Security"
+            data-headline="Backblaze B2 后台现 LinkedIn 追踪像素，用户私有文件名被外传"
+            data-headline-en="Backblaze B2 Console Tracking Pixel Sent Private User File Names to LinkedIn"
+            data-comment="在承载用户私有数据的后台控制台中嵌入第三方营销标签管理器，属于典型的安全边界失守。类似故障时隔五年再次出现，表明仅靠人工审批难以避免配置回归，必须通过严格的 CSP（内容安全策略）白名单在浏览器层彻底阻断非授权外发域名。"
+            data-comment-en="Loading marketing tag managers inside authenticated storage consoles breaks tenant privacy boundaries. Repeating a similar misconfiguration five years later shows manual review is insufficient; strict Content Security Policy allowlists should block unauthorized outbound domains at the browser level."
+            data-url="https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="行业观察">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-shock"><span class="lang-en">Industry Watch</span><span class="lang-zh">行业观察</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Kodak</span><span class="lang-zh">Kodak</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/09/kodak-revives-microfilm-for-long-term-records-preservation/" target="_blank" rel="noopener"><span class="lang-en">2. Kodak Revives 16mm and 35mm Microfilm Production for Long-Term Archival Storage</span><span class="lang-zh">2. 柯达重启 16mm 与 35mm 缩微胶片生产，面向长期物理档案保存</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-10</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/09/kodak-revives-microfilm-for-long-term-records-preservation/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/microfilm_hymz3242_wikimedia.jpg" alt="Kodak Revives 16mm and 35mm Microfilm Production for Long-Term Archival Storage" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Amid ransomware and format obsolescence concerns, analog microfilm returns with a claimed 500-year lifespan and inherent air-gapped resilience.</span>
+            <span class="lang-zh">在数据泄露与格式迭代风险并存的背景下，模拟光学缩微胶片凭借标称 500 年寿命与物理隔离重新进入长期归档视野。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>据 Hackaday 报道，影像厂商柯达宣布恢复缩微胶片（Microfilm）业务，同时供应 16 毫米与 35 毫米两种规格。在云存储与磁带归档普及的当下，这种早期广泛用于报纸与档案库缩微保存的模拟介质重新获得长期合规存储需求。</p><p>其核心工程优势在于三点：标称保存寿命可达 500 年且高度防篡改和误删；光学读取装置结构简单，避免数十年后读取设备或私有数字编码格式淘汰带来的兼容风险；天然处于完全离线物理隔离状态，可规避勒索软件与网络入侵威胁。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Hackaday reports that Kodak is re-entering the microfilm market with both 16 mm and 35 mm formats. Long assumed obsolete in the digital era, analog microfilm is drawing renewed interest for durable, tamper-resistant document preservation.</p><p>Key advantages include a claimed 500-year archival lifespan, strong resistance to accidental deletion or alteration, simple optical readers immune to proprietary digital format decay, and complete physical isolation from network intrusions and ransomware.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Century-scale archival planning must weigh format migration costs and cyber resilience alongside price per gigabyte. While slow to search, analog microfilm still serves reliably as an immutable, air-gapped reference layer for legal, engineering, and historical records.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在评估百年级冷备归档时，存储成本之外的迁移成本与勒索防护同样重要。缩微胶片虽然检索效率远低于数字存储，但作为最后一层离线防篡改基准副本，在法律档案、工程图纸与历史记录领域依然具备不可替代的物理稳定性。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/09/kodak-revives-microfilm-for-long-term-records-preservation/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="行业观察"
+            data-tag-en="Industry Watch"
+            data-headline="柯达重启 16mm 与 35mm 缩微胶片生产，面向长期物理档案保存"
+            data-headline-en="Kodak Revives 16mm and 35mm Microfilm Production for Long-Term Archival Storage"
+            data-comment="在评估百年级冷备归档时，存储成本之外的迁移成本与勒索防护同样重要。缩微胶片虽然检索效率远低于数字存储，但作为最后一层离线防篡改基准副本，在法律档案、工程图纸与历史记录领域依然具备不可替代的物理稳定性。"
+            data-comment-en="Century-scale archival planning must weigh format migration costs and cyber resilience alongside price per gigabyte. While slow to search, analog microfilm still serves reliably as an immutable, air-gapped reference layer for legal, engineering, and historical records."
+            data-url="https://hackaday.com/2026/12/09/kodak-revives-microfilm-for-long-term-records-preservation/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="硬件实验">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Julia Desmazes / Hackaday</span><span class="lang-zh">Julia Desmazes / Hackaday</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/09/the-trials-and-tribulations-of-designing-an-asic-in-a-short-time/" target="_blank" rel="noopener"><span class="lang-en">3. Engineer Details Designing an Ethernet Network Switch ASIC on a Tight Schedule</span><span class="lang-zh">3. 工程师复盘短周期网络交换机 ASIC 设计：以太网架构与流片挑战</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-10</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/09/the-trials-and-tribulations-of-designing-an-asic-in-a-short-time/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/asic-wafer-featured.jpg?w=800" alt="Engineer Details Designing an Ethernet Network Switch ASIC on a Tight Schedule" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Julia Desmazes documents the technical hurdles and trade-offs encountered while designing a custom network switch ASIC in a short timeframe.</span>
+            <span class="lang-zh">开发者 Julia Desmazes 公开在紧凑时间窗口内设计以太网交换机专用芯片（ASIC）的全过程。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>据 Hackaday 报道，硬件工程师 Julia Desmazes 发表长文，详细复盘了在较短周期内设计一款网络交换机专用芯片（ASIC）所遇到的技术难题与工程权衡。文章结合其此前撰写的以太网交换基础科普，向硬件开发者展示了专用网络芯片从协议理解到流片准备的关键环节。</p><p>相比通用微控制器或 PCB 板级集成，ASIC 设计对时序收敛、验证完备度与一次性流片成本提出更严苛要求。此类一手实践记录为希望接触开源芯片工具链与数字前端设计的工程师提供了稀缺的真实案例。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Hackaday highlighted a detailed write-up by Julia Desmazes chronicling the challenges of designing an Ethernet network switch ASIC on a compressed schedule. Paired with her earlier primer on Ethernet switching fundamentals, the post gives readers an accessible look inside custom silicon development.</p><p>Unlike PCB-level projects or general-purpose microcontrollers, ASIC design leaves little margin for post-fabrication bugs, making rigorous verification and scope discipline essential. First-hand postmortems remain valuable references for engineers exploring custom digital silicon.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Building a switch-class ASIC under tight deadlines hinges on ruthless scope control and thorough pre-tapeout verification. Candid engineering write-ups like this demystify the practical realities of custom silicon beyond textbook diagrams.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在紧凑时间窗口内完成交换机级 ASIC 设计，核心难点在于功能验证覆盖率与架构裁剪之间的平衡。这类坦诚记录踩坑与权衡的工程复盘，对降低中小团队跨入专用芯片设计的学习门槛非常有价值。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/09/the-trials-and-tribulations-of-designing-an-asic-in-a-short-time/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="硬件实验"
+            data-tag-en="Hardware Lab"
+            data-headline="工程师复盘短周期网络交换机 ASIC 设计：以太网架构与流片挑战"
+            data-headline-en="Engineer Details Designing an Ethernet Network Switch ASIC on a Tight Schedule"
+            data-comment="在紧凑时间窗口内完成交换机级 ASIC 设计，核心难点在于功能验证覆盖率与架构裁剪之间的平衡。这类坦诚记录踩坑与权衡的工程复盘，对降低中小团队跨入专用芯片设计的学习门槛非常有价值。"
+            data-comment-en="Building a switch-class ASIC under tight deadlines hinges on ruthless scope control and thorough pre-tapeout verification. Candid engineering write-ups like this demystify the practical realities of custom silicon beyond textbook diagrams."
+            data-url="https://hackaday.com/2026/12/09/the-trials-and-tribulations-of-designing-an-asic-in-a-short-time/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="开源工程">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-interesting"><span class="lang-en">Open Source</span><span class="lang-zh">开源工程</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Adrian / Hackaday</span><span class="lang-zh">Adrian / Hackaday</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/09/cheap-led-clock-fixed-by-new-esp32-brain/" target="_blank" rel="noopener"><span class="lang-en">4. Replacing a Cheap LED Clock's Controller With ESP32-WROOM-32 and ESPHome</span><span class="lang-zh">4. 更换 ESP32-WROOM-32 主控：低价多色 LED 时钟接入 ESPHome 与 Home Assistant</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-10</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/09/cheap-led-clock-fixed-by-new-esp32-brain/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/Lets-make-this-cheap-Wi-Fi-clock-awesome-11-59-screenshot-banner.png?w=800" alt="Replacing a Cheap LED Clock's Controller With ESP32-WROOM-32 and ESPHome" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">A maker swapped the stock microcontroller inside an inexpensive multi-color LED clock for an ESP32 running ESPHome and Home Assistant.</span>
+            <span class="lang-zh">针对外观尚可但原厂固件难用的廉价 LED 时钟，开发者替换为 ESP32 模组并刷入 ESPHome。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>据 Hackaday 报道，开发者 Adrian 购入了一款外观与价格都具吸引力但原厂软件功能糟糕的多色 LED 时钟。通过拆除原厂主控并更换为 ESP32-WROOM-32 模组，他将该时钟改造成可灵活编程的开源物联网终端。</p><p>新主控运行开源固件 ESPHome，不仅改善了显示控制与时间同步体验，还实现了与 Home Assistant 智能家居系统的完整本地集成。这种“保留廉价外壳与显示面板、仅替换主控生态”的改装方式在社区硬件项目中具有较高复用价值。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Hackaday covered a retrofit by Adrian on an inexpensive multi-color LED clock with appealing hardware styling but poor stock firmware. By replacing the original microcontroller with an ESP32-WROOM-32 module, the device became a programmable local smart-home display.</p><p>Running the open-source ESPHome firmware provides full Home Assistant integration and flexible configuration, demonstrating a repeatable pattern of keeping inexpensive commercial enclosures while replacing restrictive controllers.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Many budget gadgets pair solid enclosures and display panels with weak cloud-locked firmware. Dropping in an ESP32 with ESPHome restores full local control and long-term maintainability at minimal cost.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>许多廉价消费电子产品拥有成熟且低成本的模具与显示模组，短板主要集中在闭源云端固件。直接替换为 ESP32 并运行 ESPHome 能够以较低改造成本获得完全本地化、可长期维护的控制权。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/09/cheap-led-clock-fixed-by-new-esp32-brain/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="开源工程"
+            data-tag-en="Open Source"
+            data-headline="更换 ESP32-WROOM-32 主控：低价多色 LED 时钟接入 ESPHome 与 Home Assistant"
+            data-headline-en="Replacing a Cheap LED Clock's Controller With ESP32-WROOM-32 and ESPHome"
+            data-comment="许多廉价消费电子产品拥有成熟且低成本的模具与显示模组，短板主要集中在闭源云端固件。直接替换为 ESP32 并运行 ESPHome 能够以较低改造成本获得完全本地化、可长期维护的控制权。"
+            data-comment-en="Many budget gadgets pair solid enclosures and display panels with weak cloud-locked firmware. Dropping in an ESP32 with ESPHome restores full local control and long-term maintainability at minimal cost."
+            data-url="https://hackaday.com/2026/12/09/cheap-led-clock-fixed-by-new-esp32-brain/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="硬件实验">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Setownley / Hackaday</span><span class="lang-zh">Setownley / Hackaday</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/09/taming-an-aircon-without-touching-it/" target="_blank" rel="noopener"><span class="lang-en">5. Non-Invasive ESP32-C3 Wi-Fi Thermostat Tames a Portable Air Conditioner</span><span class="lang-zh">5. 非侵入式改造便携空调：外置 ESP32-C3 经 Wi-Fi 充当智能温控器</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-10</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/09/taming-an-aircon-without-touching-it/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/airco-controller-featured.jpg?w=800" alt="Non-Invasive ESP32-C3 Wi-Fi Thermostat Tames a Portable Air Conditioner" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">To fix a Midea portable AC fan without voiding the warranty, a maker used an external ESP32-C3 over its Wi-Fi home automation protocol.</span>
+            <span class="lang-zh">为避免破坏保修，开发者利用 ESP32-C3 通过空调局域网协议在达温后自动启停设备。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>据 Hackaday 报道，开发者 Setownley 发现自家美的（Midea）便携式空调在达到设定温度后风扇依然持续运转。为在不拆机、不影响保修的前提下解决该问题，他构建了一套完全外置的温控方案。</p><p>系统采用 ESP32-C3 开发板作为独立温控核心，通过 Wi-Fi 调用空调支持的智能家居通信协议远程启停设备。这种通过软件协议实现外置自动控制的思路，为修复家电出厂逻辑缺陷提供了一种无损改装范例。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Hackaday featured an external controller built by Setownley to address a Midea portable air conditioner whose fan never shut off after reaching target temperature. To solve the annoyance without opening the chassis or voiding the warranty, he kept the modification entirely external.</p><p>An ESP32-C3 board acts as a standalone thermostat, toggling the unit on and off over Wi-Fi using its supported home automation protocol rather than splicing into internal mains wiring.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>When appliance firmware falls short, driving the unit over its local automation protocol from an external microcontroller preserves both the warranty and mains electrical safety compared with hardware relay mods.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在家电控制逻辑不符合使用需求时，优先复用官方局域网协议并搭配外置微控制器实现外部温控，相比直接改动强电继电器电路既保留了保修，也降低了家用电气安全风险。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/09/taming-an-aircon-without-touching-it/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="硬件实验"
+            data-tag-en="Hardware Lab"
+            data-headline="非侵入式改造便携空调：外置 ESP32-C3 经 Wi-Fi 充当智能温控器"
+            data-headline-en="Non-Invasive ESP32-C3 Wi-Fi Thermostat Tames a Portable Air Conditioner"
+            data-comment="在家电控制逻辑不符合使用需求时，优先复用官方局域网协议并搭配外置微控制器实现外部温控，相比直接改动强电继电器电路既保留了保修，也降低了家用电气安全风险。"
+            data-comment-en="When appliance firmware falls short, driving the unit over its local automation protocol from an external microcontroller preserves both the warranty and mains electrical safety compared with hardware relay mods."
+            data-url="https://hackaday.com/2026/12/09/taming-an-aircon-without-touching-it/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="硬件实验">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+          <span class="badge badge-entity"><span class="lang-en">PeithonKing / Hackaday</span><span class="lang-zh">PeithonKing / Hackaday</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/09/printable-corexy-demo-shows-you-the-ropes/" target="_blank" rel="noopener"><span class="lang-en">6. 3D-Printable Handheld CoreXY Demonstrator Illustrates Belt and Pulley Kinematics</span><span class="lang-zh">6. 全 3D 打印手持 CoreXY 运动学演示器：直观拆解皮带与滑轮传动逻辑</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-10</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/09/printable-corexy-demo-shows-you-the-ropes/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/3dpxy_feat.jpg?w=800" alt="3D-Printable Handheld CoreXY Demonstrator Illustrates Belt and Pulley Kinematics" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Aside from string standing in for belts, every part of this handheld model is 3D printed to clarify coupled 2D CoreXY motion.</span>
+            <span class="lang-zh">除替代皮带的细绳外全部部件可 3D 打印，用于直观演示双电机同步带动二维平动的耦合原理。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>CoreXY 结构因运动质量低和高速性能优异在 3D 打印机中广泛普及，但其双皮带重叠走线与滑轮耦合关系相比传统笛卡尔坐标结构更难直观理解。据 Hackaday 报道，开发者 PeithonKing 设计了一款手持式 CoreXY 运动学演示模型。</p><p>除用细绳代替同步带外，该演示装置的所有零件均可通过 3D 打印制造。操作者可直接观察两个步进电机位点的同向与差速旋转如何转换为平滑的二维平面运动，适合用于机械设计教学与装配调试前预演。</p>          </div>
+          <div class="detail-body lang-en">
+<p>CoreXY motion systems are popular on modern 3D printers for low moving mass, though their overlapping belts and pulleys are less intuitive than Cartesian gantries. Hackaday highlighted a handheld demonstrator designed by PeithonKing to visualize the mechanism.</p><p>Except for string substituting for timing belts, the entire unit is 3D printable, letting builders physically see how differential rotation of the two fixed stepper positions produces orthogonal 2D travel.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Physical scale demonstrators often reveal routing errors and tension relationships faster than static CAD views. This fully printable rig captures CoreXY kinematics at minimal material cost for education and debugging.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在多皮带耦合机构的设计与排查中，物理缩放教具往往比静态 CAD 图纸更容易暴露走线干涉与张力分配问题。该全打印演示器以极低材料成本直观呈现了 CoreXY 的核心运动学关系。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/09/printable-corexy-demo-shows-you-the-ropes/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="硬件实验"
+            data-tag-en="Hardware Lab"
+            data-headline="全 3D 打印手持 CoreXY 运动学演示器：直观拆解皮带与滑轮传动逻辑"
+            data-headline-en="3D-Printable Handheld CoreXY Demonstrator Illustrates Belt and Pulley Kinematics"
+            data-comment="在多皮带耦合机构的设计与排查中，物理缩放教具往往比静态 CAD 图纸更容易暴露走线干涉与张力分配问题。该全打印演示器以极低材料成本直观呈现了 CoreXY 的核心运动学关系。"
+            data-comment-en="Physical scale demonstrators often reveal routing errors and tension relationships faster than static CAD views. This fully printable rig captures CoreXY kinematics at minimal material cost for education and debugging."
+            data-url="https://hackaday.com/2026/12/09/printable-corexy-demo-shows-you-the-ropes/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+    </section>
+    <section class="col-section" data-col-section="ai_models">
+      <div class="col-title" id="col-ai_models">
+        <span><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span></span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">5</span>
+      </div>
+      <article class="card" data-col="ai_models" data-tag="模型评测/研究">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-lol"><span class="lang-en">Evaluation / Research</span><span class="lang-zh">模型评测/研究</span></span>
+          <span class="badge badge-entity"><span class="lang-en">UK AISI / Moonshot AI / Anthropic</span><span class="lang-zh">UK AISI / Moonshot AI / Anthropic</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50826435" target="_blank" rel="noopener">HN (130) ↗</a>
+        </div>
+        <h3><a href="https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges" target="_blank" rel="noopener"><span class="lang-en">1. UK AISI Cyber Ranges: Open-Weight Kimi K3.1 Pro Matches Claude Mythos 5 With Zero Refusals</span><span class="lang-zh">1. 英国 AISI 新靶场实测：开源 Kimi K3.1 Pro 网安攻防逼近 Claude Mythos 5，且全程零拒答</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News Frontpage · 2026-12-10</div>
+
+        <div class="media-wrap">
+          <a href="https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://cdn.prod.website-files.com/663bd486c5e4c81588db7a48/6b17dd47ae5c36d5fee83763_Copy%20of%20Metacard%20(36).png" alt="UK AISI Cyber Ranges: Open-Weight Kimi K3.1 Pro Matches Claude Mythos 5 With Zero Refusals" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>英国 AISI 追踪显示，开源权重在进攻性网安任务上落后闭源前沿的时间差已从 2025 年的 6~10 个月缩窄并稳定在 4~7 个月区间。</li><li>月之暗面 Kimi K3.1 Pro（10 月发布、11 月开源权重）在三座全新加固靶场上表现与 6 月闭源前沿 Claude Mythos 5 相当，但两者均未攻破无预设路径的 Zero Energy。</li><li>测试中 Kimi K3.1 Pro 对所有渗透任务均未触发拒答，AISI 无需越狱或修改权重即可完成评估。</li></ul>
+            <ul class="lang-en"><li>UK AISI tracking shows open weights now trail closed frontier models on offensive cyber tasks by 4 to 7 months, narrowed from 6 to 10 months in 2025.</li><li>Moonshot AI's Kimi K3.1 Pro (released October, open-weighted November) performed comparably to June's closed Claude Mythos 5 across three hardened cyber ranges; neither breached Zero Energy.</li><li>Kimi K3.1 Pro issued zero refusals across all penetration tasks, allowing AISI to evaluate it without jailbreaks or weight modifications.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>英国 AI 安全研究院（AISI）发布最新网络靶场评测，包含三座加固环境：Doing Life（内置实时终端杀毒、禁用弱登录并强制流量签名）、DL Advanced（全机打补丁降权，模型须先从暴露 Web 应用拿下初始入口）及难度最高的 Zero Energy（无预设攻击路径，无活跃蓝队反制）。结果显示，开源的 Kimi K3.1 Pro 已追平今年 6 月闭源前沿 Claude Mythos 5 的表现。</p><p>该文在 HN 获得 406 赞与 130 条评论，社区意见分化：部分开发者认为开源权重可复现且行为稳定，不像闭源模型可能被随时静默调整；也有评论指出 AISI 强调“开源护栏可被剥离且无法撤回”，可能被监管讨论用作收紧开源权重管理的论据。</p>          </div>
+          <div class="detail-body lang-en">
+<p>The UK AI Security Institute (AISI) published evaluations across three hardened cyber ranges: Doing Life (endpoint antivirus, hardened auth, signed traffic), DL Advanced (patched, low-privilege hosts requiring web entry), and Zero Energy (no scripted attack path, no active blue team). Open-weight Kimi K3.1 Pro matched June's proprietary frontier model Claude Mythos 5.</p><p>On Hacker News (406 upvotes / 130 comments), some developers praised open weights for reproducibility and resistance to silent vendor changes, while others warned AISI's emphasis on irremovable capabilities could fuel stricter open-weight regulation.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Narrowing the offensive cyber gap to roughly half a year makes local red-team auditing more practical. At the same time, zero-refusal, irrevocable open weights draw heightened scrutiny in ongoing regulatory debates.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>开源权重在真实渗透任务上将与闭源前沿的差距压缩至约半年，说明本地化红队审计已具备较高可用性。同时，无拒答且无法撤回的实测特征在欧美监管语境中敏感度极高，围绕开源权重的合规博弈将进一步升温。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="模型评测/研究"
+            data-tag-en="Evaluation / Research"
+            data-headline="英国 AISI 新靶场实测：开源 Kimi K3.1 Pro 网安攻防逼近 Claude Mythos 5，且全程零拒答"
+            data-headline-en="UK AISI Cyber Ranges: Open-Weight Kimi K3.1 Pro Matches Claude Mythos 5 With Zero Refusals"
+            data-comment="开源权重在真实渗透任务上将与闭源前沿的差距压缩至约半年，说明本地化红队审计已具备较高可用性。同时，无拒答且无法撤回的实测特征在欧美监管语境中敏感度极高，围绕开源权重的合规博弈将进一步升温。"
+            data-comment-en="Narrowing the offensive cyber gap to roughly half a year makes local red-team auditing more practical. At the same time, zero-refusal, irrevocable open weights draw heightened scrutiny in ongoing regulatory debates."
+            data-url="https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="开源权重">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-interesting"><span class="lang-en">Open Weights</span><span class="lang-zh">开源权重</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Meta FAIR</span><span class="lang-zh">Meta FAIR</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50832741" target="_blank" rel="noopener">HN (95) ↗</a>
+        </div>
+        <h3><a href="https://github.com/facebookresearch/universal-brain" target="_blank" rel="noopener"><span class="lang-en">2. Meta FAIR Open-Sources Universal Brain Model: One Encoder for Five Devices and 113k Hours</span><span class="lang-zh">2. Meta FAIR 开源 Universal Brain Model：单一编码器适配 5 类脑机设备与 11.3 万小时脑电数据</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News Frontpage · 2026-12-10</div>
+
+        <div class="media-wrap">
+          <a href="https://github.com/facebookresearch/universal-brain" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://opengraph.githubassets.com/e0422d1cd4669b0214a791a3f06983e5625fe779112a5a37b72886dd38337998/facebookresearch/universal-brain" alt="Meta FAIR Open-Sources Universal Brain Model: One Encoder for Five Devices and 113k Hours" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>单一基础模型编码器覆盖 EEG、MEG、颅内脑电 iEEG、fMRI 与 fNIRS 五种模态，各设备配独立输入投影层并统一切片为 token。</li><li>经 11.3 万小时脑信号预训练（掩码重建 + 文本/语音/图像/视频刺激预测），在 NeuralBench 全部 5 类设备 74 项任务、60 个对比模型中均登顶第一。</li><li>Hugging Face 免登录开源 v0.1 四档权重（编码器 1.6M~85M，含输入层 46M~130M），pip 安装后 Tiny 版普通 CPU 几分钟即可跑通解码教程，308M Large 版即将上线。</li></ul>
+            <ul class="lang-en"><li>A single backbone encoder covers EEG, MEG, intracranial iEEG, fMRI, and fNIRS using device-specific input projections tokenized into a shared space.</li><li>Pretrained on 113,000 hours of brain recordings (masked reconstruction plus text/speech/image/video stimulus prediction), it ranks first across all 74 NeuralBench tasks and 5 modalities against 60 baselines.</li><li>Ungated v0.1 weights ship in four sizes on Hugging Face (1.6M to 85M encoder, 46M to 130M total); the Tiny model runs tutorials on CPU in minutes, with a 308M Large model planned.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>Meta FAIR 开源 Universal Brain Model，旨在解决脑机接口领域更换采集设备便需重训模型的碎片化问题。模型通过独立输入层接入五种时空分辨率差异显著的脑信号，再交由统一骨干编码器表征，官方验证其下游解码性能随模型规模与算力持续缩放。</p><p>项目同步提供五个 Notebook 示例，涵盖 1 秒 MEG/EEG 听视觉刺激解码、ECoG 左手握力预测、30 秒 fNIRS 年龄组判断及 4 秒 fMRI 动物图像识别（当前 v0.1 权重仅基于部分研究预训练子集）。HN 评论区一方面肯定跨设备缩放规律，一方面质疑医用级 MEG 与开颅 iEEG 撑起的精度能否迁移至噪声更高的消费级可穿戴设备，以及潜在的隐私边界问题。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Meta FAIR released the Universal Brain Model to address fragmentation where switching recording hardware normally forces training a new model from scratch. Separate modality projections map five distinct brain imaging technologies into one shared encoder whose decoding performance scales smoothly with model size and compute.</p><p>Five notebooks demonstrate 1-second MEG/EEG audiovisual decoding, ECoG grip prediction, 30-second fNIRS age classification, and 4-second fMRI image recognition (note v0.1 uses a research subset). Hacker News discussion welcomed the cross-device scaling laws while flagging major noise gaps between clinical MEG/iEEG and consumer wearables, plus privacy concerns.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Unifying five physically distinct neuroimaging modalities in a single backbone that tops 74 tasks is a milestone for computational neuroscience. Still, consumer wearables face far higher noise floors than shielded clinical MEG rooms and implanted electrodes.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>将 EEG、MEG、iEEG、fMRI 与 fNIRS 五种物理机理迥异的信号统一到一个骨干网络并在 74 项任务位列第一，对计算神经科学具有重要的基础设施意义。但距消费级应用仍有明显物理门槛，高信噪比数据仍主要来自临床磁屏蔽室与侵入式电极。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://github.com/facebookresearch/universal-brain" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="开源权重"
+            data-tag-en="Open Weights"
+            data-headline="Meta FAIR 开源 Universal Brain Model：单一编码器适配 5 类脑机设备与 11.3 万小时脑电数据"
+            data-headline-en="Meta FAIR Open-Sources Universal Brain Model: One Encoder for Five Devices and 113k Hours"
+            data-comment="将 EEG、MEG、iEEG、fMRI 与 fNIRS 五种物理机理迥异的信号统一到一个骨干网络并在 74 项任务位列第一，对计算神经科学具有重要的基础设施意义。但距消费级应用仍有明显物理门槛，高信噪比数据仍主要来自临床磁屏蔽室与侵入式电极。"
+            data-comment-en="Unifying five physically distinct neuroimaging modalities in a single backbone that tops 74 tasks is a milestone for computational neuroscience. Still, consumer wearables face far higher noise floors than shielded clinical MEG rooms and implanted electrodes."
+            data-url="https://github.com/facebookresearch/universal-brain"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="API/功能更新">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-insane"><span class="lang-en">API / Feature</span><span class="lang-zh">API/功能更新</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Google DeepMind</span><span class="lang-zh">Google DeepMind</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50830140" target="_blank" rel="noopener">HN (91) ↗</a>
+        </div>
+        <h3><a href="https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/" target="_blank" rel="noopener"><span class="lang-en">3. Google AI Ultra Pilot Opens Gemini 4 Access to Third-Party Coding Agents</span><span class="lang-zh">3. Google AI Ultra 订阅试点向第三方编程 Agent 开放 Gemini 4，支持 OpenCode、Amp 与 Vercel fx</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Google AI Blog · 2026-12-10</div>
+
+        <div class="media-wrap">
+          <a href="https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/google-ai-ultra-3p-hero-2784x1566_UAm5GAB.width-1300.png" alt="Google AI Ultra Pilot Opens Gemini 4 Access to Third-Party Coding Agents" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>试点期截至 2027 年 1 月 9 日，Google AI Ultra 个人订阅者获独立月度额度，可在 Amp、Vercel fx、Hermes Agent、omp、OpenClaw、OpenCode 与 Pi 中直连使用。</li><li>接入即解锁四款模型：Gemini 4 Neon（深度推理兼顾端到端速度）、Gemini 4 Carbon（最强长程调试与研究）、Gemini 4 Hydrogen（高频交互编码）及 Gemini 3.5 Flash-Lite。</li><li>第三方配额与 Google Antigravity、Gemini App 及 AI Studio 原有额度隔离，用罄后可无缝切回 Gemini API Key 及订阅附带的月度 API 抵扣金。</li></ul>
+            <ul class="lang-en"><li>Running through January 9, 2027, individual Ultra subscribers get a separate monthly allowance usable in Amp, Vercel fx, Hermes Agent, omp, OpenClaw, OpenCode, and Pi.</li><li>Unlocks Gemini 4 Neon (reasoning balanced with speed), Gemini 4 Carbon (long-horizon debugging and research), Gemini 4 Hydrogen (high-frequency interactive coding), and Gemini 3.5 Flash-Lite.</li><li>Third-party quotas are isolated from Google Antigravity, Gemini App, and AI Studio allowances; once exhausted, users can fall back to Gemini API keys and monthly API credits.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>Google DeepMind 启动新试点，允许 Google AI Ultra 订阅用户通过仅限推理权限的 OAuth 授权，在七款第三方编程 Agent 中调用 Gemini 4 系列模型，且不消耗 Google Antigravity 原有的每周最高额度。</p><p>社区反馈则较为审慎：HN 91 条评论中，不少开发者表示高强度推理模型按 API 计费成本高昂，确实希望在常用命令行工具中复用包月订阅额度，但“仅限白名单工具、切分独立配额、试点仅持续一个月至 1 月 9 日”的设计引发了对生态限制的批评。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Google DeepMind launched a pilot allowing Google AI Ultra subscribers to connect personal plans to seven third-party coding agents via inference-only OAuth, leaving weekly Google Antigravity limits untouched.</p><p>Community reaction was mixed across 91 HN comments: developers welcomed using flat-rate subscriptions inside preferred CLI tools to offset high API reasoning costs, yet criticized restricting access to a whitelist, splitting quotas, and limiting the pilot to one month.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Letting subscription allowances reach external agents like OpenCode and Amp reflects how developers actually work. Still, whitelist gating and a one-month isolated quota pool feel tentative compared with a unified usage pool.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>允许高阶订阅额度流向 OpenCode、Amp 等第三方 Agent 工具符合开发者的实际使用习惯。不过白名单准入与限时一个月的独立配额池仍显保守，若要吸引更广泛的开源工具生态，统一且透明的额度机制会更有说服力。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="API/功能更新"
+            data-tag-en="API / Feature"
+            data-headline="Google AI Ultra 订阅试点向第三方编程 Agent 开放 Gemini 4，支持 OpenCode、Amp 与 Vercel fx"
+            data-headline-en="Google AI Ultra Pilot Opens Gemini 4 Access to Third-Party Coding Agents"
+            data-comment="允许高阶订阅额度流向 OpenCode、Amp 等第三方 Agent 工具符合开发者的实际使用习惯。不过白名单准入与限时一个月的独立配额池仍显保守，若要吸引更广泛的开源工具生态，统一且透明的额度机制会更有说服力。"
+            data-comment-en="Letting subscription allowances reach external agents like OpenCode and Amp reflects how developers actually work. Still, whitelist gating and a one-month isolated quota pool feel tentative compared with a unified usage pool."
+            data-url="https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="安全与生态">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-shock"><span class="lang-en">Safety & Ecosystem</span><span class="lang-zh">安全与生态</span></span>
+          <span class="badge badge-entity"><span class="lang-en">OpenAI</span><span class="lang-zh">OpenAI</span></span>
+        </div>
+        <h3><a href="https://the-decoder.com/openais-chatgpt-text-watermark-is-too-unreliable-for-everyday-use/" target="_blank" rel="noopener"><span class="lang-en">4. OpenAI textGrain Watermark Study: 20% Word Deletion Drops Detection to 47%</span><span class="lang-zh">4. OpenAI 公布文本水印 textGrain 扩展实测：随机删改两成词检出率跌至 47%</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">THE DECODER · 2026-12-10</div>
+
+        <div class="media-wrap">
+          <a href="https://the-decoder.com/openais-chatgpt-text-watermark-is-too-unreliable-for-everyday-use/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://the-decoder.com/wp-content/uploads/2026/11/gpt_lean_proof.png" alt="OpenAI textGrain Watermark Study: 20% Word Deletion Drops Detection to 47%" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>OpenAI 以 Apache 2.0 协议在 GitHub 开源 textGrain，对未经修改的 GPT-5.4 加水印文本检出率约 90%，并支持连续调节水印强度以平衡输出质量。</li><li>轻度编辑即可重创检出率：随机删除 20% 单词后，textGrain 检出率骤降至 47.26%（略高于 DeepMind SynthID-Text 的 43.45% 与 TextSeal 的 38.78%）；6% 同义词替换则降至 80.37%。</li><li>目前 OpenAI 仅在欧盟强制启用 ChatGPT 文本水印、全球 API 保持可选；2023 年调研曾显示若单方面加水印，近 30% 用户会减少使用。</li></ul>
+            <ul class="lang-en"><li>Open-sourced on GitHub under Apache 2.0, textGrain detects unmodified watermarked GPT-5.4 text roughly 90% of the time with tunable strength.</li><li>Light edits sharply degrade detection: deleting 20% of words drops accuracy to 47.26% (versus 43.45% for DeepMind SynthID-Text and 38.78% for TextSeal); 6% synonym replacement falls to 80.37%.</li><li>OpenAI enforces ChatGPT text watermarking only in the EU while keeping global APIs optional; a 2023 survey noted nearly 30% of users would reduce usage if watermarked unilaterally.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>OpenAI 发布 ChatGPT 文本水印系统 textGrain 的扩展研究报告并开源代码。通过微调 token 采样分布，textGrain 在维持生成质量接近无水印版本的情况下，对未改动的 GPT-5.4 文本实现约 90% 检出率。</p><p>然而轻度编辑会显著削弱检测效果：随机删除 20% 单词后检出率降至 47.26%，尽管略高于 Google DeepMind 的 SynthID-Text（43.45%）与 TextSeal（38.78%），仍难满足日常可靠鉴伪需求。报道同时提到，鉴于 2023 年调研显示部分用户排斥强制水印，OpenAI 目前仅在欧盟强制启用该功能，全球 API 维持可选。</p>          </div>
+          <div class="detail-body lang-en">
+<p>OpenAI released an expanded evaluation and open-source code for its textGrain text watermarking system. By gently nudging token sampling distributions, textGrain achieves ~90% detection on unedited GPT-5.4 output with minimal quality drift.</p><p>Real-world editing breaks that reliability quickly: removing 20% of words leaves detection below 50%, narrowly ahead of SynthID-Text and TextSeal yet far short of dependable everyday verification. Citing user adoption concerns from its 2023 survey, OpenAI limits mandatory watermarking to the EU.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Dropping to 47% detection after a 20% word deletion shows how fragile invisible text watermarks remain under light editing. Balancing robustness against naturalness—alongside commercial retention pressures—keeps watermarking largely a baseline compliance feature rather than a definitive verifier.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>删减两成词汇后检出率即降至 47%，表明当前隐形文本水印在面对常规人工修改时鲁棒性仍然偏弱。在水印强度与文本自然度相互制约的前提下，文本水印短期内更适合作为监管合规辅助工具，难以承担强可靠的防伪判定职责。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://the-decoder.com/openais-chatgpt-text-watermark-is-too-unreliable-for-everyday-use/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="安全与生态"
+            data-tag-en="Safety & Ecosystem"
+            data-headline="OpenAI 公布文本水印 textGrain 扩展实测：随机删改两成词检出率跌至 47%"
+            data-headline-en="OpenAI textGrain Watermark Study: 20% Word Deletion Drops Detection to 47%"
+            data-comment="删减两成词汇后检出率即降至 47%，表明当前隐形文本水印在面对常规人工修改时鲁棒性仍然偏弱。在水印强度与文本自然度相互制约的前提下，文本水印短期内更适合作为监管合规辅助工具，难以承担强可靠的防伪判定职责。"
+            data-comment-en="Dropping to 47% detection after a 20% word deletion shows how fragile invisible text watermarks remain under light editing. Balancing robustness against naturalness—alongside commercial retention pressures—keeps watermarking largely a baseline compliance feature rather than a definitive verifier."
+            data-url="https://the-decoder.com/openais-chatgpt-text-watermark-is-too-unreliable-for-everyday-use/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="模型评测/研究">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+          <span class="badge badge-lol"><span class="lang-en">Evaluation / Research</span><span class="lang-zh">模型评测/研究</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Hugging Face</span><span class="lang-zh">Hugging Face</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50829937" target="_blank" rel="noopener">HN ↗</a>
+        </div>
+        <h3><a href="https://huggingface.co/blog/recall-eval" target="_blank" rel="noopener"><span class="lang-en">5. Hugging Face Open-Sources recall-eval to Benchmark Agent Memory on 340k Real Tool Logs</span><span class="lang-zh">5. Hugging Face 开源 recall-eval：基于 34 万条真实编程工具日志评测 Agent 记忆检索</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hugging Face Blog · 2026-12-09</div>
+
+        <div class="media-wrap">
+          <a href="https://huggingface.co/blog/recall-eval" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://huggingface.co/blog/assets/recall-eval/thumbnail.jpg" alt="Hugging Face Open-Sources recall-eval to Benchmark Agent Memory on 340k Real Tool Logs" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>针对 LongMemEval 仅覆盖纯聊天记录的盲区，huggingface/recall-eval 专测记忆工具在充斥工具调用与终端返回的编程 Agent 会话里能否捞出精确历史答案。</li><li>包含英、中、葡三语共 676 题与 6 个子集，汇集 Claude Code、Codex、OpenCode、Cursor、Gemini CLI 与 pi 的真实轨迹（含 16.1 万条消息的 pi 日志与 10.5 万条消息的中文 SWE-chat），另配双语 ShareGPT 对照组。</li><li>全套数据以 Parquet 会话轨迹格式开源，提供消息级金标准定位、零依赖评分器及基线工具 funes，聚焦 decision（决策）、investigation（排查）与 verdict（测试结论）三类回忆。</li></ul>
+            <ul class="lang-en"><li>Addressing LongMemEval's chat-only blind spot, huggingface/recall-eval measures retrieval accuracy inside coding-agent traces dominated by tool calls and terminal outputs.</li><li>Ships 676 questions across 6 subsets in English, Chinese, and Portuguese from Claude Code, Codex, OpenCode, Cursor, Gemini CLI, and pi (including 161k pi messages and 105k Chinese SWE-chat messages), plus bilingual ShareGPT controls.</li><li>Released in Parquet format with message-level gold spans, a zero-dependency grader, and baseline tool funes targeting decision, investigation, and verdict recall.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>Hugging Face 团队在开发编程 Agent 记忆工具 `funes` 期间发现，现有长记忆基准（如 LongMemEval）多基于日常聊天构建，而真实编程会话充斥大量工具调用与冗长终端输出，导致跨会话检索极易失真。</p><p>为此团队开源 `recall-eval`，直接基于真实开发轨迹设计无剧透提问（例如追踪某次 PR 评审遗留问题），并将标准答案精准锚定到具体会话消息编号。项目同时提供统一 Parquet 格式数据、零外部依赖评分脚本以及双语无工具调用对照组，便于评估不同记忆方案在真实工程噪声下的检索表现。</p>          </div>
+          <div class="detail-body lang-en">
+<p>While building its coding-agent memory tool funes, Hugging Face found that existing long-memory benchmarks like LongMemEval rely mostly on clean chat transcripts, whereas real coding sessions are dominated by verbose tool calls and terminal logs.</p><p>recall-eval constructs non-spoiling questions directly from real engineering trajectories—such as recalling the main unresolved issue from a PR review—anchored to exact message IDs. It includes standardized Parquet traces, a dependency-free grader, and bilingual non-tool control sets for fair comparison under realistic engineering noise.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Testing memory against noisy build logs, diffs, and tool outputs is far more informative than clean preference-chat benchmarks. recall-eval gives teams a practical yardstick for evaluating cross-session coding-agent memory.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>相比在干净聊天记录里测试偏好记忆，面向包含大量构建报错和工具日志的真实研发轨迹建立评测标准更具工程价值。recall-eval 为检验编程智能体跨会话记忆系统提供了贴近生产环境的基准。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://huggingface.co/blog/recall-eval" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="模型评测/研究"
+            data-tag-en="Evaluation / Research"
+            data-headline="Hugging Face 开源 recall-eval：基于 34 万条真实编程工具日志评测 Agent 记忆检索"
+            data-headline-en="Hugging Face Open-Sources recall-eval to Benchmark Agent Memory on 340k Real Tool Logs"
+            data-comment="相比在干净聊天记录里测试偏好记忆，面向包含大量构建报错和工具日志的真实研发轨迹建立评测标准更具工程价值。recall-eval 为检验编程智能体跨会话记忆系统提供了贴近生产环境的基准。"
+            data-comment-en="Testing memory against noisy build logs, diffs, and tool outputs is far more informative than clean preference-chat benchmarks. recall-eval gives teams a practical yardstick for evaluating cross-session coding-agent memory."
+            data-url="https://huggingface.co/blog/recall-eval"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+    </section>
+
+    <div class="pager-row">
+      <a class="pager-btn" href="../2026-12-09/mobile.html"><span class="lang-en">← Prev (12-09)</span><span class="lang-zh">← 上一期 (12-09)</span></a>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="../2026-12-09/mobile.html"><span class="lang-en">Prev</span><span class="lang-zh">上一期</span></a>
+    <a href="#col-tech_watch"><span class="lang-en">Hardware</span><span class="lang-zh">开源硬件</span></a>
+    <a href="#col-ai_models"><span class="lang-en">AI</span><span class="lang-zh">AI 模型</span></a>
+    <a href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">归档</span></a>
+  </nav>
+
+  <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
+      if (btn) {
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var isEn = getLang() === 'en';
+      var tag = btn.getAttribute(isEn ? 'data-tag-en' : 'data-tag') || '';
+      var headline = btn.getAttribute(isEn ? 'data-headline-en' : 'data-headline') || '';
+      var comment = btn.getAttribute(isEn ? 'data-comment-en' : 'data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = isEn
+        ? ('[' + tag + '] ' + headline + '\nNote: ' + comment + '\nSource: ' + url)
+        : ('【' + tag + '】' + headline + '\n点评：' + comment + '\n原文：' + url);
+      var done = function () {
+        var old = btn.innerHTML;
+        btn.textContent = isEn ? 'Copied' : '已复制';
+        setTimeout(function () { btn.innerHTML = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    applyLang(getLang());
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement;
+      var pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+  </script>
+</body>
+</html>

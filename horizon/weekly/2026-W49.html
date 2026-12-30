@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>周度 Idea 碰撞复盘 2026-W49｜世界视野晚报</title>
+  <title>Weekly Synthesis 2026-W49 | RadarKernel Horizon</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#0f3d3e" />
   <script>
@@ -15,6 +15,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
     })();
@@ -114,78 +119,136 @@
       margin-bottom: 12px;
     }
     .kill-card strong { color: var(--red); }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="header">
     <div class="wrap">
-      <div style="font-size:13px;color:#fde68a;">2026-W49 · 2026-11-30 ~ 2026-12-06 · 2 条吐槽碎片 · 1 期晚报</div>
-      <h1>⚡ 周度 Idea 碰撞实验室复盘</h1>
-      <p style="margin:0;color:#e7e5e4;">本周碎片痛点直指“高动态范围弱目标被强杂波与浅层归一化吞没”及“CV模块硬搬无壁垒”，结合今日晚报的极端非对称架构与GPU位打包穷举机制，撞出2个可直接跑30分钟合成数据证伪的机理级方向。</p>
+      <div style="font-size:13px;color:#fde68a;">2026-W49 · 2026-11-30 ~ 2026-12-06 · <span class="lang-en">2 observations · 1 briefings</span><span class="lang-zh">2 条观察记录 · 1 期简报</span></div>
+      <h1><span class="lang-en">Weekly Cross-Domain Synthesis</span><span class="lang-zh">周度交叉技术综述</span></h1>
+      <p class="lang-en" style="margin:0;color:#e7e5e4;">This week's engineering logs focus on weak targets in high-dynamic-range signals being suppressed by strong clutter and shallow normalization, plus the lack of durable value in blindly transplanting CV blocks. Combining insights from extreme asymmetric architectures and GPU bit-packed state enumeration yields two mechanistic directions ready for 30-minute synthetic falsification tests.</p>
+      <p class="lang-zh" style="margin:0;color:#e7e5e4;">本周工程观察记录聚焦“高动态范围弱目标被强杂波与浅层归一化吞没”及“CV 模块硬搬无壁垒”，结合同期简报的极端非对称架构与 GPU 位打包穷举机制，提出 2 个可直接用 30 分钟合成数据证伪的机理方向。</p>
       <div class="header-nav">
-        <a href="../ideas.html">💡 返回灵感实验室</a>
-        <a href="../index.html">📚 返回晚报首页</a>
-        <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a href="../ideas.html"><span class="lang-en">Research Notes</span><span class="lang-zh">返回研究观察库</span></a>
+        <a href="../index.html"><span class="lang-en">Horizon Archive</span><span class="lang-zh">返回简报首页</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
   </header>
 
   <main>
-    <h2>🧩 一、本周痛点与异常现象聚类</h2>
-    
+    <h2><span class="lang-en">1. Engineering Pain Points &amp; Anomalies</span><span class="lang-zh">一、本周工程痛点与异常现象聚类</span></h2>
+    <div class="lang-zh">
+      
+      <div class="card">
+        <h3 style="margin:0 0 8px;">高动态范围物理信号与常规视觉归一化/低精度算术的失配</h3>
+        <ul style="margin:0 0 8px;padding-left:20px;">
+          <li>60-100dB 对数雷达图里，强海杂波旁瓣让邻近弱小目标在浅层归一化或 FP16 累加时被压没</li><li>照搬 YOLO/ResNet 模块离线涨点但换杂波分布即崩</li>
+        </ul>
+        <div style="color:var(--primary);"><strong>底层共因判断：</strong>自然图像亮度有界、局部平稳且近线性；而雷达信号存在极端孤立强峰值与非平稳重尾背景，全局统计归一化与普通对称卷积会把强杂波的方差直接转嫁为弱目标的抑制。</div>
+      </div>
+      
+    </div>
+    <div class="lang-en">
+      
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Mismatch between high-dynamic-range physical signals and standard visual normalization or low-precision arithmetic</h3>
+        <ul style="margin:0 0 8px;padding-left:20px;">
+          <li>In 60–100 dB logarithmic radar maps, strong sea-clutter sidelobes suppress nearby weak point targets during shallow normalization or FP16 accumulation</li><li>Transplanted YOLO/ResNet blocks gain slightly offline but degrade sharply when clutter distributions shift</li>
+        </ul>
+        <div style="color:var(--primary);"><strong>Root Cause Assessment: </strong>Natural images have bounded, locally stationary, near-linear brightness. Radar echoes exhibit isolated extreme peaks and nonstationary heavy-tailed backgrounds; global statistical normalization and symmetric convolutions transfer strong clutter variance directly into suppression of weak targets.</div>
+      </div>
+      
+    </div>
+
+    <h2><span class="lang-en">2. Cross-Domain Hypotheses (30-Min Falsification Plan)</span><span class="lang-zh">二、跨学科研究假设（含 30 分钟最小证伪实验）</span></h2>
+    <div class="lang-zh">
+      
+      <div class="card">
+        <h3 style="margin:0 0 10px;color:var(--amber);">1. 非对称双尺度前段：强杂波孤立通道保护 + 局部线性残差输入</h3>
+        <p style="margin:6px 0;"><strong>借鉴的跨学科机制：</strong>借鉴今日晚报里量化领域对极少数 Outlier 通道单独保留高精度通道、不跟普通通道一起压扁的思想，以及 misa77 放弃对称设计而极端偏斜优化高频瓶颈的取舍。</p>
+        <p style="margin:6px 0;"><strong>目标工程问题：</strong>单通道 dB 图像喂给通用 CNN/BN 时，强杂波峰值拉高整个特征图尺度或导致 FP16 对阶吃掉弱目标梯度。</p>
+        <p style="margin:6px 0;"><strong>非显而易见之处：</strong>主流做法总想用一种“万能归一化（LN/BN/InstanceNorm）”或者全局 log1p 把输入压进 [0,1]，结果无论怎么调都在“保留强杂波几何”与“保住弱目标对比度”之间两头受气。</p>
+        <div class="exp-box">
+          <strong>30 分钟最小证伪实验：</strong>用 200 行 NumPy/PyTorch 生成 64x64 距离-多普勒合成数据（含 50dB 起伏的K分布强杂波带 + -5dB 弱点目标）：对比 (A) 全局 dB 归一化输入 与 (B) 将高幅值杂波门限剥离为掩膜通道 + 局部邻域线性/秩分位残差通道的双流输入，在 FP16 下训练轻量 4 层卷积 30 epoch。证伪判据：如果在分布外杂波强度切换下，(B) 对强杂波旁瓣附近的弱目标召回率相对 (A) 提升不足 5% 或 FP 同步上升，立刻放弃该方向。
+        </div>
+      </div>
+      
+      <div class="card">
+        <h3 style="margin:0 0 10px;color:var(--amber);">2. 用 GPU 位打包（Bit-Packed）穷举多帧离散轨迹假设替代端到端盲检测</h3>
+        <p style="margin:6px 0;"><strong>借鉴的跨学科机制：</strong>借鉴今日 Show HN 项目 Warpspec 把上亿个离散状态压缩成定长位向量丢给 GPU 暴力展开，实现 4600 倍加速的机制。</p>
+        <p style="margin:6px 0;"><strong>目标工程问题：</strong>单帧极低信噪比下点目标几乎淹没在噪声里，端到端视觉网络只能靠强行背下训练集杂波纹理作弊，换场景必崩。</p>
+        <p style="margin:6px 0;"><strong>非显而易见之处：</strong>大家默认跨帧联合检测（TBD/多假设检验）算力爆炸只能做近似或先硬阈值截断，因而全转向端到端黑箱模型；却忽略了把离散速度/航向假设编码为定长位图/张量掩膜在 GPU 上并行打分的计算成本在现代显卡上已微乎其微。</p>
+        <div class="exp-box">
+          <strong>30 分钟最小证伪实验：</strong>构造 8 帧连续合成切片（每帧含 -2dB 点目标且有跨单元走动），预先枚举 64 组离散速度矢量做成固定卷积核/索引 Gather 在 GPU 上一次并行积累，再在其输出响应图上做极简 2 层分类头；对比直接把 8 帧当 8 通道喂给 3D CNN。证伪判据：若固定物理轨迹积累层在跨分布杂波测试集上的虚警控制与召回率没有显著优于端到端 3D CNN，则证伪。
+        </div>
+      </div>
+      
+    </div>
+    <div class="lang-en">
+      
+      <div class="card">
+        <h3 style="margin:0 0 10px;color:var(--amber);">1. Asymmetric dual-scale front end: isolated clutter-channel protection plus local linear residual input</h3>
+        <p style="margin:6px 0;"><strong>Source Mechanism: </strong>Adapts quantization's practice of preserving separate high-precision paths for rare outlier channels alongside misa77's asymmetric trade-off favoring read-path bottlenecks over balanced design.</p>
+        <p style="margin:6px 0;"><strong>Target Problem: </strong>Feeding single-channel dB maps into standard CNN/BN layers lets strong clutter peaks rescale the entire feature map or forces FP16 exponent alignment to wash out weak-target gradients.</p>
+        <p style="margin:6px 0;"><strong>Non-Obvious Aspect: </strong>Mainstream pipelines search for one universal normalization (LN/BN/InstanceNorm) or global log1p scaling into [0,1], trading off strong-clutter geometry against weak-target contrast.</p>
+        <div class="exp-box">
+          <strong>30-Minute Falsification Experiment: </strong>Generate 64x64 synthetic range-Doppler maps in ~200 lines of NumPy/PyTorch (K-distributed strong clutter swinging 50 dB plus -5 dB weak point targets). Compare (A) global dB normalization against (B) a dual-stream input separating high-amplitude clutter masks from local linear/rank-quantile residuals, trained in FP16 for 30 epochs on a lightweight 4-layer CNN. Falsification criterion: if under out-of-distribution clutter shifts (B) improves weak-target recall near strong sidelobes by less than 5% over (A) or raises false positives, drop the direction.
+        </div>
+      </div>
+      
+      <div class="card">
+        <h3 style="margin:0 0 10px;color:var(--amber);">2. GPU bit-packed exhaustive multi-frame discrete track-hypothesis scoring instead of blind end-to-end detection</h3>
+        <p style="margin:6px 0;"><strong>Source Mechanism: </strong>Adapts the Show HN project Warpspec, which packs hundreds of millions of discrete states into fixed-width bit vectors for brute-force GPU expansion, reaching a 4,600x speedup.</p>
+        <p style="margin:6px 0;"><strong>Target Problem: </strong>Under extreme single-frame low SNR, point targets disappear into noise; end-to-end visual networks memorize training-set clutter textures and break across new environments.</p>
+        <p style="margin:6px 0;"><strong>Non-Obvious Aspect: </strong>Cross-frame track-before-detect (TBD) is often dismissed as computationally prohibitive and replaced by early hard thresholding or black-box models, overlooking how cheaply modern GPUs score fixed-width packed velocity/heading hypotheses in parallel.</p>
+        <div class="exp-box">
+          <strong>30-Minute Falsification Experiment: </strong>Build 8-frame synthetic patches (-2 dB migrating point targets). Pre-enumerate 64 discrete velocity vectors as fixed kernels or gather indices for single-pass parallel accumulation on GPU, followed by a minimal 2-layer head. Compare against an 8-channel 3D CNN baseline. Falsification criterion: if fixed physical accumulation fails to clearly outperform the end-to-end 3D CNN on false-alarm control and recall under shifted clutter distributions, discard the idea.
+        </div>
+      </div>
+      
+    </div>
+
+    <h2><span class="lang-en">3. Eliminated Hypotheses</span><span class="lang-zh">三、高风险假设排除清单</span></h2>
+    <div class="lang-zh">
+      
+      <div class="kill-card">
+        <div><strong>把最新顶会视觉 Attention/Mamba 模块直接替换进雷达检测器 Backbone 刷涨点</strong></div>
+        <div style="margin-top:6px;">AI 写这类结构拼接脚本只需 3 分钟，毫无研究壁垒；而且只要输入依然是失配的全局归一化 dB 图、缺乏物理约束，离线涨 0.5 个点极大概率只是过拟合了特定模拟器的杂波纹理。</div>
+      </div>
+      
+    </div>
+    <div class="lang-en">
+      
+      <div class="kill-card">
+        <div><strong>Swapping the latest vision Attention or Mamba block directly into radar detector backbones for benchmark bumps</strong></div>
+        <div style="margin-top:6px;">Code generation turns module swapping into a three-minute commodity task with little durable value. While inputs remain globally normalized dB maps lacking physical constraints, a 0.5-point offline gain likely overfits simulator clutter textures.</div>
+      </div>
+      
+    </div>
+
+    <h2><span class="lang-en">4. Topics to Watch Next Week</span><span class="lang-zh">四、下周重点跟踪议题</span></h2>
     <div class="card">
-      <h3 style="margin:0 0 8px;">高动态范围物理信号与常规视觉归一化/低精度算术的失配</h3>
-      <ul style="margin:0 0 8px;padding-left:20px;">
-        <li>60-100dB 对数雷达图里，强海杂波旁瓣让邻近弱小目标在浅层归一化或 FP16 累加时被压没</li><li>照搬 YOLO/ResNet 模块离线涨点但换杂波分布即崩</li>
+      <ul class="lang-zh" style="margin:0;padding-left:20px;">
+        <li>留意医学超声、射电天文学等同样存在乘性斑点噪声与高动态范围的领域如何处理前端表征</li><li>把每次实验遇到的异常数值现象（梯度为 NaN、特定区域固定漏检）继续记录进研究观察记录，而非只记指标涨跌。</li>
       </ul>
-      <div style="color:var(--primary);"><strong>底层共因判断：</strong>自然图像亮度有界、局部平稳且近线性；而雷达信号存在极端孤立强峰值与非平稳重尾背景，全局统计归一化与普通对称卷积会把强杂波的方差直接转嫁为弱目标的抑制。</div>
-    </div>
-    
-
-    <h2>💡 二、跨界 Idea 碰撞（强制带 30 分钟最小证伪实验）</h2>
-    
-    <div class="card">
-      <h3 style="margin:0 0 10px;color:var(--amber);">1. 非对称双尺度前段：强杂波孤立通道保护 + 局部线性残差输入</h3>
-      <p style="margin:6px 0;"><strong>借用的他山之石机制：</strong>借鉴今日晚报里量化领域对极少数 Outlier 通道单独保留高精度通道、不跟普通通道一起压扁的思想，以及 misa77 放弃对称设计而极端偏斜优化高频瓶颈的取舍。</p>
-      <p style="margin:6px 0;"><strong>瞄准的真实卡点：</strong>单通道 dB 图像喂给通用 CNN/BN 时，强杂波峰值拉高整个特征图尺度或导致 FP16 对阶吃掉弱目标梯度。</p>
-      <p style="margin:6px 0;"><strong>为什么不是显而易见的平庸组合：</strong>主流做法总想用一种“万能归一化（LN/BN/InstanceNorm）”或者全局 log1p 把输入压进 [0,1]，结果无论怎么调都在“保留强杂波几何”与“保住弱目标对比度”之间两头受气。</p>
-      <div class="exp-box">
-        <strong>🧪 30 分钟 Toy 证伪实验：</strong>用 200 行 NumPy/PyTorch 生成 64x64 距离-多普勒合成数据（含 50dB 起伏的K分布强杂波带 + -5dB 弱点目标）：对比 (A) 全局 dB 归一化输入 与 (B) 将高幅值杂波门限剥离为掩膜通道 + 局部邻域线性/秩分位残差通道的双流输入，在 FP16 下训练轻量 4 层卷积 30 epoch。证伪判据：如果在分布外杂波强度切换下，(B) 对强杂波旁瓣附近的弱目标召回率相对 (A) 提升不足 5% 或 FP 同步上升，立刻放弃该方向。
-      </div>
-    </div>
-    
-    <div class="card">
-      <h3 style="margin:0 0 10px;color:var(--amber);">2. 用 GPU 位打包（Bit-Packed）穷举多帧离散轨迹假设替代端到端盲检测</h3>
-      <p style="margin:6px 0;"><strong>借用的他山之石机制：</strong>借鉴今日 Show HN 项目 Warpspec 把上亿个离散状态压缩成定长位向量丢给 GPU 暴力展开，实现 4600 倍加速的机制。</p>
-      <p style="margin:6px 0;"><strong>瞄准的真实卡点：</strong>单帧极低信噪比下点目标几乎淹没在噪声里，端到端视觉网络只能靠强行背下训练集杂波纹理作弊，换场景必崩。</p>
-      <p style="margin:6px 0;"><strong>为什么不是显而易见的平庸组合：</strong>大家默认跨帧联合检测（TBD/多假设检验）算力爆炸只能做近似或先硬阈值截断，因而全转向端到端黑箱模型；却忽略了把离散速度/航向假设编码为定长位图/张量掩膜在 GPU 上并行打分的计算成本在现代显卡上已微乎其微。</p>
-      <div class="exp-box">
-        <strong>🧪 30 分钟 Toy 证伪实验：</strong>构造 8 帧连续合成切片（每帧含 -2dB 点目标且有跨单元走动），预先枚举 64 组离散速度矢量做成固定卷积核/索引 Gather 在 GPU 上一次并行积累，再在其输出响应图上做极简 2 层分类头；对比直接把 8 帧当 8 通道喂给 3D CNN。证伪判据：若固定物理轨迹积累层在跨分布杂波测试集上的虚警控制与召回率没有显著优于端到端 3D CNN，则证伪。
-      </div>
-    </div>
-    
-
-    <h2>🪓 三、毒舌 Kill List（建议直接枪毙的方向）</h2>
-    
-    <div class="kill-card">
-      <div><strong>❌ 把最新顶会视觉 Attention/Mamba 模块直接替换进雷达检测器 Backbone 刷涨点</strong></div>
-      <div style="margin-top:6px;">AI 写这类结构拼接脚本只需 3 分钟，毫无研究壁垒；而且只要输入依然是失配的全局归一化 dB 图、缺乏物理约束，离线涨 0.5 个点极大概率只是过拟合了特定模拟器的杂波纹理。</div>
-    </div>
-    
-
-    <h2>📡 四、下周值得盯紧的观察雷达</h2>
-    <div class="card">
-      <ul style="margin:0;padding-left:20px;">
-        <li>留意医学超声、射电天文学等同样存在乘性斑点噪声与高动态范围的领域如何处理前端表征</li><li>把每次做实验时遇到的诡异数值现象（梯度为 NaN、特定区域固定漏检）继续顺手扔进吐槽箱，不要只记‘涨点没’</li>
+      <ul class="lang-en" style="margin:0;padding-left:20px;">
+        <li>Monitor how medical ultrasound and radio astronomy handle front-end representations under multiplicative speckle noise and high dynamic range</li><li>Keep logging anomalous numerical behaviors from experiments (NaN gradients, repeatable local misses) in the engineering friction log instead of tracking metric deltas alone</li>
       </ul>
     </div>
   </main>
   <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -198,21 +261,21 @@
       try { localStorage.setItem('daily_reports_theme', next); } catch (e) {}
       updateThemeUI(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

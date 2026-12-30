@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雷达前沿技术日报｜2026-12-07（电脑精读版）</title>
+  <title>RadarKernel | 2026-12-07 Interactive Simulation Deep Dive</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
   <script>
@@ -13,12 +13,16 @@
         saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
       } catch (e) {}
       var theme = (saved === 'dark' || saved === 'light') ? saved : (
-        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
-         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
     })();
   </script>
   <link rel="stylesheet" href="../assets/katex/katex.min.css" />
@@ -30,28 +34,32 @@
       --text: #0f172a;
       --muted: #475569;
       --border: #e2e8f0;
-      --accent: #2563eb;
+      --accent: #1d4ed8;
       --accent-soft: #eff6ff;
-      --warm: #ea580c;
-      --warm-soft: #fff7ed;
+      --warm: #b45309;
+      --warm-soft: #fffbeb;
       --green: #15803d;
       --green-soft: #f0fdf4;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
     }
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg: #0c111b;
-      --surface: #131a27;
-      --surface-soft: #1b2436;
-      --text: #d8e1ee;
-      --muted: #8c9bb3;
-      --border: #243147;
-      --accent: #6ea8fe;
-      --accent-soft: #16243d;
-      --warm: #f09c5a;
-      --warm-soft: #2a1d14;
-      --green: #58c987;
-      --green-soft: #12281e;
+      --bg: #080d17;
+      --surface: #111827;
+      --surface-soft: #1a2436;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #243249;
+      --accent: #60a5fa;
+      --accent-soft: #16243f;
+      --warm: #fbbf24;
+      --warm-soft: #261e10;
+      --green: #4ade80;
+      --green-soft: #11261c;
+      --red: #f87171;
+      --red-soft: #2a1518;
       --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
     * { box-sizing: border-box; }
@@ -60,58 +68,62 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      line-height: 1.75;
+      line-height: 1.72;
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 28px;
+      padding: 12px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
+      flex-wrap: wrap;
     }
-    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .brand { font-weight: 700; font-size: 16px; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { font-weight: 800; font-size: 15.5px; color: var(--text); }
+    .brand:hover { text-decoration: none; }
     .pill {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 2px 10px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 600;
     }
-    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .pill-gold { background: var(--warm-soft); color: var(--warm); border: 1px solid var(--warm); }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .btn {
-      padding: 6px 13px;
+      padding: 6px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
       font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      font-family: inherit;
     }
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
     .layout {
-      max-width: 1320px;
+      max-width: 1300px;
       margin: 24px auto;
-      padding: 0 24px 60px;
+      padding: 0 22px 64px;
       display: grid;
-      grid-template-columns: 260px minmax(0, 1fr);
-      gap: 28px;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 26px;
       align-items: start;
     }
     .sidebar {
@@ -124,10 +136,10 @@
       box-shadow: var(--shadow);
       font-size: 13.5px;
     }
-    .sidebar h4 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .sidebar h4 { margin: 0 0 10px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .sidebar ul { list-style: none; padding: 0; margin: 0; }
-    .sidebar li { margin: 6px 0; }
-    .sidebar a { color: var(--text); display: block; padding: 4px 8px; border-radius: 6px; }
+    .sidebar li { margin: 5px 0; }
+    .sidebar a { color: var(--text); display: block; padding: 5px 8px; border-radius: 6px; }
     .sidebar a:hover { background: var(--surface-soft); text-decoration: none; }
     .card {
       background: var(--surface);
@@ -135,514 +147,368 @@
       border-radius: 16px;
       padding: 26px 30px;
       box-shadow: var(--shadow);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
-    .hero-summary {
-      border-left: 5px solid var(--accent);
-      background: var(--surface);
-    }
-    .hero-summary h1 { margin: 0 0 8px; font-size: 24px; }
-    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 16px; font-size: 13.5px; color: var(--muted); }
+    .hero-summary { border-left: 4px solid var(--accent); }
+    .hero-summary h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.35; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0 14px; font-size: 13px; color: var(--muted); }
     .tag {
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 2px 10px;
+      padding: 2px 9px;
       font-size: 12px;
       color: var(--text);
     }
-    h2.sec-title {
+    h2.layer-title {
       font-size: 18px;
       margin: 28px 0 12px;
-      padding-bottom: 6px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
       display: flex;
-      align-items: center;
-      gap: 8px;
+      align-items: baseline;
+      gap: 10px;
     }
-    .callout {
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin: 14px 0;
-    }
-    .callout-blue { background: var(--accent-soft); border-left: 4px solid var(--accent); }
-    .callout-warm { background: var(--warm-soft); border-left: 4px solid var(--warm); }
-    .callout-green { background: var(--green-soft); border-left: 4px solid var(--green); }
-    .figure-box {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin: 16px 0;
-      text-align: center;
-    }
-    [data-theme="dark"] .figure-box { background: var(--surface-soft); }
-    .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
-    [data-theme="dark"] .figure-box img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
-    .figure-caption { font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: left; }
-    .mermaid-box {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin: 14px 0;
-      overflow-x: auto;
-    }
-    [data-theme="dark"] .mermaid-box { background: var(--surface-soft); }
-    .formula-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px 22px;
-      margin: 18px 0;
-      background: var(--surface-soft);
-    }
-    .formula-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-    .formula-title {
-      font-size: 16.5px;
+    .layer-num {
+      font-size: 12px;
       font-weight: 700;
-      color: var(--text);
-    }
-    .formula-lead {
-      background: var(--accent-soft);
-      border-left: 4px solid var(--accent);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 14.5px;
-      margin: 8px 0 12px;
-    }
-    .formula-math {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      padding: 20px 24px;
-      border-radius: 10px;
-      overflow-x: auto;
-      text-align: center;
-      margin: 12px 0 14px;
-      font-size: 1.24em;
-      line-height: 1.9;
-    }
-    .formula-math .katex-display { margin: 0.2em 0; }
-    .step-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
-    .step-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 15px;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      line-height: 1.85;
-    }
-    .step-badge {
-      flex-shrink: 0;
-      background: var(--warm);
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-      margin-top: 3px;
-    }
-    table.symbol-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14.5px;
-      margin-top: 12px;
-      background: var(--surface);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    table.symbol-table th, table.symbol-table td {
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      text-align: left;
-      vertical-align: middle;
-    }
-    table.symbol-table th { background: var(--surface-soft); font-weight: 700; }
-    .sym-chip {
-      display: inline-block;
-      background: var(--accent-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px 10px;
-      font-size: 1.06em;
-      white-space: nowrap;
-    }
-    .bilingual-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin: 14px 0;
-    }
-    .lang-pane {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
+      padding: 2px 8px;
+      border-radius: 6px;
       background: var(--surface-soft);
-      font-size: 14.5px;
-    }
-    .lang-pane h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; }
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-    }
-    .quick-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      background: var(--surface-soft);
+      color: var(--accent);
+      letter-spacing: 0.03em;
     }
     .takeaway-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin: 14px 0 18px;
+      gap: 12px;
+      margin: 14px 0 8px;
     }
     .takeaway-cell {
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px 16px;
+      padding: 12px 14px;
+      font-size: 14.5px;
     }
-    .takeaway-cell .tk-label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 5px;
-      display: block;
-    }
-    .takeaway-cell.tk-pain .tk-label { color: var(--warm); }
-    .takeaway-cell.tk-gain .tk-label { color: var(--green); }
-    .primer-box {
+    .tk-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .callout {
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border: 1px solid var(--border);
       background: var(--surface-soft);
+    }
+    .callout-blue { background: var(--accent-soft); border-color: rgba(29, 78, 216, 0.25); }
+    .callout-green { background: var(--green-soft); border-color: rgba(21, 128, 61, 0.25); }
+    .callout-warm { background: var(--warm-soft); border-color: rgba(180, 83, 9, 0.25); }
+    .demo-card {
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px 20px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
+      margin: 14px 0 18px;
+    }
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .demo-guide { font-size: 13.5px; margin: 8px 0 12px; }
+    .demo-guide ol { margin: 4px 0 0; padding-left: 20px; }
+    iframe.demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+    .figure-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
       margin: 14px 0;
+      text-align: center;
+    }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 6px; }
+    .figure-caption { font-size: 13.5px; color: var(--muted); text-align: left; margin-top: 8px; }
+    .sim-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
     }
     .glossary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
     }
     .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+    }
+    .glossary-term { font-weight: 700; margin-bottom: 3px; }
+    .glossary-cue { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .vc-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 12px 0;
+      background: var(--surface);
+    }
+    .vc-title { font-weight: 700; margin-bottom: 6px; }
+    .vc-what { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+    .vc-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
+    .vc-bad { background: var(--warm-soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+    .vc-good { background: var(--green-soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+    .vc-gain { background: var(--accent-soft); border-radius: 8px; padding: 7px 12px; font-size: 14px; }
+    .mermaid-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface-soft);
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+    .step-list { display: grid; gap: 8px; margin: 10px 0; }
+    .step-card {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+    }
+    .step-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .formula-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 12px 0;
+      background: var(--surface);
+    }
+    .formula-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .formula-title { font-weight: 700; font-size: 15.5px; }
+    .formula-lead { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+    .formula-math { overflow-x: auto; padding: 6px 0; }
+    .symbol-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+    .symbol-table th, .symbol-table td { border-top: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    .sym-chip { font-weight: 600; }
+    .audit-box {
+      border: 1px solid var(--red);
+      background: var(--red-soft);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0 18px;
+    }
+    .audit-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .audit-badge {
+      background: var(--red);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .audit-sub {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    details.fold-panel {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      padding: 12px 16px;
+      margin-top: 12px;
+    }
+    details.fold-panel summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+    .bilingual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+    .lang-pane {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
       font-size: 14px;
     }
-    .glossary-term {
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-    .glossary-cue {
-      margin-top: 6px;
-      font-size: 12.5px;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border-radius: 6px;
-      padding: 3px 8px;
-      display: inline-block;
-    }
-    .demo-card {
-      border: 2px solid var(--accent);
-      border-radius: 14px;
-      padding: 18px;
-      margin: 16px 0 22px;
-      background: var(--surface-soft);
-    }
-    .demo-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .demo-guide {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin: 10px 0 12px;
-      font-size: 14px;
-    }
-    .demo-guide ol {
-      margin: 4px 0 0;
-      padding-left: 20px;
-    }
-    .demo-frame {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      display: block;
-    }
-    .sim-badge {
-      display: inline-block;
-      background: var(--green-soft);
-      color: var(--green);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 12px;
-      font-weight: 700;
-      margin-right: 6px;
-    }
-    .vc-card {
+    .lang-pane h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+    .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .quick-card {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 18px;
-      margin: 14px 0;
+      padding: 14px 16px;
       background: var(--surface-soft);
-    }
-    .vc-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .vc-what {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .vc-compare {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-    .vc-bad {
-      background: var(--warm-soft);
-      border-left: 4px solid var(--warm);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-    .vc-good {
-      background: var(--green-soft);
-      border-left: 4px solid var(--green);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-    .vc-gain {
-      background: var(--accent-soft);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 14px;
     }
     @media (max-width: 960px) {
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
-      .bilingual-grid { grid-template-columns: 1fr; }
-      .takeaway-grid { grid-template-columns: 1fr; }
-      .vc-compare { grid-template-columns: 1fr; }
+      .takeaway-grid, .vc-compare, .bilingual-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <span class="brand">📡 雷达前沿技术日报</span>
-      <span class="pill">2026-12-07｜电脑精读版</span>
-      <span style="font-size: 13px; color: var(--muted);">预计阅读 14 分钟</span>
+      <a class="brand" href="../index.html">RadarKernel</a>
+      <span class="pill">2026-12-07 · <span class="lang-en">Desktop Lab</span><span class="lang-zh">电脑精读版</span></span>
+      <span style="font-size: 13px; color: var(--muted);"><span class="lang-en">~14 min read</span><span class="lang-zh">约 14 分钟</span></span>
     </div>
     <div class="topbar-actions">
-      <a class="btn" href="../index.html">📚 归档首页</a>
-      <a class="btn" href="../kb.html">🔍 知识库</a>
-      <a class="btn btn-primary" href="mobile.html">📱 切换手机竖屏版</a>
-      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">🌙 夜间模式</button>
+      <a class="btn" href="../index.html"><span class="lang-en">Home</span><span class="lang-zh">官网首页</span></a>
+      <a class="btn" href="../radar.html"><span class="lang-en">Archive</span><span class="lang-zh">全部归档</span></a>
+      <a class="btn" href="../kb.html"><span class="lang-en">Knowledge Base</span><span class="lang-zh">知识库</span></a>
+      <a class="btn btn-primary" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+      <button type="button" class="btn" id="langBtn" onclick="toggleLang()">中文</button>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle color theme">Dark</button>
     </div>
   </header>
 
   <div class="layout">
     <aside class="sidebar">
-      <h4>📑 本期精读大纲</h4>
+      <h4><span class="lang-en">Outline</span><span class="lang-zh">本期目录</span></h4>
       <ul>
-        <li><a href="#summary">今日主线概览</a></li>
+        <li><a href="#summary"><span class="lang-en">Overview</span><span class="lang-zh">本期主线</span></a></li>
         
-        <li><a href="#deep-1">精讲 1：基于检测感知 Whittle 指数初始化强化学习的相控阵雷达多目标跟踪波束调度</a></li>
+        <li><a href="#layer1-1"><span class="lang-en">01 Executive Summary</span><span class="lang-zh">01 执行摘要与定性</span></a></li>
+        <li><a href="#layer2-1"><span class="lang-en">02 Interactive Lab</span><span class="lang-zh">02 交互仿真实验台</span></a></li>
+        <li><a href="#layer3-1"><span class="lang-en">03 Mechanics &amp; Formulas</span><span class="lang-zh">03 原理解析与公式</span></a></li>
+        <li><a href="#layer4-1"><span class="lang-en">04 Limitations &amp; Transfer</span><span class="lang-zh">04 工程局限与迁移评估</span></a></li>
+        <li><a href="#layer5-1"><span class="lang-en">05 Abstract &amp; Excerpts</span><span class="lang-zh">05 原文对照与附录</span></a></li>
         
-        <li><a href="#takeaway-1">↳ 30秒先抓重点</a></li>
-        
-        
-        <li><a href="#primer-1">↳ 零基础场景补课</a></li>
-        
-        <li><a href="#visual-1">↳ 交互仿真与图解</a></li>
-        
-        <li><a href="#value-1">↳ 拿到怎么用（闭环）</a></li>
-        
-        <li><a href="#intuition-1">↳ 深入机理直觉</a></li>
-        <li><a href="#example-1">↳ 对照小算例</a></li>
-        <li><a href="#connect-1">↳ 雷达研究结合点</a></li>
-        <li><a href="#formula-1">↳ 公式与符号拆解</a></li>
-        <li><a href="#translate-1">↳ 中英对照翻译</a></li>
-        
-        <li><a href="#quick-reads">前沿速览（3 篇）</a></li>
+        <li><a href="#quick-reads"><span class="lang-en">Quick Reads (3)</span><span class="lang-zh">前沿速览（3 篇）</span></a></li>
       </ul>
     </aside>
 
     <main>
       <section class="card hero-summary" id="summary">
-        <h1>检测感知 Whittle 指数与集合注意力打破相控阵调度瓶颈，联动 4D 稀疏融合与互易 RD 估计</h1>
+        <h1 class="lang-en">Detection-aware Whittle index and set attention resolve phased-array dwell scheduling bottlenecks, paired with 4D sparse fusion and reciprocal RD estimation</h1>
+        <h1 class="lang-zh">检测感知 Whittle 指数与集合注意力打破相控阵调度瓶颈，联动 4D 稀疏融合与互易 RD 估计</h1>
         <div class="meta-row">
-          <span>📅 日期：2026-12-07</span>
-          <span>🧠 深度精讲：1 篇</span>
-          <span>⚡ 前沿速览：3 篇</span>
+          <span><span class="lang-en">Date: </span><span class="lang-zh">日期：</span>2026-12-07</span>
+          <span><span class="lang-en">Deep Dives: </span><span class="lang-zh">深度精讲：</span>1</span>
+          <span><span class="lang-en">Quick Reads: </span><span class="lang-zh">前沿速览：</span>3</span>
         </div>
       </section>
 
       
+      
       <article class="card" id="deep-1">
         <div class="meta-row">
-          <span class="pill">深度精讲 1</span>
-          <span class="tag">相关度 ★★★★★</span>
-          <span class="tag">重要性 ★★★★☆</span>
+          <span class="pill"><span class="lang-en">Deep Dive 1</span><span class="lang-zh">深度精讲 1</span></span>
           
-          <span class="tag">相控阵雷达资源调度</span>
           
-          <span class="tag">检测感知 Whittle 指数</span>
           
-          <span class="tag">单脉冲 I/Q 测角</span>
-          
-          <span class="tag">置换等变集合注意力</span>
-          
-          <span class="tag">PPO 强化学习</span>
-          
-          <span class="tag">Swerling I 与杂波</span>
-          
+          <span class="tag"><span class="lang-en">Relevance </span><span class="lang-zh">相关度 </span>5/5</span>
+          <span class="tag"><span class="lang-en">Importance </span><span class="lang-zh">重要性 </span>4/5</span>
+          <span class="tag lang-zh">相控阵雷达资源调度</span><span class="tag lang-zh">检测感知 Whittle 指数</span><span class="tag lang-zh">单脉冲 I/Q 测角</span><span class="tag lang-zh">置换等变集合注意力</span><span class="tag lang-zh">PPO 强化学习</span><span class="tag lang-zh">Swerling I 与杂波</span>
+          <span class="tag lang-en">Phased-Array Resource Scheduling</span><span class="tag lang-en">Detection-Aware Whittle Index</span><span class="tag lang-en">Monopulse I/Q Angle Estimation</span><span class="tag lang-en">Permutation-Equivariant Set Attention</span><span class="tag lang-en">PPO Reinforcement Learning</span><span class="tag lang-en">Swerling I & Clutter</span>
         </div>
 
-        <h1 style="margin: 6px 0 4px; font-size: 24px;">基于检测感知 Whittle 指数初始化强化学习的相控阵雷达多目标跟踪波束调度</h1>
-        <p style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Detection-Aware Beam Scheduling for Multi-Target Tracking in Phased-Array Radar Using Whittle-Index-Initialized Reinforcement Learning</p>
+        <h1 class="lang-en" style="margin: 6px 0 4px; font-size: 24px; line-height: 1.35;">Detection-Aware Beam Scheduling for Multi-Target Tracking in Phased-Array Radar Using Whittle-Index-Initialized Reinforcement Learning</h1>
+        <h1 class="lang-zh" style="margin: 6px 0 4px; font-size: 24px; line-height: 1.35;">基于检测感知 Whittle 指数初始化强化学习的相控阵雷达多目标跟踪波束调度</h1>
+        <p class="lang-zh" style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Detection-Aware Beam Scheduling for Multi-Target Tracking in Phased-Array Radar Using Whittle-Index-Initialized Reinforcement Learning</p>
         <div class="meta-row">
-          <span>👤 Riajul Karim Chowdhury, Ahnaf Rashid Olee, Md. Asiful Islam</span>
-          <span>🗓️ 2026-12-03</span>
-          <a href="https://arxiv.org/abs/2612.05786" target="_blank" rel="noopener">🔗 原文链接</a>
-          
-          <a href="https://arxiv.org/pdf/2612.05786.pdf" target="_blank" rel="noopener">📄 PDF 下载</a>
-          
+          <span><span class="lang-en">Authors: </span><span class="lang-zh">作者：</span>Riajul Karim Chowdhury, Ahnaf Rashid Olee, Md. Asiful Islam</span>
+          <span><span class="lang-en">Published: </span><span class="lang-zh">发表时间：</span>2026-12-03</span>
+          <a href="https://arxiv.org/abs/2612.05786" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文链接</span></a>
+          <a href="https://arxiv.org/pdf/2612.05786.pdf" target="_blank" rel="noopener">PDF</a>
         </div>
 
+        <h2 class="layer-title" id="layer1-1">
+          <span class="layer-num">01</span>
+          <span class="lang-en">Executive Summary</span>
+          <span class="lang-zh">执行摘要与定性</span>
+        </h2>
         <div class="callout callout-blue">
-          <strong>🎯 为什么今天精讲这篇：</strong>这篇来自 BUET 的最新雷达信号处理论文把“物理层检测概率”与“系统层多目标波束调度”彻底打通了：传统调度器默认“只要波束照过去就一定能看见目标”，但在真实相控阵里，边缘扫描损耗、远距衰减和航迹陈旧指偏会导致频频空射、甚至连漏 3 次直接删批。本文先把物理检测概率算进调度打分（检测感知 Whittle 指数），再用集合自注意力 + PPO 让所有航迹互相通气协同排程。
+          <div class="lang-en"><strong>Context: </strong>This paper tightly couples physical-layer detection probability with system-level multi-target beam scheduling. Conventional schedulers assume every dwell returns a measurement, overlooking edge scan loss, range attenuation, and stale pointing errors that trigger repeated misses and track deletions. By embedding physics-based detection probabilities into a Whittle index and refining a set-attention scheduler with PPO, surviving tracks coordinate globally.</div>
+          <div class="lang-zh"><strong>选题背景：</strong>这篇来自 BUET 的最新雷达信号处理论文把“物理层检测概率”与“系统层多目标波束调度”彻底打通了：传统调度器默认“只要波束照过去就一定能看见目标”，但在真实相控阵里，边缘扫描损耗、远距衰减和航迹陈旧指偏会导致频频空射、甚至连漏 3 次直接删批。本文先把物理检测概率算进调度打分（检测感知 Whittle 指数），再用集合自注意力 + PPO 让所有航迹互相通气协同排程。</div>
         </div>
-
         
-        <h2 class="sec-title" id="takeaway-1">⚡ 30 秒先抓重点（因果一眼看懂）</h2>
+        
         <div class="takeaway-grid">
-          <div class="takeaway-cell tk-pain">
-            <span class="tk-label">1. 老方法卡在哪里（痛点现场）</span>
-            <div>老调度器只看“谁最久没照、位置最不准”就照谁，常把珍贵波束耗在边缘弱目标上频频空射，连累其它航迹饿死删批。</div>
+          <div class="takeaway-cell">
+            <span class="tk-label"><span class="lang-en">Bottleneck</span><span class="lang-zh">现有瓶颈</span></span>
+            <div class="lang-en">Legacy schedulers pick whichever track is stalest or least certain, burning scarce dwells on low-gain edge targets and starving recoverable tracks into deletion.</div>
+            <div class="lang-zh">老调度器只看“谁最久没照、位置最不准”就照谁，常把珍贵波束耗在边缘弱目标上频频空射，连累其它航迹饿死删批。</div>
           </div>
           <div class="takeaway-cell">
-            <span class="tk-label">2. 这篇加了什么关键动作（核心加料）</span>
-            <div>先用雷达物理模型算出每条航迹“照过去有多大把握打中”，再用集合注意力让全部存活航迹互相通气排优先级。</div>
+            <span class="tk-label"><span class="lang-en">Core Mechanism</span><span class="lang-zh">核心机制</span></span>
+            <div class="lang-en">Computes physical detection probability per track first, then uses permutation-equivariant set attention so all active tracks jointly arbitrate dwell priority.</div>
+            <div class="lang-zh">先用雷达物理模型算出每条航迹“照过去有多大把握打中”，再用集合注意力让全部存活航迹互相通气排优先级。</div>
           </div>
           <div class="takeaway-cell">
-            <span class="tk-label">3. 拿到输出后下游怎么用</span>
-            <div>面对极低把握的边缘目标不再盲目空耗波束，而是把驻留时间精准分配给濒危但仍可救回的目标。</div>
+            <span class="tk-label"><span class="lang-en">Downstream Use</span><span class="lang-zh">下游用途</span></span>
+            <div class="lang-en">Avoids wasting beams on nearly undetectable edge targets and routes dwells to endangered yet recoverable tracks.</div>
+            <div class="lang-zh">面对极低把握的边缘目标不再盲目空耗波束，而是把驻留时间精准分配给濒危但仍可救回的目标。</div>
           </div>
-          <div class="takeaway-cell tk-gain">
-            <span class="tk-label">4. 最终换来的直观收益</span>
-            <div>16 目标高负载下比强基线少丢 20% 航迹，60 帧仿真命中率从 61.7% 升至 83.3%、零删批。</div>
+          <div class="takeaway-cell">
+            <span class="tk-label"><span class="lang-en">Gains &amp; Boundaries</span><span class="lang-zh">实测收益与边界</span></span>
+            <div class="lang-en">Loses 20% fewer tracks than strong baselines at 16 targets; in 60-frame simulation, hit rate rises from 61.7% to 83.3% with zero deletions.</div>
+            <div class="lang-zh">16 目标高负载下比强基线少丢 20% 航迹，60 帧仿真命中率从 61.7% 升至 83.3%、零删批。</div>
           </div>
         </div>
         
 
-        
-        <h2 class="sec-title" id="primer-1">🛰️ 零基础场景补课：没见过相控阵雷达？先花 1 分钟看懂“波束怎么盯住十几个目标”</h2>
-        <div class="primer-box">
-          
-          <p style="margin: 0 0 10px;">想象漆黑的夜空里同时飞着 9~16 架飞机，而你手里只有一把每 0.12 秒能闪一次的超级强光手电筒（单波束电子扫描相控阵雷达）。每一帧你只能把光束瞬间偏转照向其中一个目标，拿到它这一刻的精确位置后，立刻切去照下一个。</p>
-          
-          <p style="margin: 0 0 10px;">目标在雷达上的“航迹”是怎么建起来的？当新目标进入视场并首次被雷达回波抓到，系统就会为它起批建档（航迹生成）。接下来只要有哪怕 1 帧没照到它，跟踪器就只能靠惯性外推猜测它飞到了哪里——空滑时间越久，猜测误差圈就膨胀得越大。</p>
-          
-          <p style="margin: 0 0 10px;">最要命的是两个物理陷阱：第一，手电筒斜着照向视野边缘时亮度大跌（阵元方向图扫描损耗，偏到 59° 直接掉 10 dB）；第二，一旦误差圈膨胀得比手电筒光斑还大，雷达按猜测位置打过去，光束很可能正好打偏在目标旁边导致“空射漏检”。连续漏检 3 次（M=3），系统就判定目标彻底丢了并强制删批！</p>
-          
-          
-          <div class="glossary-grid">
-            
-            <div class="glossary-card">
-              <div class="glossary-term">驻留波束（Dwell / Beam）</div>
-              <div>雷达每一帧分配给某一个方向的唯一一次照射机会，用掉就没了。</div>
-              
-              <div class="glossary-cue">👀 对应下方画布里从底部雷达发射的绿色或红色扇形光束</div>
-              
-            </div>
-            
-            <div class="glossary-card">
-              <div class="glossary-term">航迹误差圈（协方差 σ）</div>
-              <div>系统对目标当前位置猜测的不确定范围；越久没照中，圈就胀得越大，照过去越容易打偏。</div>
-              
-              <div class="glossary-cue">👀 对应目标周围不断变大的蓝/橙/红色虚线圆圈</div>
-              
-            </div>
-            
-            <div class="glossary-card">
-              <div class="glossary-term">连漏计数与删批（m / M=3）</div>
-              <div>连续照空次数；连漏 1~2 次进入危险状态，达到 3 次系统直接注销这条航迹。</div>
-              
-              <div class="glossary-cue">👀 对应目标旁边的 m=1/m=2 红色警告与灰叉 ✕ 删批标记</div>
-              
-            </div>
-            
-            <div class="glossary-card">
-              <div class="glossary-term">边缘扫描损耗（-10 dB Scan Loss）</div>
-              <div>相控阵天线斜看视野两侧时，发射和接收效率天生暴跌，极难打中。</div>
-              
-              <div class="glossary-cue">👀 对应画布左右两侧橙色底纹的“边缘 -10dB”区域</div>
-              
-            </div>
-            
-          </div>
-          
-        </div>
-        
-
-        <h2 class="sec-title" id="visual-1">🧪 动手看懂：交互仿真演示与原理图解</h2>
+        <h2 class="layer-title" id="layer2-1">
+          <span class="layer-num">02</span>
+          <span class="lang-en">Interactive Simulation Lab</span>
+          <span class="lang-zh">交互仿真实验台</span>
+        </h2>
         
         <div class="demo-card">
           <div class="demo-head">
             <div>
-              <span class="pill">双策略同步仿真</span>
-              <strong style="font-size: 16.5px; margin-left: 8px;">60 帧 9 目标实景仿真对比：传统紧迫度调度 vs 检测感知调度</strong>
+              <span class="pill"><span class="lang-en">Dual-Policy Synchronized Simulation</span><span class="lang-zh">双策略同步仿真</span></span>
+              <strong class="lang-en" style="font-size: 16px; margin-left: 8px;">60-Frame 9-Target Live Comparison: Urgency-Only vs Detection-Aware Scheduling</strong>
+              <strong class="lang-zh" style="font-size: 16px; margin-left: 8px;">60 帧 9 目标实景仿真对比：传统紧迫度调度 vs 检测感知调度</strong>
             </div>
-            <a class="btn" href="demos/beam_tracking_lab.html" target="_blank" rel="noopener">⛶ 新窗口全屏演练</a>
+            <a class="btn" href="demos/beam_tracking_lab.html" target="_blank" rel="noopener"><span class="lang-en">Open Fullscreen ↗</span><span class="lang-zh">新窗口全屏打开</span></a>
           </div>
-          <div style="font-size: 14.5px; color: var(--muted);">同一组目标轨迹与完全相同的随机检测序列下，左边传统调度死磕边缘陷阱连丢 3 条航迹，右边检测感知调度果断舍弃低效空射、全程零删批。</div>
+          <div class="lang-en" style="font-size: 14px; color: var(--muted);">Under identical target trajectories and random detection draws, the legacy urgency-only scheduler stalls on edge traps and deletes 3 tracks, whereas detection-aware scheduling skips futile edge dwells and keeps all 9 tracks alive.</div>
+          <div class="lang-zh" style="font-size: 14px; color: var(--muted);">同一组目标轨迹与完全相同的随机检测序列下，左边传统调度死磕边缘陷阱连丢 3 条航迹，右边检测感知调度果断舍弃低效空射、全程零删批。</div>
           <div class="demo-guide">
-            <strong>👀 推荐按这几步观察：</strong>
-            <ol>
-              
-              <li>点击顶部「▶ 播放演示」，先看前 15 帧：注意左右两侧橙色“边缘 -10dB”区里的 T6/T7，以及第 6、12 帧新进入视场起批的 T8、T9。</li>
-              
-              <li>点击剧情按钮「② 边缘陷阱空射」：观察左边传统调度因为 T6/T7 误差圈大而频频把红光束空射过去，期间中间区域的 T3/T4/T5 长期饿着、虚线圆越胀越大。</li>
-              
-              <li>点击「③ 濒危航迹抢救」与「④ 60帧最终结局」：对比左边接连出现灰叉“✕ 删批”仅剩 6 条存活，而右边把有效命中率拉高到 83.3%，保住全部 9 条航迹。</li>
-              
+            <strong class="lang-en">Suggested Observations:</strong>
+            <strong class="lang-zh">建议观察步骤：</strong>
+            <ol class="lang-en">
+              <li>Click Play to inspect the first 15 frames: notice edge tracks T6/T7 inside the -10 dB bands plus new births T8 and T9 arriving at frames 6 and 12.</li><li>Jump to Edge Trap Misses: observe the legacy scheduler repeatedly firing red missed beams at T6/T7 while central tracks T3/T4/T5 starve and their error circles expand.</li><li>Jump to Critical Rescue and Final Frame 59: compare the legacy side losing 3 tracks (6 surviving) against the detection-aware policy reaching 83.3% hit rate with all 9 tracks intact.</li>
+            </ol>
+            <ol class="lang-zh">
+              <li>点击顶部「▶ 播放演示」，先看前 15 帧：注意左右两侧橙色“边缘 -10dB”区里的 T6/T7，以及第 6、12 帧新进入视场起批的 T8、T9。</li><li>点击剧情按钮「② 边缘陷阱空射」：观察左边传统调度因为 T6/T7 误差圈大而频频把红光束空射过去，期间中间区域的 T3/T4/T5 长期饿着、虚线圆越胀越大。</li><li>点击「③ 濒危航迹抢救」与「④ 60帧最终结局」：对比左边接连出现灰叉“✕ 删批”仅剩 6 条存活，而右边把有效命中率拉高到 83.3%，保住全部 9 条航迹。</li>
             </ol>
           </div>
           <iframe
             class="demo-frame"
             data-demo-id="beam_tracking_lab"
             src="demos/beam_tracking_lab.html"
-            title="60 帧 9 目标实景仿真对比：传统紧迫度调度 vs 检测感知调度"
+            title="60-Frame 9-Target Live Comparison: Urgency-Only vs Detection-Aware Scheduling"
             style="height: 600px;"
             loading="eager"
           ></iframe>
@@ -651,69 +517,165 @@
 
         
         <div class="figure-box">
-          <img src="figures/sim_tracking_storyboard.png" alt="Python 物理仿真：60 帧 9 目标存活航迹数、命中率与边缘空耗对照" />
-          <div class="figure-caption">
-            <span class="sim-badge">🧪 Python 数值仿真</span>
-            <strong>图 1｜Python 物理仿真：60 帧 9 目标存活航迹数、命中率与边缘空耗对照：</strong>依据论文阵元方向图扫描损耗、8×8 阵列因子与 Swerling I 平方律检测模型跑出的 60 帧闭环仿真统计：传统只看紧迫度调度在边缘区白白空耗 13 次驻留，命中率跌至 61.7% 并丢失 3 条航迹；检测感知调度把波束集中投向可挽回目标，命中率达 83.3% 且零删批。
+          <img class="lang-zh" src="figures/sim_tracking_storyboard.png" alt="Python 物理仿真：60 帧 9 目标存活航迹数、命中率与边缘空耗对照" />
+          <img class="lang-en" src="figures/sim_tracking_storyboard.png" alt="Python Physical Simulation: Surviving Tracks, Hit Rate, and Wasted Edge Dwells Over 60 Frames" />
+          <div class="figure-caption lang-zh">
+            <span class="sim-badge">Python 数值仿真</span>
+            <strong>图 1｜Python 物理仿真：60 帧 9 目标存活航迹数、命中率与边缘空耗对照：</strong>依据论文阵元方向图扫描损耗、8×8 阵列因子与 Swerling I 平方律检测模型跑出的 60 帧交互仿真统计：传统只看紧迫度调度在边缘区白白空耗 13 次驻留，命中率跌至 61.7% 并丢失 3 条航迹；检测感知调度把波束集中投向可挽回目标，命中率达 83.3% 且零删批。
+          </div>
+          <div class="figure-caption lang-en">
+            <span class="sim-badge">Python Simulation</span>
+            <strong>Fig 1 | Python Physical Simulation: Surviving Tracks, Hit Rate, and Wasted Edge Dwells Over 60 Frames: </strong>Generated using the paper's element scan-loss pattern, 8x8 array factor, and Swerling I square-law detection model over 60 interactive frames: urgency-only scheduling wastes 13 dwells in edge zones (61.7% hit rate, 3 deletions), whereas detection-aware scheduling concentrates dwells on recoverable tracks (83.3% hit rate, 0 deletions).
           </div>
         </div>
         
         <div class="figure-box">
-          <img src="figures/fig1_pointing_pd_curve.png" alt="理论物理曲线：8×8 相控阵不同 SNR_arm 下指向误差对 Swerling I 检测概率的影响" />
-          <div class="figure-caption">
+          <img class="lang-zh" src="figures/fig1_pointing_pd_curve.png" alt="理论物理曲线：8×8 相控阵不同 SNR_arm 下指向误差对 Swerling I 检测概率的影响" />
+          <img class="lang-en" src="figures/fig1_pointing_pd_curve_en.png" alt="Theoretical Physics Curve: Pointing Error Impact on Swerling I Pd in an 8x8 Phased Array" />
+          <div class="figure-caption lang-zh">
             
             <strong>图 2｜理论物理曲线：8×8 相控阵不同 SNR_arm 下指向误差对 Swerling I 检测概率的影响：</strong>依据论文 Eq. (7) 阵列因子与 Swerling I 检测公式（取 Pfa=1e-4）精确计算：视轴区（20 dB）指偏 δu=0.09 时检测概率仍有 86.9%；边缘 -10 dB 损耗区（10 dB）同样误差下检测概率骤降至 29.0%，δu=0.15 时仅剩 7.7%。
           </div>
+          <div class="figure-caption lang-en">
+            
+            <strong>Fig 2 | Theoretical Physics Curve: Pointing Error Impact on Swerling I Pd in an 8x8 Phased Array: </strong>Computed from Eq. (7) array factor and Swerling I closed form (Pfa=1e-4): at boresight (20 dB), pointing error delta_u=0.09 retains 86.9% Pd; at the -10 dB scan-loss edge (10 dB), the same error collapses Pd to 29.0%, and delta_u=0.15 drops it to 7.7%.
+          </div>
         </div>
         
 
+        <h2 class="layer-title" id="layer3-1">
+          <span class="layer-num">03</span>
+          <span class="lang-en">Mechanics, Worked Example &amp; Formulas</span>
+          <span class="lang-zh">原理解析、算例与公式</span>
+        </h2>
         
-        <h2 class="sec-title" id="value-1">⚙️ 核心闭环：为什么加它？拿到之后到底怎么用？</h2>
         
-        <div class="vc-card">
-          <div class="vc-title">环节一：先算“照过去能打中的概率 ρ(τ)”，不做无用功</div>
-          <div class="vc-what"><strong>拿到什么信号：</strong>把位置角度、距离衰减和当前误差圈大小打包，提前预测这一帧照射有多大概率检出目标。</div>
-          <div class="vc-compare">
-            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>传统调度器盲目相信“只要照就一定能看见”，导致一头扎进 -10 dB 边缘弱目标里连打空枪。</div>
-            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>把命中概率 ρ(τ) 乘进 Whittle 调度价值函数里，只有“既危险、又大概率打得中”的航迹才排最前。</div>
+        <div class="callout">
+          <strong class="lang-zh">场景基础：没见过相控阵雷达？先花 1 分钟看懂“波束怎么盯住十几个目标”</strong>
+          <strong class="lang-en">Physical Context: New to Phased-Array Radar? How One Beam Tracks Dozens of Targets</strong>
+          <p class="lang-zh" style="margin: 8px 0 0;">可以把这一场景类比为夜空中同时飞行着 9~16 架目标，而地面仅有一台每 0.12 秒闪烁一次的窄波束光源（单波束电子扫描相控阵雷达）。每一帧只能把波束瞬间偏转照向其中一个目标，拿到当前量测后立刻切换至下一个目标。</p><p class="lang-zh" style="margin: 8px 0 0;">目标航迹在首次进入视场并被回波捕获时起批建档。此后只要有哪怕 1 帧未被照射，跟踪器就只能依靠运动模型外推估计位置，空滑时间越长，预测误差圈越大。</p><p class="lang-zh" style="margin: 8px 0 0;">这一机制存在两个关键物理陷阱：第一，波束大角度斜扫视场边缘时增益骤降（阵元方向图扫描损耗，偏至 59° 直接衰减 10 dB）；第二，一旦误差圈膨胀超过波束宽度，按预测位置照射极易打偏导致漏检。连续漏检 3 次（M=3），系统判定目标丢失并强制删批。</p>
+          <p class="lang-en" style="margin: 8px 0 0;">Consider 9-16 aircraft flying simultaneously while a single-beam electronically scanned phased-array radar emits one narrow dwell every 0.12 seconds. Each frame illuminates exactly one track before steering electronically to the next.</p><p class="lang-en" style="margin: 8px 0 0;">When a target enters coverage and triggers its first detection, a track is initiated. On every frame where a track is skipped, the tracker extrapolates purely by kinematics, causing its uncertainty circle to expand.</p><p class="lang-en" style="margin: 8px 0 0;">Two physical hazards dominate: first, steering toward the array edge sharply degrades gain (element scan loss drops 10 dB at 59 deg); second, once the uncertainty circle exceeds the beamwidth, pointing along the stale prediction often misses the target entirely. After M=3 consecutive misses, the track is forcibly deleted.</p>
+          
+          <div class="glossary-grid lang-zh">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">驻留波束（Dwell / Beam）</div>
+              <div>雷达每一帧分配给某一个方向的唯一一次照射机会，用掉就没了。</div>
+              <div class="glossary-cue">对应画面：对应下方画布里从底部雷达发射的绿色或红色扇形光束</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">航迹误差圈（协方差 σ）</div>
+              <div>系统对目标当前位置猜测的不确定范围；越久没照中，圈就胀得越大，照过去越容易打偏。</div>
+              <div class="glossary-cue">对应画面：对应目标周围不断变大的蓝/橙/红色虚线圆圈</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">连漏计数与删批（m / M=3）</div>
+              <div>连续照空次数；连漏 1~2 次进入危险状态，达到 3 次系统直接注销这条航迹。</div>
+              <div class="glossary-cue">对应画面：对应目标旁边的 m=1/m=2 红色警告与灰叉 ✕ 删批标记</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">边缘扫描损耗（-10 dB Scan Loss）</div>
+              <div>相控阵天线斜看视野两侧时，发射和接收效率天生暴跌，极难打中。</div>
+              <div class="glossary-cue">对应画面：对应画布左右两侧橙色底纹的“边缘 -10dB”区域</div>
+            </div>
+            
           </div>
-          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>仿真中边缘无效驻留从 13 次直接降至 0 次，整套雷达的波束命中率从 61.7% 跃升至 83.3%。</div>
-        </div>
-        
-        <div class="vc-card">
-          <div class="vc-title">环节二：用集合自注意力让航迹之间“互相通气”</div>
-          <div class="vc-what"><strong>拿到什么信号：</strong>各条航迹不再闭门单打分，而是通过掩码多头注意力扫视全场其余存活航迹的状态。</div>
-          <div class="vc-compare">
-            <div class="vc-bad"><strong>❌ 没有它怎么翻车：</strong>单臂 Whittle 指数各自独立算分，多目标同时告急时无法权衡“弃一保二”的全局最优顺序。</div>
-            <div class="vc-good"><strong>✅ 拿到它后怎么用：</strong>先模仿检测感知 Whittle 指数热启动网络，再用 PPO 强化学习围绕全场在跟目标数微调策略。</div>
+          <div class="glossary-grid lang-en">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Dwell / Beam</div>
+              <div>The single radar illumination opportunity assigned to one direction per frame; once spent, other tracks must wait.</div>
+              <div class="glossary-cue">Visual cue: Green or red fan-shaped beam cone radiating from the bottom array</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Track Error Circle (Covariance sigma)</div>
+              <div>Predicted position uncertainty around a track; longer gaps inflate the circle and raise pointing-miss risk.</div>
+              <div class="glossary-cue">Visual cue: Expanding blue/orange/red dashed circles surrounding each track</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Consecutive Misses & Deletion (m / M=3)</div>
+              <div>Counter of successive failed dwells; m=1 or 2 signals danger, and m=3 deletes the track.</div>
+              <div class="glossary-cue">Visual cue: Red m=1/m=2 labels and gray X deletion markers next to lost targets</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Edge Scan Loss (-10 dB)</div>
+              <div>Intrinsic drop in transmit/receive antenna gain at wide off-boresight angles, severely depressing detection probability.</div>
+              <div class="glossary-cue">Visual cue: Orange-tinted left and right Edge -10 dB zones on the scope</div>
+            </div>
+            
           </div>
-          <div class="vc-gain"><strong>📈 带来的实际收益：</strong>论文 16 目标高负载实测中，比单独的检测感知 Whittle 指数再少丢 20% 航迹。</div>
+          
         </div>
-        
         
 
-        <h2 class="sec-title" id="intuition-1">💡 深入机理直觉与架构流图</h2>
-        
-        <p>在物理层和调度层之间搭一座桥，是这篇论文最聪明的地方。传统资源管理论文往往把“跟踪器”和“物理检测器”拆成两半：调度算法只管看卡尔曼滤波器的协方差有多大，觉得越大就越急。</p>
-        
-        <p>作者用接收机级仿真指出，这在电子扫描相控阵里是致命错觉：协方差大恰恰意味着波束指向误差 δ 变大，在 8×8 平面阵的 sinc² 主瓣下，偏一点点接收功率就猛掉；如果目标还飞在 59° 视场边缘承受 -10 dB 阵元损耗，单次驻留的 Swerling I 检测概率可能掉到 16% 甚至 7%。</p>
-        
-        <p>因此，论文先构建“物理前向期望检测概率 ρ(τ)”并算进 RMAB 的 Bellman 方程得到强物理基线（检测感知 Whittle 指数），接着再用置换等变的集合自注意力（Set-Attention）让任意数量的存活航迹两两交互，用模仿学习热启动 + PPO 微调吃下“多航迹协同抢救”的额外红利。</p>
-        
-        <ul>
-          
-          <li>【物理级接收机与检测概率耦合】在 8×8 均匀平面阵（fc=10 GHz, λ/2 间距）上完整建模半波偶极子单元方向图扫描损耗 Ge(u)、I/Q 和差单脉冲精确反演与测角方差，以及平方律检测（Marcum Q 与 Swerling I 闭式 Pd），将航迹协方差映射到指向误差平均检测概率 ρ(τ)。</li>
-          
-          <li>【检测感知 Whittle 指数与数值可索引性验证】将每条航迹建模为状态 (τ, m) 加吸收删批态 D（M=3 连漏删批）的 RMAB 单臂，以瑞利尾概率建模脱锁代价 c(τ)，在 -6 dB 到 44 dB 工作网格上验证可索引性无违例。</li>
-          
-          <li>【置换等变集合注意力 + 指数模仿初始化 + PPO 精调】用共享 MLP 编码各航迹信念特征（含预测增益、预测检测概率、连漏比、存活掩码），经掩码多头自注意力交互后输出调度概率；先模仿检测感知指数热启动，再以 PPO 联合优化锁定率与新丢批惩罚。</li>
-          
-          <li>【可归因的跨航迹交互增益】在 16 目标单脉冲场景下，集合注意力调度器比检测感知 Whittle 指数少丢失 20% 航迹；在引入 RD 处理、杂波、PDA 关联、Swerling I 与 -12 dB 互耦的复杂场景下仍多维持 0.25 条有效航迹。</li>
-          
+        <p class="lang-zh">在物理层和调度层之间搭一座桥，是这篇论文最聪明的地方。传统资源管理论文往往把“跟踪器”和“物理检测器”拆成两半：调度算法只管看卡尔曼滤波器的协方差有多大，觉得越大就越急。</p><p class="lang-zh">作者用接收机级仿真指出，这在电子扫描相控阵里是致命错觉：协方差大恰恰意味着波束指向误差 δ 变大，在 8×8 平面阵的 sinc² 主瓣下，偏一点点接收功率就猛掉；如果目标还飞在 59° 视场边缘承受 -10 dB 阵元损耗，单次驻留的 Swerling I 检测概率可能掉到 16% 甚至 7%。</p><p class="lang-zh">因此，论文先构建“物理前向期望检测概率 ρ(τ)”并算进 RMAB 的 Bellman 方程得到强物理基线（检测感知 Whittle 指数），接着再用置换等变的集合自注意力（Set-Attention）让任意数量的存活航迹两两交互，用模仿学习热启动 + PPO 微调吃下“多航迹协同抢救”的额外红利。</p>
+        <p class="lang-en">Bridging the physical receiver and the scheduling layer is the paper's key insight. Classical resource-management papers split tracking from detection: the scheduler merely inspects Kalman covariance and assumes the largest circle deserves the next dwell.</p><p class="lang-en">Receiver-level simulation exposes why this fails in phased arrays: large covariance directly induces beam-pointing error delta, sharply attenuating gain along the 8x8 planar array sinc^2 mainlobe. Combined with -10 dB element scan loss at 59 deg, single-dwell Swerling I Pd can drop to 16% or even 7%.</p><p class="lang-en">The authors therefore build a forward expected detection probability rho(tau) into an RMAB Bellman equation (detection-aware Whittle index), then train a permutation-equivariant set-attention scheduler initialized via index imitation and refined with PPO to capture cross-track coordination gains.</p>
+        <ul class="lang-zh">
+          <li>【物理级接收机与检测概率耦合】在 8×8 均匀平面阵（fc=10 GHz, λ/2 间距）上完整建模半波偶极子单元方向图扫描损耗 Ge(u)、I/Q 和差单脉冲精确反演与测角方差，以及平方律检测（Marcum Q 与 Swerling I 闭式 Pd），将航迹协方差映射到指向误差平均检测概率 ρ(τ)。</li><li>【检测感知 Whittle 指数与数值可索引性验证】将每条航迹建模为状态 (τ, m) 加吸收删批态 D（M=3 连漏删批）的 RMAB 单臂，以瑞利尾概率建模脱锁代价 c(τ)，在 -6 dB 到 44 dB 工作网格上验证可索引性无违例。</li><li>【置换等变集合注意力 + 指数模仿初始化 + PPO 精调】用共享 MLP 编码各航迹信念特征（含预测增益、预测检测概率、连漏比、存活掩码），经掩码多头自注意力交互后输出调度概率；先模仿检测感知指数热启动，再以 PPO 联合优化锁定率与新丢批惩罚。</li><li>【可归因的跨航迹交互增益】在 16 目标单脉冲场景下，集合注意力调度器比检测感知 Whittle 指数少丢失 20% 航迹；在引入 RD 处理、杂波、PDA 关联、Swerling I 与 -12 dB 互耦的复杂场景下仍多维持 0.25 条有效航迹。</li>
         </ul>
+        <ul class="lang-en">
+          <li>[Physics-Coupled Receiver and Detection Model] Models an 8x8 uniform planar array (fc=10 GHz, lambda/2 spacing) with half-wave dipole scan loss Ge(u), exact I/Q monopulse sum-difference inversion, and square-law detection (Marcum Q and Swerling I closed-form Pd), mapping track covariance to pointing-averaged rho(tau).</li><li>[Detection-Aware Whittle Index & Numerical Indexability] Formulates each track as a single RMAB arm over state (tau, m) plus absorbing deletion state D (M=3 consecutive misses), with Rayleigh tail lock-loss cost c(tau), verifying indexability numerically across -6 dB to 44 dB.</li><li>[Permutation-Equivariant Set Attention + Imitation Init + PPO] Encodes per-track belief features (predicted gain, detection probability, miss ratio, live mask) with a shared MLP followed by masked multi-head self-attention; warm-started by index imitation and refined with PPO.</li><li>[Attributable Cross-Track Gain] With 16 targets, set attention loses 20% fewer tracks than the detection-aware Whittle index; in a second scenario adding RD processing, clutter, PDA association, Swerling I fading, and -12 dB mutual coupling, it still holds 0.25 more live tracks.</li>
+        </ul>
+
+        
+        <h3 style="font-size: 16px; margin: 18px 0 8px;"><span class="lang-en">Signal Flow &amp; Downstream Impact</span><span class="lang-zh">信号流与下游作用</span></h3>
+        <div class="lang-zh">
+          
+          <div class="vc-card">
+            <div class="vc-title">环节一：先算“照过去能打中的概率 ρ(τ)”，不做无用功</div>
+            <div class="vc-what"><strong>新增输出：</strong>把位置角度、距离衰减和当前误差圈大小打包，提前预测这一帧照射有多大概率检出目标。</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>缺乏该模块时：</strong>传统调度器盲目相信“只要照就一定能看见”，导致一头扎进 -10 dB 边缘弱目标里连打空枪。</div>
+              <div class="vc-good"><strong>下游使用方式：</strong>把命中概率 ρ(τ) 乘进 Whittle 调度价值函数里，只有“既危险、又大概率打得中”的航迹才排最前。</div>
+            </div>
+            <div class="vc-gain"><strong>预期收益：</strong>仿真中边缘无效驻留从 13 次直接降至 0 次，整套雷达的波束命中率从 61.7% 跃升至 83.3%。</div>
+          </div>
+          
+          <div class="vc-card">
+            <div class="vc-title">环节二：用集合自注意力让航迹之间“互相通气”</div>
+            <div class="vc-what"><strong>新增输出：</strong>各条航迹不再闭门单打分，而是通过掩码多头注意力扫视全场其余存活航迹的状态。</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>缺乏该模块时：</strong>单臂 Whittle 指数各自独立算分，多目标同时告急时无法权衡“弃一保二”的全局最优顺序。</div>
+              <div class="vc-good"><strong>下游使用方式：</strong>先模仿检测感知 Whittle 指数热启动网络，再用 PPO 强化学习围绕全场在跟目标数微调策略。</div>
+            </div>
+            <div class="vc-gain"><strong>预期收益：</strong>论文 16 目标高负载实测中，比单独的检测感知 Whittle 指数再少丢 20% 航迹。</div>
+          </div>
+          
+        </div>
+        <div class="lang-en">
+          
+          <div class="vc-card">
+            <div class="vc-title">Step 1: Estimate Dwell Success Probability rho(tau) Before Steering</div>
+            <div class="vc-what"><strong>New Output: </strong>A forward physics prediction combining scan angle, range attenuation, and current covariance into expected dwell detection probability.</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>Without It: </strong>Legacy schedulers assume every illumination detects, pouring dwells into -10 dB edge targets with repeated misses.</div>
+              <div class="vc-good"><strong>Downstream Use: </strong>Embed rho(tau) directly inside the Whittle index Bellman equation so priority favors tracks that are both urgent and realistically detectable.</div>
+            </div>
+            <div class="vc-gain"><strong>Expected Gain: </strong>Simulation cuts wasted edge dwells from 13 to 0 and raises overall hit rate from 61.7% to 83.3%.</div>
+          </div>
+          
+          <div class="vc-card">
+            <div class="vc-title">Step 2: Cross-Track Coordination via Set Self-Attention</div>
+            <div class="vc-what"><strong>New Output: </strong>Each track scores itself while attending to the live state of every other active track through masked multi-head attention.</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>Without It: </strong>Single-arm Whittle indices rank tracks independently and cannot optimize global triage when multiple tracks degrade simultaneously.</div>
+              <div class="vc-good"><strong>Downstream Use: </strong>Warm-start the set-attention policy by imitating the detection-aware Whittle index, then refine globally with PPO around total surviving tracks.</div>
+            </div>
+            <div class="vc-gain"><strong>Expected Gain: </strong>On 16-target benchmarks, loses 20% fewer tracks than the standalone detection-aware Whittle index.</div>
+          </div>
+          
+        </div>
+        
+
         <div class="mermaid-box">
-          <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">横版方法架构流图（Mermaid）</div>
-          <pre class="mermaid">flowchart LR
+          <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 6px;"><span class="lang-en">Architecture Diagram</span><span class="lang-zh">方法架构流图</span></div>
+          <pre class="mermaid lang-zh">flowchart LR
   A["多目标卡尔曼/PDA 跟踪器状态 (u, v, R, R_dot, P, m)"] --> B["物理检测前向模型 (单元损耗 Ge + 指向误差 Gaf + 平方律 Pd)"]
   B --> C["各航迹信念特征矩阵 F (N x K) 与存活掩码 m"]
   B --> D["离线值迭代: 检测感知 Whittle 指数表 W(tau, m)"]
@@ -724,251 +686,474 @@
   G --> H["选定本帧唯一照射航迹 a_t"]
   H --> I["相控阵 I/Q 单脉冲接收 + RD/杂波/PDA 检测更新"]
   I --> A</pre>
+          <pre class="mermaid lang-en">flowchart LR
+  A["Multi-target Kalman/PDA states (u, v, R, R_dot, P, m)"] --> B["Physical detection model (Ge + Gaf + square-law Pd)"]
+  B --> C["Track belief matrix F (N x K) and live mask m"]
+  B --> D["Offline value iteration: Whittle table W(tau, m)"]
+  C --> E["Shared MLP encoder phi(f_i)"]
+  E --> F["Masked multi-head set attention (cross-track)"]
+  D -.->|"Stage 1: imitation warm-start"| F
+  F --> G["Stage 2: PPO refinement (lock rate - drop penalty)"]
+  G --> H["Select dwell target a_t"]
+  H --> I["I/Q monopulse rx + RD/clutter/PDA update"]
+  I --> A</pre>
         </div>
 
-        <h2 class="sec-title" id="example-1">🧮 对照小算例（同一组数字跑两遍）</h2>
-        <div class="callout callout-warm">
-          <h3 style="margin-top: 0;">对照小算例：3 条航迹抢 1 次波束，老调度为什么选错、新调度怎么救回？</h3>
-          <p><strong>场景设定：</strong>按论文 $8\times 8$ 平面阵（$P_{\mathrm{fa}}=10^{-4}$、Swerling I、$\mathrm{SNR}_0=100$ 即 $20\text{ dB}$）设定，当前 3 条航迹争抢本帧唯一波束：航迹 A 在视轴区（$G_e=1.0$，指偏 $\delta_u=0.05$，脱锁风险 $c_A=0.22$，$m_A=0$）；航迹 B 在 $59^\circ$ 边缘（$G_e=0.1$ 即 $-10\text{ dB}$，$\delta_u=0.125$，$c_B=0.68$，$m_B=1$）；航迹 C 在中角区且已连漏 2 次即将删批（$G_e=0.5$，$\delta_u=0.08$，$c_C=0.55$，$m_C=2$）。</p>
+        
+        <div class="callout callout-warm lang-zh">
+          <h3 style="margin-top: 0; font-size: 16px;">对照小算例：3 条航迹抢 1 次波束，老调度为什么选错、新调度怎么救回？</h3>
+          <p><strong>算例设定：</strong>按论文 $8\times 8$ 平面阵（$P_{\mathrm{fa}}=10^{-4}$、Swerling I、$\mathrm{SNR}_0=100$ 即 $20\text{ dB}$）设定，当前 3 条航迹争抢本帧唯一波束：航迹 A 在视轴区（$G_e=1.0$，指偏 $\delta_u=0.05$，脱锁风险 $c_A=0.22$，$m_A=0$）；航迹 B 在 $59^\circ$ 边缘（$G_e=0.1$ 即 $-10\text{ dB}$，$\delta_u=0.125$，$c_B=0.68$，$m_B=1$）；航迹 C 在中角区且已连漏 2 次即将删批（$G_e=0.5$，$\delta_u=0.08$，$c_C=0.55$，$m_C=2$）。</p>
           <div class="step-list">
             
             <div class="step-card">
-              <span class="step-badge">Step 1</span>
-              <div style="flex: 1;">第 1 步（老调度只看紧迫度 $c$）：老算法不看检测概率，直接比紧迫度 $c_B=0.68 > c_C=0.55 > c_A=0.22$，于是派波束去照航迹 B！但航迹 B 遭受 $-10\text{ dB}$ 扫描损耗和指偏衰减，有效信噪比仅 $\mathrm{SNR}_B=100\times 0.1\times 0.4105=4.11$，Swerling I 成功率只有 $P_{d,B}=10^{-4/5.11}=16.5\%$——有 $83.5\%$ 概率白白打空，同时濒危的航迹 C 继续饿着。</div>
+              <span class="step-badge">步骤 1</span>
+              <div style="flex: 1;">第 1 步（老调度只看紧迫度 $c$）：老算法不看检测概率，直接比紧迫度 $c_B=0.68 > c_C=0.55 > c_A=0.22$，于是派波束去照航迹 B！但航迹 B 遭受 $-10\text{ dB}$ 扫描损耗和指偏衰减，有效信噪比仅 $\mathrm{SNR}_B=100\times 0.1\times 0.4105=4.11$，Swerling I 成功率只有 $P_{d,B}=10^{-4/5.11}=16.5\%$，有 $83.5\%$ 概率白白打空，同时濒危的航迹 C 继续饿着。</div>
             </div>
             
             <div class="step-card">
-              <span class="step-badge">Step 2</span>
+              <span class="step-badge">步骤 2</span>
               <div style="flex: 1;">第 2 步（新调度先算各航迹物理成功率 $P_d$）：按同样雷达方程与阵列因子算得，$P_{d,A}=90.1\%$，$P_{d,B}=16.5\%$，$P_{d,C}=77.7\%$（有效信噪比 $\mathrm{SNR}_C=35.46$）。</div>
             </div>
             
             <div class="step-card">
-              <span class="step-badge">Step 3</span>
+              <span class="step-badge">步骤 3</span>
               <div style="flex: 1;">第 3 步（对照最终调度得分 $P_d \cdot c$ 与救批加权）：三者期望压降风险 $P_d\cdot c$ 分别为 $A: 0.20$、$B: 0.11$、$C: 0.43$；再叠加航迹 C 的 $m_C=2$ 临删批抢救价值，检测感知调度果断放弃只有 $16.5\%$ 把握的航迹 B，把波束打向有 $77.7\%$ 把握的航迹 C，一发入魂把快消失的航迹救回安全态。</div>
             </div>
             
           </div>
-          <p style="margin-bottom: 0;"><strong>✅ 算完这步你该记住的直觉：</strong>“最不确定”绝不等于“最值得照”：必须把“打得中概率 × 不照的损失”乘在一起算期望价值，才不会把稀缺波束耗死在必空射的边缘目标上。</p>
+          <p style="margin-bottom: 0;"><strong>算例结论：</strong>“最不确定”绝不等于“最值得照”：必须把“打得中概率 × 不照的损失”乘在一起算期望价值，才不会把稀缺波束耗死在必空射的边缘目标上。</p>
         </div>
+        
+        <div class="callout callout-warm lang-en">
+          <h3 style="margin-top: 0; font-size: 16px;">Side-by-Side Calculation: 3 Tracks Competing for 1 Dwell</h3>
+          <p><strong>Setup: </strong>Using the paper's $8\times 8$ array ($P_{\mathrm{fa}}=10^{-4}$, Swerling I, $\mathrm{SNR}_0=100$ or $20\text{ dB}$): Track A is near boresight ($G_e=1.0$, $\delta_u=0.05$, lock-loss risk $c_A=0.22$, $m_A=0$); Track B is at the $59^\circ$ edge ($G_e=0.1$ or $-10\text{ dB}$, $\delta_u=0.125$, $c_B=0.68$, $m_B=1$); Track C is mid-angle with two consecutive misses ($G_e=0.5$, $\delta_u=0.08$, $c_C=0.55$, $m_C=2$).</p>
+          <div class="step-list">
+            
+            <div class="step-card">
+              <span class="step-badge">Step 1</span>
+              <div style="flex: 1;">Step 1 (legacy urgency-only $c$): since $c_B=0.68 > c_C=0.55 > c_A=0.22$, it illuminates Track B. Suffering $-10\text{ dB}$ scan loss and pointing roll-off, effective SNR is only $\mathrm{SNR}_B=100\times 0.1\times 0.4105=4.11$, giving $P_{d,B}=10^{-4/5.11}=16.5\%$, an $83.5\%$ chance of wasting the dwell while endangered Track C starves.</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 2</span>
+              <div style="flex: 1;">Step 2 (detection-aware physical $P_d$): evaluating the same radar equation gives $P_{d,A}=90.1\%$, $P_{d,B}=16.5\%$, and $P_{d,C}=77.7\%$ ($\mathrm{SNR}_C=35.46$).</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 3</span>
+              <div style="flex: 1;">Step 3 (expected risk reduction $P_d \cdot c$ plus rescue urgency): values are $A: 0.20$, $B: 0.11$, and $C: 0.43$. Combined with $m_C=2$ deletion urgency, detection-aware scheduling skips Track B and illuminates Track C with $77.7\%$ success probability, rescuing it safely.</div>
+            </div>
+            
+          </div>
+          <p style="margin-bottom: 0;"><strong>Takeaway: </strong>Highest uncertainty does not imply highest dwell value: multiplying detection probability by loss-if-skipped prevents wasting scarce beams on nearly undetectable edge targets.</p>
+        </div>
+        
 
-        <h2 class="sec-title" id="connect-1">🔬 和我的雷达目标检测研究怎么结合？</h2>
-        <div class="callout callout-green">
-          <p><strong>直接关联点：</strong>与你的雷达目标检测及深度学习融合方向高度契合：它把“低 SNR/强杂波/Swerling I 下的检测概率 $P_d$、距离-多普勒量测与虚警杂波关联歧义 $\beta_0$”直接变成了上层深度注意力网络的核心输入特征，示范了如何把物理信号处理模型与集合 Transformer + 强化学习无缝对接。</p>
-          <p><strong>模块迁移改造思路：</strong></p>
-          <ul>
+        <h3 style="font-size: 16px; margin: 20px 0 8px;"><span class="lang-en">Core Formulas &amp; Symbols</span><span class="lang-zh">核心公式与符号说明</span></h3>
+        <div class="lang-zh">
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">波束指向误差下的有效信噪比与阵列因子损耗（Eq. 7）</span>
+              <span class="pill">公式 1</span>
+            </div>
+            <div class="formula-lead"><strong>含义概述：</strong>只要目标偏离了波束中心 $\delta_c$，接收功率就会按 sinc² 迅速下跌；再乘上无法消除的阵元扫描损耗 $G_e(\mathbf{u})$，最终决定了检测器能吃到的真实信噪比。</div>
+            <div class="formula-math">$$ \mathrm{SNR} = \mathrm{SNR}_{\mathrm{arm}} \prod_{c \in \{x, y\}} \left(\frac{\sin(N_c \pi \delta_c / 2)}{N_c \sin(\pi \delta_c / 2)}\right)^2 $$</div>
             
-            <li>【检测后端接认知调度】如果你正在做低 SNR 下的 RD 谱深度学习检测器，可将检测器输出的逐单元置信度/估计局部信杂比（SCR）替换掉本文解析的 $\hat{\rho}_i$，把“单帧检测提升”直接转化为“多目标长期航迹保持率提升”的系统级指标。</li>
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\mathrm{SNR}_{\mathrm{arm}}$</span></td><td>不计指向误差时的标称臂信噪比；纯测角场景为 $\mathrm{SNR}_0 G_e(\mathbf{u})$，RD 场景为 $\mathrm{SNR}_{\mathrm{ref}} G_e(\mathbf{u})(R_{\mathrm{ref}}/R)^4$</td></tr>
+                
+                <tr><td><span class="sym-chip">$N_c$</span></td><td>平面阵在 $x$ 或 $y$ 方向的阵元数，论文中 $N_x=N_y=8$</td></tr>
+                
+                <tr><td><span class="sym-chip">$\delta_c$</span></td><td>波束预测指向与目标真实方向在方向余弦坐标 $(u,v)$ 上的误差分量，标量</td></tr>
+                
+                <tr><td><span class="sym-chip">$G_{\mathrm{af}}(\boldsymbol{\delta})$</span></td><td>右侧连乘项，即二维均匀平面阵的归一化阵列功率方向图因子，取值 $[0,1]$</td></tr>
+                
+              </tbody>
+            </table>
             
-            <li>【置换等变集合注意力用于多帧/多候选点迹关联】本文用带存活掩码的 Set-Attention 处理不定长目标集合的架构，几乎可以零改动迁移到 RD 图弱目标候选峰值的多帧时空关联与虚警剔除（TBD）模块中。</li>
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">航迹协方差诱导的期望驻留检测概率（Eq. 12）</span>
+              <span class="pill">公式 2</span>
+            </div>
+            <div class="formula-lead"><strong>含义概述：</strong>在不知道目标确切偏移时，把误差圈分布内所有可能的指偏对应的检测概率求平均，得到最真实的“出击把握” $\rho(\tau)$。</div>
+            <div class="formula-math">$$ \rho(\tau) = \mathbb{E}_{\boldsymbol{\delta} \sim \mathcal{N}(\mathbf{0}, \sigma^2(\tau)\mathbf{I})}\Big[P_d\big(\mathrm{SNR}_{\mathrm{arm}} G_{\mathrm{af}}(\boldsymbol{\delta})\big)\Big] $$</div>
             
-            <li>【理论指数模仿学习热启动范式】在做雷达深度模型（如自适应 CFAR 门限或联合检测-调度）时，先模仿经典物理最优/次优解析解做预训练，再用真实任务奖励或难例损失微调，能显著降低冷启动发散和样本需求。</li>
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\tau$</span></td><td>距离该航迹上一次成功检测已过去的时间帧数（整数年龄）</td></tr>
+                
+                <tr><td><span class="sym-chip">$\sigma^2(\tau)$</span></td><td>航迹空滑 $\tau$ 帧后的预测位置均方误差（由 Eq. 11 卡尔曼协方差递推给出）</td></tr>
+                
+                <tr><td><span class="sym-chip">$P_d(\cdot)$</span></td><td>平方律检测器检测概率函数：非起伏目标为 Marcum $Q_1$，Swerling I 起伏目标为 $P_{\mathrm{fa}}^{1/(1+\mathrm{SNR})}$</td></tr>
+                
+                <tr><td><span class="sym-chip">$\rho(\tau)$</span></td><td>在当前航迹不确定度下，派一帧波束过去能够成功检出目标的期望概率，取值 $(0,1)$</td></tr>
+                
+              </tbody>
+            </table>
             
-          </ul>
-          <p><strong>复现 / 对比基线踩坑提醒：</strong>若用作对比基线或二次改进，有三个关键坑要注意：（1）滤波器一致性失配：论文第 III.A 节坦承，当固定过程噪声 $q=0.003$ 且空滑超过 9 帧时卡尔曼滤波器会变得过度自信，导致模型低估指向误差 $\sigma(\tau)$；（2）训练依赖仿真真值奖励：PPO 奖励函数用了目标真实角误差 $\epsilon_i$，真机部署需谨慎处理 Sim-to-Real 差距；（3）实测强杂波区还会引起局部虚警骤增，仅靠标量 $\beta_0$ 可能不足以刻画空间非均匀杂波。</p>
-          <p style="margin-bottom: 0;"><strong>🚀 1 小时最小验证小实验：</strong>1~2 小时最小验证实验：直接打开本目录 `data/daily/2026-12-07/sim.py`，把 `M=3` 改成 `M=2` 或把 `T6/T7` 的信噪比调高 3 dB 再跑一遍，观察“放弃策略的临界角度”和“航迹保持数”随参数是如何跃变的。</p>
-        </div>
-
-        <h2 class="sec-title" id="formula-1">📐 核心公式逐符号拆解</h2>
-        
-        <div class="formula-card">
-          <div class="formula-head">
-            <span class="formula-title">波束指向误差下的有效信噪比与阵列因子损耗（Eq. 7）</span>
-            <span class="pill">公式 1</span>
           </div>
-          <div class="formula-lead"><strong>一句话先懂：</strong>只要目标偏离了波束中心 $\delta_c$，接收功率就会按 sinc² 迅速下跌；再乘上无法消除的阵元扫描损耗 $G_e(\mathbf{u})$，最终决定了检测器能吃到的真实信噪比。</div>
-          <div class="formula-math">$$ \mathrm{SNR} = \mathrm{SNR}_{\mathrm{arm}} \prod_{c \in \{x, y\}} \left(\frac{\sin(N_c \pi \delta_c / 2)}{N_c \sin(\pi \delta_c / 2)}\right)^2 $$</div>
           
-          <table class="symbol-table">
-            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
-            <tbody>
-              
-              <tr><td><span class="sym-chip">$\mathrm{SNR}_{\mathrm{arm}}$</span></td><td>不计指向误差时的标称臂信噪比；纯测角场景为 $\mathrm{SNR}_0 G_e(\mathbf{u})$，RD 场景为 $\mathrm{SNR}_{\mathrm{ref}} G_e(\mathbf{u})(R_{\mathrm{ref}}/R)^4$</td></tr>
-              
-              <tr><td><span class="sym-chip">$N_c$</span></td><td>平面阵在 $x$ 或 $y$ 方向的阵元数，论文中 $N_x=N_y=8$</td></tr>
-              
-              <tr><td><span class="sym-chip">$\delta_c$</span></td><td>波束预测指向与目标真实方向在方向余弦坐标 $(u,v)$ 上的误差分量，标量</td></tr>
-              
-              <tr><td><span class="sym-chip">$G_{\mathrm{af}}(\boldsymbol{\delta})$</span></td><td>右侧连乘项，即二维均匀平面阵的归一化阵列功率方向图因子，取值 $[0,1]$</td></tr>
-              
-            </tbody>
-          </table>
-          
-        </div>
-        
-        <div class="formula-card">
-          <div class="formula-head">
-            <span class="formula-title">航迹协方差诱导的期望驻留检测概率（Eq. 12）</span>
-            <span class="pill">公式 2</span>
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">检测感知 Whittle 指数单臂 Bellman 方程（Eq. 13）</span>
+              <span class="pill">公式 3</span>
+            </div>
+            <div class="formula-lead"><strong>含义概述：</strong>拿“不照它（拿补贴 $\mu$ 但误差继续胀）”与“照它（以概率 $\rho(\tau)$ 重置回安全态，以概率 $1-\rho(\tau)$ 连漏 $+1$ 逼近删批）”做天平称重。</div>
+            <div class="formula-math">$$ V_\mu(\tau, m) = c(\tau) + \min\Big\{-\mu + \gamma V_\mu(\tau+1, m),\; \gamma\big[\rho(\tau)V_\mu(0,0) + (1-\rho(\tau))V_\mu(\tau+1, m+1)\big]\Big\} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$(\tau, m)$</span></td><td>单条航迹的离散状态：$\tau$ 为距上次检出帧数，$m\in\{0,\dots,M-1\}$ 为连续漏检次数</td></tr>
+                
+                <tr><td><span class="sym-chip">$c(\tau)$</span></td><td>单帧脱锁代价 $\exp(-\epsilon_u^2/(2\sigma^2(\tau)))$；进入删批吸收态 $D$ 后恒为 $c(D)=1$</td></tr>
+                
+                <tr><td><span class="sym-chip">$\mu$</span></td><td>被动补贴（选择“不照这条航迹”时的虚拟奖励），令主被动打平的 $\mu$ 即 Whittle 指数</td></tr>
+                
+                <tr><td><span class="sym-chip">$\gamma$</span></td><td>折扣因子，删批态价值固定为 $V_\mu(\cdot, M)=1/(1-\gamma)$</td></tr>
+                
+              </tbody>
+            </table>
+            
           </div>
-          <div class="formula-lead"><strong>一句话先懂：</strong>在不知道目标确切偏移时，把误差圈分布内所有可能的指偏对应的检测概率求平均，得到最真实的“出击把握” $\rho(\tau)$。</div>
-          <div class="formula-math">$$ \rho(\tau) = \mathbb{E}_{\boldsymbol{\delta} \sim \mathcal{N}(\mathbf{0}, \sigma^2(\tau)\mathbf{I})}\Big[P_d\big(\mathrm{SNR}_{\mathrm{arm}} G_{\mathrm{af}}(\boldsymbol{\delta})\big)\Big] $$</div>
           
-          <table class="symbol-table">
-            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
-            <tbody>
-              
-              <tr><td><span class="sym-chip">$\tau$</span></td><td>距离该航迹上一次成功检测已过去的时间帧数（整数年龄）</td></tr>
-              
-              <tr><td><span class="sym-chip">$\sigma^2(\tau)$</span></td><td>航迹空滑 $\tau$ 帧后的预测位置均方误差（由 Eq. 11 卡尔曼协方差递推给出）</td></tr>
-              
-              <tr><td><span class="sym-chip">$P_d(\cdot)$</span></td><td>平方律检测器检测概率函数：非起伏目标为 Marcum $Q_1$，Swerling I 起伏目标为 $P_{\mathrm{fa}}^{1/(1+\mathrm{SNR})}$</td></tr>
-              
-              <tr><td><span class="sym-chip">$\rho(\tau)$</span></td><td>在当前航迹不确定度下，派一帧波束过去能够成功检出目标的期望概率，取值 $(0,1)$</td></tr>
-              
-            </tbody>
-          </table>
-          
-        </div>
-        
-        <div class="formula-card">
-          <div class="formula-head">
-            <span class="formula-title">检测感知 Whittle 指数单臂 Bellman 方程（Eq. 13）</span>
-            <span class="pill">公式 3</span>
-          </div>
-          <div class="formula-lead"><strong>一句话先懂：</strong>拿“不照它（拿补贴 $\mu$ 但误差继续胀）”与“照它（以概率 $\rho(\tau)$ 重置回安全态，以概率 $1-\rho(\tau)$ 连漏 $+1$ 逼近删批）”做天平称重。</div>
-          <div class="formula-math">$$ V_\mu(\tau, m) = c(\tau) + \min\Big\{-\mu + \gamma V_\mu(\tau+1, m),\; \gamma\big[\rho(\tau)V_\mu(0,0) + (1-\rho(\tau))V_\mu(\tau+1, m+1)\big]\Big\} $$</div>
-          
-          <table class="symbol-table">
-            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
-            <tbody>
-              
-              <tr><td><span class="sym-chip">$(\tau, m)$</span></td><td>单条航迹的离散状态：$\tau$ 为距上次检出帧数，$m\in\{0,\dots,M-1\}$ 为连续漏检次数</td></tr>
-              
-              <tr><td><span class="sym-chip">$c(\tau)$</span></td><td>单帧脱锁代价 $\exp(-\epsilon_u^2/(2\sigma^2(\tau)))$；进入删批吸收态 $D$ 后恒为 $c(D)=1$</td></tr>
-              
-              <tr><td><span class="sym-chip">$\mu$</span></td><td>被动补贴（选择“不照这条航迹”时的虚拟奖励），令主被动打平的 $\mu$ 即 Whittle 指数</td></tr>
-              
-              <tr><td><span class="sym-chip">$\gamma$</span></td><td>折扣因子，删批态价值固定为 $V_\mu(\cdot, M)=1/(1-\gamma)$</td></tr>
-              
-            </tbody>
-          </table>
-          
-        </div>
-        
-        <div class="formula-card">
-          <div class="formula-head">
-            <span class="formula-title">置换等变掩码多头自注意力交互（Eq. 15-16）</span>
-            <span class="pill">公式 4</span>
-          </div>
-          <div class="formula-lead"><strong>一句话先懂：</strong>让每条存活航迹在决定“该不该抢这帧波束”前，先看一眼全场其余所有存活航迹谁更危急、谁更有把握，从而学会协同排程。</div>
-          <div class="formula-math">$$ \begin{aligned}
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">置换等变掩码多头自注意力交互（Eq. 15-16）</span>
+              <span class="pill">公式 4</span>
+            </div>
+            <div class="formula-lead"><strong>含义概述：</strong>让每条存活航迹在决定“该不该抢这帧波束”前，先看一眼全场其余所有存活航迹谁更危急、谁更有把握，从而学会协同排程。</div>
+            <div class="formula-math">$$ \begin{aligned}
 E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\mathbf{H}\mathbf{W}_k^k)^\top + \mathbf{1}_N \boldsymbol{\omega}(\mathbf{m})^\top \\
 [A^k]_{ij} &= \frac{\exp([E^k]_{ij})}{\sum_{l=1}^{N} \exp([E^k]_{il})}
 \end{aligned} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\mathbf{H} \in \mathbb{R}^{N\times d_h}$</span></td><td>由共享编码器输出的 $N$ 条航迹嵌入矩阵</td></tr>
+                
+                <tr><td><span class="sym-chip">$\mathbf{W}_q^k, \mathbf{W}_k^k \in \mathbb{R}^{d_h\times d_a}$</span></td><td>第 $k$ 个注意力头的查询与键投影矩阵</td></tr>
+                
+                <tr><td><span class="sym-chip">$\boldsymbol{\omega}(\mathbf{m})$</span></td><td>存活掩码偏置：存活航迹取 $0$，已删批航迹取 $-\infty$</td></tr>
+                
+                <tr><td><span class="sym-chip">$[A^k]_{ij}$</span></td><td>第 $i$ 条航迹对第 $j$ 条航迹的注意力权重，不受目标数量和编号顺序影响</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
           
-          <table class="symbol-table">
-            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
-            <tbody>
-              
-              <tr><td><span class="sym-chip">$\mathbf{H} \in \mathbb{R}^{N\times d_h}$</span></td><td>由共享编码器输出的 $N$ 条航迹嵌入矩阵</td></tr>
-              
-              <tr><td><span class="sym-chip">$\mathbf{W}_q^k, \mathbf{W}_k^k \in \mathbb{R}^{d_h\times d_a}$</span></td><td>第 $k$ 个注意力头的查询与键投影矩阵</td></tr>
-              
-              <tr><td><span class="sym-chip">$\boldsymbol{\omega}(\mathbf{m})$</span></td><td>存活掩码偏置：存活航迹取 $0$，已删批航迹取 $-\infty$</td></tr>
-              
-              <tr><td><span class="sym-chip">$[A^k]_{ij}$</span></td><td>第 $i$ 条航迹对第 $j$ 条航迹的注意力权重，不受目标数量和编号顺序影响</td></tr>
-              
-            </tbody>
-          </table>
+        </div>
+        <div class="lang-en">
           
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">Effective SNR Under Beam Pointing Error and Array Factor Loss (Eq. 7)</span>
+              <span class="pill">Eq. 1</span>
+            </div>
+            <div class="formula-lead"><strong>Meaning: </strong>Any pointing offset $\delta_c$ drops received power along a sinc^2 roll-off, which multiplies element scan loss $G_e(\mathbf{u})$ to determine actual detector SNR.</div>
+            <div class="formula-math">$$ \mathrm{SNR} = \mathrm{SNR}_{\mathrm{arm}} \prod_{c \in \{x, y\}} \left(\frac{\sin(N_c \pi \delta_c / 2)}{N_c \sin(\pi \delta_c / 2)}\right)^2 $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">Symbol</th><th>Physical Meaning &amp; Shape</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\mathrm{SNR}_{\mathrm{arm}}$</span></td><td>Nominal arm SNR without pointing error: $\mathrm{SNR}_0 G_e(\mathbf{u})$ for angle-only or $\mathrm{SNR}_{\mathrm{ref}} G_e(\mathbf{u})(R_{\mathrm{ref}}/R)^4$ for RD</td></tr>
+                
+                <tr><td><span class="sym-chip">$N_c$</span></td><td>Number of array elements along axis $x$ or $y$ ($N_x=N_y=8$)</td></tr>
+                
+                <tr><td><span class="sym-chip">$\delta_c$</span></td><td>Direction-cosine pointing error component between predicted beam and true target</td></tr>
+                
+                <tr><td><span class="sym-chip">$G_{\mathrm{af}}(\boldsymbol{\delta})$</span></td><td>Normalized 2D uniform planar array power factor on the right-hand side, in $[0,1]$</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">Covariance-Induced Expected Dwell Detection Probability (Eq. 12)</span>
+              <span class="pill">Eq. 2</span>
+            </div>
+            <div class="formula-lead"><strong>Meaning: </strong>Averages detection probability across all pointing offsets induced by the track error circle to quantify realistic dwell success probability $\rho(\tau)$.</div>
+            <div class="formula-math">$$ \rho(\tau) = \mathbb{E}_{\boldsymbol{\delta} \sim \mathcal{N}(\mathbf{0}, \sigma^2(\tau)\mathbf{I})}\Big[P_d\big(\mathrm{SNR}_{\mathrm{arm}} G_{\mathrm{af}}(\boldsymbol{\delta})\big)\Big] $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">Symbol</th><th>Physical Meaning &amp; Shape</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\tau$</span></td><td>Discrete frames elapsed since the last successful detection (track age)</td></tr>
+                
+                <tr><td><span class="sym-chip">$\sigma^2(\tau)$</span></td><td>Predicted position error variance after $\tau$ coasting frames (from Eq. 11 Kalman recursion)</td></tr>
+                
+                <tr><td><span class="sym-chip">$P_d(\cdot)$</span></td><td>Square-law detection probability: Marcum $Q_1$ for non-fluctuating targets or $P_{\mathrm{fa}}^{1/(1+\mathrm{SNR})}$ for Swerling I</td></tr>
+                
+                <tr><td><span class="sym-chip">$\rho(\tau)$</span></td><td>Expected probability of detection when illuminating this track under current uncertainty, in $(0,1)$</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">Single-Arm Bellman Equation for Detection-Aware Whittle Index (Eq. 13)</span>
+              <span class="pill">Eq. 3</span>
+            </div>
+            <div class="formula-lead"><strong>Meaning: </strong>Weighs skipping (collect subsidy $\mu$ while covariance grows) against illuminating (reset with probability $\rho(\tau)$, or advance miss count with $1-\rho(\tau)$).</div>
+            <div class="formula-math">$$ V_\mu(\tau, m) = c(\tau) + \min\Big\{-\mu + \gamma V_\mu(\tau+1, m),\; \gamma\big[\rho(\tau)V_\mu(0,0) + (1-\rho(\tau))V_\mu(\tau+1, m+1)\big]\Big\} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">Symbol</th><th>Physical Meaning &amp; Shape</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$(\tau, m)$</span></td><td>Discrete track state: age $\tau$ since last hit and consecutive misses $m\in\{0,\dots,M-1\}$</td></tr>
+                
+                <tr><td><span class="sym-chip">$c(\tau)$</span></td><td>Per-frame lock-loss cost $\exp(-\epsilon_u^2/(2\sigma^2(\tau)))$, fixed at $c(D)=1$ after deletion</td></tr>
+                
+                <tr><td><span class="sym-chip">$\mu$</span></td><td>Passive subsidy for skipping the track; the indifference value defines the Whittle index</td></tr>
+                
+                <tr><td><span class="sym-chip">$\gamma$</span></td><td>Discount factor with absorbing deletion value $V_\mu(\cdot, M)=1/(1-\gamma)$</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">Permutation-Equivariant Masked Multi-Head Set Attention (Eq. 15-16)</span>
+              <span class="pill">Eq. 4</span>
+            </div>
+            <div class="formula-lead"><strong>Meaning: </strong>Allows every active track to inspect all other active tracks' urgency and detectability before choosing the next beam allocation.</div>
+            <div class="formula-math">$$ \begin{aligned}
+E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\mathbf{H}\mathbf{W}_k^k)^\top + \mathbf{1}_N \boldsymbol{\omega}(\mathbf{m})^\top \\
+[A^k]_{ij} &= \frac{\exp([E^k]_{ij})}{\sum_{l=1}^{N} \exp([E^k]_{il})}
+\end{aligned} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">Symbol</th><th>Physical Meaning &amp; Shape</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\mathbf{H} \in \mathbb{R}^{N\times d_h}$</span></td><td>Embedding matrix for $N$ tracks produced by the shared encoder</td></tr>
+                
+                <tr><td><span class="sym-chip">$\mathbf{W}_q^k, \mathbf{W}_k^k \in \mathbb{R}^{d_h\times d_a}$</span></td><td>Query and key projection matrices of attention head $k$</td></tr>
+                
+                <tr><td><span class="sym-chip">$\boldsymbol{\omega}(\mathbf{m})$</span></td><td>Live-track mask bias: $0$ for active tracks and $-\infty$ for deleted tracks</td></tr>
+                
+                <tr><td><span class="sym-chip">$[A^k]_{ij}$</span></td><td>Attention weight from track $i$ to track $j$, invariant to track count and indexing order</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+        </div>
+
+        <h2 class="layer-title" id="layer4-1">
+          <span class="layer-num">04</span>
+          <span class="lang-en">Technical Limitations &amp; Transfer Assessment</span>
+          <span class="lang-zh">工程局限与迁移评估</span>
+        </h2>
+        
+
+        
+        <div class="callout callout-green lang-zh">
+          <h3 style="margin-top: 0; font-size: 16px;">工程迁移与最小验证方案</h3>
+          <p><strong>适用场景：</strong>与雷达目标检测及深度学习融合方向高度契合：该方法将低 SNR、强杂波及 Swerling I 条件下的检测概率 $P_d$、距离-多普勒量测以及虚警杂波关联歧义 $\beta_0$ 直接作为上层深度注意力网络的输入特征，展示了物理信号处理模型与集合 Transformer 及强化学习的耦合方式。</p>
+          <p style="margin-bottom: 4px;"><strong>模块迁移思路：</strong></p>
+          <ul style="margin-top: 4px;">
+            <li>【检测后端接认知调度】在低 SNR 下的 RD 谱深度学习检测流程中，可将检测器输出的逐单元置信度或估计局部信杂比（SCR）替换本文解析的 $\hat{\rho}_i$，把单帧检测增益直接转化为多目标长期航迹保持率提升的系统级指标。</li><li>【置换等变集合注意力用于多帧/多候选点迹关联】本文用带存活掩码的 Set-Attention 处理不定长目标集合的架构，几乎可以零改动迁移到 RD 图弱目标候选峰值的多帧时空关联与虚警剔除（TBD）模块中。</li><li>【理论指数模仿学习热启动范式】在做雷达深度模型（如自适应 CFAR 门限或联合检测-调度）时，先模仿经典物理最优/次优解析解做预训练，再用真实任务奖励或难例损失微调，能显著降低冷启动发散和样本需求。</li>
+          </ul>
+          <p><strong>对比基线与常见陷阱：</strong>若用作对比基线或二次改进，有三个关键坑要注意：（1）滤波器一致性失配：论文第 III.A 节坦承，当固定过程噪声 $q=0.003$ 且空滑超过 9 帧时卡尔曼滤波器会变得过度自信，导致模型低估指向误差 $\sigma(\tau)$；（2）训练依赖仿真真值奖励：PPO 奖励函数用了目标真实角误差 $\epsilon_i$，真机部署需谨慎处理 Sim-to-Real 差距；（3）实测强杂波区还会引起局部虚警骤增，仅靠标量 $\beta_0$ 可能不足以刻画空间非均匀杂波。</p>
+          <p style="margin-bottom: 0;"><strong>最小验证实验：</strong>1~2 小时最小验证实验：在同目录 `sim.py` 中将 `M=3` 改为 `M=2` 或将 `T6/T7` 的信噪比调高 3 dB 重新运行，观察放弃策略的临界角度与航迹保持数随参数的变化。</p>
+        </div>
+        
+        <div class="callout callout-green lang-en">
+          <h3 style="margin-top: 0; font-size: 16px;">Engineering Transfer &amp; Minimal Verification</h3>
+          <p><strong>Applicable Scenarios: </strong>Directly aligns with deep-learning radar detection and cognitive scheduling: it feeds low-SNR, clutter, and Swerling I detection probabilities $P_d$, RD measurements, and clutter-association ambiguity $\beta_0$ into a set-attention network coupled with RL.</p>
+          <p style="margin-bottom: 4px;"><strong>Transfer Ideas:</strong></p>
+          <ul style="margin-top: 4px;">
+            <li>[Connect Detector Confidence to Cognitive Scheduling] In low-SNR RD deep detectors, substitute estimated per-cell confidence or local SCR for analytical $\hat{\rho}_i$ to translate single-frame gains into long-horizon track retention.</li><li>[Set Attention for Multi-Frame Candidate Association] Masked permutation-equivariant Set-Attention handles variable-length candidate sets cleanly and transfers directly to RD weak-target track-before-detect (TBD) association and false-alarm pruning.</li><li>[Imitation Warm-Start from Analytical Policies] Pretraining neural radar controllers (e.g., adaptive CFAR or joint detection-scheduling) on classical analytical baselines before task-level RL reduces cold-start variance.</li>
+          </ul>
+          <p><strong>Baselines &amp; Pitfalls: </strong>Three caveats apply when benchmarking or extending: (1) filter consistency mismatch: with fixed $q=0.003$ and gaps over 9 frames, the Kalman filter grows overconfident and underestimates pointing error $\sigma(\tau)$; (2) PPO training relies on ground-truth angular error $\epsilon_i$ in simulation, requiring sim-to-real care; (3) spatially non-uniform real clutter may need more than scalar $\beta_0$.</p>
+          <p style="margin-bottom: 0;"><strong>Minimal Verification Experiment: </strong>1-2 hour minimal check: run local `sim.py` after changing `M=3` to `M=2` or raising `T6/T7` SNR by 3 dB to observe how the abandonment threshold angle and surviving track count shift.</p>
         </div>
         
 
-        <h2 class="sec-title" id="translate-1">📖 原文核心段落中英对照翻译</h2>
-        <div class="bilingual-grid">
-          <div class="lang-pane">
-            <h4>English Abstract</h4>
-            <p>A single-beam phased-array radar that tracks multiple targets must select one track to update at each dwell. A dwell may fail when the target lies in a low-gain direction, is at long range, or is poorly localized by its track, and repeated failures cause the track to be lost. We formulate dwell scheduling as a restless multi-armed bandit and derive a detection-aware Whittle index, in which the success probability of each dwell is computed from the element pattern, the radar equation, the monopulse pointing error implied by the track covariance, and the detector; indexability is verified numerically. We then initialize a permutation-equivariant set-attention scheduler by imitation of the index and refine it with proximal policy optimization (PPO). All schedulers are evaluated in a receiver-level simulation with in-phase and quadrature (I/Q) monopulse measurements, and in a second scenario that adds range-Doppler processing, clutter, data association, Swerling I targets, and mutual coupling. With 16 targets, the set-attention scheduler loses 20% fewer tracks than the detection-aware index, and all 15 policies trained for 12-20 targets hold more targets in track than the index. In the second scenario with 16 targets, it holds 0.25 more targets than the index. Neither per-track networks nor rollout on the index reproduces this gain, which indicates that it arises from interactions between tracks.</p>
+        <h2 class="layer-title" id="layer5-1">
+          <span class="layer-num">05</span>
+          <span class="lang-en">Original Abstract &amp; Excerpts</span>
+          <span class="lang-zh">原文对照与折叠附录</span>
+        </h2>
+        <details class="fold-panel">
+          <summary><span class="lang-en">Expand: English Abstract &amp; Key Excerpts</span><span class="lang-zh">展开查看：英文摘要与关键段落中英对照</span></summary>
+          <div class="bilingual-grid lang-zh">
+            <div class="lang-pane">
+              <h4>English Abstract</h4>
+              <p style="margin: 0;">A single-beam phased-array radar that tracks multiple targets must select one track to update at each dwell. A dwell may fail when the target lies in a low-gain direction, is at long range, or is poorly localized by its track, and repeated failures cause the track to be lost. We formulate dwell scheduling as a restless multi-armed bandit and derive a detection-aware Whittle index, in which the success probability of each dwell is computed from the element pattern, the radar equation, the monopulse pointing error implied by the track covariance, and the detector; indexability is verified numerically. We then initialize a permutation-equivariant set-attention scheduler by imitation of the index and refine it with proximal policy optimization (PPO). All schedulers are evaluated in a receiver-level simulation with in-phase and quadrature (I/Q) monopulse measurements, and in a second scenario that adds range-Doppler processing, clutter, data association, Swerling I targets, and mutual coupling. With 16 targets, the set-attention scheduler loses 20% fewer tracks than the detection-aware index, and all 15 policies trained for 12-20 targets hold more targets in track than the index. In the second scenario with 16 targets, it holds 0.25 more targets than the index. Neither per-track networks nor rollout on the index reproduces this gain, which indicates that it arises from interactions between tracks.</p>
+            </div>
+            <div class="lang-pane">
+              <h4>中文参考译文</h4>
+              <p style="margin: 0;">跟踪多个目标的单波束相控阵雷达在每次驻留（dwell）时必须选择一条航迹进行更新。当目标处于低增益扫描方向、远距离或航迹定位精度较差时，单次驻留可能检测失败，而反复漏检会导致航迹丢失。本文将驻留调度建模为不安分多臂老虎机（restless multi-armed bandit），并推导出一种检测感知 Whittle 指数（detection-aware Whittle index），其中每次驻留的成功概率由阵元方向图、雷达方程、航迹协方差所隐含的单脉冲指向误差以及检测器共同计算，并在数值上验证了可索引性（indexability）。随后，我们通过模仿该指数来初始化一个置换等变集合注意力（permutation-equivariant set-attention）调度器，并利用近端策略优化（PPO）对其进行精调。所有调度器都在包含同相与正交（I/Q）单脉冲量测的接收机级仿真中进行了评估，并在加入了距离-多普勒（range-Doppler）处理、杂波、数据关联、Swerling I 起伏目标及阵元互耦的第二场景中进行了验证。在 16 目标条件下，集合注意力调度器比检测感知指数少丢失 20% 的航迹，且针对 12–20 个目标训练的全部 15 个策略所维持的在跟目标数均高于指数基线。在 16 目标的第二场景中，其比指数基线平均多维持 0.25 个在跟目标。逐航迹独立网络和基于指数的 rollout 均未能复现这一增益，表明该优势源于航迹之间的相互作用。</p>
+            </div>
           </div>
-          <div class="lang-pane">
-            <h4>中文精译摘要</h4>
-            <p>跟踪多个目标的单波束相控阵雷达在每次驻留（dwell）时必须选择一条航迹进行更新。当目标处于低增益扫描方向、远距离或航迹定位精度较差时，单次驻留可能检测失败，而反复漏检会导致航迹丢失。本文将驻留调度建模为不安分多臂老虎机（restless multi-armed bandit），并推导出一种检测感知 Whittle 指数（detection-aware Whittle index），其中每次驻留的成功概率由阵元方向图、雷达方程、航迹协方差所隐含的单脉冲指向误差以及检测器共同计算，并在数值上验证了可索引性（indexability）。随后，我们通过模仿该指数来初始化一个置换等变集合注意力（permutation-equivariant set-attention）调度器，并利用近端策略优化（PPO）对其进行精调。所有调度器都在包含同相与正交（I/Q）单脉冲量测的接收机级仿真中进行了评估，并在加入了距离-多普勒（range-Doppler）处理、杂波、数据关联、Swerling I 起伏目标及阵元互耦的第二场景中进行了验证。在 16 目标条件下，集合注意力调度器比检测感知指数少丢失 20% 的航迹，且针对 12–20 个目标训练的全部 15 个策略所维持的在跟目标数均高于指数基线。在 16 目标的第二场景中，其比指数基线平均多维持 0.25 个在跟目标。逐航迹独立网络和基于指数的 rollout 均未能复现这一增益，表明该优势源于航迹之间的相互作用。</p>
+          <div class="lang-en" style="margin-top: 12px;">
+            <div class="lang-pane">
+              <h4>Original English Abstract</h4>
+              <p style="margin: 0;">A single-beam phased-array radar that tracks multiple targets must select one track to update at each dwell. A dwell may fail when the target lies in a low-gain direction, is at long range, or is poorly localized by its track, and repeated failures cause the track to be lost. We formulate dwell scheduling as a restless multi-armed bandit and derive a detection-aware Whittle index, in which the success probability of each dwell is computed from the element pattern, the radar equation, the monopulse pointing error implied by the track covariance, and the detector; indexability is verified numerically. We then initialize a permutation-equivariant set-attention scheduler by imitation of the index and refine it with proximal policy optimization (PPO). All schedulers are evaluated in a receiver-level simulation with in-phase and quadrature (I/Q) monopulse measurements, and in a second scenario that adds range-Doppler processing, clutter, data association, Swerling I targets, and mutual coupling. With 16 targets, the set-attention scheduler loses 20% fewer tracks than the detection-aware index, and all 15 policies trained for 12-20 targets hold more targets in track than the index. In the second scenario with 16 targets, it holds 0.25 more targets than the index. Neither per-track networks nor rollout on the index reproduces this gain, which indicates that it arises from interactions between tracks.</p>
+            </div>
           </div>
-        </div>
-        
-        <div style="margin-top: 16px;">
-          <div style="font-weight: 600; margin-bottom: 6px;">片段 1：Section I · Introduction / 问题痛点</div>
-          <div class="bilingual-grid">
-            <div class="lang-pane">These policies assume that every dwell on the selected track returns a measurement. In a phased array this assumption does not hold. The element pattern reduces the gain toward the edge of the field of view, the signal-to-noise ratio (SNR) falls with range, and a stale estimate points the beam away from the target. A dwell without a detection leaves the uncertainty unreduced, and repeated misses delete the track.</div>
-            <div class="lang-pane">以往的指数策略假设对所选航迹的每一次驻留都能返回一次有效量测。但在相控阵雷达中这一假设并不成立：阵元方向图会降低视场边缘方向的增益，信噪比（SNR）随距离衰减，而陈旧的状态估计会使波束偏离目标。一次未检出的驻留无法降低不确定度，反复漏检更会直接删除该航迹。</div>
+          <div class="lang-zh">
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 1：Section I · Introduction / 问题痛点</div>
+              <div class="bilingual-grid">
+                <div class="lang-pane">These policies assume that every dwell on the selected track returns a measurement. In a phased array this assumption does not hold. The element pattern reduces the gain toward the edge of the field of view, the signal-to-noise ratio (SNR) falls with range, and a stale estimate points the beam away from the target. A dwell without a detection leaves the uncertainty unreduced, and repeated misses delete the track.</div>
+                <div class="lang-pane">以往的指数策略假设对所选航迹的每一次驻留都能返回一次有效量测。但在相控阵雷达中这一假设并不成立：阵元方向图会降低视场边缘方向的增益，信噪比（SNR）随距离衰减，而陈旧的状态估计会使波束偏离目标。一次未检出的驻留无法降低不确定度，反复漏检更会直接删除该航迹。</div>
+              </div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>术语说明：</strong>Element pattern（阵元方向图）：单个天线阵元的辐射增益随空间角度的分布，决定电子扫描时的固有扫描损耗（scan loss） ｜ Stale estimate（陈旧估计）：长时间未获量测更新、仅靠运动模型外推的航迹预测状态
+              </div>
+              
+            </div>
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 2：Section II.C · Detection / 物理检测建模</div>
+              <div class="bilingual-grid">
+                <div class="lang-pane">A dwell yields a detection when the square-law statistic of the noisy sum channel exceeds a threshold set for false-alarm probability Pfa: SNR0|s|^2 >= eta, eta = -ln Pfa. For a non-fluctuating target this gives Pd = Q1(sqrt(2 SNR), sqrt(2 eta)) with Q1 the Marcum Q-function; in the range-Doppler-angle scenario the target amplitude is drawn alpha ~ CN(0,1) independently per dwell (Swerling I), giving Pd = Pfa^(1/(1+SNR)).</div>
+                <div class="lang-pane">当含噪和通道的平方律统计量超过按虚警概率 $P_{\mathrm{fa}}$ 设定的门限（即 $\mathrm{SNR}_0|s|^2 \ge \eta,\; \eta=-\ln P_{\mathrm{fa}}$）时，该次驻留产生一次检测。对于非起伏目标，检测概率由 Marcum $Q$ 函数给出 $P_d=Q_1(\sqrt{2\,\mathrm{SNR}},\sqrt{2\eta})$；在距离-多普勒-角度场景下，目标复幅度每次驻留独立服从 $\alpha\sim\mathcal{CN}(0,1)$（Swerling I 起伏），此时检测概率退化为闭式 $P_d=P_{\mathrm{fa}}^{1/(1+\mathrm{SNR})}$。</div>
+              </div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>术语说明：</strong>Square-law statistic（平方律检测统计量）：对复基带和通道回波取模平方的经典包络检波统计量 ｜ Swerling I（斯威林 I 型起伏模型）：目标 RCS 在单次驻留内恒定、不同驻留间服从指数分布的慢起伏模型
+              </div>
+              
+            </div>
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 3：Section IV.B · Whittle Index / 物理可索引性与低 SNR 行为</div>
+              <div class="bilingual-grid">
+                <div class="lang-pane">The tables are computed offline; at run time each live track is mapped to (tau, m), its index is read from the table of its predicted SNR_arm, and the track with the largest index is illuminated. At 14 dB the success probability of a dwell halves after about 28 frames, and at 10 dB the index remains below that of a well-measured track at every age.</div>
+                <div class="lang-pane">指数表在离线阶段预先计算；在线运行时，每条存活航迹被映射到离散状态 $(\tau, m)$，从其预测 $\mathrm{SNR}_{\mathrm{arm}}$ 对应的表中查出指数值，并照射指数最大的航迹。在 14 dB 下，单次驻留的成功概率在约 28 帧后腰斩；而在 10 dB 下，该航迹在任意年龄的指数始终低于量测良好航迹的指数。</div>
+              </div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>术语说明：</strong>Indexability（可索引性）：RMAB 理论前提，保证 Whittle 指数唯一良定义 ｜ Mutual coupling（阵元互耦）：相邻阵元间的电磁耦合，会畸变接收流形并引入测角偏差
+              </div>
+              
+            </div>
+            
           </div>
-          
-          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
-            <strong>术语卡片：</strong>Element pattern（阵元方向图）：单个天线阵元的辐射增益随空间角度的分布，决定电子扫描时的固有扫描损耗（scan loss） ｜ Stale estimate（陈旧估计）：长时间未获量测更新、仅靠运动模型外推的航迹预测状态
+          <div class="lang-en">
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Excerpt 1: Section I - Introduction / Problem Statement</div>
+              <div class="lang-pane">These policies assume that every dwell on the selected track returns a measurement. In a phased array this assumption does not hold. The element pattern reduces the gain toward the edge of the field of view, the signal-to-noise ratio (SNR) falls with range, and a stale estimate points the beam away from the target. A dwell without a detection leaves the uncertainty unreduced, and repeated misses delete the track.</div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>Key Terms: </strong>Element pattern: per-element radiation gain across angle, governing electronic-scan loss | Stale estimate: track prediction propagated purely by dynamics without recent measurements
+              </div>
+              
+            </div>
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Excerpt 2: Section II.C - Detection / Physics Modeling</div>
+              <div class="lang-pane">A dwell yields a detection when the square-law statistic of the noisy sum channel exceeds a threshold set for false-alarm probability Pfa: SNR0|s|^2 >= eta, eta = -ln Pfa. For a non-fluctuating target this gives Pd = Q1(sqrt(2 SNR), sqrt(2 eta)) with Q1 the Marcum Q-function; in the range-Doppler-angle scenario the target amplitude is drawn alpha ~ CN(0,1) independently per dwell (Swerling I), giving Pd = Pfa^(1/(1+SNR)).</div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>Key Terms: </strong>Square-law statistic: squared magnitude of complex baseband sum-channel echo | Swerling I: slow target fluctuation model with constant RCS per dwell and exponential distribution across dwells
+              </div>
+              
+            </div>
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Excerpt 3: Section IV.B - Whittle Index / Indexability and Low-SNR Behavior</div>
+              <div class="lang-pane">The tables are computed offline; at run time each live track is mapped to (tau, m), its index is read from the table of its predicted SNR_arm, and the track with the largest index is illuminated. At 14 dB the success probability of a dwell halves after about 28 frames, and at 10 dB the index remains below that of a well-measured track at every age.</div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>Key Terms: </strong>Indexability: RMAB regularity condition ensuring a well-defined unique Whittle index | Mutual coupling: electromagnetic interaction among adjacent array elements distorting steering vectors and angle estimates
+              </div>
+              
+            </div>
+            
           </div>
-          
-        </div>
-        
-        <div style="margin-top: 16px;">
-          <div style="font-weight: 600; margin-bottom: 6px;">片段 2：Section II.C · Detection / 物理检测建模</div>
-          <div class="bilingual-grid">
-            <div class="lang-pane">A dwell yields a detection when the square-law statistic of the noisy sum channel exceeds a threshold set for false-alarm probability Pfa: SNR0|s|^2 >= eta, eta = -ln Pfa. For a non-fluctuating target this gives Pd = Q1(sqrt(2 SNR), sqrt(2 eta)) with Q1 the Marcum Q-function; in the range-Doppler-angle scenario the target amplitude is drawn alpha ~ CN(0,1) independently per dwell (Swerling I), giving Pd = Pfa^(1/(1+SNR)).</div>
-            <div class="lang-pane">当含噪和通道的平方律统计量超过按虚警概率 $P_{\mathrm{fa}}$ 设定的门限（即 $\mathrm{SNR}_0|s|^2 \ge \eta,\; \eta=-\ln P_{\mathrm{fa}}$）时，该次驻留产生一次检测。对于非起伏目标，检测概率由 Marcum $Q$ 函数给出 $P_d=Q_1(\sqrt{2\,\mathrm{SNR}},\sqrt{2\eta})$；在距离-多普勒-角度场景下，目标复幅度每次驻留独立服从 $\alpha\sim\mathcal{CN}(0,1)$（Swerling I 起伏），此时检测概率退化为闭式 $P_d=P_{\mathrm{fa}}^{1/(1+\mathrm{SNR})}$。</div>
-          </div>
-          
-          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
-            <strong>术语卡片：</strong>Square-law statistic（平方律检测统计量）：对复基带和通道回波取模平方的经典包络检波统计量 ｜ Swerling I（斯威林 I 型起伏模型）：目标 RCS 在单次驻留内恒定、不同驻留间服从指数分布的慢起伏模型
-          </div>
-          
-        </div>
-        
-        <div style="margin-top: 16px;">
-          <div style="font-weight: 600; margin-bottom: 6px;">片段 3：Section IV.B · Whittle Index / 物理可索引性与低 SNR 行为</div>
-          <div class="bilingual-grid">
-            <div class="lang-pane">The tables are computed offline; at run time each live track is mapped to (tau, m), its index is read from the table of its predicted SNR_arm, and the track with the largest index is illuminated. At 14 dB the success probability of a dwell halves after about 28 frames, and at 10 dB the index remains below that of a well-measured track at every age.</div>
-            <div class="lang-pane">指数表在离线阶段预先计算；在线运行时，每条存活航迹被映射到离散状态 $(\tau, m)$，从其预测 $\mathrm{SNR}_{\mathrm{arm}}$ 对应的表中查出指数值，并照射指数最大的航迹。在 14 dB 下，单次驻留的成功概率在约 28 帧后腰斩；而在 10 dB 下，该航迹在任意年龄的指数始终低于量测良好航迹的指数。</div>
-          </div>
-          
-          <div style="font-size: 13.5px; color: var(--muted); padding: 4px 8px;">
-            <strong>术语卡片：</strong>Indexability（可索引性）：RMAB 理论前提，保证 Whittle 指数唯一良定义 ｜ Mutual coupling（阵元互耦）：相邻阵元间的电磁耦合，会畸变接收流形并引入测角偏差
-          </div>
-          
-        </div>
-        
+        </details>
       </article>
       
 
       <section class="card" id="quick-reads">
-        <h2 style="margin-top: 0;">⚡ 今日前沿速览（3 篇）</h2>
+        <h2 style="margin-top: 0; font-size: 19px;">
+          <span class="lang-en">Quick Reads (3)</span>
+          <span class="lang-zh">前沿速览（3 篇）</span>
+        </h2>
+        
         <div class="quick-grid">
           
           <div class="quick-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
-              <span class="pill">雷达深度学习检测</span>
-              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill"><span class="lang-en">Deep-Learning Radar Detection</span><span class="lang-zh">雷达深度学习检测</span></span>
+              
+              <span style="font-size: 12px; color: var(--muted);"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>4/5 · <span class="lang-en">Imp </span><span class="lang-zh">重要 </span>4/5</span>
             </div>
-            <h3 style="margin: 4px 0; font-size: 16.5px;">QSRadar：面向高效远距 3D 目标检测的查询条件稀疏雷达-相机融合框架</h3>
-            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">QSRadar: Query-Conditioned Sparse Radar-Camera Fusion for Efficient 3D Object Detection</div>
-            <p style="font-size: 14px; margin: 6px 0;">针对自动驾驶卡车远距 3D 检测中全局 4D 雷达 BEV 特征计算与显存随距离暴涨、且易淹没点级几何与速度细节的问题，本文在 Sparse4Dv3 稀疏查询框架上提出 QSRadar：围绕每个演化中的目标锚框直接检索一小撮原始 4D 雷达点，在锚框对齐坐标系下拼接运动残差、RCS 与扫描时间戳，用查询条件集合编码器聚合，并在每次锚框精修后重新检索邻域。在 MAN TruckScenes 上达到 38.09 mAP / 52.20 NDS（高于全局 Radar-BEV 基线的 37.08 / 50.78），RTX 4090 D 实测延迟降 45%、峰值显存降 49%、GFLOPs 降 43%。</p>
-            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>摒弃高开销稠密 BEV 网格、按目标假设迭代检索局部原始雷达点并保留 RCS/多普勒残差的稀疏融合范式，非常值得迁移到远距小目标雷达-视觉联合检测基线中。</p>
-            <a href="https://arxiv.org/abs/2611.30023" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2611.30023)</a>
+            <h3 class="lang-en" style="margin: 4px 0; font-size: 16px;">QSRadar: Query-Conditioned Sparse Radar-Camera Fusion for Efficient 3D Object Detection</h3>
+            <h3 class="lang-zh" style="margin: 4px 0; font-size: 16px;">QSRadar：面向高效远距 3D 目标检测的查询条件稀疏雷达-相机融合框架</h3>
+            <div class="lang-zh" style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">QSRadar: Query-Conditioned Sparse Radar-Camera Fusion for Efficient 3D Object Detection</div>
+            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">To avoid the compute and memory explosion of dense 4D radar BEV grids in long-range truck 3D detection while preserving point-level geometry and velocity, QSRadar extends Sparse4Dv3 by retrieving a compact neighborhood of raw 4D radar points around each evolving object anchor box, encoding motion residuals, RCS, and sweep timestamps in the anchor frame via a query-conditioned set encoder, and re-querying after each box refinement. On MAN TruckScenes it achieves 38.09 mAP / 52.20 NDS (vs. 37.08 / 50.78 for dense Radar-BEV), cutting RTX 4090 D latency by 45%, peak memory by 49%, and GFLOPs by 43%.</p>
+            <p class="lang-zh" style="font-size: 14px; margin: 6px 0;">针对自动驾驶卡车远距 3D 检测中全局 4D 雷达 BEV 特征计算与显存随距离暴涨、且易淹没点级几何与速度细节的问题，本文在 Sparse4Dv3 稀疏查询框架上提出 QSRadar：围绕每个演化中的目标锚框直接检索一小撮原始 4D 雷达点，在锚框对齐坐标系下拼接运动残差、RCS 与扫描时间戳，用查询条件集合编码器聚合，并在每次锚框精修后重新检索邻域。在 MAN TruckScenes 上达到 38.09 mAP / 52.20 NDS（高于全局 Radar-BEV 基线的 37.08 / 50.78），RTX 4090 D 实测延迟降 45%、峰值显存降 49%、GFLOPs 降 43%。</p>
+            <p class="lang-en" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>Engineering Note: </strong>Replacing dense BEV grids with hypothesis-driven local retrieval of raw radar points while preserving RCS and Doppler residuals transfers cleanly to long-range small-target radar-vision fusion baselines.</p>
+            <p class="lang-zh" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>摒弃高开销稠密 BEV 网格、按目标假设迭代检索局部原始雷达点并保留 RCS/多普勒残差的稀疏融合范式，非常值得迁移到远距小目标雷达-视觉联合检测基线中。</p>
+            <a href="https://arxiv.org/abs/2611.30023" target="_blank" rel="noopener" style="font-size: 13px;"><span class="lang-en">Source</span><span class="lang-zh">查看原文</span> (2611.30023)</a>
           </div>
           
           <div class="quick-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
-              <span class="pill">雷达信号处理</span>
-              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 3/5</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill"><span class="lang-en">Radar Signal Processing</span><span class="lang-zh">雷达信号处理</span></span>
+              
+              <span style="font-size: 12px; color: var(--muted);"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>4/5 · <span class="lang-en">Imp </span><span class="lang-zh">重要 </span>3/5</span>
             </div>
-            <h3 style="margin: 4px 0; font-size: 16.5px;">面向异步双站 OFDM 通感一体化的部分路径关联与互易距离-多普勒估计</h3>
-            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Reciprocal Range-Doppler Estimation with Partial Path Association for Asynchronous Bistatic OFDM-ISAC</div>
-            <p style="font-size: 14px; margin: 6px 0;">解决异步双站 OFDM 雷达-通信一体化中时钟偏移同时污染时延与多普勒、且两站可见散射体不完全重合的难题。作者先用 PreVote 在双向时延/多普勒差中投票找出公共时钟偏移并做一对一部分路径匹配（允许孤立路径不强行配对）；再对配对路径的相干压缩子载波向量与慢时间向量做“无共轭相乘”，直接抵消符号相反的常数时钟误差并使真实物理相位斜率加倍，同时给出固定身份与相位分支下的克拉美-罗界（CRB）。</p>
-            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>无共轭互易相乘消时钟偏与部分可见路径稳健关联，为分布式/双基地雷达距离-多普勒谱对齐与弱目标相参积累提供了清晰的解析信号处理思路。</p>
-            <a href="https://arxiv.org/abs/2611.30221" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2611.30221)</a>
+            <h3 class="lang-en" style="margin: 4px 0; font-size: 16px;">Reciprocal Range-Doppler Estimation with Partial Path Association for Asynchronous Bistatic OFDM-ISAC</h3>
+            <h3 class="lang-zh" style="margin: 4px 0; font-size: 16px;">面向异步双站 OFDM 通感一体化的部分路径关联与互易距离-多普勒估计</h3>
+            <div class="lang-zh" style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Reciprocal Range-Doppler Estimation with Partial Path Association for Asynchronous Bistatic OFDM-ISAC</div>
+            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">In asynchronous bistatic OFDM-ISAC, clock offsets corrupt both delay and Doppler while the two stations observe only partially overlapping scatterers. PreVote first votes across bidirectional delay/Doppler differences to recover the common clock offset and perform one-to-one partial path association without forcing unmatched paths. A conjugate-free reciprocal product of coherent compressed subcarrier and slow-time vectors then cancels opposite-sign clock offsets while doubling the true physical phase slope, accompanied by closed-form CRBs.</p>
+            <p class="lang-zh" style="font-size: 14px; margin: 6px 0;">解决异步双站 OFDM 雷达-通信一体化中时钟偏移同时污染时延与多普勒、且两站可见散射体不完全重合的难题。作者先用 PreVote 在双向时延/多普勒差中投票找出公共时钟偏移并做一对一部分路径匹配（允许孤立路径不强行配对）；再对配对路径的相干压缩子载波向量与慢时间向量做“无共轭相乘”，直接抵消符号相反的常数时钟误差并使真实物理相位斜率加倍，同时给出固定身份与相位分支下的克拉美-罗界（CRB）。</p>
+            <p class="lang-en" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>Engineering Note: </strong>Conjugate-free reciprocal multiplication for clock-offset cancellation combined with robust partial path matching offers a crisp analytical toolkit for distributed or bistatic RD spectrum alignment and weak-target coherent integration.</p>
+            <p class="lang-zh" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>无共轭互易相乘消时钟偏与部分可见路径稳健关联，为分布式/双基地雷达距离-多普勒谱对齐与弱目标相参积累提供了清晰的解析信号处理思路。</p>
+            <a href="https://arxiv.org/abs/2611.30221" target="_blank" rel="noopener" style="font-size: 13px;"><span class="lang-en">Source</span><span class="lang-zh">查看原文</span> (2611.30221)</a>
           </div>
           
           <div class="quick-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
-              <span class="pill">雷达检测理论</span>
-              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 3/5</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill"><span class="lang-en">Radar Detection Theory</span><span class="lang-zh">雷达检测理论</span></span>
+              
+              <span style="font-size: 12px; color: var(--muted);"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>4/5 · <span class="lang-en">Imp </span><span class="lang-zh">重要 </span>3/5</span>
             </div>
-            <h3 style="margin: 4px 0; font-size: 16.5px;">逆向最快变化检测：智能目标如何反推认知雷达的贝叶斯检测时刻与门限</h3>
-            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Inverse Quickest Change Detection</div>
-            <p style="font-size: 14px; margin: 6px 0;">从攻防博弈的“逆认知（Inverse Cognition）”视角研究雷达目标检测：当认知雷达在虚警率约束下采用贝叶斯最快变化检测（QCD），一旦目标进入覆盖区的后验概率超过预设门限即宣告检出；本文建模一个能观测雷达部分动作的智能目标，利用粒子滤波（PF）近似雷达内部后验分布来反推“雷达何时发现了我”，并针对雷达门限未知场景设计了在线 PF 门限估计器，系统对比了后验均值统计量与直接似然比检验在检测延迟与虚警率上的权衡。</p>
-            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>雷达启发：</strong>从“对手如何逆推我的检测门限与虚警策略”这一反面视角审视序列检测（QCD），有助于理解固定/静态检测门限的可预测性风险，启发抗侦察自适应门限设计。</p>
-            <a href="https://arxiv.org/abs/2611.38726" target="_blank" rel="noopener" style="font-size: 13px;">🔗 查看原文 (2611.38726)</a>
+            <h3 class="lang-en" style="margin: 4px 0; font-size: 16px;">Inverse Quickest Change Detection</h3>
+            <h3 class="lang-zh" style="margin: 4px 0; font-size: 16px;">逆向最快变化检测：智能目标如何反推认知雷达的贝叶斯检测时刻与门限</h3>
+            <div class="lang-zh" style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Inverse Quickest Change Detection</div>
+            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">Taking an adversarial inverse-cognition view of radar detection, this work studies an intelligent target observing partial actions of a cognitive radar running Bayesian Quickest Change Detection (QCD) under a false-alarm constraint. A particle filter (PF) approximates the radar's internal posterior to infer when detection occurred, while an online PF threshold estimator handles unknown radar thresholds, comparing posterior-mean statistics against direct likelihood-ratio tests.</p>
+            <p class="lang-zh" style="font-size: 14px; margin: 6px 0;">从攻防博弈的“逆认知（Inverse Cognition）”视角研究雷达目标检测：当认知雷达在虚警率约束下采用贝叶斯最快变化检测（QCD），一旦目标进入覆盖区的后验概率超过预设门限即宣告检出；本文建模一个能观测雷达部分动作的智能目标，利用粒子滤波（PF）近似雷达内部后验分布来反推“雷达何时发现了我”，并针对雷达门限未知场景设计了在线 PF 门限估计器，系统对比了后验均值统计量与直接似然比检验在检测延迟与虚警率上的权衡。</p>
+            <p class="lang-en" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>Engineering Note: </strong>Examining sequential detection (QCD) from how an adversary infers detection thresholds highlights the predictability risk of static thresholds and motivates anti-reconnaissance adaptive threshold designs.</p>
+            <p class="lang-zh" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>从对手如何逆推检测门限与虚警策略的反向视角审视序列检测（QCD），有助于识别固定或静态检测门限的可预测性风险，启发抗侦察自适应门限设计。</p>
+            <a href="https://arxiv.org/abs/2611.38726" target="_blank" rel="noopener" style="font-size: 13px;"><span class="lang-en">Source</span><span class="lang-zh">查看原文</span> (2611.38726)</a>
           </div>
           
         </div>
+        
       </section>
     </main>
   </div>
@@ -997,8 +1182,9 @@ E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\m
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -1007,17 +1193,21 @@ E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\m
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
-    function syncDemoThemes(theme) {
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function syncDemoState(theme, lang) {
       document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
         try {
           if (frame.contentWindow) {
-            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+            if (theme) frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+            if (lang) frame.contentWindow.postMessage({ type: 'radarkernel-lang', lang: lang }, '*');
           }
         } catch (e) {}
       });
@@ -1036,20 +1226,19 @@ E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\m
     });
     document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
       frame.addEventListener('load', function () {
-        var cur = document.documentElement.getAttribute('data-theme') || 'light';
-        syncDemoThemes(cur);
+        syncDemoState(document.documentElement.getAttribute('data-theme') || 'light', getLang());
       });
     });
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
-      syncDemoThemes(theme);
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
+      syncDemoState(theme, getLang());
     }
     function toggleTheme() {
       var root = document.documentElement;
@@ -1062,22 +1251,25 @@ E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\m
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

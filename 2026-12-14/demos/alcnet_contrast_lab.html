@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ALCNet 空洞局部对比度与自底向上调制交互实验台</title>
+  <title>ALCNet Dilated Local Contrast &amp; Bottom-Up Modulation Lab</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -254,6 +254,125 @@
 
     const N = SIM_DATA.size;
     const BW = SIM_DATA.backbone_w;
+
+    let CURRENT_LANG = "en";
+    function isEn() { return CURRENT_LANG !== "zh"; }
+    function L(en, zh) { return isEn() ? en : zh; }
+    function getInitialLang() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const q = sp.get("lang");
+        if (q === "en" || q === "zh") return q;
+        const saved = localStorage.getItem("radarkernel_lang");
+        if (saved === "en" || saved === "zh") return saved;
+      } catch (e) {}
+      return "en";
+    }
+    function applyStaticI18n() {
+      document.title = L(
+        "ALCNet Dilated Local Contrast & Bottom-Up Modulation Lab",
+        "ALCNet 空洞局部对比度与自底向上调制交互实验台"
+      );
+      document.getElementById("tabScene").textContent = L(
+        "Lab 1: 2D Local Contrast & Boundary Limits",
+        "实验台 1：2D 局部对比度与边界极限实测"
+      );
+      document.getElementById("tabPyramid").textContent = L(
+        "Lab 2: Pyramid Decay & BLAM Compute Savings",
+        "实验台 2：金字塔消失危机与 BLAM 下游省算力"
+      );
+      const algLbl = document.querySelector('#viewScene .panel .row span');
+      if (algLbl) algLbl.textContent = L("Method:", "对比算法：");
+      const mLabels = {
+        ca_cfar: ["Fair 2D CA-CFAR", "公平 2D CA-CFAR"],
+        raw_mpcm: ["Raw MPCM", "原始灰度 MPCM"],
+        fpn: ["Learned FPN", "学习骨干 FPN"],
+        dlc: ["Single-Scale DLC (d)", "单尺度 DLC (调 d)"],
+        mlc: ["Single-Layer MLC", "单层 MLC"],
+        bgam: ["Global Pool BGAM", "全局池化 BGAM"],
+        alcnet: ["ALCNet (MLC+BLAM)", "ALCNet (MLC+BLAM)"],
+      };
+      document.querySelectorAll("[data-m]").forEach(b => {
+        const pair = mLabels[b.dataset.m];
+        if (pair) b.textContent = L(pair[0], pair[1]);
+      });
+      const scrLbl = document.querySelector('label[for="scrSlider"]');
+      if (scrLbl) scrLbl.textContent = L("Target SCR", "目标信杂比 SCR");
+      const dLbl = document.querySelector('label[for="dSlider"]');
+      if (dLbl) dLbl.textContent = L("Dilation d (DLC step)", "空洞率 d (DLC 采样距)");
+      document.getElementById("btnSpike").textContent = L(
+        "Inject Point Sea Spike (Stress)",
+        "注入点状海尖峰 (测极限)"
+      );
+      document.getElementById("btnLeak").textContent = L(
+        "Range-0 Top Leakage (Wrap Test)",
+        "零距离顶边强泄漏 (测回卷)"
+      );
+      const inBox = document.getElementById("cvInput").parentElement;
+      inBox.querySelector(".canvas-title span:first-child").textContent = L(
+        "Left: Raw 2D Complex Background Observation",
+        "左图：原始 2D 复杂背景观测图"
+      );
+      inBox.querySelector(".canvas-sub").textContent = L(
+        "Cyan=targets · Orange stars=8-neighbor cyclic samples",
+        "青色框=真实目标 · 橙色星=8邻域循环采样点"
+      );
+      document.getElementById("cvOutput").parentElement.querySelector(".canvas-sub").textContent = L(
+        "Red circles=detections above CFAR threshold",
+        "红圈=超过恒虚警门限的告警"
+      );
+      const slBox = document.getElementById("cvSlice").parentElement;
+      slBox.querySelector(".canvas-title span:first-child").textContent = L(
+        "1D Profile Slice (through T1 tiny target row: peak vs CFAR threshold vs clutter)",
+        "一维剖面切片（穿过 T1 极小目标所在行，直观对比目标峰、恒虚警门限与残留杂波）"
+      );
+      slBox.querySelector(".canvas-sub").textContent = L(
+        "All methods calibrated at identical pure-clutter quantile",
+        "所有算法均在无目标纯杂波上按同分位点公平校准"
+      );
+      const mCards = document.querySelectorAll(".metrics-grid .metric-label");
+      if (mCards.length === 4) {
+        mCards[0].textContent = L("T1 (2x2 Tiny Target)", "T1 (2×2 极小目标)");
+        mCards[1].textContent = L("T2 (4x4 Larger Target)", "T2 (4×4 稍大目标)");
+        mCards[2].textContent = L("Background False Alarms (FA)", "背景虚警像素数 (FA)");
+        mCards[3].textContent = L("T1 Peak / Max Background", "T1 峰/背景最大比");
+      }
+      const pHead = document.querySelector('#viewPyramid .panel .row span:first-child');
+      if (pHead) pHead.textContent = L(
+        "1. Why avoid 32x-downsampling CNNs? Local contrast retention of a 2x2 target across strides",
+        "① 为什么不能照搬 32× 下采样 CNN？看 2×2 目标在逐级下采样中的局部对比度留存率"
+      );
+      const pScrSub = document.querySelector('#viewPyramid .panel .row .canvas-sub');
+      if (pScrSub) {
+        const val = document.getElementById("pyrScrText").textContent;
+        pScrSub.innerHTML = isEn()
+          ? `Current SCR = <b id="pyrScrText">${val}</b> (synced with Lab 1)`
+          : `当前 SCR = <b id="pyrScrText">${val}</b>（与实验台 1 实时联动）`;
+      }
+      const vcHead = document.querySelectorAll('#viewPyramid .panel .row > span:first-child')[1];
+      if (vcHead) vcHead.textContent = L(
+        "2. How downstream radar systems use MLC + BLAM to cut false alarms and save compute/beam dwell",
+        "② 拿到 MLC + BLAM 输出后，下游雷达系统如何用它降虚警、省算力与波束"
+      );
+      document.getElementById("vcMode1").textContent = L("Legacy: Raw / Plain FPN", "老系统：原图/普通FPN直出");
+      document.getElementById("vcMode2").textContent = L("Action 1: BLAM Pointwise Gate", "动作一：BLAM 针尖门控清虚警");
+      document.getElementById("vcMode3").textContent = L("Action 2: Top-k Focus Re-inspect", "动作二：Top-k 聚焦复检省波束");
+      const tkLbl = document.querySelector('label[for="topkSlider"]');
+      if (tkLbl) tkLbl.textContent = L(
+        "Stage-2 fine re-inspection budget (Top-k % of cells)",
+        "精细二次复检预算 Top-k 栅格比例"
+      );
+    }
+    function setLang(lang) {
+      CURRENT_LANG = lang === "zh" ? "zh" : "en";
+      document.documentElement.setAttribute("lang", CURRENT_LANG === "zh" ? "zh-CN" : "en");
+      document.documentElement.setAttribute("data-lang", CURRENT_LANG);
+      try { localStorage.setItem("radarkernel_lang", CURRENT_LANG); } catch (e) {}
+      applyStaticI18n();
+      drawAll();
+      postHeight();
+    }
+
     let currentTab = "scene";
     let currentMethod = "alcnet";
     let withSpike = false;
@@ -280,7 +399,9 @@
     })();
 
     window.addEventListener("message", function (ev) {
-      if (ev && ev.data && ev.data.type === "radar-digest-theme") applyTheme(ev.data.theme);
+      if (!ev || !ev.data) return;
+      if (ev.data.type === "radar-digest-theme") applyTheme(ev.data.theme);
+      if (ev.data.type === "radarkernel-lang") setLang(ev.data.lang);
     });
 
     function postHeight() {
@@ -589,11 +710,11 @@
       drawBox(t2y, t2x, 3.2, "T2(4×4)", "#38bdf8");
       if (withSpike) {
         const [sy, sx] = SIM_DATA.spike_pos;
-        drawBox(sy, sx, 2.0, "海尖峰", "#facc15");
+        drawBox(sy, sx, 2.0, L("Sea Spike", "海尖峰"), "#facc15");
       }
       if (withLeak) {
         const [fy, fx] = SIM_DATA.far_pos;
-        drawBox(fy, fx, 2.0, "远距边界目标", "#f472b6");
+        drawBox(fy, fx, 2.0, L("Far Border Tgt", "远距边界目标"), "#f472b6");
       }
 
       if (opts && opts.showStencil) {
@@ -665,13 +786,13 @@
 
       ctx.font = "11px sans-serif";
       ctx.fillStyle = cs.getPropertyValue("--danger").trim();
-      ctx.fillText(`恒虚警门限 = ${threshold.toFixed(2)}`, padL + 6, Math.max(padT + 11, ty - 4));
+      ctx.fillText(L(`CFAR Th = ${threshold.toFixed(2)}`, `恒虚警门限 = ${threshold.toFixed(2)}`), padL + 6, Math.max(padT + 11, ty - 4));
       ctx.fillStyle = cs.getPropertyValue("--green").trim();
       ctx.font = "bold 11px sans-serif";
-      ctx.fillText("T1 目标位置", Math.min(W - 76, Math.max(padL, mx(t1x) - 28)), padT + 12);
+      ctx.fillText(L("T1 Target", "T1 目标位置"), Math.min(W - 76, Math.max(padL, mx(t1x) - 28)), padT + 12);
       ctx.fillStyle = cs.getPropertyValue("--muted").trim();
       ctx.font = "11px sans-serif";
-      ctx.fillText("水平距离/像素位置 x", padL + pw / 2 - 48, H - 5);
+      ctx.fillText(L("Horizontal Pixel / Range x", "水平距离/像素位置 x"), padL + pw / 2 - 60, H - 5);
       ctx.fillText(ymax.toFixed(2), 3, padT + 8);
       ctx.fillText(ymin.toFixed(2), 3, padT + ph);
     }
@@ -693,15 +814,15 @@
       const th = calibrateThreshold(currentMethod, dVal);
 
       const labels = {
-        ca_cfar: "公平 2D CA-CFAR 统计量",
-        raw_mpcm: "未学习原始灰度 MPCM",
-        fpn: "共享学习骨干 FPN (X+Y)",
-        dlc: `共享骨干 + 单尺度 DLC (d=${dVal})`,
-        mlc: "共享骨干 + 单层多尺度 MLC",
-        bgam: "共享骨干 + MLC + 全局池化 BGAM",
-        alcnet: "ALCNet (共享骨干 + MLC + BLAM)"
+        ca_cfar: L("Fair 2D CA-CFAR Statistic", "公平 2D CA-CFAR 统计量"),
+        raw_mpcm: L("Raw Unlearned MPCM", "未学习原始灰度 MPCM"),
+        fpn: L("Shared Learned Backbone FPN (X+Y)", "共享学习骨干 FPN (X+Y)"),
+        dlc: L(`Shared Backbone + Single-Scale DLC (d=${dVal})`, `共享骨干 + 单尺度 DLC (d=${dVal})`),
+        mlc: L("Shared Backbone + Single-Layer MLC", "共享骨干 + 单层多尺度 MLC"),
+        bgam: L("Shared Backbone + MLC + Global BGAM", "共享骨干 + MLC + 全局池化 BGAM"),
+        alcnet: L("ALCNet (Backbone + MLC + BLAM)", "ALCNet (共享骨干 + MLC + BLAM)")
       };
-      document.getElementById("outTitle").textContent = "右图：" + labels[currentMethod];
+      document.getElementById("outTitle").textContent = L("Right: ", "右图：") + labels[currentMethod];
 
       drawHeatmap(document.getElementById("cvInput"), img, colorInferno, { showStencil: true, dVal });
       drawHeatmap(document.getElementById("cvOutput"), outMap, colorMagma, { threshold: th });
@@ -732,11 +853,11 @@
       const ratio = maxT1 / Math.max(maxBg, 0.03);
 
       const e1 = document.getElementById("mT1");
-      e1.textContent = det1 ? "检出 ✓" : "漏检 ✕";
+      e1.textContent = det1 ? L("Hit ✓", "检出 ✓") : L("Miss ✕", "漏检 ✕");
       e1.className = "metric-val " + (det1 ? "ok" : "bad");
 
       const e2 = document.getElementById("mT2");
-      e2.textContent = det2 ? "检出 ✓" : "漏检 ✕";
+      e2.textContent = det2 ? L("Hit ✓", "检出 ✓") : L("Miss ✕", "漏检 ✕");
       e2.className = "metric-val " + (det2 ? "ok" : "bad");
 
       const eFA = document.getElementById("mFA");
@@ -751,29 +872,59 @@
       let text = "", isAlert = false;
       if (scrDb <= 0) {
         isAlert = true;
-        text = `⚠️ 极限失效边界 (SCR = ${scrDb} dB)：目标信号已被背景起伏噪声彻底吞没！所有单帧空域方法（含 ALCNet）在此均出现漏检（T1=${det1?'勉强检出':'漏检'}，T2=${det2?'检出':'漏检'}）。真实雷达此时必须上多脉冲相干积累 (MTD/Keystone) 或多帧 TBD。`;
+        text = L(
+          `Failure boundary (SCR = ${scrDb} dB): background noise swallows target returns, so all single-frame spatial methods (including ALCNet) miss targets (T1=${det1?'weak hit':'miss'}, T2=${det2?'hit':'miss'}). Real radars require coherent multi-pulse integration (MTD/Keystone) or multi-frame TBD.`,
+          `⚠️ 极限失效边界 (SCR = ${scrDb} dB)：目标信号已被背景起伏噪声吞没，所有单帧空域方法（含 ALCNet）在此均出现漏检（T1=${det1?'勉强检出':'漏检'}，T2=${det2?'检出':'漏检'}）。真实雷达此时必须启用多脉冲相干积累 (MTD/Keystone) 或多帧 TBD。`
+        );
       } else if (withLeak && ["dlc", "mlc", "bgam", "alcnet"].includes(currentMethod)) {
         const farVal = outMap[fy * N + fx];
         const farDet = farVal > th;
         isAlert = true;
-        text = `⚠️ 距离维非周期边界回卷警示：顶边注入强零距离发射泄漏后，循环移位 np.roll 把底边远距目标（粉框）的 +d 邻域直接回卷到顶边强泄漏区！远距目标在单尺度 d=4 时会被直接遮蔽（当前该处响应=${farVal.toFixed(2)} vs 门限=${th.toFixed(2)}，状态=${farDet?'靠其他尺度勉强保住':'已被彻底遮蔽'}）。移植到雷达 RD 谱时：多普勒维周期可用回卷，距离维必须改用零/镜像填充！`;
+        text = L(
+          `Non-periodic range wrap warning: after injecting strong range-0 leakage at the top border, cyclic shift np.roll wraps the +d neighbor of the far target (pink box) straight into the leakage zone. At d=4 it is completely masked (response=${farVal.toFixed(2)} vs threshold=${th.toFixed(2)}, ${farDet?'partially saved by other scales':'masked'}). On radar RD maps: wrap Doppler only; use zero/reflect padding on range.`,
+          `⚠️ 距离维非周期边界回卷警示：顶边注入强零距离发射泄漏后，循环移位 np.roll 把底边远距目标（粉框）的 +d 邻域直接回卷到顶边强泄漏区，单尺度 d=4 时会被直接遮蔽（当前响应=${farVal.toFixed(2)} vs 门限=${th.toFixed(2)}，状态=${farDet?'靠其他尺度勉强保住':'已被遮蔽'}）。移植到雷达 RD 谱时：多普勒维周期可用回卷，距离维必须改用零/镜像填充。`
+        );
       } else if (withSpike) {
         isAlert = true;
-        text = `⚠️ 点状海尖峰极限测试：左上黄框注入了与 T1 形状尺寸完全一致的强海尖峰。因为它在单帧空域里同样“比四周更亮”，${labels[currentMethod]} 也会触发虚警（FA=${faCount} px）——这暴露了单帧局部对比度脱离多普勒速度和复数相位后的物理天花板。`;
+        text = L(
+          `Point sea-spike stress test: a strong spike matching T1's footprint was injected in the yellow box. Because it is also brighter than neighbors in a single frame, ${labels[currentMethod]} triggers false alarms (FA=${faCount} px), revealing the physical limit of single-frame spatial contrast without Doppler velocity or complex phase.`,
+          `⚠️ 点状海尖峰极限测试：左上黄框注入了与 T1 形状尺寸完全一致的强海尖峰。因为它在单帧空域里同样比四周更亮，${labels[currentMethod]} 也会触发虚警（FA=${faCount} px），这暴露了单帧局部对比度脱离多普勒速度和复数相位后的物理上限。`
+        );
       } else if (currentMethod === "raw_mpcm") {
-        text = `未学习原始灰度 MPCM（印证论文第 4 页警告）：高亮云团顶部在大尺度 d=6 下也“比四周亮”，导致跨尺度取最大值直接把背景云团误判成最高对比度，淹没真实弱目标！必须先经学习骨干抑制宽背景，再送入 MLC。`;
+        text = L(
+          `Raw unlearned MPCM (confirming paper p. 4 warning): bright cloud crests also exceed their surroundings at coarse scale d=6, so cross-scale max-pooling promotes cloud clutter over true weak targets. A learned backbone must suppress broad backgrounds before MLC.`,
+          `未学习原始灰度 MPCM（印证论文第 4 页警告）：高亮云团顶部在大尺度 d=6 下也比四周亮，跨尺度取最大值直接把背景云团误判成最高对比度，淹没真实弱目标。必须先经学习骨干抑制宽背景，再送入 MLC。`
+        );
       } else if (currentMethod === "ca_cfar") {
-        text = `公平 2D CA-CFAR（保护半径 2、参考半径 5）：在均匀背景稳健，但在强杂波阶跃边或线性脊处参考窗方差畸变，T1(2×2) 与 T2(4×4) 易受邻近边缘抬高门限拖累（当前 T1/背景比=${ratio.toFixed(2)}×）。`;
+        text = L(
+          `Fair 2D CA-CFAR (guard=2, ref=5): stable in uniform clutter, but reference-window variance distorts near step edges and linear ridges, inflating thresholds around T1 (2x2) and T2 (4x4) (current T1/bg ratio=${ratio.toFixed(2)}x).`,
+          `公平 2D CA-CFAR（保护半径 2、参考半径 5）：在均匀背景稳健，但在强杂波阶跃边或线性脊处参考窗方差畸变，T1(2×2) 与 T2(4×4) 易受邻近边缘抬高门限拖累（当前 T1/背景比=${ratio.toFixed(2)}×）。`
+        );
       } else if (currentMethod === "fpn") {
-        text = `共享学习骨干 FPN (X+Y)：骨干成功压平了宽云团，但下方锐利线性杂波脊仍会通过跳跃连接残留到输出里（T1/背景比=${ratio.toFixed(2)}×）。注：本演示为单通道各向同性轻量骨干代理，真实多通道 ResNet-20 FPN 在 SIRST 上可达 72.0% IoU。`;
+        text = L(
+          `Shared learned backbone FPN (X+Y): the backbone flattens broad clouds, yet the sharp horizontal clutter ridge leaks through skip additions (T1/bg ratio=${ratio.toFixed(2)}x). Note: this demo uses a 1-channel isotropic surrogate; full multi-channel ResNet-20 FPN hits 72.0% IoU on SIRST.`,
+          `共享学习骨干 FPN (X+Y)：骨干成功压平了宽云团，但下方锐利线性杂波脊仍会通过跳跃连接残留到输出里（T1/背景比=${ratio.toFixed(2)}×）。注：本演示为单通道各向同性轻量骨干代理，真实多通道 ResNet-20 FPN 在 SIRST 上可达 72.0% IoU。`
+        );
       } else if (currentMethod === "dlc") {
-        text = `共享骨干 + 单尺度 DLC (d=${dVal})：4 方向乘积成功抹平了下方线性杂波脊！试着拖动 d 滑块：d=1~2 时极小目标 T1 强但 T2(4×4) 空心偏弱；d=4~5 时 T2 变强但 T1 开始退化——这正是论文 Fig.8 揭示的单尺度空洞率敏感性！`;
+        text = L(
+          `Shared backbone + single-scale DLC (d=${dVal}): 4-direction product cancels the horizontal clutter ridge. Drag d: at d=1-2, tiny T1 is strong while 4x4 T2 hollows out; at d=4-5, T2 strengthens while T1 fades, matching paper Fig. 8 sensitivity.`,
+          `共享骨干 + 单尺度 DLC (d=${dVal})：4 方向乘积成功抹平了下方线性杂波脊。拖动 d 滑块：d=1~2 时极小目标 T1 强但 T2(4×4) 空心偏弱；d=4~5 时 T2 变强但 T1 开始退化，这正是论文 Fig.8 揭示的单尺度空洞率敏感性。`
+        );
       } else if (currentMethod === "bgam") {
-        text = `全局池化 BGAM (X+G(X)⊗Y)：全局平均池化把 99.9% 暗背景和 0.1% 小目标混求平均，导致所有像素只分到平庸常数权重 G(X)=${res.gScalar.toFixed(2)}，无法把深层语义精准聚焦到目标坐标。`;
+        text = L(
+          `Global-pooling BGAM (X + G(X)*Y): global average pooling mixes 99.9% dark background with 0.1% target pixels, producing a flat scalar weight G(X)=${res.gScalar.toFixed(2)} across the whole map instead of focusing deep semantics on target coordinates.`,
+          `全局池化 BGAM (X+G(X)⊗Y)：全局平均池化把 99.9% 暗背景和 0.1% 小目标混求平均，导致所有像素只分到平庸常数权重 G(X)=${res.gScalar.toFixed(2)}，无法把深层语义精准聚焦到目标坐标。`
+        );
       } else if (currentMethod === "mlc") {
-        text = `单层多尺度 MLC (d∈{2,4,6})：在学习骨干上沿尺度维取最大值，同时稳住 T1(2×2) 与 T2(4×4)（T1/背景比=${ratio.toFixed(2)}×），但尚未融合深层语义。`;
+        text = L(
+          `Single-layer multi-scale MLC (d in {2,4,6}): max-pools across dilations on the learned backbone, preserving both T1 (2x2) and T2 (4x4) (T1/bg ratio=${ratio.toFixed(2)}x), though without deep semantic fusion yet.`,
+          `单层多尺度 MLC (d∈{2,4,6})：在学习骨干上沿尺度维取最大值，同时稳住 T1(2×2) 与 T2(4×4)（T1/背景比=${ratio.toFixed(2)}×），但尚未融合深层语义。`
+        );
       } else {
-        text = `ALCNet (共享骨干 + MLC + BLAM)：骨干抑云团 → MLC 4 方向乘积抹平线性脊并兼容 2×2/4×4 多尺度 → BLAM 无空间池化逐像素门控聚焦深层语义（T1=${det1?'检出':'漏检'}，T2=${det2?'检出':'漏检'}，FA=${faCount} px，T1/背景比=${ratio.toFixed(2)}×）。`;
+        text = L(
+          `ALCNet (Backbone + MLC + BLAM): backbone suppresses clouds -> MLC 4-direction product cancels linear ridges across scales -> BLAM pointwise gating focuses deep semantics without spatial pooling (T1=${det1?'hit':'miss'}, T2=${det2?'hit':'miss'}, FA=${faCount} px, T1/bg=${ratio.toFixed(2)}x).`,
+          `ALCNet (共享骨干 + MLC + BLAM)：骨干抑云团 → MLC 4 方向乘积抹平线性脊并兼容 2×2/4×4 多尺度 → BLAM 无空间池化逐像素门控聚焦深层语义（T1=${det1?'检出':'漏检'}，T2=${det2?'检出':'漏检'}，FA=${faCount} px，T1/背景比=${ratio.toFixed(2)}×）。`
+        );
       }
       box.textContent = text;
       box.className = "narration" + (isAlert ? " alert" : "");
@@ -812,16 +963,16 @@
       const pct = v => Math.min(100, Math.max(0, Math.round((v / c1) * 100)));
 
       const stages = [
-        { title: "Stage-1 (1× 原分辨率)", p: 100, col: "#16a34a", desc: "完整保留 2×2 点目标精细坐标" },
-        { title: "Stage-2 (2× 下采样)", p: pct(c2), col: "#2563eb", desc: "首次 stride=2，能量明显稀释" },
-        { title: "Stage-3 (4× ALCNet 最深层)", p: pct(c3), col: "#ea580c", desc: "修改 ResNet-20 及时止步于 4×" },
-        { title: "常规 CNN (16×/32× 深层)", p: pct(c5), col: "#dc2626", desc: "2×2 弱目标缩为亚像素近乎归零" },
+        { title: L("Stage-1 (1x Full Res)", "Stage-1 (1× 原分辨率)"), p: 100, col: "#16a34a", desc: L("Keeps exact 2x2 coordinates", "完整保留 2×2 点目标精细坐标") },
+        { title: L("Stage-2 (2x Down)", "Stage-2 (2× 下采样)"), p: pct(c2), col: "#2563eb", desc: L("First stride=2 dilutes energy", "首次 stride=2，能量明显稀释") },
+        { title: L("Stage-3 (4x ALCNet Deepest)", "Stage-3 (4× ALCNet 最深层)"), p: pct(c3), col: "#ea580c", desc: L("Modified ResNet-20 stops at 4x", "修改 ResNet-20 及时止步于 4×") },
+        { title: L("Standard CNN (16x/32x)", "常规 CNN (16×/32× 深层)"), p: pct(c5), col: "#dc2626", desc: L("2x2 target shrinks near zero", "2×2 弱目标缩为亚像素近乎归零") },
       ];
       document.getElementById("pyramidCards").innerHTML = stages.map(s => `
         <div class="pyr-card">
           <h4>${s.title}</h4>
           <div class="bar-track"><div class="bar-fill" style="width:${s.p}%;background:${s.col};"></div></div>
-          <div style="font-weight:800;font-size:14px;color:${s.col};">对比度留存 ${s.p}%</div>
+          <div style="font-weight:800;font-size:14px;color:${s.col};">${L("Contrast kept", "对比度留存")} ${s.p}%</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;">${s.desc}</div>
         </div>
       `).join("");
@@ -851,12 +1002,18 @@
       const savedPct = 100 - topkPct;
 
       if (vcMode === "topk") {
-        document.getElementById("vcCanvasTitle").textContent = `动作二实战：仅对 MLC+BLAM 得分排名前 ${topkPct}% 单元派发精细复检（省下 ${savedPct}% 算力/波束）`;
-        document.getElementById("vcCanvasSub").textContent = `T1 落入复检区=${hitT1?'✓命中':'✕漏掉'} · T2 落入复检区=${hitT2?'✓命中':'✕漏掉'}`;
+        document.getElementById("vcCanvasTitle").textContent = L(
+          `Action 2: Send only top ${topkPct}% MLC+BLAM cells to fine re-inspection (saves ${savedPct}% compute/beam)`,
+          `动作二实战：仅对 MLC+BLAM 得分排名前 ${topkPct}% 单元派发精细复检（省下 ${savedPct}% 算力/波束）`
+        );
+        document.getElementById("vcCanvasSub").textContent = L(
+          `T1 in Top-k=${hitT1?'✓hit':'✕miss'} · T2 in Top-k=${hitT2?'✓hit':'✕miss'}`,
+          `T1 落入复检区=${hitT1?'✓命中':'✕漏掉'} · T2 落入复检区=${hitT2?'✓命中':'✕漏掉'}`
+        );
         const items = [
-          { label: "全图盲扫复检开销", val: 100, col: "#94a3b8", txt: "100% 单元" },
-          { label: "MLC+BLAM 门控复检", val: topkPct, col: "#2563eb", txt: `仅 ${topkPct}% (省 ${savedPct}%)` },
-          { label: "Top-k 真目标召回率", val: (hitT1?50:0)+(hitT2?50:0), col: (hitT1&&hitT2?"#16a34a":"#ea580c"), txt: `${(hitT1?50:0)+(hitT2?50:0)}%` },
+          { label: L("Full-grid blind scan", "全图盲扫复检开销"), val: 100, col: "#94a3b8", txt: L("100% cells", "100% 单元") },
+          { label: L("MLC+BLAM gated scan", "MLC+BLAM 门控复检"), val: topkPct, col: "#2563eb", txt: L(`${topkPct}% (save ${savedPct}%)`, `仅 ${topkPct}% (省 ${savedPct}%)`) },
+          { label: L("Top-k target recall", "Top-k 真目标召回率"), val: (hitT1?50:0)+(hitT2?50:0), col: (hitT1&&hitT2?"#16a34a":"#ea580c"), txt: `${(hitT1?50:0)+(hitT2?50:0)}%` },
         ];
         items.forEach((it, idx) => {
           const y = 26 + idx * 52;
@@ -872,14 +1029,20 @@
           ctx.fillText(it.txt, bx + bw + 8, y + 16);
         });
       } else {
-        document.getElementById("vcCanvasTitle").textContent = "跨层注意力显微镜：为何全局池化 BGAM 救不了 0.1% 小目标，而 BLAM 可以？";
-        document.getElementById("vcCanvasSub").textContent = "纵轴为门控权重 (0~1)：目标处高放行、背景处低压制";
+        document.getElementById("vcCanvasTitle").textContent = L(
+          "Cross-Layer Attention Microscope: Why Global Pool BGAM Dilutes 0.1% Targets While BLAM Preserves Them",
+          "跨层注意力显微镜：为何全局池化 BGAM 救不了 0.1% 小目标，而 BLAM 可以？"
+        );
+        document.getElementById("vcCanvasSub").textContent = L(
+          "Y-axis: gate weight (0-1), high at target and low on background",
+          "纵轴为门控权重 (0~1)：目标处高放行、背景处低压制"
+        );
         const bars = [
-          { label: "BGAM (全局池化)\n目标 T1 权重", val: res.gScalar, col: "#64748b" },
-          { label: "BGAM (全局池化)\n全图背景权重", val: res.gScalar, col: "#94a3b8" },
-          { label: "BLAM (逐像素)\n目标 T1 权重", val: t1Attn, col: "#16a34a" },
-          { label: "BLAM (逐像素)\n目标 T2 权重", val: t2Attn, col: "#2563eb" },
-          { label: "BLAM (逐像素)\n全图背景均权", val: bgAttnMean, col: "#ea580c" },
+          { label: L("BGAM (Global)\nTarget T1", "BGAM (全局池化)\n目标 T1 权重"), val: res.gScalar, col: "#64748b" },
+          { label: L("BGAM (Global)\nBackground", "BGAM (全局池化)\n全图背景权重"), val: res.gScalar, col: "#94a3b8" },
+          { label: L("BLAM (Pointwise)\nTarget T1", "BLAM (逐像素)\n目标 T1 权重"), val: t1Attn, col: "#16a34a" },
+          { label: L("BLAM (Pointwise)\nTarget T2", "BLAM (逐像素)\n目标 T2 权重"), val: t2Attn, col: "#2563eb" },
+          { label: L("BLAM (Pointwise)\nBg Mean", "BLAM (逐像素)\n全图背景均权"), val: bgAttnMean, col: "#ea580c" },
         ];
         const padL = 22, padB = 42, padT = 22;
         const slot = (W - padL * 2) / bars.length;
@@ -902,19 +1065,28 @@
 
       const ex = document.getElementById("vcExplain");
       if (vcMode === "raw") {
-        ex.innerHTML = `
-          <div class="vc-box"><b>❌ 没有 MLC+BLAM 的老系统：</b>要么直接对原图做传统局部对比度（高亮云团疯狂误报），要么用普通 FPN 直接相加（强杂波脊与背景噪点随跳跃连接原样灌进最终检测图）。</div>
-          <div class="vc-box"><b>📊 原论文 SIRST Table VI 真实战绩：</b>传统模型驱动最高 47.3% IoU (NIPPS)，纯数据驱动 FPN 达到 72.0% IoU，ALCNet 借助物理先验升至 75.7% IoU / 72.8% nIoU。</div>
+        ex.innerHTML = isEn() ? `
+          <div class="vc-box"><b>Legacy without MLC+BLAM:</b> either runs raw local contrast (bright clouds flood false alarms) or sums FPN features directly (strong clutter ridges and noise leak through skip links).</div>
+          <div class="vc-box"><b>SIRST Table VI benchmarks:</b> best model-driven baseline hits 47.3% IoU (NIPPS), pure data-driven FPN reaches 72.0% IoU, and ALCNet climbs to 75.7% IoU / 72.8% nIoU.</div>
+        ` : `
+          <div class="vc-box"><b>❌ 没有 MLC+BLAM 的老系统：</b>要么直接对原图做传统局部对比度（高亮云团误报），要么用普通 FPN 直接相加（强杂波脊与背景噪点随跳跃连接流入检测图）。</div>
+          <div class="vc-box"><b>📊 原论文 SIRST Table VI 实测：</b>传统模型驱动最高 47.3% IoU (NIPPS)，纯数据驱动 FPN 达到 72.0% IoU，ALCNet 升至 75.7% IoU / 72.8% nIoU。</div>
         `;
       } else if (vcMode === "blam") {
-        ex.innerHTML = `
-          <div class="vc-box"><b>✅ 动作一（压制杂波边缘 + 保护 2×2 弱目标）：</b>MLC 把单侧线性杂波脊乘积归零，BLAM 再按逐像素权重（T1=${t1Attn.toFixed(2)} vs 背景均权=${bgAttnMean.toFixed(2)}）仅在疑似点目标位置放行深层语义，避免背景反灌。</div>
-          <div class="vc-box"><b>⚖️ 工程实话提醒：</b>ALCNet 在 b=2 半参数下即以 73.7% IoU 超越全深度 b=4（每阶段 4 残差块、26 层）的普通 FPN（72.0% IoU），但多尺度循环移位带来了沉重的内存搬运开销，CPU 单帧耗时 0.378s（约 FPN 0.031s 的 12.2 倍）。</div>
+        ex.innerHTML = isEn() ? `
+          <div class="vc-box"><b>Action 1 (Kill clutter edges + protect 2x2 targets):</b> MLC zeroes linear clutter ridges while BLAM pointwise weights (T1=${t1Attn.toFixed(2)} vs bg mean=${bgAttnMean.toFixed(2)}) admit deep semantics only at candidate dots.</div>
+          <div class="vc-box"><b>Engineering trade-off:</b> ALCNet at half-depth b=2 (73.7% IoU) beats full b=4 FPN (72.0%), yet repeated cyclic shifts are memory-bound on CPU (0.378 s vs FPN 0.031 s, 12.2x slower).</div>
+        ` : `
+          <div class="vc-box"><b>✅ 动作一（压制杂波边缘 + 保护 2×2 弱目标）：</b>MLC 把单侧线性杂波脊乘积归零，BLAM 再按逐像素权重（T1=${t1Attn.toFixed(2)} vs 背景均权=${bgAttnMean.toFixed(2)}）仅在疑似点目标位置放行深层语义。</div>
+          <div class="vc-box"><b>⚖️ 工程实测提醒：</b>ALCNet 在 b=2 半参数下即以 73.7% IoU 超越全深度 b=4 的普通 FPN（72.0% IoU），但多尺度循环移位带来内存搬运开销，CPU 单帧耗时 0.378 s（约 FPN 0.031 s 的 12.2 倍）。</div>
         `;
       } else {
-        ex.innerHTML = `
-          <div class="vc-box"><b>✅ 动作二（雷达 RD 谱两级门控省波束/算力）：</b>用轻量化 MLC+BLAM 当一级前置粗检器，仅把得分排名前 ${topkPct}% 的可疑距离-多普勒单元送入昂贵的复数 STAP 滤波或二次驻留确认。</div>
-          <div class="vc-box"><b>📈 当前预算实测：</b>直接省下 <b>${savedPct}%</b> 二次复检算力/雷达驻留，同时保住 T1(${hitT1?'命中':'未中'}) 与 T2(${hitT2?'命中':'未中'})（切回实验台 1 压低 SCR 可检验低信杂比下预算不足的真实边界）。</div>
+        ex.innerHTML = isEn() ? `
+          <div class="vc-box"><b>Action 2 (Two-stage RD gating saves beam/compute):</b> route only top ${topkPct}% suspicious cells from lightweight MLC+BLAM into expensive complex STAP or secondary dwell beams.</div>
+          <div class="vc-box"><b>Budget readout:</b> saves <b>${savedPct}%</b> Stage-2 compute/dwell while retaining T1 (${hitT1?'hit':'miss'}) and T2 (${hitT2?'hit':'miss'}). Lower SCR in Lab 1 to test insufficient budgets.</div>
+        ` : `
+          <div class="vc-box"><b>✅ 动作二（雷达 RD 谱两级门控省波束/算力）：</b>用轻量化 MLC+BLAM 当一级前置粗检器，仅把得分排名前 ${topkPct}% 的可疑单元送入复数 STAP 滤波或二次驻留确认。</div>
+          <div class="vc-box"><b>📈 当前预算实测：</b>省下 <b>${savedPct}%</b> 二次复检算力/驻留，同时保住 T1(${hitT1?'命中':'未中'}) 与 T2(${hitT2?'命中':'未中'})（切回实验台 1 压低 SCR 可检验低信杂比边界）。</div>
         `;
       }
       postHeight();
@@ -953,7 +1125,7 @@
     function onControlChange() { drawAll(); }
 
     if (typeof ResizeObserver === "function") new ResizeObserver(postHeight).observe(document.body);
-    window.addEventListener("load", function () { drawAll(); postHeight(); });
+    window.addEventListener("load", function () { setLang(getInitialLang()); });
     window.addEventListener("resize", function () { drawAll(); postHeight(); });
   </script>
 </body>

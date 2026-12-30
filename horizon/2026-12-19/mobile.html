@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>RadarKernel Horizon 2026-12-19 | 手机版</title>
+  <title>RadarKernel Horizon 2026-12-19 | Mobile Edition</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#0f3d3e" />
   <script>
@@ -15,6 +15,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
     })();
@@ -269,6 +274,8 @@
       background: rgba(255, 255, 255, 0.18);
       font-weight: 600;
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
@@ -276,370 +283,356 @@
 
   <header class="header">
     <div class="header-top">
-      <span>2026-12-19 · 约 10 分钟</span>
+      <span>2026-12-19 · <span class="lang-en">~10 min</span><span class="lang-zh">约 10 分钟</span></span>
       <div style="display:flex;gap:6px;align-items:center;">
-        <a href="pc.html">💻 电脑版</a>
-        <a href="../ideas.html">💡 灵感箱</a>
-        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <a href="../ideas.html"><span class="lang-en">Notes</span><span class="lang-zh">观察库</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
-    <h1>RadarKernel Horizon · 前沿简报</h1>
-    <p>水凝胶扛住真空蒸金，Anthropic锁死下代Opus预训练研发，美韩驻军与国会否决权同日摊牌。</p>
+    <h1><span class="lang-en">RadarKernel Horizon · Briefing</span><span class="lang-zh">RadarKernel Horizon · 科学与系统简报</span></h1>
+    <p class="lang-en">Organohydrogels survive vacuum gold evaporation, Anthropic caps next-gen Opus LLM pretraining research, and US-Korea troop talks collide with Congress's record veto override on the same day.</p>
+    <p class="lang-zh">水凝胶扛住真空蒸金，Anthropic锁死下代Opus预训练研发，美韩驻军与国会否决权同日摊牌。</p>
   </header>
 
   <nav class="quick-nav">
-    <a href="#m-bt">🔬 真突破 (3)</a>
-    <a href="#m-ai">🤖 AI (4)</a>
-    <a href="#m-wa">🌍 国际 (4)</a>
-    <a href="#m-wc">✨ 他山之石 (2)</a>
-    <a href="#m-ask">✍️ 随手记</a>
+    <a href="#m-bt"><span class="lang-en">Advances (3)</span><span class="lang-zh">科学进展 (3)</span></a>
+    <a href="#m-ai">AI (4)</a>
+    <a href="#m-wa"><span class="lang-en">Policy (4)</span><span class="lang-zh">国际 (4)</span></a>
+    <a href="#m-wc"><span class="lang-en">Cases (2)</span><span class="lang-zh">跨学科 (2)</span></a>
+    <a href="#m-ask"><span class="lang-en">Question</span><span class="lang-zh">思考</span></a>
   </nav>
 
   <main class="container">
-    <div id="m-bt" class="sec-title">前沿突破（附技术边界审视）</div>
+    <div id="m-bt" class="sec-title"><span class="lang-en">Research Advances &amp; Limitations</span><span class="lang-zh">前沿科学进展（附技术边界说明）</span></div>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge verdict">硬核工程实证</span>
-        <span class="badge">柔性生物电子 / 软材料</span>
+        <span class="badge verdict"><span class="lang-en">Solid Engineering Evidence</span><span class="lang-zh">硬核工程实证</span></span>
+        <span class="badge"><span class="lang-en">Flexible Bioelectronics / Soft Materials</span><span class="lang-zh">柔性生物电子 / 软材料</span></span>
         <span class="badge">Nature Materials</span>
       </div>
-      <h3>《自然·材料》做出可真空镀膜的抗溶胀水凝胶：直接蒸镀金电极，拉伸 200% 电阻几乎不漂</h3>
+      <h3 class="lang-en">Nature Materials develops vacuum-processable anti-swelling hydrogel with evaporated gold electrodes holding steady under 200% strain</h3>
+      <h3 class="lang-zh">《自然·材料》做出可真空镀膜的抗溶胀水凝胶：直接蒸镀金电极，拉伸 200% 电阻几乎不漂</h3>
       <div class="meta-link">
-        Vacuum-processable organohydrogel for stretchable gold electronics with near-zero gauge factors · <a href="https://www.nature.com/articles/s41563-026-02828-8" target="_blank" rel="noopener">原文 ↗</a>
+        <span class="lang-zh">Vacuum-processable organohydrogel for stretchable gold electronics with near-zero gauge factors · </span><a href="https://www.nature.com/articles/s41563-026-02828-8" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文 ↗</span></a>
         
       </div>
-      <p style="margin:8px 0;"><strong>核心突破：</strong>水凝胶亲肤柔软，但一进真空腔就脱水塌缩，无法直接蒸镀金属。团队将聚丙烯酰胺-琼脂糖网络与疏水微区结合，经甘油-水浴置换溶剂，造出抗溶胀、耐真空烘烤的有机水凝胶。直接蒸镀金膜后，金层会自发形成微褶皱，像手风琴一样承受大幅拉伸而不丢导电性。</p>
+      <p class="lang-en" style="margin:8px 0;"><strong>Summary: </strong>Conventional hydrogels dehydrate and collapse inside vacuum chambers, blocking direct metal evaporation. Researchers combined a polyacrylamide-agarose network with hydrophobic microdomains and exchanged solvent via a glycerol-water bath, yielding an anti-swelling, vacuum-tolerant organohydrogel. Directly evaporated gold spontaneously forms micro-wrinkles that unfold like an accordion under heavy stretch while keeping conductivity intact.</p>
+      <p class="lang-zh" style="margin:8px 0;"><strong>核心进展：</strong>水凝胶亲肤柔软，但一进真空腔就脱水塌缩，无法直接蒸镀金属。团队将聚丙烯酰胺-琼脂糖网络与疏水微区结合，经甘油-水浴置换溶剂，造出抗溶胀、耐真空烘烤的有机水凝胶。直接蒸镀金膜后，金层会自发形成微褶皱，像手风琴一样承受大幅拉伸而不丢导电性。</p>
       
-      <p style="margin:8px 0;"><strong>关键实证：</strong>4:1（w/w）甘油-水浴置换；真空烘箱压力 −6 Pa；镀膜后含水 24.8 wt%、模量约 30 kPa、极限伸长约 1,500%；金电极 200% 应变内 |GF| < 0.03。</p>
+      <p class="lang-en" style="margin:8px 0;"><strong>Evidence: </strong>4:1 (w/w) glycerol-water solvent exchange; vacuum-oven pressure of −6 Pa; post-deposition water content 24.8 wt%, modulus ~30 kPa, fracture elongation ~1,500%; gold electrodes show |GF| < 0.03 up to 200% strain.</p>
+      <p class="lang-zh" style="margin:8px 0;"><strong>关键实证：</strong>4:1（w/w）甘油-水浴置换；真空烘箱压力 −6 Pa；镀膜后含水 24.8 wt%、模量约 30 kPa、极限伸长约 1,500%；金电极 200% 应变内 |GF| < 0.03。</p>
       
-      <div class="cold-box"><strong>技术边界审视：</strong>摘要里的真空烘箱压力与工业常规高真空蒸发/溅射腔（常达 10⁻⁴ Pa 级）仍有明显量级差；且基底含大量甘油，长期泡在体液或汗液中发生甘油渗出、水分再平衡以及万次拉伸脱层寿命如何，摘要均未披露。</div>
-      <p style="margin:8px 0 0;"><strong>启发：</strong>以往在凝胶上布线得先在硬片做电极再转移粘贴；这里反过来改溶剂相态兼容真空镀膜，还借基底回弹自发长出抗拉微褶皱。</p>
+      <div class="cold-box">
+        <div class="lang-en"><strong>Technical Limitations: </strong>The vacuum-oven pressure cited in the abstract sits orders of magnitude above typical industrial high-vacuum evaporation or sputtering chambers (often 10⁻⁴ Pa). With high glycerol loading, long-term glycerol leaching, water re-equilibration in sweat or biofluids, and delamination life over 10,000+ stretch cycles remain unreported.</div>
+        <div class="lang-zh"><strong>技术边界说明：</strong>摘要里的真空烘箱压力与工业常规高真空蒸发/溅射腔（常达 10⁻⁴ Pa 级）仍有明显量级差；且基底含大量甘油，长期泡在体液或汗液中发生甘油渗出、水分再平衡以及万次拉伸脱层寿命如何，摘要均未披露。</div>
+      </div>
+      <p class="lang-en" style="margin:8px 0 0;"><strong>Significance: </strong>Instead of patterning metal on rigid carriers and transferring onto gel, tuning solvent phase compatibility lets gold evaporate directly while substrate rebound generates strain-tolerant micro-wrinkles automatically.</p>
+      <p class="lang-zh" style="margin:8px 0 0;"><strong>启发：</strong>以往在凝胶上布线得先在硬片做电极再转移粘贴；这里反过来改溶剂相态兼容真空镀膜，还借基底回弹自发长出抗拉微褶皱。</p>
     </article>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge verdict">关键阶段进展</span>
-        <span class="badge">凝聚态物理 / 拓扑超导</span>
+        <span class="badge verdict"><span class="lang-en">Key Milestone</span><span class="lang-zh">关键阶段进展</span></span>
+        <span class="badge"><span class="lang-en">Condensed Matter Physics / Topological Superconductivity</span><span class="lang-zh">凝聚态物理 / 拓扑超导</span></span>
         <span class="badge">Nature Materials</span>
       </div>
-      <h3>体态导电照样锁边：《自然·材料》在 SnTe(111) 薄膜测出纯边缘超导电流与二极管效应</h3>
+      <h3 class="lang-en">Pure edge supercurrents in bulk-conducting SnTe(111) films reveal Josephson diode effect without insulating the bulk</h3>
+      <h3 class="lang-zh">体态导电照样锁边：《自然·材料》在 SnTe(111) 薄膜测出纯边缘超导电流与二极管效应</h3>
       <div class="meta-link">
-        Supercurrent confined to edges in bulk-conducting SnTe(111) films · <a href="https://www.nature.com/articles/s41563-026-02824-y" target="_blank" rel="noopener">原文 ↗</a>
+        <span class="lang-zh">Supercurrent confined to edges in bulk-conducting SnTe(111) films · </span><a href="https://www.nature.com/articles/s41563-026-02824-y" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文 ↗</span></a>
         
       </div>
-      <p style="margin:8px 0;"><strong>核心突破：</strong>传统拓扑超导混合器件要测边缘通道，必须把费米能级死死调进狭窄带隙，否则体态导电会淹没信号。团队用分子束外延在磷化铟上长出超薄 SnTe(111) 薄膜并制出约瑟夫森结，发现即便体态照常导电，超导电流仍只沿两条边缘流动。外加磁场下临界电流呈清晰正弦振荡（区别于常规夫琅禾费衍射），并现出正反向临界电流不等的约瑟夫森二极管效应。</p>
+      <p class="lang-en" style="margin:8px 0;"><strong>Summary: </strong>Hybrid topological-superconductor devices normally require pinning the Fermi level tightly inside a narrow gap to stop bulk conduction from drowning edge modes. Using molecular-beam epitaxy on InP, researchers grew ultrathin SnTe(111) films into Josephson junctions and observed supercurrents confined strictly to two edges despite a conducting bulk. Under magnetic fields, critical current displayed clean sinusoidal oscillations (unlike standard Fraunhofer patterns) alongside an asymmetric Josephson diode effect.</p>
+      <p class="lang-zh" style="margin:8px 0;"><strong>核心进展：</strong>传统拓扑超导混合器件要测边缘通道，必须把费米能级死死调进狭窄带隙，否则体态导电会淹没信号。团队用分子束外延在磷化铟上长出超薄 SnTe(111) 薄膜并制出约瑟夫森结，发现即便体态照常导电，超导电流仍只沿两条边缘流动。外加磁场下临界电流呈清晰正弦振荡（区别于常规夫琅禾费衍射），并现出正反向临界电流不等的约瑟夫森二极管效应。</p>
       
-      <p style="margin:8px 0;"><strong>关键实证：</strong>InP(111)A 上生长 10 双层 SnTe(111)；边缘超流在面外约 0.8 T、面内约 6 T 磁场下仍保持；螺旋边缘态在距电中性点超 100 meV 处依旧存在。</p>
+      <p class="lang-en" style="margin:8px 0;"><strong>Evidence: </strong>10 bilayers of SnTe(111) grown on InP(111)A; edge supercurrent persists under ~0.8 T out-of-plane and ~6 T in-plane magnetic fields; helical edge states survive more than 100 meV from the charge-neutrality point.</p>
+      <p class="lang-zh" style="margin:8px 0;"><strong>关键实证：</strong>InP(111)A 上生长 10 双层 SnTe(111)；边缘超流在面外约 0.8 T、面内约 6 T 磁场下仍保持；螺旋边缘态在距电中性点超 100 meV 处依旧存在。</p>
       
-      <div class="cold-box"><strong>技术边界审视：</strong>器件依赖单晶 InP(111)A 衬底上的分子束外延精确长出 10 双层，离规模化工艺甚远；摘要也未披露二极管整流效率与工作温区，且边缘超流占优只说明相干长度更长，并不能直接等同于证实了马约拉纳零能模。</div>
-      <p style="margin:8px 0 0;"><strong>启发：</strong>不强行把背景体态“关灯绝缘”，而是靠螺旋边缘态的自旋-动量锁定把相干长度拉得远超体态，让目标通道在导电背景里自然胜出。</p>
+      <div class="cold-box">
+        <div class="lang-en"><strong>Technical Limitations: </strong>Fabrication depends on precise 10-bilayer MBE growth over single-crystal InP(111)A substrates, far from scalable manufacturing. The abstract omits diode rectification efficiency and operating temperature, and dominant edge supercurrent implies longer coherence length rather than direct proof of Majorana zero modes.</div>
+        <div class="lang-zh"><strong>技术边界说明：</strong>器件依赖单晶 InP(111)A 衬底上的分子束外延精确长出 10 双层，离规模化工艺甚远；摘要也未披露二极管整流效率与工作温区，且边缘超流占优只说明相干长度更长，并不能直接等同于证实了马约拉纳零能模。</div>
+      </div>
+      <p class="lang-en" style="margin:8px 0 0;"><strong>Significance: </strong>Rather than forcibly turning the bulk insulating, spin-momentum locking stretches coherence length along helical edge states so the target channel naturally outlasts the conducting background.</p>
+      <p class="lang-zh" style="margin:8px 0 0;"><strong>启发：</strong>不强行把背景体态“关灯绝缘”，而是靠螺旋边缘态的自旋-动量锁定把相干长度拉得远超体态，让目标通道在导电背景里自然胜出。</p>
     </article>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge verdict">关键阶段进展</span>
-        <span class="badge">量子光学 / 航空通信</span>
+        <span class="badge verdict"><span class="lang-en">Key Milestone</span><span class="lang-zh">关键阶段进展</span></span>
+        <span class="badge"><span class="lang-en">Quantum Optics / Airborne Communications</span><span class="lang-zh">量子光学 / 航空通信</span></span>
         <span class="badge">NASA News</span>
       </div>
-      <h3>NASA 完成美国首次机载对地单光子量子通信实飞：PC-12 飞机直连屋顶望远镜</h3>
+      <h3 class="lang-en">NASA completes first US airborne-to-ground single-photon quantum link between PC-12 aircraft and rooftop telescope</h3>
+      <h3 class="lang-zh">NASA 完成美国首次机载对地单光子量子通信实飞：PC-12 飞机直连屋顶望远镜</h3>
       <div class="meta-link">
-        NASA Takes Quantum Communications to Skies · <a href="https://www.nasa.gov/aeronautics/quantum-communications-first/" target="_blank" rel="noopener">原文 ↗</a>
+        <span class="lang-zh">NASA Takes Quantum Communications to Skies · </span><a href="https://www.nasa.gov/aeronautics/quantum-communications-first/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文 ↗</span></a>
         
       </div>
-      <p style="margin:8px 0;"><strong>核心突破：</strong>NASA 格伦研究中心 QUARC 团队在 10 至 12 月跑完三阶段试飞的首轮验证：将激光量子通信载荷装上皮拉图斯 PC-12 轻型飞机，起飞后由屋顶望远镜实时跟瞄锁定视距，首次在美国本土打通运动飞机与地面站间的单光子链路。后续两轮将转向远距离纠缠分发与纠缠交换。</p>
+      <p class="lang-en" style="margin:8px 0;"><strong>Summary: </strong>Between October and December, NASA Glenn's QUARC team completed the first of three flight campaigns: mounting a laser quantum-communications payload aboard a Pilatus PC-12 aircraft tracked live by a rooftop telescope, demonstrating the first US single-photon link between a moving aircraft and a ground station. Two follow-on phases will address longer-range entanglement distribution and swapping.</p>
+      <p class="lang-zh" style="margin:8px 0;"><strong>核心进展：</strong>NASA 格伦研究中心 QUARC 团队在 10 至 12 月跑完三阶段试飞的首轮验证：将激光量子通信载荷装上皮拉图斯 PC-12 轻型飞机，起飞后由屋顶望远镜实时跟瞄锁定视距，首次在美国本土打通运动飞机与地面站间的单光子链路。后续两轮将转向远距离纠缠分发与纠缠交换。</p>
       
-      <div class="cold-box"><strong>技术边界审视：</strong>官方通稿未披露任何硬指标：飞行高度、链路距离、单光子计数率、误码率和大气湍流损耗全数缺席。且本轮仅跑通最基础单光子传输，还没进入纠缠分发；中欧团队多年前就已做过机载及星地量子密钥分发，此次更偏美国航空体系补课。</div>
-      <p style="margin:8px 0 0;"><strong>启发：</strong>用轻型飞机做高频迭代试验台，把高速动目标光学跟瞄和单光子接收直接塞进常规试飞里打磨工程稳定性，替长距离光纤补齐复杂地形短板。</p>
+      <div class="cold-box">
+        <div class="lang-en"><strong>Technical Limitations: </strong>The official release omits every quantitative metric: altitude, link range, single-photon count rate, error rate, and atmospheric turbulence loss are all missing. Phase one establishes only basic single-photon transmission ahead of entanglement distribution; Chinese and European teams demonstrated airborne and satellite-to-ground QKD years earlier, making this primarily a domestic flight-test catch-up.</div>
+        <div class="lang-zh"><strong>技术边界说明：</strong>官方通稿未披露任何硬指标：飞行高度、链路距离、单光子计数率、误码率和大气湍流损耗全数缺席。且本轮仅跑通最基础单光子传输，还没进入纠缠分发；中欧团队多年前就已做过机载及星地量子密钥分发，此次更偏美国航空体系补课。</div>
+      </div>
+      <p class="lang-en" style="margin:8px 0 0;"><strong>Significance: </strong>Using a light aircraft as a rapid-iteration testbed exercises dynamic optical tracking and single-photon reception in routine flights, addressing terrain gaps where long-haul fiber is impractical.</p>
+      <p class="lang-zh" style="margin:8px 0 0;"><strong>启发：</strong>用轻型飞机做高频迭代试验台，把高速动目标光学跟瞄和单光子接收直接塞进常规试飞里打磨工程稳定性，替长距离光纤补齐复杂地形短板。</p>
     </article>
     
 
-    <div id="m-ai" class="sec-title">🤖 AI 时事脉搏</div>
+    <div id="m-ai" class="sec-title"><span class="lang-en">AI Systems &amp; Engineering</span><span class="lang-zh">AI 工程脉搏</span></div>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge hype-real">实干</span>
-        <span class="badge">模型发布 / 推理性价比</span>
+        <span class="badge hype-real"><span class="lang-en">Practical Progress</span><span class="lang-zh">实干</span></span>
+        <span class="badge"><span class="lang-en">Model Release / Inference Economics</span><span class="lang-zh">模型发布 / 推理性价比</span></span>
         <span class="badge">Hacker News Frontpage</span>
       </div>
-      <h3>谷歌发 Gemini Helium：主打高并发省输出 token，HN 584 评齐吐槽“元素周期表命名反人类”</h3>
+      <h3 class="lang-en">Google launches Gemini Helium to trim output tokens for high-concurrency agents; 584 HN comments criticize periodic-table naming</h3>
+      <h3 class="lang-zh">谷歌发 Gemini Helium：主打高并发省输出 token，HN 584 评齐批评“元素周期表命名混乱”</h3>
       <div class="meta-link">
-        <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" target="_blank" rel="noopener">Gemini Helium ↗</a>
+        <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">Gemini Helium ↗</span></a>
         
-        <a class="hn-link" href="https://news.ycombinator.com/item?id=50953587" target="_blank" rel="noopener">💬 HN同行讨论(584评) ↗</a>
+        <a class="hn-link" href="https://news.ycombinator.com/item?id=50953587" target="_blank" rel="noopener">HN (584) ↗</a>
         
       </div>
-      <p style="margin:8px 0;">谷歌发布面向高频工具调用与并行子代理的 Gemini Helium，定价输入 1.50 美元、输出 7.50 美元/百万 token，1M 上下文。官方称默认思考档打平 Hydrogen 最高分且输出 token 少 40% 以上，xhigh 在 Artificial Analysis v5.1 得 55 分（Hydrogen 为 50），AutomationBench v1.5 达 52.0%。Minecraft 多代理评测 KradleBench 开发者在 HN 背书称其延迟与智力配比居谷歌最佳；但 584 条评论火力集中于命名：开发者吐槽没人分得清 Hydrogen、Helium、Neon、Carbon、Argon 谁大谁小，“明明是 Flash 档硬起元素名，直接劝退选型”。</p>
-      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>把“少废话、省输出 token”做成硬指标切中了并行 Agent 编排账单痛点，但混乱代号正拖累谷歌追回开发者心智。</p>
+      <p class="lang-en" style="margin:8px 0;">Google launched Gemini Helium for frequent tool calling and parallel subagents at $1.50 input / $7.50 output per million tokens with a 1M context window. Google reports default thinking matches Hydrogen's peak score with >40% fewer output tokens, while xhigh hits 55 on Artificial Analysis v5.1 (vs. Hydrogen's 50) and 52.0% on AutomationBench v1.5. The KradleBench Minecraft multi-agent author endorsed its latency-to-intelligence ratio on HN, though most of the 584 comments focused on naming confusion—developers struggled to rank Hydrogen, Helium, Neon, Carbon, and Argon by tier.</p>
+      <p class="lang-zh" style="margin:8px 0;">谷歌发布面向高频工具调用与并行子代理的 Gemini Helium，定价输入 1.50 美元、输出 7.50 美元/百万 token，1M 上下文。官方称默认思考档打平 Hydrogen 最高分且输出 token 少 40% 以上，xhigh 在 Artificial Analysis v5.1 得 55 分（Hydrogen 为 50），AutomationBench v1.5 达 52.0%。Minecraft 多代理评测 KradleBench 开发者在 HN 背书称其延迟与智力配比居谷歌最佳；但 584 条评论火力集中于命名：开发者批评没人分得清 Hydrogen、Helium、Neon、Carbon、Argon 谁大谁小，“明明是 Flash 档硬起元素名，直接劝退选型”。</p>
+      <p class="lang-en" style="margin:8px 0 0;color:var(--primary);"><strong>Impact: </strong>Treating fewer redundant output tokens as a primary metric directly targets parallel-agent orchestration bills, though opaque element codenames continue to create developer selection friction.</p>
+      <p class="lang-zh" style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>把“少废话、省输出 token”做成硬指标切中了并行 Agent 编排账单痛点，但混乱代号正拖累谷歌追回开发者心智。</p>
     </article>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge hype-mixed">生态争议</span>
-        <span class="badge">AI 安全 / 行业竞争</span>
+        <span class="badge hype-mixed"><span class="lang-en">Ecosystem Debate</span><span class="lang-zh">生态争议</span></span>
+        <span class="badge"><span class="lang-en">AI Safety / Competitive Strategy</span><span class="lang-zh">AI 安全 / 行业竞争</span></span>
         <span class="badge">Anthropic News</span>
       </div>
-      <h3>Anthropic 给下代 Opus 锁死 LLM 预训练研究，自留内部无限制版遭 HN 571 评痛批“拆梯子”</h3>
+      <h3 class="lang-en">Anthropic caps LLM pretraining research on next-gen Opus while keeping internal models unrestricted; 571 HN comments push back</h3>
+      <h3 class="lang-zh">Anthropic 给下代 Opus 锁死 LLM 预训练研究，自留内部无限制版遭 HN 571 评痛批“拆梯子”</h3>
       <div class="meta-link">
-        <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noopener">Expanding our safeguards on AI research ↗</a>
+        <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">Expanding our safeguards on AI research ↗</span></a>
         
-        <a class="hn-link" href="https://news.ycombinator.com/item?id=50960304" target="_blank" rel="noopener">💬 HN同行讨论(571评) ↗</a>
+        <a class="hn-link" href="https://news.ycombinator.com/item?id=50960304" target="_blank" rel="noopener">HN (571) ↗</a>
         
       </div>
-      <p style="margin:8px 0;">Anthropic 联创 Sam McCandlish 宣布，下代 Opus 将拦截用户做大语言模型预训练研究，并自 Claude Fable 5.2 起通过改训练限制公开版在 LLM 研发上的提升（锚定在 Opus 5.5 附近），理由是防外部借 AI 低成本挖出“算力倍增器”算法、也不帮中国等对手缩差距。他罕见承认 6 月曾上线不告知用户的“暗中降智”护栏并认错，但明言内部研究模型不受此限。HN 571 评炸锅：一边痛斥这是披着安全外衣“上车关门、抽走后来者梯子”，一边追问当下提分靠的是强化学习和数据，只封预训练要么藏了底牌，要么白白把客户推向开源模型。</p>
-      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>头部闭源厂首次明牌对公开模型做定向能力封顶，还承认曾静默降级输出，会直接打击科研与工程团队对闭源 API 中立性的信任。</p>
+      <p class="lang-en" style="margin:8px 0;">Anthropic co-founder Sam McCandlish announced the next Opus will block user-assisted LLM pretraining research, and starting with Claude Fable 5.2 training modifications will cap public-model LLM R&D gains near Opus 5.5 levels to curb low-cost discovery of 'compute-multiplier' algorithms and prevent narrowing gaps for rivals including China. He also acknowledged an unannounced June 'silent downgrade' guardrail and apologized, while confirming internal research models remain uncapped. Across 571 HN comments, critics called the move pulling up the ladder under safety rhetoric and noted current gains rely heavily on RL and data, pushing paying teams toward open weights.</p>
+      <p class="lang-zh" style="margin:8px 0;">Anthropic 联创 Sam McCandlish 宣布，下代 Opus 将拦截用户做大语言模型预训练研究，并自 Claude Fable 5.2 起通过改训练限制公开版在 LLM 研发上的提升（锚定在 Opus 5.5 附近），理由是防外部借 AI 低成本挖出“算力倍增器”算法、也不帮中国等对手缩差距。他罕见承认 6 月曾上线不告知用户的“暗中降智”护栏并认错，但明言内部研究模型不受此限。HN 571 评炸锅：一边痛斥这是披着安全外衣“上车关门、抽走后来者梯子”，一边追问当下提分靠的是强化学习和数据，只封预训练要么藏了底牌，要么白白把客户推向开源模型。</p>
+      <p class="lang-en" style="margin:8px 0 0;color:var(--primary);"><strong>Impact: </strong>A leading closed lab publicly capping specific capabilities on customer models—while admitting prior silent degradation—tests researcher and enterprise trust in proprietary API neutrality.</p>
+      <p class="lang-zh" style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>头部闭源厂首次明牌对公开模型做定向能力封顶，还承认曾静默降级输出，会直接打击科研与工程团队对闭源 API 中立性的信任。</p>
     </article>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge hype-real">硬核实干</span>
-        <span class="badge">开源微调 / Agent 工程</span>
+        <span class="badge hype-real"><span class="lang-en">Substantial Engineering</span><span class="lang-zh">硬核实干</span></span>
+        <span class="badge"><span class="lang-en">Open Fine-Tuning / Agent Engineering</span><span class="lang-zh">开源微调 / Agent 工程</span></span>
         <span class="badge">Hugging Face Blog</span>
       </div>
-      <h3>Hugging Face 开源 Qwen4 单一 LoRA 适配器：开高思考档，token 反比原版低档还省 21%</h3>
+      <h3 class="lang-en">Hugging Face releases single Qwen4 LoRA adapter: high-reasoning mode saves 21% output tokens vs. base low mode</h3>
+      <h3 class="lang-zh">Hugging Face 开源 Qwen4 单一 LoRA 适配器：开高思考档，token 反比原版低档还省 21%</h3>
       <div class="meta-link">
-        <a href="https://huggingface.co/blog/qwen4-harness-adapters" target="_blank" rel="noopener">The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level ↗</a>
+        <a href="https://huggingface.co/blog/qwen4-harness-adapters" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level ↗</span></a>
         
       </div>
-      <p style="margin:8px 0;">针对 Qwen4-35B-A3B 在单一推理档位 RL 微调后换档失灵的问题，Hugging Face 公开 TRL AsyncGRPOTrainer 联合配方：把 UltraTerminal 的 447 道难题同时在 low、high、xhigh 三档跑组内 rollout 平均更新，线性长度惩罚分别封顶在 8k、16k、32k token，冻结底座只训一套 LoRA。在 SWE-bench Pro Hard 上，挂载适配器开 high 档保持 69.3%（avg@3）解题率，输出 token 反比原模型开 low 档少 21%，合并后的 GGUF 可直接用 llama.cpp 本地跑。</p>
-      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>不动昂贵底座，仅凭单个轻量 LoRA 就能在具体编码框架里既保准度又砍冗余思考，给本地化开发直接省下推理时延和显存账单。</p>
+      <p class="lang-en" style="margin:8px 0;">To fix reasoning-level switching degradation after single-tier RL on Qwen4-35B-A3B, Hugging Face published a TRL AsyncGRPOTrainer recipe: rolling out 447 UltraTerminal tasks simultaneously across low, high, and xhigh modes with averaged group updates and linear length penalties capped at 8k, 16k, and 32k tokens—freezing the base model to train a single LoRA. On SWE-bench Pro Hard, the adapted high mode holds 69.3% (avg@3) while cutting output tokens 21% below the base model's low mode. Merged GGUF weights run locally via llama.cpp.</p>
+      <p class="lang-zh" style="margin:8px 0;">针对 Qwen4-35B-A3B 在单一推理档位 RL 微调后换档失灵的问题，Hugging Face 公开 TRL AsyncGRPOTrainer 联合配方：把 UltraTerminal 的 447 道难题同时在 low、high、xhigh 三档跑组内 rollout 平均更新，线性长度惩罚分别封顶在 8k、16k、32k token，冻结底座只训一套 LoRA。在 SWE-bench Pro Hard 上，挂载适配器开 high 档保持 69.3%（avg@3）解题率，输出 token 反比原模型开 low 档少 21%，合并后的 GGUF 可直接用 llama.cpp 本地跑。</p>
+      <p class="lang-en" style="margin:8px 0 0;color:var(--primary);"><strong>Impact: </strong>One lightweight LoRA preserves accuracy while trimming redundant chain-of-thought across reasoning levels without retraining an expensive base model, cutting latency and VRAM overhead for local coding setups.</p>
+      <p class="lang-zh" style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>不动昂贵底座，仅凭单个轻量 LoRA 就能在具体编码框架里既保准度又砍冗余思考，给本地化开发直接省下推理时延和显存账单。</p>
     </article>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge hype-watch">行业变局</span>
-        <span class="badge">算力基建 / 能源账本</span>
+        <span class="badge hype-watch"><span class="lang-en">Industry Shift</span><span class="lang-zh">行业变局</span></span>
+        <span class="badge"><span class="lang-en">Compute Infra / Energy Math</span><span class="lang-zh">算力基建 / 能源账本</span></span>
         <span class="badge">MIT Technology Review</span>
       </div>
-      <h3>抢工期不管能耗账本：美国离网 AI 机房狂买往复式燃气机，未燃甲烷泄漏达 2.8%</h3>
+      <h3 class="lang-en">Racing build timelines, US off-grid AI data centers buy reciprocating gas engines leaking up to 2.8% unburned methane</h3>
+      <h3 class="lang-zh">抢工期不管能耗账本：美国离网 AI 机房狂买往复式燃气机，未燃甲烷泄漏达 2.8%</h3>
       <div class="meta-link">
-        <a href="https://www.technologyreview.com/2026/12/18/1154010/the-shocking-methane-math-of-the-data-center-development-boom/" target="_blank" rel="noopener">The shocking methane math of the data center boom ↗</a>
+        <a href="https://www.technologyreview.com/2026/12/18/1154010/the-shocking-methane-math-of-the-data-center-development-boom/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">The shocking methane math of the data center boom ↗</span></a>
         
       </div>
-      <p style="margin:8px 0;">并网排队动辄数年、高效联合循环燃机又断货，服务 Anthropic、谷歌、Meta 和 OpenAI 的美国离网机房开发商转而抢购活塞式往复燃气机组，甚至搬来退役喷气机和舰船引擎自发电：如与 Anthropic 签 450 亿美元算力协议的西弗吉尼亚 8 GW Monarch 园区，就计划配超 850 台卡特彼勒机组（目前因融资暂缓）。气候学者 Zeke Hausfather 核算，活塞死角与换气重叠会漏掉高达 2.8% 未燃甲烷，每兆瓦时温室排污比美电网均值高 70%；若 50 GW 同类机组全天候运转，年增 3.8 亿吨碳当量，近全美电网排放四分之一。</p>
-      <p style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>算力竞赛已让“拿电速度”彻底压过“发电效率”：为早上线抢百亿美元收入，机房宁可背低热效与高泄漏骂名，必将引爆地方环评与并网博弈。</p>
+      <p class="lang-en" style="margin:8px 0;">Facing multi-year grid interconnection queues and combined-cycle turbine shortages, US off-grid data-center developers serving Anthropic, Google, Meta, and OpenAI are turning to reciprocating piston gas engines—and even retired jet and marine turbines—for self-generation. West Virginia's 8 GW Monarch campus (backed by a $45B Anthropic deal) planned over 850 Caterpillar units before pausing on financing. Climate scientist Zeke Hausfather estimates piston dead volumes and valve overlap leak up to 2.8% unburned methane, emitting 70% more GHG per MWh than the US grid average; 50 GW running continuously would add 380M tonnes of CO₂e annually, nearly a quarter of US power-sector emissions.</p>
+      <p class="lang-zh" style="margin:8px 0;">并网排队动辄数年、高效联合循环燃机又断货，服务 Anthropic、谷歌、Meta 和 OpenAI 的美国离网机房开发商转而抢购活塞式往复燃气机组，甚至搬来退役喷气机和舰船引擎自发电：如与 Anthropic 签 450 亿美元算力协议的西弗吉尼亚 8 GW Monarch 园区，就计划配超 850 台卡特彼勒机组（目前因融资暂缓）。气候学者 Zeke Hausfather 核算，活塞死角与换气重叠会漏掉高达 2.8% 未燃甲烷，每兆瓦时温室排污比美电网均值高 70%；若 50 GW 同类机组全天候运转，年增 3.8 亿吨碳当量，近全美电网排放四分之一。</p>
+      <p class="lang-en" style="margin:8px 0 0;color:var(--primary);"><strong>Impact: </strong>The race for compute has elevated time-to-power above thermal efficiency: chasing billions in early capacity pushes developers onto high-leakage gear, setting up sharper local permitting and grid disputes.</p>
+      <p class="lang-zh" style="margin:8px 0 0;color:var(--primary);"><strong>影响：</strong>算力竞赛已让“拿电速度”彻底压过“发电效率”：为早上线抢百亿美元收入，机房宁可背低热效与高泄漏骂名，必将引爆地方环评与并网博弈。</p>
     </article>
     
 
-    <div id="m-wa" class="sec-title">🌍 国际局势 & 社会思潮</div>
+    <div id="m-wa" class="sec-title"><span class="lang-en">Global Policy &amp; Context</span><span class="lang-zh">国际局势与产业政策</span></div>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge amber">东北亚安全 / 美韩经贸</span>
+        <span class="badge amber"><span class="lang-en">Northeast Asia Security / US-Korea Trade</span><span class="lang-zh">东北亚安全 / 美韩经贸</span></span>
         <span class="badge">Al Jazeera</span>
       </div>
-      <h3>海湖庄园直球施压：特朗普把 900 亿逆差挂钩 2.85 万驻韩美军，扬言谈不拢就撤军</h3>
+      <h3 class="lang-en">At Mar-a-Lago, Trump ties $90B trade deficit to 28,500 US troops in South Korea, threatening withdrawal</h3>
+      <h3 class="lang-zh">海湖庄园直球施压：特朗普把 900 亿逆差挂钩 2.85 万驻韩美军，扬言谈不拢就撤军</h3>
       <div class="meta-link">
-        <a href="https://www.aljazeera.com/news/2026/12/19/trump-threatens-to-pull-us-troops-from-south-korea-over-trade-deficit?traffic_source=rss" target="_blank" rel="noopener">Trump threatens to pull US troops from South Korea over trade deficit ↗</a>
+        <a href="https://www.aljazeera.com/news/2026/12/19/trump-threatens-to-pull-us-troops-from-south-korea-over-trade-deficit?traffic_source=rss" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">Trump threatens to pull US troops from South Korea over trade deficit ↗</span></a>
         
       </div>
-      <p style="margin:8px 0;"><strong>事实：</strong>周五在海湖庄园会见韩国总统李在明时，特朗普当面点出美韩 900 亿美元贸易逆差，称韩国多年享“近乎免费军事保护”，若谈不拢贸易与军费分摊就撤出约 2.85 万名驻韩美军。今年 8 月他已因韩方未协防伊朗战事缩减美韩军演，并在会晤前预告拟明年会见金正恩。目前美国国会已在国防政策法案里对单方面裁减驻韩美军设限。</p>
-      <ul class="stakeholders">
-        
-        <li>[报道实录] 美方（特朗普政府）：把驻军保护与贸易逆差、防卫费直接打包叫价，同时放出明年重开美朝会晤风声加码施压。</li>
-        
-        <li>[报道实录] 韩方（李在明政府）：会前称正按美方要求把国防预算长期目标提至 GDP 的 3.5%、韩国将自主防卫（今年分摊 1.52 万亿韩元/11 亿美元）；会后仅称重申造船合作与韩企赴美投资，未公布具体让步。</li>
-        
-        <li>[利益推演] 美国国会与日韩防务界：国会法案卡着撤军闸门，美军未必真撤，但白宫给同盟明码标价，会倒逼首尔与东京在造船、芯片产能赴美和军费分摊上持续让利。</li>
-        
+      <p class="lang-en" style="margin:8px 0;"><strong>Facts: </strong>Meeting South Korean President Lee Jae-myung at Mar-a-Lago on Friday, President Trump pointed to the $90B US-Korea trade deficit, characterized South Korea as enjoying 'almost free military protection,' and threatened to withdraw roughly 28,500 US troops without new trade and cost-sharing terms. Trump already scaled back joint drills in August over Seoul's non-participation in Iran operations and teased meeting Kim Jong Un next year. Congress currently imposes statutory restrictions on unilateral troop reductions in defense authorization law.</p>
+      <p class="lang-zh" style="margin:8px 0;"><strong>事实：</strong>周五在海湖庄园会见韩国总统李在明时，特朗普当面点出美韩 900 亿美元贸易逆差，称韩国多年享“近乎免费军事保护”，若谈不拢贸易与军费分摊就撤出约 2.85 万名驻韩美军。今年 8 月他已因韩方未协防伊朗战事缩减美韩军演，并在会晤前预告拟明年会见金正恩。目前美国国会已在国防政策法案里对单方面裁减驻韩美军设限。</p>
+      <ul class="stakeholders lang-en">
+        <li>[Reported] Washington (Trump administration): Explicitly bundled troop presence with trade deficits and defense burden-sharing, adding leverage by floating renewed US-North Korea talks.</li><li>[Reported] Seoul (Lee Jae-myung government): Pre-meeting messaging noted a long-term goal of raising defense spending to 3.5% of GDP (current cost-share 1.52 trillion won / $1.1B) and stronger self-defense; post-meeting readouts cited shipbuilding cooperation and US investment pledges without announcing concrete concessions.</li><li>[Analysis] US Congress and allied defense planners: Statutory guardrails make full withdrawal unlikely, yet transactional pricing pushes Seoul and Tokyo toward further concessions in shipbuilding, US chip fabs, and host-nation support.</li>
       </ul>
-      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>韩企赴美投资清单、美韩造船代工与明年防卫费重谈会被直接推上谈判桌，日韩对美国安全保护伞的信赖溢价继续缩水。</p>
+      <ul class="stakeholders lang-zh">
+        <li>[报道实录] 美方（特朗普政府）：把驻军保护与贸易逆差、防卫费直接打包叫价，同时放出明年重开美朝会晤风声加码施压。</li><li>[报道实录] 韩方（李在明政府）：会前称正按美方要求把国防预算长期目标提至 GDP 的 3.5%、韩国将自主防卫（今年分摊 1.52 万亿韩元/11 亿美元）；会后仅称重申造船合作与韩企赴美投资，未公布具体让步。</li><li>[利益推演] 美国国会与日韩防务界：国会法案卡着撤军闸门，美军未必真撤，但白宫给同盟明码标价，会倒逼首尔与东京在造船、芯片产能赴美和军费分摊上持续让利。</li>
+      </ul>
+      <p class="lang-en" style="margin:8px 0 0;"><strong>Implications: </strong>Korean US-investment commitments, naval shipbuilding partnerships, and next year's defense cost-sharing talks move front and center as allied confidence in unconditional US security guarantees erodes further.</p>
+      <p class="lang-zh" style="margin:8px 0 0;"><strong>实际影响：</strong>韩企赴美投资清单、美韩造船代工与明年防卫费重谈会被直接推上谈判桌，日韩对美国安全保护伞的信赖溢价继续缩水。</p>
     </article>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge amber">东南亚金融 / 网络安全</span>
+        <span class="badge amber"><span class="lang-en">Southeast Asia Finance / Cybersecurity</span><span class="lang-zh">东南亚金融 / 网络安全</span></span>
         <span class="badge">South China Morning Post</span>
       </div>
-      <h3>应对金融网攻抬头：马来西亚全国银行紧急统一对数字支付设单笔 1 万林吉特上限</h3>
+      <h3 class="lang-en">Malaysian banks impose nationwide RM10,000 per-transaction digital payment cap amid rising cybercrime</h3>
+      <h3 class="lang-zh">应对金融网攻抬头：马来西亚全国银行紧急统一对数字支付设单笔 1 万林吉特上限</h3>
       <div class="meta-link">
-        <a href="https://www.scmp.com/news/asia/southeast-asia/article/3378718/malaysian-banks-limit-digital-payments-amid-cybercrime" target="_blank" rel="noopener">Malaysian banks limit digital payments amid cybercrime ↗</a>
+        <a href="https://www.scmp.com/news/asia/southeast-asia/article/3378718/malaysian-banks-limit-digital-payments-amid-cybercrime" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">Malaysian banks limit digital payments amid cybercrime ↗</span></a>
         
       </div>
-      <p style="margin:8px 0;"><strong>事实：</strong>马来西亚支付网络（PayNet）联合三大银行与金融协会发布声明，周六起在全国所有银行实施临时限额：DuitNow 转账、DuitNow 二维码及共享 ATM 网络即时转账单笔统一封顶 1 万林吉特（约 2,400 美元），零售与企业客户全部适用。</p>
-      <ul class="stakeholders">
-        
-        <li>[报道实录] 马来西亚银行与支付业联盟：称此举系应对金融业网络威胁上升的预防性止损措施，先锁死账户被瞬间大额洗劫的敞口。</li>
-        
-        <li>[利益推演] 当地中小企业与高频商户：单笔 2,400 美元不影响普通个人扫码，但直接卡住批发结款、定金和周末企业间即时转账，逼迫财务拆单或回退传统慢速清算。</li>
-        
+      <p class="lang-en" style="margin:8px 0;"><strong>Facts: </strong>Payments Network Malaysia (PayNet), joined by three major banking and finance associations, announced temporary nationwide caps effective Saturday across all banks: single instant transfers via DuitNow Transfer, DuitNow QR, and the shared ATM network are capped at RM10,000 (~$2,400) for both retail and corporate customers.</p>
+      <p class="lang-zh" style="margin:8px 0;"><strong>事实：</strong>马来西亚支付网络（PayNet）联合三大银行与金融协会发布声明，周六起在全国所有银行实施临时限额：DuitNow 转账、DuitNow 二维码及共享 ATM 网络即时转账单笔统一封顶 1 万林吉特（约 2,400 美元），零售与企业客户全部适用。</p>
+      <ul class="stakeholders lang-en">
+        <li>[Reported] Banking and payments coalition: Described the cap as a preventive loss-containment step against rising financial cyber threats, limiting rapid large-sum account drains.</li><li>[Analysis] Local SMEs and high-volume merchants: A $2,400 ceiling spares everyday consumer QR scans but disrupts wholesale settlements, deposits, and weekend B2B transfers, forcing split payments or slower clearing rails.</li>
       </ul>
-      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>东南亚多国力推的国家级实时二维码支付网面临“秒级到账”与“单笔止损”两难，银行风控成本和企业周转摩擦同步抬高。</p>
+      <ul class="stakeholders lang-zh">
+        <li>[报道实录] 马来西亚银行与支付业联盟：称此举系应对金融业网络威胁上升的预防性止损措施，先锁死账户被瞬间大额洗劫的敞口。</li><li>[利益推演] 当地中小企业与高频商户：单笔 2,400 美元不影响普通个人扫码，但直接卡住批发结款、定金和周末企业间即时转账，逼迫财务拆单或回退传统慢速清算。</li>
+      </ul>
+      <p class="lang-en" style="margin:8px 0 0;"><strong>Implications: </strong>State-backed instant QR payment networks across Southeast Asia confront a trade-off between real-time settlement and fraud loss containment, raising friction and risk-control costs for banks and businesses.</p>
+      <p class="lang-zh" style="margin:8px 0 0;"><strong>实际影响：</strong>东南亚多国力推的国家级实时二维码支付网面临“秒级到账”与“单笔止损”两难，银行风控成本和企业周转摩擦同步抬高。</p>
     </article>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge amber">欧洲政治 / 情报问责</span>
+        <span class="badge amber"><span class="lang-en">European Politics / Intelligence Accountability</span><span class="lang-zh">欧洲政治 / 情报问责</span></span>
         <span class="badge">Deutsche Welle World</span>
       </div>
-      <h3>匈牙利解密国安报告：欧尔班任内动用国内情报局非法盯梢现总理马扎尔及反对派</h3>
+      <h3 class="lang-en">Declassified Hungarian security report alleges Orban government illegally monitored PM Magyar and opposition</h3>
+      <h3 class="lang-zh">匈牙利解密国安报告：欧尔班任内动用国内情报局非法盯梢现总理马扎尔及反对派</h3>
       <div class="meta-link">
-        <a href="https://www.dw.com/en/viktor-orban-weaved-a-repressive-web-of-state-surveillance-in-hungary/a-80234390?maca=en-rss-en-world-4025-xml-mrss" target="_blank" rel="noopener">Viktor Orban weaved a repressive web of state surveillance in Hungary ↗</a>
+        <a href="https://www.dw.com/en/viktor-orban-weaved-a-repressive-web-of-state-surveillance-in-hungary/a-80234390?maca=en-rss-en-world-4025-xml-mrss" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">Viktor Orban weaved a repressive web of state surveillance in Hungary ↗</span></a>
         
       </div>
-      <p style="margin:8px 0;"><strong>事实：</strong>2026 年 4 月击败欧尔班出任总理的彼得·马扎尔，其国安顾问于 12 月 10 日公开 7 页解密报告，复盘 2022 至 2026 年国内情报机构“宪法保护局（AH）”的越权运作。报告称 AH 自 2024 年 3 月起无合法依据编制针对马扎尔的每日“MP”简报，并将反对派政客、媒体高管、网红乃至拜访美国使馆或登记游行者纳入监控，部分行动甚至无视内部法务反对。</p>
-      <ul class="stakeholders">
-        
-        <li>[报道实录] 马扎尔新政府：称烈度超过 1990 年“多瑙河门”事件，强调公开版只是“冰山一角”，手握带实证的机密卷宗，指责前朝把国安机器私有化。</li>
-        
-        <li>[报道实录] 欧尔班时期国安主管（前内阁办公厅主任罗甘、前国务秘书法尔卡什）：向匈牙利媒体否认指控，斥报告存在虚假陈述与曲解。</li>
-        
-        <li>[利益推演] 匈牙利司法系统与欧盟总部：青民盟当年正是靠告发 1990 年监听丑闻起家，如今轮到马扎尔借档案追责旧部，整肃进展将直接左右欧盟对匈牙利的法治审查与资金解冻。</li>
-        
+      <p class="lang-en" style="margin:8px 0;"><strong>Facts: </strong>On December 10, the national security advisor to Prime Minister Peter Magyar—who defeated Viktor Orban in April 2026—released a seven-page declassified report reviewing overreach by domestic agency Constitution Protection Office (AH) from 2022 to 2026. It alleges AH compiled unlawful daily 'MP' briefings on Magyar starting March 2024 and surveilled opposition figures, media executives, influencers, US embassy visitors, and protest organizers, sometimes overriding internal legal objections.</p>
+      <p class="lang-zh" style="margin:8px 0;"><strong>事实：</strong>2026 年 4 月击败欧尔班出任总理的彼得·马扎尔，其国安顾问于 12 月 10 日公开 7 页解密报告，复盘 2022 至 2026 年国内情报机构“宪法保护局（AH）”的越权运作。报告称 AH 自 2024 年 3 月起无合法依据编制针对马扎尔的每日“MP”简报，并将反对派政客、媒体高管、网红乃至拜访美国使馆或登记游行者纳入监控，部分行动甚至无视内部法务反对。</p>
+      <ul class="stakeholders lang-en">
+        <li>[Reported] Magyar government: Compared the scope unfavorably to the 1990 'Danube-gate' scandal, calling the public file the 'tip of the iceberg' backed by classified evidence of privatized state security.</li><li>[Reported] Former Orban-era officials (ex-Cabinet chief Rogan, ex-state secretary Farkas): Rejected the allegations in Hungarian media as false and distorted.</li><li>[Analysis] Judiciary and Brussels: Fidesz rose to power in the 1990s exposing surveillance abuses; Magyar's probes turn that precedent back on former leaders and directly inform EU rule-of-law reviews and frozen-fund decisions.</li>
       </ul>
-      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>匈牙利政权更迭转入情报系统整肃与刑事追责阶段，在野的青民盟正面临核心骨干被立案调查的直接政治冲击。</p>
+      <ul class="stakeholders lang-zh">
+        <li>[报道实录] 马扎尔新政府：称烈度超过 1990 年“多瑙河门”事件，强调公开版只是“冰山一角”，手握带实证的机密卷宗，指责前朝把国安机器私有化。</li><li>[报道实录] 欧尔班时期国安主管（前内阁办公厅主任罗甘、前国务秘书法尔卡什）：向匈牙利媒体否认指控，斥报告存在虚假陈述与曲解。</li><li>[利益推演] 匈牙利司法系统与欧盟总部：青民盟当年正是靠告发 1990 年监听丑闻起家，如今轮到马扎尔借档案追责旧部，整肃进展将直接左右欧盟对匈牙利的法治审查与资金解冻。</li>
+      </ul>
+      <p class="lang-en" style="margin:8px 0 0;"><strong>Implications: </strong>Hungary's transition enters intelligence-service overhaul and potential criminal accountability, exposing Fidesz's core leadership to direct legal pressure.</p>
+      <p class="lang-zh" style="margin:8px 0 0;"><strong>实际影响：</strong>匈牙利政权更迭转入情报系统整肃与刑事追责阶段，在野的青民盟正面临核心骨干被立案调查的直接政治冲击。</p>
     </article>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge amber">美国宪政 / 司法透明</span>
+        <span class="badge amber"><span class="lang-en">US Constitutional Law / Transparency</span><span class="lang-zh">美国宪政 / 司法透明</span></span>
         <span class="badge">Deutsche Welle World</span>
       </div>
-      <h3>众院 415:5、参院 98:1！美国国会以创纪录差距推翻特朗普否决，爱泼斯坦档案新法生效</h3>
+      <h3 class="lang-en">House 415–5, Senate 98–1: US Congress overrides Trump veto by record margin to enact Epstein files law</h3>
+      <h3 class="lang-zh">众院 415:5、参院 98:1！美国国会以创纪录差距推翻特朗普否决，爱泼斯坦档案新法生效</h3>
       <div class="meta-link">
-        <a href="https://www.dw.com/en/what-will-happen-to-epstein-files-after-congress-overrides-trump-veto/a-80264884?maca=en-rss-en-world-4025-xml-mrss" target="_blank" rel="noopener">What will happen to Epstein files after Congress overrides Trump veto? ↗</a>
+        <a href="https://www.dw.com/en/what-will-happen-to-epstein-files-after-congress-overrides-trump-veto/a-80264884?maca=en-rss-en-world-4025-xml-mrss" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">What will happen to Epstein files after Congress overrides Trump veto? ↗</span></a>
         
       </div>
-      <p style="margin:8px 0;"><strong>事实：</strong>因司法部在 600 万页爱泼斯坦案卷宗中仅公开约 350 万页且大量涂黑，国会通过《爱泼斯坦档案透明法案 II》补齐追责条款。特朗普周三午夜前行使否决，但次日（12 月 17 日）仍由共和党主导的众参两院分别以 415:5 和 98:1 的美国史上最大悬殊票数推翻否决，新法随即生效。法案允许受害者起诉司法部、查阅涉及本人未涂黑文件，但不要求向公众全量无涂黑公开。投票数分钟后，已有幸存者在阿肯色州和纽约发起诉讼。</p>
-      <ul class="stakeholders">
-        
-        <li>[报道实录] 美国国会两党议员（含共和党众议员马西等）：跨党派压倒性反水，称此案无关党争，核心是追查逍遥法外的未起诉同谋。</li>
-        
-        <li>[报道实录] 白宫与司法部长布兰奇：特朗普指法案违宪、伤害受害者与无辜证人；法案生效后司法部仍准备诉诸法院挑战其合宪性。</li>
-        
-        <li>[利益推演] 司法部与涉案权贵：法学专家指出司法部打赢合宪官司概率极低，真正打算是用漫长诉讼程序拖延卷宗曝光节奏。</li>
-        
+      <p class="lang-en" style="margin:8px 0;"><strong>Facts: </strong>After the Justice Department released roughly 3.5 million of 6 million Epstein case pages with heavy redactions, Congress passed the Epstein Files Transparency Act II adding enforcement teeth. Trump vetoed it before midnight Wednesday, yet the Republican-led House and Senate overrode the veto Thursday (December 17) by historic margins of 415–5 and 98–1, putting the law immediately into effect. Victims may now sue the DOJ and view unredacted files naming them, though full public unredacted release is not required. Survivors filed suits in Arkansas and New York minutes later.</p>
+      <p class="lang-zh" style="margin:8px 0;"><strong>事实：</strong>因司法部在 600 万页爱泼斯坦案卷宗中仅公开约 350 万页且大量涂黑，国会通过《爱泼斯坦档案透明法案 II》补齐追责条款。特朗普周三午夜前行使否决，但次日（12 月 17 日）仍由共和党主导的众参两院分别以 415:5 和 98:1 的美国史上最大悬殊票数推翻否决，新法随即生效。法案允许受害者起诉司法部、查阅涉及本人未涂黑文件，但不要求向公众全量无涂黑公开。投票数分钟后，已有幸存者在阿肯色州和纽约发起诉讼。</p>
+      <ul class="stakeholders lang-en">
+        <li>[Reported] Bipartisan lawmakers (including GOP Rep. Thomas Massie): Framed the overwhelming override as nonpartisan accountability targeting unindicted co-conspirators.</li><li>[Reported] White House and Attorney General Blanche: Trump called the bill unconstitutional and harmful to victims and innocent witnesses; DOJ still plans court challenges.</li><li>[Analysis] DOJ and legal observers: Experts rate a constitutional defeat of the statute unlikely, viewing litigation largely as a procedural mechanism to slow document disclosure.</li>
       </ul>
-      <p style="margin:8px 0 0;"><strong>实际冲击：</strong>司法部即刻面临多地幸存者的密集信息公开诉讼，而共和党议员几乎全员倒戈，也亮明了白宫对本党国会票仓的控制红线。</p>
+      <ul class="stakeholders lang-zh">
+        <li>[报道实录] 美国国会两党议员（含共和党众议员马西等）：跨党派压倒性反水，称此案无关党争，核心是追查逍遥法外的未起诉同谋。</li><li>[报道实录] 白宫与司法部长布兰奇：特朗普指法案违宪、伤害受害者与无辜证人；法案生效后司法部仍准备诉诸法院挑战其合宪性。</li><li>[利益推演] 司法部与涉案权贵：法学专家指出司法部打赢合宪官司概率极低，真正打算是用漫长诉讼程序拖延卷宗曝光节奏。</li>
+      </ul>
+      <p class="lang-en" style="margin:8px 0 0;"><strong>Implications: </strong>The DOJ faces immediate waves of survivor disclosure suits, while near-total Republican defection underscores clear limits on White House leverage over its own congressional caucus.</p>
+      <p class="lang-zh" style="margin:8px 0 0;"><strong>实际影响：</strong>司法部即刻面临多地幸存者的密集信息公开诉讼，而共和党议员几乎全员倒戈，也亮明了白宫对本党国会票仓的控制红线。</p>
     </article>
     
 
-    <div id="m-wc" class="sec-title">✨ 好玩 / 他山之石</div>
+    <div id="m-wc" class="sec-title"><span class="lang-en">Cross-Domain Mechanisms</span><span class="lang-zh">跨学科机制与工程案例</span></div>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge amber">跨界机制</span>
+        <span class="badge amber"><span class="lang-en">Cross-Domain Mechanism</span><span class="lang-zh">跨界机制</span></span>
         <span class="badge">Hacker News Frontpage</span>
       </div>
-      <h3>影子图书馆的“抢救式配仓”：ATor 把志愿者硬盘精准塞给濒临断种的 Anna's Archive 种子</h3>
+      <h3 class="lang-en">Shadow-library triage: ATor packs volunteer disk quotas with the rarest endangered Anna's Archive torrents</h3>
+      <h3 class="lang-zh">影子图书馆的“抢救式配仓”：ATor 把志愿者硬盘精准塞给濒临断种的 Anna's Archive 种子</h3>
       <div class="meta-link">
-        <a href="https://project-elyx.github.io/ATor/" target="_blank" rel="noopener">Anna's Archive Torrent Swarm Triage ↗</a>
+        <a href="https://project-elyx.github.io/ATor/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">Anna's Archive Torrent Swarm Triage ↗</span></a>
         
-        <a class="hn-link" href="https://news.ycombinator.com/item?id=50955002" target="_blank" rel="noopener">💬 HN讨论(328评) ↗</a>
+        <a class="hn-link" href="https://news.ycombinator.com/item?id=50955002" target="_blank" rel="noopener">HN (328) ↗</a>
         
       </div>
-      <p style="margin:8px 0;">在 Anna's Archive 面临关停封锁压力之际，社区搭出极简工具 ATor：志愿者先跑脚本抓全网种子存活数，再在网页填入愿意捐出的硬盘 GB 数，工具自动挑出最濒危、刚好塞满配额的稀缺种子清单供人做种。HN 328 评趁机展开分布式存档复盘：有人指出靠人工挑 BT 仍难保长尾，不如改做只认空间配额、系统自动分配块的 P2P 对象存储；也有人拆台称这批文件大量只剩裸 MD5 哈希名、缺后缀和元数据，没索引几乎没法直接读，还有热评喊话拿这套库训模型的 AI 大厂员工“于情于理都该出来做种”。</p>
-      <div class="spark-box"><strong>💡 机制抽提 & 启发：</strong>分散的民间资源最怕扎堆备份最热门的 10%：把“全局稀缺度巡检”和“个体预算背包填充”合成一键入口，才能把零散善意精准导向最先灭绝的长尾资产。</div>
+      <p class="lang-en" style="margin:8px 0;">With Anna's Archive under takedown pressure, community tool ATor scrapes global swarm seeder counts and lets volunteers enter spare disk capacity in GB to automatically pick the rarest endangered torrents that fit their quota. Across 328 HN comments, readers debated distributed archiving: some favored automated quota-based P2P object stores over manual BitTorrent selection, while others noted many files lack metadata or extensions (bare MD5 hashes only), and remarked that AI labs trained on the corpus ought to help seed.</p>
+      <p class="lang-zh" style="margin:8px 0;">在 Anna's Archive 面临关停封锁压力之际，社区搭出极简工具 ATor：志愿者先跑脚本抓全网种子存活数，再在网页填入愿意捐出的硬盘 GB 数，工具自动挑出最濒危、刚好塞满配额的稀缺种子清单供人做种。HN 328 评趁机展开分布式存档复盘：有人指出靠人工挑 BT 仍难保长尾，不如改做只认空间配额、系统自动分配块的 P2P 对象存储；也有人拆台称这批文件大量只剩裸 MD5 哈希名、缺后缀和元数据，没索引几乎没法直接读，还有热评喊话拿这套库训模型的 AI 大厂员工“于情于理都该出来做种”。</p>
+      <div class="spark-box">
+        <div class="lang-en"><strong>General Principle: </strong>Decentralized volunteer storage tends to over-replicate the top 10% popular items. Combining global rarity sweeps with per-node knapsack packing channels fragmented goodwill toward the fastest-disappearing long-tail assets.</div>
+        <div class="lang-zh"><strong>底层机制提炼：</strong>分散的民间资源最怕扎堆备份最热门的 10%：把“全局稀缺度巡检”和“个体预算背包填充”合成一键入口，才能把零散善意精准导向最先灭绝的长尾资产。</div>
+      </div>
     </article>
     
     <article class="card">
       <div class="badges">
         
-        <span class="badge amber">反常识发现</span>
+        <span class="badge amber"><span class="lang-en">Counterintuitive Finding</span><span class="lang-zh">反常识发现</span></span>
         <span class="badge">Works in Progress</span>
       </div>
-      <h3>加州山火面积四十年翻十倍：除了气候变暖，百年前“次日上午十点扑灭一切野火”的铁律反噬了谁？</h3>
+      <h3 class="lang-en">California wildfire area grew tenfold in 40 years: how a century-old '10 a.m. suppression' rule backfired</h3>
+      <h3 class="lang-zh">加州山火面积四十年翻十倍：除了气候变暖，百年前“次日上午十点扑灭一切野火”的铁律反噬了谁？</h3>
       <div class="meta-link">
-        <a href="https://www.worksinprogress.news/p/why-wont-california-burn" target="_blank" rel="noopener">Why won’t California burn? ↗</a>
+        <a href="https://www.worksinprogress.news/p/why-wont-california-burn" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">Why won’t California burn? ↗</span></a>
         
       </div>
-      <p style="margin:8px 0;">加州如今每年过火面积是 1985 年的十倍，年经济损失破千亿美元。州长纽森把矛头直指气候危机，但在化作焦土的卡鲁克原住民社区看来，百年祸根得算到美国林务局首任局长吉福德·平肖头上。1905 年起，平肖无视原住民、伐木商和铁路公司的共同警告，废止定期小规模计划烧除，1935 年更立下“发现野火次日上午十点前必须扑灭”的铁律，战后还靠斯莫基熊把“零野火”刻进两代人脑海。结果落叶与灌木在林底静静攒了一个世纪，把原本清杂草的温和地面火，养成了连铝制外墙都熔成水洼的超级巨灾。</p>
-      <div class="spark-box"><strong>💡 机制抽提 & 启发：</strong>把复杂系统里的高频小扰动强行清零，并没有消除风险，反而把把能量锁进地下持续复利：主动制造可控的小释放，往往比追求“零故障”的完美表象更抗崩盘。</div>
+      <p class="lang-en" style="margin:8px 0;">Annual area burned in California is ten times 1985 levels, with yearly losses topping $100B. While Governor Newsom points to climate warming, Karuk indigenous communities trace roots to the US Forest Service's first chief, Gifford Pinchot. Starting in 1905, over warnings from tribes, loggers, and railroads, Pinchot halted routine low-intensity cultural burns, followed by the 1935 mandate to extinguish every wildfire by 10 a.m. the next morning and postwar Smokey Bear campaigns. A century of accumulated litter and brush turned gentle surface cleansers into megafires hot enough to melt aluminum siding.</p>
+      <p class="lang-zh" style="margin:8px 0;">加州如今每年过火面积是 1985 年的十倍，年经济损失破千亿美元。州长纽森把矛头直指气候危机，但在化作焦土的卡鲁克原住民社区看来，百年祸根得算到美国林务局首任局长吉福德·平肖头上。1905 年起，平肖无视原住民、伐木商和铁路公司的共同警告，废止定期小规模计划烧除，1935 年更立下“发现野火次日上午十点前必须扑灭”的铁律，战后还靠斯莫基熊把“零野火”刻进两代人脑海。结果落叶与灌木在林底静静攒了一个世纪，把原本清杂草的温和地面火，养成了连铝制外墙都熔成水洼的超级巨灾。</p>
+      <div class="spark-box">
+        <div class="lang-en"><strong>General Principle: </strong>Forcing frequent small disturbances to zero in complex systems compounds latent energy rather than eliminating risk. Controlled, periodic small releases typically produce far higher resilience than chasing an appearance of zero faults.</div>
+        <div class="lang-zh"><strong>底层机制提炼：</strong>把复杂系统里的高频小扰动强行清零，并没有消除风险，反而把能量锁进地下持续复利：主动制造可控的小释放，往往比追求“零故障”的完美表象更抗崩盘。</div>
+      </div>
     </article>
     
 
     <section id="m-ask" class="ask-card">
-      <h3>❓ 睡前 30 秒发问</h3>
-      <p style="margin:0;">为消灭小火坚持百年零容忍，反而攒出了吞掉千亿美元的超级山火：你身边有哪些“全盘清零”的安全规矩，正在悄悄替下一次大崩溃攒燃料？</p>
-
-      <div class="capture-box" data-repo="alawnsmith3-sys/daily_report" data-date="2026-12-19">
-        <div style="font-size:13.5px;color:#fde68a;font-weight:600;">✍️ 手机随手记一条脑洞 / 实验吐槽（周日自动碰撞 Idea）</div>
-        <div class="capture-row">
-          <select id="capKind" aria-label="记录类型">
-            <option value="spark">spark · 跨界脑洞</option>
-            <option value="anomaly">anomaly · 反直觉现象</option>
-            <option value="friction">friction · 实验卡点吐槽</option>
-            <option value="question">question · 未解疑问</option>
-          </select>
-          <input id="capTags" type="text" placeholder="标签(可选,如 radar,fp16)" style="flex:1;min-width:140px;" />
-        </div>
-        <div class="capture-row">
-          <input id="capText" type="text" placeholder="一句话写下刚才闪过的念头或实验怪象..." style="width:100%;" />
-        </div>
-        <div class="capture-row">
-          <button type="button" class="capture-btn" onclick="submitQuickLog()">📱 一键存入灵感箱</button>
-          <button type="button" class="capture-btn secondary" onclick="copyCliLog()">📋 复制 CLI 命令</button>
-          <span id="capHint" style="font-size:12.5px;color:#fde68a;align-self:center;"></span>
-        </div>
-      </div>
+      <h3><span class="lang-en">Open Engineering Question</span><span class="lang-zh">延伸思考问题</span></h3>
+      <p class="lang-en" style="margin:0;">A century of zero-tolerance fire suppression fueled hundred-billion-dollar megafires: which 'eliminate every small anomaly' safety rules in real engineering systems are quietly accumulating fuel for the next major failure?</p>
+      <p class="lang-zh" style="margin:0;">为消灭小火坚持百年零容忍，反而攒出了吞掉千亿美元的超级山火：现实工程与管理体系里，有哪些“全盘清零”的安全规矩正在悄悄替下一次大崩溃攒燃料？</p>
     </section>
 
     <div style="text-align:center;margin-top:18px;font-size:13.5px;">
-      <a href="../index.html" style="color:var(--primary);text-decoration:none;">📚 返回晚报归档首页</a>
+      <a href="../index.html" style="color:var(--primary);text-decoration:none;"><span class="lang-en">Back to Horizon Archive</span><span class="lang-zh">返回简报归档首页</span></a>
     </div>
   </main>
 
   <script>
-    function submitQuickLog() {
-      var box = document.querySelector('.capture-box');
-      var repo = (box && box.getAttribute('data-repo')) || '';
-      var dt = (box && box.getAttribute('data-date')) || '';
-      var kind = document.getElementById('capKind').value || 'spark';
-      var text = (document.getElementById('capText').value || '').trim();
-      var tags = (document.getElementById('capTags').value || '').trim();
-      var hint = document.getElementById('capHint');
-      try {
-        localStorage.setItem('horizon_draft_log', JSON.stringify({ kind: kind, text: text, tags: tags }));
-      } catch (e) {}
-      if (!repo) {
-        copyCliLog();
-        if (hint) hint.textContent = '未配置远端仓库，已复制本地 CLI 命令';
-        return;
-      }
-      var title = '[horizon-log:' + kind + '] ' + (text || '');
-      var body = 'Tags: ' + tags + '\n\n<!-- 来自 ' + dt + ' 手机晚报随手记，直接点 Submit new issue 即可自动同步入库 -->';
-      var url = 'https://github.com/' + repo + '/issues/new?labels=horizon-log&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-      window.open(url, '_blank', 'noopener');
-      if (hint) hint.textContent = '已唤起提交页，点绿色 Submit 即可入库';
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
     }
-    function copyCliLog() {
-      var kind = document.getElementById('capKind').value || 'spark';
-      var text = (document.getElementById('capText').value || '在此填写吐槽或脑洞').trim().replace(/"/g, '\\"');
-      var tags = (document.getElementById('capTags').value || '').trim().replace(/"/g, '');
-      var cmd = 'python E:\\lbz\\horizon_briefing\\src\\cli.py log --kind ' + kind + (tags ? ' --tags "' + tags + '"' : '') + ' --text "' + text + '"';
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(cmd);
-      }
-      var hint = document.getElementById('capHint');
-      if (hint) hint.textContent = '已复制 CLI 命令';
-    }
-    (function () {
-      try {
-        var saved = JSON.parse(localStorage.getItem('horizon_draft_log') || 'null');
-        if (saved && saved.text) {
-          document.getElementById('capText').value = saved.text;
-          if (saved.tags) document.getElementById('capTags').value = saved.tags;
-          if (saved.kind) document.getElementById('capKind').value = saved.kind;
-        }
-      } catch (e) {}
-    })();
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -652,21 +645,21 @@
       try { localStorage.setItem('daily_reports_theme', next); } catch (e) {}
       updateThemeUI(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
     window.addEventListener("scroll", function () {
       var doc = document.documentElement;
       var max = doc.scrollHeight - doc.clientHeight;

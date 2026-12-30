@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>研究笔记与想法库 | RadarKernel Horizon</title>
+  <title>Research Observations &amp; Syntheses | RadarKernel Horizon</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#0f3d3e" />
   <script>
@@ -15,6 +15,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
     })();
@@ -162,45 +167,35 @@
       margin-right: 6px;
     }
     .badge.kind { background: var(--primary-soft); color: var(--primary); }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="header">
     <div class="wrap">
-      <h1>研究笔记与异常现象库</h1>
-      <p style="margin:0;color:#e7e5e4;">只记真实的不爽、实验诡异现象与半成品脑洞；每周日自动把它们和本周跨学科机制撞出可证伪的新 Idea。</p>
+      <h1><span class="lang-en">Research Observations &amp; Cross-Domain Syntheses</span><span class="lang-zh">研究观察与交叉技术综述库</span></h1>
+      <p style="margin:0;color:#e7e5e4;">
+        <span class="lang-en">Archived engineering anomalies, empirical observations, and weekly falsifiable cross-domain hypotheses.</span>
+        <span class="lang-zh">归档工程异常现象、实证观察记录与每周交叉技术假设。</span>
+      </p>
       <div class="header-nav">
-        <a href="index.html">📚 晚报首页</a>
+        <a href="index.html"><span class="lang-en">Horizon Archive</span><span class="lang-zh">简报首页</span></a>
         
-        <a href="2026-12-19/pc.html">💻 最新电脑版 (2026-12-19)</a>
-        <a href="2026-12-19/mobile.html">📱 最新手机版</a>
+        <a href="2026-12-19/pc.html"><span class="lang-en">Latest Desktop (2026-12-19)</span><span class="lang-zh">最新电脑版 (2026-12-19)</span></a>
+        <a href="2026-12-19/mobile.html"><span class="lang-en">Latest Mobile</span><span class="lang-zh">最新手机版</span></a>
         
-        <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
   </header>
 
   <main>
-    <section id="quick-capture" class="quick-panel" data-repo="alawnsmith3-sys/daily_report">
-      <div><strong>✍️ 手机 / 电脑随手投喂一条吐槽或脑洞</strong>（仅限仓库所有者本人账号提交的 Issue 会自动入库，零垃圾注入风险）</div>
-      <div class="quick-row">
-        <select id="capKind" aria-label="记录类型">
-          <option value="spark">spark · 跨界脑洞</option>
-          <option value="anomaly">anomaly · 反直觉现象</option>
-          <option value="friction">friction · 实验吐槽/卡点</option>
-          <option value="question">question · 未解疑问</option>
-        </select>
-        <input id="capTags" type="text" placeholder="标签（可选，如 radar, fp16, dB）" style="width:230px;" />
-        <input id="capText" type="text" placeholder="一句话写下实验怪象、卡点或半成品脑洞..." style="flex:1;min-width:240px;" />
-      </div>
-      <div class="quick-row">
-        <button type="button" class="quick-btn" onclick="submitQuickLog()">📱 一键在线提交 (GitHub Issue)</button>
-        <button type="button" class="quick-btn secondary" onclick="copyCliLog()">📋 复制本地 CLI 命令</button>
-        <span id="capHint" style="font-size:13.5px;color:var(--amber);align-self:center;">本地电脑也可直接双击 <code>记一条吐槽或脑洞.bat</code></span>
-      </div>
-    </section>
-
-    <h2 style="color:var(--primary);margin-bottom:12px;">⚡ 周度 Idea 碰撞复盘（2 期）</h2>
+    <h2 style="color:var(--primary);margin-bottom:12px;">
+      <span class="lang-en">Weekly Cross-Domain Syntheses (2)</span>
+      <span class="lang-zh">周度交叉技术综述（2 期）</span>
+    </h2>
     
       
       <div class="week-card">
@@ -208,18 +203,24 @@
           <div>
             <span class="badge kind">2026-W50</span>
             <span class="badge">2026-12-07 ~ 2026-12-13</span>
-            <span class="badge">消化 2 条碎片</span>
+            <span class="badge"><span class="lang-en">2 notes</span><span class="lang-zh">2 条记录</span></span>
           </div>
-          <a href="weekly/2026-W50.html" style="color:var(--primary);font-weight:700;text-decoration:none;">查看完整碰撞报告 →</a>
+          <a href="weekly/2026-W50.html" style="color:var(--primary);font-weight:700;text-decoration:none;">
+            <span class="lang-en">Open Synthesis →</span><span class="lang-zh">查看完整综述 →</span>
+          </a>
         </div>
-        <p style="margin:10px 0 8px;">本周 6 天晚报反复指向同一条核心方法：停止在全局黑箱里跟极端干扰和测量伪影硬碰硬（无论是拆穿电极磁阻乌龙、马匹把剧毒硫化氢烧成燃料，还是消灭天花放弃全民普种改打环形围堵），由此撞出三条直击强杂波旁瓣致盲与跨海况崩盘的机理级方向：强杂波自校准相消、分裂 CPI 物理禁区否定门，以及强峰环形盲区外挂 FP32 复数微抢救器。</p>
+        <p class="lang-en" style="margin:10px 0 8px;">Six days of briefings converged on one core principle: stop fighting extreme interference and measurement artifacts head-on inside global black boxes (exposing electrode magnetoresistance, horses burning toxic H2S as muscle fuel, and ring containment replacing universal smallpox vaccination). This yields three mechanistic directions for strong-clutter sidelobe blinding and cross-sea-state collapse: in-situ clutter self-calibration cancellation, Split-CPI physical-exclusion gating, and an FP32 complex micro-recovery head limited to clutter-annulus blind zones.</p>
+        <p class="lang-zh" style="margin:10px 0 8px;">本周 6 天简报反复指向同一条核心方法：停止在全局黑箱里与极端干扰和测量伪影硬碰硬（无论是拆穿电极磁阻乌龙、马匹把剧毒硫化氢烧成燃料，还是消灭天花放弃全民普种改打环形围堵），由此提出三条应对强杂波旁瓣致盲与跨海况退化的机理方向：强杂波自校准相消、分裂 CPI 物理禁区否定门，以及强峰环形盲区外挂 FP32 复数微抢救器。</p>
         <div style="font-size:14px;color:var(--amber);">
           
-          <div>• <strong>强杂波“以毒攻毒”局部自校准：把高能杂波峰当原位 PSF/相位信标，反手抵消邻近旁瓣</strong></div>
+          <div class="lang-en">• <strong>In-situ self-calibration from strong clutter: treating peak clutter as a local PSF/phase beacon to cancel nearby sidelobes</strong></div>
+          <div class="lang-zh">• <strong>强杂波“以毒攻毒”局部自校准：把高能杂波峰当原位 PSF/相位信标，反手抵消邻近旁瓣</strong></div>
           
-          <div>• <strong>分裂相参期（Split-CPI）“物理禁区”否定门：不学杂波纹理，靠跨子孔径相位共振剪枝重尾虚警</strong></div>
+          <div class="lang-en">• <strong>Split-CPI physical-exclusion veto gate: prune heavy-tailed sea spikes via cross-subaperture phase resonance instead of texture</strong></div>
+          <div class="lang-zh">• <strong>分裂相参期（Split-CPI）“物理禁区”否定门：不学杂波纹理，靠跨子孔径相位共振剪枝重尾虚警</strong></div>
           
-          <div>• <strong>强杂波“环形盲区”定向 FP32 复数微抢救器：兼容既有 CFAR，专在遮蔽环带里捞漏网弱目标</strong></div>
+          <div class="lang-en">• <strong>CFAR-compatible FP32 complex micro-recovery head focused strictly on clutter-annulus blind zones</strong></div>
+          <div class="lang-zh">• <strong>强杂波“环形盲区”定向 FP32 复数微抢救器：兼容既有 CFAR，专在遮蔽环带里捞漏网弱目标</strong></div>
           
         </div>
       </div>
@@ -229,89 +230,68 @@
           <div>
             <span class="badge kind">2026-W49</span>
             <span class="badge">2026-11-30 ~ 2026-12-06</span>
-            <span class="badge">消化 2 条碎片</span>
+            <span class="badge"><span class="lang-en">2 notes</span><span class="lang-zh">2 条记录</span></span>
           </div>
-          <a href="weekly/2026-W49.html" style="color:var(--primary);font-weight:700;text-decoration:none;">查看完整碰撞报告 →</a>
+          <a href="weekly/2026-W49.html" style="color:var(--primary);font-weight:700;text-decoration:none;">
+            <span class="lang-en">Open Synthesis →</span><span class="lang-zh">查看完整综述 →</span>
+          </a>
         </div>
-        <p style="margin:10px 0 8px;">本周碎片痛点直指“高动态范围弱目标被强杂波与浅层归一化吞没”及“CV模块硬搬无壁垒”，结合今日晚报的极端非对称架构与GPU位打包穷举机制，撞出2个可直接跑30分钟合成数据证伪的机理级方向。</p>
+        <p class="lang-en" style="margin:10px 0 8px;">This week's engineering logs focus on weak targets in high-dynamic-range signals being suppressed by strong clutter and shallow normalization, plus the lack of durable value in blindly transplanting CV blocks. Combining insights from extreme asymmetric architectures and GPU bit-packed state enumeration yields two mechanistic directions ready for 30-minute synthetic falsification tests.</p>
+        <p class="lang-zh" style="margin:10px 0 8px;">本周工程观察记录聚焦“高动态范围弱目标被强杂波与浅层归一化吞没”及“CV 模块硬搬无壁垒”，结合同期简报的极端非对称架构与 GPU 位打包穷举机制，提出 2 个可直接用 30 分钟合成数据证伪的机理方向。</p>
         <div style="font-size:14px;color:var(--amber);">
           
-          <div>• <strong>非对称双尺度前段：强杂波孤立通道保护 + 局部线性残差输入</strong></div>
+          <div class="lang-en">• <strong>Asymmetric dual-scale front end: isolated clutter-channel protection plus local linear residual input</strong></div>
+          <div class="lang-zh">• <strong>非对称双尺度前段：强杂波孤立通道保护 + 局部线性残差输入</strong></div>
           
-          <div>• <strong>用 GPU 位打包（Bit-Packed）穷举多帧离散轨迹假设替代端到端盲检测</strong></div>
+          <div class="lang-en">• <strong>GPU bit-packed exhaustive multi-frame discrete track-hypothesis scoring instead of blind end-to-end detection</strong></div>
+          <div class="lang-zh">• <strong>用 GPU 位打包（Bit-Packed）穷举多帧离散轨迹假设替代端到端盲检测</strong></div>
           
         </div>
       </div>
       
     
 
-    <h2 style="color:var(--primary);margin:26px 0 12px;">研究观察与异常现象记录（2 条）</h2>
+    <h2 style="color:var(--primary);margin:26px 0 12px;">
+      <span class="lang-en">Engineering Observations (2)</span>
+      <span class="lang-zh">研究观察与异常现象记录（2 条）</span>
+    </h2>
     <div class="controls">
-      <input id="q" type="search" placeholder="搜索关键词或标签（如 radar, fp16, dB）..." />
+      <input id="q" type="search" placeholder="Search notes or tags (e.g., radar, fp16, dB)..." />
       <select id="kindFilter">
-        <option value="">全部类型</option>
-        <option value="friction">friction · 实验吐槽/卡点</option>
-        <option value="anomaly">anomaly · 反直觉现象</option>
-        <option value="spark">spark · 跨界灵感</option>
-        <option value="question">question · 未解疑问</option>
+        <option value="" data-en="All Types" data-zh="全部类型">All Types</option>
+        <option value="friction" data-en="friction · Engineering Bottleneck" data-zh="friction · 工程瓶颈">friction · Engineering Bottleneck</option>
+        <option value="anomaly" data-en="anomaly · Numerical Anomaly" data-zh="anomaly · 反直觉现象">anomaly · Numerical Anomaly</option>
+        <option value="spark" data-en="spark · Cross-Domain Note" data-zh="spark · 跨学科启发">spark · Cross-Domain Note</option>
+        <option value="question" data-en="question · Open Question" data-zh="question · 未解疑问">question · Open Question</option>
       </select>
     </div>
 
     <div id="logList">
       
-      <article class="log-card" data-kind="friction" data-search="[示范] 现在AI写常规YOLO/ResNet改结构脚本太快了，单纯把图像模块硬搬到雷达上完全没壁垒，经常离线涨1个点实测杂波一换就崩。 demo idea cv">
+      <article class="log-card" data-kind="friction" data-search="[示范] 现在AI写常规YOLO/ResNet改结构脚本太快了，单纯把图像模块硬搬到雷达上完全没壁垒，经常离线涨1个点实测杂波一换就崩。 [Demo] AI coding tools now generate routine YOLO/ResNet modification scripts almost instantly. Transplanting vision blocks directly onto radar offers little durable advantage, often yielding +1 point offline before collapsing once clutter distributions shift. demo idea cv">
         <div style="margin-bottom:6px;">
           <span class="badge kind">friction</span>
           <span class="badge">2026-12-06</span>
-          
           <span class="badge">#demo</span><span class="badge">#idea</span><span class="badge">#cv</span>
         </div>
-        <div>[示范] 现在AI写常规YOLO/ResNet改结构脚本太快了，单纯把图像模块硬搬到雷达上完全没壁垒，经常离线涨1个点实测杂波一换就崩。</div>
+        <div class="lang-en">[Demo] AI coding tools now generate routine YOLO/ResNet modification scripts almost instantly. Transplanting vision blocks directly onto radar offers little durable advantage, often yielding +1 point offline before collapsing once clutter distributions shift.</div>
+        <div class="lang-zh">[示范] 现在AI写常规YOLO/ResNet改结构脚本太快了，单纯把图像模块硬搬到雷达上完全没壁垒，经常离线涨1个点实测杂波一换就崩。</div>
       </article>
       
-      <article class="log-card" data-kind="anomaly" data-search="[示范] 雷达信号是dB对数尺度且动态范围60-100dB，强海杂波旁瓣一出现，邻近弱小目标在浅层归一化或FP16累加时特别容易被压没。 demo radar fp16 db">
+      <article class="log-card" data-kind="anomaly" data-search="[示范] 雷达信号是dB对数尺度且动态范围60-100dB，强海杂波旁瓣一出现，邻近弱小目标在浅层归一化或FP16累加时特别容易被压没。 [Demo] Radar echoes sit on a logarithmic dB scale spanning 60–100 dB dynamic range. Whenever strong sea-clutter sidelobes appear, nearby weak point targets are easily suppressed during shallow normalization or FP16 accumulation. demo radar fp16 db">
         <div style="margin-bottom:6px;">
           <span class="badge kind">anomaly</span>
           <span class="badge">2026-12-06</span>
-          
           <span class="badge">#demo</span><span class="badge">#radar</span><span class="badge">#fp16</span><span class="badge">#db</span>
         </div>
-        <div>[示范] 雷达信号是dB对数尺度且动态范围60-100dB，强海杂波旁瓣一出现，邻近弱小目标在浅层归一化或FP16累加时特别容易被压没。</div>
+        <div class="lang-en">[Demo] Radar echoes sit on a logarithmic dB scale spanning 60–100 dB dynamic range. Whenever strong sea-clutter sidelobes appear, nearby weak point targets are easily suppressed during shallow normalization or FP16 accumulation.</div>
+        <div class="lang-zh">[示范] 雷达信号是dB对数尺度且动态范围60-100dB，强海杂波旁瓣一出现，邻近弱小目标在浅层归一化或FP16累加时特别容易被压没。</div>
       </article>
       
     </div>
   </main>
 
   <script>
-    function submitQuickLog() {
-      var panel = document.getElementById('quick-capture');
-      var repo = (panel && panel.getAttribute('data-repo')) || '';
-      var kind = document.getElementById('capKind').value || 'spark';
-      var text = (document.getElementById('capText').value || '').trim();
-      var tags = (document.getElementById('capTags').value || '').trim();
-      var hint = document.getElementById('capHint');
-      if (!repo) {
-        copyCliLog();
-        if (hint) hint.textContent = '未配置远端仓库，已复制本地 CLI 命令';
-        return;
-      }
-      var title = '[horizon-log:' + kind + '] ' + (text || '');
-      var body = 'Tags: ' + tags + '\n\n<!-- 点绿色 Submit new issue 后，每日晚报与周日碰撞任务会自动同步入库 -->';
-      var url = 'https://github.com/' + repo + '/issues/new?labels=horizon-log&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-      window.open(url, '_blank', 'noopener');
-      if (hint) hint.textContent = '已打开 GitHub Issue 提交页，点 Submit 即可自动同步入库';
-    }
-    function copyCliLog() {
-      var kind = document.getElementById('capKind').value || 'spark';
-      var text = (document.getElementById('capText').value || '在此填写吐槽或脑洞').trim().replace(/"/g, '\\"');
-      var tags = (document.getElementById('capTags').value || '').trim().replace(/"/g, '');
-      var cmd = 'python E:\\lbz\\horizon_briefing\\src\\cli.py log --kind ' + kind + (tags ? ' --tags "' + tags + '"' : '') + ' --text "' + text + '"';
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(cmd);
-      }
-      var hint = document.getElementById('capHint');
-      if (hint) hint.textContent = '已复制 CLI 命令';
-    }
     (function () {
       var qInput = document.getElementById("q");
       var kindSelect = document.getElementById("kindFilter");
@@ -329,13 +309,14 @@
       qInput.addEventListener("input", applyFilter);
       kindSelect.addEventListener("change", applyFilter);
     })();
-  </script>
-  <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -348,21 +329,26 @@
       try { localStorage.setItem('daily_reports_theme', next); } catch (e) {}
       updateThemeUI(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var q = document.getElementById('q');
+      if (q) q.placeholder = lang === 'zh' ? '搜索关键词或标签（如 radar, fp16, dB）...' : 'Search notes or tags (e.g., radar, fp16, dB)...';
+      document.querySelectorAll('select option[data-en]').forEach(function (opt) {
+        opt.textContent = lang === 'zh' ? opt.getAttribute('data-zh') : opt.getAttribute('data-en');
+      });
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

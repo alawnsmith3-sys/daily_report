@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>L06｜Kahan 补偿与并行归约树——为什么锁死随机种子后 GPU 每次算得仍不一样？ - 深度学习第一性原理与底层机理微课</title>
+  <title>L06 | Kahan Compensation and Parallel Reduction Trees: Why Do GPU Outputs Still Vary After Fixing All Random Seeds? - Deep Learning First-Principles & Mechanics Lab</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
     })();
@@ -231,50 +236,63 @@
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div>
-        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块一：硅片上的有限算术——浮点表示、舍入误差与混合精度暗礁</div>
-        <h1>第 6 讲：Kahan 补偿与并行归约树——为什么锁死随机种子后 GPU 每次算得仍不一样？</h1>
+        <div class="kicker">
+          <span class="lang-en">Deep Learning First-Principles & Mechanics Lab · Module 1: Finite Arithmetic on Silicon (Floating-Point Representation, Rounding Error, and Mixed-Precision Hazards)</span>
+          <span class="lang-zh">深度学习第一性原理与底层机理微课 · 模块一：硅片上的有限算术（浮点表示、舍入误差与混合精度风险）</span>
+        </div>
+        <h1 class="lang-en">Lecture 6: Kahan Compensation and Parallel Reduction Trees: Why Do GPU Outputs Still Vary After Fixing All Random Seeds?</h1>
+        <h1 class="lang-zh">第 6 讲：Kahan 补偿与并行归约树：为什么锁死随机种子后 GPU 每次算得仍不一样？</h1>
         <div style="font-size:13.5px;color:#e0e7ff;">
-          第 6 / 45 讲 · 发布日期 2026-12-10 · 约 12 分钟（5866 字）
+          <span class="lang-en">Lecture 6 / 45 · Published 2026-12-10 · ~12 min</span>
+          <span class="lang-zh">第 6 / 45 讲 · 发布日期 2026-12-10 · 约 12 分钟（5846 字）</span>
         </div>
       </div>
       <div class="nav-pills">
-        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
-        <a class="pill" href="../index.html">🏫 课程总首页</a>
-        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
-        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
-        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a class="pill" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+        <a class="pill" href="../index.html"><span class="lang-en">Course Hub</span><span class="lang-zh">课程总首页</span></a>
+        <a class="pill" href="../syllabus.html"><span class="lang-en">Syllabus</span><span class="lang-zh">45讲大纲</span></a>
+        <a class="pill" href="../supplements.html"><span class="lang-en">Supplements</span><span class="lang-zh">补充子刊</span></a>
+        <button class="pill" type="button" id="langBtn" onclick="toggleLang()" style="font-family:inherit;">中文</button>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme" style="font-family:inherit;">Dark</button>
       </div>
     </div>
   </header>
 
   <main class="layout">
     <aside class="sidebar">
-      <h3>本讲六大板块</h3>
+      <h3><span class="lang-en">Lecture Sections</span><span class="lang-zh">本讲六大板块</span></h3>
       
-      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      <a class="toc-item" href="#sec-1"><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></a>
       
-      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      <a class="toc-item" href="#sec-2"><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></a>
       
-      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      <a class="toc-item" href="#sec-3"><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></a>
       
-      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      <a class="toc-item" href="#sec-4"><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></a>
       
-      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      <a class="toc-item" href="#sec-5"><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></a>
       
-      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      <a class="toc-item" href="#sec-6"><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></a>
       
 
       <div class="meta-card">
-        <div><strong>一句话带走</strong></div>
-        <p style="margin:6px 0 10px;">成对树归约与Kahan补偿可消除顺序吃数；GPU原子抢占与Batch分块重排加法树会破除确定性。</p>
-        <div><strong>前置依赖讲次</strong></div>
-        <p style="margin:4px 0 0;">第 1、5 讲</p>
+        <div><strong><span class="lang-en">Key Takeaway</span><span class="lang-zh">核心结论</span></strong></div>
+        <p class="lang-en" style="margin:6px 0 10px;">Pairwise tree reduction and Kahan compensation eliminate sequential absorption error, whereas GPU atomic contention and batch-dependent tiling reorder the addition tree and break determinism.</p>
+        <p class="lang-zh" style="margin:6px 0 10px;">成对树归约与Kahan补偿可消除顺序吃数；GPU原子抢占与Batch分块重排加法树会破除确定性。</p>
+        <div><strong><span class="lang-en">Prerequisites</span><span class="lang-zh">前置依赖讲次</span></strong></div>
+        <p style="margin:4px 0 0;">
+          
+          <span class="lang-en">Lectures 1, 5</span><span class="lang-zh">第 1、5 讲</span>
+          
+        </p>
         
       </div>
     </aside>
@@ -282,75 +300,124 @@
     <div>
       
       <section id="sec-1" class="section-card ">
-        <h2>【上期回扣 · 30 秒揭秘】</h2>
-        <div class="section-body"><p>单线程 <code>FP32</code> 累加至第 <span class="math-inline">$2^{24}=16,777,216$</span> 项时步长扩为 <span class="math-inline">$\text{ULP}(2^{24})=2.0$</span>，此后每次 <span class="math-inline">$+1.0$</span> 均压在半步中点并按 RNE 取偶退回原值。后半程能量被尽数吞噬，总和死锁在 <span class="math-inline">$2^{24}$</span>，致使方差跌至 <span class="math-inline">$2^{24}/2^{25}=\mathbf{0.5}$</span>（凭空腰斩）。换用 GPU 分块归约配 <code>atomicAdd</code> 虽破除了冻结，但线程抢占会随机改写加法树括号拓扑，正引出今天的归约精度与非确定性之谜。</p></div>
+        <h2><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></h2>
+        <div class="section-body lang-en"><p>When a single-threaded <code>FP32</code> accumulator reaches term <span class="math-inline">$2^{24}=16,777,216$</span>, the spacing grows to <span class="math-inline">$\text{ULP}(2^{24})=2.0$</span>. Every subsequent <span class="math-inline">$+1.0$</span> lands exactly on the half-ULP midpoint and rounds back down to the even value under RNE. All energy in the second half of the stream is absorbed, stalling the sum at <span class="math-inline">$2^{24}$</span> and cutting the variance in half to <span class="math-inline">$2^{24}/2^{25}=\mathbf{0.5}$</span>. Switching to tiled GPU reductions with <code>atomicAdd</code> breaks that stall, yet thread scheduling randomly rewrites the parenthesization tree, leading directly to this lecture's analysis of reduction accuracy and non-determinism.</p></div>
+        <div class="section-body lang-zh"><p>单线程 <code>FP32</code> 累加至第 <span class="math-inline">$2^{24}=16,777,216$</span> 项时步长扩为 <span class="math-inline">$\text{ULP}(2^{24})=2.0$</span>，此后每次 <span class="math-inline">$+1.0$</span> 均压在半步中点并按 RNE 取偶退回原值。后半程能量被尽数吞噬，总和停滞在 <span class="math-inline">$2^{24}$</span>，致使方差跌至 <span class="math-inline">$2^{24}/2^{25}=\mathbf{0.5}$</span>（直接腰斩）。换用 GPU 分块归约配 <code>atomicAdd</code> 虽解除了冻结，但线程抢占会随机改写加法树括号拓扑，这正引出本讲的归约精度与非确定性问题。</p></div>
       </section>
       
       <section id="sec-2" class="section-card ">
-        <h2>【案发现场 · 诡异现象】</h2>
-        <div class="section-body"><p>算法定型验收现场，为复现一帧卡在检测门限边缘的远距微弱目标，你锁死了 Python、NumPy 与 GPU 的全部随机种子，关闭 Dropout 并切入 <code>eval()</code> 模式。诡异的一幕发生了：<strong>同一帧测试回波</strong>单独以 <code>Batch = 1</code> 连跑三次，目标置信度竟在 <code>0.5001</code> 与 <code>0.4998</code> 之间随机跳变，点迹忽隐忽现；更邪门的是，将该帧原封不动塞进 <code>Batch = 8</code> 凑批推理，哪怕单卡串行执行，输出跟单跑也恒差 <span class="math-inline">$10^{-4}$</span> 量级！不少人怀疑随机种子漏锁、显存越界踩脏内存，甚至盲目重装驱动或降频显卡。<strong>真凶根本不在伪随机数发生器，而在并行求和归约（Reduction）中“随抢占与分块动态裂变的加法树拓扑”及“累积舍入残差的丢失”。</strong></p></div>
+        <h2><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></h2>
+        <div class="section-body lang-en"><p>During acceptance testing, to reproduce a distant weak target hovering right on the detection threshold, engineers lock every random seed across Python, NumPy, and the GPU, disable Dropout, and switch to <code>eval()</code> mode. Even so, an anomalous phenomenon appears: running the <strong>exact same echo frame</strong> three times individually with <code>Batch = 1</code> causes the target confidence score to jump between <code>0.5001</code> and <code>0.4998</code>, making the detection flicker. Furthermore, packing that identical frame into <code>Batch = 8</code> on a single card produces outputs that consistently differ by <span class="math-inline">$10^{-4}$</span> from the single-frame run. Suspects often include missed seeds, out-of-bounds memory corruption, or faulty drivers. <strong>The actual cause lies in parallel reduction: an addition-tree topology that changes dynamically with thread contention and tiling, combined with lost rounding residuals.</strong></p></div>
+        <div class="section-body lang-zh"><p>算法定型验收时，为复现一帧卡在检测门限边缘的远距微弱目标，测试人员锁定了 Python、NumPy 与 GPU 的全部随机种子，关闭 Dropout 并切入 <code>eval()</code> 模式。反常现象随之出现：<strong>同一帧测试回波</strong>单独以 <code>Batch = 1</code> 连跑三次，目标置信度竟在 <code>0.5001</code> 与 <code>0.4998</code> 之间随机跳变，点迹忽隐忽现；此外，将该帧原封不动塞进 <code>Batch = 8</code> 凑批推理，哪怕单卡串行执行，输出跟单跑也恒差 <span class="math-inline">$10^{-4}$</span> 量级。不少人怀疑随机种子漏锁、显存越界踩脏内存，甚至盲目重装驱动或降频显卡。<strong>根源在于并行求和归约（Reduction）中“随抢占与分块动态变化的加法树拓扑”，以及“累积舍入残差的丢失”。</strong></p></div>
       </section>
       
       <section id="sec-3" class="section-card ">
-        <h2>【白板拆解 · 第一性原理】</h2>
-        <div class="section-body"><p>无论是矩阵乘内积、卷积核跨空间与批次求梯度，还是全局均值池化，底层都在执行 <span class="math-inline">$N$</span> 项浮点归约 <span class="math-inline">$S = \sum_{i=1}^N x_i$</span>。因浮点加法不满足结合律（回扣第 1 讲对阶吃数），<strong>“谁先加谁”的括号树拓扑，直接主宰了误差增长阶与结果确定性</strong>。设硬件相对舍入精度为 <span class="math-inline">$\varepsilon = 2^{-p}$</span>（<code>FP16</code> 为 <span class="math-inline">$2^{-11}\approx 4.88\times 10^{-4}$</span>，<code>FP32</code> 为 <span class="math-inline">$2^{-24}\approx 5.96\times 10^{-8}$</span>）：</p>
+        <h2><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></h2>
+        <div class="section-body lang-en"><p>Matrix-vector inner products, convolution weight gradients across space and batch, and global average pooling all execute an <span class="math-inline">$N$</span>-term floating-point reduction <span class="math-inline">$S = \sum_{i=1}^N x_i$</span>. Because floating-point addition is non-associative (recall exponent alignment absorption from Lecture 1), <strong>the parenthesization tree dictating which terms add first directly governs error growth order and determinism</strong>. Let hardware unit roundoff be <span class="math-inline">$\varepsilon = 2^{-p}$</span> (<span class="math-inline">$2^{-11}\approx 4.88\times 10^{-4}$</span> for <code>FP16</code>, <span class="math-inline">$2^{-24}\approx 5.96\times 10^{-8}$</span> for <code>FP32</code>):</p>
 <ol>
 <li>
-<p><strong>三种归约拓扑的误差阶跃迁：从滚雪球吃数到树状均衡与残差捕手</strong>
-   - <strong>顺序累加（单蓄水池滚雪球）</strong>：递推 <span class="math-inline">$s_k = \operatorname{fl}(s_{k-1} + x_k)$</span> 使部分和膨胀至 <span class="math-inline">$\mathcal{O}(k\bar{x})$</span>，后续小增量被迫右移对阶。<strong>【严格数值误差上界】</strong> 其最坏绝对误差满足 <span class="math-inline">$|\hat{S}_{\text{seq}} - S| \le (N-1)\varepsilon\sum_{i=1}^N |x_i| + \mathcal{O}(\varepsilon^2)$</span>，误差阶按 <strong><span class="math-inline">$\mathcal{O}(N\varepsilon)$</span></strong> 线性失控（在 <strong>【带独立零均值舍入假设的统计近似】</strong> 下均方根误差仍按 <span class="math-inline">$\mathcal{O}(\sqrt{N}\varepsilon)$</span> 发散）。
-   - <strong>成对二叉树归约（同量级捉对折半）</strong>：相邻元素两两配对、逐层折半汇总，树高仅 <span class="math-inline">$\lceil\log_2 N\rceil$</span>，每次加法两侧量级均衡。<strong>【严格数值误差上界】</strong> 最坏误差骤降至 <span class="math-inline">$\frac{\lceil\log_2 N\rceil\varepsilon}{1-\lceil\log_2 N\rceil\varepsilon}\sum_{i=1}^N |x_i|$</span>，误差阶被指数压缩为 <strong><span class="math-inline">$\mathcal{O}(\varepsilon\log_2 N)$</span></strong>。
-   - <strong>Kahan 补偿求和（双寄存器残差捕手）</strong>：流式递推无法建树时，引入补偿寄存器 <span class="math-inline">$c$</span>（初值 <span class="math-inline">$0$</span>）拦截每步被截断的低位尾数，并在下一步补回：
+<p><strong>Error-order progression across three reduction topologies: sequential accumulation, balanced trees, and residual capture</strong>
+   - <strong>Sequential accumulation (single growing accumulator)</strong>: Updating <span class="math-inline">$s_k = \operatorname{fl}(s_{k-1} + x_k)$</span> lets the partial sum grow to <span class="math-inline">$\mathcal{O}(k\bar{x})$</span>, forcing later small increments to shift right during alignment. <strong>[Strict Numerical Error Bound]</strong> Worst-case absolute error satisfies <span class="math-inline">$|\hat{S}_{\text{seq}} - S| \le (N-1)\varepsilon\sum_{i=1}^N |x_i| + \mathcal{O}(\varepsilon^2)$</span>, diverging linearly as <strong><span class="math-inline">$\mathcal{O}(N\varepsilon)$</span></strong> (even under <strong>[Statistical Approximation Assuming Independent Zero-Mean Rounding Errors]</strong>, the RMS error still grows as <span class="math-inline">$\mathcal{O}(\sqrt{N}\varepsilon)$</span>).
+   - <strong>Pairwise binary-tree reduction (matched-magnitude halving)</strong>: Adjacent elements pair up level by level, yielding tree height <span class="math-inline">$\lceil\log_2 N\rceil$</span> so operands remain roughly balanced at every addition. <strong>[Strict Numerical Error Bound]</strong> Worst-case error drops to <span class="math-inline">$\frac{\lceil\log_2 N\rceil\varepsilon}{1-\lceil\log_2 N\rceil\varepsilon}\sum_{i=1}^N |x_i|$</span>, exponentially compressed to <strong><span class="math-inline">$\mathcal{O}(\varepsilon\log_2 N)$</span></strong>.
+   - <strong>Kahan compensated summation (dual-register residual tracker)</strong>: When streaming constraints prevent building a tree, introduce a compensation register <span class="math-inline">$c$</span> (initialized to <span class="math-inline">$0$</span>) to capture low-order bits truncated at each step and inject them into the next addition:
      <div class="math-block">$$
 y_i = x_i - c_{i-1}, \qquad t_i = s_{i-1} + y_i, \qquad c_i = (t_i - s_{i-1}) - y_i, \qquad s_i = t_i
 $$</div>
-     实数域上 <span class="math-inline">$(t_i - s_{i-1}) - y_i \equiv 0$</span>；但在 <strong>【硬件规范】IEEE 754 精确舍入</strong> 下，<span class="math-inline">$t_i$</span> 丢掉了低位比特，而当 <span class="math-inline">$|s_{i-1}| \ge |y_i|$</span> 时，<span class="math-inline">$t_i - s_{i-1}$</span> 精确还原出实际挤进累加器的高位增量，再减去目标增量 <span class="math-inline">$y_i$</span>，恰好把<strong>本次被吞掉的负残差</strong>锁入 <span class="math-inline">$c_i$</span>，留待下一轮 <span class="math-inline">$x_{i+1} - c_i$</span> 聚沙成塔！<strong>【严格数值误差上界】</strong> 其一阶误差与 <span class="math-inline">$N$</span> 解耦，上界铆死在 <strong><span class="math-inline">$(2\varepsilon + \mathcal{O}(N\varepsilon^2))\sum_{i=1}^N |x_i|$</span></strong>（即 <span class="math-inline">$\mathcal{O}(\varepsilon)$</span>）。<strong>【工程编译器红线】</strong> 严禁开启 <code>-ffast-math</code> 激进代数化简，否则编译器会将 <span class="math-inline">$c_i$</span> 按恒等式直接优化为 <code>0</code>，令补偿当场破产！</p>
+     In exact real arithmetic <span class="math-inline">$(t_i - s_{i-1}) - y_i \equiv 0$</span>; under <strong>[Hardware Specification] IEEE 754 exact rounding</strong>, <span class="math-inline">$t_i$</span> drops the low-order bits. Whenever <span class="math-inline">$|s_{i-1}| \ge |y_i|$</span>, the subtraction <span class="math-inline">$t_i - s_{i-1}$</span> exactly recovers the high-order portion that entered the accumulator, and subtracting <span class="math-inline">$y_i$</span> stores the <strong>negative truncated residual</strong> in <span class="math-inline">$c_i$</span> for recovery during the next step <span class="math-inline">$x_{i+1} - c_i$</span>. <strong>[Strict Numerical Error Bound]</strong> The first-order error decouples from <span class="math-inline">$N$</span>, staying bounded by <strong><span class="math-inline">$(2\varepsilon + \mathcal{O}(N\varepsilon^2))\sum_{i=1}^N |x_i|$</span></strong>, i.e., <span class="math-inline">$\mathcal{O}(\varepsilon)$</span>. <strong>[Compiler Red Line]</strong> Never enable <code>-ffast-math</code> algebraic reassociation, or the compiler optimizes <span class="math-inline">$c_i$</span> to <code>0</code> and completely disables compensation.</p>
 </li>
 <li>
-<p><strong>GPU 击穿确定性的两条物理通道（与随机种子毫不相干）</strong>
-   - <strong>连跑抖动（跨块 <code>atomicAdd</code> 纳秒抢占）</strong>：归约跨越多个流多处理器（SM）线程块时，各块算完局部树归约后常向全局显存发硬件原子加 <code>atomicAdd</code>。受时钟微扰、缓存命中与 Warp 调度抢占影响，各块抵达顺序每次随机洗牌——上回算 <span class="math-inline">$((B_1 \oplus B_2) \oplus B_3)$</span>，这回变 <span class="math-inline">$((B_3 \oplus B_1) \oplus B_2)$</span>，括号一换，舍入路径随之漂移。
-   - <strong>单跑 vs 凑 Batch 差异（动态分块重排）</strong>：底层算子库（cuBLAS / cuDNN）随输入形状 <span class="math-inline">$(B, C, H, W)$</span> 动态切换分块（Tiling）内核与 Split-K 切分粒度：<code>Batch = 1</code> 与 <code>Batch = 8</code> 走的是两棵拓扑截然不同的归约树，即便关掉 <code>atomicAdd</code>，单跑与凑批也绝不逐比特一致。</p>
+<p><strong>Two physical GPU channels that break determinism (unrelated to random seeds)</strong>
+   - <strong>Run-to-run jitter (cross-block <code>atomicAdd</code> contention)</strong>: When a reduction spans multiple streaming multiprocessor (SM) thread blocks, each block typically folds its partial tree result into global memory via hardware <code>atomicAdd</code>. Clock jitter, cache hits, and warp scheduling permute block arrival order on every run: one run computes <span class="math-inline">$((B_1 \oplus B_2) \oplus B_3)$</span>, the next computes <span class="math-inline">$((B_3 \oplus B_1) \oplus B_2)$</span>, shifting the rounding path.
+   - <strong>Single-frame vs. batched discrepancy (dynamic tiling reorder)</strong>: Kernel libraries (cuBLAS / cuDNN) pick different tiling kernels and Split-K partitions based on tensor shape <span class="math-inline">$(B, C, H, W)$</span>. <code>Batch = 1</code> and <code>Batch = 8</code> execute structurally different reduction trees, so outputs still fail to match bitwise even when <code>atomicAdd</code> is disabled.</p>
+</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>无论是矩阵乘内积、卷积核跨空间与批次求梯度，还是全局均值池化，底层都在执行 <span class="math-inline">$N$</span> 项浮点归约 <span class="math-inline">$S = \sum_{i=1}^N x_i$</span>。因浮点加法不满足结合律（回扣第 1 讲对阶吞数），<strong>“谁先加谁”的括号树拓扑，直接决定误差增长阶与结果确定性</strong>。设硬件相对舍入精度为 <span class="math-inline">$\varepsilon = 2^{-p}$</span>（<code>FP16</code> 为 <span class="math-inline">$2^{-11}\approx 4.88\times 10^{-4}$</span>，<code>FP32</code> 为 <span class="math-inline">$2^{-24}\approx 5.96\times 10^{-8}$</span>）：</p>
+<ol>
+<li>
+<p><strong>三种归约拓扑的误差阶跃迁：从滚雪球吞数到树状均衡与残差捕手</strong>
+   - <strong>顺序累加（单蓄水池滚雪球）</strong>：递推 <span class="math-inline">$s_k = \operatorname{fl}(s_{k-1} + x_k)$</span> 使部分和膨胀至 <span class="math-inline">$\mathcal{O}(k\bar{x})$</span>，后续小增量被迫右移对阶。<strong>【严格数值误差上界】</strong> 其最坏绝对误差满足 <span class="math-inline">$|\hat{S}_{\text{seq}} - S| \le (N-1)\varepsilon\sum_{i=1}^N |x_i| + \mathcal{O}(\varepsilon^2)$</span>，误差阶按 <strong><span class="math-inline">$\mathcal{O}(N\varepsilon)$</span></strong> 线性失控（在 <strong>【带独立零均值舍入假设的统计近似】</strong> 下均方根误差仍按 <span class="math-inline">$\mathcal{O}(\sqrt{N}\varepsilon)$</span> 发散）。
+   - <strong>成对二叉树归约（同量级配对折半）</strong>：相邻元素两两配对、逐层折半汇总，树高仅 <span class="math-inline">$\lceil\log_2 N\rceil$</span>，每次加法两侧量级均衡。<strong>【严格数值误差上界】</strong> 最坏误差骤降至 <span class="math-inline">$\frac{\lceil\log_2 N\rceil\varepsilon}{1-\lceil\log_2 N\rceil\varepsilon}\sum_{i=1}^N |x_i|$</span>，误差阶被指数压缩为 <strong><span class="math-inline">$\mathcal{O}(\varepsilon\log_2 N)$</span></strong>。
+   - <strong>Kahan 补偿求和（双寄存器残差捕获）</strong>：流式递推无法建树时，引入补偿寄存器 <span class="math-inline">$c$</span>（初值 <span class="math-inline">$0$</span>）拦截每步被截断的低位尾数，并在下一步补回：
+     <div class="math-block">$$
+y_i = x_i - c_{i-1}, \qquad t_i = s_{i-1} + y_i, \qquad c_i = (t_i - s_{i-1}) - y_i, \qquad s_i = t_i
+$$</div>
+     实数域上 <span class="math-inline">$(t_i - s_{i-1}) - y_i \equiv 0$</span>；但在 <strong>【硬件规范】IEEE 754 精确舍入</strong> 下，<span class="math-inline">$t_i$</span> 丢掉了低位比特，而当 <span class="math-inline">$|s_{i-1}| \ge |y_i|$</span> 时，<span class="math-inline">$t_i - s_{i-1}$</span> 精确还原出实际挤进累加器的高位增量，再减去目标增量 <span class="math-inline">$y_i$</span>，恰好把<strong>本次被吞掉的负残差</strong>存入 <span class="math-inline">$c_i$</span>，留待下一轮 <span class="math-inline">$x_{i+1} - c_i$</span> 逐步累积。<strong>【严格数值误差上界】</strong> 其一阶误差与 <span class="math-inline">$N$</span> 解耦，上界约束在 <strong><span class="math-inline">$(2\varepsilon + \mathcal{O}(N\varepsilon^2))\sum_{i=1}^N |x_i|$</span></strong>（即 <span class="math-inline">$\mathcal{O}(\varepsilon)$</span>）。<strong>【工程编译器红线】</strong> 严禁开启 <code>-ffast-math</code> 激进代数化简，否则编译器会将 <span class="math-inline">$c_i$</span> 按恒等式直接优化为 <code>0</code>，导致补偿失效。</p>
+</li>
+<li>
+<p><strong>GPU 破坏确定性的两条物理通道（与随机种子无关）</strong>
+   - <strong>连跑抖动（跨块 <code>atomicAdd</code> 纳秒抢占）</strong>：归约跨越多个流多处理器（SM）线程块时，各块算完局部树归约后常向全局显存发硬件原子加 <code>atomicAdd</code>。受时钟微扰、缓存命中与 Warp 调度抢占影响，各块抵达顺序每次随机变化：上一次算 <span class="math-inline">$((B_1 \oplus B_2) \oplus B_3)$</span>，下一次变成 <span class="math-inline">$((B_3 \oplus B_1) \oplus B_2)$</span>，括号一换，舍入路径随之漂移。
+   - <strong>单跑与凑 Batch 差异（动态分块重排）</strong>：底层算子库（cuBLAS / cuDNN）随输入形状 <span class="math-inline">$(B, C, H, W)$</span> 动态切换分块（Tiling）内核与 Split-K 切分粒度：<code>Batch = 1</code> 与 <code>Batch = 8</code> 走的是两棵拓扑不同的归约树，即便关掉 <code>atomicAdd</code>，单跑与凑批也无法逐比特一致。</p>
 </li>
 </ol></div>
       </section>
       
       <section id="sec-4" class="section-card sec-sandpit">
-        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
-        <div class="section-body"><p>在 <code>FP16</code>（有效尾数 <span class="math-inline">$p=11\text{ bits}$</span>，含 <span class="math-inline">$1$</span> 位隐含整数位与 <span class="math-inline">$10$</span> 位显式小数位）下，取仅含 <strong>3 个精确浮点数</strong>的归约序列 <span class="math-inline">$[2048.0,\; 1.0,\; 1.0]$</span>，真值总和为 <span class="math-inline">$S = \mathbf{2050.0}$</span>。在二进制阶码区间 <span class="math-inline">$[2048, 4096) = [2^{11}, 2^{12})$</span> 内，最小可分辨步长为 <span class="math-inline">$\text{ULP}(2048) = 2^{11-10} = \mathbf{2.0}$</span>：其中 <span class="math-inline">$2048.0 = 2^{11}\times(1.0000000000)_2$</span>（末位为偶 <code>0</code>）与 <span class="math-inline">$2050.0 = 2^{11}\times(1.0000000001)_2$</span>（末位为奇 <code>1</code>）均可精确落格；而增量 <span class="math-inline">$1.0 = 2^{11}\times(0.00000000001)_2$</span> 对阶右移 <span class="math-inline">$11$</span> 位后恰好卡在第 <span class="math-inline">$11$</span> 位保护位（半步中点 <code>2049.0</code>），按 IEEE 754 最近偶数舍入（RNE）规则必被抹零退回 <code>2048.0</code>。现在逐比特双向核验三条路径：</p>
+        <h2><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></h2>
+        <div class="section-body lang-en"><p>In <code>FP16</code> (significand precision <span class="math-inline">$p=11\text{ bits}$</span>, with <span class="math-inline">$1$</span> implicit integer bit and <span class="math-inline">$10$</span> explicit fraction bits), take a reduction sequence of <strong>3 exact floating-point numbers</strong> <span class="math-inline">$[2048.0,\; 1.0,\; 1.0]$</span> whose true sum is <span class="math-inline">$S = \mathbf{2050.0}$</span>. Over the binary exponent binade <span class="math-inline">$[2048, 4096) = [2^{11}, 2^{12})$</span>, the unit in the last place is <span class="math-inline">$\text{ULP}(2048) = 2^{11-10} = \mathbf{2.0}$</span>. Both <span class="math-inline">$2048.0 = 2^{11}\times(1.0000000000)_2$</span> (even LSB <code>0</code>) and <span class="math-inline">$2050.0 = 2^{11}\times(1.0000000001)_2$</span> (odd LSB <code>1</code>) are exactly representable, while adding <span class="math-inline">$1.0 = 2^{11}\times(0.00000000001)_2$</span> shifts right by <span class="math-inline">$11$</span> bits onto the guard bit at the exact midpoint <code>2049.0</code>, forcing IEEE 754 round-to-nearest-even (RNE) to round back down to <code>2048.0</code>. Verify all three paths bit by bit:</p>
+<ol>
+<li><strong>Arrival order A / sequential accumulation <span class="math-inline">$((2048.0 \oplus 1.0) \oplus 1.0)$</span></strong>:
+   The large-energy block acquires the global accumulator first. Step 1 gives <span class="math-inline">$2048.0 + 1.0 = 2049.0 \xrightarrow{\text{RNE}} 2048.0$</span> (first weak increment absorbed); step 2 repeats <span class="math-inline">$2048.0 + 1.0 \xrightarrow{\text{RNE}} \mathbf{2048.0}$</span> (second increment lost). Output stalls at <strong><code>2048.0</code></strong>, an absolute error of <span class="math-inline">$-2.0$</span> and relative drift of <span class="math-inline">$2/2050 \approx \mathbf{9.76\times 10^{-4}}$</span> in a single reduction.</li>
+<li><strong>Arrival order B / pairwise tree reduction <span class="math-inline">$(2048.0 \oplus (1.0 \oplus 1.0))$</span></strong>:
+   The two weak-increment blocks combine at matching scale first: <span class="math-inline">$1.0 + 1.0 = 2.0$</span> (reaching one full <span class="math-inline">$\text{ULP}$</span>), and then add to the large block: <span class="math-inline">$2048.0 + 2.0 = \mathbf{2050.0}$</span>, with <strong>zero error</strong>. Merely changing <code>atomicAdd</code> order or batch tiling flips the output between <code>2048.0</code> and <code>2050.0</code> (in <code>FP32</code>, replacing <code>2048.0</code> with <span class="math-inline">$2^{24}=16,777,216.0$</span> reproduces the exact same <code>2.0</code> jump).</li>
+<li><strong>Kahan compensation rescuing the worst-case sequential order <span class="math-inline">$[2048.0,\; 1.0,\; 1.0]$</span></strong>:
+   Forced into left-associative streaming order, initialize <span class="math-inline">$s_1 = 2048.0,\; c_1 = 0.0$</span>. Step 2: <span class="math-inline">$y_2 = 1.0 - 0.0 = 1.0$</span>, <span class="math-inline">$t_2 = \operatorname{fl}(2048.0+1.0) = 2048.0$</span>, and the residual tracker computes <span class="math-inline">$c_2 = (2048.0 - 2048.0) - 1.0 = \mathbf{-1.0}$</span> (retaining the rejected low-order residual), updating <span class="math-inline">$s_2 = 2048.0$</span>. Step 3: the new input merges with the prior deficit first, yielding <span class="math-inline">$y_3 = 1.0 - (-1.0) = \mathbf{2.0}$</span> (reaching one full ULP before touching the main accumulator), then <span class="math-inline">$t_3 = \operatorname{fl}(2048.0 + 2.0) = \mathbf{2050.0}$</span> and <span class="math-inline">$c_3 = (2050.0 - 2048.0) - 2.0 = 0.0$</span>, <strong>recovering the exact zero-error sum even under the worst-case input order</strong>.</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">[FP16 (p=11, ULP(2048)=2.0): Reduction Fork and Kahan Compensation on [2048.0, 1.0, 1.0]]
+  Order A (left-assoc): ((2048.0 (+) 1.0) (+) 1.0) --RNE--&gt; 2048.0 (+) 1.0 --RNE--&gt; 2048.0 (loses 2.0!)
+  Order B (tree pair) : (2048.0 (+) (1.0 (+) 1.0)) ---------&gt; 2048.0 (+) 2.0 ------&gt; 2050.0 (exact 0 err!)
+  Kahan stream (worst): i=2: t2=2048.0, c2=(2048-2048)-1.0 = -1.0 (captures truncated residual)
+                        i=3: y3=1.0-(-1.0)=2.0 -&gt; t3=2048.0+2.0 = 2050.0, c3=0.0 (exact recovery!)</code></pre></p></div>
+        <div class="section-body lang-zh"><p>在 <code>FP16</code>（有效尾数 <span class="math-inline">$p=11\text{ bits}$</span>，含 <span class="math-inline">$1$</span> 位隐含整数位与 <span class="math-inline">$10$</span> 位显式小数位）下，取仅含 <strong>3 个精确浮点数</strong>的归约序列 <span class="math-inline">$[2048.0,\; 1.0,\; 1.0]$</span>，真值总和为 <span class="math-inline">$S = \mathbf{2050.0}$</span>。在二进制阶码区间 <span class="math-inline">$[2048, 4096) = [2^{11}, 2^{12})$</span> 内，最小可分辨步长为 <span class="math-inline">$\text{ULP}(2048) = 2^{11-10} = \mathbf{2.0}$</span>：其中 <span class="math-inline">$2048.0 = 2^{11}\times(1.0000000000)_2$</span>（末位为偶 <code>0</code>）与 <span class="math-inline">$2050.0 = 2^{11}\times(1.0000000001)_2$</span>（末位为奇 <code>1</code>）均可精确落格；而增量 <span class="math-inline">$1.0 = 2^{11}\times(0.00000000001)_2$</span> 对阶右移 <span class="math-inline">$11$</span> 位后恰好卡在第 <span class="math-inline">$11$</span> 位保护位（半步中点 <code>2049.0</code>），按 IEEE 754 最近偶数舍入（RNE）规则必被抹零退回 <code>2048.0</code>。现在逐比特双向核验三条路径：</p>
 <ol>
 <li><strong>线程抢占序 A / 单分块顺序累加 <span class="math-inline">$((2048.0 \oplus 1.0) \oplus 1.0)$</span></strong>：
-   大能量线程块先抢到全局累加锁，首步 <span class="math-inline">$2048.0 + 1.0 = 2049.0 \xrightarrow{\text{RNE}} 2048.0$</span>（首个弱目标增量被整口吞没）；次步 <span class="math-inline">$2048.0 + 1.0 \xrightarrow{\text{RNE}} \mathbf{2048.0}$</span>（第二个弱目标增量再度蒸发）。最终输出死锁在 <strong><code>2048.0</code></strong>，绝对误差 <span class="math-inline">$-2.0$</span>，单次归约即产生 <span class="math-inline">$2/2050 \approx \mathbf{9.76\times 10^{-4}}$</span> 的相对漂移。</li>
+   大能量线程块先抢到全局累加锁，首步 <span class="math-inline">$2048.0 + 1.0 = 2049.0 \xrightarrow{\text{RNE}} 2048.0$</span>（首个弱目标增量被整口吞没）；次步 <span class="math-inline">$2048.0 + 1.0 \xrightarrow{\text{RNE}} \mathbf{2048.0}$</span>（第二个弱目标增量再度丢失）。最终输出停在 <strong><code>2048.0</code></strong>，绝对误差 <span class="math-inline">$-2.0$</span>，单次归约即产生 <span class="math-inline">$2/2050 \approx \mathbf{9.76\times 10^{-4}}$</span> 的相对漂移。</li>
 <li><strong>线程抢占序 B / 成对二叉树归约 <span class="math-inline">$(2048.0 \oplus (1.0 \oplus 1.0))$</span></strong>：
-   两个弱增量线程块先在子树内同量级配对合并得 <span class="math-inline">$1.0 + 1.0 = 2.0$</span>（恰好攒够一整步 <span class="math-inline">$\text{ULP}$</span>），随后再与大数块汇总 <span class="math-inline">$2048.0 + 2.0 = \mathbf{2050.0}$</span>，<strong>双向核对误差严格为 <code>0</code></strong>！可见同一输入仅因 <code>atomicAdd</code> 次序或 <code>Batch</code> 分块切换，输出就在 <code>2048.0</code> 与 <code>2050.0</code> 间跳变（<code>FP32</code> 下将 <code>2048.0</code> 换为 <span class="math-inline">$2^{24}=16,777,216.0$</span> 即复刻同构的 <code>2.0</code> 跳变）。</li>
+   两个弱增量线程块先在子树内同量级配对合并得 <span class="math-inline">$1.0 + 1.0 = 2.0$</span>（恰好攒够一整步 <span class="math-inline">$\text{ULP}$</span>），随后再与大数块汇总 <span class="math-inline">$2048.0 + 2.0 = \mathbf{2050.0}$</span>，<strong>双向核对误差严格为 <code>0</code></strong>。可见同一输入仅因 <code>atomicAdd</code> 次序或 <code>Batch</code> 分块切换，输出就在 <code>2048.0</code> 与 <code>2050.0</code> 间跳变（<code>FP32</code> 下将 <code>2048.0</code> 换为 <span class="math-inline">$2^{24}=16,777,216.0$</span> 即复刻同构的 <code>2.0</code> 跳变）。</li>
 <li><strong>Kahan 残差补偿挽救最差顺序流 <span class="math-inline">$[2048.0,\; 1.0,\; 1.0]$</span></strong>：
-   被迫按最不利的左结合顺序流式输入时，设初值 <span class="math-inline">$s_1 = 2048.0,\; c_1 = 0.0$</span>。第 2 步：<span class="math-inline">$y_2 = 1.0 - 0.0 = 1.0$</span>，主累加 <span class="math-inline">$t_2 = \operatorname{fl}(2048.0+1.0) = 2048.0$</span>，此时残差捕手算出 <span class="math-inline">$c_2 = (2048.0 - 2048.0) - 1.0 = \mathbf{-1.0}$</span>（把主寄存器拒之门外的低位碎屑完整扣留），更新 <span class="math-inline">$s_2 = 2048.0$</span>；第 3 步：新输入先合并历史欠账得 <span class="math-inline">$y_3 = 1.0 - (-1.0) = \mathbf{2.0}$</span>（在触碰巨型蓄水池前先于补偿通道内凑满整步长），再做主累加 <span class="math-inline">$t_3 = \operatorname{fl}(2048.0 + 2.0) = \mathbf{2050.0}$</span>，残差清零 <span class="math-inline">$c_3 = (2050.0 - 2048.0) - 2.0 = 0.0$</span>，<strong>逆风满血找回零误差真值</strong>！</li>
+   被迫按最不利的左结合顺序流式输入时，设初值 <span class="math-inline">$s_1 = 2048.0,\; c_1 = 0.0$</span>。第 2 步：<span class="math-inline">$y_2 = 1.0 - 0.0 = 1.0$</span>，主累加 <span class="math-inline">$t_2 = \operatorname{fl}(2048.0+1.0) = 2048.0$</span>，此时残差捕手算出 <span class="math-inline">$c_2 = (2048.0 - 2048.0) - 1.0 = \mathbf{-1.0}$</span>（把主寄存器拒之门外的低位残差完整扣留），更新 <span class="math-inline">$s_2 = 2048.0$</span>；第 3 步：新输入先合并历史欠账得 <span class="math-inline">$y_3 = 1.0 - (-1.0) = \mathbf{2.0}$</span>（在触碰主累加器前先于补偿通道内凑满整步长），再做主累加 <span class="math-inline">$t_3 = \operatorname{fl}(2048.0 + 2.0) = \mathbf{2050.0}$</span>，残差清零 <span class="math-inline">$c_3 = (2050.0 - 2048.0) - 2.0 = 0.0$</span>，<strong>在最不利顺序下仍准确恢复零误差真值</strong>。</li>
 </ol>
-<p><pre class="code-sandpit"><code class="language-text">【FP16 (p=11, ULP(2048)=2.0) 下三数 [2048.0, 1.0, 1.0] 归约分叉与 Kahan 捕手解剖】
+<p><pre class="code-sandpit"><code class="language-text">【FP16 (p=11, ULP(2048)=2.0) 下三数 [2048.0, 1.0, 1.0] 归约分叉与 Kahan 补偿解剖】
   抢占序 A (左结合顺序): ((2048.0 ⊕ 1.0) ⊕ 1.0) ─RNE取偶─&gt; 2048.0 ⊕ 1.0 ─RNE─&gt; 2048.0 (丢 2.0!)
   抢占序 B (成对树归约): (2048.0 ⊕ (1.0 ⊕ 1.0)) ─────────&gt; 2048.0 ⊕ 2.0 ─────&gt; 2050.0 (零误差!)
-  Kahan 补偿流 (逆风局): i=2: t2=2048.0, c2=(2048-2048)-1.0 = -1.0 (截获被吞碎屑!)
-                         i=3: y3=1.0-(-1.0)=2.0 ─&gt; t3=2048.0+2.0 = 2050.0, c3=0.0 (满血复原!)</code></pre></p></div>
+  Kahan 补偿流 (最差顺序): i=2: t2=2048.0, c2=(2048-2048)-1.0 = -1.0 (暂存被截断残差)
+                          i=3: y3=1.0-(-1.0)=2.0 ─&gt; t3=2048.0+2.0 = 2050.0, c3=0.0 (完全复原!)</code></pre></p></div>
       </section>
       
       <section id="sec-5" class="section-card sec-radar">
-        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
-        <div class="section-body"><p>为什么视觉模型对 <span class="math-inline">$10^{-5}\sim 10^{-4}$</span> 的 GPU 归约抖动毫无体感，一搬上雷达信号处理链就成了“玄学闪烁”重灾区？</p>
+        <h2><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></h2>
+        <div class="section-body lang-en"><p>Why are vision models largely unaffected by <span class="math-inline">$10^{-5}\sim 10^{-4}$</span> GPU reduction jitter, while radar signal processing chains suffer intermittent detection flickering?</p>
+<ol>
+<li><strong>Natural images benefit from wide classification margins and well-conditioned forward passes</strong>: Classification applies <code>argmax</code> for Top-1, where the logit gap between first and second class typically spans <span class="math-inline">$0.5 \sim 5.0$</span>, leaving four orders of magnitude of headroom over <span class="math-inline">$10^{-4}$</span> mantissa drift. Standard vision backbones also avoid ill-conditioned matrix inversions, preventing exponential error amplification.</li>
+<li><strong>Radar returns face ill-conditioned covariance inversion and razor-thin false-alarm thresholds</strong>:
+   - <strong>Million-fold condition-number amplification in STAP</strong>: When estimating the space-time covariance matrix across snapshots <span class="math-inline">$\hat{\mathbf{R}} = \frac{1}{L}\sum_{\ell=1}^L \mathbf{x}_\ell \mathbf{x}_\ell^H$</span>, the <strong>linear power ratio</strong> between strong clutter and thermal noise commonly reaches <span class="math-inline">$60\text{ dB}$</span> (<span class="math-inline">$10\log_{10}(\lambda_{\max}/\lambda_{\min}) = 60\text{ dB}$</span>, condition number <span class="math-inline">$\kappa(\mathbf{R}) = \lambda_{\max}/\lambda_{\min} = 10^6$</span>; corresponding <strong>linear amplitude ratio</strong> <span class="math-inline">$20\log_{10}(A_{\text{clutter}}/A_{\text{noise}}) = 60\text{ dB}$</span> or <span class="math-inline">$10^3$</span>). Under <strong>[Strict Matrix Perturbation Bound with First-Order Condition <span class="math-inline">$\kappa\|\Delta\mathbf{R}\|/\|\mathbf{R}\| &lt; 1$</span>]</strong>, the relative error bound of the adaptive weight vector <span class="math-inline">$\mathbf{w} \propto \hat{\mathbf{R}}^{-1}\mathbf{s}$</span> scales as <span class="math-inline">$\kappa(\mathbf{R})\frac{\|\Delta\hat{\mathbf{R}}\|}{\|\hat{\mathbf{R}}\|}$</span>. A <span class="math-inline">$10^{-6}$</span> reduction perturbation amplified by <span class="math-inline">$\kappa=10^6$</span> blows up to <strong><span class="math-inline">$\mathcal{O}(1)$</span> (<span class="math-inline">$100\%$</span> distortion)</strong>, severely misaligning the clutter null.
+   - <strong>Hard CFAR threshold flipping at <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span></strong>: Under square-law detection of exponential noise, <span class="math-inline">$P_{\text{fa}} = e^{-\eta} = 10^{-6}$</span> pins the normalized power threshold at <span class="math-inline">$\eta = 6\ln 10 \approx 13.8155$</span>. Weak targets after coherent integration sit right on that edge; the step decision <span class="math-inline">$\mathbb{I}(T \ge \eta)$</span> has zero margin, so a <span class="math-inline">$10^{-4}$</span> shift from batching moves the statistic between <code>13.8156</code> and <code>13.8154</code> and flips the detection output.</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>为什么视觉模型对 <span class="math-inline">$10^{-5}\sim 10^{-4}$</span> 的 GPU 归约抖动毫无体感，一搬上雷达信号处理链就容易出现偶发闪烁？</p>
 <ol>
 <li><strong>自然图像的“宽分类裕度 + 良态前向链”缓冲垫</strong>：图像分类靠 <code>argmax</code> 取 Top-1，常规样本头名与次名 Logit 分差普遍在 <span class="math-inline">$0.5 \sim 5.0$</span> 以上，<span class="math-inline">$10^{-4}$</span> 尾数漂移离决策边界差着四个数量级；且标准视觉骨干网不含病态矩阵求逆，微小舍入扰动不会被指数放大。</li>
-<li><strong>雷达回波的“病态协方差求逆放大 + 极低虚警硬刀锋”双重死穴</strong>：
-   - <strong>空时自适应处理（STAP）的百万倍条件数放大</strong>：跨快拍归约估计协方差矩阵 <span class="math-inline">$\hat{\mathbf{R}} = \frac{1}{L}\sum_{\ell=1}^L \mathbf{x}_\ell \mathbf{x}_\ell^H$</span> 时，强地海杂波与热噪底的<strong>线性功率比</strong>常达 <span class="math-inline">$60\text{ dB}$</span>（按功率分贝 <span class="math-inline">$10\log_{10}(\lambda_{\max}/\lambda_{\min}) = 60\text{ dB}$</span>，条件数 <span class="math-inline">$\kappa(\mathbf{R}) = \lambda_{\max}/\lambda_{\min} = 10^6$</span>；对应回波<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}(A_{\text{杂波}}/A_{\text{噪底}}) = 60\text{ dB}$</span> 即 <span class="math-inline">$10^3$</span> 倍）。按 <strong>【带一阶微扰前提的严格矩阵扰动界】</strong>（需 <span class="math-inline">$\kappa\|\Delta\mathbf{R}\|/\|\mathbf{R}\| &lt; 1$</span>），自适应权 <span class="math-inline">$\mathbf{w} \propto \hat{\mathbf{R}}^{-1}\mathbf{s}$</span> 的相对误差上限按 <span class="math-inline">$\kappa(\mathbf{R})\frac{\|\Delta\hat{\mathbf{R}}\|}{\|\hat{\mathbf{R}}\|}$</span> 放大——归约树抖动留下的 <span class="math-inline">$10^{-6}$</span> 微扰，经 <span class="math-inline">$\kappa=10^6$</span> 求逆后直接炸至 <strong><span class="math-inline">$\mathcal{O}(1)$</span>（<span class="math-inline">$100\%$</span> 级畸变）</strong>，瞬间撞歪杂波零陷！
-   - <strong><span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 恒虚警（CFAR）硬门限翻转</strong>：平方律检波下指数噪底满足 <span class="math-inline">$P_{\text{fa}} = e^{-\eta} = 10^{-6}$</span>，归一化功率门限铆死在 <span class="math-inline">$\eta = 6\ln 10 \approx 13.8155$</span>。微弱目标经相参积累后恰卡在门限刀锋上，阶跃判决 <span class="math-inline">$\mathbb{I}(T \ge \eta)$</span> 毫无缓冲：单跑与凑批引起的 <span class="math-inline">$10^{-4}$</span> 归约漂移足以令统计量在 <code>13.8156</code> 与 <code>13.8154</code> 间跳变，直接翻转检出结论！</li>
+<li><strong>雷达回波的“病态协方差求逆放大 + 极低虚警硬门限”双重脆弱点</strong>：
+   - <strong>空时自适应处理（STAP）的百万倍条件数放大</strong>：跨快拍归约估计协方差矩阵 <span class="math-inline">$\hat{\mathbf{R}} = \frac{1}{L}\sum_{\ell=1}^L \mathbf{x}_\ell \mathbf{x}_\ell^H$</span> 时，强地海杂波与热噪底的<strong>线性功率比</strong>常达 <span class="math-inline">$60\text{ dB}$</span>（按功率分贝 <span class="math-inline">$10\log_{10}(\lambda_{\max}/\lambda_{\min}) = 60\text{ dB}$</span>，条件数 <span class="math-inline">$\kappa(\mathbf{R}) = \lambda_{\max}/\lambda_{\min} = 10^6$</span>；对应回波<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}(A_{\text{杂波}}/A_{\text{噪底}}) = 60\text{ dB}$</span> 即 <span class="math-inline">$10^3$</span> 倍）。按 <strong>【带一阶微扰前提的严格矩阵扰动界】</strong>（需 <span class="math-inline">$\kappa\|\Delta\mathbf{R}\|/\|\mathbf{R}\| &lt; 1$</span>），自适应权 <span class="math-inline">$\mathbf{w} \propto \hat{\mathbf{R}}^{-1}\mathbf{s}$</span> 的相对误差上限按 <span class="math-inline">$\kappa(\mathbf{R})\frac{\|\Delta\hat{\mathbf{R}}\|}{\|\hat{\mathbf{R}}\|}$</span> 放大。归约树抖动留下的 <span class="math-inline">$10^{-6}$</span> 微扰，经 <span class="math-inline">$\kappa=10^6$</span> 求逆后放大至 <strong><span class="math-inline">$\mathcal{O}(1)$</span>（<span class="math-inline">$100\%$</span> 级畸变）</strong>，足以撞歪杂波零陷。
+   - <strong><span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 恒虚警（CFAR）硬门限翻转</strong>：平方律检波下指数噪底满足 <span class="math-inline">$P_{\text{fa}} = e^{-\eta} = 10^{-6}$</span>，归一化功率门限固定在 <span class="math-inline">$\eta = 6\ln 10 \approx 13.8155$</span>。微弱目标经相参积累后恰卡在门限边缘，阶跃判决 <span class="math-inline">$\mathbb{I}(T \ge \eta)$</span> 毫无缓冲：单跑与凑批引起的 <span class="math-inline">$10^{-4}$</span> 归约漂移足以令统计量在 <code>13.8156</code> 与 <code>13.8154</code> 间跳变，直接翻转检出结论。</li>
 </ol></div>
       </section>
       
       <section id="sec-6" class="section-card sec-question">
-        <h2>【老司机排障清单 & 30 秒思考题】</h2>
-        <div class="section-body"><p><strong>工程排查动作</strong>：
+        <h2><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></h2>
+        <div class="section-body lang-en"><p><strong>Engineering Checklist</strong>:
+1. <strong>Run-to-run jitter</strong>: Repeated runs with fixed seeds differ by <span class="math-inline">$10^{-6}\sim 10^{-4}$</span> → indicates <code>atomicAdd</code> contention → enable deterministic operator mode and configure a deterministic cuBLAS workspace.
+2. <strong>Batch-size flickering</strong>: Borderline detections differ between <code>Batch=1</code> and <code>Batch=8</code> → indicates dynamic tiling reorder → lock the exact same inference <code>Batch Size</code> during validation and deployment.
+3. <strong>Long-reduction drift</strong>: Long accumulations or <span class="math-inline">$\hat{\mathbf{R}}^{-1}$</span> drift → indicates low-precision absorption (forbid <code>-ffast-math</code>) → promote accumulation and inversion to <code>FP64</code>, or use pairwise tree reduction / Kahan compensation.</p>
+<p><strong>Reflection Question</strong>:</p>
+<blockquote>
+<p>After using tree reduction to suppress summation error, consider applying a <span class="math-inline">$3\times 3$</span> mean filter (<span class="math-inline">$9$</span> cells total) to a radar spatial power map: the center cell holds <span class="math-inline">$1$</span> strong point target (linear power <span class="math-inline">$P_1 = 10^6$</span>, i.e., <span class="math-inline">$10\log_{10}P_1 = 60\text{ dB}$</span>), and the surrounding <span class="math-inline">$8$</span> cells are thermal noise floor (<span class="math-inline">$P_2\dots P_9 = 1$</span>, i.e., <span class="math-inline">$0\text{ dB}$</span>). If the <span class="math-inline">$3\times 3$</span> arithmetic mean is computed in the linear power domain first and then converted back to <span class="math-inline">$\text{dB}$</span> (hint: <span class="math-inline">$\log_{10}3 \approx 0.477$</span>), what is the result in <span class="math-inline">$\text{dB}$</span>? If the <span class="math-inline">$\text{dB}$</span> map is passed directly into <code>AvgPool2d(3)</code>, what value in <span class="math-inline">$\text{dB}$</span> does the output drop to? (Answer in the next lecture.)</p>
+</blockquote></div>
+        <div class="section-body lang-zh"><p><strong>工程排查动作</strong>：
 1. <strong>查连跑抖动</strong>：锁死种子连跑仍有 <span class="math-inline">$10^{-6}\sim 10^{-4}$</span> 差异 → 命中 <code>atomicAdd</code> 抢占归约 → 开启确定性算子模式并设 cuBLAS 确定性工作区。
 2. <strong>查凑批闪烁</strong>：<code>Batch=1</code> 与 <code>Batch=8</code> 下临界点迹不一致 → 命中动态分块归约树重排 → 验收与实装强制锁死同一推理 <code>Batch Size</code>。
 3. <strong>查长归约失真</strong>：超长累加或 <span class="math-inline">$\hat{\mathbf{R}}^{-1}$</span> 漂移 → 命中低精度吃数（禁 <code>-ffast-math</code>） → 累加与求逆升 <code>FP64</code> 或用成对树归约 / Kahan 补偿。</p>
-<p><strong>本期 30 秒思考题</strong>：</p>
+<p><strong>本讲思考题</strong>：</p>
 <blockquote>
-<p>用树归约消除求和误差后，你对一幅雷达空间功率图做 <span class="math-inline">$3\times 3$</span> 均值滤波（共 <span class="math-inline">$9$</span> 单元）：中心为 <span class="math-inline">$1$</span> 个强点目标（线性功率 <span class="math-inline">$P_1 = 10^6$</span>，即功率分贝 <span class="math-inline">$10\log_{10}P_1 = 60\text{ dB}$</span>），周围 <span class="math-inline">$8$</span> 个单元均为热底噪（<span class="math-inline">$P_2\dots P_9 = 1$</span>，即 <span class="math-inline">$0\text{ dB}$</span>）。若先在线性功率域求 <span class="math-inline">$3\times 3$</span> 算术平均再转回 <span class="math-inline">$\text{dB}$</span>（提示：<span class="math-inline">$\log_{10}3 \approx 0.477$</span>），是多少 <span class="math-inline">$\text{dB}$</span>？若直接把 <span class="math-inline">$\text{dB}$</span> 图送进 <code>AvgPool2d(3)</code> 求算术平均，结果会跌到多少 <span class="math-inline">$\text{dB}$</span>？（答案下期揭晓！）</p>
+<p>用树归约消除求和误差后，对一幅雷达空间功率图做 <span class="math-inline">$3\times 3$</span> 均值滤波（共 <span class="math-inline">$9$</span> 单元）：中心为 <span class="math-inline">$1$</span> 个强点目标（线性功率 <span class="math-inline">$P_1 = 10^6$</span>，即功率分贝 <span class="math-inline">$10\log_{10}P_1 = 60\text{ dB}$</span>），周围 <span class="math-inline">$8$</span> 个单元均为热底噪（<span class="math-inline">$P_2\dots P_9 = 1$</span>，即 <span class="math-inline">$0\text{ dB}$</span>）。若先在线性功率域求 <span class="math-inline">$3\times 3$</span> 算术平均再转回 <span class="math-inline">$\text{dB}$</span>（提示：<span class="math-inline">$\log_{10}3 \approx 0.477$</span>），是多少 <span class="math-inline">$\text{dB}$</span>？若直接把 <span class="math-inline">$\text{dB}$</span> 图送进 <code>AvgPool2d(3)</code> 求算术平均，结果会跌到多少 <span class="math-inline">$\text{dB}$</span>？（解析见下一讲。）</p>
 </blockquote></div>
       </section>
       
@@ -359,10 +426,10 @@ $$</div>
 
       <div class="pager">
         <div>
-          <a href="../L05/pc.html">← 上一讲 (L05)</a>
+          <a href="../L05/pc.html"><span class="lang-en">← Previous (L05)</span><span class="lang-zh">← 上一讲 (L05)</span></a>
         </div>
         <div>
-          <a href="../L07/pc.html">下一讲 (L07) →</a>
+          <a href="../L07/pc.html"><span class="lang-en">Next (L07) →</span><span class="lang-zh">下一讲 (L07) →</span></a>
         </div>
       </div>
     </div>
@@ -392,8 +459,9 @@ $$</div>
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -402,17 +470,20 @@ $$</div>
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -429,22 +500,25 @@ $$</div>
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>L11｜高斯假设的破产：乘性散斑与重尾海杂波如何击穿标准线性卷积？ - 手机精读版</title>
+  <title>L11 | Failure of the Gaussian Assumption: How Multiplicative Speckle and Heavy-Tailed Sea Clutter Break Standard Linear Convolution - Mobile Edition</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
     })();
@@ -169,6 +174,8 @@
       padding: 8px 14px;
       border-radius: 10px;
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
@@ -176,33 +183,69 @@
 
   <header class="header">
     <div class="header-top">
-      <span>第 11 / 45 讲 · 12 分钟</span>
+      <span><span class="lang-en">L11 / 45 · 12 min</span><span class="lang-zh">第 11 / 45 讲 · 12 分钟</span></span>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <a href="pc.html">💻 电脑版</a>
-        <a href="../supplements.html">🔍 子刊</a>
-        <a href="../index.html">🏫 首页</a>
-        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <a href="../supplements.html"><span class="lang-en">Notes</span><span class="lang-zh">子刊</span></a>
+        <a href="../index.html"><span class="lang-en">Hub</span><span class="lang-zh">首页</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
-    <h1>第 11 讲：高斯假设的破产：乘性散斑与重尾海杂波如何击穿标准线性卷积？</h1>
-    <div style="font-size:13px;color:#e0e7ff;">模块二：物理世界与张量表征：电磁信号统计、复数相位与流形错配</div>
+    <h1 class="lang-en">Lecture 11: Failure of the Gaussian Assumption: How Multiplicative Speckle and Heavy-Tailed Sea Clutter Break Standard Linear Convolution</h1>
+    <h1 class="lang-zh">第 11 讲：高斯假设的破产：乘性散斑与重尾海杂波如何击穿标准线性卷积？</h1>
+    <div style="font-size:13px;color:#e0e7ff;"><span class="lang-en">Module 2: Physical World & Tensor Representation: EM Signal Statistics, Complex Phase & Manifold Mismatch</span><span class="lang-zh">模块二：物理世界与张量表征：电磁信号统计、复数相位与流形错配</span></div>
   </header>
 
   <main class="container">
     
     <section class="card ">
-      <h2>【上期回扣 · 30 秒揭秘】</h2>
-      <div><p>全帧平均功率仍为 <span class="math-inline">$0.9\times\frac{4}{9} + 0.1\times 6 = \mathbf{1}$</span>（<span class="math-inline">$0\text{ dB}$</span>），均方噪底锚点丝毫未变！但 <span class="math-inline">$10\%$</span> 破碎浪峰区（<span class="math-inline">$\tau_2 = 6$</span>）条件虚警率飙至 <span class="math-inline">$e^{-6\ln 10 / 6} = \mathbf{0.1}$</span>（波谷项 <span class="math-inline">$\approx 0$</span>），全帧虚警率从 <span class="math-inline">$10^{-6}$</span> 暴涨一万倍至 <span class="math-inline">$\mathbf{10^{-2}}$</span>，<span class="math-inline">$1000\times 1000$</span> 帧当场炸出 <strong><span class="math-inline">$\mathbf{10,000}$</span> 个雪花虚警</strong>！即便锁死平均功率，乘性重尾杂波照样能击穿标准线性卷积。</p></div>
+      <h2><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></h2>
+      <div class="lang-en"><p>The frame-averaged clutter power remains <span class="math-inline">$0.9\times\frac{4}{9} + 0.1\times 6 = \mathbf{1}$</span> (<span class="math-inline">$0\text{ dB}$</span>), so the mean-square noise floor anchor is completely unchanged. However, within the <span class="math-inline">$10\%$</span> breaking-wave crest region (<span class="math-inline">$\tau_2 = 6$</span>), the conditional false-alarm probability surges to <span class="math-inline">$e^{-6\ln 10 / 6} = \mathbf{0.1}$</span> (while the trough term is <span class="math-inline">$\approx 0$</span>). Consequently, the frame-wide <span class="math-inline">$P_{\text{fa}}$</span> jumps by four orders of magnitude from <span class="math-inline">$10^{-6}$</span> to <span class="math-inline">$\mathbf{10^{-2}}$</span>, erupting into <strong><span class="math-inline">$\mathbf{10,000}$</span> false alarms</strong> across a <span class="math-inline">$1000\times 1000$</span> frame. Even when mean power is locked, multiplicative heavy-tailed clutter still overwhelms standard linear convolution.</p></div>
+      <div class="lang-zh"><p>全帧平均功率仍为 <span class="math-inline">$0.9\times\frac{4}{9} + 0.1\times 6 = \mathbf{1}$</span>（<span class="math-inline">$0\text{ dB}$</span>），均方噪底锚点丝毫未变！但 <span class="math-inline">$10\%$</span> 破碎浪峰区（<span class="math-inline">$\tau_2 = 6$</span>）条件虚警率飙至 <span class="math-inline">$e^{-6\ln 10 / 6} = \mathbf{0.1}$</span>（波谷项 <span class="math-inline">$\approx 0$</span>），全帧虚警率从 <span class="math-inline">$10^{-6}$</span> 暴涨一万倍至 <span class="math-inline">$\mathbf{10^{-2}}$</span>，<span class="math-inline">$1000\times 1000$</span> 帧当场炸出 <strong><span class="math-inline">$\mathbf{10,000}$</span> 个雪花虚警</strong>！即便锁死平均功率，乘性重尾杂波照样能击穿标准线性卷积。</p></div>
     </section>
     
     <section class="card ">
-      <h2>【案发现场 · 诡异现象】</h2>
-      <div><p>做海面小目标（小艇、浮标、潜望镜）检测时，团队常在合成复高斯杂波（幅度瑞利、功率指数分布）上训练 <code>Conv2d + BN + ReLU</code>，离线在 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 下检出率达 <span class="math-inline">$99\%$</span>。可一跑 4~5 级高海况、低擦地角（<span class="math-inline">$&lt;5^\circ$</span>）高分辨实测海杂波，哪怕前端已用局部均值对齐背景功率，热力图仍全屏炸满高置信度“雪花虚警”！盲目调 <code>Focal Loss</code>、加正则或叠深残差块，虚警刚压住，同信杂比真目标也一并团灭。<strong>真凶不在分类头欠拟合，而在高分辨海杂波早已背叛加性高斯假设：乘性纹理与孤立海尖峰直接击穿了线性卷积的二阶矩防线。</strong></p></div>
+      <h2><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></h2>
+      <div class="lang-en"><p>When building maritime small-target detectors (boats, buoys, periscopes), teams commonly train <code>Conv2d + BN + ReLU</code> on synthetic complex Gaussian clutter (Rayleigh amplitude, exponential power), reaching <span class="math-inline">$99\%$</span> probability of detection offline at <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span>. Yet once deployed on high-resolution real sea clutter at sea state 4 to 5 and low grazing angles (<span class="math-inline">$&lt;5^\circ$</span>), heatmaps erupt with high-confidence speckle-like false alarms even after local mean power alignment. Tuning <code>Focal Loss</code>, adding regularization, or stacking deeper residual blocks suppresses false alarms only by wiping out real targets at comparable signal-to-clutter ratios (SCR). <strong>The root cause lies outside classifier underfitting: high-resolution sea clutter violates the additive Gaussian assumption, and multiplicative texture plus isolated sea spikes penetrate the second-moment defense of linear convolution.</strong></p></div>
+      <div class="lang-zh"><p>做海面小目标（小艇、浮标、潜望镜）检测时，团队常在合成复高斯杂波（幅度瑞利、功率指数分布）上训练 <code>Conv2d + BN + ReLU</code>，离线在 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 下检出率达 <span class="math-inline">$99\%$</span>。可一跑 4~5 级高海况、低擦地角（<span class="math-inline">$&lt;5^\circ$</span>）高分辨实测海杂波，哪怕前端已用局部均值对齐背景功率，热力图仍全屏炸满高置信度“雪花虚警”！盲目调 <code>Focal Loss</code>、加正则或叠深残差块，虚警刚压住，同信杂比真目标也一并团灭。<strong>真凶不在分类头欠拟合，而在高分辨海杂波早已背叛加性高斯假设：乘性纹理与孤立海尖峰直接击穿了线性卷积的二阶矩防线。</strong></p></div>
     </section>
     
     <section class="card ">
-      <h2>【白板拆解 · 第一性原理】</h2>
-      <div><p>先钉死分贝量纲：复回波幅度 <span class="math-inline">$A = |z|$</span>、功率 <span class="math-inline">$P = |z|^2 = A^2$</span>，相对平均杂波功率 <span class="math-inline">$\mu = \mathbb{E}[P]$</span> 的信杂比按<strong>线性功率比</strong>计为 <span class="math-inline">$10\log_{10}(P/\mu)$</span>，等价于<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}(A/\sqrt{\mu})$</span>。标准卷积默认噪声“加性、同方差、轻尾高斯”，高分辨海杂波却从根上推翻这三条公理：</p>
+      <h2><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></h2>
+      <div class="lang-en"><p>First fix the decibel convention: for complex echo magnitude <span class="math-inline">$A = |z|$</span> and power <span class="math-inline">$P = |z|^2 = A^2$</span>, SCR relative to mean clutter power <span class="math-inline">$\mu = \mathbb{E}[P]$</span> is the <strong>linear power ratio</strong> <span class="math-inline">$10\log_{10}(P/\mu)$</span>, equivalently the <strong>linear amplitude ratio</strong> <span class="math-inline">$20\log_{10}(A/\sqrt{\mu})$</span>. Standard convolution implicitly assumes additive, homoscedastic, light-tailed Gaussian noise, whereas high-resolution sea clutter invalidates all three axioms:</p>
+<ol>
+<li>
+<p><strong>Central Limit Theorem Breakdown and Compound-Gaussian Model (SIRV)</strong>
+   In low-resolution cells containing a huge number of independent micro-scatterers, the <strong>[Strict Theorem] Central Limit Theorem</strong> yields <span class="math-inline">$z \sim \mathcal{CN}(0, \mu)$</span> with light-tailed exponential power decay <span class="math-inline">$e^{-\gamma/\mu}$</span>. At meter-scale resolution and low grazing angles, each cell holds far fewer scatterers under long-wave shadowing and crest breaking. Under the <strong>[Compound-Gaussian Spherically Invariant Random Vector (SIRV) Model with Two-Scale Separation]</strong>, an <span class="math-inline">$L$</span>-dimensional local complex echo vector is written as:
+   <div class="math-block">$$
+\mathbf{z} = \sqrt{\tau}\,\mathbf{g}, \qquad \mathbf{g} \sim \mathcal{CN}(\mathbf{0},\; \mathbf{M})
+$$</div>
+   Here <span class="math-inline">$\mathbf{g}$</span> (<span class="math-inline">$[\mathbf{M}]_{ii}=1$</span>) is the millisecond-decorrelating <strong>fast-varying speckle</strong>, and <span class="math-inline">$\tau &gt; 0$</span> is the second- and ten-meter-scale <strong>slow-varying power texture</strong>, producing a <strong>multiplicative random modulation</strong>.</p>
+</li>
+<li>
+<p><strong>Moment Explosion of Heavy-Tailed K-Distribution and Linear Scale Penetration</strong>
+   Let texture follow <span class="math-inline">$\tau \sim \operatorname{Gamma}(\nu,\; \nu/\mu)$</span> (mean <span class="math-inline">$\mu$</span>; smaller shape parameter <span class="math-inline">$\nu &gt; 0$</span> indicates rougher seas). By the <strong>[Strict Theorem] Compound Gamma-Gaussian Integral and Moment Identity</strong>, amplitude <span class="math-inline">$|z|$</span> follows the <strong>K-distribution</strong>, whose normalized second power moment and complementary CDF are:
+   <div class="math-block">$$
+\frac{\mathbb{E}[P^2]}{(\mathbb{E}[P])^2} = 2\!\left(1 + \frac{1}{\nu}\right), \qquad \mathbb{P}(P &gt; \gamma) = \frac{2}{\Gamma(\nu)}\!\left(\frac{\nu\gamma}{\mu}\right)^{\nu/2} K_\nu\!\left(2\sqrt{\frac{\nu\gamma}{\mu}}\right)
+$$</div>
+   Compared with Rayleigh clutter (<span class="math-inline">$\nu\to\infty$</span>, moment ratio <span class="math-inline">$2$</span>), setting <span class="math-inline">$\nu=0.5$</span> triples the moment ratio to <span class="math-inline">$6$</span>, and the tail becomes <strong>sub-exponential and heavy</strong> via the modified Bessel function <span class="math-inline">$K_\nu$</span> (also commonly approximated by an <strong>[Engineering Heuristic]</strong> <code>Weibull</code> fit with <span class="math-inline">$\beta &lt; 1$</span>). Applying any linear convolution kernel <span class="math-inline">$\mathbf{w}$</span> over a local window gives:
+   <div class="math-block">$$
+y = \mathbf{w}^H \mathbf{z} = \sqrt{\tau}\,\big(\mathbf{w}^H \mathbf{g}\big)
+$$</div>
+   Across a <span class="math-inline">$3\times 3$</span> kernel, slow texture <span class="math-inline">$\tau$</span> is nearly constant, so <strong>spatial linear weighting cannot cancel the multiplicative factor <span class="math-inline">$\sqrt{\tau}$</span></strong>. It passes straight through the kernel, leaving <span class="math-inline">$|y|^2$</span> with the same heavy-tailed shape <span class="math-inline">$\nu$</span>; fixed bias <span class="math-inline">$b$</span> and frozen <code>BN</code> variance learned on Rayleigh data (<span class="math-inline">$\tau\equiv 1$</span>) trigger widespread false alarms on wave crests (<span class="math-inline">$\tau \gg 1$</span>).</p>
+</li>
+<li>
+<p><strong>Two Principled Decoupling Mechanisms: Log Homomorphic Stabilization vs Whitened Spherical Projection</strong>
+   - <strong>Noncoherent power domain (homomorphic decoupling)</strong>: Recalling Lecture 7, the logarithm turns multiplication into addition: <span class="math-inline">$\ln P = \ln\tau + \ln|g|^2$</span>. By the <strong>[Strict Theorem] Log-Moment Property of the Standard Exponential Distribution</strong>, <span class="math-inline">$\ln|g|^2$</span> has constant mean <span class="math-inline">$-\gamma_{\text{Euler}} \approx -0.5772$</span> and <strong>constant variance <span class="math-inline">$\pi^2/6 \approx 1.6449$</span> (independent of <span class="math-inline">$\tau$</span>)</strong>; subtracting locally estimated slow <span class="math-inline">$\ln\tau$</span> stabilizes variance.
+   - <strong>Coherent complex-vector domain (texture cancellation)</strong>: Under the <strong>[Strict Corollary of SIRV Detection with Locally Constant <span class="math-inline">$\tau$</span> and Known <span class="math-inline">$\mathbf{M}$</span>]</strong>, the Normalized Matched Filter (<code>NMF</code>) statistic is:
+     <div class="math-block">$$
+T(\mathbf{z}) = \frac{|\mathbf{s}^H \mathbf{M}^{-1}\mathbf{z}|^2}{(\mathbf{s}^H \mathbf{M}^{-1}\mathbf{s})(\mathbf{z}^H \mathbf{M}^{-1}\mathbf{z})} \in [0, 1]
+$$</div>
+     The random texture <span class="math-inline">$\tau$</span> <strong>cancels exactly</strong> between numerator and denominator (<span class="math-inline">$T(\sqrt{\tau}\mathbf{g}) \equiv T(\mathbf{g})$</span>), measuring only the squared cosine angle on the whitened complex hypersphere and ensuring strict CFAR across arbitrary heavy-tailed textures.</p>
+</li>
+</ol></div>
+      <div class="lang-zh"><p>先钉死分贝量纲：复回波幅度 <span class="math-inline">$A = |z|$</span>、功率 <span class="math-inline">$P = |z|^2 = A^2$</span>，相对平均杂波功率 <span class="math-inline">$\mu = \mathbb{E}[P]$</span> 的信杂比按<strong>线性功率比</strong>计为 <span class="math-inline">$10\log_{10}(P/\mu)$</span>，等价于<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}(A/\sqrt{\mu})$</span>。标准卷积默认噪声“加性、同方差、轻尾高斯”，高分辨海杂波却从根上推翻这三条公理：</p>
 <ol>
 <li>
 <p><strong>中心极限定理失效与复合高斯乘性模型（SIRV）</strong>
@@ -237,8 +280,21 @@ $$</div>
     </section>
     
     <section class="card sandpit">
-      <h2>【纸笔验算 · 极简微缩沙盘】</h2>
-      <div><p>用两套正向与反向双向闭合的心算算例，定量算清重尾虚警爆炸与超球面投影约消慢变纹理的微观物理账本：</p>
+      <h2><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></h2>
+      <div class="lang-en"><p>Two bidirectional, self-verifying back-of-the-envelope examples quantify both the heavy-tail false-alarm explosion and exact texture cancellation via spherical projection:</p>
+<ol>
+<li><strong>Example 1 (Same <span class="math-inline">$0\text{ dB}$</span> mean power, <span class="math-inline">$\nu=0.5$</span> heavy tail exceeds threshold by <span class="math-inline">$5213\times$</span>)</strong>:
+   Set mean clutter power <span class="math-inline">$\mu = 1$</span> (<span class="math-inline">$0\text{ dB}$</span>). Rayleigh clutter locks <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> at power threshold <span class="math-inline">$\gamma_0 = 6\ln 10 \approx \mathbf{13.82}$</span> (<span class="math-inline">$\mathbf{+11.40\text{ dB}}$</span>). Switching to a rough-sea K-distribution with <span class="math-inline">$\nu = 0.5$</span> and applying <span class="math-inline">$K_{1/2}(x) = \sqrt{\frac{\pi}{2x}}e^{-x}$</span> and <span class="math-inline">$\Gamma(1/2)=\sqrt{\pi}$</span> reduces the tail to closed form <span class="math-inline">$\mathbb{P}(P&gt;\gamma) = e^{-\sqrt{2\gamma}}$</span> (reverse integral check: <span class="math-inline">$\int_0^\infty e^{-\sqrt{2\gamma}}\,d\gamma = 1 = \mu$</span>, second moment <span class="math-inline">$\mathbb{E}[P^2]=6$</span>). Reusing the Rayleigh threshold <span class="math-inline">$\gamma_0 = 13.82$</span> raises <span class="math-inline">$P_{\text{fa}}$</span> to <span class="math-inline">$e^{-\sqrt{12\ln 10}} \approx e^{-5.2565} \approx \mathbf{5.21\times 10^{-3}}$</span> (a <strong><span class="math-inline">$5213\times$</span> surge</strong>). Raising a fixed global threshold back to <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> demands <span class="math-inline">$\gamma_K = 18(\ln 10)^2 \approx \mathbf{95.43}$</span> (<span class="math-inline">$\mathbf{+19.80\text{ dB}}$</span>), forfeiting <strong><span class="math-inline">$8.39\text{ dB}$</span></strong> of weak-target sensitivity.</li>
+<li><strong>Example 2 (Two-pulse slice <span class="math-inline">$\mathbf{z}\in\mathbb{C}^2$</span>: linear kernel blindness vs spherical projection)</strong>:
+   Take white speckle covariance <span class="math-inline">$\mathbf{M}=I_2$</span>, coherent target steering vector <span class="math-inline">$\mathbf{s}=[1, 1]^T$</span>, normalized linear kernel <span class="math-inline">$\mathbf{w} = \frac{1}{\sqrt{2}}[1, 1]^T$</span>, and fixed bias <code>b = 4</code> (output power threshold <span class="math-inline">$16$</span>). Compare a <span class="math-inline">$+12.04\text{ dB}$</span> coherent weak target <span class="math-inline">$\mathbf{z}_{\text{tgt}} = [4, 4]^T$</span> (per-sample power <span class="math-inline">$16$</span>) against a transient sea spike modulated by wave-crest texture <span class="math-inline">$\tau=16$</span>, <span class="math-inline">$\mathbf{z}_{\text{spike}} = \sqrt{16}\,[2, 0]^T = [8, 0]^T$</span> (peak power <span class="math-inline">$64$</span>, <span class="math-inline">$+18.06\text{ dB}$</span>):
+   - <strong>Standard <code>Conv + ReLU(|w^H z| - 4)</code></strong>: Both yield the identical inner-product magnitude <span class="math-inline">$\frac{4+4}{\sqrt{2}} = \frac{8+0}{\sqrt{2}} = 4\sqrt{2} \approx \mathbf{5.66}$</span> (output power <strong><span class="math-inline">$32$</span></strong>), so <code>ReLU</code> emits <strong><span class="math-inline">$+1.66$</span></strong> for both. The linear kernel is completely blind to the difference.
+   - <strong>Spherical projection <span class="math-inline">$T(\mathbf{z}) = \frac{|\mathbf{w}^H\mathbf{z}|^2}{\|\mathbf{z}\|_2^2}$</span></strong>: The true target scores <span class="math-inline">$32/32 = \mathbf{1.00}$</span> (<span class="math-inline">$0^\circ$</span> angle), while the spike is divided by its own energy <span class="math-inline">$\|\mathbf{z}\|_2^2 = 64$</span> down to <span class="math-inline">$32/64 = \mathbf{0.50}$</span> (reverse check <span class="math-inline">$\cos^2 45^\circ = 0.50$</span>, independent of <span class="math-inline">$\tau$</span>). A directional threshold of <span class="math-inline">$0.85$</span> keeps the target losslessly and rejects the spike.</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">[Example 1: Tail Divergence at mu=1 (0 dB)]             [Example 2: z_tgt=[4,4]^T vs spike z_spike=sqrt(16)*[2,0]^T=[8,0]^T]
+ Rayleigh P&gt;gamma: exp(-gamma)     --gamma=13.82--&gt; Pfa=1.00e-6   Path A Linear ReLU(|w^H z|-4): +1.66 vs +1.66 (identical, blind)
+ K(nu=0.5):        exp(-sqrt(2g))  --gamma=13.82--&gt; Pfa=5.21e-3   Path B Spherical |w^H z|^2/||z||^2: 1.00 vs 0.50 (cancels tau)
+   └─ Fixed threshold for Pfa=1e-6 needs gamma=95.43 (+19.80 dB, -8.39 dB loss)</code></pre></p></div>
+      <div class="lang-zh"><p>用两套正向与反向双向闭合的心算算例，定量算清重尾虚警爆炸与超球面投影约消慢变纹理的微观物理账本：</p>
 <ol>
 <li><strong>沙盘一（同为 <span class="math-inline">$0\text{ dB}$</span> 平均功率，<span class="math-inline">$\nu=0.5$</span> 重尾击穿门限 <span class="math-inline">$5213$</span> 倍）</strong>：
    设平均杂波功率 <span class="math-inline">$\mu = 1$</span>（<span class="math-inline">$0\text{ dB}$</span>）。瑞利杂波锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 需功率门限 <span class="math-inline">$\gamma_0 = 6\ln 10 \approx \mathbf{13.82}$</span>（<span class="math-inline">$\mathbf{+11.40\text{ dB}}$</span>）。换成 <span class="math-inline">$\nu = 0.5$</span> 的高海况 K 分布，代入精确恒等式 <span class="math-inline">$K_{1/2}(x) = \sqrt{\frac{\pi}{2x}}e^{-x}$</span> 与 <span class="math-inline">$\Gamma(1/2)=\sqrt{\pi}$</span>，尾部严格化简为初等闭式 <span class="math-inline">$\mathbb{P}(P&gt;\gamma) = e^{-\sqrt{2\gamma}}$</span>（反向积分核验：<span class="math-inline">$\int_0^\infty e^{-\sqrt{2\gamma}}\,d\gamma = 1 = \mu$</span>，二阶功率矩 <span class="math-inline">$\mathbb{E}[P^2]=6$</span> 严格闭合）。若沿用瑞利门限 <span class="math-inline">$\gamma_0 = 13.82$</span>，实测虚警率飙至 <span class="math-inline">$e^{-\sqrt{12\ln 10}} \approx e^{-5.2565} \approx \mathbf{5.21\times 10^{-3}}$</span>（暴涨 <strong><span class="math-inline">$5213$</span> 倍</strong>）；若硬抬固定全局门限压回 <span class="math-inline">$10^{-6}$</span> 则需 <span class="math-inline">$\gamma_K = 18(\ln 10)^2 \approx \mathbf{95.43}$</span>（<span class="math-inline">$\mathbf{+19.80\text{ dB}}$</span>），白白损失 <strong><span class="math-inline">$8.39\text{ dB}$</span></strong> 弱目标检测灵敏度！</li>
@@ -254,8 +310,16 @@ $$</div>
     </section>
     
     <section class="card radar">
-      <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
-      <div><p>为何视觉网络默认加性高斯噪声与 <code>Conv + BN + ReLU</code> 稳如磐石，一遇高分辨海杂波就崩盘？</p>
+      <h2><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></h2>
+      <div class="lang-en"><p>Why do additive Gaussian noise assumptions and <code>Conv + BN + ReLU</code> work robustly in computer vision yet collapse under high-resolution sea clutter?</p>
+<ol>
+<li><strong>Natural Images: High Photon Count, Light Tails, and Multi-Pixel Topology</strong>
+   Under normal exposure, a single <code>CMOS</code> pixel integrates <span class="math-inline">$10^3\sim 10^4$</span> <strong>incoherent photons</strong> without the <span class="math-inline">$20\text{ dB}$</span> multiplicative speckle scintillation caused by coherent interference; Poisson shot noise converges rapidly to a light-tailed Gaussian (excess kurtosis <span class="math-inline">$\approx 0$</span>). One <span class="math-inline">$3\times 3$</span> box filter reduces noise variance by <span class="math-inline">$9\times$</span>, pushing <span class="math-inline">$5\sigma$</span> outlier probability down to <span class="math-inline">$\sim 3\times 10^{-7}$</span>. Moreover, visual objects span tens to hundreds of pixels with rich contour topology, preventing confusion with isolated pixel glitches.</li>
+<li><strong>High-Resolution Radar: Resolution Penalty and Sea-Spike Morphological Isomorphism</strong>
+   - <strong>Wider bandwidth breaks the Gaussian limit faster</strong>: Expanding bandwidth from <span class="math-inline">$5\text{ MHz}$</span> to <span class="math-inline">$300\text{ MHz}$</span> (range bin shrinking from <span class="math-inline">$30\text{ m}$</span> to <span class="math-inline">$0.5\text{ m}$</span>) reduces cell area by <span class="math-inline">$60\times$</span>. Individual breaking-wave plumes dominate single cells, dragging the K-distribution shape parameter from <span class="math-inline">$\nu &gt; 10$</span> down to <span class="math-inline">$\nu \in [0.1, 0.5]$</span> and spawning <strong>sea spikes</strong> <span class="math-inline">$+15\sim +25\text{ dB}$</span> above the mean background.
+   - <strong>Single-frame spatial isomorphism</strong>: Distant small boats also occupy only <span class="math-inline">$1\sim 2$</span> cells, so their single-frame magnitude profiles match the system impulse response just like isolated sea spikes. Single-frame spatial <code>Conv2d</code> cannot separate them statistically; resolution requires combining <strong>log-homomorphic or spherical-projection texture cancellation</strong>, <strong>slow-time multi-pulse Doppler spectral width</strong>, and <strong>multi-frame kinematic track lifetime</strong>.</li>
+</ol></div>
+      <div class="lang-zh"><p>为何视觉网络默认加性高斯噪声与 <code>Conv + BN + ReLU</code> 稳如磐石，一遇高分辨海杂波就崩盘？</p>
 <ol>
 <li><strong>自然图像的“万级非相参光子积分 + 加性轻尾 + 多像素拓扑”壁垒</strong>：
    常规曝光下 <code>CMOS</code> 单像素汇集 <span class="math-inline">$10^3\sim 10^4$</span> 个<strong>非相参光子</strong>，无相参干涉引发的 <span class="math-inline">$20\text{ dB}$</span> 乘性散斑闪烁，泊松散粒噪声极快收敛于轻尾高斯（超额峰度 <span class="math-inline">$\approx 0$</span>）。一次 <span class="math-inline">$3\times 3$</span> 均值卷积即令加性噪声方差降 <span class="math-inline">$9$</span> 倍，超 <span class="math-inline">$5\sigma$</span> 孤立噪点概率仅 <span class="math-inline">$\sim 3\times 10^{-7}$</span>；且视觉目标横跨数十至数百像素、具丰富轮廓拓扑，绝不会与单像素毛刺混淆。</li>
@@ -266,14 +330,22 @@ $$</div>
     </section>
     
     <section class="card ">
-      <h2>【老司机排障清单 & 30 秒思考题】</h2>
-      <div><p><strong>工程排查动作</strong>：
+      <h2><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></h2>
+      <div class="lang-en"><p><strong>Engineering Troubleshooting Checklist</strong>:
+1. <strong>False-alarm surge in high sea states</strong>: Inspect the semi-log clutter power <code>CCDF</code> and moment ratio <span class="math-inline">$\widehat{\mathbb{E}[P^2]}/(\widehat{\mathbb{E}[P]})^2$</span> -&gt; upward-curving tail and moment ratio <span class="math-inline">$\gg 2$</span> -&gt; inject <code>K / compound-Gaussian</code> heavy-tailed clutter during training and add texture normalization.
+2. <strong><code>BN</code> / fixed-bias collapse across sea states</strong>: First-layer activation rate jumps <span class="math-inline">$10\times$</span> in rough seas -&gt; frozen variance broken by <span class="math-inline">$\tau$</span> -&gt; move power branches to log domain with local mean centering (constant speckle variance <span class="math-inline">$\pi^2/6$</span>) and complex branches to whitened spherical projection.
+3. <strong>Weak-target dropout when suppressing spikes</strong>: Recall collapses whenever spatial false alarms are suppressed -&gt; single-frame spatial morphology is inseparable -&gt; elevate inputs to slow-time multi-pulse <code>I/Q</code> or multi-frame sequences.</p>
+<p><strong>Review Exercise</strong>:</p>
+<blockquote>
+<p>After widening bandwidth to <span class="math-inline">$B$</span>, ideal rectangular-spectrum pulse compression oversampled at <span class="math-inline">$\Delta\tau = \frac{1}{2B}$</span> outputs the range magnitude profile <span class="math-inline">$|h(\tau)| = \left|\frac{\sin(\pi B\tau)}{\pi B\tau}\right|$</span>. When training a <code>1×3</code> detection kernel, only the peak bin <span class="math-inline">$k=0$</span> is labeled <code>1</code> while bins at and beyond the first null (<span class="math-inline">$|k|\ge 2$</span>) are hard-labeled <code>0</code>. When a strong ship with mainlobe SCR <strong><code>+35 dB</code></strong> enters (threshold <code>+12 dB</code>), why are two high-confidence false targets consistently reported <strong><code>3</code> bins</strong> left and right of center (<span class="math-inline">$\tau = \pm\frac{3}{2B}$</span>), and what is their SCR in <code>dB</code>? (Answer in the next lecture.)</p>
+</blockquote></div>
+      <div class="lang-zh"><p><strong>工程排查动作</strong>：
 1. <strong>高海况虚警暴增</strong>：查杂波功率 <code>CCDF</code> 半对数图与矩比 <span class="math-inline">$\widehat{\mathbb{E}[P^2]}/(\widehat{\mathbb{E}[P]})^2$</span> → 曲线上翘且矩比 <span class="math-inline">$\gg 2$</span> → 注入 <code>K/复合高斯</code> 重尾训练并加纹理归一化。
 2. <strong><code>BN</code>/固定偏置跨海况雪崩</strong>：高海况首层激活率飙十倍 → 冻结方差被 <span class="math-inline">$\tau$</span> 击穿 → 功率转对数做局部均值中心化（散斑方差恒 <span class="math-inline">$\pi^2/6$</span>），复支路改白化球投影。
 3. <strong>压尖峰致弱目标漏检</strong>：单帧空域压虚警时召回跳水 → 单帧形态同构不可分 → 升维输入慢时间多脉冲 <code>I/Q</code> 或多帧序列解耦。</p>
-<p><strong>本期 30 秒思考题</strong>：</p>
+<p><strong>课后思考题</strong>：</p>
 <blockquote>
-<p>扩宽带宽至 <span class="math-inline">$B$</span> 后，理想矩形频谱脉压按 <span class="math-inline">$\Delta\tau = \frac{1}{2B}$</span> 过采样输出距离幅度剖面 <span class="math-inline">$|h(\tau)| = \left|\frac{\sin(\pi B\tau)}{\pi B\tau}\right|$</span>。训练 <code>1×3</code> 检测核时仅峰值格 <span class="math-inline">$k=0$</span> 标 <code>1</code>，第一零点及以外（<span class="math-inline">$|k|\ge 2$</span>）硬标 <code>0</code>。当闯入主瓣信杂比 <strong><code>+35 dB</code></strong> 的强船（门限 <code>+12 dB</code>）时，距中心左右各 <strong><code>3</code> 格</strong>（<span class="math-inline">$\tau = \pm\frac{3}{2B}$</span>）处为何稳定报出两个高置信度“假目标”，且信杂比达多少 <code>dB</code>？（答案下期揭晓！）</p>
+<p>扩宽带宽至 <span class="math-inline">$B$</span> 后，理想矩形频谱脉压按 <span class="math-inline">$\Delta\tau = \frac{1}{2B}$</span> 过采样输出距离幅度剖面 <span class="math-inline">$|h(\tau)| = \left|\frac{\sin(\pi B\tau)}{\pi B\tau}\right|$</span>。训练 <code>1×3</code> 检测核时仅峰值格 <span class="math-inline">$k=0$</span> 标 <code>1</code>，第一零点及以外（<span class="math-inline">$|k|\ge 2$</span>）硬标 <code>0</code>。当闯入主瓣信杂比 <strong><code>+35 dB</code></strong> 的强船（门限 <code>+12 dB</code>）时，距中心左右各 <strong><code>3</code> 格</strong>（<span class="math-inline">$\tau = \pm\frac{3}{2B}$</span>）处为何稳定报出两个高置信度“假目标”，且信杂比达多少 <code>dB</code>？（答案下讲解析。）</p>
 </blockquote></div>
     </section>
     
@@ -281,8 +353,8 @@ $$</div>
     
 
     <div class="footer-nav">
-      <a href="../L10/mobile.html">← 上一讲</a>
-      <a href="../L12/mobile.html">下一讲 →</a>
+      <a href="../L10/mobile.html"><span class="lang-en">← Previous</span><span class="lang-zh">← 上一讲</span></a>
+      <a href="../L12/mobile.html"><span class="lang-en">Next →</span><span class="lang-zh">下一讲 →</span></a>
     </div>
   </main>
 
@@ -316,8 +388,9 @@ $$</div>
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -326,17 +399,20 @@ $$</div>
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -353,22 +429,25 @@ $$</div>
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

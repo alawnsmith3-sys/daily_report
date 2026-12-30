@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>雷达日报 2026-12-06｜手机竖屏版</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>RadarKernel | 2026-12-06 Mobile Simulation Lab</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
   <script>
@@ -13,429 +13,166 @@
         saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
       } catch (e) {}
       var theme = (saved === 'dark' || saved === 'light') ? saved : (
-        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
-         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
     })();
   </script>
   <link rel="stylesheet" href="../assets/katex/katex.min.css" />
   <style>
     :root {
-      --bg: #f4f6fb;
+      --bg: #f8fafc;
       --card: #ffffff;
       --soft: #f1f5f9;
-      --text: #111827;
-      --muted: #4b5563;
-      --border: #e5e7eb;
-      --accent: #2563eb;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
       --accent-soft: #eff6ff;
-      --warm-soft: #fff7ed;
-      --warm: #c2410c;
-      --warm-border: #fed7aa;
-      --green-soft: #f0fdf4;
+      --warm: #b45309;
+      --warm-soft: #fffbeb;
       --green: #15803d;
-      --header-bg: linear-gradient(135deg, #1d4ed8, #2563eb);
-      --nav-bg: rgba(255, 255, 255, 0.96);
+      --green-soft: #f0fdf4;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
     }
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg: #0c111b;
-      --card: #131a27;
-      --soft: #1b2436;
-      --text: #d8e1ee;
-      --muted: #8c9bb3;
-      --border: #243147;
-      --accent: #6ea8fe;
-      --accent-soft: #16243d;
-      --warm-soft: #2a1d14;
-      --warm: #f09c5a;
-      --warm-border: #5a3822;
-      --green-soft: #12281e;
-      --green: #58c987;
-      --header-bg: linear-gradient(135deg, #111c33, #172747);
-      --nav-bg: rgba(19, 26, 39, 0.94);
+      --bg: #080d17;
+      --card: #111827;
+      --soft: #1a2436;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #243249;
+      --accent: #60a5fa;
+      --accent-soft: #16243f;
+      --warm: #fbbf24;
+      --warm-soft: #261e10;
+      --green: #4ade80;
+      --green-soft: #11261c;
+      --red: #f87171;
+      --red-soft: #2a1518;
     }
     * { box-sizing: border-box; }
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      overflow-x: hidden;
+      padding-bottom: 72px;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      font-size: 17px;
-      line-height: 1.75;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.72;
     }
-    a { color: var(--accent); }
-    .progress-wrap {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 3px;
-      background: transparent;
-      z-index: 60;
-    }
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.1s ease-out;
-    }
+    a { color: var(--accent); text-decoration: none; }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; background: transparent; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); }
     .header {
-      background: var(--header-bg);
+      background: linear-gradient(135deg, #0b132b, #1d4ed8);
       color: #ffffff;
-      padding: 18px 16px 20px;
-      border-bottom: 1px solid var(--border);
+      padding: 16px 16px 18px;
     }
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      opacity: 0.92;
-      margin-bottom: 8px;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .header-top a,
-    .header-top .theme-btn {
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; margin-bottom: 8px; }
+    .header-top a, .theme-btn {
       color: #ffffff;
-      background: rgba(255, 255, 255, 0.18);
-      padding: 4px 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       border-radius: 999px;
-      text-decoration: none;
-      font-size: 12.5px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
-      font-family: inherit;
-      line-height: 1.4;
-      white-space: nowrap;
     }
-    .header h1 {
-      margin: 0 0 6px;
-      font-size: 20px;
-      line-height: 1.4;
-    }
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 14px 12px 92px;
-    }
+    .header h1 { margin: 0; font-size: 19px; line-height: 1.4; }
+    .container { padding: 14px 12px; max-width: 720px; margin: 0 auto; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 16px;
+      border-radius: 14px;
+      padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .card h2 { margin: 0 0 10px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .layer-num {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--soft);
+      color: var(--accent);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .badge {
-      font-size: 12.5px;
-      padding: 2px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .badge-gray {
-      background: var(--soft);
-      color: var(--muted);
-      font-weight: 500;
-    }
-    h2 {
-      font-size: 18px;
-      margin: 0 0 10px;
-      color: var(--text);
-    }
-    .box-blue {
-      background: var(--accent-soft);
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 15.5px;
-    }
-    .box-warm {
-      background: var(--warm-soft);
-      border-left: 4px solid var(--warm);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 15.5px;
-    }
-    .box-green {
-      background: var(--green-soft);
-      border-left: 4px solid var(--green);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 15.5px;
-    }
-    .fig-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      background: var(--card);
-      margin: 12px 0;
-    }
-    [data-theme="dark"] .fig-card { background: var(--soft); }
-    .fig-card img { width: 100%; height: auto; border-radius: 8px; display: block; }
-    [data-theme="dark"] .fig-card img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
-    .fig-cap { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
-    .mermaid-scroll {
-      overflow-x: auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin: 10px 0;
-    }
-    [data-theme="dark"] .mermaid-scroll { background: var(--soft); }
-    .math-scroll {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
-      padding: 14px 12px;
-      margin: 10px 0 6px;
-      font-size: 1.08em;
-      line-height: 1.85;
-    }
-    .math-scroll .katex-display { margin: 0.15em 0; }
-    .scroll-hint {
-      display: none;
-      text-align: center;
-      font-size: 12px;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-    .formula-item {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 12px;
-    }
-    .formula-meaning {
-      background: var(--accent-soft);
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 15px;
-      margin: 8px 0;
-      line-height: 1.65;
-    }
-    .sym-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      margin-top: 8px;
-    }
-    .sym-badge {
-      display: inline-block;
-      background: var(--accent-soft);
-      border-radius: 6px;
       padding: 2px 9px;
-      font-size: 1.04em;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    .sym-desc { font-size: 15px; color: var(--text); line-height: 1.6; }
-    .m-step-card {
-      background: var(--card);
-      border: 1px solid var(--warm-border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin: 8px 0;
-      font-size: 15.5px;
-      line-height: 1.75;
-    }
-    .m-step-tag {
-      display: inline-block;
-      background: var(--warm);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 1px 8px;
       border-radius: 999px;
-      margin-right: 6px;
-    }
-    details.fold-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--card);
-      margin-bottom: 14px;
-      overflow: hidden;
-    }
-    details.fold-card summary {
-      padding: 15px 16px;
-      font-weight: 700;
-      font-size: 16.5px;
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--card);
-      color: var(--text);
-    }
-    details.fold-card summary::after {
-      content: "展开 ▾";
-      font-size: 13px;
-      color: var(--accent);
+      font-size: 12px;
       font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
     }
-    details.fold-card[open] summary::after {
-      content: "收起 ▴";
-    }
-    .fold-body {
-      padding: 4px 16px 16px;
-      border-top: 1px solid var(--border);
-      font-size: 15.5px;
-    }
-    .en-quote {
+    .badge-gray { background: var(--soft); color: var(--muted); }
+    .box-blue { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 15px; }
+    .box-warm { background: var(--warm-soft); border-left: 3px solid var(--warm); border-radius: 8px; padding: 12px; font-size: 15px; }
+    .box-green { background: var(--green-soft); border-left: 3px solid var(--green); border-radius: 8px; padding: 12px; font-size: 15px; }
+    .m-takeaway-item {
       background: var(--soft);
-      padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin: 7px 0;
       font-size: 14.5px;
-      color: var(--muted);
-      margin: 8px 0;
     }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      background: var(--soft);
-      border-radius: 10px;
-      font-size: 15px;
-      margin-top: 10px;
-    }
+    .m-takeaway-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+    .m-demo-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--soft); margin-bottom: 12px; }
+    .m-demo-btn { display: inline-block; margin: 10px 0 8px; padding: 7px 14px; border-radius: 8px; background: var(--accent); color: #ffffff; font-size: 13.5px; font-weight: 600; }
+    iframe.demo-frame { width: 100%; border: 1px solid var(--border); border-radius: 9px; background: #ffffff; }
+    .fig-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 12px; }
+    .fig-card img { width: 100%; height: auto; border-radius: 6px; }
+    .fig-cap { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+    .sim-badge { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 5px; }
+    .m-glossary-card { background: var(--soft); border-radius: 9px; padding: 9px 11px; margin: 7px 0; font-size: 14px; }
+    .m-glossary-cue { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .m-vc-card { border: 1px solid var(--border); border-radius: 10px; padding: 11px; margin: 10px 0; }
+    .m-vc-bad { background: var(--warm-soft); border-radius: 7px; padding: 7px 9px; margin: 5px 0; font-size: 14px; }
+    .m-vc-good { background: var(--green-soft); border-radius: 7px; padding: 7px 9px; margin: 5px 0; font-size: 14px; }
+    .m-vc-gain { background: var(--accent-soft); border-radius: 7px; padding: 7px 9px; font-size: 14px; }
+    .m-step-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: 14.5px; }
+    .m-step-tag { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 6px; }
+    .mermaid-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--soft); margin-top: 10px; }
+    .formula-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 10px 0; }
+    .formula-meaning { font-size: 14px; color: var(--muted); margin: 4px 0 8px; }
+    .math-scroll { overflow-x: auto; padding: 4px 0; }
+    .scroll-hint { display: none; font-size: 12px; color: var(--muted); text-align: center; }
+    .sym-item { display: flex; gap: 8px; border-top: 1px solid var(--border); padding: 6px 0; font-size: 13.5px; }
+    .sym-badge { font-weight: 700; min-width: 68px; }
+    .m-audit-box { border: 1px solid var(--red); background: var(--red-soft); border-radius: 12px; padding: 13px; margin-bottom: 12px; font-size: 14.5px; }
+    .m-audit-badge { display: inline-block; background: var(--red); color: #ffffff; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin-bottom: 6px; }
+    .m-audit-sub { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-top: 8px; font-size: 14px; }
+    details.fold-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    details.fold-card summary { font-weight: 700; cursor: pointer; font-size: 15px; }
+    .en-quote { background: var(--soft); border-radius: 8px; padding: 10px; font-size: 13.5px; color: var(--muted); margin: 8px 0; }
+    .check-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; padding: 10px; border-radius: 10px; background: var(--soft); font-size: 13.5px; }
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--nav-bg);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
-      z-index: 50;
-      font-size: 12.5px;
-    }
-    .bottom-nav a {
-      color: var(--muted);
-      text-decoration: none;
-      text-align: center;
-      padding: 4px 8px;
-      border-radius: 8px;
-    }
-    .bottom-nav a:active { background: var(--accent-soft); color: var(--accent); }
-    .m-takeaway-item {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 15px;
-    }
-    .m-takeaway-label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--accent);
-      display: block;
-      margin-bottom: 3px;
-    }
-    .m-glossary-card {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 8px;
-      font-size: 14.5px;
-    }
-    .m-glossary-cue {
-      margin-top: 5px;
-      font-size: 12.5px;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border-radius: 6px;
-      padding: 2px 8px;
-      display: inline-block;
-    }
-    .m-demo-box {
-      border: 2px solid var(--accent);
-      border-radius: 12px;
-      padding: 12px;
-      margin: 10px 0 14px;
-      background: var(--soft);
-    }
-    .m-demo-btn {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .demo-frame {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 10px;
       background: var(--card);
-      display: block;
-      margin-top: 10px;
-    }
-    .sim-badge {
-      display: inline-block;
-      background: var(--green-soft);
-      color: var(--green);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 1px 8px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 50;
       font-size: 12px;
-      font-weight: 700;
-      margin-right: 6px;
+      text-align: center;
     }
-    .m-vc-card {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      font-size: 15px;
-    }
-    .m-vc-bad {
-      background: var(--warm-soft);
-      border-left: 4px solid var(--warm);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin: 6px 0;
-      font-size: 14.5px;
-    }
-    .m-vc-good {
-      background: var(--green-soft);
-      border-left: 4px solid var(--green);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin: 6px 0;
-      font-size: 14.5px;
-    }
-    .m-vc-gain {
-      background: var(--accent-soft);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 14.5px;
-    }
+    .bottom-nav a { padding: 10px 2px; color: var(--muted); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -443,126 +180,77 @@
 
   <header class="header">
     <div class="header-top">
-      <span>📡 2026-12-06 · 约 14 分钟</span>
+      <span>RadarKernel · 2026-12-06 · <span class="lang-en">~14 min</span><span class="lang-zh">约 14 分钟</span></span>
       <div style="display: flex; gap: 6px; align-items: center;">
-        <a href="../index.html">归档</a>
-        <a href="../kb.html">🔍 知识库</a>
-        <a href="pc.html">💻 电脑版</a>
-        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+        <a href="../index.html"><span class="lang-en">Home</span><span class="lang-zh">官网</span></a>
+        <a href="../radar.html"><span class="lang-en">Archive</span><span class="lang-zh">归档</span></a>
+        <a href="../kb.html"><span class="lang-en">KB</span><span class="lang-zh">知识库</span></a>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
-    <h1>免重训不确定性传播赋能表征校准，联动强干扰抑制、波形规则审计与时空动静分离</h1>
+    <h1 class="lang-en">Training-free uncertainty propagation for representation calibration, paired with interference suppression, rule-grounded waveform auditing, and dynamic-static decoupling</h1>
+    <h1 class="lang-zh">免重训不确定性传播支持表征校准，联动强干扰抑制、波形规则审计与时空动静分离</h1>
   </header>
 
   <main class="container">
     
+    
     <section class="card" id="sec-focus">
       <div class="badges">
-        <span class="badge">深度精讲</span>
-        <span class="badge badge-gray">相关 ★★★</span>
-        <span class="badge badge-gray">重要 ★★★★</span>
+        <span class="badge"><span class="lang-en">Deep Dive</span><span class="lang-zh">深度精讲</span></span>
         
-        <span class="badge badge-gray">概率深度学习表征</span>
         
-        <span class="badge badge-gray">免重训不确定性传播</span>
         
-        <span class="badge badge-gray">Transformer</span>
-        
-        <span class="badge badge-gray">弱目标置信度校准</span>
-        
-        <span class="badge badge-gray">抗杂波虚警抑制</span>
-        
+        <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>3/5</span>
+        <span class="badge badge-gray"><span class="lang-en">Imp </span><span class="lang-zh">重要 </span>4/5</span>
+        <span class="badge badge-gray lang-zh">概率深度学习表征</span><span class="badge badge-gray lang-zh">免重训不确定性传播</span><span class="badge badge-gray lang-zh">Transformer</span><span class="badge badge-gray lang-zh">弱目标置信度校准</span><span class="badge badge-gray lang-zh">抗杂波虚警抑制</span>
+        <span class="badge badge-gray lang-en">Probabilistic Deep Representations</span><span class="badge badge-gray lang-en">Training-Free Uncertainty Propagation</span><span class="badge badge-gray lang-en">Transformer</span><span class="badge badge-gray lang-en">Weak-Target Confidence Calibration</span><span class="badge badge-gray lang-en">Clutter False-Alarm Suppression</span>
       </div>
-      <h2 style="font-size: 20px; line-height: 1.4;">面向生成模型的概率 Transformer：免重训 Token 级不确定性建模与解析传播</h2>
-      <div style="font-size: 13.5px; color: var(--muted); margin-bottom: 12px;">Probabilistic Transformers for Generative Models</div>
-      <div class="box-blue" style="margin-bottom: 14px;">
-        <strong>🎯 为什么读它：</strong>普通深度学习模型（包括 Transformer）有个通病：只输出一个干巴巴的预测得分，哪怕遇上强杂波假峰正在“蒙猜”，也照样打出高分、盲目自信。ProbFormer 不需要重新训练网络，就能给每个位置白捡一个“靠谱程度（不确定度方差）”，帮下游一眼分清谁是真目标、谁是乱跳的假干扰。
-      </div>
+      <h2 class="lang-en" style="font-size: 19px; line-height: 1.4; margin-bottom: 4px;">Probabilistic Transformers for Generative Models</h2>
+      <h2 class="lang-zh" style="font-size: 19px; line-height: 1.4; margin-bottom: 4px;">面向生成模型的概率 Transformer：免重训 Token 级不确定性建模与解析传播</h2>
+      <div class="lang-zh" style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">Probabilistic Transformers for Generative Models</div>
 
-      
-      <h2>⚡ 30 秒先抓重点</h2>
-      <div class="m-takeaway-item">
-        <span class="m-takeaway-label" style="color: var(--warm);">1. 老方法卡在哪</span>
-        <div>普通 Transformer 只吐一个确定性分数，遇到强海杂波或伪影照样打高分，下游根本分不清“真稳”还是“蒙猜”。</div>
-      </div>
-      <div class="m-takeaway-item">
-        <span class="m-takeaway-label">2. 这篇加了什么关键动作</span>
-        <div>冻结原权重不重训，用一阶泰勒误差传递公式沿着原网络顺带算出每个位置（Token）的波动方差 σ²。</div>
-      </div>
-      <div class="m-takeaway-item">
-        <span class="m-takeaway-label">3. 拿到输出后下游怎么用</span>
-        <div>拿到 σ 后，既能用“得分÷σ”压垮抖动假峰（降虚警），又能只对最不稳的 Top-k 区域做二次精检（省算力）。</div>
-      </div>
-      <div class="m-takeaway-item" style="margin-bottom: 12px;">
-        <span class="m-takeaway-label" style="color: var(--green);">4. 直观收益</span>
-        <div>零重训、单次前向，把“真弱目标与强杂波假峰”拉开 2.2 倍分差，精检算力或雷达驻留最高可省 80%+。</div>
+      <h2><span class="layer-num">01</span><span class="lang-en">Executive Summary</span><span class="lang-zh">执行摘要与定性</span></h2>
+      <div class="box-blue" style="margin-bottom: 10px;">
+        <div class="lang-en"><strong>Context: </strong>Standard deterministic Transformers output only a bare scalar score, remaining overconfident even when guessing on strong clutter spikes. ProbFormer attaches a token-level reliability estimate (variance) without retraining, helping downstream stages distinguish stable weak targets from volatile clutter artifacts.</div>
+        <div class="lang-zh"><strong>选题背景：</strong>普通深度学习模型（包括 Transformer）有个通病：只输出一个干巴巴的预测得分，哪怕遇上强杂波假峰正在“蒙猜”，也照样打出高分、盲目自信。ProbFormer 不需要重新训练网络，就能给每个位置白捡一个“靠谱程度（不确定度方差）”，帮下游一眼分清谁是真目标、谁是乱跳的假干扰。</div>
       </div>
       
-
       
-      <h2>🛰️ 零基础补课：先抛开公式：为什么要给神经网络多算一条“方差”？</h2>
-      
-      <p style="margin: 8px 0;">把神经网络想象成一个帮你用手机看图找东西的助手。老模型（确定性 Transformer）每次只给你报一个数字，比如“3 号格子里有目标的可能性是 1.30 分，6 号格子里也是 1.28 分”。看起来 3 号和 6 号差不多可疑对吧？</p>
-      
-      <p style="margin: 8px 0;">但其实两者的底层状态完全不同：6 号是真正的微弱目标，即使背景有一丁点噪声扰动，模型对它的打分依然稳稳落在 1.25~1.31 之间；而 3 号是一块剧烈闪烁的海杂波或图像伪影，只要输入数据稍微晃一下，模型对它的打分就会在 0.4 和 1.9 之间疯狂蹦极。</p>
-      
-      <p style="margin: 8px 0;">ProbFormer 做的事非常直白：它给每个格子多配了一道“抖动体检（方差 σ²）”。前向算完一遍之后，原模型的预测分数一丁点没变，但每个格子旁边多了一个不确定度读数 σ——σ 越大，说明这个位置“一碰就晃、最不可信”。</p>
-      
-      
-      <div class="m-glossary-card">
-        <div style="font-weight: 700;">确定性得分（均值 h）</div>
-        <div>老模型对某个位置给出的表面打分；只看它容易被强杂波的瞬间高分骗过去。</div>
-        <div class="m-glossary-cue">👀 对应下方实验台画布里的蓝色折线高度</div>
-      </div>
-      
-      <div class="m-glossary-card">
-        <div style="font-weight: 700;">不确定度标准差（σ = √方差）</div>
-        <div>输入稍微抖一抖时，这个位置的输出跟着乱跳的幅度；越小越稳，越大越可疑。</div>
-        <div class="m-glossary-cue">👀 对应画布上每个点上下伸出的红/绿竖向误差棒（±σ）</div>
-      </div>
-      
-      <div class="m-glossary-card">
-        <div style="font-weight: 700;">方差校准得分（h / σ）</div>
-        <div>把表面分数除以抖动幅度：分高但不稳的假峰立刻垮掉，稳定弱目标反而排到第一。</div>
-        <div class="m-glossary-cue">👀 对应切换「模式 2」后，真目标跃起、杂波峰塌陷的效果</div>
-      </div>
-      
-      <div class="m-glossary-card">
-        <div style="font-weight: 700;">Top-k 聚焦复检</div>
-        <div>不浪费算力或雷达波束去重查稳妥区，只把精检资源投给 σ 最大的前 k% 疑点区。</div>
-        <div class="m-glossary-cue">👀 对应「模式 3」画布里橙色竖条高亮覆盖的高危区域</div>
-      </div>
-      
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Bottleneck</span><span class="lang-zh">现有瓶颈</span></span><div class="lang-en">Deterministic Transformers emit a single scalar score and stay overconfident on strong sea clutter or artifacts, leaving downstream modules unable to separate stable cues from unstable guesses.</div><div class="lang-zh">普通 Transformer 只吐一个确定性分数，遇到强海杂波或伪影照样打高分，下游根本分不清“真稳”还是“蒙猜”。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Core Mechanism</span><span class="lang-zh">核心机制</span></span><div class="lang-en">Freezes pretrained weights and analytically propagates token-level variance sigma^2 through network blocks via first-order Taylor error propagation.</div><div class="lang-zh">冻结原权重不重训，用一阶泰勒误差传递公式沿着原网络顺带算出每个位置（Token）的波动方差 σ²。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Downstream Use</span><span class="lang-zh">下游用途</span></span><div class="lang-en">Once sigma is available, scoring via h/sigma suppresses jittery false peaks while Top-k routing focuses secondary inspection strictly on the most uncertain regions.</div><div class="lang-zh">拿到 σ 后，既能用“得分÷σ”压垮抖动假峰（降虚警），又能只对最不稳的 Top-k 区域做二次精检（省算力）。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Gains &amp; Boundaries</span><span class="lang-zh">收益与边界</span></span><div class="lang-en">Zero retraining and a single forward pass separate weak targets from clutter spikes by 2.2x while cutting secondary inspection compute or radar dwell budget by over 80%.</div><div class="lang-zh">零重训、单次前向，把“真弱目标与强杂波假峰”拉开 2.2 倍分差，精检算力或雷达驻留最高可省 80%+。</div></div>
       
     </section>
 
     <section class="card" id="sec-visual">
-      <h2>🧪 动手看懂：交互仿真与图解</h2>
+      <h2><span class="layer-num">02</span><span class="lang-en">Interactive Simulation Lab</span><span class="lang-zh">交互仿真实验台</span></h2>
       
       <div class="m-demo-box">
-        <div class="badges" style="margin-bottom: 6px;">
-          <span class="badge">机理 + 下游实战联动</span>
-        </div>
-        <div style="font-weight: 700; font-size: 16px;">交互实验台：加入方差 σ 后，到底怎么压低虚警、怎么省算力？</div>
-        <div style="font-size: 14.5px; color: var(--muted); margin-top: 4px;">先在模式 1 点「施加扰动」亲眼看见为什么只看 h 分不清真目标和假峰；再切换模式 2 和模式 3，亲手用方差把虚警清零并省下 80%+ 算力。</div>
-        <div style="font-size: 14px; margin-top: 8px;">
-          <strong>👀 推荐观察步骤：</strong>
-          <ol style="margin: 4px 0 0; padding-left: 20px;">
-            
-            <li>停在「模式 1：无方差（老模型死局）」，连续点击「🎲 施加微小扰动」按钮：盯住红色“杂波峰”如何上下剧烈乱跳，而绿色“真目标”几乎稳如泰山；再拖动滑块，体会“卡低了满屏虚警、卡高了漏真目标”的死局。</li>
-            
-            <li>切到「模式 2：用方差降虚警」：系统自动算 h/(σ+0.14)，亲眼看杂波假峰瞬间掉到 2.1 以下，真目标跃升到 4.7+，拖动门限到 3.2 轻松实现 2/2 检出、0 虚警。</li>
-            
-            <li>切到「模式 3：用方差省算力」：拖动 Top-k 预算滑块到 15%~18%，观察橙色聚焦区精准包住全部 3 个高危杂波假峰，而其余 82% 低方差稳妥区直接放行省下算力/波束！</li>
-            
+        <div class="badges" style="margin-bottom: 6px;"><span class="badge"><span class="lang-en">Mechanism + Downstream Pipeline</span><span class="lang-zh">机理 + 下游实战联动</span></span></div>
+        <div class="lang-en" style="font-weight: 700; font-size: 15.5px;">Interactive Lab: How Adding Variance sigma Cuts False Alarms and Compute</div>
+        <div class="lang-zh" style="font-weight: 700; font-size: 15.5px;">交互实验台：加入方差 σ 后，到底怎么压低虚警、怎么省算力？</div>
+        <div class="lang-en" style="font-size: 14px; color: var(--muted); margin-top: 4px;">Trigger small perturbations in Mode 1 to observe why raw score h confuses targets with clutter spikes; switch to Mode 2 and Mode 3 to eliminate false alarms and save over 80% of inspection budget.</div>
+        <div class="lang-zh" style="font-size: 14px; color: var(--muted); margin-top: 4px;">先在模式 1 点「施加扰动」亲眼看见为什么只看 h 分不清真目标和假峰；再切换模式 2 和模式 3，亲手用方差把虚警清零并省下 80%+ 算力。</div>
+        <div style="font-size: 13.5px; margin-top: 8px;">
+          <strong class="lang-en">Suggested Observations:</strong>
+          <strong class="lang-zh">建议观察步骤：</strong>
+          <ol class="lang-en" style="margin: 4px 0 0; padding-left: 20px;">
+            <li>Stay in Mode 1 (No Variance) and click Apply Micro-Perturbation repeatedly: watch red clutter peaks bounce wildly while green true targets remain steady, illustrating the threshold trade-off deadlock.</li><li>Switch to Mode 2 (False-Alarm Reduction): calibrated scoring h/(sigma+0.14) pushes clutter spikes below 2.1 while elevating true targets above 4.7, letting a threshold of 3.2 achieve 2/2 hits and 0 false alarms.</li><li>Switch to Mode 3 (Compute Savings): drag the Top-k budget slider to 15%-18% and verify that the orange focus bands capture all 3 volatile clutter spikes while skipping 82% of low-variance background cells.</li>
+          </ol>
+          <ol class="lang-zh" style="margin: 4px 0 0; padding-left: 20px;">
+            <li>停在「模式 1：无方差（老模型死局）」，连续点击「🎲 施加微小扰动」按钮：盯住红色“杂波峰”如何上下剧烈乱跳，而绿色“真目标”几乎稳如泰山；再拖动滑块，体会“卡低了满屏虚警、卡高了漏真目标”的死局。</li><li>切到「模式 2：用方差降虚警」：系统自动算 h/(σ+0.14)，亲眼看杂波假峰瞬间掉到 2.1 以下，真目标跃升到 4.7+，拖动门限到 3.2 轻松实现 2/2 检出、0 虚警。</li><li>切到「模式 3：用方差省算力」：拖动 Top-k 预算滑块到 15%~18%，观察橙色聚焦区精准包住全部 3 个高危杂波假峰，而其余 82% 低方差稳妥区直接放行省下算力/波束！</li>
           </ol>
         </div>
-        <a class="m-demo-btn" href="demos/uncertainty_detection_lab.html" target="_blank" rel="noopener">⛶ 全屏单独打开演示</a>
+        <a class="m-demo-btn" href="demos/uncertainty_detection_lab.html" target="_blank" rel="noopener"><span class="lang-en">Open Fullscreen ↗</span><span class="lang-zh">新窗口全屏打开</span></a>
         <iframe
           class="demo-frame"
           data-demo-id="uncertainty_detection_lab"
           src="demos/uncertainty_detection_lab.html"
-          title="交互实验台：加入方差 σ 后，到底怎么压低虚警、怎么省算力？"
+          title="Interactive Lab: How Adding Variance sigma Cuts False Alarms and Compute"
           style="height: 670px;"
           loading="eager"
         ></iframe>
@@ -571,322 +259,572 @@
 
       
       <div class="fig-card">
-        <img src="figures/sim_uncertainty_payoff.png" alt="Python 数值仿真：为什么加方差（一维撞车 vs 二维分家）与两大下游实战收益" />
-        <div class="fig-cap">
-          <span class="sim-badge">🧪 数值仿真</span>
+        <img class="lang-zh" src="figures/sim_uncertainty_payoff.png" alt="Python 数值仿真：为什么加方差（一维撞车 vs 二维分家）与两大下游实战收益" />
+        <img class="lang-en" src="figures/sim_uncertainty_payoff.png" alt="Python Numerical Simulation: 1D Score Collision vs 2D Variance Separation and Downstream Gains" />
+        <div class="fig-cap lang-zh">
+          <span class="sim-badge">数值仿真</span>
           <strong>图 1｜Python 数值仿真：为什么加方差（一维撞车 vs 二维分家）与两大下游实战收益：</strong>基于论文 Eqs. (15, 16, 33, 35) 在 24 单元雷达回波上跑出的解析传播仿真。左图：只看原始得分 h 时真弱目标（1.28~1.35）与海杂波假峰（1.13~1.30）完全撞车；加上 σ 后立刻上下分家（0.13 vs 0.47）。中图：校准后真目标跃居最高峰。右图：仅复检 Top-15% 高方差单元即可拦截全部假峰并省下 85% 复检开销。
+        </div>
+        <div class="fig-cap lang-en">
+          <span class="sim-badge">Simulation</span>
+          <strong>Fig 1 | Python Numerical Simulation: 1D Score Collision vs 2D Variance Separation and Downstream Gains: </strong>Analytical propagation simulation based on paper Eqs. (15, 16, 33, 35) over 24 radar range cells. Left: raw scores h collide (weak targets 1.28-1.35 vs clutter spikes 1.13-1.30), while sigma separates them cleanly (0.13 vs 0.47). Center: variance calibration lifts true targets to the top. Right: re-inspecting only the Top-15% high-variance cells intercepts every clutter spike and saves 85% of re-inspection cost.
         </div>
       </div>
       
       <div class="fig-card">
-        <img src="figures/fig2_geneval_vendi.png" alt="论文真实实验（Table 4）：FLUX.1-dev 多样性 Vendi Score 对比" />
-        <div class="fig-cap">
+        <img class="lang-zh" src="figures/fig2_geneval_vendi.png" alt="论文真实实验（Table 4）：FLUX.1-dev 多样性 Vendi Score 对比" />
+        <img class="lang-en" src="figures/fig2_geneval_vendi_en.png" alt="Paper Experiment (Table 4): FLUX.1-dev Diversity Vendi Score Comparison" />
+        <div class="fig-cap lang-zh">
           
           <strong>图 2｜论文真实实验（Table 4）：FLUX.1-dev 多样性 Vendi Score 对比：</strong>数据严格取自论文 Table 4（GenEval 基准，Vendi Score 越高代表同提示词下的有效独立样本数越多）。相比直接用最后一层拉普拉斯近似的 BayesDiff（2.810）以及 DAVE（3.363）、GroupInf（3.478），ProbFormer 提升至 3.871，同时图像质量 MUSIQ 同步升至 75.811。
+        </div>
+        <div class="fig-cap lang-en">
+          
+          <strong>Fig 2 | Paper Experiment (Table 4): FLUX.1-dev Diversity Vendi Score Comparison: </strong>Values taken directly from Table 4 (GenEval benchmark; higher Vendi Score indicates greater effective sample diversity per prompt). Relative to last-layer Laplace BayesDiff (2.810), DAVE (3.363), and GroupInf (3.478), ProbFormer reaches 3.871 while raising MUSIQ quality to 75.811.
         </div>
       </div>
       
     </section>
 
-    <section class="card" id="sec-intuition">
+    <section class="card" id="sec-mechanics">
+      <h2><span class="layer-num">03</span><span class="lang-en">Mechanics, Example &amp; Formulas</span><span class="lang-zh">原理解析、算例与公式</span></h2>
       
-      <h2>⚙️ 为什么加它？拿到怎么用？</h2>
       
-      <div class="m-vc-card">
-        <div style="font-weight: 700; margin-bottom: 4px;">用法一：拿不确定度 σ 做“置信度校准”，把强杂波假警直接压死</div>
-        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>每个距离单元除了预测均值得分 h，还同步白捡一个解析传播后的波动标准差 σ。</div>
-        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>老检测器只能对着一条单薄的 h 曲线硬卡门限：门限低了强海杂波尖峰全报成虚警，门限高了弱目标跟着一起漏检。</div>
-        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>构造“信噪比风格”校准统计量 T = h / (σ + ε)，或按不确定度动态抬高局部检测门限 γ_i = γ_0 + λ·σ_i。</div>
-        <div class="m-vc-gain"><strong>📈 收益：</strong>仿真中 3 个强杂波假峰得分从 1.30 暴跌到真目标的一半以下，在零虚警下保住 100% 弱目标。</div>
+      <div class="lang-zh" style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">场景基础：先抛开公式：为什么要给神经网络多算一条“方差”？</div>
+      <div class="lang-en" style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">Physical Context: Before Equations: Why Add Variance to a Neural Network Output?</div>
+      <p class="lang-zh" style="margin: 6px 0;">可将神经网络视为一个视觉目标检索模块。传统确定性 Transformer 每次只输出一个标量分数，例如“3 号单元目标得分为 1.30，6 号单元为 1.28”，仅看均值难以区分两者。</p><p class="lang-zh" style="margin: 6px 0;">实际上二者的底层稳定性截然不同：6 号单元是真正的微弱目标，即使输入背景出现轻微噪声扰动，输出得分仍稳定落在 1.25~1.31 之间；而 3 号单元是剧烈闪烁的海杂波或伪影，输入稍有扰动就会使输出在 0.4 到 1.9 之间大幅跳变。</p><p class="lang-zh" style="margin: 6px 0;">ProbFormer 的思路十分直接：它为每个位置额外附加一项波动体检指标（方差 σ²）。单次前向计算后，原模型的确定性预测值保持不变，但每个位置同时获得不确定度读数 σ。σ 越大，说明该位置对输入扰动越敏感、置信度越低。</p>
+      <p class="lang-en" style="margin: 6px 0;">Consider a neural target-finder outputting raw scores such as 1.30 at cell 3 and 1.28 at cell 6. Looking at scalar scores alone, both cells appear equally suspicious.</p><p class="lang-en" style="margin: 6px 0;">Their underlying stability differs sharply: cell 6 holds a genuine weak target whose score stays steadily inside 1.25-1.31 under small input noise, whereas cell 3 is a flickering sea-clutter spike swinging wildly between 0.4 and 1.9 under the exact same perturbation.</p><p class="lang-en" style="margin: 6px 0;">ProbFormer attaches a jitter check (variance sigma^2) to every cell. After one forward pass, deterministic mean scores remain untouched, while each cell gains an uncertainty reading sigma where larger values flag higher sensitivity and lower reliability.</p>
+      <div class="lang-zh">
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">确定性得分（均值 h）</div>
+          <div>老模型对某个位置给出的表面打分；只看它容易被强杂波的瞬间高分骗过去。</div>
+          <div class="m-glossary-cue">对应画面：对应下方实验台画布里的蓝色折线高度</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">不确定度标准差（σ = √方差）</div>
+          <div>输入稍微抖一抖时，这个位置的输出跟着乱跳的幅度；越小越稳，越大越可疑。</div>
+          <div class="m-glossary-cue">对应画面：对应画布上每个点上下伸出的红/绿竖向误差棒（±σ）</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">方差校准得分（h / σ）</div>
+          <div>把表面分数除以抖动幅度：分高但不稳的假峰立刻垮掉，稳定弱目标反而排到第一。</div>
+          <div class="m-glossary-cue">对应画面：对应切换「模式 2」后，真目标跃起、杂波峰塌陷的效果</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Top-k 聚焦复检</div>
+          <div>不浪费算力或雷达波束去重查稳妥区，只把精检资源投给 σ 最大的前 k% 疑点区。</div>
+          <div class="m-glossary-cue">对应画面：对应「模式 3」画布里橙色竖条高亮覆盖的高危区域</div>
+        </div>
+        
+      </div>
+      <div class="lang-en">
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Deterministic Score (Mean h)</div>
+          <div>Raw scalar output from the base model; relying on h alone is easily fooled by transient clutter peaks.</div>
+          <div class="m-glossary-cue">Visual cue: Height of the blue polyline in the interactive lab below</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Uncertainty Std (sigma = sqrt(var))</div>
+          <div>Output fluctuation amplitude under small input perturbations; smaller means steadier, larger means more suspicious.</div>
+          <div class="m-glossary-cue">Visual cue: Vertical red/green error bars (+/- sigma) attached to each cell marker</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Variance-Calibrated Score (h / sigma)</div>
+          <div>Normalizes raw score by fluctuation amplitude: tall yet unstable false peaks collapse while steady weak targets rise to the top.</div>
+          <div class="m-glossary-cue">Visual cue: Mode 2 view where true targets jump above suppressed clutter spikes</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Top-k Focused Re-Inspection</div>
+          <div>Skips re-checking stable cells and spends secondary compute or radar dwells solely on the top k% highest-variance suspects.</div>
+          <div class="m-glossary-cue">Visual cue: Orange vertical highlight bands marking high-risk zones in Mode 3</div>
+        </div>
+        
       </div>
       
-      <div class="m-vc-card">
-        <div style="font-weight: 700; margin-bottom: 4px;">用法二：拿不确定度 σ 做“Top-k 聚焦预算”，省下 75%~85% 算力与波束</div>
-        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>一张精确标注“全图哪些格子最不可信、最容易出伪影”的高方差排序清单。</div>
-        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>为了修正局部伪影或复检可疑点，只能把整张图或全部距离门重新精算/重照一遍，计算量和雷达时间爆炸。</div>
-        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>原论文把重绘修正只锁定在 σ 排前 k% 的高方差块上（Eq. 13）；在雷达里则只对 Top-k 高方差可疑单元派二次确认波束或重模型精检，其余区域直接放行。</div>
-        <div class="m-vc-gain"><strong>📈 收益：</strong>只花 15%~20% 的精检预算就能盯住高危误报区，其余 80%+ 算力与雷达驻留时间直接省下来。</div>
-      </div>
-      
-      <div class="m-vc-card">
-        <div style="font-weight: 700; margin-bottom: 4px;">用法三：多帧积累按“反方差 1/σ²”加权，防止单帧杂波带偏航迹</div>
-        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>连续多帧（CPI）每一帧、每个候选目标点都有独立的可靠性权重 1/σ²。</div>
-        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>多帧检测前跟踪（TBD）做平均累积时，某一帧突然闪出的强杂波高分会把整条航迹拉偏或污染。</div>
-        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>在多帧能量积累或状态更新时，用高精度反方差加权（w ∝ 1/σ²）替代等权相加，自动压低高方差异常帧的话语权。</div>
-        <div class="m-vc-gain"><strong>📈 收益：</strong>提升低信杂比复杂海面背景下的多帧关联稳定性，显著压低连续虚警成批概率。</div>
-      </div>
-      
-      <h2 style="margin-top: 16px;">💡 深入机理与纵向流程</h2>
-      
-      
-      <p style="margin: 10px 0;">如果把前面的“为什么加方差”和“怎么用方差”记住，再来看原论文的工程巧思就非常透彻了：以前想让深度网络吐出方差，要么得从头把模型改成贝叶斯神经网络重训，要么推理时用 MC Dropout 硬跑 20 遍求样本方差——在实时雷达系统里根本跑不动。</p>
-      
-      <p style="margin: 10px 0;">ProbFormer 借用了大学物理实验里的“误差传递公式”（一阶 Delta 法）：它完全冻结预训练好的 Transformer 权重，只在最浅层用 K=4 个微扰样本测出初始方差，然后让方差顺着线性层（权重平方）、激活函数（斜率平方）、自注意力层（值方差 + 权重抖动方差）一路前向解析推演下去。</p>
-      
-      <p style="margin: 10px 0;">这样做既保证了主干原本的确定性输出一丁点不被改坏，又在单次前向中拿到了全层交互放大后的精确局部不确定度。论文在图像/视频精细修正和多样性生成上证明，这种“逐层解析传播”比只在最后一层凑方差的经验法稳得多。</p>
-      
-      <ul style="padding-left: 20px; margin: 8px 0;">
-        
-        <li style="margin: 6px 0;">【免重训概率 Token 表征】将每个确定性 Token $h_i$ 扩展为高斯分布 $\tilde{h}_i \sim \mathcal{N}(h_i, \mathrm{Diag}(u_i))$，方差向量 $u_i$ 作为伴随状态并行前向推演，完全冻结原模型权重且不改变原始确定性预测结果。</li>
-        
-        <li style="margin: 6px 0;">【无雅可比显式构造的逐算子解析传播】基于一阶 Delta 法与对角协方差闭合近似，推导了线性层、逐元素激活、LayerNorm/RMSNorm、多头自注意力与残差连接的闭式方差传播规则，无需构建完整雅可比矩阵或反向传播。</li>
-        
-        <li style="margin: 6px 0;">【轻量边界层方差初始化】仅用 $K=4$ 个微扰候选跑完前 $b=\lfloor \beta L \rfloor$ 个浅层模块拿到初始方差，省去全网络多次前向开销。</li>
-        
-        <li style="margin: 6px 0;">【精细修正与多样性生成双任务闭环】利用传播后的 Token 不确定性挑选 Top-$k$ 最不稳定区域做掩码修正，或在深层重采样增强多样性，在 SD3（OAO-AttackBench、WHOOPS!）、Wan2.2 与 FLUX.1-dev 上全面领先。</li>
-        
+
+      <p class="lang-zh" style="margin: 10px 0;">在理解方差的作用与用法之后，原论文的工程设计便一目了然：传统方法若想让深度网络输出方差，要么改写为贝叶斯神经网络从头重训，要么在推理阶段用 MC Dropout 重复运行 20 次估计样本方差，难以满足实时雷达系统的时延约束。</p><p class="lang-zh" style="margin: 10px 0;">ProbFormer 借用了误差传递公式（一阶 Delta 法）：完全冻结预训练好的 Transformer 权重，仅在最浅层用 K=4 个微扰样本估计初始方差，随后让方差沿着线性层（权重平方）、激活函数（斜率平方）、自注意力层（值方差与权重抖动方差）一路前向解析推演。</p><p class="lang-zh" style="margin: 10px 0;">这一做法既确保主干确定性输出完全不被改动，又在单次前向中获得经多层交互放大的局部不确定度。论文在图像与视频精细修正及多样性生成上的实验表明，逐层解析传播显著优于仅在末层近似方差的经验方法。</p>
+      <p class="lang-en" style="margin: 10px 0;">Once the utility of variance is clear, the paper's engineering choice is straightforward: obtaining variance from deep networks typically requires either retraining as a Bayesian neural network or running 20 MC Dropout forward passes, neither of which meets real-time radar latency constraints.</p><p class="lang-en" style="margin: 10px 0;">ProbFormer adapts the classical first-order delta method for error propagation: pretrained Transformer weights stay completely frozen, only K=4 perturbed samples pass through the shallowest layers to initialize input variance, and variance then propagates analytically through linear layers (squared weights), activations (squared derivatives), and self-attention (value variance plus attention-weight jitter variance).</p><p class="lang-en" style="margin: 10px 0;">This preserves the exact deterministic backbone output while delivering multi-layer propagated local uncertainty in a single forward pass. Across image/video refinement and diversification benchmarks, layer-by-layer analytical propagation consistently outperforms last-layer empirical heuristics.</p>
+      <ul class="lang-zh" style="padding-left: 20px; margin: 8px 0;">
+        <li style="margin: 5px 0;">【免重训概率 Token 表征】将每个确定性 Token $h_i$ 扩展为高斯分布 $\tilde{h}_i \sim \mathcal{N}(h_i, \mathrm{Diag}(u_i))$，方差向量 $u_i$ 作为伴随状态并行前向推演，完全冻结原模型权重且不改变原始确定性预测结果。</li><li style="margin: 5px 0;">【无雅可比显式构造的逐算子解析传播】基于一阶 Delta 法与对角协方差闭合近似，推导了线性层、逐元素激活、LayerNorm/RMSNorm、多头自注意力与残差连接的闭式方差传播规则，无需构建完整雅可比矩阵或反向传播。</li><li style="margin: 5px 0;">【轻量边界层方差初始化】仅用 $K=4$ 个微扰候选跑完前 $b=\lfloor \beta L \rfloor$ 个浅层模块拿到初始方差，省去全网络多次前向开销。</li><li style="margin: 5px 0;">【精细修正与多样性生成双任务验证】利用传播后的 Token 不确定性挑选 Top-$k$ 最不稳定区域做掩码修正，或在深层重采样增强多样性，在 SD3（OAO-AttackBench、WHOOPS!）、Wan2.2 与 FLUX.1-dev 上全面领先。</li>
       </ul>
+      <ul class="lang-en" style="padding-left: 20px; margin: 8px 0;">
+        <li style="margin: 5px 0;">[Training-Free Probabilistic Token Representation] Extends each deterministic token $h_i$ to $\tilde{h}_i \sim \mathcal{N}(h_i, \mathrm{Diag}(u_i))$, propagating variance vector $u_i$ as an auxiliary state while keeping pretrained weights frozen and outputs unaltered.</li><li style="margin: 5px 0;">[Jacobian-Free Analytical Operator Propagation] Uses the first-order delta method with diagonal covariance closure to derive closed-form variance propagation across linear layers, pointwise activations, LayerNorm/RMSNorm, multi-head self-attention, and residual links without forming full Jacobians or backpropagating.</li><li style="margin: 5px 0;">[Lightweight Shallow Initialization] Runs only $K=4$ perturbed candidates through the first $b=\lfloor \beta L \rfloor$ shallow blocks to estimate initial variance, avoiding full-network multi-pass overhead.</li><li style="margin: 5px 0;">[Dual Validation on Refinement and Diversification] Uses propagated token uncertainty to select Top-$k$ unstable regions for masked refinement or deep resampling for diversity, leading across SD3 (OAO-AttackBench, WHOOPS!), Wan2.2, and FLUX.1-dev.</li>
+      </ul>
+
+      
+      <div class="lang-zh">
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">用法一：拿不确定度 σ 做“置信度校准”，把强杂波假警直接压死</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>每个距离单元除了预测均值得分 h，还同步白捡一个解析传播后的波动标准差 σ。</div>
+          <div class="m-vc-bad"><strong>缺乏该模块时：</strong>老检测器只能对着一条单薄的 h 曲线硬卡门限：门限低了强海杂波尖峰全报成虚警，门限高了弱目标跟着一起漏检。</div>
+          <div class="m-vc-good"><strong>下游使用方式：</strong>构造“信噪比风格”校准统计量 T = h / (σ + ε)，或按不确定度动态抬高局部检测门限 γ_i = γ_0 + λ·σ_i。</div>
+          <div class="m-vc-gain"><strong>预期收益：</strong>仿真中 3 个强杂波假峰得分从 1.30 暴跌到真目标的一半以下，在零虚警下保住 100% 弱目标。</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">用法二：拿不确定度 σ 做“Top-k 聚焦预算”，省下 75%~85% 算力与波束</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>一张精确标注“全图哪些格子最不可信、最容易出伪影”的高方差排序清单。</div>
+          <div class="m-vc-bad"><strong>缺乏该模块时：</strong>为了修正局部伪影或复检可疑点，只能把整张图或全部距离门重新精算/重照一遍，计算量和雷达时间爆炸。</div>
+          <div class="m-vc-good"><strong>下游使用方式：</strong>原论文把重绘修正只锁定在 σ 排前 k% 的高方差块上（Eq. 13）；在雷达里则只对 Top-k 高方差可疑单元派二次确认波束或重模型精检，其余区域直接放行。</div>
+          <div class="m-vc-gain"><strong>预期收益：</strong>只花 15%~20% 的精检预算就能盯住高危误报区，其余 80%+ 算力与雷达驻留时间直接省下来。</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">用法三：多帧积累按“反方差 1/σ²”加权，防止单帧杂波带偏航迹</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>连续多帧（CPI）每一帧、每个候选目标点都有独立的可靠性权重 1/σ²。</div>
+          <div class="m-vc-bad"><strong>缺乏该模块时：</strong>多帧检测前跟踪（TBD）做平均累积时，某一帧突然闪出的强杂波高分会把整条航迹拉偏或污染。</div>
+          <div class="m-vc-good"><strong>下游使用方式：</strong>在多帧能量积累或状态更新时，用高精度反方差加权（w ∝ 1/σ²）替代等权相加，自动压低高方差异常帧的话语权。</div>
+          <div class="m-vc-gain"><strong>预期收益：</strong>提升低信杂比复杂海面背景下的多帧关联稳定性，显著压低连续虚警成批概率。</div>
+        </div>
+        
+      </div>
+      <div class="lang-en">
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">Use Case 1: Confidence Calibration to Suppress Strong-Clutter False Alarms</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>Each range cell receives an analytically propagated standard deviation sigma alongside its deterministic mean score h.</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Conventional detectors threshold a single h curve: low thresholds trigger clutter false alarms, high thresholds miss weak targets.</div>
+          <div class="m-vc-good"><strong>Downstream Use: </strong>Form an SNR-style calibrated statistic T = h / (sigma + eps) or raise local thresholds dynamically as gamma_i = gamma_0 + lambda * sigma_i.</div>
+          <div class="m-vc-gain"><strong>Expected Gain: </strong>In simulation, all three strong clutter spikes drop below half the score of weak targets, yielding 100% detection at zero false alarms.</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">Use Case 2: Top-k Uncertainty Budgeting to Save 75%-85% Compute and Dwell Time</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>A ranked map pinpointing the least reliable cells most prone to artifacts or false alarms.</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Artifact correction or secondary verification must re-process the entire image or sweep every range gate, inflating compute and radar timeline.</div>
+          <div class="m-vc-good"><strong>Downstream Use: </strong>Following Eq. 13, apply refinement only to the top k% highest-variance patches, or schedule confirmatory radar dwells strictly on Top-k suspect cells.</div>
+          <div class="m-vc-gain"><strong>Expected Gain: </strong>Allocating 15%-20% inspection budget isolates high-risk clutter zones while freeing over 80% of compute and radar dwell time.</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">Use Case 3: Inverse-Variance Weighting (1/sigma^2) Across Multi-Frame Accumulation</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>Per-frame, per-candidate reliability weights 1/sigma^2 across consecutive coherent processing intervals (CPI).</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Equal-weight Track-Before-Detect (TBD) integration allows a single transient clutter spike to pull or corrupt the entire track.</div>
+          <div class="m-vc-good"><strong>Downstream Use: </strong>Replace uniform averaging during multi-frame energy integration or state updates with precision weighting w proportional to 1/sigma^2.</div>
+          <div class="m-vc-gain"><strong>Expected Gain: </strong>Improves multi-frame association stability under low-SCR sea clutter and suppresses persistent false-alarm clusters.</div>
+        </div>
+        
+      </div>
+      
+
       <div class="mermaid-scroll">
-        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">纵向流程示意图</div>
-        <pre class="mermaid">flowchart TD
+        <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 6px;"><span class="lang-en">Flow Diagram</span><span class="lang-zh">纵向流程示意图</span></div>
+        <pre class="mermaid lang-zh">flowchart TD
   A["输入与 K=4 个微扰样本"] --> B["浅层测出初始方差 u_in"]
   B --> C["冻结原分支，沿深层解析传播方差"]
   C --> D["得到每个位置标准差 sigma_i"]
   D --> E["用法1: h/sigma 校准降虚警"]
   D --> F["用法2: Top-k 高方差聚焦省算力"]</pre>
+        <pre class="mermaid lang-en">flowchart TD
+  A["Input + K=4 perturbed samples"] --> B["Shallow layers estimate initial variance u_in"]
+  B --> C["Frozen backbone + analytical deep propagation"]
+  C --> D["Per-token std sigma_i"]
+  D --> E["Use 1: h/sigma calibration cuts false alarms"]
+  D --> F["Use 2: Top-k focus saves compute"]</pre>
       </div>
-    </section>
 
-    <section class="card" id="sec-example">
-      <h2>🧮 对照小算例（同一组数字跑两遍）</h2>
-      <div class="box-warm">
+      
+      <div class="box-warm lang-zh" style="margin-top: 14px;">
         <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：同一个真目标和强杂波，老模型为什么看走眼、加了方差怎么翻盘？</div>
-        <p style="margin: 6px 0 10px;"><strong>设定：</strong>取 `sim.py` 仿真里真实的 2 个位置：位置 A 是真弱目标，特征向量在经过线性+注意力层后给出确定性得分 $h_A = 1.28$，传播后标准差为 $\sigma_A = 0.13$；位置 B 是闪烁海杂波尖峰，确定性得分 $h_B = 1.30$（甚至比真目标还高！），但由于它内部在线性层（$W^{\odot 2}$）和注意力权重抖动（$u^A(h^V)^2$）上剧烈放大，传播后标准差飙到 $\sigma_B = 0.47$。</p>
+        <p style="margin: 4px 0 8px;"><strong>算例设定：</strong>取 `sim.py` 仿真里真实的 2 个位置：位置 A 是真弱目标，特征向量在经过线性+注意力层后给出确定性得分 $h_A = 1.28$，传播后标准差为 $\sigma_A = 0.13$；位置 B 是闪烁海杂波尖峰，确定性得分 $h_B = 1.30$（甚至比真目标还高！），但由于它内部在线性层（$W^{\odot 2}$）和注意力权重抖动（$u^A(h^V)^2$）上剧烈放大，传播后标准差飙到 $\sigma_B = 0.47$。</p>
         
-        <div class="m-step-card">
-          <span class="m-step-tag">第 1 步</span>第 1 步（老模型只看确定性得分 $h$）：老模型手里只有 $h_A = 1.28$ 和 $h_B = 1.30$。因为 $1.30 > 1.28$，无论门限设在 $1.20$（把 B 误报成假目标）还是 $1.29$（假目标报出来、真目标 A 反而漏掉！），老模型都必然翻车。
+        <div class="m-step-card"><span class="m-step-tag">步骤 1</span>第 1 步（老模型只看确定性得分 $h$）：老模型手里只有 $h_A = 1.28$ 和 $h_B = 1.30$。因为 $1.30 > 1.28$，无论门限设在 $1.20$（把 B 误报成假目标）还是 $1.29$（假目标报出来、真目标 A 反而漏掉！），老模型都必然翻车。</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 2</span>第 2 步（新模型用方差算置信度校准得分 $T = h / (\sigma + 0.14)$）：代入数值，真弱目标 $T_A = 1.28 / (0.13 + 0.14) \approx 4.74$；而抖动极强的杂波假峰 $T_B = 1.30 / (0.47 + 0.14) \approx 2.13$。</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 3</span>第 3 步（对照结果与 Top-k 省算力决策）：校准后真目标（$4.74$）反超杂波假峰（$2.13$）超过两倍，统一门限设在 $3.20$ 即可零虚警全检出；同时按 $\sigma$ 从高到低排序，高方差的 B 直接进入 Top-15% 精检清单重点核查，低方差区直接放行，省出 $85\%$ 复检算力。</div>
+        
+        <p style="margin: 8px 0 0;"><strong>算例结论：</strong>加方差的本质，是把“只会比高度”的一维死局，升级成“比高度 ÷ 抖动度（稳定性）”的二维信噪比判决，并把宝贵的复检预算精准锁定在最抖的疑点区。</p>
+      </div>
+      
+      <div class="box-warm lang-en" style="margin-top: 14px;">
+        <div style="font-weight: 700; margin-bottom: 6px;">Side-by-Side Calculation: Why Raw Scoring Fails and Variance Calibration Recovers</div>
+        <p style="margin: 4px 0 8px;"><strong>Setup: </strong>Take two actual positions from the `sim.py` run: position A is a true weak target with deterministic score $h_A = 1.28$ and propagated std $\sigma_A = 0.13$; position B is a flickering sea-clutter spike with slightly higher score $h_B = 1.30$ yet amplified variance through $W^{\odot 2}$ and attention jitter $u^A(h^V)^2$, giving $\sigma_B = 0.47$.</p>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 1</span>Step 1 (raw score $h$ only): because $1.30 > 1.28$, any threshold fails; $1.20$ triggers a false alarm on B, while $1.29$ keeps B and drops true target A.</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 2</span>Step 2 (calibrated score $T = h / (\sigma + 0.14)$): true target A scores $T_A = 1.28 / (0.13 + 0.14) \approx 4.74$, whereas volatile clutter spike B drops to $T_B = 1.30 / (0.47 + 0.14) \approx 2.13$.</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 3</span>Step 3 (decision and Top-k savings): true target A now leads by over 2x, so threshold $3.20$ gives zero false alarms and full detection; ranking by $\sigma$ flags B inside the Top-15% inspection queue while skipping 85% of steady cells.</div>
+        
+        <p style="margin: 8px 0 0;"><strong>Takeaway: </strong>Adding variance upgrades a brittle 1D height threshold into a 2D score-over-stability decision while concentrating re-inspection budget strictly on volatile suspects.</p>
+      </div>
+      
+
+      <div style="font-weight: 700; font-size: 15.5px; margin: 16px 0 6px;"><span class="lang-en">Core Formulas (4)</span><span class="lang-zh">核心公式说明（4 条）</span></div>
+      <div class="lang-zh">
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">概率 Token 的高斯表征（论文 Eq. 1）</div>
+          <div class="formula-meaning"><strong>含义：</strong>不改原模型算出来的任何特征值 $h_i$，只是给每个位置额外挂上一条同维度的方差向量 $u_i$，把“单点猜测”升级为“带误差棒的高斯范围”。</div>
+          <div class="math-scroll">$$ \tilde{h}_i \sim \mathcal{N}\!\left(h_i,\, \mathrm{Diag}(u_i)\right) $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\tilde{h}_i$</div>
+            <div class="sym-desc">第 $i$ 个概率 Token（随机向量），维度 $(D,)$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$h_i$</div>
+            <div class="sym-desc">预训练 Transformer 原生输出的确定性特征（均值），维度 $(D,)$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$u_i$</div>
+            <div class="sym-desc">第 $i$ 个 Token 各通道的非负方差向量（不确定性状态），$u_i \in \mathbb{R}_{\ge 0}^D$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathrm{Diag}(u_i)$</div>
+            <div class="sym-desc">以 $u_i$ 为主对角元素的 $D \times D$ 对角协方差矩阵</div>
+          </div>
+          
         </div>
         
-        <div class="m-step-card">
-          <span class="m-step-tag">第 2 步</span>第 2 步（新模型用方差算置信度校准得分 $T = h / (\sigma + 0.14)$）：代入数值，真弱目标 $T_A = 1.28 / (0.13 + 0.14) \approx 4.74$；而抖动极强的杂波假峰 $T_B = 1.30 / (0.47 + 0.14) \approx 2.13$。
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">线性投影与逐元素非线性层的传播规则（论文 Eqs. 15–16）</div>
+          <div class="formula-meaning"><strong>含义：</strong>通过线性层时按权重平方放大输入方差；通过激活函数时再乘以当前点导数平方。斜率越陡波动越被放大，斜率平缓则波动被压低。</div>
+          <div class="math-scroll">$$ \begin{aligned} u_i^{\mathrm{lin}} &= W^{\odot 2}\, u_i^{\mathrm{in}} \\ u_i^{\mathrm{act}} &\approx \phi'(h_i^{\mathrm{lin}})^{\odot 2} \odot u_i^{\mathrm{lin}} \end{aligned} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$W^{\odot 2}$</div>
+            <div class="sym-desc">线性层权重矩阵 $W$ 的逐元素平方矩阵（确保正负权重对误差一律正向叠加）</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\phi'(h_i^{\mathrm{lin}})$</div>
+            <div class="sym-desc">非线性激活函数（如 GELU/ReLU）在当前点的一阶导数向量，维度 $(D,)$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\odot$</div>
+            <div class="sym-desc">逐元素乘法（Hadamard product）</div>
+          </div>
+          
         </div>
         
-        <div class="m-step-card">
-          <span class="m-step-tag">第 3 步</span>第 3 步（对照结果与 Top-k 省算力决策）：校准后真目标（$4.74$）反超杂波假峰（$2.13$）超过两倍，统一门限设在 $3.20$ 即可零虚警全检出；同时按 $\sigma$ 从高到低排序，高方差的 B 直接进入 Top-15% 精检清单重点核查，低方差区直接放行，省出 $85\%$ 复检算力。
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">自注意力输出方差的双重来源公式（论文 Eq. 33）</div>
+          <div class="formula-meaning"><strong>含义：</strong>自注意力输出的不确定度来自两股力量：一是“搬运来的值本身不稳”（$a^2 u^V$），二是“该看谁的注意力权重自己在抖”（$u^A (h^V)^2$）。</div>
+          <div class="math-scroll">$$ u_{i,r}^{\mathrm{out}} \approx \sum_{j=1}^{N} \left[ a_{ij}^{2}\, u_{j,r}^{V,\mathrm{in}} + u_{ij}^{A}\, \left(h_{j,r}^{V,\mathrm{in}}\right)^{2} \right] $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$a_{ij}$</div>
+            <div class="sym-desc">Token $i$ 对 Token $j$ 的确定性 Softmax 注意力权重（标量）</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$u_{j,r}^{V,\mathrm{in}}$</div>
+            <div class="sym-desc">第 $j$ 个 Token 的 Value 向量在第 $r$ 通道上的传播方差</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$u_{ij}^{A}$</div>
+            <div class="sym-desc">由 Query/Key 不确定性经 Softmax 导数传播得到的注意力权重自身方差</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$h_{j,r}^{V,\mathrm{in}}$</div>
+            <div class="sym-desc">第 $j$ 个 Token 的确定性 Value 数值</div>
+          </div>
+          
         </div>
         
-        <p style="margin: 10px 0 0;"><strong>✅ 核心收获：</strong>加方差的本质，是把“只会比高度”的一维死局，升级成“比高度 ÷ 抖动度（稳定性）”的二维信噪比判决，并把宝贵的复检预算精准锁定在最抖的疑点区。</p>
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">Token 级不确定性综合评分（论文 Eq. 11）</div>
+          <div class="formula-meaning"><strong>含义：</strong>把方差开根号变回和特征同量纲的标准差再求通道平均，得到每个位置最直观的“不靠谱度打分”。</div>
+          <div class="math-scroll">$$ o_{\sigma,i} = \frac{1}{D}\sum_{r=1}^{D} \sqrt{u_{\sigma,i,r}^{\mathrm{prop}}} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$o_{\sigma,i}$</div>
+            <div class="sym-desc">第 $i$ 个 Token 的标量不确定性得分，用于降虚警校准或 Top-$k$ 预算排序</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$u_{\sigma,i,r}^{\mathrm{prop}}$</div>
+            <div class="sym-desc">经 Transformer 各层解析传播后第 $i$ 个 Token 第 $r$ 个通道的最终方差</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$D$</div>
+            <div class="sym-desc">Token 隐状态通道维数</div>
+          </div>
+          
+        </div>
+        
+      </div>
+      <div class="lang-en">
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">Gaussian Representation of Probabilistic Tokens (Eq. 1)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Leaves the original feature $h_i$ untouched and attaches a matching variance vector $u_i$, turning point estimates into Gaussian intervals.</div>
+          <div class="math-scroll">$$ \tilde{h}_i \sim \mathcal{N}\!\left(h_i,\, \mathrm{Diag}(u_i)\right) $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\tilde{h}_i$</div>
+            <div class="sym-desc">The $i$-th probabilistic token (random vector) of shape $(D,)$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$h_i$</div>
+            <div class="sym-desc">Original deterministic feature (mean) emitted by the pretrained Transformer, shape $(D,)$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$u_i$</div>
+            <div class="sym-desc">Non-negative per-channel variance vector (uncertainty state), $u_i \in \mathbb{R}_{\ge 0}^D$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathrm{Diag}(u_i)$</div>
+            <div class="sym-desc">Diagonal $D \times D$ covariance matrix with entries $u_i$</div>
+          </div>
+          
+        </div>
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">Linear Projection and Elementwise Activation Propagation (Eqs. 15-16)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Linear layers scale input variance by squared weights; activations multiply by squared local slope, amplifying variance in steep regions and damping it in flat regions.</div>
+          <div class="math-scroll">$$ \begin{aligned} u_i^{\mathrm{lin}} &= W^{\odot 2}\, u_i^{\mathrm{in}} \\ u_i^{\mathrm{act}} &\approx \phi'(h_i^{\mathrm{lin}})^{\odot 2} \odot u_i^{\mathrm{lin}} \end{aligned} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$W^{\odot 2}$</div>
+            <div class="sym-desc">Elementwise squared linear weight matrix $W$ (positive and negative weights contribute additively to variance)</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\phi'(h_i^{\mathrm{lin}})$</div>
+            <div class="sym-desc">First derivative of the activation function (e.g., GELU/ReLU) evaluated at the deterministic pre-activation, shape $(D,)$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\odot$</div>
+            <div class="sym-desc">Elementwise (Hadamard) product</div>
+          </div>
+          
+        </div>
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">Dual Sources of Self-Attention Output Variance (Eq. 33)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Self-attention uncertainty arises from two terms: noisy values being aggregated ($a^2 u^V$) and jitter in where attention points ($u^A (h^V)^2$).</div>
+          <div class="math-scroll">$$ u_{i,r}^{\mathrm{out}} \approx \sum_{j=1}^{N} \left[ a_{ij}^{2}\, u_{j,r}^{V,\mathrm{in}} + u_{ij}^{A}\, \left(h_{j,r}^{V,\mathrm{in}}\right)^{2} \right] $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$a_{ij}$</div>
+            <div class="sym-desc">Deterministic Softmax attention weight from token $i$ to token $j$ (scalar)</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$u_{j,r}^{V,\mathrm{in}}$</div>
+            <div class="sym-desc">Propagated variance of token $j$'s Value vector at channel $r$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$u_{ij}^{A}$</div>
+            <div class="sym-desc">Attention-weight variance induced by Query/Key uncertainty via the Softmax Jacobian</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$h_{j,r}^{V,\mathrm{in}}$</div>
+            <div class="sym-desc">Deterministic Value entry of token $j$ at channel $r$</div>
+          </div>
+          
+        </div>
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">Token-Level Aggregate Uncertainty Score (Eq. 11)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Takes the square root of variance to return to feature units and averages across channels for a single intuitive instability score per position.</div>
+          <div class="math-scroll">$$ o_{\sigma,i} = \frac{1}{D}\sum_{r=1}^{D} \sqrt{u_{\sigma,i,r}^{\mathrm{prop}}} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$o_{\sigma,i}$</div>
+            <div class="sym-desc">Scalar uncertainty score for token $i$, used for false-alarm calibration or Top-$k$ ranking</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$u_{\sigma,i,r}^{\mathrm{prop}}$</div>
+            <div class="sym-desc">Final propagated variance at token $i$, channel $r$ after traversing Transformer blocks</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$D$</div>
+            <div class="sym-desc">Hidden channel dimensionality of the token</div>
+          </div>
+          
+        </div>
+        
       </div>
     </section>
 
-    <section class="card" id="sec-connect">
-      <h2>🔬 怎么结合我的雷达研究？</h2>
-      <div class="box-green">
-        <p style="margin: 4px 0 8px;"><strong>直接关联：</strong>当你用 ViT、Swin 或 DETR 做低信杂比雷达 RD 谱目标检测时，最大痛点正是未见过的强海杂波尖峰容易骗出超高置信度虚警。ProbFormer 这套“零重训 + 单次前向解析方差”工具箱可以直接外挂到现有检测骨干上，变成“均值 + 方差”双输出检测器。</p>
-        <p style="margin: 6px 0 4px;"><strong>可迁移点：</strong></p>
+    <section class="card" id="sec-audit">
+      <h2><span class="layer-num">04</span><span class="lang-en">Limitations &amp; Transfer Assessment</span><span class="lang-zh">工程局限与迁移评估</span></h2>
+      
+
+      
+      <div class="box-green lang-zh">
+        <p style="margin: 4px 0 8px;"><strong>适用场景：</strong>当采用 ViT、Swin 或 DETR 执行低信杂比雷达 RD 谱目标检测时，核心痛点在于未见过的强海杂波尖峰容易产生高置信度虚警。ProbFormer 的零重训单次前向解析方差框架可直接外挂至现有检测骨干，将其扩展为均值与方差双输出检测器。</p>
+        <p style="margin: 6px 0 4px;"><strong>模块迁移思路：</strong></p>
         <ul style="padding-left: 20px; margin: 4px 0 8px;">
-          
-          <li style="margin: 4px 0;">【CFAR 背景功率直接初始化输入方差】不用原论文的扩散重加噪，直接用 CA/OS-CFAR 参考滑窗算出的局部杂波功率 $\hat{\sigma}_c^2$ 作为输入 Patch Token 初始方差 $u^{\mathrm{in}}$，天然打通传统统计雷达先验与深度网络传播。</li>
-          
-          <li style="margin: 4px 0;">【校准统计量与二次驻留聚焦】后端同时做两件事：先用 $h/(\sigma+\varepsilon)$ 压低杂波虚警；再对边缘低把握的高 $\sigma$ 候选单元触发第二帧长相参积累或认知雷达确认波束，把昂贵资源只花在疑点上。</li>
-          
-          <li style="margin: 4px 0;">【多帧 TBD 反方差加权融合】在多帧 RD 航迹积累中按 $w \propto 1/\sigma^2$ 加权，防止单帧突发强杂波污染整条航迹。</li>
-          
+          <li style="margin: 4px 0;">【CFAR 背景功率直接初始化输入方差】不用原论文的扩散重加噪，直接用 CA/OS-CFAR 参考滑窗算出的局部杂波功率 $\hat{\sigma}_c^2$ 作为输入 Patch Token 初始方差 $u^{\mathrm{in}}$，天然打通传统统计雷达先验与深度网络传播。</li><li style="margin: 4px 0;">【校准统计量与二次驻留聚焦】后端同时做两件事：先用 $h/(\sigma+\varepsilon)$ 压低杂波虚警；再对边缘低把握的高 $\sigma$ 候选单元触发第二帧长相参积累或认知雷达确认波束，把昂贵资源只花在疑点上。</li><li style="margin: 4px 0;">【多帧 TBD 反方差加权融合】在多帧 RD 航迹积累中按 $w \propto 1/\sigma^2$ 加权，防止单帧突发强杂波污染整条航迹。</li>
         </ul>
-        <p style="margin: 6px 0;"><strong>踩坑提示：</strong>（1）对角协方差假设忽略了 RD 邻域像素间的空间相关性，更适合做相对排序或校准而非严格物理概率；（2）若底层雷达骨干本身在极低 SNR 下完全没提取出目标特征，方差只能提示“这里不稳”而不能无中生有；（3）复数基带 I/Q 输入若用复数网络，需按实虚部 $2\times 2$ 雅可比块扩展传播公式。</p>
-        <p style="margin: 6px 0 0;"><strong>🚀 1小时小实验：</strong>1~2 小时最小验证实验：在 `data/daily/2026-12-06/sim.py` 上把 `clutter_scale` 调到 `1.5` 并改变 `cal_score` 里的平滑项 `0.14`，直观测出在极恶劣杂波下不确定度校准相比原始确定性打分的虚警压制增益上限。</p>
-      </div>
-    </section>
-
-    <section class="card" id="sec-formula">
-      <h2>📐 核心公式拆步读（4 条）</h2>
-      
-      <div class="formula-item">
-        <div style="font-weight: 700; font-size: 16.5px;">概率 Token 的高斯表征（论文 Eq. 1）</div>
-        <div class="formula-meaning"><strong>人话：</strong>不改原模型算出来的任何特征值 $h_i$，只是给每个位置额外挂上一条同维度的方差向量 $u_i$，把“单点猜测”升级为“带误差棒的高斯范围”。</div>
-        <div class="math-scroll">$$ \tilde{h}_i \sim \mathcal{N}\!\left(h_i,\, \mathrm{Diag}(u_i)\right) $$</div>
-        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\tilde{h}_i$</div>
-          <div class="sym-desc">第 $i$ 个概率 Token（随机向量），维度 $(D,)$</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$h_i$</div>
-          <div class="sym-desc">预训练 Transformer 原生输出的确定性特征（均值），维度 $(D,)$</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$u_i$</div>
-          <div class="sym-desc">第 $i$ 个 Token 各通道的非负方差向量（不确定性状态），$u_i \in \mathbb{R}_{\ge 0}^D$</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\mathrm{Diag}(u_i)$</div>
-          <div class="sym-desc">以 $u_i$ 为主对角元素的 $D \times D$ 对角协方差矩阵</div>
-        </div>
-        
+        <p style="margin: 6px 0;"><strong>对比基线与陷阱：</strong>（1）对角协方差假设忽略了 RD 邻域像素间的空间相关性，更适合做相对排序或校准而非严格物理概率；（2）若底层雷达骨干本身在极低 SNR 下完全没提取出目标特征，方差只能提示“这里不稳”而不能无中生有；（3）复数基带 I/Q 输入若用复数网络，需按实虚部 $2\times 2$ 雅可比块扩展传播公式。</p>
+        <p style="margin: 6px 0 0;"><strong>最小验证实验：</strong>1~2 小时最小验证实验：在同目录 `sim.py` 中将 `clutter_scale` 调至 `1.5` 并调整 `cal_score` 的平滑项 `0.14`，量化极恶劣杂波下不确定度校准相对原始确定性打分的虚警压制增益上限。</p>
       </div>
       
-      <div class="formula-item">
-        <div style="font-weight: 700; font-size: 16.5px;">线性投影与逐元素非线性层的传播规则（论文 Eqs. 15–16）</div>
-        <div class="formula-meaning"><strong>人话：</strong>过线性层时权重平方乘以输入方差；过激活函数时再乘当前斜率平方——斜率陡则放大波动，斜率平则压低波动。</div>
-        <div class="math-scroll">$$ \begin{aligned} u_i^{\mathrm{lin}} &= W^{\odot 2}\, u_i^{\mathrm{in}} \\ u_i^{\mathrm{act}} &\approx \phi'(h_i^{\mathrm{lin}})^{\odot 2} \odot u_i^{\mathrm{lin}} \end{aligned} $$</div>
-        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$W^{\odot 2}$</div>
-          <div class="sym-desc">线性层权重矩阵 $W$ 的逐元素平方矩阵（确保正负权重对误差一律正向叠加）</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\phi'(h_i^{\mathrm{lin}})$</div>
-          <div class="sym-desc">非线性激活函数（如 GELU/ReLU）在当前点的一阶导数向量，维度 $(D,)$</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\odot$</div>
-          <div class="sym-desc">逐元素乘法（Hadamard product）</div>
-        </div>
-        
-      </div>
-      
-      <div class="formula-item">
-        <div style="font-weight: 700; font-size: 16.5px;">自注意力输出方差的双重来源公式（论文 Eq. 33）</div>
-        <div class="formula-meaning"><strong>人话：</strong>自注意力输出的不确定度来自两股力量：一是“搬运来的值本身不稳”（$a^2 u^V$），二是“该看谁的注意力权重自己在抖”（$u^A (h^V)^2$）。</div>
-        <div class="math-scroll">$$ u_{i,r}^{\mathrm{out}} \approx \sum_{j=1}^{N} \left[ a_{ij}^{2}\, u_{j,r}^{V,\mathrm{in}} + u_{ij}^{A}\, \left(h_{j,r}^{V,\mathrm{in}}\right)^{2} \right] $$</div>
-        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$a_{ij}$</div>
-          <div class="sym-desc">Token $i$ 对 Token $j$ 的确定性 Softmax 注意力权重（标量）</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$u_{j,r}^{V,\mathrm{in}}$</div>
-          <div class="sym-desc">第 $j$ 个 Token 的 Value 向量在第 $r$ 通道上的传播方差</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$u_{ij}^{A}$</div>
-          <div class="sym-desc">由 Query/Key 不确定性经 Softmax 导数传播得到的注意力权重自身方差</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$h_{j,r}^{V,\mathrm{in}}$</div>
-          <div class="sym-desc">第 $j$ 个 Token 的确定性 Value 数值</div>
-        </div>
-        
-      </div>
-      
-      <div class="formula-item">
-        <div style="font-weight: 700; font-size: 16.5px;">Token 级不确定性综合评分（论文 Eq. 11）</div>
-        <div class="formula-meaning"><strong>人话：</strong>把方差开根号变回和特征同量纲的标准差再求通道平均，得到每个位置最直观的“不靠谱度打分”。</div>
-        <div class="math-scroll">$$ o_{\sigma,i} = \frac{1}{D}\sum_{r=1}^{D} \sqrt{u_{\sigma,i,r}^{\mathrm{prop}}} $$</div>
-        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$o_{\sigma,i}$</div>
-          <div class="sym-desc">第 $i$ 个 Token 的标量不确定性得分，用于降虚警校准或 Top-$k$ 预算排序</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$u_{\sigma,i,r}^{\mathrm{prop}}$</div>
-          <div class="sym-desc">经 Transformer 各层解析传播后第 $i$ 个 Token 第 $r$ 个通道的最终方差</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$D$</div>
-          <div class="sym-desc">Token 隐状态通道维数</div>
-        </div>
-        
+      <div class="box-green lang-en">
+        <p style="margin: 4px 0 8px;"><strong>Applicable Scenarios: </strong>When ViT, Swin, or DETR backbones detect targets on low-SCR radar RD maps, unseen strong sea-clutter spikes frequently trigger overconfident false alarms. ProbFormer's training-free single-pass analytical variance wrapper converts an existing detector backbone into a dual mean-plus-variance detector.</p>
+        <p style="margin: 6px 0 4px;"><strong>Transfer Ideas:</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          <li style="margin: 4px 0;">[Initialize Input Variance with CFAR Background Power] Replace diffusion re-noising with local clutter variance $\hat{\sigma}_c^2$ estimated by CA/OS-CFAR reference windows to seed patch-token input variance $u^{\mathrm{in}}$.</li><li style="margin: 4px 0;">[Calibrated Statistic and Secondary Dwell Focus] Use $h/(\sigma+\varepsilon)$ to suppress clutter false alarms while dispatching longer coherent integration or confirmatory beams solely to marginal high-$\sigma$ suspects.</li><li style="margin: 4px 0;">[Inverse-Variance Multi-Frame TBD Weighting] Weight consecutive RD frames by $w \propto 1/\sigma^2$ during energy accumulation so single-frame clutter bursts do not corrupt tracks.</li>
+        </ul>
+        <p style="margin: 6px 0;"><strong>Baselines &amp; Pitfalls: </strong>(1) Diagonal covariance ignores spatial correlation across neighboring RD cells, making outputs better suited for relative ranking and calibration than exact physical probabilities; (2) if the backbone extracts no target feature at extreme low SNR, variance flags instability rather than recovering absent signal; (3) complex-valued I/Q backbones require extending scalar derivatives to $2\times 2$ real-imaginary Jacobian blocks.</p>
+        <p style="margin: 6px 0 0;"><strong>Minimal Verification Experiment: </strong>1-2 hour minimal check: set `clutter_scale` to `1.5` in local `sim.py` and vary the smoothing term `0.14` in `cal_score` to quantify the upper bound of false-alarm suppression gained from variance calibration under severe clutter.</p>
       </div>
       
     </section>
 
     <details class="fold-card">
-      <summary>📖 点击展开：英文原文与中英对照翻译</summary>
-      <div class="fold-body">
-        <p><strong>中文精译摘要：</strong>Transformer 通常通过确定性词元（deterministic token）表征来处理信息，使其伴随的不确定性始终处于隐式状态。我们提出了概率 Transformer（Probabilistic Transformers, ProbFormer），无需任何额外训练即可显式表征并传播 Token 级不确定性（token-level uncertainty）。每个概率 Token 被建模为以原始确定性表征为中心的高斯分布，并以其方差刻画不确定性。随后，我们将该不确定性作为辅助状态（auxiliary state），在保持原确定性前向运算完全不变的前提下，经由预训练 Transformer 模块进行解析传播（analytically propagate）。在视觉生成任务中，这种传播得到的不确定性为图像精细修正（image refinement）、视频精细修正（video refinement）以及图像多样性生成（image diversification）三项任务提供了细粒度控制能力。实验观察表明，高不确定性区域与肉眼可见的生成伪影（visible artifacts）高度对齐，说明 Token 级不确定性忠实捕获了局部不稳定性。ProbFormer 在多项基准测试中持续超越现有最优基线，证实了传播不确定性能够提供超越确定性特征的有效信息信号。</p>
+      <summary><span class="lang-en">05 Expand: Original Abstract &amp; Excerpts</span><span class="lang-zh">05 展开查看：英文原文与中英对照翻译</span></summary>
+      <div class="lang-zh" style="margin-top: 10px;">
+        <p style="margin: 6px 0;"><strong>中文参考译文：</strong>Transformer 通常通过确定性词元（deterministic token）表征来处理信息，使其伴随的不确定性始终处于隐式状态。我们提出了概率 Transformer（Probabilistic Transformers, ProbFormer），无需任何额外训练即可显式表征并传播 Token 级不确定性（token-level uncertainty）。每个概率 Token 被建模为以原始确定性表征为中心的高斯分布，并以其方差刻画不确定性。随后，我们将该不确定性作为辅助状态（auxiliary state），在保持原确定性前向运算完全不变的前提下，经由预训练 Transformer 模块进行解析传播（analytically propagate）。在视觉生成任务中，这种传播得到的不确定性为图像精细修正（image refinement）、视频精细修正（video refinement）以及图像多样性生成（image diversification）三项任务提供了细粒度控制能力。实验观察表明，高不确定性区域与肉眼可见的生成伪影（visible artifacts）高度对齐，说明 Token 级不确定性忠实捕获了局部不稳定性。ProbFormer 在多项基准测试中持续超越现有最优基线，证实了传播不确定性能够提供超越确定性特征的有效信息信号。</p>
         <div class="en-quote"><strong>English Abstract:</strong><br />Transformers process information through deterministic token representations, leaving their associated uncertainty implicit. We introduce Probabilistic Transformers (ProbFormer), which explicitly represent and propagate token-level uncertainty without additional training. Each probabilistic token is modeled as a Gaussian centered at its original deterministic representation, with variance characterizing its uncertainty. We then analytically propagate this uncertainty through pretrained Transformer blocks as an auxiliary state while preserving the original deterministic operations. In visual generation, this propagated uncertainty enables fine-grained control across three tasks: image refinement, video refinement, and image diversification. Empirically, we observe that high-uncertainty regions closely align with visible artifacts, suggesting that token-level uncertainty faithfully captures localized instability. ProbFormer consistently outperforms state-of-the-art baselines across diverse benchmarks, confirming that its propagated uncertainty provides informative signals beyond deterministic features.</div>
         
         <div style="margin-top: 12px;">
           <strong>片段 1（1. Introduction（引言：区分权重不确定性与 Token 响应不确定性））</strong>
           <div class="en-quote">While existing approaches such as Bayesian neural networks model network parameters as probability distributions and infer their posterior, they focus on uncertainty in model weights rather than within a fixed pretrained model. In contrast, we consider a distinct source of variability: changes in token responses within a fixed model. We characterize this response variability as token-level uncertainty and explicitly model it by associating probability distributions with token representations.</div>
           <p style="margin: 6px 0;">尽管贝叶斯神经网络等现有方法将网络参数建模为概率分布并推断其后验，但它们关注的是模型权重本身的不确定性，而非固定预训练模型内部的不确定性。相比之下，我们考察的是另一种截然不同的变异性来源：在固定模型内部 Token 响应的变化。我们将这种响应变异性刻画为 Token 级不确定性，并通过为 Token 表征关联概率分布对其进行显式建模。</p>
-          
-          <div style="font-size: 13.5px; color: var(--muted);">术语：Bayesian neural networks（贝叶斯神经网络，BNN）：把网络权重视为随机变量以刻画认知不确定性的架构 ｜ Token-level uncertainty（Token 级不确定性）：精确到每个局部块/序列单元的不确定性度量</div>
-          
+          <div style="font-size: 13px; color: var(--muted);">术语：Bayesian neural networks（贝叶斯神经网络，BNN）：把网络权重视为随机变量以刻画认知不确定性的架构 ｜ Token-level uncertainty（Token 级不确定性）：精确到每个局部块/序列单元的不确定性度量</div>
         </div>
         
         <div style="margin-top: 12px;">
           <strong>片段 2（3.2 Training-free uncertainty propagation（核心方法：一阶 Delta 法解析传播））</strong>
           <div class="en-quote">Here, we use the first-order delta method to effectively approximate nonlinear transformations around the deterministic token. Combined with approximations, ProbFormer analytically propagates the uncertainty without constructing full Jacobian matrices or performing backward passes during inference. Note that uncertainty propagation itself does not introduce explicit uncertainty-dependent corrections to the deterministic token, thereby preserving the pretrained model's output while effectively providing an auxiliary signal.</div>
-          <p style="margin: 6px 0;">在此，我们利用一阶 Delta 法（first-order delta method）在确定性 Token 附近高效近似非线性变换。结合相应近似，ProbFormer 能够在推理阶段既不构建完整雅可比矩阵也不执行反向传播，即可解析地传播不确定性。值得注意的是，传播过程本身不对确定性 Token 引入修改，从而完整保留了预训练模型的原始输出，同时高效提供了一个辅助信号。</p>
-          
-          <div style="font-size: 13.5px; color: var(--muted);">术语：First-order delta method（一阶 Delta 法）：利用一阶泰勒展开近似随机变量经非线性函数映射后的方差 ｜ Auxiliary state（辅助状态）：伴随主干特征前向流动、但不篡改主干推理结果的附加信息流</div>
-          
+          <p style="margin: 6px 0;">在此，我们利用一阶 Delta 法（first-order delta method）在确定性 Token 附近高效近似非线性变换。结合相应近似，ProbFormer 能够在推理阶段既不构建完整雅可比矩阵也不执行反向传播，即可解析地传播不确定性。同时，传播过程本身不对确定性 Token 引入修改，从而完整保留了预训练模型的原始输出，同时高效提供了一个辅助信号。</p>
+          <div style="font-size: 13px; color: var(--muted);">术语：First-order delta method（一阶 Delta 法）：利用一阶泰勒展开近似随机变量经非线性函数映射后的方差 ｜ Auxiliary state（辅助状态）：伴随主干特征前向流动、但不篡改主干推理结果的附加信息流</div>
         </div>
         
         <div style="margin-top: 12px;">
           <strong>片段 3（5.6 Ablation study（消融实验：证明解析传播优于直接多次前向采样的经验方差））</strong>
           <div class="en-quote">Empirical Output removes analytical uncertainty propagation and instead runs each re-noised candidate through the Transformer, estimating uncertainty from the variance across their output predictions. As shown in Table 5, ProbFormer achieves the best results across all metrics on OAO-AttackBench, supporting the utility of its initialization and propagation rules. The comparison with Empirical Output also shows that direct candidate-based variance estimation without propagation does not necessarily provide a more effective refinement signal.</div>
           <p style="margin: 6px 0;">“经验输出（Empirical Output）”消融变体移除了本文的解析不确定性传播机制，改为将每个重加噪候选样本完整跑完整个 Transformer，直接根据最终输出预测之间的方差来估计不确定性。如表 5 所示，ProbFormer 在 OAO-AttackBench 的全部指标上均取得最优成绩（VE-C HR 达到 0.664，对比 Empirical Output 的 0.643），有力验证了其初始化与传播规则的有效性。</p>
-          
-          <div style="font-size: 13.5px; color: var(--muted);">术语：Empirical Output（经验输出方差）：类似小样本蒙特卡洛多次完整前向后求输出样本方差的直觉基线 ｜ VE-C HR（Cascading Vertex-Edge Hit Rate）：级联顶点-边命中率</div>
-          
+          <div style="font-size: 13px; color: var(--muted);">术语：Empirical Output（经验输出方差）：类似小样本蒙特卡洛多次完整前向后求输出样本方差的直觉基线 ｜ VE-C HR（Cascading Vertex-Edge Hit Rate）：级联顶点-边命中率</div>
         </div>
         
         <p style="margin-top: 12px; font-size: 14px;">
-          <a href="https://arxiv.org/abs/2612.05810" target="_blank" rel="noopener">🔗 打开 arXiv 原文</a>
-           · <a href="https://arxiv.org/pdf/2612.05810.pdf" target="_blank" rel="noopener">📄 PDF</a>
+          <a href="https://arxiv.org/abs/2612.05810" target="_blank" rel="noopener">打开原文</a>
+           · <a href="https://arxiv.org/pdf/2612.05810.pdf" target="_blank" rel="noopener">PDF</a>
+        </p>
+      </div>
+      <div class="lang-en" style="margin-top: 10px;">
+        <div class="en-quote"><strong>English Abstract:</strong><br />Transformers process information through deterministic token representations, leaving their associated uncertainty implicit. We introduce Probabilistic Transformers (ProbFormer), which explicitly represent and propagate token-level uncertainty without additional training. Each probabilistic token is modeled as a Gaussian centered at its original deterministic representation, with variance characterizing its uncertainty. We then analytically propagate this uncertainty through pretrained Transformer blocks as an auxiliary state while preserving the original deterministic operations. In visual generation, this propagated uncertainty enables fine-grained control across three tasks: image refinement, video refinement, and image diversification. Empirically, we observe that high-uncertainty regions closely align with visible artifacts, suggesting that token-level uncertainty faithfully captures localized instability. ProbFormer consistently outperforms state-of-the-art baselines across diverse benchmarks, confirming that its propagated uncertainty provides informative signals beyond deterministic features.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>Excerpt 1 (1. Introduction (Distinguishing Weight Uncertainty from Token Response Uncertainty))</strong>
+          <div class="en-quote">While existing approaches such as Bayesian neural networks model network parameters as probability distributions and infer their posterior, they focus on uncertainty in model weights rather than within a fixed pretrained model. In contrast, we consider a distinct source of variability: changes in token responses within a fixed model. We characterize this response variability as token-level uncertainty and explicitly model it by associating probability distributions with token representations.</div>
+          <div style="font-size: 13px; color: var(--muted);">Terms: Bayesian neural networks (BNN): architectures modeling weights as random variables to capture epistemic uncertainty | Token-level uncertainty: instability measured per spatial patch or sequence position inside a fixed model</div>
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>Excerpt 2 (3.2 Training-free uncertainty propagation (First-Order Delta Method))</strong>
+          <div class="en-quote">Here, we use the first-order delta method to effectively approximate nonlinear transformations around the deterministic token. Combined with approximations, ProbFormer analytically propagates the uncertainty without constructing full Jacobian matrices or performing backward passes during inference. Note that uncertainty propagation itself does not introduce explicit uncertainty-dependent corrections to the deterministic token, thereby preserving the pretrained model's output while effectively providing an auxiliary signal.</div>
+          <div style="font-size: 13px; color: var(--muted);">Terms: First-order delta method: variance approximation using first-order Taylor expansion around the deterministic point | Auxiliary state: sidecar uncertainty stream carried forward without modifying backbone predictions</div>
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>Excerpt 3 (5.6 Ablation study (Analytical Propagation vs Empirical Output Variance))</strong>
+          <div class="en-quote">Empirical Output removes analytical uncertainty propagation and instead runs each re-noised candidate through the Transformer, estimating uncertainty from the variance across their output predictions. As shown in Table 5, ProbFormer achieves the best results across all metrics on OAO-AttackBench, supporting the utility of its initialization and propagation rules. The comparison with Empirical Output also shows that direct candidate-based variance estimation without propagation does not necessarily provide a more effective refinement signal.</div>
+          <div style="font-size: 13px; color: var(--muted);">Terms: Empirical Output: baseline running full forward passes per perturbed candidate and taking output sample variance | VE-C HR: Cascading Vertex-Edge Hit Rate</div>
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://arxiv.org/abs/2612.05810" target="_blank" rel="noopener">Open Source</a>
+           · <a href="https://arxiv.org/pdf/2612.05810.pdf" target="_blank" rel="noopener">PDF</a>
         </p>
       </div>
     </details>
     
 
     <section class="card" id="sec-quick">
-      <h2>⚡ 今日前沿速览（3 篇）</h2>
+      <h2><span class="lang-en">Quick Reads (3)</span><span class="lang-zh">前沿速览（3 篇）</span></h2>
+      
       
       <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
         <div class="badges" style="margin-bottom: 4px;">
-          <span class="badge">强干扰抑制/图像复原</span>
-          <span class="badge badge-gray">相关 3/5</span>
+          <span class="badge"><span class="lang-en">Strong Interference Suppression / Image Restoration</span><span class="lang-zh">强干扰抑制/图像复原</span></span>
+          
+          <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>3/5</span>
         </div>
-        <div style="font-weight: 700; margin-bottom: 4px;">穿透眩光：面向眼镜反光去除的多源基准与眼部自适应像素 MeanFlow（OcuFlow）</div>
-        <p style="margin: 4px 0; font-size: 15px;">针对手机成像与视频会议中眼镜反光从轻度光度污染到重度遮挡的复杂退化，作者构建了含 10,280 组可控合成对、732 组真实伪配对及 458 张独立真实测试图的多源基准 OcuBench，并提出眼部自适应一步像素 MeanFlow（pMF）复原框架 OcuFlow。该方法结合几何自适应表征将重建算力集中于被反光遮挡区域，同时引入原生分辨率频域保真合成（native-resolution frequency-preserving synthesis）保留可靠观测细节；在盲测用户研究中获得 67.32% 选中率，达到次优方法的 6.2 倍。</p>
-        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>强眩光遮挡下的局部重建 + 原生分辨率频域细节保真，与强杂波/压制干扰覆盖下的雷达 RD 谱弱目标修复及微多普勒高频保真高度同构，一步 MeanFlow 思想也契合雷达低时延去噪需求。</div>
-        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2610.10703" target="_blank" rel="noopener">🔗 原文 (2610.10703)</a></div>
+        <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">Seeing Through the Glare: A Multi-Source Benchmark and Ocular-Adaptive Pixel MeanFlow for Eyeglass Reflection Removal</div>
+        <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">穿透眩光：面向眼镜反光去除的多源基准与眼部自适应像素 MeanFlow（OcuFlow）</div>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">To handle eyeglass reflection artifacts ranging from mild photometric veil to heavy occlusion, the authors build OcuBench (10,280 synthetic pairs, 732 real pseudo-pairs, and 458 independent real test images) and propose OcuFlow, an ocular-adaptive one-step pixel MeanFlow restoration framework. It allocates reconstruction capacity to reflection-occluded regions via geometry-adaptive representations and preserves reliable details through native-resolution frequency-preserving synthesis, winning 67.32% preference in blind user studies (6.2x the runner-up).</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">针对手机成像与视频会议中眼镜反光从轻度光度污染到重度遮挡的复杂退化，作者构建了含 10,280 组可控合成对、732 组真实伪配对及 458 张独立真实测试图的多源基准 OcuBench，并提出眼部自适应一步像素 MeanFlow（pMF）复原框架 OcuFlow。该方法结合几何自适应表征将重建算力集中于被反光遮挡区域，同时引入原生分辨率频域保真合成（native-resolution frequency-preserving synthesis）保留可靠观测细节；在盲测用户研究中获得 67.32% 选中率，达到次优方法的 6.2 倍。</p>
+        <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Localized reconstruction under heavy glare plus native-resolution frequency fidelity closely parallels weak-target restoration and micro-Doppler detail preservation under strong clutter or jamming; one-step MeanFlow also suits low-latency radar denoising.</div>
+        <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>强眩光遮挡下的局部重建 + 原生分辨率频域细节保真，与强杂波/压制干扰覆盖下的雷达 RD 谱弱目标修复及微多普勒高频保真高度同构，一步 MeanFlow 思想也契合雷达低时延去噪需求。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2610.10703" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (2610.10703)</a></div>
       </div>
       
       <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
         <div class="badges" style="margin-bottom: 4px;">
-          <span class="badge">波形图像+VLM可解释推理</span>
-          <span class="badge badge-gray">相关 3/5</span>
+          <span class="badge"><span class="lang-en">Waveform Imagery + Auditable VLM Reasoning</span><span class="lang-zh">波形图像+VLM可解释推理</span></span>
+          
+          <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>3/5</span>
         </div>
-        <div style="font-weight: 700; margin-bottom: 4px;">SleepVLM：面向可审计睡眠分期的规则约束视觉语言模型</div>
-        <p style="margin: 4px 0; font-size: 15px;">针对传统一维生理信号深度分类模型“黑盒不可审计”的问题，SleepVLM 将多导睡眠图（PSG）一维多通道波形渲染为图像，采用“波形感知预训练 + 规则约束监督微调”两阶段训练，对每个时段同时输出睡眠分期、所依据的 AASM 临床规则及可审计推理过程，并开源了规则标注数据集 MASS-EX。在四个测试集上，其在保持与 SOTA 相当精度的同时，注意力与遮挡分析证实模型确实聚焦于规则指定的通道与时段。</p>
-        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>将多通道时序波形可视化后结合领域物理规则做“可审计判别”，为雷达 RD 谱/时频图智能检测输出符合 CFAR 物理判据与多普勒特征的可解释告警报告提供了清晰范式。</div>
-        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2603.26738" target="_blank" rel="noopener">🔗 原文 (2603.26738)</a></div>
+        <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">SleepVLM: A Rule-Grounded Vision-Language Model for Auditable Sleep Staging</div>
+        <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">SleepVLM：面向可审计睡眠分期的规则约束视觉语言模型</div>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">Addressing the opacity of 1D physiological signal classifiers, SleepVLM renders multi-channel PSG waveforms into images and applies two-stage training (waveform-aware pretraining plus rule-grounded supervised fine-tuning) to output sleep stages, cited AASM clinical rules, and auditable reasoning traces alongside the open MASS-EX dataset. Across four test sets, it matches SOTA accuracy while attention and occlusion checks confirm rule-aligned focus.</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">针对传统一维生理信号深度分类模型“黑盒不可审计”的问题，SleepVLM 将多导睡眠图（PSG）一维多通道波形渲染为图像，采用“波形感知预训练 + 规则约束监督微调”两阶段训练，对每个时段同时输出睡眠分期、所依据的 AASM 临床规则及可审计推理过程，并开源了规则标注数据集 MASS-EX。在四个测试集上，其在保持与 SOTA 相当精度的同时，注意力与遮挡分析证实模型确实聚焦于规则指定的通道与时段。</p>
+        <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Visualizing multi-channel waveforms and constraining predictions with physical rules establishes a clear paradigm for producing auditable radar RD or time-frequency detection reports grounded in CFAR and Doppler criteria.</div>
+        <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>将多通道时序波形可视化后结合领域物理规则做“可审计判别”，为雷达 RD 谱/时频图智能检测输出符合 CFAR 物理判据与多普勒特征的可解释告警报告提供了清晰范式。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2603.26738" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (2603.26738)</a></div>
       </div>
       
       <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
         <div class="badges" style="margin-bottom: 4px;">
-          <span class="badge">长时记忆/多帧时空建模</span>
-          <span class="badge badge-gray">相关 3/5</span>
+          <span class="badge"><span class="lang-en">Long-Horizon Memory / Multi-Frame Spatiotemporal Modeling</span><span class="lang-zh">长时记忆/多帧时空建模</span></span>
+          
+          <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>3/5</span>
         </div>
-        <div style="font-weight: 700; margin-bottom: 4px;">Nostos：面向交互式世界生成的视角对齐投影记忆与场景恒常性</div>
-        <p style="margin: 4px 0; font-size: 15px;">现有流式视频世界模型在镜头移开再返回旧场景时会出现严重漂移（即便保留全量 KV Cache，旧 Token 仍停留在历史视角坐标系）。Nostos 提出仅增加 0.115% 可训练参数的视角对齐投影记忆：按 3D 视锥重叠检索历史画面并投影变换到当前视角，借助静态表面先验与带空槽交叉注意力（Null-slotted cross-attention）复用静态背景结构而不把前景运动物体拽回旧位姿，同时仅在高噪声去噪步注入几何布局。该方法将 CARLA 重访背景 PSNR 从 8.55 提升至 14.46 dB，第三方游戏循环从 10.78 提升至 16.46 dB。</p>
-        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>其“坐标对齐投影记忆 + 静态背景先验与前景动目标解耦（Null-slotted 机制）”与机载/车载动平台雷达的多帧静态杂波图配准更新和动目标保持（防止杂波抑制拖尾或抹除动目标）思路高度相通。</div>
-        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2612.04759" target="_blank" rel="noopener">🔗 原文 (2612.04759)</a></div>
+        <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">Nostos: Towards Place Permanence in Interactive World Generation</div>
+        <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">Nostos：面向交互式世界生成的视角对齐投影记忆与场景恒常性</div>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">Streaming video world models suffer drift when returning to previously visited scenes because cached KV tokens remain anchored in outdated camera frames. Nostos introduces a view-aligned projective memory adding only 0.115% trainable parameters: it retrieves past views by 3D frustum overlap, warps them into the current frame, and uses static-surface priors with null-slotted cross-attention to retain static background without pulling moving objects back to old poses, improving CARLA revisit PSNR from 8.55 to 14.46 dB and third-party game loops from 10.78 to 16.46 dB.</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">现有流式视频世界模型在镜头移开再返回旧场景时会出现严重漂移（即便保留全量 KV Cache，旧 Token 仍停留在历史视角坐标系）。Nostos 提出仅增加 0.115% 可训练参数的视角对齐投影记忆：按 3D 视锥重叠检索历史画面并投影变换到当前视角，借助静态表面先验与带空槽交叉注意力（Null-slotted cross-attention）复用静态背景结构而不把前景运动物体拽回旧位姿，同时仅在高噪声去噪步注入几何布局。该方法将 CARLA 重访背景 PSNR 从 8.55 提升至 14.46 dB，第三方游戏循环从 10.78 提升至 16.46 dB。</p>
+        <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Coordinate-aligned projective memory combined with static-background and moving-object decoupling (null-slotted attention) maps directly to clutter-map registration and moving-target preservation in airborne or automotive radar without smearing dynamic echoes.</div>
+        <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>其“坐标对齐投影记忆 + 静态背景先验与前景动目标解耦（Null-slotted 机制）”与机载/车载动平台雷达的多帧静态杂波图配准更新和动目标保持（防止杂波抑制拖尾或抹除动目标）思路高度相通。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.04759" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (2612.04759)</a></div>
       </div>
+      
       
 
       <label class="check-row">
         <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
-        <span>在手机本地标记本期已精读（提示：电脑端运行「标记今日已读.bat」可同步关闭今晚提醒）</span>
+        <span><span class="lang-en">Mark as read locally in this browser (never uploaded)</span><span class="lang-zh">在当前浏览器本地标记本期已读（仅保存在本机，不上传服务器）</span></span>
       </label>
     </section>
   </main>
 
   <nav class="bottom-nav">
-    <a href="#sec-focus">⚡<br/>重点</a>
-    <a href="#sec-visual">🧪<br/>仿真</a>
-    <a href="#sec-intuition">⚙️<br/>闭环</a>
-    <a href="#sec-connect">🔬<br/>结合</a>
-    <a href="#sec-formula">📐<br/>公式</a>
-    <a href="#sec-quick">📋<br/>速览</a>
+    <a href="#sec-focus"><span class="lang-en">Summary</span><span class="lang-zh">摘要</span></a>
+    <a href="#sec-visual"><span class="lang-en">Sim</span><span class="lang-zh">仿真</span></a>
+    <a href="#sec-mechanics"><span class="lang-en">Theory</span><span class="lang-zh">原理</span></a>
+    <a href="#sec-audit"><span class="lang-en">Audit</span><span class="lang-zh">评估</span></a>
+    <a href="#sec-quick"><span class="lang-en">Quick</span><span class="lang-zh">速览</span></a>
   </nav>
 
   <script src="../assets/katex/katex.min.js"></script>
@@ -921,8 +859,9 @@
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -931,17 +870,21 @@
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
-    function syncDemoThemes(theme) {
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function syncDemoState(theme, lang) {
       document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
         try {
           if (frame.contentWindow) {
-            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+            if (theme) frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+            if (lang) frame.contentWindow.postMessage({ type: 'radarkernel-lang', lang: lang }, '*');
           }
         } catch (e) {}
       });
@@ -960,20 +903,19 @@
     });
     document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
       frame.addEventListener('load', function () {
-        var cur = document.documentElement.getAttribute('data-theme') || 'light';
-        syncDemoThemes(cur);
+        syncDemoState(document.documentElement.getAttribute('data-theme') || 'light', getLang());
       });
     });
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
-      syncDemoThemes(theme);
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
+      syncDemoState(theme, getLang());
     }
     function toggleTheme() {
       var root = document.documentElement;
@@ -986,22 +928,25 @@
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
   <script>
     window.addEventListener('scroll', () => {

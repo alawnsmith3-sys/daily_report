@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadarKernel Tech Pulse | 2026-12-09 (Desktop)</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffbf5;
+      --surface: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --slate-soft: #f8fafc;
+      --shadow: 0 4px 18px rgba(234, 88, 12, 0.07);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --surface: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --slate-soft: #221c18;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .portal-bar {
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 28px;
+      font-size: 12.5px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .portal-bar span { color: var(--muted); font-weight: 600; }
+    .portal-link {
+      color: var(--muted);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .portal-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .layout {
+      max-width: 1260px;
+      margin: 22px auto;
+      padding: 0 24px 64px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .toc-col {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .toc-col:hover, .toc-item:hover { background: var(--soft); text-decoration: none; }
+    .toc-item {
+      display: block;
+      padding: 5px 10px 5px 18px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 12.8px;
+      line-height: 1.45;
+    }
+    .toc-count {
+      font-size: 12px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      align-items: center;
+    }
+    .filter-label { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+    .filter-chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-header {
+      margin: 8px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .col-header h2 { margin: 0; font-size: 21px; }
+    .col-sub { font-size: 13.5px; color: var(--muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); border-color: transparent; }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; border-color: transparent; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; border-color: transparent; }
+    .badge-insane { background: #fef3c7; color: #b45309; border-color: transparent; }
+    .badge-lol { background: #ffe4e6; color: #be123c; border-color: transparent; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; border-color: transparent; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+    .badge-tier { background: var(--slate-soft); color: var(--muted); }
+    .badge-hn {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fed7aa;
+      text-decoration: none;
+    }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; border-color: #5c2d12; }
+    .share-btn {
+      flex-shrink: 0;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .share-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .card h3 { margin: 4px 0 6px; font-size: 19.5px; line-height: 1.42; }
+    .orig-line { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .media-wrap {
+      margin: 12px 0 14px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 310px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 310px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 8px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      margin: 10px 0 12px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 12px 0;
+    }
+    .facts-title { font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+    .facts-box ul, .facts-fold ul { margin: 0; padding-left: 18px; font-size: 14.5px; }
+    .facts-box li, .facts-fold li { margin: 4px 0; }
+    .facts-fold {
+      margin: 10px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13.8px;
+    }
+    .facts-fold summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+    .facts-fold ul { margin-top: 8px; }
+    .detail-body {
+      margin: 12px 0;
+      font-size: 15.5px;
+      color: var(--text);
+    }
+    .detail-body p { margin: 8px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 13px 17px;
+      margin-top: 14px;
+      font-size: 15px;
+    }
+    .pager-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+    }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
+  </style>
+</head>
+<body>
+  <nav class="portal-bar" aria-label="Portal Navigation">
+    <span>RadarKernel:</span>
+    <a class="portal-link " href="../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
+    <a class="portal-link " href="../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+    <a class="portal-link " href="../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
+    <a class="portal-link " href="../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
+    <a class="portal-link active" href="index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
+  </nav>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>RadarKernel Tech Pulse</span>
+      <span class="pill">2026-12-09 · <span class="lang-en">11 items</span><span class="lang-zh">共 11 条</span></span>
+      <span style="font-size:13px;color:var(--muted);font-weight:500;"><span class="lang-en">~6 min read</span><span class="lang-zh">开源工具、硬件实验与 AI 工程动态快讯 · 预计 6 分钟</span></span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="../2026-12-08/pc.html"><span class="lang-en">← Prev (12-08)</span><span class="lang-zh">← 上一期 (12-08)</span></a>
+      <a class="btn" href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">归档与搜索</span></a>
+      <a class="btn btn-primary" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
+      <button type="button" class="btn" id="langBtn" onclick="toggleLang()">中文</button>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4><span class="lang-en">Contents</span><span class="lang-zh">本期内容导航</span></h4>
+      <a class="toc-col" href="#col-tech_watch">
+        <span class="lang-en">Open-Source & Hardware Watch</span>
+        <span class="lang-zh">开源与硬件工程观察</span>
+        <span class="toc-count">6</span>
+      </a>
+        <a class="toc-item" href="#item-tech_watch-1">
+          <span class="lang-en">1. London Hotel Elevator Ad Screen Hits Linux Kernel Panic, Highlighting SD Card Reliability</span>
+          <span class="lang-zh">1. 伦敦酒店电梯内置信息屏触发 Linux 内核恐慌，嵌入式存储可靠性再引关注</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-2">
+          <span class="lang-en">2. Display Calibration Dispute: Hardware Knobs Resolve Cross-Vendor Monitor Acceptance Issue</span>
+          <span class="lang-zh">2. 定制显示器色彩一致性争议：双厂商面板差异下的硬件调节与软件验收案例</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-3">
+          <span class="lang-en">3. Drones Collect Whale Blow Samples for Non-Invasive Whole-Genome Sequencing</span>
+          <span class="lang-zh">3. 无人机飞越座头鲸喷雾采集 DNA：无创采样首次完成完整基因组测序</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-4">
+          <span class="lang-en">4. External Hardware Watchdog Snoops LED States to Reboot a Disconnected Robot Vacuum</span>
+          <span class="lang-zh">4. 基于状态灯监测的外部硬件看门狗：自动恢复断网失联的扫地机器人</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-5">
+          <span class="lang-en">5. Reverse-Engineering the Intel 8087 FPU's Hybrid CORDIC Logarithm Algorithms</span>
+          <span class="lang-zh">5. 逆向解析 Intel 8087 浮点协处理器对数算法：混合 CORDIC 的工程权衡</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-6">
+          <span class="lang-en">6. EspressoOS: A Unix-Like OS Written in Rust From Scratch for the ESP32-S3</span>
+          <span class="lang-zh">6. EspressoOS 开源：用 Rust 为 ESP32-S3 从零构建类 Unix 操作系统</span>
+        </a>
+      <a class="toc-col" href="#col-ai_models">
+        <span class="lang-en">AI Model Releases</span>
+        <span class="lang-zh">AI 模型资讯</span>
+        <span class="toc-count">5</span>
+      </a>
+        <a class="toc-item" href="#item-ai_models-1">
+          <span class="lang-en">1. OpenRouter State of AI 2026: Agents Drive 79% of Traffic as Open Weights Handle 78% of Tokens</span>
+          <span class="lang-zh">1. OpenRouter 2026 年度报告：Agent 占 79% 调用量，开源权重承接近八成 Token</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-2">
+          <span class="lang-en">2. Amazon Open-Sources 1.1T Coding Model Ergo (55B Active, 1M Context) with NVIDIA Rubin Optimizations</span>
+          <span class="lang-zh">2. 亚马逊开源 1.1T 编程模型 Ergo：55B 激活支持 1M 上下文，Rubin 单卡吞吐显著提升</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-3">
+          <span class="lang-en">3. OpenAI Details Codex Vulnerability Response: Binary Diffing and Pre-Patch Mitigations</span>
+          <span class="lang-zh">3. OpenAI 披露 Codex 漏洞应急流程：跨产品二进制比对与补丁前临时缓解</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-4">
+          <span class="lang-en">4. AllenAI Open-Sources SPECTER3: 270M to 4B Embedding Models for Science and Patent Search</span>
+          <span class="lang-zh">4. AllenAI 开源 SPECTER3：270M 至 4B 四档科研与专利检索嵌入模型</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-5">
+          <span class="lang-en">5. Niantic Spatial Introduces Vega 3D Spatial Model With 17 cm Visual Relocalization</span>
+          <span class="lang-zh">5. Niantic Spatial 推出 3D 空间模型 Vega：重定位平均误差 17 厘米</span>
+        </a>
+    </aside>
+
+    <main>
+      <div class="filter-bar" role="toolbar" aria-label="Filter">
+        <span class="filter-label"><span class="lang-en">Filter:</span><span class="lang-zh">筛选：</span></span>
+        <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)"><span class="lang-en">All (11)</span><span class="lang-zh">全部 (11)</span></button>
+        <button type="button" class="filter-chip" onclick="applyFilter('col', 'tech_watch', this)"><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span> (6)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)"><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span> (5)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '系统安全', this)"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span> (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '行业观察', this)"><span class="lang-en">Industry Watch</span><span class="lang-zh">行业观察</span> (2)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '科学仪器', this)"><span class="lang-en">Scientific Instruments</span><span class="lang-zh">科学仪器</span> (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '硬件实验', this)"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span> (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '开源工程', this)"><span class="lang-en">Open Source</span><span class="lang-zh">开源工程</span> (1)</button>
+      </div>
+
+      <section class="col-section" data-col-section="tech_watch">
+        <div class="col-header" id="col-tech_watch">
+          <h2><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span></h2>
+          <span class="col-sub"><span class="lang-en">Hardware Lab · Open Source · Systems & Security · Scientific Instruments</span><span class="lang-zh">硬件实验 · 开源工程 · 系统安全 · 科学仪器</span></span>
+        </div>
+
+        <article class="card" id="item-tech_watch-1" data-col="tech_watch" data-tag="系统安全">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-insane"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span></span>
+              <span class="badge badge-entity"><span class="lang-en">London Docklands Hotel Elevator / Raspberry Pi</span><span class="lang-zh">伦敦码头区酒店电梯 / Raspberry Pi</span></span>
+              <span class="badge badge-tier">The Register Offbeat · 2026-12-09</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="系统安全"
+              data-tag-en="Systems & Security"
+              data-headline="伦敦酒店电梯内置信息屏触发 Linux 内核恐慌，嵌入式存储可靠性再引关注"
+              data-headline-en="London Hotel Elevator Ad Screen Hits Linux Kernel Panic, Highlighting SD Card Reliability"
+              data-comment="虽然崩溃仅限于广告信息屏，不会影响电梯运行安全，但公共设施界面直接暴露内核崩溃信息仍会引起乘客紧张。嵌入式终端运维应明确区分展示系统与安全关键控制域，并为长期运行的单板机配置只读根文件系统和看门狗重启机制。"
+              data-comment-en="Although only the ad screen failed, displaying raw kernel panic text inside an elevator cab still alarms passengers. Operators running embedded signage should keep display hardware strictly isolated from control systems and deploy read-only root filesystems with hardware watchdogs."
+              data-url="https://www.theregister.com/offbeat/2026/12/09/this-elevator-is-headed-for-a-kernel-panic/5315064"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.theregister.com/offbeat/2026/12/09/this-elevator-is-headed-for-a-kernel-panic/5315064" target="_blank" rel="noopener">
+              <span class="lang-en">1. London Hotel Elevator Ad Screen Hits Linux Kernel Panic, Highlighting SD Card Reliability ↗</span>
+              <span class="lang-zh">1. 伦敦酒店电梯内置信息屏触发 Linux 内核恐慌，嵌入式存储可靠性再引关注 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">This elevator is headed for a kernel panic</div>
+
+          <div class="media-wrap">
+            <a href="https://www.theregister.com/offbeat/2026/12/09/this-elevator-is-headed-for-a-kernel-panic/5315064" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://image.theregister.com/5315068.jpg?imageId=5315068&x=0&y=0&cropw=100&croph=100&panox=0&panoy=0&panow=100&panoh=100&width=1200&height=683" alt="London Hotel Elevator Ad Screen Hits Linux Kernel Panic, Highlighting SD Card Reliability" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>An in-cab display dumped a Linux kernel panic trace, illustrating common wear-out failures in embedded SD storage.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>轿厢内嵌广告屏滚出完整 Linux 内核崩溃堆栈，推测为长期擦写的廉价 SD 卡失效所致。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>据《The Register》报道，一名读者在伦敦码头区一家酒店的电梯内发现，轿厢内嵌显示屏出现黑底白字的 Linux 内核恐慌（Kernel Panic）报错画面。经观察，崩溃设备为驱动酒店广告信息屏的树莓派（Raspberry Pi），与电梯升降主控系统相互独立。</p><p>导致树莓派信息屏无法继续启动的常见原因是低价 SD 存储卡在长期高频写入后出现坏块或寿命耗尽。在公共场所数字标牌与嵌入式终端部署中，将非关键显示系统与核心控制回路物理隔离，并采用只读文件系统或工业级存储介质，是降低故障影响与维护成本的常规做法。</p>            </div>
+            <div class="detail-body lang-en">
+<p>The Register reported that a reader spotted a full Linux Kernel Panic screen inside a London Docklands hotel elevator. Closer inspection indicated the failed unit was a Raspberry Pi driving the embedded advertising and information display, separate from the elevator's safety-critical motion controller.</p><p>Kernel panics and boot failures on long-running Raspberry Pi signage commonly stem from driver errors, hardware faults, or worn consumer SD cards. Isolating non-critical displays from core control hardware and using read-only filesystems or industrial-grade storage remains standard practice for unattended embedded terminals.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Although only the ad screen failed, displaying raw kernel panic text inside an elevator cab still alarms passengers. Operators running embedded signage should keep display hardware strictly isolated from control systems and deploy read-only root filesystems with hardware watchdogs.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>虽然崩溃仅限于广告信息屏，不会影响电梯运行安全，但公共设施界面直接暴露内核崩溃信息仍会引起乘客紧张。嵌入式终端运维应明确区分展示系统与安全关键控制域，并为长期运行的单板机配置只读根文件系统和看门狗重启机制。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-2" data-col="tech_watch" data-tag="行业观察">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+              <span class="badge badge-shock"><span class="lang-en">Industry Watch</span><span class="lang-zh">行业观察</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Custom Display Driver Team</span><span class="lang-zh">特种显示器驱动团队</span></span>
+              <span class="badge badge-tier">The Daily WTF · 2026-12-08</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="行业观察"
+              data-tag-en="Industry Watch"
+              data-headline="定制显示器色彩一致性争议：双厂商面板差异下的硬件调节与软件验收案例"
+              data-headline-en="Display Calibration Dispute: Hardware Knobs Resolve Cross-Vendor Monitor Acceptance Issue"
+              data-comment="在缺乏客观色差仪测量和明确验收指标时，跨硬件平台的显示一致性极易演变成主观争议。正式集成测试中应提前完成硬件白平衡与 Gamma 校准，并写入可复核的色度验收规范。"
+              data-comment-en="Without quantitative colorimetry targets and agreed acceptance criteria, cross-vendor display comparisons quickly turn subjective. Hardware calibration and documented color-accuracy tolerances should precede software sign-off in multi-vendor visual systems."
+              data-url="https://thedailywtf.com/articles/monitoring-the-colorful-situation"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://thedailywtf.com/articles/monitoring-the-colorful-situation" target="_blank" rel="noopener">
+              <span class="lang-en">2. Display Calibration Dispute: Hardware Knobs Resolve Cross-Vendor Monitor Acceptance Issue ↗</span>
+              <span class="lang-zh">2. 定制显示器色彩一致性争议：双厂商面板差异下的硬件调节与软件验收案例 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Monitoring the Colorful Situation</div>
+
+          <div class="media-wrap">
+            <a href="https://thedailywtf.com/articles/monitoring-the-colorful-situation" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/HP_Pavilion_v72_17_inch_CRT_Monitor_and_Dell_E1505_Inspiron_IMG_9388.JPG/960px-HP_Pavilion_v72_17_inch_CRT_Monitor_and_Dell_E1505_Inspiron_IMG_9388.JPG?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail" alt="Display Calibration Dispute: Hardware Knobs Resolve Cross-Vendor Monitor Acceptance Issue" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>After building a dual-vendor SDK compatibility layer, subjective color differences between panels were settled by adjusting physical monitor controls.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>跨厂商定制屏软件兼容层开发完成后，团队因主观观感差异遭遇验收卡顿，最终通过硬件面板旋钮解决。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>据 The Daily WTF 刊登的工程案例，一支软件团队需要让图像驱动软件同时兼容两款特种定制显示器：一款为已量产市售型号，另一款仍处于研发阶段。完成公共抽象层重构并接入两家厂商 SDK 后，两台设备虽可正常运行，但非光学专业出身的管理者在并排查看时认为新屏幕色彩表现不如旧屏幕，要求团队返工。</p><p>由于不同厂商面板在接收相同 RGB 输入时本身存在物理色域与 Gamma 响应差异，纯软件修正需要重新标定色彩映射表。案例中工程师在未改动代码的情况下微调了第二台显示器外壳上的亮度与饱和度物理旋钮，次周验收即顺利通过。这一案例反映出工程验收前明确量化色彩标准与硬件校色流程的必要性。</p>            </div>
+            <div class="detail-body lang-en">
+<p>A case study on The Daily WTF describes a software team adapting an imaging application to drive two custom monitors: one already in production and a second still in development from another supplier. After abstracting common driver logic and integrating both SDKs, a manager inspecting the units side by side objected that the newer display looked worse and demanded software fixes.</p><p>Because panels from different manufacturers exhibit distinct luminance and color responses even for identical RGB inputs, true software matching requires calibration and lookup tables. Rather than rewriting color pipelines, an engineer adjusted the second monitor's physical brightness and color controls, and the demo passed inspection the following week.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Without quantitative colorimetry targets and agreed acceptance criteria, cross-vendor display comparisons quickly turn subjective. Hardware calibration and documented color-accuracy tolerances should precede software sign-off in multi-vendor visual systems.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在缺乏客观色差仪测量和明确验收指标时，跨硬件平台的显示一致性极易演变成主观争议。正式集成测试中应提前完成硬件白平衡与 Gamma 校准，并写入可复核的色度验收规范。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-3" data-col="tech_watch" data-tag="科学仪器">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-lol"><span class="lang-en">Scientific Instruments</span><span class="lang-zh">科学仪器</span></span>
+              <span class="badge badge-entity"><span class="lang-en">University of St Andrews / North Coast Cetacean Society</span><span class="lang-zh">圣安德鲁斯大学 / 加拿大北海岸鲸类学会</span></span>
+              <span class="badge badge-tier">Smithsonian Smart News · 2026-12-09</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="科学仪器"
+              data-tag-en="Scientific Instruments"
+              data-headline="无人机飞越座头鲸喷雾采集 DNA：无创采样首次完成完整基因组测序"
+              data-headline-en="Drones Collect Whale Blow Samples for Non-Invasive Whole-Genome Sequencing"
+              data-comment="将轻型商用无人机与常规无菌耗材结合，在降低对野生动物干扰的同时一次性获取宿主基因组和呼吸道菌群信息，体现了低成本野外科考仪器的实用改进路径。后续若要扩大应用范围，仍需解决恶劣海况下的悬停控制与多鲸混群时的防交叉污染问题。"
+              data-comment-en="Pairing consumer drones with sterile petri dishes reduces animal disturbance while simultaneously capturing host genomes and respiratory microbiomes. Scaling the method across rougher seas and dense pods will depend on wind-resistant hovering and preventing cross-sample contamination."
+              data-url="https://www.smithsonianmag.com/smart-news/scientists-flew-a-drone-through-whale-blows-to-collect-the-creatures-snot-its-a-promising-new-way-to-sample-the-animals-dna-180989994/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.smithsonianmag.com/smart-news/scientists-flew-a-drone-through-whale-blows-to-collect-the-creatures-snot-its-a-promising-new-way-to-sample-the-animals-dna-180989994/" target="_blank" rel="noopener">
+              <span class="lang-en">3. Drones Collect Whale Blow Samples for Non-Invasive Whole-Genome Sequencing ↗</span>
+              <span class="lang-zh">3. 无人机飞越座头鲸喷雾采集 DNA：无创采样首次完成完整基因组测序 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Scientists Flew a Drone Through Whale Blows to Collect the Creatures' Snot. It's a Promising New Way to Sample the Animals' DNA</div>
+
+          <div class="media-wrap">
+            <a href="https://www.smithsonianmag.com/smart-news/scientists-flew-a-drone-through-whale-blows-to-collect-the-creatures-snot-its-a-promising-new-way-to-sample-the-animals-dna-180989994/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://th-thumbnailer.cdn-si-edu.com/rZ_B7UzOO4-0RHdcqGP59UQnkyk=/fit-in/1072x0/filters:focal(3120x2080:3121x2081)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/e6/14/e6145583-a6d4-44da-861c-17626a49b3f6/img_0415.jpg" alt="Drones Collect Whale Blow Samples for Non-Invasive Whole-Genome Sequencing" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>Small commercial drones carrying sterile petri dishes sampled humpback whale exhales as a non-invasive alternative to biopsy darts.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>小型商用无人机搭载无菌培养皿收集鲸鱼呼气气溶胶，替代传统活检镖实现无创基因采样。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>传统鲸类 DNA 采样通常需要船只抵近并使用特制活检镖取下少量皮肤与鲸脂，容易引发动物应激，且在部分保护区或物种中受法规限制。圣安德鲁斯大学与加拿大北海岸鲸类学会在《Molecular Ecology Resources》发表新方法：在小型商用无人机上加装无菌培养皿，在座头鲸浮出水面换气时飞越喷雾柱采集呼出气溶胶样本。</p><p>在加拿大不列颠哥伦比亚省峡湾历时两年的实验中，研究团队从 26 头座头鲸采集了 58 份喷雾样本（岸飞 22 份、船飞 36 份），其中 22 份成功实现基于喷雾样本的全基因组测序，平均约 84% 序列来自座头鲸本体，其余 16% 可同步反映呼吸道微生物群落信息。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Conventional whale DNA sampling requires boats to approach animals closely and fire biopsy darts to remove skin and blubber, which causes stress and faces permitting limits. Researchers from the University of St Andrews and the North Coast Cetacean Society reported a non-invasive alternative in Molecular Ecology Resources, flying small commercial drones equipped with sterile petri dishes through humpback whale blows.</p><p>Over two years off British Columbia, the team collected 58 spray samples from 26 whales (22 shore-launched and 36 boat-launched). Twenty-two samples yielded the first whole-genome sequences from whale blows, averaging 84% whale DNA with the remaining 16% capturing respiratory microbiome signatures.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Pairing consumer drones with sterile petri dishes reduces animal disturbance while simultaneously capturing host genomes and respiratory microbiomes. Scaling the method across rougher seas and dense pods will depend on wind-resistant hovering and preventing cross-sample contamination.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>将轻型商用无人机与常规无菌耗材结合，在降低对野生动物干扰的同时一次性获取宿主基因组和呼吸道菌群信息，体现了低成本野外科考仪器的实用改进路径。后续若要扩大应用范围，仍需解决恶劣海况下的悬停控制与多鲸混群时的防交叉污染问题。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-4" data-col="tech_watch" data-tag="硬件实验">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Gustavo Cereza / Hackaday</span><span class="lang-zh">Gustavo Cereza / Hackaday</span></span>
+              <span class="badge badge-tier">Hackaday · 2026-12-09</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="硬件实验"
+              data-tag-en="Hardware Lab"
+              data-headline="基于状态灯监测的外部硬件看门狗：自动恢复断网失联的扫地机器人"
+              data-headline-en="External Hardware Watchdog Snoops LED States to Reboot a Disconnected Robot Vacuum"
+              data-comment="在闭源消费级物联网设备中，外部看门狗电路是一种成本低且风险可控的容错手段。通过采集物理指示灯信号判断状态并执行复位，避免了高风险的固件刷写，但仍需注意电源按键按压时序与误触发防抖逻辑。"
+              data-comment-en="For closed consumer IoT hardware, an external watchdog offers a low-risk recovery path when firmware patching is impractical. Reading physical LED states avoids invasive modifications, provided button-press timing and debounce safeguards prevent spurious resets."
+              data-url="https://hackaday.com/2026/12/08/snooping-led-states-to-keep-a-wayward-robot-on-task/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://hackaday.com/2026/12/08/snooping-led-states-to-keep-a-wayward-robot-on-task/" target="_blank" rel="noopener">
+              <span class="lang-en">4. External Hardware Watchdog Snoops LED States to Reboot a Disconnected Robot Vacuum ↗</span>
+              <span class="lang-zh">4. 基于状态灯监测的外部硬件看门狗：自动恢复断网失联的扫地机器人 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Snooping LED States to Keep a Wayward Robot on Task</div>
+
+          <div class="media-wrap">
+            <a href="https://hackaday.com/2026/12/08/snooping-led-states-to-keep-a-wayward-robot-on-task/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://hackaday.com/wp-content/uploads/2026/12/kabum_feat.jpg" alt="External Hardware Watchdog Snoops LED States to Reboot a Disconnected Robot Vacuum" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>To fix a robot vacuum that stops reconnecting after repeated Wi-Fi drops, a maker added an external watchdog circuit that triggers a power-button reboot.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>针对扫地机器人多次 Wi-Fi 断联后放弃重连的问题，开发者构建外部监测电路触发电源键重启。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>据 Hackaday 报道，开发者 Gustavo Cereza 使用的 Kabum Smart 700 扫地机器人在连续多次失去 Wi-Fi 连接后会进入离线死锁状态，只能人工按电源键重启才能恢复。由于逆向并修改设备原厂固件工作量过大，他选择设计一套非侵入式外部看门狗方案。</p><p>该方案通过监听设备面板状态灯（LED）的信号变化识别机器是否处于失联状态，一旦确认断网超过阈值，便由外部电路模拟按下电源按钮执行硬件重启，从而在不改动原厂固件的情况下恢复机器人的无人值守可用性。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Hackaday featured a hardware workaround by Gustavo Cereza for a Kabum Smart 700 robot vacuum that permanently stayed offline after repeated Wi-Fi disconnects until manually restarted. Because modifying the closed factory firmware would require substantial effort, he built an external watchdog circuit instead.</p><p>The circuit monitors status LED signals to detect when the vacuum loses network connectivity and then triggers the power button to restart the device, restoring unattended recovery without altering stock firmware.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>For closed consumer IoT hardware, an external watchdog offers a low-risk recovery path when firmware patching is impractical. Reading physical LED states avoids invasive modifications, provided button-press timing and debounce safeguards prevent spurious resets.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在闭源消费级物联网设备中，外部看门狗电路是一种成本低且风险可控的容错手段。通过采集物理指示灯信号判断状态并执行复位，避免了高风险的固件刷写，但仍需注意电源按键按压时序与误触发防抖逻辑。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-5" data-col="tech_watch" data-tag="行业观察">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-shock"><span class="lang-en">Industry Watch</span><span class="lang-zh">行业观察</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Ken Shirriff / Hackaday</span><span class="lang-zh">Ken Shirriff / Hackaday</span></span>
+              <span class="badge badge-tier">Hackaday · 2026-12-09</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="行业观察"
+              data-tag-en="Industry Watch"
+              data-headline="逆向解析 Intel 8087 浮点协处理器对数算法：混合 CORDIC 的工程权衡"
+              data-headline-en="Reverse-Engineering the Intel 8087 FPU's Hybrid CORDIC Logarithm Algorithms"
+              data-comment="回看 Intel 8087 的混合 CORDIC 设计，有助于理解硬件算术单元在面积受限时的经典取舍思路。类似的低乘法开销迭代算法在当今 FPGA 信号处理与资源受限的嵌入式 DSP 中依然具有参考价值。"
+              data-comment-en="Studying the 8087's hybrid CORDIC implementation illustrates timeless arithmetic hardware trade-offs. Shift-and-add iterative approximations remain highly relevant for modern FPGA signal processing and resource-constrained DSP blocks."
+              data-url="https://hackaday.com/2026/12/09/exploring-the-intel-8087s-logarithm-algorithms/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://hackaday.com/2026/12/09/exploring-the-intel-8087s-logarithm-algorithms/" target="_blank" rel="noopener">
+              <span class="lang-en">5. Reverse-Engineering the Intel 8087 FPU's Hybrid CORDIC Logarithm Algorithms ↗</span>
+              <span class="lang-zh">5. 逆向解析 Intel 8087 浮点协处理器对数算法：混合 CORDIC 的工程权衡 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Exploring the Intel 8087’s Logarithm Algorithms</div>
+
+          <div class="media-wrap">
+            <a href="https://hackaday.com/2026/12/09/exploring-the-intel-8087s-logarithm-algorithms/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://hackaday.com/wp-content/uploads/2026/12/intel_8087_logarithm_die_ken_shirriff.jpg?w=800" alt="Reverse-Engineering the Intel 8087 FPU's Hybrid CORDIC Logarithm Algorithms" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>Ken Shirriff examines how Intel's 8087 floating-point coprocessor implemented logarithms via a hybrid CORDIC approximation under tight transistor budgets.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>硬件逆向研究者 Ken Shirriff 拆解 1980 年代 Intel 8087 对数指令实现，揭示受限晶体管预算下的逼近方法。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>据 Hackaday 报道，芯片逆向研究者 Ken Shirriff 近期发文剖析了 Intel 8087 浮点运算单元（FPU）中对数指令的微码与电路实现。在早期有限的硅片面积与晶体管预算下，对数指令是 8087 最难实现的运算之一，需要依靠执行速度相对较慢的数值逼近流程。</p><p>分析显示，其对数实现与 8087 的三角函数实现存在明显技术复用，均采用了混合 CORDIC（坐标旋转数字计算机）算法。通过移位和加减法替代昂贵的通用乘法器，早期芯片设计者在精度与硬件复杂度之间取得了可行平衡。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Hackaday highlighted a reverse-engineering article by Ken Shirriff dissecting the logarithm algorithms inside Intel's classic 8087 floating-point unit. Among the instructions supported by the 8087, logarithms were among the hardest to implement, requiring a relatively slow numerical approximation sequence.</p><p>Shirriff traces the algorithm's history and shows significant overlap with the 8087's trigonometric functions, both relying on a hybrid CORDIC approach to trade execution cycles for minimal die area and fewer hardware multipliers.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Studying the 8087's hybrid CORDIC implementation illustrates timeless arithmetic hardware trade-offs. Shift-and-add iterative approximations remain highly relevant for modern FPGA signal processing and resource-constrained DSP blocks.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>回看 Intel 8087 的混合 CORDIC 设计，有助于理解硬件算术单元在面积受限时的经典取舍思路。类似的低乘法开销迭代算法在当今 FPGA 信号处理与资源受限的嵌入式 DSP 中依然具有参考价值。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-6" data-col="tech_watch" data-tag="开源工程">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-interesting"><span class="lang-en">Open Source</span><span class="lang-zh">开源工程</span></span>
+              <span class="badge badge-entity"><span class="lang-en">JorgeGBeltre / Hackaday</span><span class="lang-zh">JorgeGBeltre / Hackaday</span></span>
+              <span class="badge badge-tier">Hackaday · 2026-12-09</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="开源工程"
+              data-tag-en="Open Source"
+              data-headline="EspressoOS 开源：用 Rust 为 ESP32-S3 从零构建类 Unix 操作系统"
+              data-headline-en="EspressoOS: A Unix-Like OS Written in Rust From Scratch for the ESP32-S3"
+              data-comment="在 ESP32-S3 这类双核微控制器上用 Rust 实现抢占式多任务、ELF 加载和 SSH 接入，展示了内存安全语言向底层嵌入式内核延伸的成熟度。不过与成熟 RTOS 相比，其驱动生态、功耗管理与长期稳定性仍有待工程验证。"
+              data-comment-en="Delivering preemptive multitasking, ELF loading, and SSH in Rust on an ESP32-S3 demonstrates how capable systems-level Rust tooling has become on microcontrollers. Compared with mature RTOS options, peripheral driver coverage, power management, and production stability remain open areas to verify."
+              data-url="https://hackaday.com/2026/12/08/a-proper-esp32-os-from-scratch/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://hackaday.com/2026/12/08/a-proper-esp32-os-from-scratch/" target="_blank" rel="noopener">
+              <span class="lang-en">6. EspressoOS: A Unix-Like OS Written in Rust From Scratch for the ESP32-S3 ↗</span>
+              <span class="lang-zh">6. EspressoOS 开源：用 Rust 为 ESP32-S3 从零构建类 Unix 操作系统 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">A Proper ESP32 OS From Scratch</div>
+
+          <div class="media-wrap">
+            <a href="https://hackaday.com/2026/12/08/a-proper-esp32-os-from-scratch/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://hackaday.com/wp-content/uploads/2026/12/esp-os-featured.jpg?w=800" alt="EspressoOS: A Unix-Like OS Written in Rust From Scratch for the ESP32-S3" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>Running on the Xtensa-based ESP32-S3, EspressoOS adds preemptive multitasking, ELF binary loading, and an SSH server.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>支持抢占式多任务、ELF 二进制加载与 SSH 远程登录的 Xtensa 架构微控制器操作系统。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>随着微控制器算力与片上内存持续提升，嵌入式项目正从单线程固件逐步演化为完整的操作系统。Hackaday 介绍了开发者 JorgeGBeltre 推出的 EspressoOS，这是一个采用 Rust 语言从零编写、运行在 Xtensa 内核 ESP32-S3 芯片上的类 Unix 操作系统。</p><p>该系统提供常见的类 Unix 命令行工具，支持抢占式多任务调度与 ELF 格式二进制文件加载，并可通过物理串口或网络端内置的 SSH 服务进行远程访问，为嵌入式操作系统教学和 Rust 底层系统开发提供了直观实验平台。</p>            </div>
+            <div class="detail-body lang-en">
+<p>As microcontrollers gain compute and RAM, more projects are moving beyond bare firmware toward full operating systems. Hackaday profiled EspressoOS by developer JorgeGBeltre, a Unix-like OS written in Rust for the Xtensa-based ESP32-S3.</p><p>It includes familiar Unix-like commands, preemptive multitasking, and support for ELF binaries, accessible over either a physical serial port or a built-in SSH server over the network.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Delivering preemptive multitasking, ELF loading, and SSH in Rust on an ESP32-S3 demonstrates how capable systems-level Rust tooling has become on microcontrollers. Compared with mature RTOS options, peripheral driver coverage, power management, and production stability remain open areas to verify.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在 ESP32-S3 这类双核微控制器上用 Rust 实现抢占式多任务、ELF 加载和 SSH 接入，展示了内存安全语言向底层嵌入式内核延伸的成熟度。不过与成熟 RTOS 相比，其驱动生态、功耗管理与长期稳定性仍有待工程验证。</div>
+          </div>
+        </article>
+      </section>
+      <section class="col-section" data-col-section="ai_models">
+        <div class="col-header" id="col-ai_models">
+          <h2><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span></h2>
+          <span class="col-sub"><span class="lang-en">Primary Labs · Open Leaderboards · Journals · Technical Blogs</span><span class="lang-zh">官方一手发布 · 开源榜 · 学术顶刊 · 专家专栏 · 权威外媒</span></span>
+        </div>
+
+        <article class="card" id="item-ai_models-1" data-col="ai_models" data-tag="模型评测/研究">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-lol"><span class="lang-en">Evaluation / Research</span><span class="lang-zh">模型评测/研究</span></span>
+              <span class="badge badge-entity"><span class="lang-en">OpenRouter / Hacker News</span><span class="lang-zh">OpenRouter / Hacker News 社区</span></span>
+              <span class="badge badge-tier">Hacker News Frontpage · 2026-12-09</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50810899" target="_blank" rel="noopener">HN (168) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="模型评测/研究"
+              data-tag-en="Evaluation / Research"
+              data-headline="OpenRouter 2026 年度报告：Agent 占 79% 调用量，开源权重承接近八成 Token"
+              data-headline-en="OpenRouter State of AI 2026: Agents Drive 79% of Traffic as Open Weights Handle 78% of Tokens"
+              data-comment="报告中极具参考价值的数据是单次 Agent 请求均值 86,200 Token 以及缓存输入、未缓存输入与输出的 1:8:28 价差。工程上保持提示词前缀稳定以提高 KV Cache 命中率直接决定账单规模。开源模型处理高并发子任务、闭源模型负责复杂关键节点的混合路由已成普遍实践。"
+              data-comment-en="The most actionable numbers are 86,200 tokens per agent request and the 1:8:28 pricing ratio across cached input, uncached input, and output. Keeping prompt prefixes stable for KV cache hits directly governs production cost, reinforcing hybrid routing that pairs open weights for bulk loops with proprietary models for hard steps."
+              data-url="https://openrouter.ai/state-of-ai/2026"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://openrouter.ai/state-of-ai/2026" target="_blank" rel="noopener">
+              <span class="lang-en">1. OpenRouter State of AI 2026: Agents Drive 79% of Traffic as Open Weights Handle 78% of Tokens ↗</span>
+              <span class="lang-zh">1. OpenRouter 2026 年度报告：Agent 占 79% 调用量，开源权重承接近八成 Token ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">State of AI, 2026</div>
+
+          <div class="media-wrap">
+            <a href="https://openrouter.ai/state-of-ai/2026" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://openrouter.ai/images/data/state-of-ai-2026/card-launch.png?v=2" alt="OpenRouter State of AI 2026: Agents Drive 79% of Traffic as Open Weights Handle 78% of Tokens" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>基于全年 3.1 万亿亿（Quadrillion）Token 账单统计：平台单周流量从一年前的 5.4 万亿暴涨至 11 月末的 250 万亿 Token，9 月底以来每周处理量均超过此前一整年总和。</li><li>Agent API 调用占比从一年前的 19% 飙升至 79%，单次 Agent 请求平均携带 86,200 Token（人类交互平均仅 3,500 Token，相差 24 倍）；未命中缓存输入均价约为缓存输入的 8 倍、输出均价高达 28 倍。</li><li>开源权重模型在 11 月下旬承接了高达 78% 的 Token 吞吐（一年前为 31%），但因单价悬殊，闭源模型依然卷走了近 3/4 的真金白银消费；HN 168 条评论同时提醒注意 API 聚合平台对包月订阅用户的抽样偏差。</li></ul>
+              <ul class="lang-en"><li>Based on 3.1 quadrillion tokens: weekly traffic rose from 5.4 trillion a year ago to 250 trillion in late November, exceeding the entire prior year's volume every week since late September.</li><li>Agent API traffic climbed from 19% to 79%, averaging 86,200 tokens per request (24x human chat's 3,500); uncached input costs ~8x cached input and output costs ~28x.</li><li>Open-weight models handled 78% of late-November token volume (up from 31%), yet closed models still captured nearly 75% of revenue; 168 HN comments noted sampling bias versus flat-rate subscriptions.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>聚合路由平台 OpenRouter 发布基于 3.1 万亿亿 Token 真实调用的《2026 AI 现状报告》，记录了过去一年推理负载的结构变化：平台在 2026 年初跨过智能体反超人类直连的拐点，至 11 月高达 79% 的 Token 由多步工具调用、反复读取上下文的自主 Agent 消耗，单次请求平均长度达到 8.62 万 Token（人类交互平均仅 3,500 Token），KV 缓存命中率因此成为控制成本的核心变量。</p><p>另一项分化是开源承接吞吐、闭源占据营收：开源权重模型承接了 78% 的总 Token 量，使全年付费 Token 增长 52 倍而总账单仅增长约 8 倍，但闭源旗舰仍占据近 75% 的美元支出。HN 高赞评论同时提醒，重度开发者常使用固定月费订阅（单价远低于按量 API），仅观察第三方按量路由平台存在抽样偏差。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Routing platform OpenRouter released its State of AI 2026 report based on 3.1 quadrillion tokens of real usage. Agent workloads surpassed direct human chat in early 2026 and reached 79% of token volume by November, averaging 86,200 tokens per request (24x human interactions) and making KV cache hit rates decisive for cost control.</p><p>Open-weight models absorbed 78% of total tokens, keeping total spend growth near 8x even as volume expanded 52x, while proprietary flagships retained roughly 75% of dollar spend. Hacker News commenters cautioned that heavy users on fixed monthly subscriptions are underrepresented in pay-per-token API router statistics.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>The most actionable numbers are 86,200 tokens per agent request and the 1:8:28 pricing ratio across cached input, uncached input, and output. Keeping prompt prefixes stable for KV cache hits directly governs production cost, reinforcing hybrid routing that pairs open weights for bulk loops with proprietary models for hard steps.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>报告中极具参考价值的数据是单次 Agent 请求均值 86,200 Token 以及缓存输入、未缓存输入与输出的 1:8:28 价差。工程上保持提示词前缀稳定以提高 KV Cache 命中率直接决定账单规模。开源模型处理高并发子任务、闭源模型负责复杂关键节点的混合路由已成普遍实践。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-2" data-col="ai_models" data-tag="开源权重">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-interesting"><span class="lang-en">Open Weights</span><span class="lang-zh">开源权重</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Amazon Frontier Model Research / NVIDIA</span><span class="lang-zh">Amazon Frontier Model Research / NVIDIA</span></span>
+              <span class="badge badge-tier">NVIDIA Developer Blog · 2026-12-09</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="开源权重"
+              data-tag-en="Open Weights"
+              data-headline="亚马逊开源 1.1T 编程模型 Ergo：55B 激活支持 1M 上下文，Rubin 单卡吞吐显著提升"
+              data-headline-en="Amazon Open-Sources 1.1T Coding Model Ergo (55B Active, 1M Context) with NVIDIA Rubin Optimizations"
+              data-comment="在编码 Agent 单次请求长度普遍攀升的背景下，Ergo 通过高稀疏度路由和混合滑动窗口注意力降低了百万上下文的缓存开销。相比顶配机柜的峰值吞吐数据，配套开源的 SGLang 跨轮缓存复用与 KV 感知路由配置对普通研发团队自建集群更具直接参考价值。"
+              data-comment-en="Ergo directly targets the memory pressure of long-context coding agents by combining sparse MoE routing with hybrid sliding-window attention. Beyond headline Rubin rack numbers, the released SGLang cross-turn caching and KV-aware routing recipes are immediately useful for teams running self-hosted coding clusters."
+              data-url="https://developer.nvidia.com/blog/scale-coding-agents-with-amazon-ergo-on-nvidia-vera-rubin-and-nvidia-blackwell/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://developer.nvidia.com/blog/scale-coding-agents-with-amazon-ergo-on-nvidia-vera-rubin-and-nvidia-blackwell/" target="_blank" rel="noopener">
+              <span class="lang-en">2. Amazon Open-Sources 1.1T Coding Model Ergo (55B Active, 1M Context) with NVIDIA Rubin Optimizations ↗</span>
+              <span class="lang-zh">2. 亚马逊开源 1.1T 编程模型 Ergo：55B 激活支持 1M 上下文，Rubin 单卡吞吐显著提升 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Scale Coding Agents with Amazon Ergo on NVIDIA Vera Rubin and NVIDIA Blackwell</div>
+
+          <div class="media-wrap">
+            <a href="https://developer.nvidia.com/blog/scale-coding-agents-with-amazon-ergo-on-nvidia-vera-rubin-and-nvidia-blackwell/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/open-model-unbox.webp" alt="Amazon Open-Sources 1.1T Coding Model Ergo (55B Active, 1M Context) with NVIDIA Rubin Optimizations" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>Amazon Ergo 为 1.1T 总参数、每 Token 激活 55B 的稀疏 MoE 文本模型（256 选 8 路由专家 + 1 个共享专家），64 层混搭滑动窗口与全局注意力压制 KV Cache，支持 1M 上下文并已登陆 Hugging Face。</li><li>NVIDIA 联合 RadixArk 与 SGLang 团队通过融合算子、CUDA Graphs 与跨轮上下文缓存复用，在 Vera Rubin NVL72 上跑出单卡 89,500 tokens/s、整机柜 650 万 tokens/s，较 GB300 NVL72 实现最高 10 倍单卡吞吐与 6 倍每美元产出。</li><li>全套推理与后训练配方同步打通 SGLang、vLLM、Dynamo KV 感知分离式服务及 NeMo RL（GRPO）/ SkyRL 框架。</li></ul>
+              <ul class="lang-en"><li>Amazon Ergo is a sparse MoE text model with 1.1T total and 55B active parameters (top-8 of 256 routed experts plus 1 shared expert), alternating sliding-window and global attention across 64 layers for 1M context.</li><li>With fused kernels, CUDA Graphs, and cross-turn cache reuse from NVIDIA, RadixArk, and SGLang, Vera Rubin NVL72 reaches 89,500 tokens/s per GPU (6.5M rack-scale), up to 10x GB300 NVL72 per-GPU throughput and 6x throughput per dollar.</li><li>Day-zero recipes cover SGLang, vLLM, Dynamo KV-aware disaggregated serving, and NeMo RL (GRPO) / SkyRL post-training.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>Amazon 前沿模型研究团队开源专为软件工程与长程编码 Agent 设计的权重模型 Amazon Ergo（采用 Amazon Ergo Open-Weights License 上架 Hugging Face），英伟达同步公开了其在 Blackwell 与 Vera Rubin 架构上的高并发优化方案。为缓解编程 Agent 反复检索跨文件代码引发的显存膨胀，Ergo 采用 1.1T 总参数、55B 激活的稀疏 MoE 结构，并在 64 层网络中交替部署滑动窗口与全局注意力，将上下文上限扩展至 100 万 Token。</p><p>在英伟达、RadixArk 与 SGLang 团队联合优化跨卡专家通信与多轮缓存复用后，Ergo 在 Vera Rubin NVL72 机柜上达到单 GPU 89,500 tokens/s、整机柜 650 万 tokens/s 吞吐，并同步提供 SGLang/vLLM 启动配置、Dynamo KV 感知路由以及基于 GRPO 的强化学习微调链路。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Amazon Frontier Model Research open-sourced Amazon Ergo for long-horizon coding agents under the Amazon Ergo Open-Weights License on Hugging Face, paired with NVIDIA optimization recipes for Blackwell and Vera Rubin systems. To tame KV cache growth from repeated multi-file agent loops, Ergo pairs extreme MoE sparsity (1.1T total / 55B active) with interleaved sliding-window and global attention across 64 layers up to 1M tokens.</p><p>Joint kernel, communication, and cross-turn cache optimizations by NVIDIA, RadixArk, and SGLang push Vera Rubin NVL72 throughput to 89,500 tokens/s per GPU and 6.5M tokens/s per rack, accompanied by production launch configs for SGLang, vLLM, Dynamo KV-aware routing, and GRPO fine-tuning.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Ergo directly targets the memory pressure of long-context coding agents by combining sparse MoE routing with hybrid sliding-window attention. Beyond headline Rubin rack numbers, the released SGLang cross-turn caching and KV-aware routing recipes are immediately useful for teams running self-hosted coding clusters.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在编码 Agent 单次请求长度普遍攀升的背景下，Ergo 通过高稀疏度路由和混合滑动窗口注意力降低了百万上下文的缓存开销。相比顶配机柜的峰值吞吐数据，配套开源的 SGLang 跨轮缓存复用与 KV 感知路由配置对普通研发团队自建集群更具直接参考价值。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-3" data-col="ai_models" data-tag="安全与生态">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-shock"><span class="lang-en">Safety & Ecosystem</span><span class="lang-zh">安全与生态</span></span>
+              <span class="badge badge-entity"><span class="lang-en">OpenAI / Searchlight Cyber / Microsoft</span><span class="lang-zh">OpenAI / Searchlight Cyber / Microsoft</span></span>
+              <span class="badge badge-tier">OpenAI News · 2026-12-09</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="安全与生态"
+              data-tag-en="Safety & Ecosystem"
+              data-headline="OpenAI 披露 Codex 漏洞应急流程：跨产品二进制比对与补丁前临时缓解"
+              data-headline-en="OpenAI Details Codex Vulnerability Response: Binary Diffing and Pre-Patch Mitigations"
+              data-comment="在自动挖洞缩短攻击准备时间的背景下，将模型用于防守侧的二进制差异分析与补丁前临时规则验证更具现实意义。对于运维多台内网服务器的团队，及时区分未授权远程执行与需权限触发的暴露面，直接决定了应急响应的资源分配效率。"
+              data-comment-en="Applying coding agents to defensive binary diffing and pre-patch mitigation checks directly helps narrow the discovery-to-patch gap. Immediately separating unauthenticated RCE exposure from privilege-gated risk is far more actionable for defenders than a raw advisory alone."
+              data-url="https://openai.com/index/vulnerability-response-with-ai"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://openai.com/index/vulnerability-response-with-ai" target="_blank" rel="noopener">
+              <span class="lang-en">3. OpenAI Details Codex Vulnerability Response: Binary Diffing and Pre-Patch Mitigations ↗</span>
+              <span class="lang-zh">3. OpenAI 披露 Codex 漏洞应急流程：跨产品二进制比对与补丁前临时缓解 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Scaling a coordinated response to critical vulnerabilities</div>
+
+          <div class="media-wrap">
+            <a href="https://openai.com/index/vulnerability-response-with-ai" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://images.ctfassets.net/kftzwdyauwt9/3CVU88rLjMFTtBOWozIHvQ/1b46d9532542cbe2c7d68a33cef7df8c/vulnerability-response-with-ai-social.png?w=1600&h=900&fit=fill" alt="OpenAI Details Codex Vulnerability Response: Binary Diffing and Pre-Patch Mitigations" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>安全机构 Searchlight Cyber 借助 Codex 与 OpenAI Daybreak 模型，在 Windows .NET 共用底层组件中挖出横跨微软 Exchange 与 SharePoint 的高危逻辑缺陷链“NemesIIS”。</li><li>OpenAI 调度 Codex 直接逆向比对两款产品的二进制文件并在受控靶场实测，精准界定出 Exchange 存在未授权远程代码执行（RCE），而 SharePoint 需具备站点内容编辑权限方可触发。</li><li>在向微软与美国 CISA 协同通报、等待官方补丁出炉的空窗期内，团队利用 Codex 设计并验证了实验室级临时防护缓解规则，帮助政企排定抢修优先级。</li></ul>
+              <ul class="lang-en"><li>Searchlight Cyber used Codex and OpenAI Daybreak to uncover NemesIIS, a high-severity logic bug chain in shared Windows .NET components affecting Microsoft Exchange and SharePoint.</li><li>OpenAI used Codex to compare binaries and test both products in a controlled lab, finding unauthenticated RCE on Exchange while SharePoint required site content-editing privileges.</li><li>While coordinating with Microsoft and CISA ahead of official patches, the team drafted and tested lab-validated temporary mitigations to help organizations prioritize remediation.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>面对模型加速漏洞发现带来的响应压力，OpenAI 官方安全博客复盘了将 Codex 应用于跨产品应急协同的实践。安全机构 Searchlight Cyber 近期借助 Codex 与 Daybreak 模型发现名为 NemesIIS 的 Windows .NET 逻辑链漏洞，涉及 Microsoft Exchange Server 与 SharePoint Server 共用的底层组件。</p><p>传统排查往往需要搭建多套版本环境逐一验证暴露面。OpenAI 让 Codex 交叉比对两款产品的二进制文件并在自有靶场完成复现，明确了不同的风险等级：Exchange 可在未认证状态下触发远程代码执行，而 SharePoint 需具备站点编辑权限。在微软开发正式补丁期间，团队还利用 Codex 生成并验证了临时缓解规则，以辅助企业确定修复优先级。</p>            </div>
+            <div class="detail-body lang-en">
+<p>As models speed up vulnerability discovery, defender response times face mounting pressure. OpenAI's security blog walked through using Codex for coordinated cross-product triage after Searchlight Cyber uncovered NemesIIS in shared Windows .NET components used by Microsoft Exchange Server and SharePoint Server.</p><p>Instead of manually building multiple testbeds first, OpenAI tasked Codex with binary diffing and lab reproduction, establishing materially different exposure levels: unauthenticated remote code execution on Exchange versus edit-privilege-gated execution on SharePoint. During the patch window, Codex also helped draft and verify temporary mitigation rules to guide prioritization.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Applying coding agents to defensive binary diffing and pre-patch mitigation checks directly helps narrow the discovery-to-patch gap. Immediately separating unauthenticated RCE exposure from privilege-gated risk is far more actionable for defenders than a raw advisory alone.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在自动挖洞缩短攻击准备时间的背景下，将模型用于防守侧的二进制差异分析与补丁前临时规则验证更具现实意义。对于运维多台内网服务器的团队，及时区分未授权远程执行与需权限触发的暴露面，直接决定了应急响应的资源分配效率。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-4" data-col="ai_models" data-tag="开源权重">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-interesting"><span class="lang-en">Open Weights</span><span class="lang-zh">开源权重</span></span>
+              <span class="badge badge-entity"><span class="lang-en">AllenAI (Ai2)</span><span class="lang-zh">AllenAI (Ai2)</span></span>
+              <span class="badge badge-tier">Hugging Face Blog · 2026-12-09</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50818875" target="_blank" rel="noopener">HN ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="开源权重"
+              data-tag-en="Open Weights"
+              data-headline="AllenAI 开源 SPECTER3：270M 至 4B 四档科研与专利检索嵌入模型"
+              data-headline-en="AllenAI Open-Sources SPECTER3: 270M to 4B Embedding Models for Science and Patent Search"
+              data-comment="在科研智能体应用中，上游检索若遗漏关键反例论文或先有专利，下游推理质量会直接受损。Ai2 同步开放 270M 到 4B 四档科研嵌入权重、训练数据与评测基准，为学术 RAG 和本地文献检索库提供了扎实的基础组件。"
+              data-comment-en="Deep-research agents depend heavily on upstream retrieval: missing a key counterexample paper or prior patent undermines downstream synthesis. Releasing four sizes alongside open training data and benchmarks makes SPECTER3 a solid building block for academic RAG and local literature search."
+              data-url="https://huggingface.co/blog/allenai/specter3"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://huggingface.co/blog/allenai/specter3" target="_blank" rel="noopener">
+              <span class="lang-en">4. AllenAI Open-Sources SPECTER3: 270M to 4B Embedding Models for Science and Patent Search ↗</span>
+              <span class="lang-zh">4. AllenAI 开源 SPECTER3：270M 至 4B 四档科研与专利检索嵌入模型 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">SPECTER3: Embeddings for scientific search and patent retrieval</div>
+
+          <div class="media-wrap">
+            <a href="https://huggingface.co/blog/allenai/specter3" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://cdn-uploads.huggingface.co/production/uploads/638e39b249de7ae552d977b5/UVYoZDibbfOsHTn8i1wGv.png" alt="AllenAI Open-Sources SPECTER3: 270M to 4B Embedding Models for Science and Patent Search" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>一次开源 270M 至 4B 共 4 个参数档位的科研嵌入模型，同步放出完整训练数据集、评测代码以及覆盖学术搜索与专利检索的基准套件 SPECTER-Bench。</li><li>前代 SPECTER2 自 2023 年发布以来在 Hugging Face 累计下载超 1200 万次，长期支撑 Semantic Scholar 搜索引擎及 OpenReview 顶会论文与审稿人自动匹配。</li><li>新代际告别早期纯 SciBERT + 引文图谱路线，引入现代基于 LLM 的表示学习范式，专门强化细粒度段落级证据召回及专利权利要求与跨学科论文的对齐检索。</li></ul>
+              <ul class="lang-en"><li>Releases 4 model sizes from 270M to 4B parameters along with full training datasets, evaluation code, and the SPECTER-Bench suite covering academic and patent retrieval.</li><li>Predecessor SPECTER2 logged over 12 million Hugging Face downloads since 2023, powering Semantic Scholar search and OpenReview reviewer matching.</li><li>Replaces the earlier SciBERT-plus-citation-graph approach with modern LLM-based representation learning aimed at passage-level evidence recall and claim-to-paper alignment.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>在 Hugging Face 累计下载超 1200 万次、支撑 Semantic Scholar 与 OpenReview 审稿人匹配的 SPECTER2 迎来换代。AllenAI 正式开源 SPECTER3 系列，覆盖 270M 至 4B 四个参数规格，并同步公开训练数据、评测代码以及多任务基准 SPECTER-Bench。</p><p>相较于前代基于 SciBERT 与标题摘要引文图谱的路线，SPECTER3 转向基于大语言模型的表征学习方法，重点提升细粒度段落级证据召回，并增强专利权利要求与跨学科基础论文之间的对齐检索能力，服务于 Ai2 Asta 等科研智能体及专利查新场景。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Three years after SPECTER2 passed 12 million downloads powering Semantic Scholar and OpenReview matching, AllenAI released SPECTER3 on Hugging Face in four sizes spanning 270M to 4B parameters, alongside full training data, evaluation scripts, and SPECTER-Bench.</p><p>Moving beyond SciBERT and title-abstract citation graphs, SPECTER3 adopts LLM-based representation learning tailored to scientific research agents like Ai2 Asta, improving fine-grained passage evidence recall and cross-disciplinary alignment between patent claims and research papers.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Deep-research agents depend heavily on upstream retrieval: missing a key counterexample paper or prior patent undermines downstream synthesis. Releasing four sizes alongside open training data and benchmarks makes SPECTER3 a solid building block for academic RAG and local literature search.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在科研智能体应用中，上游检索若遗漏关键反例论文或先有专利，下游推理质量会直接受损。Ai2 同步开放 270M 到 4B 四档科研嵌入权重、训练数据与评测基准，为学术 RAG 和本地文献检索库提供了扎实的基础组件。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-5" data-col="ai_models" data-tag="新模型发布">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-wtf"><span class="lang-en">New Model</span><span class="lang-zh">新模型发布</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Niantic Spatial</span><span class="lang-zh">Niantic Spatial</span></span>
+              <span class="badge badge-tier">MIT Technology Review AI · 2026-12-09</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="新模型发布"
+              data-tag-en="New Model"
+              data-headline="Niantic Spatial 推出 3D 空间模型 Vega：重定位平均误差 17 厘米"
+              data-headline-en="Niantic Spatial Introduces Vega 3D Spatial Model With 17 cm Visual Relocalization"
+              data-comment="工业巡检和机器人导航对空间几何真实性要求极高，生成式模型产生的几何偏差容易引发安全隐患。Niantic Spatial 将多年积累的多视角视觉定位能力提速并封装为 17 厘米精度三维底图，商业化定位比泛 AR 应用清晰得多。"
+              data-comment-en="Industrial inspection and robot navigation cannot tolerate hallucinated geometry. Packaging multi-view localization heritage into 17 cm ground-truth neural maps gives Niantic Spatial a clearer enterprise fit than consumer AR games."
+              data-url="https://www.technologyreview.com/2026/12/08/1151617/creator-pokemon-go-ai-model-real-world/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.technologyreview.com/2026/12/08/1151617/creator-pokemon-go-ai-model-real-world/" target="_blank" rel="noopener">
+              <span class="lang-en">5. Niantic Spatial Introduces Vega 3D Spatial Model With 17 cm Visual Relocalization ↗</span>
+              <span class="lang-zh">5. Niantic Spatial 推出 3D 空间模型 Vega：重定位平均误差 17 厘米 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">The creator of Pokémon Go has built an AI model that mirrors the real world</div>
+
+          <div class="media-wrap">
+            <a href="https://www.technologyreview.com/2026/12/08/1151617/creator-pokemon-go-ai-model-real-world/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://wp.technologyreview.com/wp-content/uploads/2026/12/vega_neural-map.png?resize=1200,600" alt="Niantic Spatial Introduces Vega 3D Spatial Model With 17 cm Visual Relocalization" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>Vega 吃进普通照片、无人机航拍、市售 360 度全景相机视频与传感器数据即可生成高保真 3D“神经地图”，1 分钟全景视频重建速度较前代暴快约 25 倍，团队仅用一个周末便建出整座旧金山。</li><li>正面对刚生成式视频“世界模型”易产生空间幻觉的软肋，坚持物理真值重建路线，并打通免手工标注的自然语言空间搜索（可直接搜“灭火器”或“压力阀”定位实体位置）。</li><li>建成神经地图后，哪怕输入一张拍自不同天气、刁钻角度乃至数年前的旧照片，Vega 也能将拍摄点定位到平均 17 厘米误差以内，主攻炼油厂、数据中心巡检与具身机器人导航。</li></ul>
+              <ul class="lang-en"><li>Vega builds high-fidelity 3D neural maps from standard photos, drone imagery, consumer 360-degree video, and sensor data, running ~25x faster than the prior generation and mapping San Francisco over a single weekend.</li><li>Targets physical ground-truth reconstruction rather than generative video world models, adding annotation-free natural-language spatial search (such as locating fire extinguishers or pressure valves).</li><li>Relocalizes photos taken across different weather, steep angles, or years earlier to within 17 cm on average for refinery, data center, and robotics navigation.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>由《Pokémon Go》母公司分拆独立的 Niantic Spatial 发布 3D 空间模型 Vega。与依靠预测视频帧推测环境的生成式世界模型不同，Vega 走物理真值重建路线，直接融合实拍照片、无人机影像、市售 360 度全景视频与传感器数据，快速构建高保真 3D 神经地图。</p><p>其重建速度较前代提升约 25 倍，团队仅用一个周末便基于航拍与街景完成旧金山三维重建。该地图还支持免人工标注的自然语言空间检索（如直接定位灭火器或压力阀），并可在不同天气、视角甚至跨年份旧照片条件下实现平均 17 厘米误差以内的视觉重定位，面向炼油厂、数据中心巡检与机器人导航。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Niantic Spatial, spun out from the maker of Pokemon Go, released the Vega 3D spatial model. Unlike generative video world models that risk geometric hallucinations, Vega reconstructs physically grounded 3D neural maps directly from ordinary photos, drone footage, consumer 360-degree cameras, and sensor logs.</p><p>Reconstruction runs roughly 25x faster than the previous version, letting the team map San Francisco in one weekend. The resulting maps support label-free natural-language search for physical assets and visual relocalization within 17 cm on average across weather and multi-year changes, targeting industrial inspection and robotics.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Industrial inspection and robot navigation cannot tolerate hallucinated geometry. Packaging multi-view localization heritage into 17 cm ground-truth neural maps gives Niantic Spatial a clearer enterprise fit than consumer AR games.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>工业巡检和机器人导航对空间几何真实性要求极高，生成式模型产生的几何偏差容易引发安全隐患。Niantic Spatial 将多年积累的多视角视觉定位能力提速并封装为 17 厘米精度三维底图，商业化定位比泛 AR 应用清晰得多。</div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="pager-footer">
+        <div>
+          <a class="btn" href="../2026-12-08/pc.html"><span class="lang-en">← Previous (2026-12-08)</span><span class="lang-zh">← 上一期（2026-12-08）</span></a>
+        </div>
+        <a class="btn" href="../index.html"><span class="lang-en">Archive &amp; Search</span><span class="lang-zh">返回归档与全文检索</span></a>
+        <div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
+      if (btn) {
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var isEn = getLang() === 'en';
+      var tag = btn.getAttribute(isEn ? 'data-tag-en' : 'data-tag') || '';
+      var headline = btn.getAttribute(isEn ? 'data-headline-en' : 'data-headline') || '';
+      var comment = btn.getAttribute(isEn ? 'data-comment-en' : 'data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = isEn
+        ? ('[' + tag + '] ' + headline + '\nNote: ' + comment + '\nSource: ' + url)
+        : ('【' + tag + '】' + headline + '\n点评：' + comment + '\n原文：' + url);
+      var done = function () {
+        var old = btn.innerHTML;
+        btn.textContent = isEn ? 'Copied' : '已复制';
+        setTimeout(function () { btn.innerHTML = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    applyLang(getLang());
+  </script>
+</body>
+</html>

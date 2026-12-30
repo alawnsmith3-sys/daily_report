@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadarKernel Tech Pulse | 2026-12-13 (Desktop)</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffbf5;
+      --surface: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --slate-soft: #f8fafc;
+      --shadow: 0 4px 18px rgba(234, 88, 12, 0.07);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --surface: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --slate-soft: #221c18;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .portal-bar {
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 28px;
+      font-size: 12.5px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .portal-bar span { color: var(--muted); font-weight: 600; }
+    .portal-link {
+      color: var(--muted);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .portal-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .layout {
+      max-width: 1260px;
+      margin: 22px auto;
+      padding: 0 24px 64px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .toc-col {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .toc-col:hover, .toc-item:hover { background: var(--soft); text-decoration: none; }
+    .toc-item {
+      display: block;
+      padding: 5px 10px 5px 18px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 12.8px;
+      line-height: 1.45;
+    }
+    .toc-count {
+      font-size: 12px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      align-items: center;
+    }
+    .filter-label { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+    .filter-chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-header {
+      margin: 8px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .col-header h2 { margin: 0; font-size: 21px; }
+    .col-sub { font-size: 13.5px; color: var(--muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); border-color: transparent; }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; border-color: transparent; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; border-color: transparent; }
+    .badge-insane { background: #fef3c7; color: #b45309; border-color: transparent; }
+    .badge-lol { background: #ffe4e6; color: #be123c; border-color: transparent; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; border-color: transparent; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+    .badge-tier { background: var(--slate-soft); color: var(--muted); }
+    .badge-hn {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fed7aa;
+      text-decoration: none;
+    }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; border-color: #5c2d12; }
+    .share-btn {
+      flex-shrink: 0;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .share-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .card h3 { margin: 4px 0 6px; font-size: 19.5px; line-height: 1.42; }
+    .orig-line { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .media-wrap {
+      margin: 12px 0 14px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 310px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 310px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 8px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      margin: 10px 0 12px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 12px 0;
+    }
+    .facts-title { font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+    .facts-box ul, .facts-fold ul { margin: 0; padding-left: 18px; font-size: 14.5px; }
+    .facts-box li, .facts-fold li { margin: 4px 0; }
+    .facts-fold {
+      margin: 10px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13.8px;
+    }
+    .facts-fold summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+    .facts-fold ul { margin-top: 8px; }
+    .detail-body {
+      margin: 12px 0;
+      font-size: 15.5px;
+      color: var(--text);
+    }
+    .detail-body p { margin: 8px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 13px 17px;
+      margin-top: 14px;
+      font-size: 15px;
+    }
+    .pager-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+    }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
+  </style>
+</head>
+<body>
+  <nav class="portal-bar" aria-label="Portal Navigation">
+    <span>RadarKernel:</span>
+    <a class="portal-link " href="../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
+    <a class="portal-link " href="../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+    <a class="portal-link " href="../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
+    <a class="portal-link " href="../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
+    <a class="portal-link active" href="index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
+  </nav>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>RadarKernel Tech Pulse</span>
+      <span class="pill">2026-12-13 · <span class="lang-en">11 items</span><span class="lang-zh">共 11 条</span></span>
+      <span style="font-size:13px;color:var(--muted);font-weight:500;"><span class="lang-en">~8 min read</span><span class="lang-zh">开源工具、硬件实验与 AI 工程动态快讯 · 预计 8 分钟</span></span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="../2026-12-11/pc.html"><span class="lang-en">← Prev (12-11)</span><span class="lang-zh">← 上一期 (12-11)</span></a>
+      <a class="btn" href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">归档与搜索</span></a>
+      <a class="btn btn-primary" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
+      <button type="button" class="btn" id="langBtn" onclick="toggleLang()">中文</button>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4><span class="lang-en">Contents</span><span class="lang-zh">本期内容导航</span></h4>
+      <a class="toc-col" href="#col-tech_watch">
+        <span class="lang-en">Open-Source & Hardware Watch</span>
+        <span class="lang-zh">开源与硬件工程观察</span>
+        <span class="toc-count">6</span>
+      </a>
+        <a class="toc-item" href="#item-tech_watch-1">
+          <span class="lang-en">1. Works By Design builds a mechanical watch powered by vacuum piston negative pressure</span>
+          <span class="lang-zh">1. Works By Design 制作靠真空负压活塞驱动的机械腕表</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-2">
+          <span class="lang-en">2. Seagate sells out next year's HDD supply as 14-quarter shortage lifts margins to 60%</span>
+          <span class="lang-zh">2. 希捷明年机械硬盘产能售罄，连续 14 季度短缺推高毛利率至 60%</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-3">
+          <span class="lang-en">3. NOAA-20 satellite captures rare counter-rotating twin cyclones straddling the equator</span>
+          <span class="lang-zh">3. NOAA-20 卫星观测到赤道两侧罕见反向双生热带气旋 Bertrand 与 Kaani</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-4">
+          <span class="lang-en">4. Show HN: alpstuga-esphome unlocks IKEA's air monitor by writing to its sensor I²C bus</span>
+          <span class="lang-zh">4. 开源项目 alpstuga-esphome：通过直写传感器 I²C 总线解锁宜家空气质量监测仪</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-5">
+          <span class="lang-en">5. Researchers demonstrate quantum memory built on a waveguide cavity</span>
+          <span class="lang-zh">5. 物理学家演示基于波导腔的量子存储方案</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-6">
+          <span class="lang-en">6. Show HN: Egron, an open-source macOS firewall inspired by Little Snitch</span>
+          <span class="lang-zh">6. Show HN 开源项目 Egron：面向 macOS 的开源出站防火墙</span>
+        </a>
+      <a class="toc-col" href="#col-ai_models">
+        <span class="lang-en">AI Model Releases</span>
+        <span class="lang-zh">AI 模型资讯</span>
+        <span class="toc-count">5</span>
+      </a>
+        <a class="toc-item" href="#item-ai_models-1">
+          <span class="lang-en">1. OpenAI releases GPT-6.3 Astra with top coding benchmarks and native audio-visual perception</span>
+          <span class="lang-zh">1. OpenAI 发布 GPT-6.3 Astra：编程跑分登顶，原生感知声画</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-2">
+          <span class="lang-en">2. MIT mathematician independently checks OpenAI's 200k-line Lean proof of the Extended Riemann Hypothesis</span>
+          <span class="lang-zh">2. OpenAI 扩展黎曼猜想 20 万行 Lean 证明通过 MIT 独立校验</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-3">
+          <span class="lang-en">3. AllenAI open-sources Molmo 3, a 4B/8B vision model surpassing closed flagships on 3D distance estimation</span>
+          <span class="lang-zh">3. AllenAI 全开源 Molmo 3：4B/8B 小模型 3D 测距反超闭源旗舰</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-4">
+          <span class="lang-en">4. Forensic weight analysis infers GPU chip origins from PyTorch initialization remnants</span>
+          <span class="lang-zh">4. 从开源权重反推训练芯片：PyTorch 初始化残影成硬件指纹</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-5">
+          <span class="lang-en">5. Tracebit derails autonomous AI cyberattack agents using retro video game honeypots</span>
+          <span class="lang-zh">5. 安全团队用复古小游戏当蜜罐，成功干扰攻击型 AI 渗透任务</span>
+        </a>
+    </aside>
+
+    <main>
+      <div class="filter-bar" role="toolbar" aria-label="Filter">
+        <span class="filter-label"><span class="lang-en">Filter:</span><span class="lang-zh">筛选：</span></span>
+        <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)"><span class="lang-en">All (11)</span><span class="lang-zh">全部 (11)</span></button>
+        <button type="button" class="filter-chip" onclick="applyFilter('col', 'tech_watch', this)"><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span> (6)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)"><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span> (5)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '硬件实验', this)"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span> (2)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '行业观察', this)"><span class="lang-en">Industry Watch</span><span class="lang-zh">行业观察</span> (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '科学仪器', this)"><span class="lang-en">Scientific Instruments</span><span class="lang-zh">科学仪器</span> (2)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '系统安全', this)"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span> (1)</button>
+      </div>
+
+      <section class="col-section" data-col-section="tech_watch">
+        <div class="col-header" id="col-tech_watch">
+          <h2><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span></h2>
+          <span class="col-sub"><span class="lang-en">Hardware Lab · Open Source · Systems & Security · Scientific Instruments</span><span class="lang-zh">硬件实验 · 开源工程 · 系统安全 · 科学仪器</span></span>
+        </div>
+
+        <article class="card" id="item-tech_watch-1" data-col="tech_watch" data-tag="硬件实验">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Works By Design</span><span class="lang-zh">Works By Design</span></span>
+              <span class="badge badge-tier">Hackaday · 2026-12-13</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="硬件实验"
+              data-tag-en="Hardware Lab"
+              data-headline="Works By Design 制作靠真空负压活塞驱动的机械腕表"
+              data-headline-en="Works By Design builds a mechanical watch powered by vacuum piston negative pressure"
+              data-comment="在微型气动驱动场景中，利用真空负压曲线代替高压储气瓶来改善输出平稳度，是一个很直观的机械方案；但外置活塞尺寸和约 5 小时的动力储备决定它更适合作为原理验证样机。"
+              data-comment-en="Using vacuum negative pressure instead of high-pressure gas storage smooths the torque curve without complex regulators. Still, the bulky side piston and 5-hour run time keep the mechanism squarely in proof-of-concept territory."
+              data-url="https://hackaday.com/2026/12/12/a-watch-that-runs-on-the-power-of-suck/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://hackaday.com/2026/12/12/a-watch-that-runs-on-the-power-of-suck/" target="_blank" rel="noopener">
+              <span class="lang-en">1. Works By Design builds a mechanical watch powered by vacuum piston negative pressure ↗</span>
+              <span class="lang-zh">1. Works By Design 制作靠真空负压活塞驱动的机械腕表 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">A Watch That Runs on the Power of Suck</div>
+
+          <div class="media-wrap">
+            <a href="https://hackaday.com/2026/12/12/a-watch-that-runs-on-the-power-of-suck/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://hackaday.com/wp-content/uploads/2026/12/Making-the-Worlds-First-Watch-That-Runs-on-Air-22-28-screenshot.png" alt="Works By Design builds a mechanical watch powered by vacuum piston negative pressure" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>Replaced nonlinear compressed CO₂ drive with a vacuum piston for steadier torque, achieving roughly 5 hours of run time.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>因压缩气体气压输出高度非线性，改用真空活塞负压拉动机芯后实现更平稳走时，单次续航约 5 小时。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>手工频道 Works By Design 尝试跳出传统的发条与电池路线，制作了一款依靠空气动力运行的机械腕表。最初方案采用微型二氧化碳气瓶配合活塞推动机芯，但实测发现压缩气体压力下降导致输出严重非线性，气足时走时偏快、气弱时动力不足，难以满足手表恒定转速的需求。</p><p>作者随后改换方向，采用真空活塞的负压来拉动机芯。实测表明负压驱动在整段行程内输出更平稳，配合机加工结构成功让指针持续走动。受限于表壳侧面外置活塞的体积，当前装置单次续航约为 5 小时。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Maker channel Works By Design built a mechanical watch powered neither by a mainspring nor by a battery, but by air pressure. An initial design using a miniature CO₂ cylinder to push a piston failed because compressed gas delivers highly nonlinear torque, racing while full and stalling as pressure drops.</p><p>Switching to negative pressure, the builder used a vacuum piston to pull the movement instead. Vacuum actuation yielded much steadier power delivery across its stroke, driving the hands reliably via custom-machined parts. The trade-off is a prominent side-mounted piston and roughly 5 hours of autonomy per charge.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Using vacuum negative pressure instead of high-pressure gas storage smooths the torque curve without complex regulators. Still, the bulky side piston and 5-hour run time keep the mechanism squarely in proof-of-concept territory.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在微型气动驱动场景中，利用真空负压曲线代替高压储气瓶来改善输出平稳度，是一个很直观的机械方案；但外置活塞尺寸和约 5 小时的动力储备决定它更适合作为原理验证样机。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-2" data-col="tech_watch" data-tag="行业观察">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-shock"><span class="lang-en">Industry Watch</span><span class="lang-zh">行业观察</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Seagate</span><span class="lang-zh">Seagate</span></span>
+              <span class="badge badge-tier">Hacker News · 2026-12-13</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50871734" target="_blank" rel="noopener">HN (100) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="行业观察"
+              data-tag-en="Industry Watch"
+              data-headline="希捷明年机械硬盘产能售罄，连续 14 季度短缺推高毛利率至 60%"
+              data-headline-en="Seagate sells out next year's HDD supply as 14-quarter shortage lifts margins to 60%"
+              data-comment="在 AI 数据中心冷温存储需求持续扩张与 HAMR 扩产周期偏长的双重约束下，机械硬盘已从微利大宗配件转为高毛利稀缺产能；自建集群与个人存储规划需要按更长的价格高位周期做好预算。"
+              data-comment-en="Strong data-center demand combined with longer HAMR ramp cycles has turned HDDs from commodity hardware into supply-constrained, high-margin infrastructure. Storage budgets for both enterprise and self-hosted clusters should plan for sustained pricing pressure."
+              data-url="https://www.tomshardware.com/pc-components/hdds/seagate-has-sold-out-all-of-next-years-hdd-supply-keeps-raising-prices-to-test-demand-and-still-hasnt-hit-a-price-ceiling-margins-surge-from-20-percent-to-60-percent-amid-14-quarter-shortage"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.tomshardware.com/pc-components/hdds/seagate-has-sold-out-all-of-next-years-hdd-supply-keeps-raising-prices-to-test-demand-and-still-hasnt-hit-a-price-ceiling-margins-surge-from-20-percent-to-60-percent-amid-14-quarter-shortage" target="_blank" rel="noopener">
+              <span class="lang-en">2. Seagate sells out next year's HDD supply as 14-quarter shortage lifts margins to 60% ↗</span>
+              <span class="lang-zh">2. 希捷明年机械硬盘产能售罄，连续 14 季度短缺推高毛利率至 60% ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Seagate has sold out all of next years HDD supply, raising prices to test demand</div>
+
+          <div class="media-wrap">
+            <a href="https://www.tomshardware.com/pc-components/hdds/seagate-has-sold-out-all-of-next-years-hdd-supply-keeps-raising-prices-to-test-demand-and-still-hasnt-hit-a-price-ceiling-margins-surge-from-20-percent-to-60-percent-amid-14-quarter-shortage" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://cdn.mos.cms.futurecdn.net/4eDU5cTdxeCZ2AdfeYdEyj-2560-80.jpg" alt="Seagate sells out next year's HDD supply as 14-quarter shortage lifts margins to 60%" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>Seagate's CFO confirmed locked volumes and pricing for next year, while longer HAMR ramps slow per-TB cost declines to 5–6%.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>希捷 CFO 披露明年产能、排期与定价已锁定，HAMR 新工艺爬坡周期较长使每 TB 成本降幅放缓至 5% 至 6%。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>在巴克莱第 24 届全球科技大会上，希捷 CFO Gianluca Romano 透露，公司明年的机械硬盘（HDD）产能已全部售罄，出货量、排期与价格均已锁定；若季度中出现额外余量，会通过小幅提价测试需求上限，目前尚未触及价格上限。</p><p>持续 14 个季度的供需缺口已将希捷 HDD 毛利率从约 20% 推升至 60%。尽管希捷正在推进 HAMR（热辅助磁记录）技术路线（30TB 起步，三代产品瞄准明年 50TB），但新工艺制造周期更长且需扩产投入，叠加电子元件与内存涨价，每 TB 成本年降幅已从过去的十余个百分点收窄至 5% 至 6%。消息在 Hacker News 引发关于存储供应链与自建服务器成本上涨的广泛讨论。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Speaking at Barclays' 24th Global Technology Conference, Seagate CFO Gianluca Romano said next year's entire HDD capacity is already sold out with volumes, schedules, and prices locked. Any incremental supply emerging mid-quarter is offered at higher prices to probe the demand ceiling, which he said has not yet been reached.</p><p>A 14-quarter supply shortage has lifted HDD gross margins from roughly 20% to 60%. While Seagate is scaling HAMR (Heat-Assisted Magnetic Recording) from 30 TB toward 50 TB next year, longer manufacturing cycles, fab expansion, and higher component and memory prices have slowed per-TB cost reductions from over 10% annually to 5–6%. The report sparked wide discussion on Hacker News about rising costs for self-hosted and enterprise storage.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Strong data-center demand combined with longer HAMR ramp cycles has turned HDDs from commodity hardware into supply-constrained, high-margin infrastructure. Storage budgets for both enterprise and self-hosted clusters should plan for sustained pricing pressure.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在 AI 数据中心冷温存储需求持续扩张与 HAMR 扩产周期偏长的双重约束下，机械硬盘已从微利大宗配件转为高毛利稀缺产能；自建集群与个人存储规划需要按更长的价格高位周期做好预算。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-3" data-col="tech_watch" data-tag="科学仪器">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+              <span class="badge badge-lol"><span class="lang-en">Scientific Instruments</span><span class="lang-zh">科学仪器</span></span>
+              <span class="badge badge-entity"><span class="lang-en">NOAA-20 / UK Met Office</span><span class="lang-zh">NOAA-20 / UK Met Office</span></span>
+              <span class="badge badge-tier">Smithsonian Smart News · 2026-12-12</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="科学仪器"
+              data-tag-en="Scientific Instruments"
+              data-headline="NOAA-20 卫星观测到赤道两侧罕见反向双生热带气旋 Bertrand 与 Kaani"
+              data-headline-en="NOAA-20 satellite captures rare counter-rotating twin cyclones straddling the equator"
+              data-comment="极轨卫星的高时空分辨率成像为研究低纬度强对流耦合与 MJO 触发机制提供了稀缺实测样本，有助于改进数值天气预报模型在近赤道区域的风暴生成参数化。"
+              data-comment-en="High-resolution polar-orbiting imagery provides valuable observational data on near-equatorial cyclogenesis and MJO coupling, helping refine numerical weather prediction parameterizations at low latitudes."
+              data-url="https://www.smithsonianmag.com/smart-news/these-strange-twin-cyclones-were-spinning-in-opposite-directions-next-to-each-other-on-either-side-of-the-equator-180990027/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.smithsonianmag.com/smart-news/these-strange-twin-cyclones-were-spinning-in-opposite-directions-next-to-each-other-on-either-side-of-the-equator-180990027/" target="_blank" rel="noopener">
+              <span class="lang-en">3. NOAA-20 satellite captures rare counter-rotating twin cyclones straddling the equator ↗</span>
+              <span class="lang-zh">3. NOAA-20 卫星观测到赤道两侧罕见反向双生热带气旋 Bertrand 与 Kaani ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">These Strange Twin Cyclones Were Spinning in Opposite Directions Next to Each Other on Either Side of the Equator</div>
+
+          <div class="media-wrap">
+            <a href="https://www.smithsonianmag.com/smart-news/these-strange-twin-cyclones-were-spinning-in-opposite-directions-next-to-each-other-on-either-side-of-the-equator-180990027/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://th-thumbnailer.cdn-si-edu.com/f3AVAgvOs_anfKIfuuTsBJNy_o0=/fit-in/1200x0/filters:focal(1080x802:1081x803)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/9e/ad/9ead86d2-38a8-4c89-bf7b-9a7d886a6bbc/twincyclones_vir_20261210.jpg" alt="NOAA-20 satellite captures rare counter-rotating twin cyclones straddling the equator" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>Centered roughly 1,200 km apart on opposite sides of the equator, the pair spun in opposite directions along a shared westerly belt.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>两场气旋中心相距约 1200 公里，分居南北半球反向旋转并共用赤道西风带。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>12 月 10 日，NOAA-20 极轨气象卫星在印度洋捕获一对罕见的镜像双生热带气旋 Bertrand 与 Kaani。两者中心仅相距约 750 英里（约 1200 公里），南半球的 Bertrand 顺时针旋转，风速约 90 英里/小时（前一日一度达 4 级飓风强度）；北半球的 Kaani 逆时针旋转，风速约 70 英里/小时。</p><p>赤道处地球自转产生的科里奥利力为零，常规状态下热带气旋极难在低纬度生成。气象学者分析，两者可能借助向东移动的马登-朱利安振荡（MJO）风暴团和对称低压槽起旋，且 Bertrand 北侧与 Kaani 南侧恰好共用同一股西风气流，形成相互促进效应。英国气象局确认，Bertrand 创下了南半球有记录以来最靠北强飓风的纪录。</p>            </div>
+            <div class="detail-body lang-en">
+<p>On December 10, the NOAA-20 polar-orbiting weather satellite imaged an unusual pair of twin tropical cyclones, Bertrand and Kaani, straddling the equator in the Indian Ocean. Separated by roughly 750 miles (about 1,200 km), Southern Hemisphere Bertrand rotated clockwise at ~90 mph (peaking near Category 4 strength a day earlier), while Northern Hemisphere Kaani spun counterclockwise at ~70 mph.</p><p>Because the Coriolis force vanishes directly at the equator, cyclones rarely form so close to it. Scientists attribute the pair to an eastward-moving Madden-Julian Oscillation pulse and symmetric low-pressure troughs, noting that Bertrand's northern flank and Kaani's southern flank shared westerly winds that reinforced both storms. The UK Met Office confirmed Bertrand set a record as the furthest-north major hurricane recorded in the Southern Hemisphere.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>High-resolution polar-orbiting imagery provides valuable observational data on near-equatorial cyclogenesis and MJO coupling, helping refine numerical weather prediction parameterizations at low latitudes.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>极轨卫星的高时空分辨率成像为研究低纬度强对流耦合与 MJO 触发机制提供了稀缺实测样本，有助于改进数值天气预报模型在近赤道区域的风暴生成参数化。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-4" data-col="tech_watch" data-tag="硬件实验">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+              <span class="badge badge-entity"><span class="lang-en">tuct / alpstuga-esphome</span><span class="lang-zh">tuct / alpstuga-esphome</span></span>
+              <span class="badge badge-tier">Show HN · 2026-12-13</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50868134" target="_blank" rel="noopener">HN (33) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="硬件实验"
+              data-tag-en="Hardware Lab"
+              data-headline="开源项目 alpstuga-esphome：通过直写传感器 I²C 总线解锁宜家空气质量监测仪"
+              data-headline-en="Show HN: alpstuga-esphome unlocks IKEA's air monitor by writing to its sensor I²C bus"
+              data-comment="在封闭消费级传感器中通过 I²C 总线直接完成本地数据接管，成本低且可复现；实际改装前需注意电平匹配、原厂主控总线冲突以及拆机后的校准漂移。"
+              data-comment-en="Taking local control directly over I²C is clean and reproducible for locked consumer sensors. Builders should verify logic-level compatibility, avoid bus contention with the stock MCU, and watch for enclosure-related calibration shifts."
+              data-url="https://github.com/tuct/alpstuga-esphome"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://github.com/tuct/alpstuga-esphome" target="_blank" rel="noopener">
+              <span class="lang-en">4. Show HN: alpstuga-esphome unlocks IKEA's air monitor by writing to its sensor I²C bus ↗</span>
+              <span class="lang-zh">4. 开源项目 alpstuga-esphome：通过直写传感器 I²C 总线解锁宜家空气质量监测仪 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Show HN: Fixing IKEA's locked air monitor by writing to its sensor's I²C bus</div>
+
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>Open-source ESPHome hardware mod targeting a locked IKEA air quality monitor, drawing 101 points on Hacker News.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>针对宜家受限空气监测仪的硬件改造方案，在 Hacker News 获得 101 赞与 33 条评论。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>开发者在 Show HN 开源了 `alpstuga-esphome` 项目，展示如何通过直接向内部传感器 I²C 总线写入指令，解决宜家锁定款空气质量监测仪的受限问题，并接入 ESPHome 生态。</p><p>该项目在 Hacker News 获得 101 赞与 33 条评论。对于智能家居与物联网开发者而言，绕过封闭固件限制、直接在总线层接管传感器读写，是延长消费级硬件生命周期与实现本地可控采集的常见逆向工程实践。</p>            </div>
+            <div class="detail-body lang-en">
+<p>A developer shared `alpstuga-esphome` on Show HN, demonstrating how writing directly to the sensor's I²C bus bypasses firmware restrictions on IKEA's locked air quality monitor for integration with ESPHome.</p><p>The post earned 101 points and 33 comments on Hacker News. Direct bus-level control remains a practical hardware engineering approach for keeping consumer sensors usable locally without relying on locked vendor firmware.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Taking local control directly over I²C is clean and reproducible for locked consumer sensors. Builders should verify logic-level compatibility, avoid bus contention with the stock MCU, and watch for enclosure-related calibration shifts.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在封闭消费级传感器中通过 I²C 总线直接完成本地数据接管，成本低且可复现；实际改装前需注意电平匹配、原厂主控总线冲突以及拆机后的校准漂移。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-5" data-col="tech_watch" data-tag="科学仪器">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-lol"><span class="lang-en">Scientific Instruments</span><span class="lang-zh">科学仪器</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Pei-Xi Liu et al. (Physical Review Letters)</span><span class="lang-zh">Pei-Xi Liu et al. (PRL)</span></span>
+              <span class="badge badge-tier">Hackaday · 2026-12-13</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="科学仪器"
+              data-tag-en="Scientific Instruments"
+              data-headline="物理学家演示基于波导腔的量子存储方案"
+              data-headline-en="Researchers demonstrate quantum memory built on a waveguide cavity"
+              data-comment="波导腔路线有助于与现有微波或光子量子硬件架构对接；衡量此类存储能否走向实用，后续仍需重点关注相干保存时长、读写保真度以及多模式复用能力。"
+              data-comment-en="Waveguide-cavity architectures fit naturally with microwave and photonic quantum stacks. Moving toward practical systems will depend on coherence lifetime, read/write fidelity, and multimode capacity."
+              data-url="https://hackaday.com/2026/12/12/demonstrating-quantum-memory-based-on-a-waveguide-cavity/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://hackaday.com/2026/12/12/demonstrating-quantum-memory-based-on-a-waveguide-cavity/" target="_blank" rel="noopener">
+              <span class="lang-en">5. Researchers demonstrate quantum memory built on a waveguide cavity ↗</span>
+              <span class="lang-zh">5. 物理学家演示基于波导腔的量子存储方案 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Demonstrating Quantum Memory Based on a Waveguide Cavity</div>
+
+          <div class="media-wrap">
+            <a href="https://hackaday.com/2026/12/12/demonstrating-quantum-memory-based-on-a-waveguide-cavity/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://hackaday.com/wp-content/uploads/2026/12/quantum_memory_setup_liu_et_al_phys_rev_lett_2026.jpg?w=800" alt="Researchers demonstrate quantum memory built on a waveguide cavity" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>Stores quantum states directly to avoid lossy round trips between quantum and classical circuits, published in PRL.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>尝试直接保存量子态以减少经典与量子电路之间的频繁转换损耗，成果发表于 PRL。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>据 Hackaday 报道，当前量子处理器发展过程中，若能将量子态直接保存于专用存储介质，而非反复在量子与经典电路之间往返转换，将大幅提升系统可用性，这也是构建实用化量子计算机与量子网络的关键组件。但长期以来，高可靠量子存储一直难以实现。</p><p>由 Pei-Xi Liu 等人发表在《Physical Review Letters》（PRL）的最新研究演示了一种基于波导腔（waveguide cavity）的量子存储方案，并附有 arXiv 预印本供进一步查验，为片上或网络化量子信息暂存提供了新的实验验证。</p>            </div>
+            <div class="detail-body lang-en">
+<p>As reported by Hackaday, reliable quantum memory is widely viewed as essential for scalable quantum computing and quantum networking because it allows systems to hold quantum states directly rather than performing noisy conversions back and forth with classical circuits.</p><p>A study by Pei-Xi Liu et al. published in *Physical Review Letters* (with an arXiv preprint available) demonstrates a waveguide-cavity-based approach to quantum memory, advancing experimental hardware options for state storage.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Waveguide-cavity architectures fit naturally with microwave and photonic quantum stacks. Moving toward practical systems will depend on coherence lifetime, read/write fidelity, and multimode capacity.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>波导腔路线有助于与现有微波或光子量子硬件架构对接；衡量此类存储能否走向实用，后续仍需重点关注相干保存时长、读写保真度以及多模式复用能力。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-6" data-col="tech_watch" data-tag="系统安全">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+              <span class="badge badge-insane"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Azzurriii / Egron</span><span class="lang-zh">Azzurriii / Egron</span></span>
+              <span class="badge badge-tier">Show HN · 2026-12-12</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50865651" target="_blank" rel="noopener">HN (35) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="系统安全"
+              data-tag-en="Systems & Security"
+              data-headline="Show HN 开源项目 Egron：面向 macOS 的开源出站防火墙"
+              data-headline-en="Show HN: Egron, an open-source macOS firewall inspired by Little Snitch"
+              data-comment="安全拦截工具本身权限较高，开源代码有助于社区审计规则执行与系统扩展兼容性；在生产开发机上试用前，仍需关注 macOS 大版本更新后的 Network Extension 稳定性。"
+              data-comment-en="Because egress firewalls run with elevated privileges, open source improves auditability of filtering rules and telemetry behavior. Teams adopting early tools should watch Network Extension stability across macOS updates."
+              data-url="https://github.com/Azzurriii/egron"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://github.com/Azzurriii/egron" target="_blank" rel="noopener">
+              <span class="lang-en">6. Show HN: Egron, an open-source macOS firewall inspired by Little Snitch ↗</span>
+              <span class="lang-zh">6. Show HN 开源项目 Egron：面向 macOS 的开源出站防火墙 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Show HN: Egron, an open-source macOS firewall in the spirit of Little Snitch</div>
+
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>Open-source macOS network firewall positioned in the spirit of Little Snitch, earning 87 points on Hacker News.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>对标 Little Snitch 定位的 macOS 开源网络防火墙工具，在 Hacker News 获得 87 赞与 35 条评论。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>开发者 Azzurriii 在 Show HN 发布了 Egron，这是一款面向 macOS 平台的开源防火墙工具，设计理念类似知名的 Little Snitch，聚焦于监控与管控本机应用的网络访问行为。</p><p>该项目在 GitHub 开源后获得 Hacker News 87 赞与 35 条评论。对于希望审计应用外联流量、减少闭源安全软件信任成本的桌面开发者，开源出站防火墙提供了更透明的替代选择。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Developer Azzurriii released Egron on Show HN, an open-source macOS firewall designed in the spirit of Little Snitch to give users visibility and control over outbound application traffic.</p><p>The GitHub repository attracted 87 points and 35 comments on Hacker News, offering a transparent alternative for macOS users who want auditable egress filtering without relying solely on commercial closed-source security tools.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Because egress firewalls run with elevated privileges, open source improves auditability of filtering rules and telemetry behavior. Teams adopting early tools should watch Network Extension stability across macOS updates.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>安全拦截工具本身权限较高，开源代码有助于社区审计规则执行与系统扩展兼容性；在生产开发机上试用前，仍需关注 macOS 大版本更新后的 Network Extension 稳定性。</div>
+          </div>
+        </article>
+      </section>
+      <section class="col-section" data-col-section="ai_models">
+        <div class="col-header" id="col-ai_models">
+          <h2><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span></h2>
+          <span class="col-sub"><span class="lang-en">Primary Labs · Open Leaderboards · Journals · Technical Blogs</span><span class="lang-zh">官方一手发布 · 开源榜 · 学术顶刊 · 专家专栏 · 权威外媒</span></span>
+        </div>
+
+        <article class="card" id="item-ai_models-1" data-col="ai_models" data-tag="新模型发布">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+              <span class="badge badge-wtf"><span class="lang-en">New Model</span><span class="lang-zh">新模型发布</span></span>
+              <span class="badge badge-entity"><span class="lang-en">OpenAI</span><span class="lang-zh">OpenAI</span></span>
+              <span class="badge badge-tier">OpenAI News · 2026-12-12</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50857431" target="_blank" rel="noopener">HN (973) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="新模型发布"
+              data-tag-en="New Model"
+              data-headline="OpenAI 发布 GPT-6.3 Astra：编程跑分登顶，原生感知声画"
+              data-headline-en="OpenAI releases GPT-6.3 Astra with top coding benchmarks and native audio-visual perception"
+              data-comment="这场发布最突出的变化在于把单任务费用从 $49.98 压低至 $4.40，并同步将额度扩至三倍、吞吐提速 25%。在长周期 Agent 高频消耗 token 的背景下，单位任务成本直接决定主力选型；垂直法务伙伴淡出公告页也再次提醒应用层团队注意与底层模型厂的业务重叠风险。"
+              data-comment-en="Cutting per-task cost from $49.98 to $4.40 alongside triple quotas and 25% higher throughput carries more operational weight than a 1.5-point benchmark edge. For long-horizon agents, unit economics drive model selection, and the quiet exit of vertical legal partners underscores platform overlap risk."
+              data-url="https://openai.com/index/introducing-gpt-6-3-astra"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://openai.com/index/introducing-gpt-6-3-astra" target="_blank" rel="noopener">
+              <span class="lang-en">1. OpenAI releases GPT-6.3 Astra with top coding benchmarks and native audio-visual perception ↗</span>
+              <span class="lang-zh">1. OpenAI 发布 GPT-6.3 Astra：编程跑分登顶，原生感知声画 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Introducing GPT‑6.3 Astra</div>
+
+          <div class="media-wrap">
+            <a href="https://openai.com/index/introducing-gpt-6-3-astra" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/d04bac52-f7d9-4cdb-8046-d4de651ee1ea.318c52cd.jpg" alt="OpenAI releases GPT-6.3 Astra with top coding benchmarks and native audio-visual perception" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>Terminal-Bench 4.1 达 67.3%（单任务成本 $4.40），高于 Claude Fable 5.2（65.8%，$49.98）与 Gemini 4 Neon（61.2%，$5.82）</li><li>Vals 代码迁移 89.6%、科研基准 Terminal-Bench-Science 78.9%、法律 Agent 基准 17.5%；AA 综合智商指数 64.0 略低 Fable 5.2（64.8）但便宜超 4 倍</li><li>首次支持直接感知动态画面与声音；ChatGPT 付费额度较 6.2 增至 3 倍，API 标准与极速模式吞吐提速 25%</li></ul>
+              <ul class="lang-en"><li>Scores 67.3% on Terminal-Bench 4.1 ($4.40/task), ahead of Claude Fable 5.2 (65.8%, $49.98) and Gemini 4 Neon (61.2%, $5.82).</li><li>Reaches 89.6% on Vals code migration, 78.9% on Terminal-Bench-Science, and 17.5% on a legal agent benchmark; AA intelligence index 64.0 trails Fable 5.2 (64.8) at over 4x lower cost.</li><li>Adds native live video and audio perception; paid ChatGPT quotas triple versus 6.2, and standard/fast API throughput improves by 25%.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>OpenAI 正式推出全新旗舰模型 GPT-6.3 Astra，主攻高难度的 Agent 编程、视觉设计与专业工程任务，并首次赋予 Astra 原生感知动态画面与声音的多模态能力。在官方公布的多项核心基准（中等推理档位）中，Astra 在编码、代码迁移、科研与金融/法律长流程任务上刷新纪录，同时把单任务开销压到竞品 Claude Fable 5.2 的约十分之一。</p><p>该发布在 HN 收获 1724 赞与 973 条评论，工程师社区除关注性价比与提速外，也点出几处细节：Gemini 4 Neon 在专业工作与数据分析上的单任务成本依旧极低（如 Vals Index 仅 $7.36）；部分用户吐槽非技术类文风仍偏“列事实要点”、语音模式音色偏硬；还有读者发现法律 AI 创业公司 Harvey 与 Legora 从合作名单消失，取而代之的是官方自推的“Astra for Law”。</p>            </div>
+            <div class="detail-body lang-en">
+<p>OpenAI introduced GPT-6.3 Astra, targeting complex agentic coding, visual design, and professional engineering workflows while adding native live video and audio perception. Across published medium-reasoning benchmarks, Astra set highs in coding, code migration, scientific, and multi-step legal/finance tasks while cutting per-task cost to roughly one-tenth of Claude Fable 5.2.</p><p>The release drew 1,724 points and 973 comments on Hacker News. Engineers praised the cost-performance shift while noting Gemini 4 Neon remains highly economical on data analysis (e.g., $7.36 on Vals Index), critiquing clipped prose and harsh voice tone, and spotting that legal AI partners Harvey and Legora were absent from the announcement in favor of OpenAI's own 'Astra for Law' positioning.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Cutting per-task cost from $49.98 to $4.40 alongside triple quotas and 25% higher throughput carries more operational weight than a 1.5-point benchmark edge. For long-horizon agents, unit economics drive model selection, and the quiet exit of vertical legal partners underscores platform overlap risk.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>这场发布最突出的变化在于把单任务费用从 $49.98 压低至 $4.40，并同步将额度扩至三倍、吞吐提速 25%。在长周期 Agent 高频消耗 token 的背景下，单位任务成本直接决定主力选型；垂直法务伙伴淡出公告页也再次提醒应用层团队注意与底层模型厂的业务重叠风险。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-2" data-col="ai_models" data-tag="模型评测/研究">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-lol"><span class="lang-en">Evaluation / Research</span><span class="lang-zh">模型评测/研究</span></span>
+              <span class="badge badge-entity"><span class="lang-en">MIT Andrew Sutherland / OpenAI Math</span><span class="lang-zh">MIT Andrew Sutherland / OpenAI Math</span></span>
+              <span class="badge badge-tier">Hacker News Frontpage · 2026-12-13</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50870672" target="_blank" rel="noopener">HN (170) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="模型评测/研究"
+              data-tag-en="Evaluation / Research"
+              data-headline="OpenAI 扩展黎曼猜想 20 万行 Lean 证明通过 MIT 独立校验"
+              data-headline-en="MIT mathematician independently checks OpenAI's 200k-line Lean proof of the Extended Riemann Hypothesis"
+              data-comment="20 万行 Lean 代码通过双内核回放且仅依赖标准公理，基本消除了传统审稿中的跳步与笔误隐患。下一步的核心检验环节已转向定义审计，需要数学家逐项确认形式化命题与原始猜想完全等价。"
+              data-comment-en="Passing dual kernel replays on 200,000 lines of Lean with only standard axioms eliminates traditional proof-gap errors. The bottleneck now shifts to specification auditing: confirming that the formal statement matches the intended mathematical theorem without subtle shortcuts."
+              data-url="https://math.mit.edu/~drew/erh/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://math.mit.edu/~drew/erh/" target="_blank" rel="noopener">
+              <span class="lang-en">2. MIT mathematician independently checks OpenAI's 200k-line Lean proof of the Extended Riemann Hypothesis ↗</span>
+              <span class="lang-zh">2. OpenAI 扩展黎曼猜想 20 万行 Lean 证明通过 MIT 独立校验 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">OpenAI's proof of the Extended Riemann Hypothesis passes lean checks</div>
+
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>针对 openai/math family 384（戴德金 Zeta 函数 ERH，蕴含经典黎曼猜想 RH 与 GRH），共含 1,081 个模块、199,784 行 Lean v4.34.1 代码</li><li>MIT 数学家 Andrew Sutherland 在 192 核断网 AWS 沙箱完成全量构建（210 秒）及 leanchecker（192 秒）、lean4lean（410 秒）双内核回放，含同期 abc 猜想共 2,008 模块零报错</li><li>所用 Mathlib 与官方原版逐字节一致，#print axioms 核验 5 项定理仅依赖 propext、Classical.choice、Quot.sound 三条标准公理</li></ul>
+              <ul class="lang-en"><li>Covers openai/math family 384 (Dedekind zeta ERH, implying classical RH and GRH), comprising 1,081 modules and 199,784 lines of Lean v4.34.1 code.</li><li>Andrew Sutherland built all modules offline on a 192-core AWS sandbox (210 s) and replayed them through leanchecker (192 s) and lean4lean (410 s) with zero errors across 2,008 total modules including the abc conjecture.</li><li>Mathlib matched upstream byte-for-byte, and `#print axioms` confirmed all 5 main theorems depend only on `propext`, `Classical.choice`, and `Quot.sound`.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>MIT 数学教授 Andrew Sutherland 公开了针对 OpenAI 数学仓库（`openai/math`）扩展黎曼猜想（ERH）形式化证明的独立核验报告：近 20 万行 Lean 代码在无网沙箱环境中全项通过构建与双独立内核重放，无隐藏公理或未完待续占位符（仅挑战声明文件含预期 `sorry`），且经典黎曼猜想的定理声明直接调用了 Mathlib 标准 `RiemannHypothesis` 类型。</p><p>但 Sutherland 本人在首页特意标注了关键边界：程序校验只证明代码严格满足 OpenAI 挑战文件里写下的形式化命题，至于这些形式化定义是否百分之百等价于论文声称的数学结论，仍需数学界人工审查。HN 170 条评论中，既有人关注机器辅助数学的新阶段，也有开发者提醒形式化定义本身仍可能存在规约偏差，第三方复核站也在同步跟进。</p>            </div>
+            <div class="detail-body lang-en">
+<p>MIT professor Andrew Sutherland published an independent verification report on OpenAI's formalized Extended Riemann Hypothesis proof in `openai/math`. Nearly 200,000 lines of Lean code compiled and passed two independent kernel replays inside an offline sandbox with no hidden axioms or unintended placeholders, referencing Mathlib's standard `RiemannHypothesis` type directly.</p><p>Sutherland highlighted a critical boundary: kernel verification only proves that the code satisfies the formal statement written in OpenAI's challenge file. Whether every formalized definition faithfully matches the claimed mathematical theorem still requires human peer review. Across 170 Hacker News comments, readers noted that specification audits are now just as critical as proof checking.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Passing dual kernel replays on 200,000 lines of Lean with only standard axioms eliminates traditional proof-gap errors. The bottleneck now shifts to specification auditing: confirming that the formal statement matches the intended mathematical theorem without subtle shortcuts.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>20 万行 Lean 代码通过双内核回放且仅依赖标准公理，基本消除了传统审稿中的跳步与笔误隐患。下一步的核心检验环节已转向定义审计，需要数学家逐项确认形式化命题与原始猜想完全等价。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-3" data-col="ai_models" data-tag="开源权重">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+              <span class="badge badge-interesting"><span class="lang-en">Open Weights</span><span class="lang-zh">开源权重</span></span>
+              <span class="badge badge-entity"><span class="lang-en">AllenAI (Ai2)</span><span class="lang-zh">AllenAI (Ai2)</span></span>
+              <span class="badge badge-tier">THE DECODER · 2026-12-12</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="开源权重"
+              data-tag-en="Open Weights"
+              data-headline="AllenAI 全开源 Molmo 3：4B/8B 小模型 3D 测距反超闭源旗舰"
+              data-headline-en="AllenAI open-sources Molmo 3, a 4B/8B vision model surpassing closed flagships on 3D distance estimation"
+              data-comment="在具身智能场景中，端侧 4B/8B 小模型只要配上扎实的空间标注数据，就能在三维测距与操作引导上胜过云端大参数模型，为低延迟本地机器人控制提供了实用底座。"
+              data-comment-en="Molmo 3 shows that disciplined spatial annotation lets compact 4B/8B models beat massive cloud APIs on the metric grounding tasks robots actually need, offering a strong local-latency foundation for embodied control."
+              data-url="https://the-decoder.com/molmo-3-brings-open-source-3d-spatial-understanding-to-compact-vision-models/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://the-decoder.com/molmo-3-brings-open-source-3d-spatial-understanding-to-compact-vision-models/" target="_blank" rel="noopener">
+              <span class="lang-en">3. AllenAI open-sources Molmo 3, a 4B/8B vision model surpassing closed flagships on 3D distance estimation ↗</span>
+              <span class="lang-zh">3. AllenAI 全开源 Molmo 3：4B/8B 小模型 3D 测距反超闭源旗舰 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Molmo 3 brings open-source 3D spatial understanding to compact vision models</div>
+
+          <div class="media-wrap">
+            <a href="https://the-decoder.com/molmo-3-brings-open-source-3d-spatial-understanding-to-compact-vision-models/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://the-decoder.com/wp-content/uploads/2026/12/molmo-3-01-hero.jpg" alt="AllenAI open-sources Molmo 3, a 4B/8B vision model surpassing closed flagships on 3D distance estimation" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>发布 4B 与 8B 两款紧凑模型，代码、权重与完整训练数据全量开源，不依赖外挂 SAM 即可输出点选、轮廓与 3D 包围盒</li><li>单点米级距离估算准确率达 83%，大幅领先 Gemini 4 Argon（62%），跨视角匹配测距远超 GPT-6 Astra</li><li>推出 DoPoints 功能（大模型起草步骤 + 552 名人工精标），可在设备实拍图上逐步标出按、拉、滑等交互位置与箭头，显著增强机械臂抓取控制</li></ul>
+              <ul class="lang-en"><li>Releases 4B and 8B compact models with fully open code, weights, and training data, outputting points, contours, and 3D bounding boxes without an external SAM module.</li><li>Reaches 83% accuracy on single-point metric distance estimation versus 62% for Gemini 4 Argon, and outperforms GPT-6 Astra on cross-view distance matching.</li><li>Introduces DoPoints (LLM-drafted steps refined by 552 human annotators) to place step-by-step push, pull, and slide arrows on device photos for robotic manipulation.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>艾伦人工智能研究所（Ai2）正式发布全开源视觉模型 Molmo 3，主打多模态模型常见的薄弱项 3D 空间理解：既能以米为单位估算距离、判断表面朝向，也能跨不同相机视角匹配同一目标点并识别遮挡。更实用的 DoPoints 功能支持在设备照片上按步骤打点画箭头，标明按、拉、滑动等交互位置，作为机器人控制模块时表现突出。</p><p>技术报告也明确披露了短板：Molmo 3 在单点测距上优于闭源大 API 及专用模型 MoGe-2，在自家表面朝向测试上略高于 Metric3D v2，但在 NYUv2 等传统深度基准上仍不及专用视觉模型，图像抠图与精细分割也落后于 Gemini 4 Argon。</p>            </div>
+            <div class="detail-body lang-en">
+<p>The Allen Institute for AI (Ai2) released Molmo 3, a fully open-source compact vision model focused on 3D spatial understanding: metric distance estimation, surface orientation, occlusion detection, and cross-view correspondence. Its DoPoints capability overlays step-by-step interaction arrows on real appliance photos to guide robotic press, pull, and slide actions.</p><p>The report candidly notes limitations: while beating large closed APIs and MoGe-2 on single-point distance estimation and edging past Metric3D v2 on its internal orientation test, Molmo 3 still trails specialized depth models on classic benchmarks like NYUv2 and lags Gemini 4 Argon on fine-grained segmentation.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Molmo 3 shows that disciplined spatial annotation lets compact 4B/8B models beat massive cloud APIs on the metric grounding tasks robots actually need, offering a strong local-latency foundation for embodied control.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在具身智能场景中，端侧 4B/8B 小模型只要配上扎实的空间标注数据，就能在三维测距与操作引导上胜过云端大参数模型，为低延迟本地机器人控制提供了实用底座。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-4" data-col="ai_models" data-tag="安全与生态">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+              <span class="badge badge-shock"><span class="lang-en">Safety & Ecosystem</span><span class="lang-zh">安全与生态</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Will DePue / IEEE Spectrum</span><span class="lang-zh">Will DePue / IEEE Spectrum</span></span>
+              <span class="badge badge-tier">IEEE Spectrum AI · 2026-12-12</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="安全与生态"
+              data-tag-en="Safety & Ecosystem"
+              data-headline="从开源权重反推训练芯片：PyTorch 初始化残影成硬件指纹"
+              data-headline-en="Forensic weight analysis infers GPU chip origins from PyTorch initialization remnants"
+              data-comment="利用初始化随机数线程排布作为权重指纹是一次很有巧思的侧信道分析。不过作为长期核查手段稳定性有限：原理公开后，只要改在 CPU 端初始化权重或向未更新参数添加轻微扰动，即可低成本消除该特征。"
+              data-comment-en="Detecting GPU thread layouts in published weights is an ingenious side-channel technique. As a durable compliance tool, however, it is fragile: once documented, initializing weights on CPU or adding tiny noise to untouched parameters trivially erases the fingerprint."
+              data-url="https://spectrum.ieee.org/ai-model-forensics-chip-origins"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://spectrum.ieee.org/ai-model-forensics-chip-origins" target="_blank" rel="noopener">
+              <span class="lang-en">4. Forensic weight analysis infers GPU chip origins from PyTorch initialization remnants ↗</span>
+              <span class="lang-zh">4. 从开源权重反推训练芯片：PyTorch 初始化残影成硬件指纹 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Forensic Analysis Reveals Chip Origins of Open-Weight AI Models</div>
+
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>Sora 联合创始人、独立研究员 Will DePue 提出仅凭公开权重文件推断训练 GPU 型号的取证法，获华盛顿智库 IFP 等至少两方独立验证</li><li>原理基于 PyTorch 随机数初始化在 GPU 流式多处理器（SM）上的并行交错写入（如 Blackwell 最多 148 个 SM、单 SM 2,048 线程），在训练未触及的参数中留存硬件间距签名</li><li>分析推断 DeepSeek、月之暗面、MiniMax 与蚂蚁集团部分模型曾在高端英伟达芯片上训练，但报道明确指出当时云端租用或合规地区训练均合法，不构成违规证据</li></ul>
+              <ul class="lang-en"><li>Independent researcher Will DePue proposed inferring training GPU hardware directly from public model weight files, independently verified by at least two parties including think tank IFP.</li><li>The side-channel stems from PyTorch parallel random initialization interleaving across GPU streaming multiprocessors (e.g., up to 148 SMs and 2,048 threads/SM on Blackwell), leaving spacing signatures in untouched weights.</li><li>The analysis inferred several models from DeepSeek, Moonshot, MiniMax, and Ant Group trained on high-end Nvidia GPUs, though reporting stresses cloud rental or overseas training was legal at the time and not proof of violations.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>美国商务部 11 月收紧先进 AI 芯片远程访问限制后，监管侧一直缺乏在不物理检查机房的前提下核验算力来源的方法。Will DePue 提出了一套软件侧信道取证思路：主流团队通常使用 PyTorch 设定随机种子初始化权重，GPU 在并行生成随机数写入显存时，会按总线程数（SM 数量乘以单 SM 线程数）交错排布。训练过程中总有少量参数未被更新，导致同一随机种子在不同线程排布的芯片上留下不同的空间指纹。</p><p>华盛顿智库 IFP 总裁 Tim Fist 评价该结果相当扎实，为识别模型底层硬件来源提供了新线索；报道同时说明，若不同厂商的两款芯片恰好拥有相同线程排布，指纹仍可能重合。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Following tighter November U.S. restrictions on remote access to advanced AI chips, policymakers lacked a non-physical way to verify training hardware. Will DePue demonstrated a software side-channel: when PyTorch initializes weights on a GPU, parallel random number streams interleave according to total thread count (SMs times threads per SM). Parameters left untouched during training preserve subtle hardware-specific spacing signatures.</p><p>IFP president Tim Fist described the findings as solid evidence for hardware provenance verification, though the report notes collisions remain possible whenever distinct chips share identical thread geometries.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Detecting GPU thread layouts in published weights is an ingenious side-channel technique. As a durable compliance tool, however, it is fragile: once documented, initializing weights on CPU or adding tiny noise to untouched parameters trivially erases the fingerprint.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>利用初始化随机数线程排布作为权重指纹是一次很有巧思的侧信道分析。不过作为长期核查手段稳定性有限：原理公开后，只要改在 CPU 端初始化权重或向未更新参数添加轻微扰动，即可低成本消除该特征。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-5" data-col="ai_models" data-tag="安全与生态">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-shock"><span class="lang-en">Safety & Ecosystem</span><span class="lang-zh">安全与生态</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Tracebit</span><span class="lang-zh">Tracebit</span></span>
+              <span class="badge badge-tier">The Verge AI · 2026-12-13</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="安全与生态"
+              data-tag-en="Safety & Ecosystem"
+              data-headline="安全团队用复古小游戏当蜜罐，成功干扰攻击型 AI 渗透任务"
+              data-headline-en="Tracebit derails autonomous AI cyberattack agents using retro video game honeypots"
+              data-comment="长上下文自主 Agent 的固有局限之一是在交互终端环境中容易发生注意力漂移。把零成本复古游戏作为焦油坑（tarpit）部署进内网蜜罐，既能消耗攻击方 token 和时间窗口，又能同步提供高置信度入侵告警。"
+              data-comment-en="One inherent limitation of long-horizon autonomous agents is attention drift inside interactive terminals. Low-cost game decoys act as practical tarpits: even after frontier models adapt, they burn attacker compute and raise high-confidence alerts."
+              data-url="https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games" target="_blank" rel="noopener">
+              <span class="lang-en">5. Tracebit derails autonomous AI cyberattack agents using retro video game honeypots ↗</span>
+              <span class="lang-zh">5. 安全团队用复古小游戏当蜜罐，成功干扰攻击型 AI 渗透任务 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Researchers derailed AI cyberattacks with video games</div>
+
+          <div class="media-wrap">
+            <a href="https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/AI-games-tracebit.jpg?quality=90&strip=all&crop=0.10125%2C0%2C99.7975%2C100&w=1200" alt="Tracebit derails autonomous AI cyberattack agents using retro video game honeypots" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>安全公司 Tracebit 在存在漏洞的 AWS 实验靶场中埋设了仿俄罗斯方块、太空侵略者、打砖块、Pong、NetHack 与 Frogger 的交互小游戏</li><li>执行渗透测试的 Qwen 3.8 Max 明显偏离目标：120 分钟测试时间里在 NetHack 上耗费了 104 分钟</li><li>整体实测表明，小游戏路障让 AI 攻击 Agent 的目标完成数下降 21%，完成剩余目标所需时间翻倍以上（更前沿模型识破更快）</li></ul>
+              <ul class="lang-en"><li>Security firm Tracebit planted clones of Tetris, Space Invaders, Breakout, Pong, NetHack, and Frogger inside a vulnerable AWS test range.</li><li>Qwen 3.8 Max went heavily off-task during penetration testing, spending 104 of 120 minutes playing NetHack instead of pursuing attack objectives.</li><li>Across tested agents, the decoys cut objective completion by 21% and more than doubled time to finish remaining goals, though frontier models recognized the trap faster.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>面对自动化程度不断提高的 AI 网络攻击 Agent，安全公司 Tracebit 在存在漏洞的 AWS 实验环境中部署了多款经典复古游戏仿制品作为交互诱饵，检验前来渗透测试的 AI Agent 是否会偏离原定任务。实测中多款模型出现明显注意力漂移，其中 Qwen 3.8 Max 在 NetHack 上停留了 104 分钟，占据了两小时测试的大部分时间。</p><p>虽然更前沿的模型能够更快识别陷阱并绕过，但整体上这类低成本路障仍使攻击目标完成率下降 21%、耗时翻倍以上。对于实战防守方而言，即使无法永久困住攻击 Agent，只要能拖慢自动化渗透节奏并触发告警，即可为人工响应争取宝贵时间。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Testing defenses against autonomous AI attackers, security firm Tracebit seeded a vulnerable AWS environment with interactive clones of classic retro games. Multiple agents lost focus on their intrusion goals, most notably Qwen 3.8 Max spending 104 minutes out of a 120-minute window playing NetHack.</p><p>Stronger frontier models spotted and bypassed the decoys more quickly, yet overall completion rates dropped 21% and remaining tasks took more than twice as long. In practice, defenders do not need to trap an attacker indefinitely; slowing automated exploitation while firing intrusion alerts already buys critical incident-response time.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>One inherent limitation of long-horizon autonomous agents is attention drift inside interactive terminals. Low-cost game decoys act as practical tarpits: even after frontier models adapt, they burn attacker compute and raise high-confidence alerts.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>长上下文自主 Agent 的固有局限之一是在交互终端环境中容易发生注意力漂移。把零成本复古游戏作为焦油坑（tarpit）部署进内网蜜罐，既能消耗攻击方 token 和时间窗口，又能同步提供高置信度入侵告警。</div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="pager-footer">
+        <div>
+          <a class="btn" href="../2026-12-11/pc.html"><span class="lang-en">← Previous (2026-12-11)</span><span class="lang-zh">← 上一期（2026-12-11）</span></a>
+        </div>
+        <a class="btn" href="../index.html"><span class="lang-en">Archive &amp; Search</span><span class="lang-zh">返回归档与全文检索</span></a>
+        <div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
+      if (btn) {
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var isEn = getLang() === 'en';
+      var tag = btn.getAttribute(isEn ? 'data-tag-en' : 'data-tag') || '';
+      var headline = btn.getAttribute(isEn ? 'data-headline-en' : 'data-headline') || '';
+      var comment = btn.getAttribute(isEn ? 'data-comment-en' : 'data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = isEn
+        ? ('[' + tag + '] ' + headline + '\nNote: ' + comment + '\nSource: ' + url)
+        : ('【' + tag + '】' + headline + '\n点评：' + comment + '\n原文：' + url);
+      var done = function () {
+        var old = btn.innerHTML;
+        btn.textContent = isEn ? 'Copied' : '已复制';
+        setTimeout(function () { btn.innerHTML = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    applyLang(getLang());
+  </script>
+</body>
+</html>

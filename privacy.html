@@ -4,25 +4,41 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy | RadarKernel</title>
+  <script>
+    (function () {
+      var savedLang = 'en';
+      try { savedLang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (savedLang !== 'zh' && savedLang !== 'en') savedLang = 'en';
+      document.documentElement.setAttribute('data-lang', savedLang);
+      document.documentElement.setAttribute('lang', savedLang === 'zh' ? 'zh-CN' : 'en');
+    })();
+  </script>
   <style>
-    :root { --bg: #f8fafc; --surface: #ffffff; --text: #0f172a; --muted: #475569; --border: #e2e8f0; --accent: #1d4ed8; }
+    :root { --bg: #f8fafc; --surface: #ffffff; --text: #0f172a; --muted: #475569; --border: #e2e8f0; --accent: #1d4ed8; --soft: #f1f5f9; }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #080d17; --surface: #111827; --text: #e2e8f0; --muted: #94a3b8; --border: #243249; --accent: #60a5fa; }
+      :root { --bg: #080d17; --surface: #111827; --text: #e2e8f0; --muted: #94a3b8; --border: #243249; --accent: #60a5fa; --soft: #1a2436; }
     }
     body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.7; }
     .wrap { max-width: 820px; margin: 0 auto; padding: 36px 20px 64px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 30px 32px; }
     h1 { margin-top: 0; font-size: 28px; }
     h2 { margin: 24px 0 8px; font-size: 18px; }
     p, li { color: var(--muted); font-size: 15px; }
     a { color: var(--accent); text-decoration: none; }
-    .back { display: inline-block; margin-bottom: 18px; font-weight: 600; font-size: 14px; }
+    .back { font-weight: 600; font-size: 14px; }
+    .ctrl-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--soft); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <a class="back" href="index.html">← Back to RadarKernel Home</a>
-    <article class="card">
+    <div class="top-bar">
+      <a class="back" href="index.html">← <span class="lang-en">Back to RadarKernel Home</span><span class="lang-zh">返回 RadarKernel 首页</span></a>
+      <button type="button" class="ctrl-btn" id="langBtn" onclick="toggleLang()">中文</button>
+    </div>
+    <article class="card lang-en">
       <h1>Privacy Policy</h1>
       <p><strong>Effective Date:</strong> December 29, 2026</p>
       <p>RadarKernel (<code>radarkernel.com</code>) operates as a static technical research and interactive simulation website. We minimize data collection by design.</p>
@@ -42,10 +58,44 @@
 
       <h2>4. Contact &amp; Data Requests</h2>
       <p>For privacy inquiries or requests to remove correspondence, contact <a href="mailto:founder@radarkernel.com">founder@radarkernel.com</a>.</p>
+    </article>
 
-      <hr style="border: 0; border-top: 1px solid var(--border); margin: 26px 0;" />
-      <p style="font-size: 13.5px;"><strong>简要中文说明：</strong>RadarKernel 为纯静态科研仿真站点，公开浏览无需注册登录。主题、语言与已读状态仅保存在浏览器本地，不上传服务器。如通过邮件联系我们，邮箱地址仅用于回复咨询或内测通知。</p>
+    <article class="card lang-zh">
+      <h1>隐私政策</h1>
+      <p><strong>生效日期：</strong>2026 年 12 月 29 日</p>
+      <p>RadarKernel（<code>radarkernel.com</code>）是一个纯静态科研与交互仿真网站，默认遵循最小化数据收集原则。</p>
+
+      <h2>1. 我们收集的信息</h2>
+      <ul>
+        <li><strong>无需强制注册：</strong>浏览公开页面、运行浏览器交互仿真以及检索文献库均无需登录账号或填写个人资料。</li>
+        <li><strong>本地浏览器存储：</strong>主题偏好、语言选择与本地阅读标记仅保存在当前浏览器的本地存储中，不会上传至任何服务器。</li>
+        <li><strong>邮件咨询与内测申请：</strong>若您向 <a href="mailto:founder@radarkernel.com">founder@radarkernel.com</a> 发送邮件，相关地址仅用于回复咨询或处理内测资格申请。</li>
+      </ul>
+
+      <h2>2. 托管与常规网络日志</h2>
+      <p>静态资源通过全球边缘托管服务（Cloudflare / GitHub Pages）分发。基础设施服务商可能出于路由、安全与防滥用目的临时处理标准网络访问日志。</p>
+
+      <h2>3. 第三方外链</h2>
+      <p>文献条目包含指向外部公开出版商与开源平台（如 arXiv、IEEE Xplore、OpenAlex 等）的链接。离开本站后的隐私处理遵循对应第三方政策。</p>
+
+      <h2>4. 联系方式</h2>
+      <p>如需咨询隐私问题或请求删除邮件通信记录，请联系 <a href="mailto:founder@radarkernel.com">founder@radarkernel.com</a>。</p>
     </article>
   </div>
+  <script>
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+    }
+    function toggleLang() {
+      var cur = document.documentElement.getAttribute('data-lang') || 'en';
+      var next = cur === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    applyLang(document.documentElement.getAttribute('data-lang') || 'en');
+  </script>
 </body>
 </html>

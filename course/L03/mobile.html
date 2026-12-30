@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>L03｜Log-Sum-Exp 与 Softmax 的数值悬崖——为什么分子分母同乘常数能救命？ - 手机精读版</title>
+  <title>L03 | Numerical Cliffs of Log-Sum-Exp and Softmax: Why Rescaling Numerator and Denominator Saves Training - Mobile Edition</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
     })();
@@ -169,6 +174,8 @@
       padding: 8px 14px;
       border-radius: 10px;
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
@@ -176,36 +183,54 @@
 
   <header class="header">
     <div class="header-top">
-      <span>第 3 / 45 讲 · 12 分钟</span>
+      <span><span class="lang-en">L03 / 45 · 12 min</span><span class="lang-zh">第 3 / 45 讲 · 12 分钟</span></span>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <a href="pc.html">💻 电脑版</a>
-        <a href="../supplements.html">🔍 子刊</a>
-        <a href="../index.html">🏫 首页</a>
-        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <a href="../supplements.html"><span class="lang-en">Notes</span><span class="lang-zh">子刊</span></a>
+        <a href="../index.html"><span class="lang-en">Hub</span><span class="lang-zh">首页</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
-    <h1>第 3 讲：Log-Sum-Exp 与 Softmax 的数值悬崖——为什么分子分母同乘常数能救命？</h1>
-    <div style="font-size:13px;color:#e0e7ff;">模块一：硅片上的有限算术——浮点表示、舍入误差与混合精度暗礁</div>
+    <h1 class="lang-en">Lecture 3: Numerical Cliffs of Log-Sum-Exp and Softmax — Why Rescaling Numerator and Denominator Saves Training</h1>
+    <h1 class="lang-zh">第 3 讲：Log-Sum-Exp 与 Softmax 的数值悬崖，为什么分子分母同乘常数能救命？</h1>
+    <div style="font-size:13px;color:#e0e7ff;"><span class="lang-en">Module 1: Finite Arithmetic on Silicon (Floating-Point Representation, Rounding Error, and Mixed-Precision Pitfalls)</span><span class="lang-zh">模块一：硅片上的有限算术（浮点表示、舍入误差与混合精度暗礁）</span></div>
   </header>
 
   <main class="container">
     
     <section class="card ">
-      <h2>【上期回扣 · 30 秒揭秘】</h2>
-      <div><p>由 <span class="math-inline">$e^3 \approx 20.1$</span> 可心算得 <span class="math-inline">$e^{12} = (e^3)^4 &gt; 20^4 = 160,000 &gt; 65,504$</span>，直接击穿 <code>FP16</code> 天花板爆出 <code>+Inf</code>，而 <span class="math-inline">$e^{11} \approx 59,874$</span> 尚在界内。朴素公式随即算出分子 <code>+Inf</code> 除以分母 <code>+Inf + 59,874 = +Inf</code>，当场触发不定式 <code>Inf / Inf = NaN</code>。只需对分子分母同乘常数 <span class="math-inline">$e^{-12}$</span> 恒等变形为 <span class="math-inline">$\frac{1}{1 + e^{-1}} \approx 0.731$</span>，把最大指数项死死钉在 <span class="math-inline">$e^0 = 1$</span>，即可在纯 <code>FP16</code> 下零溢出救活计算——这正是今天要拆透的指数平移与算子融合法则。</p></div>
+      <h2><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></h2>
+      <div class="lang-en"><p>From <span class="math-inline">$e^3 \approx 20.1$</span>, mental arithmetic gives <span class="math-inline">$e^{12} = (e^3)^4 &gt; 20^4 = 160,000 &gt; 65,504$</span>, breaching <code>FP16</code>'s upper limit to produce <code>+Inf</code>, while <span class="math-inline">$e^{11} \approx 59,874$</span> remains finite. The naive formula yields <code>+Inf / (+Inf + 59,874) = +Inf / +Inf = NaN</code>. Multiplying numerator and denominator by <span class="math-inline">$e^{-12}$</span> yields <span class="math-inline">$\frac{1}{1 + e^{-1}} \approx 0.731$</span>, anchoring the largest term at <span class="math-inline">$e^0 = 1$</span> and completing the computation safely in pure <code>FP16</code>. That sets up today's exponential-shift and operator-fusion principle.</p></div>
+      <div class="lang-zh"><p>由 <span class="math-inline">$e^3 \approx 20.1$</span> 可心算得 <span class="math-inline">$e^{12} = (e^3)^4 &gt; 20^4 = 160,000 &gt; 65,504$</span>，直接击穿 <code>FP16</code> 上限产生 <code>+Inf</code>，而 <span class="math-inline">$e^{11} \approx 59,874$</span> 尚在界内。朴素公式随即算出分子 <code>+Inf</code> 除以分母 <code>+Inf + 59,874 = +Inf</code>，触发不定式 <code>Inf / Inf = NaN</code>。只需对分子分母同乘常数 <span class="math-inline">$e^{-12}$</span> 恒等变形为 <span class="math-inline">$\frac{1}{1 + e^{-1}} \approx 0.731$</span>，把最大指数项锚定在 <span class="math-inline">$e^0 = 1$</span>，即可在纯 <code>FP16</code> 下零溢出完成计算。这正是本讲要展开的指数平移与算子融合法则。</p></div>
     </section>
     
     <section class="card ">
-      <h2>【案发现场 · 诡异现象】</h2>
-      <div><p>你在调试一个混合精度注意力层或分类检测头，前几百步收敛平稳；可一旦未归一化的 <code>logits</code> 刚涨到 <code>90</code>，哪怕你在算指数前特意转成 <code>FP32</code>，输出仍在瞬间全图爆出 <code>NaN</code>（而在纯 <code>FP16</code> 下刚过 <code>11.1</code> 就已暴毙）。你赶紧给自定义 <code>Softmax</code> 加上“减最大值”防上溢补丁，概率输出终于恢复正常；谁知紧接着用它手写交叉熵 <span class="math-inline">$-\sum_k y_k \ln p_k$</span> 时，模型越准越邪门——偏偏在那些<strong>极度确信绝非目标</strong>的干净背景负样本（<span class="math-inline">$y_k = 0$</span>）上，损失突然又炸出 <code>NaN</code>！盲目降学习率或加梯度裁剪毫无意义：<strong>第一刀死于指数映射对浮点上溢边界的暴力击穿，第二刀则死于概率零下溢触发 <code>0 * (-Inf)</code> 的硬件算术陷阱。</strong></p></div>
+      <h2><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></h2>
+      <div class="lang-en"><p>In a mixed-precision attention or classification head, the first few hundred steps can converge smoothly; yet as soon as unnormalized <code>logits</code> climb to <code>90</code>, outputs explode to <code>NaN</code> even after casting to <code>FP32</code> right before <code>exp</code> (in pure <code>FP16</code>, failure hits just past <code>11.1</code>). Adding a subtract-max patch to custom <code>Softmax</code> restores valid probabilities, but subsequently computing manual cross-entropy <span class="math-inline">$-\sum_k y_k \ln p_k$</span> triggers <code>NaN</code> again, paradoxically on the <strong>most confident clean negative samples</strong> (<span class="math-inline">$y_k = 0$</span>) as the model improves. Lowering the learning rate or clipping gradients fails: <strong>the first failure stems from exponential overflow, and the second from probability zero-underflow producing <code>0 * (-Inf)</code>.</strong></p></div>
+      <div class="lang-zh"><p>调试混合精度注意力层或分类检测头时，前几百步往往收敛平稳；一旦未归一化的 <code>logits</code> 涨到 <code>90</code>，即使在算指数前特意转成 <code>FP32</code>，输出仍会瞬间全图变为 <code>NaN</code>（纯 <code>FP16</code> 下刚过 <code>11.1</code> 就已溢出）。给自定义 <code>Softmax</code> 补上“减最大值”防上溢后，概率输出恢复正常；但随后手写交叉熵 <span class="math-inline">$-\sum_k y_k \ln p_k$</span> 时，模型越准确反而越容易在<strong>极度确信绝非目标</strong>的干净背景负样本（<span class="math-inline">$y_k = 0$</span>）上再次报出 <code>NaN</code>。降低学习率或添加梯度裁剪均无效：<strong>第一重失败源于指数映射击穿浮点上溢边界，第二重失败源于概率零下溢触发 <code>0 * (-Inf)</code> 的硬件算术陷阱。</strong></p></div>
     </section>
     
     <section class="card ">
-      <h2>【白板拆解 · 第一性原理】</h2>
-      <div><p>指数映射 <span class="math-inline">$y = e^z$</span> 本质上是一台<strong>“把线性加法差值暴力拉伸为乘法量级比”的动态范围放大器</strong>：输入 <span class="math-inline">$z$</span> 每增加 <span class="math-inline">$\ln 10 \approx 2.303$</span>，输出就暴涨 <code>10</code> 倍。然而根据 <strong>【硬件规范】IEEE 754 浮点标准</strong>，硅片指数位所能承载的 <code>exp(z)</code> 非零有限存活窗口极其狭窄：
-- <strong><code>FP16</code> 存活窄缝</strong>：上限 <code>65,504</code> 对应上溢悬崖 <span class="math-inline">$\ln(65,504) \approx \mathbf{11.09}$</span>；最小非规格化正数半步归零门槛 <span class="math-inline">$2^{-25} \approx 2.98 \times 10^{-8}$</span> 对应零下溢悬崖 <span class="math-inline">$-25\ln 2 \approx \mathbf{-17.33}$</span>，安全总宽度不足 <code>29</code>！
-- <strong><code>FP32 / BF16</code> 存活窄缝</strong>：上限 <span class="math-inline">$\approx 3.40 \times 10^{38}$</span> 对应上溢悬崖 <span class="math-inline">$128\ln 2 \approx \mathbf{88.72}$</span>，零下溢悬崖为 <span class="math-inline">$-150\ln 2 \approx \mathbf{-103.97}$</span>。一旦 <code>logits</code> 涨到 <code>90</code>，连 <code>FP32</code> 朴素指数也会当场击穿！</p>
-<p>跨越两侧悬崖依赖两道 <strong>【严格数学恒等式】</strong>——取极值锚点 <span class="math-inline">$m = \max_{1 \le j \le K} z_j$</span>，构建平移 <code>Softmax</code> 与融合 <strong>Log-Sum-Exp（<code>LSE</code>）</strong> 对数概率算子：</p>
+      <h2><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></h2>
+      <div class="lang-en"><p>The exponential map <span class="math-inline">$y = e^z$</span> acts as a <strong>dynamic-range amplifier turning additive differences into multiplicative ratios</strong>: every <span class="math-inline">$+\ln 10 \approx 2.303$</span> increase in <span class="math-inline">$z$</span> scales <span class="math-inline">$y$</span> by <code>10</code>x. Under <strong>[Hardware Spec] IEEE 754</strong>, the finite nonzero survival window for <code>exp(z)</code> is extraordinarily narrow:
+- <strong><code>FP16</code> window</strong>: max finite <code>65,504</code> sets the overflow cliff at <span class="math-inline">$\ln(65,504) \approx \mathbf{11.09}$</span>; half-ULP zero-underflow threshold <span class="math-inline">$2^{-25} \approx 2.98 \times 10^{-8}$</span> sets the underflow cliff at <span class="math-inline">$-25\ln 2 \approx \mathbf{-17.33}$</span>, leaving total safe width below <code>29</code>.
+- <strong><code>FP32 / BF16</code> window</strong>: max finite <span class="math-inline">$\approx 3.40 \times 10^{38}$</span> sets the overflow cliff at <span class="math-inline">$128\ln 2 \approx \mathbf{88.72}$</span>, and the underflow cliff at <span class="math-inline">$-150\ln 2 \approx \mathbf{-103.97}$</span>. Once <code>logits</code> reach <code>90</code>, even naive <code>FP32</code> <code>exp</code> overflows.</p>
+<p>Crossing both cliffs relies on two <strong>[Strict Mathematical Identities]</strong>. Defining <span class="math-inline">$m = \max_{1 \le j \le K} z_j$</span>, we construct shifted <code>Softmax</code> and fused <strong>Log-Sum-Exp (<code>LSE</code>)</strong> log-probabilities:</p>
+<p><div class="math-block">$$
+p_i = \frac{e^{-m} e^{z_i}}{e^{-m} \sum_{j=1}^K e^{z_j}} = \frac{e^{z_i - m}}{\sum_{j=1}^K e^{z_j - m}}, \qquad \text{LSE}(z) \triangleq \ln \sum_{j=1}^K e^{z_j} = m + \ln \sum_{j=1}^K e^{z_j - m}
+$$</div></p>
+<p><div class="math-block">$$
+\ln p_i = z_i - \text{LSE}(z) = (z_i - m) - \ln \sum_{j=1}^K e^{z_j - m}
+$$</div></p>
+<p>Three hardware mechanisms explain why these identities work:
+1. <strong>Anchoring the peak at <code>1</code> (turning fatal overflow into harmless underflow)</strong>: probabilities depend only on pairwise differences <span class="math-inline">$z_i - z_j$</span>. Choosing <span class="math-inline">$c = m$</span> (not the mean or zero) enforces <span class="math-inline">$z_j - m \le 0$</span>, confining every numerator to <span class="math-inline">$[0, 1]$</span> and blocking <code>+Inf</code>, while guaranteeing <span class="math-inline">$e^{m - m} = e^0 = \mathbf{1}$</span> so the denominator stays safely inside <span class="math-inline">$[1, K]$</span>. Very negative entries <span class="math-inline">$z_j - m \ll 0$</span> may underflow to <code>0.0</code>, which by Lecture 1's absorption rule cannot alter the sum relative to <code>1.0</code> anyway.
+2. <strong>The secondary cliff of unfused <code>log(softmax)</code></strong>: shifting protects the denominator but cannot stop <strong>tiny individual numerators</strong> from collapsing. Whenever a confident negative class satisfies <span class="math-inline">$z_k - m &lt; -17.33$</span> (<code>FP16</code>) or <span class="math-inline">$&lt; -103.97$</span> (<code>FP32</code>), intermediate <span class="math-inline">$p_k$</span> underflows to exact <code>0.0</code>. Taking <span class="math-inline">$\ln(p_k)$</span> yields <code>-Inf</code>, and multiplying by the one-hot target <span class="math-inline">$y_k = 0.0$</span> triggers the <strong>[Hardware Spec] IEEE 754 invalid op</strong> <code>0.0 * (-Inf) = NaN</code> (if that class were a mispredicted positive <span class="math-inline">$y_k = 1$</span>, loss hits <code>+Inf</code>).
+3. <strong>Algebraic cancellation in fused operators</strong>: <span class="math-inline">$\ln p_i = (z_i - m) - \ln \sum e^{z_j - m}$</span> cancels <span class="math-inline">$\ln(e^{z_i - m})$</span> algebraically into <strong>linear subtraction</strong> <span class="math-inline">$(z_i - m)$</span> before hitting the exponential unit (binary cross-entropy applies the same trick to <span class="math-inline">$[0, z]$</span>, giving <span class="math-inline">$\max(z,0) - zy + \ln(1+e^{-|z|})$</span>). Anchored by <code>1.0</code>, <span class="math-inline">$\ln \sum e^{z_j - m} \in [0, \ln K]$</span> (so <span class="math-inline">$m \le \text{LSE}(z) \le m + \ln K$</span>, a smooth convex surrogate for <code>max</code>). Even at <span class="math-inline">$z_i - m = -1000$</span>, log-probability degrades smoothly to <span class="math-inline">$\approx -1000$</span> and the gradient <span class="math-inline">$p_i - y_i \in [-1, 1]$</span> remains bounded.</p></div>
+      <div class="lang-zh"><p>指数映射 <span class="math-inline">$y = e^z$</span> 本质上是一台<strong>“把线性加法差值剧烈拉伸为乘法量级比”的动态范围放大器</strong>：输入 <span class="math-inline">$z$</span> 每增加 <span class="math-inline">$\ln 10 \approx 2.303$</span>，输出就扩大 <code>10</code> 倍。根据 <strong>【硬件规范】IEEE 754 浮点标准</strong>，硅片指数位所能承载的 <code>exp(z)</code> 非零有限存活窗口极其狭窄：
+- <strong><code>FP16</code> 存活窄缝</strong>：上限 <code>65,504</code> 对应上溢边界 <span class="math-inline">$\ln(65,504) \approx \mathbf{11.09}$</span>；最小非规格化正数半步归零门槛 <span class="math-inline">$2^{-25} \approx 2.98 \times 10^{-8}$</span> 对应零下溢边界 <span class="math-inline">$-25\ln 2 \approx \mathbf{-17.33}$</span>，安全总宽度不足 <code>29</code>。
+- <strong><code>FP32 / BF16</code> 存活窄缝</strong>：上限 <span class="math-inline">$\approx 3.40 \times 10^{38}$</span> 对应上溢边界 <span class="math-inline">$128\ln 2 \approx \mathbf{88.72}$</span>，零下溢边界为 <span class="math-inline">$-150\ln 2 \approx \mathbf{-103.97}$</span>。一旦 <code>logits</code> 涨到 <code>90</code>，连 <code>FP32</code> 朴素指数也会当场溢出。</p>
+<p>跨越两侧边界依赖两道 <strong>【严格数学恒等式】</strong>：取极值锚点 <span class="math-inline">$m = \max_{1 \le j \le K} z_j$</span>，构建平移 <code>Softmax</code> 与融合 <strong>Log-Sum-Exp（<code>LSE</code>）</strong> 对数概率算子：</p>
 <p><div class="math-block">$$
 p_i = \frac{e^{-m} e^{z_i}}{e^{-m} \sum_{j=1}^K e^{z_j}} = \frac{e^{z_i - m}}{\sum_{j=1}^K e^{z_j - m}}, \qquad \text{LSE}(z) \triangleq \ln \sum_{j=1}^K e^{z_j} = m + \ln \sum_{j=1}^K e^{z_j - m}
 $$</div></p>
@@ -213,67 +238,101 @@ $$</div></p>
 \ln p_i = z_i - \text{LSE}(z) = (z_i - m) - \ln \sum_{j=1}^K e^{z_j - m}
 $$</div></p>
 <p>逐项剖析这组恒等式在硅片上的三大物理控制机理：
-1. <strong>最大项锚定 <code>1</code>（把致命上溢转化为无害下溢）</strong>：概率分布仅取决于相对势能差 <span class="math-inline">$z_i - z_j$</span>，与零点平移无关。取平移常数 <span class="math-inline">$c = m$</span>（而非均值或零），可强制所有指数输入 <span class="math-inline">$z_j - m \le 0$</span>，将分子全部锁进 <span class="math-inline">$[0, 1]$</span>，彻底封死 <code>+Inf</code>；同时必有最大项 <span class="math-inline">$e^{m - m} = e^0 = \mathbf{1}$</span>，把分母死死钉在良态区间 <span class="math-inline">$[1, K]$</span> 内，永不除零。此时极负项 <span class="math-inline">$z_j - m \ll 0$</span> 即使下溢成 <code>0.0</code>，按第 1 讲“大数吃小数”原理，相对于主项 <code>1.0</code> 低于 <span class="math-inline">$2^{-p}$</span> 的尾数本就无法改变分母求和，下溢在分母端完全无害。
-2. <strong>分离式 <code>log(softmax)</code> 的二次坠崖</strong>：平移虽救活了分母，却救不了<strong>弱势类别的独立分子</strong>。当极确定负类满足 <span class="math-inline">$z_k - m &lt; -17.33$</span>（<code>FP16</code>）或 <span class="math-inline">$&lt; -103.97$</span>（<code>FP32</code>）时，中间概率 <span class="math-inline">$p_k$</span> 在内存中直接下溢为精确的 <code>0.0</code>。紧接着单独调用 <span class="math-inline">$\ln(p_k)$</span> 吐出 <code>-Inf</code>，再乘上独热标签 <span class="math-inline">$y_k = 0.0$</span>，当场触发 <strong>【硬件规范】IEEE 754 无效运算</strong> <code>0.0 * (-Inf) = NaN</code>（若该类恰为被误判的正样本 <span class="math-inline">$y_k = 1$</span>，损失则直接爆 <code>+Inf</code>）。
-3. <strong>融合算子的代数消去</strong>：融合式 <span class="math-inline">$\ln p_i = (z_i - m) - \ln \sum e^{z_j - m}$</span> 在踏入硬件指数器前，先从代数上将 <span class="math-inline">$\ln(e^{z_i - m})$</span> 直接对消还原为<strong>线性减法</strong> <span class="math-inline">$(z_i - m)$</span>，彻底绕开“先压成零再取对数”的死路（二元交叉熵将两类视作 <span class="math-inline">$[0, z]$</span>，同理化为 <span class="math-inline">$\max(z,0) - zy + \ln(1+e^{-|z|})$</span>）。后半项有 <code>1.0</code> 托底使 <span class="math-inline">$\ln \sum e^{z_j - m} \in [0, \ln K]$</span>（故 <span class="math-inline">$m \le \text{LSE}(z) \le m + \ln K$</span>，本质是 <code>max</code> 函数的光滑凸近似）；即便某类远在 <span class="math-inline">$z_i - m = -1000$</span>，对数概率也仅温和退化为线性惩罚 <span class="math-inline">$\approx -1000$</span>，反向梯度 <span class="math-inline">$p_i - y_i \in [-1, 1]$</span> 始终平滑有界。</p></div>
+1. <strong>最大项锚定 <code>1</code>（把致命上溢转化为无害下溢）</strong>：概率分布仅取决于相对差值 <span class="math-inline">$z_i - z_j$</span>，与零点平移无关。取平移常数 <span class="math-inline">$c = m$</span>（而非均值或零），可强制所有指数输入 <span class="math-inline">$z_j - m \le 0$</span>，将分子全部限制在 <span class="math-inline">$[0, 1]$</span>，彻底消除 <code>+Inf</code>；同时必有最大项 <span class="math-inline">$e^{m - m} = e^0 = \mathbf{1}$</span>，把分母固定在良态区间 <span class="math-inline">$[1, K]$</span> 内，永不除零。此时极负项 <span class="math-inline">$z_j - m \ll 0$</span> 即使下溢成 <code>0.0</code>，按第 1 讲“大数吃小数”原理，相对于主项 <code>1.0</code> 低于 <span class="math-inline">$2^{-p}$</span> 的尾数本就无法改变分母求和，下溢在分母端完全无害。
+2. <strong>分离式 <code>log(softmax)</code> 的二次坠崖</strong>：平移保住了分母，却保不住<strong>弱势类别的独立分子</strong>。当极确定负类满足 <span class="math-inline">$z_k - m &lt; -17.33$</span>（<code>FP16</code>）或 <span class="math-inline">$&lt; -103.97$</span>（<code>FP32</code>）时，中间概率 <span class="math-inline">$p_k$</span> 在内存中直接下溢为精确的 <code>0.0</code>。紧接着单独调用 <span class="math-inline">$\ln(p_k)$</span> 输出 <code>-Inf</code>，再乘独热标签 <span class="math-inline">$y_k = 0.0$</span>，触发 <strong>【硬件规范】IEEE 754 无效运算</strong> <code>0.0 * (-Inf) = NaN</code>（若该类恰为被误判的正样本 <span class="math-inline">$y_k = 1$</span>，损失则变为 <code>+Inf</code>）。
+3. <strong>融合算子的代数消去</strong>：融合式 <span class="math-inline">$\ln p_i = (z_i - m) - \ln \sum e^{z_j - m}$</span> 在踏入硬件指数器前，先从代数上将 <span class="math-inline">$\ln(e^{z_i - m})$</span> 直接对消还原为<strong>线性减法</strong> <span class="math-inline">$(z_i - m)$</span>，彻底绕开“先压成零再取对数”的陷阱（二元交叉熵将两类视作 <span class="math-inline">$[0, z]$</span>，同理化为 <span class="math-inline">$\max(z,0) - zy + \ln(1+e^{-|z|})$</span>）。后半项有 <code>1.0</code> 托底使 <span class="math-inline">$\ln \sum e^{z_j - m} \in [0, \ln K]$</span>（故 <span class="math-inline">$m \le \text{LSE}(z) \le m + \ln K$</span>，本质是 <code>max</code> 函数的光滑凸近似）；即便某类远在 <span class="math-inline">$z_i - m = -1000$</span>，对数概率也仅温和退化为线性惩罚 <span class="math-inline">$\approx -1000$</span>，反向梯度 <span class="math-inline">$p_i - y_i \in [-1, 1]$</span> 始终平滑有界。</p></div>
     </section>
     
     <section class="card sandpit">
-      <h2>【纸笔验算 · 极简微缩沙盘】</h2>
-      <div><p>我们在纯 <code>FP16</code> 下取三分类精确整数得分 <span class="math-inline">$z = [90.0,\; 89.0,\; 60.0]$</span>（二进制尾数零舍入误差），配独热真值标签 <span class="math-inline">$y = [1,\; 0,\; 0]$</span>（第 3 类为高置信背景负样本），双向闭合核验三条计算路径：</p>
+      <h2><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></h2>
+      <div class="lang-en"><p>Test three exact integer logits <span class="math-inline">$z = [90.0,\; 89.0,\; 60.0]$</span> in pure <code>FP16</code> (zero mantissa rounding error) with one-hot label <span class="math-inline">$y = [1,\; 0,\; 0]$</span> (class 3 is a confident background negative):</p>
 <ol>
-<li><strong>路径一（朴素 <code>Softmax</code>）</strong>：因 <span class="math-inline">$90.0 &gt; 88.72 &gt; 11.09$</span>，无论在纯 <code>FP16</code> 还是临时升维至 <code>FP32</code> 计算指数，<span class="math-inline">$e^{90}$</span> 与 <span class="math-inline">$e^{89}$</span> 均越界爆出 <code>+Inf</code>，分子除以分母算得 <code>+Inf / +Inf = NaN</code>，前向当场崩溃。</li>
-<li><strong>路径二（平移 <code>Softmax</code> + 分离交叉熵 <span class="math-inline">$-\sum y_i \ln p_i$</span>）</strong>：分子分母同乘常数 <span class="math-inline">$e^{-90}$</span>，指数输入平移为 <span class="math-inline">$[0.0,\; -1.0,\; -30.0]$</span>。在 <code>FP16</code> 下，主项 <span class="math-inline">$e^0 = 1.0$</span>，次项 <span class="math-inline">$e^{-1}$</span> 在 <span class="math-inline">$[0.25, 0.5)$</span> 档位（步长 <span class="math-inline">$2^{-12}$</span>）精确舍入为 <span class="math-inline">$1507/4096 \approx 0.3679$</span>；而末项心算 <span class="math-inline">$e^{-30} = (e^3)^{-10} &lt; 20^{-10} \approx 9.77 \times 10^{-14} \ll 2^{-25}$</span>，在硬件中严格归零为 <strong><code>0.0</code></strong>。分母求和 <span class="math-inline">$S = 1.0 + 0.3679 + 0.0$</span> 落格在 <span class="math-inline">$1401/1024 \approx 1.368$</span>，成功救活概率 <span class="math-inline">$p \approx [0.731,\; 0.269,\; \mathbf{0.0}]$</span>。谁知下一步手写 <span class="math-inline">$\ln p$</span> 算出 <span class="math-inline">$[-0.313,\; -1.313,\; \mathbf{-\infty}]$</span>，与标签 <span class="math-inline">$y = [1, 0, 0]$</span> 做内积时，第 3 项背景类当场触发 <strong><code>0.0 * (-Inf) = NaN</code></strong>，前功尽弃！（即便换成按索引抽第 3 类的难例正样本，也会算出 <span class="math-inline">$-\ln 0 = +\infty$</span>。）</li>
-<li><strong>路径三（融合 <code>LogSoftmax</code>）</strong>：跳过中间概率，直接在线性域算 <span class="math-inline">$(z_i - 90) - \ln(1401/1024)$</span>。对数项 <span class="math-inline">$\ln(1.368) \approx 321/1024 \approx 0.3135$</span>，三类对数概率稳稳算出 <span class="math-inline">$[-0.3135,\; -1.3135,\; -30.3135]$</span>（末项在 <code>FP16</code> 的 <span class="math-inline">$[-32,-16)$</span> 档位按步长 <span class="math-inline">$2^{-6}$</span> 落格为精确有限值 <strong><code>-30.3125</code></strong>）。无论做独热内积（<code>0.0 * (-30.3125) = 0.0</code>）还是抽难例，损失均平滑有界；反向核验概率和 <span class="math-inline">$\exp(-0.3133) + \exp(-1.3133) + \exp(-30.3133) = 1.0000$</span> 与梯度 <span class="math-inline">$p - y \approx [-0.269,\; 0.269,\; 0.0]$</span> 严丝合缝！</li>
+<li><strong>Path 1 (naive <code>Softmax</code>)</strong>: because <span class="math-inline">$90.0 &gt; 88.72 &gt; 11.09$</span>, both <code>FP16</code> and <code>FP32</code> overflow <span class="math-inline">$e^{90}$</span> and <span class="math-inline">$e^{89}$</span> to <code>+Inf</code>, yielding <code>+Inf / +Inf = NaN</code> in the forward pass.</li>
+<li><strong>Path 2 (shifted <code>Softmax</code> + unfused cross-entropy <span class="math-inline">$-\sum y_i \ln p_i$</span>)</strong>: multiplying numerator and denominator by <span class="math-inline">$e^{-90}$</span> shifts exponents to <span class="math-inline">$[0.0,\; -1.0,\; -30.0]$</span>. In <code>FP16</code>, <span class="math-inline">$e^0 = 1.0$</span>, <span class="math-inline">$e^{-1}$</span> rounds in <span class="math-inline">$[0.25, 0.5)$</span> (step <span class="math-inline">$2^{-12}$</span>) to <span class="math-inline">$1507/4096 \approx 0.3679$</span>, and <span class="math-inline">$e^{-30} = (e^3)^{-10} &lt; 20^{-10} \approx 9.77 \times 10^{-14} \ll 2^{-25}$</span> underflows strictly to <strong><code>0.0</code></strong>. The denominator <span class="math-inline">$S = 1.0 + 0.3679 + 0.0$</span> rounds to <span class="math-inline">$1401/1024 \approx 1.368$</span>, rescuing probabilities <span class="math-inline">$p \approx [0.731,\; 0.269,\; \mathbf{0.0}]$</span>. Yet calling <span class="math-inline">$\ln p$</span> next produces <span class="math-inline">$[-0.313,\; -1.313,\; \mathbf{-\infty}]$</span>, and the one-hot dot product with <span class="math-inline">$y = [1, 0, 0]$</span> triggers <strong><code>0.0 * (-Inf) = NaN</code></strong> on class 3 (indexing class 3 as a hard positive yields <span class="math-inline">$-\ln 0 = +\infty$</span>).</li>
+<li><strong>Path 3 (fused <code>LogSoftmax</code>)</strong>: bypassing intermediate probabilities computes <span class="math-inline">$(z_i - 90) - \ln(1401/1024)$</span> directly. Since <span class="math-inline">$\ln(1.368) \approx 321/1024 \approx 0.3135$</span>, the three log-probabilities are <span class="math-inline">$[-0.3135,\; -1.3135,\; -30.3135]$</span> (the last rounds in <code>FP16</code> <span class="math-inline">$[-32,-16)$</span>, step <span class="math-inline">$2^{-6}$</span>, to finite <strong><code>-30.3125</code></strong>). One-hot multiplication gives <code>0.0 * (-30.3125) = 0.0</code>, keeping loss finite; reverse-checking <span class="math-inline">$\exp(-0.3133) + \exp(-1.3133) + \exp(-30.3133) = 1.0000$</span> and gradient <span class="math-inline">$p - y \approx [-0.269,\; 0.269,\; 0.0]$</span> closes exactly.</li>
 </ol>
-<p><pre class="code-sandpit"><code class="language-text">输入 z = [90.0, 89.0, 60.0], 真值标签 y = [1, 0, 0]  (纯 FP16 沙盘)
+<p><pre class="code-sandpit"><code class="language-text">Input z = [90.0, 89.0, 60.0], target y = [1, 0, 0]  (pure FP16 worked example)
+  |
+  +-[Path 1: naive exp(z)]-----&gt; [ +Inf,  +Inf,  +Inf ] --&gt; +Inf / +Inf ----------&gt; NaN (overflow crash)
+  |
+  +-[Path 2: shift by e^-90, unfused log]
+  |    exp(z-90) --&gt; [ 1.0, 0.368, 0.0(underflow) ] --&gt; p = [0.731, 0.269, 0.0]
+  |    y * ln(p) --&gt; [ 1*(-0.313), 0*(-1.313), 0.0 * (-Inf) ] --------------------&gt; NaN (underflow trap)
+  |
+  +-[Path 3: fused (z-90) - ln(1 + e^-1 + 0)]
+       cancelled --&gt; ln(p) = [ -0.3135, -1.3135, -30.3125 ] --&gt; Loss = 0.3135 ----&gt; zero-overflow pass</code></pre></p></div>
+      <div class="lang-zh"><p>在纯 <code>FP16</code> 下取三分类精确整数得分 <span class="math-inline">$z = [90.0,\; 89.0,\; 60.0]$</span>（二进制尾数零舍入误差），配独热真值标签 <span class="math-inline">$y = [1,\; 0,\; 0]$</span>（第 3 类为高置信背景负样本），双向核验三条计算路径：</p>
+<ol>
+<li><strong>路径一（朴素 <code>Softmax</code>）</strong>：因 <span class="math-inline">$90.0 &gt; 88.72 &gt; 11.09$</span>，无论在纯 <code>FP16</code> 还是临时升维至 <code>FP32</code> 计算指数，<span class="math-inline">$e^{90}$</span> 与 <span class="math-inline">$e^{89}$</span> 均越界爆出 <code>+Inf</code>，分子除以分母算得 <code>+Inf / +Inf = NaN</code>，前向直接崩溃。</li>
+<li><strong>路径二（平移 <code>Softmax</code> + 分离交叉熵 <span class="math-inline">$-\sum y_i \ln p_i$</span>）</strong>：分子分母同乘常数 <span class="math-inline">$e^{-90}$</span>，指数输入平移为 <span class="math-inline">$[0.0,\; -1.0,\; -30.0]$</span>。在 <code>FP16</code> 下，主项 <span class="math-inline">$e^0 = 1.0$</span>，次项 <span class="math-inline">$e^{-1}$</span> 在 <span class="math-inline">$[0.25, 0.5)$</span> 档位（步长 <span class="math-inline">$2^{-12}$</span>）精确舍入为 <span class="math-inline">$1507/4096 \approx 0.3679$</span>；而末项心算 <span class="math-inline">$e^{-30} = (e^3)^{-10} &lt; 20^{-10} \approx 9.77 \times 10^{-14} \ll 2^{-25}$</span>，在硬件中严格归零为 <strong><code>0.0</code></strong>。分母求和 <span class="math-inline">$S = 1.0 + 0.3679 + 0.0$</span> 落格在 <span class="math-inline">$1401/1024 \approx 1.368$</span>，成功算出概率 <span class="math-inline">$p \approx [0.731,\; 0.269,\; \mathbf{0.0}]$</span>。下一步手写 <span class="math-inline">$\ln p$</span> 却算出 <span class="math-inline">$[-0.313,\; -1.313,\; \mathbf{-\infty}]$</span>，与标签 <span class="math-inline">$y = [1, 0, 0]$</span> 做内积时，第 3 项背景类触发 <strong><code>0.0 * (-Inf) = NaN</code></strong>（若按索引抽第 3 类的难例正样本，也会算出 <span class="math-inline">$-\ln 0 = +\infty$</span>）。</li>
+<li><strong>路径三（融合 <code>LogSoftmax</code>）</strong>：跳过中间概率，直接在线性域算 <span class="math-inline">$(z_i - 90) - \ln(1401/1024)$</span>。对数项 <span class="math-inline">$\ln(1.368) \approx 321/1024 \approx 0.3135$</span>，三类对数概率稳稳算出 <span class="math-inline">$[-0.3135,\; -1.3135,\; -30.3135]$</span>（末项在 <code>FP16</code> 的 <span class="math-inline">$[-32,-16)$</span> 档位按步长 <span class="math-inline">$2^{-6}$</span> 落格为精确有限值 <strong><code>-30.3125</code></strong>）。无论做独热内积（<code>0.0 * (-30.3125) = 0.0</code>）还是抽难例，损失均平滑有界；反向核验概率和 <span class="math-inline">$\exp(-0.3133) + \exp(-1.3133) + \exp(-30.3133) = 1.0000$</span> 与梯度 <span class="math-inline">$p - y \approx [-0.269,\; 0.269,\; 0.0]$</span> 完全吻合。</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">输入 z = [90.0, 89.0, 60.0], 真值标签 y = [1, 0, 0]  (纯 FP16 算例)
   │
-  ├─[路径1: 朴素 exp(z)]──────&gt; [ +Inf,  +Inf,  +Inf ] ──&gt; +Inf / +Inf ──────────&gt; NaN (上溢暴毙!)
+  ├─[路径1: 朴素 exp(z)]──────&gt; [ +Inf,  +Inf,  +Inf ] ──&gt; +Inf / +Inf ──────────&gt; NaN (上溢崩溃)
   │
   ├─[路径2: 乘 e^-90 后分离 log]
   │    exp(z-90) ──&gt; [ 1.0, 0.368, 0.0(下溢) ] ──&gt; p = [0.731, 0.269, 0.0]
-  │    y * ln(p) ──&gt; [ 1*(-0.313), 0*(-1.313), 0.0 * (-Inf) ] ───────────────────&gt; NaN (下溢陷阱!)
+  │    y * ln(p) ──&gt; [ 1*(-0.313), 0*(-1.313), 0.0 * (-Inf) ] ───────────────────&gt; NaN (下溢陷阱)
   │
   └─[路径3: 融合 (z-90) - ln(1 + e^-1 + 0)]
-       代数消去  ──&gt; ln(p) = [ -0.3135, -1.3135, -30.3125 ] ──&gt; Loss = 0.3135 ───&gt; 全程零溢出存活!</code></pre></p></div>
+       代数消去  ──&gt; ln(p) = [ -0.3135, -1.3135, -30.3125 ] ──&gt; Loss = 0.3135 ───&gt; 全程零溢出存活</code></pre></p></div>
     </section>
     
     <section class="card radar">
-      <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
-      <div><p>为什么视觉分类随手写损失偶尔能蒙混过关，雷达检测与注意力网络却一碰就炸？</p>
+      <h2><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></h2>
+      <div class="lang-en"><p>Why do hand-written losses occasionally survive in vision classification yet fail routinely in radar detection and attention networks?</p>
 <ol>
-<li><strong>自然图像的温和激活公理</strong>：8-bit 图像归一化像素受限于 <span class="math-inline">$[0, 1]$</span>（线性幅度范围仅 <span class="math-inline">$20\log_{10} 255 \approx 48.1\text{ dB}$</span>），经归一化层与 <span class="math-inline">$1/\sqrt{d_k}$</span> 缩放后，<strong>【工程经验启发律】</strong> 常规 <code>logits</code> 大多温和聚拢在 <span class="math-inline">$[-15, +15]$</span>，只要调用内置平移 <code>Softmax</code> 并按真值索引取负对数，极少触碰双侧悬崖。</li>
-<li><strong>雷达物理场的双侧悬崖夹击</strong>：
+<li><strong>Moderate activations in natural images</strong>: 8-bit normalized pixels stay within <span class="math-inline">$[0, 1]$</span> (linear amplitude range <span class="math-inline">$20\log_{10} 255 \approx 48.1\text{ dB}$</span>). With normalization layers and <span class="math-inline">$1/\sqrt{d_k}$</span> scaling, <strong>[Engineering Heuristic]</strong> typical <code>logits</code> sit inside <span class="math-inline">$[-15, +15]$</span>, rarely touching either cliff when using built-in shifted <code>Softmax</code> plus indexed negative log-likelihood.</li>
+<li><strong>Two-sided cliffs in radar physics</strong>:
+   - <strong>Unclipped strong scatterers trigger overflow</strong>: radar returns span <code>60 - 100 dB</code>. Respecting decibel units: normalized to noise floor <span class="math-inline">$\sigma_n = 1$</span>, a <strong><code>60 dB</code></strong> ship or corner reflector has <strong>linear amplitude</strong> <span class="math-inline">$10^{60/20} = 10^3$</span>x (<strong>linear power</strong> <span class="math-inline">$10^{60/10} = 10^6$</span>x after square-law detection). Because hard clipping injects sidelobe artifacts that mask nearby weak targets, feeding unclipped returns into custom kernel attention or low-temperature contrastive losses (<span class="math-inline">$z/\tau$</span>) pushes <code>logits</code> into the hundreds, overflowing even naive <code>FP32</code> <code>exp</code>.
+   - <strong>Ultra-low false-alarm rates saturate <code>BCE / Focal Loss</code></strong>: million-cell (<span class="math-inline">$10^6$</span>) RD maps targeting <span class="math-inline">$P_{\text{fa}} \le 10^{-6}$</span> force extreme positive and negative logits. In <code>FP16</code>, any strong target with <span class="math-inline">$z &gt; \ln(4095) \approx \mathbf{8.32}$</span> (pure <code>FP16</code> <span class="math-inline">$1 + e^{-z}$</span> already absorbs at <span class="math-inline">$11\ln 2 \approx \mathbf{7.63}$</span>) rounds <span class="math-inline">$p = \sigma(z)$</span> across <span class="math-inline">$1 - 2^{-12}$</span> to exact <strong><code>1.0</code></strong>. An unfused term <span class="math-inline">$-(1-y)\ln(1-p)$</span> then evaluates <code>0.0 * ln(0.0) = NaN</code> on true strong targets (<span class="math-inline">$y=1, p=1.0$</span>).</li>
+</ol></div>
+      <div class="lang-zh"><p>为什么视觉分类手写损失偶尔能正常运行，雷达检测与注意力网络却极易触发数值异常？</p>
+<ol>
+<li><strong>自然图像的温和激活前提</strong>：8-bit 图像归一化像素受限于 <span class="math-inline">$[0, 1]$</span>（线性幅度范围仅 <span class="math-inline">$20\log_{10} 255 \approx 48.1\text{ dB}$</span>），经归一化层与 <span class="math-inline">$1/\sqrt{d_k}$</span> 缩放后，<strong>【工程经验启发律】</strong> 常规 <code>logits</code> 大多聚拢在 <span class="math-inline">$[-15, +15]$</span>，只要调用内置平移 <code>Softmax</code> 并按真值索引取负对数，极少触碰双侧边界。</li>
+<li><strong>雷达物理场的双侧边界夹击</strong>：
    - <strong>未限幅强散射引爆指数上溢</strong>：雷达回波动态范围横跨 <code>60 ~ 100 dB</code>。严守分贝量纲：以底噪 <span class="math-inline">$\sigma_n = 1$</span> 归一化保微弱目标时，高出底噪 <strong><code>60 dB</code></strong> 的舰船或角反射器<strong>线性幅度</strong>达 <span class="math-inline">$10^{60/20} = 10^3$</span> 倍（平方检波后<strong>线性功率</strong>达 <span class="math-inline">$10^{60/10} = 10^6$</span> 倍）。因硬限幅会制造旁瓣伪影掩盖邻近弱目标，强回波直入自定义核注意力或低温对比损失（<span class="math-inline">$z/\tau$</span>）时 <code>logits</code> 瞬间飙至数百，即使转 <code>FP32</code> 也会引爆朴素指数。
-   - <strong>极低虚警与强目标饱和引爆手写 <code>BCE / Focal Loss</code></strong>：单帧百万网格（<span class="math-inline">$10^6$</span>）距离-多普勒（RD）图要求虚警率 <span class="math-inline">$P_{\text{fa}} \le 10^{-6}$</span>，迫使网络输出极端正负得分。在 <code>FP16</code> 下，只要强目标得分 <span class="math-inline">$z &gt; \ln(4095) \approx \mathbf{8.32}$</span>（纯 <code>FP16</code> 算 <span class="math-inline">$1 + e^{-z}$</span> 更在 <span class="math-inline">$11\ln 2 \approx \mathbf{7.63}$</span> 即吃数），概率 <span class="math-inline">$p = \sigma(z)$</span> 就会越过 <span class="math-inline">$1 - 2^{-12}$</span> 门槛舍入为精确的 <strong><code>1.0</code></strong>！此时非融合项 <span class="math-inline">$-(1-y)\ln(1-p)$</span> 遇到任何强目标（<span class="math-inline">$y=1, p=1.0$</span>），当场算出 <code>0.0 * ln(0.0) = NaN</code>！</li>
+   - <strong>极低虚警与强目标饱和引爆手写 <code>BCE / Focal Loss</code></strong>：单帧百万网格（<span class="math-inline">$10^6$</span>）距离-多普勒（RD）图要求虚警率 <span class="math-inline">$P_{\text{fa}} \le 10^{-6}$</span>，迫使网络输出极端正负得分。在 <code>FP16</code> 下，只要强目标得分 <span class="math-inline">$z &gt; \ln(4095) \approx \mathbf{8.32}$</span>（纯 <code>FP16</code> 算 <span class="math-inline">$1 + e^{-z}$</span> 更在 <span class="math-inline">$11\ln 2 \approx \mathbf{7.63}$</span> 即出现吸收截断），概率 <span class="math-inline">$p = \sigma(z)$</span> 就会越过 <span class="math-inline">$1 - 2^{-12}$</span> 门槛舍入为精确的 <strong><code>1.0</code></strong>。此时非融合项 <span class="math-inline">$-(1-y)\ln(1-p)$</span> 遇到强目标（<span class="math-inline">$y=1, p=1.0$</span>），直接算出 <code>0.0 * ln(0.0) = NaN</code>。</li>
 </ol></div>
     </section>
     
     <section class="card ">
-      <h2>【老司机排障清单 & 30 秒思考题】</h2>
-      <div><p><strong>工程排查动作</strong>：
-1. <strong>查自定义指数核</strong>：<code>max(|logits|)</code> 超 <code>11</code>（<code>FP16</code>）或 <code>88</code>（<code>FP32</code>）报 <code>NaN</code> → 命中朴素 <code>exp</code> 上溢 → 统一改调平移版 <code>logsumexp</code>。
-2. <strong>查损失入口张量</strong>：准确率越高越易突发 <code>NaN</code> 且含手写 <code>log(p)</code> → 命中 <span class="math-inline">$p$</span> 或 <span class="math-inline">$1-p$</span> 零下溢 → 删掉前置 <code>Softmax/Sigmoid</code>，改用基于 <code>logits</code> 的融合算子。
-3. <strong>查注意力掩码值</strong>：<code>FP16</code> 填 <code>-1e9</code> 或整行全掩码爆 <code>NaN</code> → 越界或全 <code>-Inf</code> 行触发 <code>(-Inf) - (-Inf)</code> → 改填 <code>-1e4</code> 并保每行至少一有效位。</p>
-<p><strong>本期 30 秒思考题</strong>：</p>
+      <h2><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></h2>
+      <div class="lang-en"><p><strong>Engineering Diagnostic Checklist</strong>:
+1. <strong>Check custom exponential kernels</strong>: <code>NaN</code> when <code>max(|logits|)</code> exceeds <code>11</code> (<code>FP16</code>) or <code>88</code> (<code>FP32</code>) indicates naive <code>exp</code> overflow; replace with shifted <code>logsumexp</code>.
+2. <strong>Check loss input tensors</strong>: sudden <code>NaN</code> growing more frequent as accuracy rises, combined with manual <code>log(p)</code>, indicates <span class="math-inline">$p$</span> or <span class="math-inline">$1-p$</span> zero-underflow; remove preceding <code>Softmax/Sigmoid</code> and call fused logits-based losses.
+3. <strong>Check attention mask values</strong>: filling <code>-1e9</code> in <code>FP16</code> or masking an entire row yields <code>(-Inf) - (-Inf) = NaN</code>; use <code>-1e4</code> and guarantee at least one unmasked entry per row.</p>
+<p><strong>Closing Question</strong>:</p>
+<blockquote>
+<p>Fused <code>LSE</code> fixes forward <code>NaN</code> in a <code>1000 x 1000</code> (<span class="math-inline">$N = 10^6$</span> cells) radar RD detection head. With <code>1</code> point target (<span class="math-inline">$p = 0.5, y = 1$</span>), mean loss <span class="math-inline">$\mathcal{L} = \frac{1}{N}\sum \mathcal{L}_n$</span>, and backward gradients stored in <code>FP16</code> (smallest normal <span class="math-inline">$6.1 \times 10^{-5}$</span>, half-ULP zero threshold <span class="math-inline">$2^{-25} \approx 2.98 \times 10^{-8}$</span>):
+1. After averaging <span class="math-inline">$p - y = -0.5$</span> over <span class="math-inline">$10^6$</span> cells and multiplying by a conv weight of <code>0.05</code> during backprop, what does the <code>FP16</code> gradient become?
+2. If sum reduction preserves <span class="math-inline">$g = -0.2$</span> and a pure <code>FP16</code> weight <span class="math-inline">$w = 1.0$</span> (right-side <span class="math-inline">$\text{ULP} = 2^{-10} \approx 9.77 \times 10^{-4}$</span>) is updated with <span class="math-inline">$\eta = 10^{-3}$</span>, what does <span class="math-inline">$w - \eta g$</span> evaluate to? (Solution appears at the start of Lecture 4.)</p>
+</blockquote></div>
+      <div class="lang-zh"><p><strong>工程排查动作</strong>：
+1. <strong>查自定义指数核</strong>：<code>max(|logits|)</code> 超 <code>11</code>（<code>FP16</code>）或 <code>88</code>（<code>FP32</code>）报 <code>NaN</code>，说明命中朴素 <code>exp</code> 上溢，统一改调平移版 <code>logsumexp</code>。
+2. <strong>查损失入口张量</strong>：准确率越高越易突发 <code>NaN</code> 且含手写 <code>log(p)</code>，说明命中 <span class="math-inline">$p$</span> 或 <span class="math-inline">$1-p$</span> 零下溢，需删掉前置 <code>Softmax/Sigmoid</code>，改用基于 <code>logits</code> 的融合算子。
+3. <strong>查注意力掩码值</strong>：<code>FP16</code> 填 <code>-1e9</code> 或整行全掩码报 <code>NaN</code>，说明越界或全 <code>-Inf</code> 行触发 <code>(-Inf) - (-Inf)</code>，改填 <code>-1e4</code> 并保每行至少一有效位。</p>
+<p><strong>本讲思考题</strong>：</p>
 <blockquote>
 <p>融合 <code>LSE</code> 治好了雷达 <code>1000 × 1000</code>（<span class="math-inline">$N = 10^6$</span> 网格）RD 图检测头的前向 <code>NaN</code>。设全图仅 <code>1</code> 个点目标（<span class="math-inline">$p = 0.5, y = 1$</span>），全局损失取均值 <span class="math-inline">$\mathcal{L} = \frac{1}{N}\sum \mathcal{L}_n$</span>，反向梯度存为 <code>FP16</code>（最小规格化数 <span class="math-inline">$6.1 \times 10^{-5}$</span>，半步归零门槛 <span class="math-inline">$2^{-25} \approx 2.98 \times 10^{-8}$</span>）：
 1. 单点导数 <span class="math-inline">$p - y = -0.5$</span> 经全局平均后，再反传乘一层权值 <code>0.05</code> 的卷积核，梯度在 <code>FP16</code> 下会变什么？
-2. 若改用求和保住梯度 <span class="math-inline">$g = -0.2$</span>，以 <span class="math-inline">$\eta = 10^{-3}$</span> 更新纯 <code>FP16</code> 权重 <span class="math-inline">$w = 1.0$</span>（右侧 <span class="math-inline">$\text{ULP} = 2^{-10} \approx 9.77 \times 10^{-4}$</span>），<span class="math-inline">$w - \eta g$</span> 算出什么？（答案下期揭晓！）</p>
+2. 若改用求和保住梯度 <span class="math-inline">$g = -0.2$</span>，以 <span class="math-inline">$\eta = 10^{-3}$</span> 更新纯 <code>FP16</code> 权重 <span class="math-inline">$w = 1.0$</span>（右侧 <span class="math-inline">$\text{ULP} = 2^{-10} \approx 9.77 \times 10^{-4}$</span>），<span class="math-inline">$w - \eta g$</span> 算出什么？（参考解析见第 4 讲开头。）</p>
 </blockquote></div>
     </section>
     
 
     
     <section class="card" style="border-left:4px solid #0f766e;">
-      <h2 style="color:#0f766e;">🔍 本讲关联答疑子刊</h2>
+      <h2 style="color:#0f766e;"><span class="lang-en">Related Supplements</span><span class="lang-zh">本讲关联补充子刊</span></h2>
       
       <div style="margin:8px 0;padding:8px 10px;background:var(--soft);border-radius:10px;">
-        <div><strong>S02｜无界 Logit 如何跟 0/1 标签算损失？——从 BCEWithLogits 代数消元到浮点饱和悬崖</strong></div>
-        <div style="font-size:13px;color:var(--muted);margin:3px 0 6px;">💬 模型末端不挂 sigmoid、直接输出无界实数 logit 时，面对 0 和 1 的二分类标签，损失函数内部究竟是如何计算的，为什么这样能防 NaN？</div>
+        <div><strong class="lang-en">S02 | How Unbounded Logits Meet 0/1 Labels: From BCEWithLogits Algebraic Elimination to the Floating-Point Saturation Cliff</strong><strong class="lang-zh">S02｜无界 Logit 如何跟 0/1 标签算损失？从 BCEWithLogits 代数消元到浮点饱和悬崖</strong></div>
+        <div class="lang-en" style="font-size:13px;color:var(--muted);margin:3px 0 6px;">When no sigmoid layer sits at the end of a model and the output is an unbounded real logit, how does the loss function compute error against 0/1 binary labels and why does this prevent NaN?</div>
+        <div class="lang-zh" style="font-size:13px;color:var(--muted);margin:3px 0 6px;">模型末端不挂 sigmoid、直接输出无界实数 logit 时，面对 0 和 1 的二分类标签，损失函数内部究竟是如何计算的，为什么这样能防 NaN？</div>
         <div style="font-size:13px;font-weight:600;display:flex;gap:12px;">
-          <a href="../supplements/S02/mobile.html">📱 手机精读</a>
-          <a href="../supplements/S02/pc.html">💻 电脑版</a>
+          <a href="../supplements/S02/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机精读</span></a>
+          <a href="../supplements/S02/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
         </div>
       </div>
       
@@ -281,8 +340,8 @@ $$</div></p>
     
 
     <div class="footer-nav">
-      <a href="../L02/mobile.html">← 上一讲</a>
-      <a href="../L04/mobile.html">下一讲 →</a>
+      <a href="../L02/mobile.html"><span class="lang-en">← Previous</span><span class="lang-zh">← 上一讲</span></a>
+      <a href="../L04/mobile.html"><span class="lang-en">Next →</span><span class="lang-zh">下一讲 →</span></a>
     </div>
   </main>
 
@@ -316,8 +375,9 @@ $$</div></p>
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -326,17 +386,20 @@ $$</div></p>
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -353,22 +416,25 @@ $$</div></p>
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

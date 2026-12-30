@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界视野晚报 2026-12-10｜电脑杂志版</title>
+  <title>RadarKernel Horizon 2026-12-10 | Desktop Edition</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#0f3d3e" />
   <script>
@@ -15,6 +15,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
     })();
@@ -326,417 +331,400 @@
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div>
-        <div class="kicker">HORIZON BRIEFING · 2026-12-10 · 约 10 分钟</div>
-        <h1>🔭 世界视野与真突破晚报</h1>
-        <p class="theme">AI连啃杨-米尔斯难题两步，96MW算力中心向电网低头限电，马匹靠烧剧毒硫化氢给肌肉超频。</p>
+        <div class="kicker">HORIZON BRIEFING · 2026-12-10 · <span class="lang-en">~10 min</span><span class="lang-zh">约 10 分钟</span></div>
+        <h1><span class="lang-en">RadarKernel Horizon · Science &amp; Systems Briefing</span><span class="lang-zh">RadarKernel Horizon · 科学与系统简报</span></h1>
+        <p class="theme lang-en">AI systems push forward on the Yang-Mills Millennium Problem, a 96 MW data center actively curtails load for grid stability, and horses burn near-toxic hydrogen sulfide to boost muscle power.</p>
+        <p class="theme lang-zh">AI连啃杨-米尔斯难题两步，96MW算力中心向电网低头限电，马匹靠烧剧毒硫化氢给肌肉超频。</p>
       </div>
       <div class="nav-actions">
-        <a class="btn-pill" href="mobile.html">📱 手机竖屏版</a>
-        <a class="btn-pill" href="../index.html">📚 晚报归档</a>
-        <a class="btn-pill accent" href="../ideas.html">💡 灵感实验室 & 吐槽箱</a>
-        <button type="button" class="btn-pill theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a class="btn-pill" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+        <a class="btn-pill" href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">简报归档</span></a>
+        <a class="btn-pill accent" href="../ideas.html"><span class="lang-en">Research Notes</span><span class="lang-zh">研究观察库</span></a>
+        <button type="button" class="btn-pill" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="btn-pill theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
   </header>
 
   <main class="layout">
     <aside class="sidebar">
-      <h3>本期导航</h3>
-      <a class="toc-link" href="#sec-bt"><span>🔬 硬核真突破</span><span class="toc-count">3</span></a>
-      <a class="toc-link" href="#sec-ai"><span>🤖 AI 圈时事</span><span class="toc-count">4</span></a>
-      <a class="toc-link" href="#sec-world"><span>🌍 国际与思潮</span><span class="toc-count">4</span></a>
-      <a class="toc-link" href="#sec-wild"><span>✨ 他山之石</span><span class="toc-count">2</span></a>
-      <a class="toc-link" href="#sec-ask"><span>✍️ 30秒发问 & 随手记</span><span class="toc-count">1</span></a>
+      <h3><span class="lang-en">Sections</span><span class="lang-zh">本期导航</span></h3>
+      <a class="toc-link" href="#sec-bt"><span><span class="lang-en">Research Advances</span><span class="lang-zh">科学进展</span></span><span class="toc-count">3</span></a>
+      <a class="toc-link" href="#sec-ai"><span><span class="lang-en">AI &amp; Engineering</span><span class="lang-zh">AI 工程脉搏</span></span><span class="toc-count">4</span></a>
+      <a class="toc-link" href="#sec-world"><span><span class="lang-en">Global Policy &amp; Context</span><span class="lang-zh">国际与政策动态</span></span><span class="toc-count">4</span></a>
+      <a class="toc-link" href="#sec-wild"><span><span class="lang-en">Cross-Domain Mechanisms</span><span class="lang-zh">跨学科机制</span></span><span class="toc-count">2</span></a>
+      <a class="toc-link" href="#sec-ask"><span><span class="lang-en">Open Question</span><span class="lang-zh">延伸思考问题</span></span><span class="toc-count">1</span></a>
       <div class="side-box">
-        <div><strong>阅读约定</strong></div>
-        <p style="margin:6px 0 0;">一手突破直击软肋泼冷水，国际报道区分「报道实录」与「利益推演」；有半成品脑洞直接在底部一键入库，周日碰撞证伪实验。</p>
+        <div><strong><span class="lang-en">Editorial Standard</span><span class="lang-zh">阅读约定</span></strong></div>
+        <p style="margin:6px 0 0;"><span class="lang-en">Every advance notes explicit technical boundaries; policy items separate reported statements from structural analysis.</span><span class="lang-zh">每项进展附技术边界说明；国际报道区分「报道实录」与「利益推演」。</span></p>
       </div>
     </aside>
 
     <div>
       <div id="sec-bt" class="section-head">
-        <h2>🔬 一、硬核真突破（附泼冷水）</h2>
-        <span class="section-sub">宁缺毋滥 · 拒绝公关套话与车轱辘指标</span>
+        <h2><span class="lang-en">1. Research Advances &amp; Limitations</span><span class="lang-zh">一、前沿科学进展（附技术边界说明）</span></h2>
+        <span class="section-sub"><span class="lang-en">Primary literature only · Explicit scope</span><span class="lang-zh">一手信源 · 明确实验边界</span></span>
       </div>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge verdict">关键阶段进展</span>
-          <span class="badge">数学物理 / 量子场论</span>
+          <span class="badge verdict"><span class="lang-en">Key Milestone</span><span class="lang-zh">关键阶段进展</span></span>
+          <span class="badge"><span class="lang-en">Mathematical Physics / Quantum Field Theory</span><span class="lang-zh">数学物理 / 量子场论</span></span>
           <span class="badge">Quanta Magazine</span>
         </div>
-        <h3>OpenAI 与 Anthropic 模型接连攻破杨-米尔斯场存在性构造，千禧年难题啃下半壁</h3>
+        <h3 class="lang-en">OpenAI and Anthropic Models Independently Advance Yang-Mills Field Existence Construction</h3>
+        <h3 class="lang-zh">OpenAI 与 Anthropic 模型接连攻破杨-米尔斯场存在性构造，千禧年难题啃下半壁</h3>
         <div class="orig-title">
-          AI Comes for Quantum Field Theory, Partially Solving Yang-Mills Millennium Problem
-          <a href="https://www.quantamagazine.org/ai-comes-for-quantum-field-theory-partially-solving-yang-mills-millennium-problem-20261209/" target="_blank" rel="noopener">查看原始出处 ↗</a>
+          <span class="lang-zh">AI Comes for Quantum Field Theory, Partially Solving Yang-Mills Millennium Problem</span>
+          <a href="https://www.quantamagazine.org/ai-comes-for-quantum-field-theory-partially-solving-yang-mills-millennium-problem-20261209/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看原始出处 ↗</span></a>
           
         </div>
-        <p><strong>到底发生了什么：</strong>量子场论的近似计算早已准得惊人，但描述强核力的杨-米尔斯场一直缺少严密数学根基，被列为七大千禧年难题之一。11 月，两组学者分别调用 OpenAI 和 Anthropic 内部模型，接续 1980 年代 Balaban 搁置的短距重整化路线，各自完成了该场的严格构造；此前 10 月 OpenAI 刚在热身题西格玛模型上给出完整证明，沉寂几十年的领域突然提速。</p>
+        <p class="lang-en"><strong>Summary: </strong>Despite extraordinarily accurate perturbative predictions, the Yang-Mills gauge field describing the strong force lacked rigorous mathematical foundations, earning a place among the seven Millennium Prize Problems. In November, two groups using internal OpenAI and Anthropic models revived Tadeusz Balaban's 1980s short-distance renormalization strategy to independently construct the field rigorously, following OpenAI's warm-up sigma-model proof in October.</p>
+        <p class="lang-zh"><strong>核心进展：</strong>量子场论的近似计算早已准得惊人，但描述强核力的杨-米尔斯场一直缺少严密数学根基，被列为七大千禧年难题之一。11 月，两组学者分别调用 OpenAI 和 Anthropic 内部模型，接续 1980 年代 Balaban 搁置的短距重整化路线，各自完成了该场的严格构造；此前 10 月 OpenAI 刚在热身题西格玛模型上给出完整证明，沉寂几十年的领域突然提速。</p>
         
-        <p><strong>硬核证据/指标：</strong>OpenAI 路线由诺奖得主 David Gross 领衔委员会审查，在 GitHub 公开逾 100 万行 Lean 验证代码；Anthropic 团队独立证明正文逾 1,400 页，同样全量通过 Lean 机检。</p>
+        <p class="lang-en"><strong>Evidence / Metrics: </strong>OpenAI's route, overseen by a committee chaired by Nobel laureate David Gross, published over 1 million lines of Lean verification code on GitHub; Anthropic's independent 1,400+ page proof likewise cleared full Lean machine checking.</p>
+        <p class="lang-zh"><strong>关键证据/指标：</strong>OpenAI 路线由诺奖得主 David Gross 领衔委员会审查，在 GitHub 公开逾 100 万行 Lean 验证代码；Anthropic 团队独立证明正文逾 1,400 页，同样全量通过 Lean 机检。</p>
         
         <div class="cold-water-box">
-          <strong>🧊 泼冷水（软肋与质疑）：</strong>先别急着喊百万美元大奖落地：杨-米尔斯难题分两半——先证场论严格存在，再证“质量间隙”（粒子有正的最小质量）。两份证明只啃下前半截短距构造，最硬的质量间隙仍无解；且百万行机器 Lean 代码虽能过编译器，人类学者却难以读出物理直觉，眼下只能停工先给机器代码做复核反编译。
+          <div class="lang-en"><strong>Technical Limitations: </strong>Hold off on celebrating the $1 million prize: Yang-Mills splits into proving rigorous field existence and proving a positive mass gap. Both proofs resolve only the first short-distance construction half while leaving the mass gap open; moreover, million-line Lean scripts pass compilers yet obscure physical intuition, forcing researchers to pause and decompile machine steps for human comprehension.</div>
+          <div class="lang-zh"><strong>技术边界说明：</strong>先别急着喊百万美元大奖落地：杨-米尔斯难题分两半：先证场论严格存在，再证“质量间隙”（粒子有正的最小质量）。两份证明只啃下前半截短距构造，最硬的质量间隙仍无解；且百万行机器 Lean 代码虽能过编译器，人类学者却难以读出物理直觉，眼下只能停工先给机器代码做复核反编译。</div>
         </div>
-        <p style="margin-bottom:0;"><strong>机制启发：</strong>推理模型串上 Lean 形式化验证闭环后，卡死人类几十年的超长重整化技术推导第一次能被暴力啃穿，数学物理正从手算苦工转向提纲与把关。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Significance: </strong>Pairing reasoning models with Lean formal verification lets marathon renormalization derivations stalled for decades be systematically verified, shifting mathematical physics from hand calculation toward strategy and auditing.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>机制启发：</strong>推理模型接入 Lean 形式化验证流程后，卡死人类几十年的超长重整化技术推导第一次能被暴力啃穿，数学物理正从手算苦工转向提纲与把关。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge verdict">硬核工程实证</span>
-          <span class="badge">地球物理 / 反演成像</span>
+          <span class="badge verdict"><span class="lang-en">Empirical Engineering Validation</span><span class="lang-zh">硬核工程实证</span></span>
+          <span class="badge"><span class="lang-en">Geophysics / Inverse Imaging</span><span class="lang-zh">地球物理 / 反演成像</span></span>
           <span class="badge">Ars Technica Science</span>
         </div>
-        <h3>把岩石相变程序塞进地震反演：多巴超级火山首次算出清晰岩浆账本</h3>
+        <h3 class="lang-en">Embedding Rock-Phase Simulation Into Seismic Inversion Maps Toba Supervolcano's Magma Budget</h3>
+        <h3 class="lang-zh">把岩石相变程序塞进地震反演：多巴超级火山首次算出清晰岩浆账本</h3>
         <div class="orig-title">
-          Toba supervolcano has fuel for eruptions, but not as big as its past ones
-          <a href="https://arstechnica.com/science/2026/12/toba-supervolcano-has-fuel-for-eruptions-but-not-as-big-as-its-past-ones/" target="_blank" rel="noopener">查看原始出处 ↗</a>
+          <span class="lang-zh">Toba supervolcano has fuel for eruptions, but not as big as its past ones</span>
+          <a href="https://arstechnica.com/science/2026/12/toba-supervolcano-has-fuel-for-eruptions-but-not-as-big-as-its-past-ones/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看原始出处 ↗</span></a>
           
         </div>
-        <p><strong>到底发生了什么：</strong>印尼多巴超级火山 7.4 万年前曾喷出约 5,300 立方公里岩浆。传统地震波成像受限于公里级波长，面对藏在晶体粥里的薄岩床一直糊成一团。美因茨大学 Boris Kaus 团队在《科学》提出新法：把岩石温压熔融模拟程序直接嵌进地震反演循环，用湖周海洋环境背景震动，联合反推地下温度、岩性与熔体占比。</p>
+        <p class="lang-en"><strong>Summary: </strong>Indonesia's Toba supervolcano erupted ~5,300 cubic km of magma 74,000 years ago, yet kilometer-scale seismic wavelengths blurred thin melt sills hidden in crystal mush. Boris Kaus's team at the University of Mainz reported in Science embedding pressure-temperature rock melting simulations directly inside seismic inversion loops, combining ambient ocean microseisms around Lake Toba to jointly infer temperature, lithology, and melt fraction.</p>
+        <p class="lang-zh"><strong>核心进展：</strong>印尼多巴超级火山 7.4 万年前曾喷出约 5,300 立方公里岩浆。传统地震波成像受限于公里级波长，面对藏在晶体粥里的薄岩床一直糊成一团。美因茨大学 Boris Kaus 团队在《科学》提出新法：把岩石温压熔融模拟程序直接嵌进地震反演循环，用湖周海洋环境背景震动，联合反推地下温度、岩性与熔体占比。</p>
         
-        <p><strong>硬核证据/指标：</strong>单条 1D 剖面跑了 2.24 亿次计算；湖心萨摩西岛下熔体仅约 15% 且已断供冷却，唯独北侧 13~16 公里深处北部岩床含 30%~60% 熔体，总岩浆约 180 立方公里、可喷发约 120 立方公里（VEI-7 级）。</p>
+        <p class="lang-en"><strong>Evidence / Metrics: </strong>224 million forward evaluations for a single 1D profile: central Samosir Island sits above ~15% cooling melt with cut-off supply, while a northern sill 13-16 km deep holds 30%-60% melt (~180 km³ total, ~120 km³ eruptible, VEI-7 scale).</p>
+        <p class="lang-zh"><strong>关键证据/指标：</strong>单条 1D 剖面跑了 2.24 亿次计算；湖心萨摩西岛下熔体仅约 15% 且已断供冷却，唯独北侧 13~16 公里深处北部岩床含 30%~60% 熔体，总岩浆约 180 立方公里、可喷发约 120 立方公里（VEI-7 级）。</p>
         
         <div class="cold-water-box">
-          <strong>🧊 泼冷水（软肋与质疑）：</strong>波长决定的物理盲区仍在：团队植入假岩浆体的盲测承认，算法只对厚度超 2.5 公里且熔体超 40% 的岩床清晰敏感，更薄岩层会被模糊并低估储量。因此 120 立方公里只是保守下限；且它只盘清了“油箱剩多少油”，没法预测何时喷发。
+          <div class="lang-en"><strong>Technical Limitations: </strong>Wavelength-limited blind spots remain: synthetic blind tests acknowledged sensitivity only to sills thicker than 2.5 km with >40% melt, blurring thinner layers and undercounting reserves. Thus 120 km³ represents a conservative lower bound, and measuring remaining magma cannot forecast eruption timing.</div>
+          <div class="lang-zh"><strong>技术边界说明：</strong>波长决定的物理盲区仍在：团队植入假岩浆体的盲测承认，算法只对厚度超 2.5 公里且熔体超 40% 的岩床清晰敏感，更薄岩层会被模糊并低估储量。因此 120 立方公里只是保守下限；且它只盘清了“油箱剩多少油”，没法预测何时喷发。</div>
         </div>
-        <p style="margin-bottom:0;"><strong>机制启发：</strong>当观测波长比目标薄层大一两个量级时，死磕单模态波速图注定越看越糊；把热力学物理先验直接塞进反演求解器联合约束，是弱信噪比反演突破经典分辨率瓶颈的漂亮示范。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Significance: </strong>When sensing wavelengths dwarf thin target layers by one to two orders of magnitude, unimodal velocity maps inevitably blur; embedding thermodynamic priors straight into the inverse solver offers a clean blueprint for low-SNR super-resolution.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>机制启发：</strong>当观测波长比目标薄层大一两个量级时，死磕单模态波速图注定越看越糊；把热力学物理先验直接塞进反演求解器联合约束，是弱信噪比反演突破经典分辨率瓶颈的漂亮示范。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge verdict">关键阶段进展</span>
-          <span class="badge">电化学储能 / 电池材料</span>
+          <span class="badge verdict"><span class="lang-en">Key Milestone</span><span class="lang-zh">关键阶段进展</span></span>
+          <span class="badge"><span class="lang-en">Electrochemical Storage / Battery Materials</span><span class="lang-zh">电化学储能 / 电池材料</span></span>
           <span class="badge">Nature Materials</span>
         </div>
-        <h3>《自然·材料》用铜离子植入唤醒廉价碳酸锂与硫酸锂，绕开镍钴做高能锂电正极</h3>
+        <h3 class="lang-en">Nature Materials: Cu-Ion Implantation Unlocks Cheap Li2CO3 and Li2SO4 as High-Energy Cathodes</h3>
+        <h3 class="lang-zh">《自然·材料》用铜离子植入唤醒廉价碳酸锂与硫酸锂，绕开镍钴做高能锂电正极</h3>
         <div class="orig-title">
-          Cu-ion implantation enables reversible anionic redox of Li 2 CO 3 and Li 2 SO 4 as lithium battery cathodes
-          <a href="https://www.nature.com/articles/s41563-026-02818-w" target="_blank" rel="noopener">查看原始出处 ↗</a>
+          <span class="lang-zh">Cu-ion implantation enables reversible anionic redox of Li 2 CO 3 and Li 2 SO 4 as lithium battery cathodes</span>
+          <a href="https://www.nature.com/articles/s41563-026-02818-w" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看原始出处 ↗</span></a>
           
         </div>
-        <p><strong>到底发生了什么：</strong>高能锂电正极长期依赖昂贵的镍和钴，而便宜的大宗工业盐碳酸锂与硫酸锂历来被当成电化学“死料”，强压其氧阴离子反应极易产气崩塌。俄勒冈州立大学等团队用机械化学球磨，将廉价锂盐与硫化亚铜等铜基介体耦合植入一价铜离子；充电时铜离子迁移进盐骨架，靠 Cu–O 配位与价态变化托住氧化态阴离子，实现可逆充放。</p>
+        <p class="lang-en"><strong>Summary: </strong>High-energy lithium cathodes have long relied on costly nickel and cobalt, whereas cheap commodity salts Li2CO3 and Li2SO4 were regarded as electrochemically dead due to gas evolution and collapse under oxygen-redox stress. Oregon State University and collaborators used mechanochemical ball milling with Cu2S/Cu2Se mediators to implant Cu+ ions; during charging, copper migrates into the salt lattice, stabilizing oxidized anions through Cu–O coordination and valence shifts for reversible cycling.</p>
+        <p class="lang-zh"><strong>核心进展：</strong>高能锂电正极长期依赖昂贵的镍和钴，而便宜的大宗工业盐碳酸锂与硫酸锂历来被视为电化学“死料”，强压其氧阴离子反应极易产气崩塌。俄勒冈州立大学等团队用机械化学球磨，将廉价锂盐与硫化亚铜等铜基介体耦合植入一价铜离子；充电时铜离子迁移进盐骨架，靠 Cu–O 配位与价态变化托住氧化态阴离子，实现可逆充放。</p>
         
-        <p><strong>硬核证据/指标：</strong>可逆脱嵌锂平台约 3.6 V（vs. Li+/Li）；Cu2S 复合正极按复合活性物质计达 754 Wh/kg，Cu2Se 体系长循环保持 72% 容量。</p>
+        <p class="lang-en"><strong>Evidence / Metrics: </strong>Reversible lithium plateau around 3.6 V vs. Li+/Li; Cu2S composite cathode achieved 754 Wh/kg based on composite active mass, and Cu2Se system retained 72% capacity over extended cycling.</p>
+        <p class="lang-zh"><strong>关键证据/指标：</strong>可逆脱嵌锂平台约 3.6 V（vs. Li+/Li）；Cu2S 复合正极按复合活性物质计达 754 Wh/kg，Cu2Se 体系长循环保持 72% 容量。</p>
         
         <div class="cold-water-box">
-          <strong>🧊 泼冷水（软肋与质疑）：</strong>先算两笔电化学硬账：754 Wh/kg 是未扣导电剂、电解液与全电池死重的实验室活性物质口径，且公开摘要未摊开具体循环圈数、倍率与长期产气数据；机械球磨混入大比例硫化铜或硒化铜相当于拿重元素换活性，放大到全电池后的体积能量密度与硒毒性成本都得重过关。
+          <div class="lang-en"><strong>Technical Limitations: </strong>Two accounting checks stand out: 754 Wh/kg reflects laboratory active-material mass excluding conductive carbon, electrolyte, and full-cell dead weight, and the abstract omits exact cycle counts, C-rates, and long-term gas evolution. Heavy copper sulfide or selenide additives dilute volumetric energy density at full-cell scale and introduce selenium toxicity and cost trade-offs.</div>
+          <div class="lang-zh"><strong>技术边界说明：</strong>先算两笔电化学硬账：754 Wh/kg 是未扣导电剂、电解液与全电池死重的实验室活性物质口径，且公开摘要未摊开具体循环圈数、倍率与长期产气数据；机械球磨混入大比例硫化铜或硒化铜相当于拿重元素换活性，放大到全电池后的体积能量密度与硒毒性成本都得重过关。</div>
         </div>
-        <p style="margin-bottom:0;"><strong>机制启发：</strong>跳出“换更贵稀有金属”的惯性，用便宜铜离子当配位缓冲中介，把判了死刑的基础工业盐盘活成高电压正极，思路干净利落。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Significance: </strong>Rather than hunting scarcer metals, using low-cost copper ions as coordination buffers turns written-off commodity salts into high-voltage cathodes cleanly.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>机制启发：</strong>跳出“换更贵稀有金属”的惯性，用便宜铜离子当配位缓冲中介，把判了死刑的基础工业盐盘活成高电压正极，思路干净利落。</p>
       </article>
       
 
       <div id="sec-ai" class="section-head">
-        <h2>🤖 二、AI 圈时事与工程脉搏</h2>
-        <span class="section-sub">看一线实测、算力基建与真实生态变局</span>
+        <h2><span class="lang-en">2. AI Systems &amp; Engineering</span><span class="lang-zh">二、AI 工程与基础设施动态</span></h2>
+        <span class="section-sub"><span class="lang-en">Benchmarks, compute &amp; open-source ecosystems</span><span class="lang-zh">关注实测、算力基建与开源生态</span></span>
       </div>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge hype-mixed">半真半炒</span>
-          <span class="badge">权重空间学习 / 开源模型</span>
+          <span class="badge hype-mixed"><span class="lang-en">Mixed Hype</span><span class="lang-zh">半真半炒</span></span>
+          <span class="badge"><span class="lang-en">Weight-Space Learning / Open Model</span><span class="lang-zh">权重空间学习 / 开源模型</span></span>
           <span class="badge">Hacker News Frontpage</span>
         </div>
-        <h3>不读文本直接啃权重：30 亿参数模型 Theta 开源，HN 181 评一半叫好一半拆台</h3>
+        <h3 class="lang-en">3B-Parameter Model Theta Trains Directly on Neural Network Weights; HN Splits on Claims</h3>
+        <h3 class="lang-zh">不读文本直接啃权重：30 亿参数模型 Theta 开源，HN 181 评一半叫好一半拆台</h3>
         <div class="orig-title">
-          Theta – A foundation model trained on neural network weights directly
-          <a href="https://weightspacelabs.ai/theta/" target="_blank" rel="noopener">原文链接 ↗</a>
+          <span class="lang-zh">Theta – A foundation model trained on neural network weights directly</span>
+          <a href="https://weightspacelabs.ai/theta/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文链接 ↗</span></a>
           
-          <a class="hn-link" href="https://news.ycombinator.com/item?id=50823377" target="_blank" rel="noopener">💬 HN 同行讨论 (181评) ↗</a>
+          <a class="hn-link" href="https://news.ycombinator.com/item?id=50823377" target="_blank" rel="noopener">HN (181) ↗</a>
           
         </div>
-        <p><strong>核心事实：</strong>Weight Space Labs 开源 30 亿参数模型 Theta：从 Hugging Face 挑出 5 万个公开模型训练带文本条件的变分自编码器（VAE），把神经网络权重直接压进隐空间。官网称 ResNet-50 压缩 2 倍解码并经 10 步隐空间微调，ImageNet top-1 达 67.4%（原版 76.3%），隐空间训 CNN 步数比 Adam 少 2.8 倍。HN 评论区拆台很猛：高赞吐槽“明明是权重 VAE，硬喊基础模型还吹常规训练要过时”；也有人批只放官网不放带公式的 arXiv 论文；支持派则认可比让 LLM 烧几十万 token 读浮点数划算得多。</p>
-        <p style="margin-bottom:0;"><strong>实际影响：</strong>把权重本身当独立模态编码很有想象力，但眼下仅在 ResNet 级小模型上跑通且掉点近 9%，离实用化权重生成与免训练微调还早。</p>
+        <p class="lang-en"><strong>Key Facts: </strong>Weight Space Labs open-sourced Theta, a 3B text-conditioned variational autoencoder (VAE) trained on 50,000 public Hugging Face checkpoints to encode neural weights into latent space. The site reports a 2x-compressed ResNet-50 decoded and fine-tuned for 10 latent steps reaches 67.4% ImageNet top-1 (vs. 76.3% baseline) with 2.8x fewer CNN training steps than Adam. HN commenters (181 comments) pushed back against calling a weight VAE a 'foundation model' and releasing a landing page without an arXiv paper, while supporters praised bypassing token-hungry LLM parsing of raw floats.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>Weight Space Labs 开源 30 亿参数模型 Theta：从 Hugging Face 挑出 5 万个公开模型训练带文本条件的变分自编码器（VAE），把神经网络权重直接压进隐空间。官网称 ResNet-50 压缩 2 倍解码并经 10 步隐空间微调，ImageNet top-1 达 67.4%（原版 76.3%），隐空间训 CNN 步数比 Adam 少 2.8 倍。HN 评论区拆台很猛：高赞批评“明明是权重 VAE，硬喊基础模型还吹常规训练要过时”；也有人批只放官网不放带公式的 arXiv 论文；支持派则认可比让 LLM 烧几十万 token 读浮点数划算得多。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Impact: </strong>Treating network weights as an independent modality is intriguing, yet results stay at ResNet scale with a ~9-point accuracy drop, far from practical weight generation or training-free adaptation.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>把权重本身当独立模态编码很有想象力，但眼下仅在 ResNet 级小模型上跑通且掉点近 9%，离实用化权重生成与免训练微调还早。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge hype-mixed">生态争议</span>
-          <span class="badge">AI 版权诉讼 / 行业合规</span>
+          <span class="badge hype-mixed"><span class="lang-en">Ecosystem Debate</span><span class="lang-zh">生态争议</span></span>
+          <span class="badge"><span class="lang-en">AI Copyright Litigation / Compliance</span><span class="lang-zh">AI 版权诉讼 / 行业合规</span></span>
           <span class="badge">Hacker News Frontpage</span>
         </div>
-        <h3>新诉讼文件曝 Dario Amodei 批准 BT 抓 500 万本盗版书，HN 548 评痛批“拆梯子”</h3>
+        <h3 class="lang-en">Updated Lawsuit Alleges Dario Amodei Approved Torrenting 5M Books; HN Flags Regulatory Moat</h3>
+        <h3 class="lang-zh">新诉讼文件曝 Dario Amodei 批准 BT 抓 500 万本盗版书，HN 548 评痛批“拆梯子”</h3>
         <div class="orig-title">
-          Dario Amodei approved torrenting 5M books from LibGen, lawsuit filings say
-          <a href="https://twitter.com/i/trending/2130681329087906197" target="_blank" rel="noopener">原文链接 ↗</a>
+          <span class="lang-zh">Dario Amodei approved torrenting 5M books from LibGen, lawsuit filings say</span>
+          <a href="https://twitter.com/i/trending/2130681329087906197" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文链接 ↗</span></a>
           
-          <a class="hn-link" href="https://news.ycombinator.com/item?id=50826766" target="_blank" rel="noopener">💬 HN 同行讨论 (548评) ↗</a>
+          <a class="hn-link" href="https://news.ycombinator.com/item?id=50826766" target="_blank" rel="noopener">HN (548) ↗</a>
           
         </div>
-        <p><strong>核心事实：</strong>环球、Concord 与 ABKCO 三家音乐出版商更新对 Anthropic 的起诉书，援引 CEO Dario Amodei 与联创 Benjamin Mann 的书面自认材料，指认两人曾批准从 LibGen 用 BT 下载 500 万本书训练模型，并在文件中检出 714 首版权歌曲、索赔最高 1.07 亿美元（两人须在 2027 年 1 月 11 日前答辩）。此前 Anthropic 刚赔 15 亿美元和解盗版书案。HN 548 条评论最猛的炮火指向商业闭环：大厂早年违规抓书跑成巨头，事后拿 15 亿美元天价和解抬高合规门槛，反而堵死小公司后路。</p>
-        <p style="margin-bottom:0;"><strong>实际影响：</strong>训练数据原罪首次精确落到顶级实验室创始人个人批复上；接力版权追诉叠加天价和解，正把全量语料合规变成千亿估值巨头的专属护城河。</p>
+        <p class="lang-en"><strong>Key Facts: </strong>Music publishers Universal, Concord, and ABKCO amended their lawsuit against Anthropic citing written admissions that CEO Dario Amodei and co-founder Benjamin Mann approved torrenting 5 million books from LibGen for training, alongside 714 copyrighted songs seeking up to $107 million (responses due January 11, 2027), following Anthropic's earlier $1.5 billion book-piracy settlement. Top comments among 548 HN replies targeted the business dynamic: incumbents scaled via unlicensed scraping and now weaponize billion-dollar settlements that price out smaller rivals.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>环球、Concord 与 ABKCO 三家音乐出版商更新对 Anthropic 的起诉书，援引 CEO Dario Amodei 与联创 Benjamin Mann 的书面自认材料，指认两人曾批准从 LibGen 用 BT 下载 500 万本书训练模型，并在文件中检出 714 首版权歌曲、索赔最高 1.07 亿美元（两人须在 2027 年 1 月 11 日前答辩）。此前 Anthropic 刚赔 15 亿美元和解盗版书案。HN 548 条评论最猛的炮火指向商业逻辑：大厂早年违规抓书跑成巨头，事后拿 15 亿美元天价和解抬高合规门槛，反而堵死小公司后路。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Impact: </strong>Training-data liability now traces directly to founder-level approvals; cascading copyright suits plus billion-dollar settlements turn full-corpus licensing compliance into a high barrier reserved for trillion-dollar labs.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>训练数据原罪首次精确落到顶级实验室创始人个人批复上；接力版权追诉叠加天价和解，正把全量语料合规变成千亿估值巨头的专属壁垒。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge hype-real">硬核实干</span>
-          <span class="badge">算力电力基建 / 调度工程</span>
+          <span class="badge hype-real"><span class="lang-en">Solid Engineering</span><span class="lang-zh">硬核实干</span></span>
+          <span class="badge"><span class="lang-en">Compute Power Infrastructure / Scheduling</span><span class="lang-zh">算力电力基建 / 调度工程</span></span>
           <span class="badge">IEEE Spectrum</span>
         </div>
-        <h3>英伟达与 Emerald AI 建 96MW 柔性算力中心：电网一紧张就主动降频限算 20%</h3>
+        <h3 class="lang-en">Nvidia and Emerald AI Build 96 MW Flexible Data Center That Throttles 20% Under Grid Stress</h3>
+        <h3 class="lang-zh">英伟达与 Emerald AI 建 96MW 柔性算力中心：电网一紧张就主动降频限算 20%</h3>
         <div class="orig-title">
-          New Data Center Demos an Energy-Saving Mode
-          <a href="https://spectrum.ieee.org/aurora-energy-flexible-data-center" target="_blank" rel="noopener">原文链接 ↗</a>
+          <span class="lang-zh">New Data Center Demos an Energy-Saving Mode</span>
+          <a href="https://spectrum.ieee.org/aurora-energy-flexible-data-center" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文链接 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>英伟达与初创公司 Emerald AI 在电网最紧绷的北弗吉尼亚州建起 96 兆瓦 Aurora 算力中心，2027 年初投运。与传统机房宁烧柴油也不降速相反，它直连电网运营商 PJM 信号，尖峰负荷一来就在几秒内靠软件把整站功耗压低 20%——对低时延业务保底，把训练批次等弹性任务动态限功耗或暂停。PJM 全年极端尖峰其实不到 200 小时（约 2% 时间），却逼得全网按峰值扩建、把机房并网排队拖长达十年。</p>
-        <p style="margin-bottom:0;"><strong>实际影响：</strong>弗吉尼亚数据中心已耗掉全州超 20% 电力，2030 年或逼近 50%；若算力中心证明自己能听指挥削峰，就能跳过漫长扩建排队更快拿电，改写 AI 机房拿电规则。</p>
+        <p class="lang-en"><strong>Key Facts: </strong>Nvidia and startup Emerald AI are launching the 96 MW Aurora data center in grid-constrained Northern Virginia in early 2027. Instead of running diesel backups to hold peak draw, software listens to PJM grid signals and drops total power 20% within seconds, protecting low-latency jobs while throttling or pausing elastic training batches. Extreme PJM peaks occur under 200 hours annually (~2% of the time) yet force peak-sized buildouts and decade-long interconnection queues.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>英伟达与初创公司 Emerald AI 在电网最紧绷的北弗吉尼亚州建起 96 兆瓦 Aurora 算力中心，2027 年初投运。与传统机房宁烧柴油也不降速相反，它直连电网运营商 PJM 信号，尖峰负荷一来就在几秒内靠软件把整站功耗压低 20%，对低时延业务保底，把训练批次等弹性任务动态限功耗或暂停。PJM 全年极端尖峰其实不到 200 小时（约 2% 时间），却逼得全网按峰值扩建、把机房并网排队拖长达十年。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Impact: </strong>Northern Virginia data centers already consume over 20% of state electricity (projected near 50% by 2030); proving software-controlled peak shaving lets compute operators clear grid queues faster and rewrites power-access rules.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>弗吉尼亚数据中心已耗掉全州超 20% 电力，2030 年或逼近 50%；若算力中心证明自己能听指挥削峰，就能跳过漫长扩建排队更快拿电，改写 AI 机房拿电规则。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge hype-real">实干</span>
-          <span class="badge">端侧工具链 / 开源实用</span>
+          <span class="badge hype-real"><span class="lang-en">Substantive</span><span class="lang-zh">实干</span></span>
+          <span class="badge"><span class="lang-en">Edge Tooling / Open-Source Utility</span><span class="lang-zh">端侧工具链 / 开源实用</span></span>
           <span class="badge">Simon Willison</span>
         </div>
-        <h3>Datasette 新插件内嵌 llama.cpp，一条命令离线跑 Qwen 查本地库并搭看板</h3>
+        <h3 class="lang-en">New Datasette Plugin Embeds llama.cpp for One-Command Offline Qwen Queries and Dashboards</h3>
+        <h3 class="lang-zh">Datasette 新插件内嵌 llama.cpp，一条命令离线跑 Qwen 查本地库并搭看板</h3>
         <div class="orig-title">
-          Running local LLMs like Qwen inside Datasette to analyze data and build custom apps (Advent Day 9)
-          <a href="https://simonwillison.net/2026/Dec/9/running-local-llms/" target="_blank" rel="noopener">原文链接 ↗</a>
+          <span class="lang-zh">Running local LLMs like Qwen inside Datasette to analyze data and build custom apps (Advent Day 9)</span>
+          <a href="https://simonwillison.net/2026/Dec/9/running-local-llms/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文链接 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>Datasette 作者 Simon Willison 发布 `datasette-llama-server` 插件，把 `llama.cpp` 的推理服务打包成子进程塞进数据库工具，配合 `datasette-agent` 与 `datasette-apps`，一条 `uvx` 命令就能在 Mac 拉起离线分析与建站环境。他实测 2.7 GB 的 Qwen 3.5 4B 和 58.8 GB 的 Qwen 4 35B-A3B，模型下好后彻底断网即可自然语言查 SQLite 并现场生成看板。</p>
-        <p style="margin-bottom:0;"><strong>实际影响：</strong>把推理后端、查库代理和前端面板拧成一条零配置命令，对不想把涉密实验日志传上云端的个人研究者非常省事。</p>
+        <p class="lang-en"><strong>Key Facts: </strong>Datasette creator Simon Willison released `datasette-llama-server`, embedding `llama.cpp` as a managed subprocess alongside `datasette-agent` and `datasette-apps` so one `uvx` command launches offline data analysis and app building on a Mac. Tests ran Qwen 3.5 4B (2.7 GB) and Qwen 4 35B-A3B (58.8 GB) completely disconnected to query SQLite via natural language and generate live dashboards.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>Datasette 作者 Simon Willison 发布 `datasette-llama-server` 插件，把 `llama.cpp` 的推理服务打包成子进程塞进数据库工具，配合 `datasette-agent` 与 `datasette-apps`，一条 `uvx` 命令就能在 Mac 拉起离线分析与建站环境。他实测 2.7 GB 的 Qwen 3.5 4B 和 58.8 GB 的 Qwen 4 35B-A3B，模型下好后彻底断网即可自然语言查 SQLite 并现场生成看板。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Impact: </strong>Bundling inference backend, query agent, and dashboard UI into a single zero-config command simplifies local workflows for researchers unwilling to upload sensitive experiment logs to the cloud.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>把推理后端、查库代理和前端面板拧成一条零配置命令，对不想把涉密实验日志传上云端的个人研究者非常省事。</p>
       </article>
       
 
       <div id="sec-world" class="section-head">
-        <h2>🌍 三、国际局势 & 社会思潮</h2>
-        <span class="section-sub">区分报道实录与利益推演 · 多极信源</span>
+        <h2><span class="lang-en">3. Global Policy &amp; Industry Context</span><span class="lang-zh">三、国际局势与产业政策</span></h2>
+        <span class="section-sub"><span class="lang-en">Reported facts vs. structural analysis</span><span class="lang-zh">区分报道实录与利益推演</span></span>
       </div>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">美国情报监督 / 机构问责</span>
+          <span class="badge amber"><span class="lang-en">U.S. Intelligence Oversight / Accountability</span><span class="lang-zh">美国情报监督 / 机构问责</span></span>
           <span class="badge">NPR World</span>
         </div>
-        <h3>美众院情报委员会指 CIA 压制“哈瓦那综合征”脑伤结论，连调查官员都在聚会上嘲讽患者</h3>
+        <h3 class="lang-en">House Intelligence Panel Accuses CIA of Suppressing 'Havana Syndrome' Brain-Injury Findings</h3>
+        <h3 class="lang-zh">美众院情报委员会指 CIA 压制“哈瓦那综合征”脑伤结论，连调查官员都在聚会上嘲讽患者</h3>
         <div class="orig-title">
-          House panel says CIA interfered with findings about 'Havana syndrome'
-          <a href="https://www.npr.org/2026/12/09/nx-s1-6070439/house-panel-intelligence-havana-syndrome" target="_blank" rel="noopener">原文报道 ↗</a>
+          <span class="lang-zh">House panel says CIA interfered with findings about 'Havana syndrome'</span>
+          <a href="https://www.npr.org/2026/12/09/nx-s1-6070439/house-panel-intelligence-havana-syndrome" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文报道 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>美众议院情报委员会周二公布 83 页非机密报告，指控 CIA 等机构干预“哈瓦那综合征”独立医学判断。2023 年美情报界审查 96 国约 1,500 例后称“不像外国定向能武器所为”。众院历时两年约谈 80 人称：情报官员曾施压迈阿密大学回避“脑损伤”定性并叫停转诊，联邦卫生官员劝阻宾大推迟发脑成像论文，却偏重发病数月后才拍核磁的 NIH 无异常报告；更有 CIA 官员作证，内部聚会上连调查官员都模仿发作动作嘲笑患者。报告未查明真因，也未断定是否有外国介入。</p>
-        <div><strong>各方表态与利益算盘：</strong></div>
-        <ul class="stakeholder-list">
-          
-          <li>[报道实录] 美众院情报委员会：直指 CIA 与少数 NIH 合作者存在“高度可疑行为并试图掩盖”，称内部证言显示高层早已认定病例不实。</li>
-          
-          <li>[报道实录] 联邦卫生官员与 CIA：前者称要求宾大推迟发表是为复核结果；CIA 截至 NPR 发稿未立即回应。</li>
-          
-          <li>[利益推演] 美驻外外交与情报一线人员：海外履职遇险却遭内部冷处理与嘲弄，高危岗位留任和内部申诉信任都将受重创。</li>
-          
+        <p class="lang-en"><strong>Facts: </strong>The U.S. House Intelligence Committee released an 83-page unclassified report Tuesday accusing the CIA and allied officials of interfering with independent medical reviews of 'Havana syndrome' (after a 2023 intelligence assessment covering ~1,500 cases across 96 countries deemed foreign directed-energy weapons unlikely). Following two years and 80 interviews, the panel alleged pressure on University of Miami doctors to avoid brain-injury findings, federal health officials urging Penn researchers to delay MRI papers while favoring NIH scans taken months later, and CIA staff mocking afflicted officers at internal gatherings. The report neither identified a cause nor confirmed foreign involvement.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>美众议院情报委员会周二公布 83 页非机密报告，指控 CIA 等机构干预“哈瓦那综合征”独立医学判断。2023 年美情报界审查 96 国约 1,500 例后称“不像外国定向能武器所为”。众院历时两年约谈 80 人称：情报官员曾施压迈阿密大学回避“脑损伤”定性并叫停转诊，联邦卫生官员劝阻宾大推迟发脑成像论文，却偏重发病数月后才拍核磁的 NIH 无异常报告；更有 CIA 官员作证，内部聚会上连调查官员都模仿发作动作嘲笑患者。报告未查明真因，也未断定是否有外国介入。</p>
+        <div><strong><span class="lang-en">Stakeholder Positions:</span><span class="lang-zh">各方立场与动因：</span></strong></div>
+        <ul class="stakeholder-list lang-en">
+          <li>[Reported] House Intelligence Committee: alleged 'highly suspicious conduct and attempted cover-up' by CIA and a few NIH collaborators, citing testimony that leadership had pre-judged cases as unfounded.</li><li>[Reported] Federal health officials and CIA: health officials said Penn paper delays aimed to re-check results; CIA did not immediately respond to NPR.</li><li>[Analysis] Overseas diplomats and intelligence personnel: internal dismissal and mockery erode morale and trust in medical-escalation channels for high-risk postings.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>实际冲击：</strong>2023 年好不容易压下的定向能武器争议重新翻盘，国会山对 CIA 和 NIH 的听证问责将升级，驻外人员医疗鉴定权面临剥离给外部医院的压力。</p>
+        <ul class="stakeholder-list lang-zh">
+          <li>[报道实录] 美众院情报委员会：直指 CIA 与少数 NIH 合作者存在“高度可疑行为并试图掩盖”，称内部证言显示高层早已认定病例不实。</li><li>[报道实录] 联邦卫生官员与 CIA：前者称要求宾大推迟发表是为复核结果；CIA 截至 NPR 发稿未立即回应。</li><li>[利益推演] 美驻外外交与情报一线人员：海外履职遇险却遭内部冷处理与嘲弄，高危岗位留任和内部申诉信任都将受重创。</li>
+        </ul>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Implications: </strong>Reopens directed-energy controversies previously shelved in 2023, intensifying congressional oversight of CIA and NIH and raising pressure to transfer medical evaluations to external hospitals.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>2023 年好不容易压下的定向能武器争议重新翻盘，国会山对 CIA 和 NIH 的听证问责将升级，驻外人员医疗鉴定权面临剥离给外部医院的压力。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">中国芯片供应链 / 手机市场</span>
+          <span class="badge amber"><span class="lang-en">China Semiconductor Chain / Smartphone Market</span><span class="lang-zh">中国芯片供应链 / 手机市场</span></span>
           <span class="badge">South China Morning Post</span>
         </div>
-        <h3>全球手机大盘因内存暴涨跌 22%，华为海思芯片份额逆势翻倍至 6% 升至全球第六</h3>
+        <h3 class="lang-en">Global Smartphone Market Drops 22% on Memory Spike; Huawei HiSilicon Doubles Share to 6%</h3>
+        <h3 class="lang-zh">全球手机大盘因内存暴涨跌 22%，华为海思芯片份额逆势翻倍至 6% 升至全球第六</h3>
         <div class="orig-title">
-          Huawei chip unit HiSilicon doubles smartphone market share, defying dip
-          <a href="https://www.scmp.com/tech/big-tech/article/3377558/huawei-chip-unit-hisilicon-doubles-smartphone-market-share-defying-dip" target="_blank" rel="noopener">原文报道 ↗</a>
+          <span class="lang-zh">Huawei chip unit HiSilicon doubles smartphone market share, defying dip</span>
+          <a href="https://www.scmp.com/tech/big-tech/article/3377558/huawei-chip-unit-hisilicon-doubles-smartphone-market-share-defying-dip" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文报道 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>Counterpoint Research 第三季度数据显示，受存储芯片涨价拖累，全球智能手机出货同比暴跌 22%，但华为海思全球手机芯片份额逆势从 3% 翻倍至 6%，升至全球第六。增长主要由搭载麒麟 9050 Pro 的 Mate 90 系列与折叠屏 Mate X8 热销拉动。</p>
-        <div><strong>各方表态与利益算盘：</strong></div>
-        <ul class="stakeholder-list">
-          
-          <li>[报道实录] Counterpoint：季度出货统计显示，在全行业急跌 22% 的冷季里，麒麟旗舰机出货直接把海思份额拉升一倍。</li>
-          
-          <li>[利益推演] 华为海思与国产制造链：在光刻设备受限下，稳健放量的旗舰机订单能直接摊薄国产工艺与封装试错成本，形成商业正循环。</li>
-          
-          <li>[利益推演] 高通与联发科：既要扛内存涨价挤压换机周期，又被麒麟切走中国高端安卓盘子，利润与去库存压力同步抬头。</li>
-          
+        <p class="lang-en"><strong>Facts: </strong>Counterpoint Research Q3 data showed global smartphone shipments fell 22% year-on-year amid surging memory prices, yet Huawei's HiSilicon doubled global smartphone-chip share from 3% to 6%, ranking sixth worldwide on demand for Kirin 9050 Pro-powered Mate 90 and foldable Mate X8 models.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>Counterpoint Research 第三季度数据显示，受存储芯片涨价拖累，全球智能手机出货同比暴跌 22%，但华为海思全球手机芯片份额逆势从 3% 翻倍至 6%，升至全球第六。增长主要由搭载麒麟 9050 Pro 的 Mate 90 系列与折叠屏 Mate X8 热销拉动。</p>
+        <div><strong><span class="lang-en">Stakeholder Positions:</span><span class="lang-zh">各方立场与动因：</span></strong></div>
+        <ul class="stakeholder-list lang-en">
+          <li>[Reported] Counterpoint: quarterly tracking credited resilient flagship Kirin volume with doubling HiSilicon's share despite a 22% industry contraction.</li><li>[Analysis] HiSilicon and domestic foundry chain: steady flagship volume amortizes domestic process and packaging yield-learning expenses under lithography limits.</li><li>[Analysis] Qualcomm and MediaTek: squeezed simultaneously by memory-driven replacement slowdowns and lost high-end Android share in China.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>实际冲击：</strong>“出口管制锁死国产高端手机芯片产能”的流行判断被出货实数打破，高端安卓芯片利润池正加速向中美两套平行体系切分。</p>
+        <ul class="stakeholder-list lang-zh">
+          <li>[报道实录] Counterpoint：季度出货统计显示，在全行业急跌 22% 的冷季里，麒麟旗舰机出货直接把海思份额拉升一倍。</li><li>[利益推演] 华为海思与国产制造链：在光刻设备受限下，稳健放量的旗舰机订单能直接摊薄国产工艺与封装试错成本，形成商业正循环。</li><li>[利益推演] 高通与联发科：既要扛内存涨价挤压换机周期，又被麒麟切走中国高端安卓盘子，利润与去库存压力同步抬头。</li>
+        </ul>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Implications: </strong>Shipment data challenges narratives that export controls permanently capped domestic flagship SoCs, accelerating the split of high-end Android chip profit pools into parallel U.S. and Chinese ecosystems.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>“出口管制锁死国产高端手机芯片产能”的流行判断被出货实数打破，高端安卓芯片利润池正加速向中美两套平行体系切分。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">欧洲金融主权 / 支付规则</span>
+          <span class="badge amber"><span class="lang-en">European Financial Sovereignty / Payments</span><span class="lang-zh">欧洲金融主权 / 支付规则</span></span>
           <span class="badge">Deutsche Welle World</span>
         </div>
-        <h3>欧盟敲定数字欧元法律框架，拟设 3,000 欧元持仓上限并力争 2029 年落地</h3>
+        <h3 class="lang-en">EU Strikes Deal on Digital Euro Framework With Planned €3,000 Holding Cap, Targeting 2029</h3>
+        <h3 class="lang-zh">欧盟敲定数字欧元法律框架，拟设 3,000 欧元持仓上限并力争 2029 年落地</h3>
         <div class="orig-title">
-          EU reaches key agreement on digital euro
-          <a href="https://www.dw.com/en/eu-reaches-key-agreement-on-digital-euro/a-80187046?maca=en-rss-en-world-4025-xml-mrss" target="_blank" rel="noopener">原文报道 ↗</a>
+          <span class="lang-zh">EU reaches key agreement on digital euro</span>
+          <a href="https://www.dw.com/en/eu-reaches-key-agreement-on-digital-euro/a-80187046?maca=en-rss-en-world-4025-xml-mrss" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文报道 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>欧洲议会与欧盟理事会周四抢在年底前敲定数字欧元法律框架。它定位为现金的官方数字补充，公民在银行或邮局开立独立钱包，支持欧元区线上与离线免费收付。欧洲央行拟 2027 年试点、目标 2029 年落地（最终发行仍需另行决议）。欧央行行长拉加德前一日明确，个人持仓将设上限，预计约 3,000 欧元（约 3,265 美元）。</p>
-        <div><strong>各方表态与利益算盘：</strong></div>
-        <ul class="stakeholder-list">
-          
-          <li>[报道实录] 欧盟轮值主席国爱尔兰副总理与欧洲央行：将协议定调为历史性落地，核心是减少对 Visa、Mastercard、Apple Pay 与 Google Pay 等美企支付通道的依赖，并用持仓上限安抚银行界。</li>
-          
-          <li>[利益推演] 欧洲商业银行与美国卡组织：银行界死守 3,000 欧元天花板以防活期存款被央行钱包抽血；美资卡组织则将直面欧元区免费官方清算通道的手续费分流。</li>
-          
+        <p class="lang-en"><strong>Facts: </strong>The European Parliament and Council finalized the digital euro legal framework ahead of year-end, defining an official digital complement to cash held via bank or postal wallets for free online and offline eurozone payments. The ECB plans a 2027 pilot targeting 2029 launch (pending a final issuance decision), with President Lagarde indicating a personal holding cap around €3,000 (~$3,265).</p>
+        <p class="lang-zh"><strong>核心事实：</strong>欧洲议会与欧盟理事会周四抢在年底前敲定数字欧元法律框架。它定位为现金的官方数字补充，公民在银行或邮局开立独立钱包，支持欧元区线上与离线免费收付。欧洲央行拟 2027 年试点、目标 2029 年落地（最终发行仍需另行决议）。欧央行行长拉加德前一日明确，个人持仓将设上限，预计约 3,000 欧元（约 3,265 美元）。</p>
+        <div><strong><span class="lang-en">Stakeholder Positions:</span><span class="lang-zh">各方立场与动因：</span></strong></div>
+        <ul class="stakeholder-list lang-en">
+          <li>[Reported] Irish EU Council presidency and ECB: framed the agreement as cutting reliance on U.S. payment rails (Visa, Mastercard, Apple Pay, Google Pay) while holding caps reassure commercial banks.</li><li>[Analysis] European banks and U.S. card networks: banks defend the €3,000 limit to curb checking-deposit outflows, while U.S. networks face fee diversion from a free official settlement rail.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>实际冲击：</strong>欧洲零售支付“去美卡组织化”进入落地倒计时，2027 年试点将直接撬动欧元区收单终端、银行账务与离线安全模块的强制改造预算。</p>
+        <ul class="stakeholder-list lang-zh">
+          <li>[报道实录] 欧盟轮值主席国爱尔兰副总理与欧洲央行：将协议定调为历史性落地，核心是减少对 Visa、Mastercard、Apple Pay 与 Google Pay 等美企支付通道的依赖，并用持仓上限安抚银行界。</li><li>[利益推演] 欧洲商业银行与美国卡组织：银行界死守 3,000 欧元上限以防活期存款被央行钱包抽血；美资卡组织则将直面欧元区免费官方清算通道的手续费分流。</li>
+        </ul>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Implications: </strong>Starts the countdown on eurozone retail-payment independence; the 2027 pilot triggers mandatory merchant-terminal, core-banking, and offline-security upgrade budgets.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>欧洲零售支付“去美卡组织化”进入落地倒计时，2027 年试点将直接撬动欧元区收单终端、银行账务与离线安全模块的强制改造预算。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">南亚安全 / 关键矿产供应链</span>
+          <span class="badge amber"><span class="lang-en">South Asia Security / Critical Minerals</span><span class="lang-zh">南亚安全 / 关键矿产供应链</span></span>
           <span class="badge">South China Morning Post</span>
         </div>
-        <h3>90 亿美元雷科迪克铜金矿遭 7 名武装分子炸门突袭，巴基斯坦急向美及“五眼联盟”求援</h3>
+        <h3 class="lang-en">Deadly Militant Breach Hits $9B Reko Diq Copper-Gold Mine; Pakistan Seeks Western Aid</h3>
+        <h3 class="lang-zh">90 亿美元雷科迪克铜金矿遭 7 名武装分子炸门突袭，巴基斯坦急向美及“五眼联盟”求援</h3>
         <div class="orig-title">
-          Pakistan seeks Western help after deadly breach at US$9 billion mine
-          <a href="https://www.scmp.com/week-asia/politics/article/3377598/pakistan-seeks-western-help-after-deadly-breach-us9-billion-mine" target="_blank" rel="noopener">原文报道 ↗</a>
+          <span class="lang-zh">Pakistan seeks Western help after deadly breach at US$9 billion mine</span>
+          <a href="https://www.scmp.com/week-asia/politics/article/3377598/pakistan-seeks-western-help-after-deadly-breach-us9-billion-mine" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文报道 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>上周五晚，7 名俾路支武装分子（俾路支解放阵线认领）在巴基斯坦 90 亿美元的雷科迪克铜金矿大门外引爆载有 2 吨炸药的越野车，连续突破多层警戒线劫持工人，造成外籍员工、本地工人和士兵多人死亡，袭击者全部被击毙；加拿大巴里克矿业已暂停作业。巴基斯坦正向美及“五眼联盟”求助反恐支援。</p>
-        <div><strong>各方表态与利益算盘：</strong></div>
-        <ul class="stakeholder-list">
-          
-          <li>[报道实录] 巴基斯坦政府与安全分析人士：巴方急寻西方反恐支援保住关键矿产旗舰项目；但分析人士普遍怀疑华盛顿会出钱出枪，认为巴方先得解释 7 人为何能带 2 吨炸药连续破防。</li>
-          
-          <li>[利益推演] 西方矿企与美欧铜矿买家：高喊去南亚找替代矿源却直面现实安保黑洞，外籍人员伤亡停工将瞬间拉高项目保费、安保开支和融资门槛。</li>
-          
+        <p class="lang-en"><strong>Facts: </strong>Seven Baloch militants (claimed by the Balochistan Liberation Front) detonated a vehicle carrying two tonnes of explosives outside Pakistan's $9 billion Reko Diq copper-gold mine Friday night, breaching multiple security perimeters and taking workers hostage. Foreign staff, local workers, and soldiers were killed before attackers were shot dead; Canada's Barrick Gold suspended operations as Pakistan appealed to the U.S. and Five Eyes for counterterrorism aid.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>上周五晚，7 名俾路支武装分子（俾路支解放阵线认领）在巴基斯坦 90 亿美元的雷科迪克铜金矿大门外引爆载有 2 吨炸药的越野车，连续突破多层警戒线劫持工人，造成外籍员工、本地工人和士兵多人死亡，袭击者全部被击毙；加拿大巴里克矿业已暂停作业。巴基斯坦正向美及“五眼联盟”求助反恐支援。</p>
+        <div><strong><span class="lang-en">Stakeholder Positions:</span><span class="lang-zh">各方立场与动因：</span></strong></div>
+        <ul class="stakeholder-list lang-en">
+          <li>[Reported] Pakistani government and security analysts: Islamabad seeks Western counterterrorism backing to protect a flagship minerals project, though analysts doubt Washington will commit funds or troops without answers on how seven attackers with two tonnes of explosives breached layered defenses.</li><li>[Analysis] Western miners and copper buyers: real security risks confronting alternative-sourcing pushes raise insurance, security overhead, and financing hurdles.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>实际冲击：</strong>欧美押注巴基斯坦打造替代铜矿枢纽的算盘遭迎头冷水，雷科迪克停摆将推高高危产区资本风险折价，成熟铜矿产区短期定价权反而更稳。</p>
+        <ul class="stakeholder-list lang-zh">
+          <li>[报道实录] 巴基斯坦政府与安全分析人士：巴方急寻西方反恐支援保住关键矿产旗舰项目；但分析人士普遍怀疑华盛顿会出钱出枪，认为巴方先得解释 7 人为何能带 2 吨炸药连续破防。</li><li>[利益推演] 西方矿企与美欧铜矿买家：高喊去南亚找替代矿源却直面现实安保黑洞，外籍人员伤亡停工将瞬间拉高项目保费、安保开支和融资门槛。</li>
+        </ul>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Implications: </strong>Deals a sharp setback to Western bets on Pakistan as an alternative copper hub, lifting capital-risk discounts in volatile regions and reinforcing pricing power of mature jurisdictions.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>欧美押注巴基斯坦打造替代铜矿枢纽的算盘遭迎头冷水，雷科迪克停摆将推高高危产区资本风险折价，成熟铜矿产区短期定价权反而更稳。</p>
       </article>
       
 
       <div id="sec-wild" class="section-head">
-        <h2>✨ 四、好玩 / 跨界他山之石</h2>
-        <span class="section-sub">纯粹欣赏异构领域里的巧妙机制</span>
+        <h2><span class="lang-en">4. Cross-Domain Mechanisms &amp; Case Studies</span><span class="lang-zh">四、跨学科机制与工程案例</span></h2>
+        <span class="section-sub"><span class="lang-en">Transferable principles from adjacent disciplines</span><span class="lang-zh">来自相邻学科的可迁移机制</span></span>
       </div>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">反常识发现</span>
+          <span class="badge amber"><span class="lang-en">Counterintuitive Finding</span><span class="lang-zh">反常识发现</span></span>
           <span class="badge">Science (AAAS)</span>
         </div>
-        <h3>马匹靠燃烧近毒剂量的硫化氢给肌肉超频：远古微生物吃硫的老路在演化里复活</h3>
+        <h3 class="lang-en">Horses Burn Near-Toxic Hydrogen Sulfide to Supercharge Muscles via Ancient Microbial Pathway</h3>
+        <h3 class="lang-zh">马匹靠燃烧近毒剂量的硫化氢给肌肉超频：远古微生物吃硫的老路在演化里复活</h3>
         <div class="orig-title">
-          Horses may supercharge their muscles by burning toxic amounts of sulfur
-          <a href="https://www.science.org/content/article/horses-may-supercharge-their-speed-burning-toxic-sulfur" target="_blank" rel="noopener">查看详情 ↗</a>
+          <span class="lang-zh">Horses may supercharge their muscles by burning toxic amounts of sulfur</span>
+          <a href="https://www.science.org/content/article/horses-may-supercharge-their-speed-burning-toxic-sulfur" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看详情 ↗</span></a>
           
         </div>
-        <p>臭鸡蛋味的硫化氢浓度稍高就会毒死绝大多数哺乳动物细胞，但《自然·通讯》新研究（获《科学》报道）发现，马、驴、斑马竟拿它当肌肉加速燃料。马体内古老的重复基因 `Cars1-b` 丢掉了原本的蛋白质合成职责，专职猛产接近毒性阈值的硫化氢；同时细胞高表达解毒酶 SQOR，一边火速解毒，一边顺手把电子灌进线粒体发电——复活了地球早期缺氧时代微生物吃硫的古老通路。压低马细胞 `Cars1-b` 活性后，线粒体峰值产能近乎腰斩。</p>
+        <p class="lang-en">Hydrogen sulfide kills most mammalian cells at modest levels, yet Nature Communications research (covered by Science) found horses, donkeys, and zebras burn it as athletic muscle fuel. A duplicated gene (`Cars1-b`) shifted from protein synthesis to producing near-toxic H2S while high SQOR enzyme expression rapidly detoxifies it and channels electrons into mitochondria, reviving an ancient anoxic microbial sulfur pathway. Suppressing `Cars1-b` nearly halved peak mitochondrial output.</p>
+        <p class="lang-zh">臭鸡蛋味的硫化氢浓度稍高就会毒死绝大多数哺乳动物细胞，但《自然·通讯》新研究（获《科学》报道）发现，马、驴、斑马竟拿它当肌肉加速燃料。马体内古老的重复基因 `Cars1-b` 丢掉了原本的蛋白质合成职责，专职猛产接近毒性阈值的硫化氢；同时细胞高表达解毒酶 SQOR，一边火速解毒，一边顺手把电子灌进线粒体发电，复活了地球早期缺氧时代微生物吃硫的古老通路。压低马细胞 `Cars1-b` 活性后，线粒体峰值产能近乎腰斩。</p>
         <div class="spark-box">
-          <strong>💡 底层机制抽提 & 跨界启发：</strong>演化最狠的破局不是造一套毫无副作用的完美系统，而是翻出旧架构里的古老通路，给原本致命的副产物配一道高速转化接口，把人人避之不及的剧毒废料反手烧成峰值加速燃料。
+          <div class="lang-en"><strong>General Principle: </strong>Evolution's sharpest move repurposed an ancient pathway inside legacy architecture, adding a fast conversion interface to turn a dangerous byproduct straight into peak surge fuel.</div>
+          <div class="lang-zh"><strong>底层机制提炼：</strong>演化给出的破局是翻出旧架构里的古老通路，给原本致命的副产物配一道高速转化接口，把人人避之不及的剧毒废料反手烧成峰值加速燃料。</div>
         </div>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">好玩新物</span>
+          <span class="badge amber"><span class="lang-en">Notable Build</span><span class="lang-zh">好玩新物</span></span>
           <span class="badge">Show HN (>40 pts)</span>
         </div>
-        <h3>用赫尔辛基开放数据叠实时公交流，浏览器里跑出丝滑低多边形 3D 活地图</h3>
+        <h3 class="lang-en">Low-Poly 3D Helsinki Combines Open Civic Data With Live Transit Feeds in the Browser</h3>
+        <h3 class="lang-zh">用赫尔辛基开放数据叠实时公交流，浏览器里跑出丝滑低多边形 3D 活地图</h3>
         <div class="orig-title">
-          Show HN: Low-Poly Version of Helsinki
-          <a href="https://helsinki.catjam.fi/" target="_blank" rel="noopener">查看详情 ↗</a>
+          <span class="lang-zh">Show HN: Low-Poly Version of Helsinki</span>
+          <a href="https://helsinki.catjam.fi/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看详情 ↗</span></a>
           
-          <a class="hn-link" href="https://news.ycombinator.com/item?id=50792969" target="_blank" rel="noopener">💬 HN 讨论 (49评) ↗</a>
+          <a class="hn-link" href="https://news.ycombinator.com/item?id=50792969" target="_blank" rel="noopener">HN (49) ↗</a>
           
         </div>
-        <p>作者被赫尔辛基开放数据广度戳中灵感，把市政 3D 建筑、行道树档案和芬兰公交局（HSL）免费实时车辆位置流拼在一起，搓出一个浏览器里丝滑运行的低多边形 3D 城市。缩放旋转时，电车、地铁和巴士在微缩街区里按真实位置满街跑，连路边单棵树点开都有市政登记信息。HN 49 条评论里，去过当地的网友靠摩天轮一眼认出逛过的街角，本地人则大赞比官方笨重 App 更直观，能直接看清中央车站列车进出站。</p>
+        <p class="lang-en">Drawing on Helsinki's open datasets, the creator merged municipal 3D building footprints, street-tree registries, and free real-time HSL transit vehicle locations into a smooth low-poly browser city. Trams, metros, and buses glide accurately along miniature streets, clicking individual trees shows city records, and locals across 49 HN comments praised the view as clearer than official transit apps.</p>
+        <p class="lang-zh">作者被赫尔辛基开放数据广度戳中灵感，把市政 3D 建筑、行道树档案和芬兰公交局（HSL）免费实时车辆位置流拼在一起，搓出一个浏览器里丝滑运行的低多边形 3D 城市。缩放旋转时，电车、地铁和巴士在微缩街区里按真实位置满街跑，连路边单棵树点开都有市政登记信息。HN 49 条评论里，去过当地的网友靠摩天轮一眼认出逛过的街角，本地人则大赞比官方笨重 App 更直观，能直接看清中央车站列车进出站。</p>
         <div class="spark-box">
-          <strong>💡 底层机制抽提 & 跨界启发：</strong>写实高清往往不是信息传达的最优解：果断把沉重贴图砍成低多边形骨架，把省下的浏览器算力全让给实时动态流，反倒用玩具级极简视觉做出了比官方正经 App 更清楚的动态驾驶舱。
+          <div class="lang-en"><strong>General Principle: </strong>Photorealism rarely optimizes information delivery: stripping heavy textures down to low-poly geometry frees browser compute for live dynamic streams, creating a clearer operational cockpit than bloated official apps.</div>
+          <div class="lang-zh"><strong>底层机制提炼：</strong>写实高清往往不是信息传达的最优解：果断把沉重贴图砍成低多边形骨架，把省下的浏览器算力全让给实时动态流，反倒用玩具级极简视觉做出了比官方正经 App 更清楚的动态驾驶舱。</div>
         </div>
       </article>
       
 
       <section id="sec-ask" class="prompt-footer">
-        <h3>❓ 睡前 30 秒假设反转发问</h3>
-        <p style="margin:0 0 8px;">马匹给剧毒硫化氢配了专属转化酶，反手把它烧成肌肉超频燃料；你手头哪个一直想彻底滤掉的“系统副作用”，有没有可能换个接口变成免费的能量源？</p>
-
-        <div class="capture-box" data-repo="alawnsmith3-sys/daily_report" data-date="2026-12-10">
-          <div style="font-size:14px;color:#fde68a;font-weight:600;">✍️ 随手记一条吐槽 / 异常现象 / 脑洞（手机电脑通用，周日自动汇总碰撞）</div>
-          <div class="capture-row">
-            <select id="capKind" aria-label="记录类型">
-              <option value="spark">spark · 跨界脑洞</option>
-              <option value="anomaly">anomaly · 反直觉现象</option>
-              <option value="friction">friction · 实验卡点吐槽</option>
-              <option value="question">question · 未解疑问</option>
-            </select>
-            <input id="capTags" type="text" placeholder="标签（可选，如 radar, fp16, clutter）" style="width:240px;" />
-            <input id="capText" type="text" placeholder="一句话写下刚才闪过的念头或实验怪象..." style="flex:1;min-width:260px;" />
-          </div>
-          <div class="capture-row">
-            <button type="button" class="capture-btn" onclick="submitQuickLog()">📱 一键在线提交入库 (GitHub Issue)</button>
-            <button type="button" class="capture-btn secondary" onclick="copyCliLog()">📋 复制本地 CLI 命令</button>
-            <span id="capHint" style="font-size:13px;color:#fde68a;align-self:center;"></span>
-          </div>
-        </div>
+        <h3><span class="lang-en">Open Engineering Question</span><span class="lang-zh">延伸思考问题</span></h3>
+        <p class="lang-en" style="margin:0;">Horses pair near-toxic hydrogen sulfide with a dedicated conversion enzyme to fuel peak muscle output. In complex systems engineering, which unwanted side effects targeted for removal could instead be repurposed as useful gain signals?</p>
+        <p class="lang-zh" style="margin:0;">马匹给近毒硫化氢配了专属转化酶，将其转为肌肉加速燃料。复杂系统工程里，哪些原本极力过滤的副作用其实可以转化为增益信号？</p>
       </section>
     </div>
   </main>
   <script>
-    function submitQuickLog() {
-      var box = document.querySelector('.capture-box');
-      var repo = (box && box.getAttribute('data-repo')) || '';
-      var dt = (box && box.getAttribute('data-date')) || '';
-      var kind = document.getElementById('capKind').value || 'spark';
-      var text = (document.getElementById('capText').value || '').trim();
-      var tags = (document.getElementById('capTags').value || '').trim();
-      var hint = document.getElementById('capHint');
-      try {
-        localStorage.setItem('horizon_draft_log', JSON.stringify({ kind: kind, text: text, tags: tags }));
-      } catch (e) {}
-      if (!repo) {
-        copyCliLog();
-        if (hint) hint.textContent = '未配置远端仓库，已复制本地 CLI 命令';
-        return;
-      }
-      var title = '[horizon-log:' + kind + '] ' + (text || '');
-      var body = 'Tags: ' + tags + '\n\n<!-- 来自 ' + dt + ' 晚报随手记，直接点 Submit new issue 即可自动同步入库 -->';
-      var url = 'https://github.com/' + repo + '/issues/new?labels=horizon-log&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-      window.open(url, '_blank', 'noopener');
-      if (hint) hint.textContent = '已打开提交页，点绿色 Submit new issue 即可自动同步入库';
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
     }
-    function copyCliLog() {
-      var kind = document.getElementById('capKind').value || 'spark';
-      var text = (document.getElementById('capText').value || '在此填写吐槽或脑洞').trim().replace(/"/g, '\\"');
-      var tags = (document.getElementById('capTags').value || '').trim().replace(/"/g, '');
-      var cmd = 'python E:\\lbz\\horizon_briefing\\src\\cli.py log --kind ' + kind + (tags ? ' --tags "' + tags + '"' : '') + ' --text "' + text + '"';
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(cmd);
-      }
-      var hint = document.getElementById('capHint');
-      if (hint) hint.textContent = '已复制本地 CLI 命令（也可双击根目录 记一条吐槽或脑洞.bat）';
-    }
-    (function () {
-      try {
-        var saved = JSON.parse(localStorage.getItem('horizon_draft_log') || 'null');
-        if (saved && saved.text) {
-          document.getElementById('capText').value = saved.text;
-          if (saved.tags) document.getElementById('capTags').value = saved.tags;
-          if (saved.kind) document.getElementById('capKind').value = saved.kind;
-        }
-      } catch (e) {}
-    })();
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -749,21 +737,21 @@
       try { localStorage.setItem('daily_reports_theme', next); } catch (e) {}
       updateThemeUI(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

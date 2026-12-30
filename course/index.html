@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RadarKernel | 深度学习底层机理微课</title>
+  <title>RadarKernel | Deep Learning Mechanics Lab</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
     })();
@@ -192,39 +197,53 @@
       background: rgba(45, 212, 191, 0.15);
       color: #2dd4bf;
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <nav style="background:var(--card);border-bottom:1px solid var(--border);padding:8px 20px;font-size:13px;">
-    <div class="wrap" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-      <a href="../index.html" style="font-weight:800;text-decoration:none;color:var(--indigo);">RadarKernel</a>
-      <a href="../radar.html" style="text-decoration:none;color:var(--muted);">雷达仿真</a>
-      <a href="index.html" style="text-decoration:none;font-weight:700;color:var(--indigo);">机理微课</a>
-      <a href="../horizon/index.html" style="text-decoration:none;color:var(--muted);">Horizon 简报</a>
-      <a href="../moyu/index.html" style="text-decoration:none;color:var(--muted);">Tech Pulse</a>
+    <div class="wrap" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <a href="../index.html" style="font-weight:800;text-decoration:none;color:var(--indigo);">RadarKernel</a>
+        <a href="../radar.html" style="text-decoration:none;color:var(--muted);"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+        <a href="index.html" style="text-decoration:none;font-weight:700;color:var(--indigo);"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
+        <a href="../horizon/index.html" style="text-decoration:none;color:var(--muted);"><span class="lang-en">Horizon</span><span class="lang-zh">科学简报</span></a>
+        <a href="../pulse/index.html" style="text-decoration:none;color:var(--muted);"><span class="lang-en">Tech Pulse</span><span class="lang-zh">科技快讯</span></a>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" id="langBtn" onclick="toggleLang()" style="padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--soft);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;">中文</button>
+      </div>
     </div>
   </nav>
   <header class="hero">
     <div class="wrap">
-      <h1>深度学习第一性原理与底层机理微课</h1>
-      <p style="margin:0;color:#e0e7ff;">从硅片有限比特到雷达检测决策边界：拒绝黑箱调参，每讲 5~8 分钟手算级机制拆解。</p>
+      <h1><span class="lang-en">Deep Learning First-Principles & Mechanics Lab</span><span class="lang-zh">深度学习第一性原理与底层机理微课</span></h1>
+      <p style="margin:0;color:#e0e7ff;">
+        <span class="lang-en">From finite silicon precision to radar detection decision boundaries: first-principles derivations with minimal worked examples.</span>
+        <span class="lang-zh">从硅片有限比特到雷达检测决策边界：拒绝黑箱调参，每讲 5~8 分钟定量机制拆解。</span>
+      </p>
 
       <div class="progress-box">
         <div style="display:flex;justify-content:space-between;font-size:14px;">
-          <span>连载总进度：<strong>15 / 45 讲</strong></span>
-          <span>下一待讲：第 16 讲</span>
+          <span><span class="lang-en">Progress: </span><span class="lang-zh">连载总进度：</span><strong>15 / 45</strong><span class="lang-zh"> 讲</span></span>
+          <span>
+            
+            <span class="lang-en">Next up: Lecture 16</span><span class="lang-zh">下一待讲：第 16 讲</span>
+            
+          </span>
         </div>
         <div class="bar-bg"><div class="bar-fill"></div></div>
       </div>
 
       <div class="btns">
         
-        <a class="btn primary" href="L15/pc.html">💻 阅读最新讲（第 15 讲 电脑版）</a>
-        <a class="btn" href="L15/mobile.html">📱 最新手机竖屏版</a>
+        <a class="btn primary" href="L15/pc.html"><span class="lang-en">Latest Lecture (L15 Desktop)</span><span class="lang-zh">阅读最新讲（第 15 讲 电脑版）</span></a>
+        <a class="btn" href="L15/mobile.html"><span class="lang-en">Latest Mobile</span><span class="lang-zh">最新手机竖屏版</span></a>
         
-        <a class="btn" href="syllabus.html">🗺️ 全 45 讲大纲检索页</a>
-        <a class="btn" href="supplements.html">🔍 答疑子刊专栏（2）</a>
-        <button type="button" class="btn theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a class="btn" href="syllabus.html"><span class="lang-en">45-Lecture Syllabus</span><span class="lang-zh">全 45 讲大纲检索页</span></a>
+        <a class="btn" href="supplements.html"><span class="lang-en">Deep-Dive Notes (2)</span><span class="lang-zh">专题补充子刊（2）</span></a>
+        <button type="button" class="btn theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
   </header>
@@ -232,29 +251,35 @@
   <main>
     
     <div class="carry-card">
-      <div style="font-weight:700;color:var(--terra);margin-bottom:4px;">❓ 上期留题（来自第 15 讲 · 下期开头 3 句话揭秘）</div>
-      <div>把数据增强全面迁回复基带 I/Q 域（输入归一化为单位复功率 E[|z_0|^2] = 1）后，同事手写了一套无 BN 的 20 层复数卷积网：每层扇入 n_in = 100（5x5 核 x 4 复通道），先算复内积 s_l = sum_{i=1}^{100} w_{l,i} z_{l-1,i} 再对实虚部分别过 ReLU（z_l = ReLU(Re(s_l)) + j*ReLU(Im(s_l))），并随手将复权重 w_{l,i} = u_{l,i} + j*v_{l,i} 的实虚部独立初始化为 u_{l,i}, v_{l,i} ~ N(0, 0.01^2)（单实部标准差 sigma = 0.01、方差 sigma^2 = 10^-4）。试算：① 穿过这 20 层后，末层复信号均方功率 E[|z_20|^2] 会坍缩到多少（合多少 dB，对比 FP32 最小正规数 1.18e-38 意味着什么）？② 要令每层复输出功率严格守恒（E[|z_l|^2] = E[|z_{l-1}|^2]），实部与虚部各自的初始化方差 sigma^2 应设为多少？</div>
+      <div style="font-weight:700;color:var(--terra);margin-bottom:4px;">
+        <span class="lang-en">Open Review Question (from Lecture 15)</span>
+        <span class="lang-zh">上期留题（来自第 15 讲 · 下期开头解析）</span>
+      </div>
+      <div class="lang-en">After moving data augmentation entirely back into the complex baseband I/Q domain (inputs normalized to unit complex power E[|z_0|^2] = 1), an engineer builds a 20-layer BN-free complex ConvNet: each layer has fan-in n_in = 100 (5x5 kernel x 4 complex channels), computes the complex inner product s_l = sum_{i=1}^{100} w_{l,i} z_{l-1,i}, applies ReLU separately to real and imaginary parts (z_l = ReLU(Re(s_l)) + j*ReLU(Im(s_l))), and initializes real and imaginary parts of each weight w_{l,i} = u_{l,i} + j*v_{l,i} independently as u_{l,i}, v_{l,i} ~ N(0, 0.01^2) (per-component standard deviation sigma = 0.01, variance sigma^2 = 10^-4). Calculate: (1) After passing through all 20 layers, what value does the final-layer mean-square complex power E[|z_20|^2] collapse to (in dB as well, and what does this mean relative to the smallest FP32 normal number 1.18e-38)? (2) To keep per-layer complex output power strictly conserved (E[|z_l|^2] = E[|z_{l-1}|^2]), what initialization variance sigma^2 should be set for each real and imaginary component?</div>
+      <div class="lang-zh">把数据增强全面迁回复基带 I/Q 域（输入归一化为单位复功率 E[|z_0|^2] = 1）后，同事手写了一套无 BN 的 20 层复数卷积网：每层扇入 n_in = 100（5x5 核 x 4 复通道），先算复内积 s_l = sum_{i=1}^{100} w_{l,i} z_{l-1,i} 再对实虚部分别过 ReLU（z_l = ReLU(Re(s_l)) + j*ReLU(Im(s_l))），并随手将复权重 w_{l,i} = u_{l,i} + j*v_{l,i} 的实虚部独立初始化为 u_{l,i}, v_{l,i} ~ N(0, 0.01^2)（单实部标准差 sigma = 0.01、方差 sigma^2 = 10^-4）。试算：① 穿过这 20 层后，末层复信号均方功率 E[|z_20|^2] 会坍缩到多少（合多少 dB，对比 FP32 最小正规数 1.18e-38 意味着什么）？② 要令每层复输出功率严格守恒（E[|z_l|^2] = E[|z_{l-1}|^2]），实部与虚部各自的初始化方差 sigma^2 应设为多少？</div>
     </div>
     
 
     
     <section class="sup-strip">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <strong style="color:#0f766e;font-size:16px;">🔍 最新答疑补充子刊（按需生成 · 不定期更新）</strong>
-        <a href="supplements.html" style="font-size:13.5px;font-weight:600;">查看全部 2 期子刊 →</a>
+        <strong style="color:#0f766e;font-size:16px;"><span class="lang-en">Recent Deep-Dive Supplements</span><span class="lang-zh">最新专题补充子刊</span></strong>
+        <a href="supplements.html" style="font-size:13.5px;font-weight:600;"><span class="lang-en">View all 2 →</span><span class="lang-zh">查看全部 2 期子刊 →</span></a>
       </div>
       
       <div class="lec-row pub" style="border-color:rgba(15,118,110,0.35);">
         <div style="flex:1;min-width:240px;">
           <div>
             <span class="badge pub">S02 · 2026-12-09</span>
-            <strong>无界 Logit 如何跟 0/1 标签算损失？——从 BCEWithLogits 代数消元到浮点饱和悬崖</strong>
+            <strong class="lang-en">How Unbounded Logits Meet 0/1 Labels: From BCEWithLogits Algebraic Elimination to the Floating-Point Saturation Cliff</strong>
+            <strong class="lang-zh">无界 Logit 如何跟 0/1 标签算损失？从 BCEWithLogits 代数消元到浮点饱和悬崖</strong>
           </div>
-          <div style="font-size:13px;color:var(--muted);margin-top:3px;">💬 模型末端不挂 sigmoid、直接输出无界实数 logit 时，面对 0 和 1 的二分类标签，损失函数内部究竟是如何计算的，为什么这样能防 NaN？</div>
+          <div class="lang-en" style="font-size:13px;color:var(--muted);margin-top:3px;">When no sigmoid layer sits at the end of a model and the output is an unbounded real logit, how does the loss function compute error against 0/1 binary labels and why does this prevent NaN?</div>
+          <div class="lang-zh" style="font-size:13px;color:var(--muted);margin-top:3px;">模型末端不挂 sigmoid、直接输出无界实数 logit 时，面对 0 和 1 的二分类标签，损失函数内部究竟是如何计算的，为什么这样能防 NaN？</div>
         </div>
         <div class="links">
-          <a href="supplements/S02/pc.html" style="background:#0f766e;">💻 电脑版</a>
-          <a class="m" href="supplements/S02/mobile.html">📱 手机版</a>
+          <a href="supplements/S02/pc.html" style="background:#0f766e;"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="supplements/S02/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
         </div>
       </div>
       
@@ -262,13 +287,15 @@
         <div style="flex:1;min-width:240px;">
           <div>
             <span class="badge pub">S01 · 2026-12-08</span>
-            <strong>从梯度传播到 AMP 双账本——为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</strong>
+            <strong class="lang-en">From Backpropagation to AMP Master Weights: Why BF16 Never Underflows Yet Freezes Weights and Swallows Weak Targets</strong>
+            <strong class="lang-zh">从梯度传播到 AMP 双账本：为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</strong>
           </div>
-          <div style="font-size:13px;color:var(--muted);margin-top:3px;">💬 不清楚梯度如何反向传播、与网格单元格求和及更新比有何关系；不理解 AMP 混合精度与主权重机制，以及为何 BF16 既不会下溢成 0 却连 256 旁的 0.5 都保不住。</div>
+          <div class="lang-en" style="font-size:13px;color:var(--muted);margin-top:3px;">How gradients propagate back through layers and relate to grid-cell summation and update ratios; how AMP mixed precision and FP32 master weights collaborate; and why BF16 never underflows tiny gradients to 0 yet still drops 0.5 beside 256.</div>
+          <div class="lang-zh" style="font-size:13px;color:var(--muted);margin-top:3px;">不清楚梯度如何反向传播、与网格单元格求和及更新比有何关系；不理解 AMP 混合精度与主权重机制，以及为何 BF16 既不会下溢成 0 却连 256 旁的 0.5 都保不住。</div>
         </div>
         <div class="links">
-          <a href="supplements/S01/pc.html" style="background:#0f766e;">💻 电脑版</a>
-          <a class="m" href="supplements/S01/mobile.html">📱 手机版</a>
+          <a href="supplements/S01/pc.html" style="background:#0f766e;"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="supplements/S01/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
         </div>
       </div>
       
@@ -278,33 +305,39 @@
     
     <section class="mod-block">
       <div class="mod-head">
-        <h2>模块一：硅片上的有限算术：浮点表示、舍入误差与混合精度暗礁</h2>
-        <p>看清硬件字长截断、对阶吞噬与归约非结合性如何伪装成深度学习优化疑难杂症</p>
+        <h2><span class="lang-en">Module 1: Finite Arithmetic on Silicon: Floating-Point Representation, Rounding Error, and Mixed-Precision Pitfalls</span><span class="lang-zh">模块一：硅片上的有限算术：浮点表示、舍入误差与混合精度暗礁</span></h2>
+        <p><span class="lang-en">Understand how hardware word-length truncation, exponent-alignment absorption, and non-associative reduction masquerade as deep learning optimization bugs</span><span class="lang-zh">看清硬件字长截断、对阶吞噬与归约非结合性如何伪装成深度学习优化疑难杂症</span></p>
       </div>
       
       <div class="lec-row pub">
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-06
+              
+              <span class="lang-en">Published · 2026-12-06</span><span class="lang-zh">已发布 · 2026-12-06</span>
+              
             </span>
-            <strong>第 1 讲：大数吃小数：为什么浮点加法的结合律失效比乘法危险百倍？</strong>
+            <strong class="lang-en">Lecture 1: Big Numbers Swallow Small Ones: Why Non-Associativity in Floating-Point Addition Is Far More Dangerous Than Multiplication</strong>
+            <strong class="lang-zh">第 1 讲：大数吃小数：为什么浮点加法的结合律失效比乘法危险百倍？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 浮点乘法相对误差恒有界，而加法需小指数右移对阶，量级差超 2^p 倍时弱信号增量直接清零。
+            
+            <span class="lang-en">Floating-point multiplication always keeps relative error bounded, while addition aligns exponents by right-shifting the smaller operand and drops weak increments to zero once the ratio exceeds 2^p.</span>
+            <span class="lang-zh">浮点乘法相对误差恒有界，而加法需小指数右移对阶，量级差超 2^p 倍时弱信号增量直接清零。</span>
+            
           </div>
           
           <div style="margin-top:4px;">
             
-            <a class="sup-chip" href="supplements/S01/pc.html">🔍 子刊 S01：从梯度传播到 AMP 双账本——为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</a>
+            <a class="sup-chip" href="supplements/S01/pc.html"><span class="lang-en">Note S01: From Backpropagation to AMP Master Weights: Why BF16 Never Underflows Yet Freezes Weights and Swallows Weak Targets</span><span class="lang-zh">子刊 S01：从梯度传播到 AMP 双账本：为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</span></a>
             
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L01/pc.html">💻 电脑版</a>
-          <a class="m" href="L01/mobile.html">📱 手机版</a>
+          <a href="L01/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L01/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -313,27 +346,33 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-07
+              
+              <span class="lang-en">Published · 2026-12-07</span><span class="lang-zh">已发布 · 2026-12-07</span>
+              
             </span>
-            <strong>第 2 讲：FP16、BF16 与 TF32 的三角博弈：动态范围重要，还是尾数分辨率重要？</strong>
+            <strong class="lang-en">Lecture 2: The FP16, BF16, and TF32 Trade-off: Dynamic Range or Mantissa Resolution?</strong>
+            <strong class="lang-zh">第 2 讲：FP16、BF16 与 TF32 的三角博弈：动态范围重要，还是尾数分辨率重要？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 指数位决定防溢出的全局量程，尾数位决定约 6.02p dB 的同阶分辨力；TF32 默认截断 FP32 尾数至 10 位。
+            
+            <span class="lang-en">Exponent bits set overflow-safe global range, mantissa bits set roughly 6.02p dB of within-exponent resolution, and TF32 silently truncates FP32 matmul inputs to 10 mantissa bits.</span>
+            <span class="lang-zh">指数位决定防溢出的全局量程，尾数位决定约 6.02p dB 的同阶分辨力；TF32 默认截断 FP32 尾数至 10 位。</span>
+            
           </div>
           
           <div style="margin-top:4px;">
             
-            <a class="sup-chip" href="supplements/S01/pc.html">🔍 子刊 S01：从梯度传播到 AMP 双账本——为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</a>
+            <a class="sup-chip" href="supplements/S01/pc.html"><span class="lang-en">Note S01: From Backpropagation to AMP Master Weights: Why BF16 Never Underflows Yet Freezes Weights and Swallows Weak Targets</span><span class="lang-zh">子刊 S01：从梯度传播到 AMP 双账本：为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</span></a>
             
-            <a class="sup-chip" href="supplements/S02/pc.html">🔍 子刊 S02：无界 Logit 如何跟 0/1 标签算损失？——从 BCEWithLogits 代数消元到浮点饱和悬崖</a>
+            <a class="sup-chip" href="supplements/S02/pc.html"><span class="lang-en">Note S02: How Unbounded Logits Meet 0/1 Labels: From BCEWithLogits Algebraic Elimination to the Floating-Point Saturation Cliff</span><span class="lang-zh">子刊 S02：无界 Logit 如何跟 0/1 标签算损失？从 BCEWithLogits 代数消元到浮点饱和悬崖</span></a>
             
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L02/pc.html">💻 电脑版</a>
-          <a class="m" href="L02/mobile.html">📱 手机版</a>
+          <a href="L02/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L02/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -342,25 +381,31 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-08
+              
+              <span class="lang-en">Published · 2026-12-08</span><span class="lang-zh">已发布 · 2026-12-08</span>
+              
             </span>
-            <strong>第 3 讲：Log-Sum-Exp 与 Softmax 的数值悬崖：为什么分子分母同乘常数能救命？</strong>
+            <strong class="lang-en">Lecture 3: The Numerical Cliff of Log-Sum-Exp and Softmax: Why Shifting by a Constant Saves Training</strong>
+            <strong class="lang-zh">第 3 讲：Log-Sum-Exp 与 Softmax 的数值悬崖：为什么分子分母同乘常数能救命？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 平移钉死最大项 e^0=1 化上溢为无害下溢；融合 LSE 代数消去对数指数根除零下溢。
+            
+            <span class="lang-en">Shifting by the maximum anchors e^0=1 to convert overflow into harmless underflow; fused LSE algebraically cancels log(exp(.)) to eliminate zero-underflow NaN.</span>
+            <span class="lang-zh">平移锚定最大项 e^0=1 化上溢为无害下溢；融合 LSE 代数消去对数指数根除零下溢。</span>
+            
           </div>
           
           <div style="margin-top:4px;">
             
-            <a class="sup-chip" href="supplements/S02/pc.html">🔍 子刊 S02：无界 Logit 如何跟 0/1 标签算损失？——从 BCEWithLogits 代数消元到浮点饱和悬崖</a>
+            <a class="sup-chip" href="supplements/S02/pc.html"><span class="lang-en">Note S02: How Unbounded Logits Meet 0/1 Labels: From BCEWithLogits Algebraic Elimination to the Floating-Point Saturation Cliff</span><span class="lang-zh">子刊 S02：无界 Logit 如何跟 0/1 标签算损失？从 BCEWithLogits 代数消元到浮点饱和悬崖</span></a>
             
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L03/pc.html">💻 电脑版</a>
-          <a class="m" href="L03/mobile.html">📱 手机版</a>
+          <a href="L03/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L03/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -369,19 +414,25 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-08
+              
+              <span class="lang-en">Published · 2026-12-08</span><span class="lang-zh">已发布 · 2026-12-08</span>
+              
             </span>
-            <strong>第 4 讲：梯度缩放与主权重驻留：为什么参数更新量会在最后一步“凭空蒸发”？</strong>
+            <strong class="lang-en">Lecture 4: Gradient Scaling and Master Weights: Why Parameter Updates Vanish at the Final Step</strong>
+            <strong class="lang-zh">第 4 讲：梯度缩放与主权重驻留：为什么参数更新量会在最后一步“凭空蒸发”？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 FP16 低于 6.1e-5 即坠入非规格化区剥落精度，需动态 Loss 缩放左移指数；更新步长防蒸发必须靠 FP32 主权重驻留。
+            
+            <span class="lang-en">Below 6.1e-5, FP16 enters the subnormal zone and strips precision, requiring dynamic loss scaling to left-shift exponents; preventing update evaporation requires FP32 master weights.</span>
+            <span class="lang-zh">FP16 低于 6.1e-5 即坠入非规格化区剥落精度，需动态 Loss 缩放左移指数；更新步长防蒸发必须靠 FP32 主权重驻留。</span>
+            
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L04/pc.html">💻 电脑版</a>
-          <a class="m" href="L04/mobile.html">📱 手机版</a>
+          <a href="L04/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L04/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -390,19 +441,25 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-09
+              
+              <span class="lang-en">Published · 2026-12-09</span><span class="lang-zh">已发布 · 2026-12-09</span>
+              
             </span>
-            <strong>第 5 讲：方差与范数的数值炸弹：两遍扫描、Welford 递推与 sqrt(0) 的无穷大梯度</strong>
+            <strong class="lang-en">Lecture 5: Numerical Bombs in Variance and Norms: Two-Pass Scans, Welford Recursion, and the Infinite Gradient of sqrt(0)</strong>
+            <strong class="lang-zh">第 5 讲：方差与范数的数值炸弹：两遍扫描、Welford 递推与 sqrt(0) 的无穷大梯度</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 平方差求方差易相消出负值，须用Welford或中心化；模值须写sqrt(x^2+eps)消零点奇点。
+            
+            <span class="lang-en">Difference-of-squares variance cancels into negative values and requires Welford or centered passes; magnitudes must place eps inside sqrt(x^2+eps) to remove the origin singularity.</span>
+            <span class="lang-zh">平方差求方差易相消出负值，须用 Welford 或中心化；模值须写 sqrt(x^2+eps) 消零点奇点。</span>
+            
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L05/pc.html">💻 电脑版</a>
-          <a class="m" href="L05/mobile.html">📱 手机版</a>
+          <a href="L05/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L05/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -411,19 +468,25 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-10
+              
+              <span class="lang-en">Published · 2026-12-10</span><span class="lang-zh">已发布 · 2026-12-10</span>
+              
             </span>
-            <strong>第 6 讲：Kahan 补偿与并行归约树：为什么锁死随机种子后 GPU 每次算得仍不一样？</strong>
+            <strong class="lang-en">Lecture 6: Kahan Compensation and Parallel Reduction Trees: Why Fixed Random Seeds Still Produce Non-Deterministic GPU Runs</strong>
+            <strong class="lang-zh">第 6 讲：Kahan 补偿与并行归约树：为什么锁死随机种子后 GPU 每次算得仍不一样？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 成对树归约与Kahan补偿可消除顺序吃数；GPU原子抢占与Batch分块重排加法树会破除确定性。
+            
+            <span class="lang-en">Pairwise tree reduction and Kahan compensation eliminate sequential absorption error, whereas GPU atomic contention and batch-dependent tiling reorder the addition tree and break determinism.</span>
+            <span class="lang-zh">成对树归约与Kahan补偿可消除顺序吃数；GPU原子抢占与Batch分块重排加法树会破除确定性。</span>
+            
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L06/pc.html">💻 电脑版</a>
-          <a class="m" href="L06/mobile.html">📱 手机版</a>
+          <a href="L06/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L06/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -432,19 +495,25 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-13
+              
+              <span class="lang-en">Published · 2026-12-13</span><span class="lang-zh">已发布 · 2026-12-13</span>
+              
             </span>
-            <strong>第 7 讲：对数域与线性域的算术鸿沟：为什么不能在 dB 图上直接做均值滤波和双线性插值？</strong>
+            <strong class="lang-en">Lecture 7: The Arithmetic Gap Between Log and Linear Domains: Why Mean Filtering and Bilinear Interpolation Fail on dB Maps</strong>
+            <strong class="lang-zh">第 7 讲：对数域与线性域的算术鸿沟：为什么不能在 dB 图上直接做均值滤波和双线性插值？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 对数严格凹致dB域算术平均退化为功率几何连乘，平滑与插值须回线性域或用平移LSE。
+            
+            <span class="lang-en">Strict concavity of the logarithm turns dB-domain averaging into a geometric power product; smoothing and interpolation must operate in the linear domain or via shifted log-sum-exp.</span>
+            <span class="lang-zh">对数严格凹致dB域算术平均退化为功率几何连乘，平滑与插值须回线性域或用平移LSE。</span>
+            
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L07/pc.html">💻 电脑版</a>
-          <a class="m" href="L07/mobile.html">📱 手机版</a>
+          <a href="L07/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L07/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -453,48 +522,33 @@
     
     <section class="mod-block">
       <div class="mod-head">
-        <h2>模块二：物理世界与张量表征：电磁信号统计、复数相位与流形错配</h2>
-        <p>揭示自然图像默认前提在雷达高动态范围、复数 I/Q、重尾杂波与非欧坐标下的全面崩塌</p>
+        <h2><span class="lang-en">Module 2: Physical World and Tensor Representation: Electromagnetic Signal Statistics, Complex Phase, and Manifold Mismatch</span><span class="lang-zh">模块二：物理世界与张量表征：电磁信号统计、复数相位与流形错配</span></h2>
+        <p><span class="lang-en">Reveal how natural-image assumptions break down under high radar dynamic range, complex I/Q baseband data, heavy-tailed clutter, and non-Euclidean coordinates</span><span class="lang-zh">揭示自然图像默认前提在雷达高动态范围、复数 I/Q、重尾杂波与非欧坐标下的全面崩塌</span></p>
       </div>
       
       <div class="lec-row pub">
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-14
+              
+              <span class="lang-en">Published · 2026-12-14</span><span class="lang-zh">已发布 · 2026-12-14</span>
+              
             </span>
-            <strong>第 8 讲：复数网络不是“双通道实数图”：独立卷积 I/Q 如何撕裂相位旋转协变性？</strong>
+            <strong class="lang-en">Lecture 8: A Complex Network Is Not a Two-Channel Real Image: How Independent I/Q Convolutions Break Phase-Rotation Equivariance</strong>
+            <strong class="lang-zh">第 8 讲：复数网络不是“双通道实数图”：独立卷积 I/Q 如何撕裂相位旋转协变性？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 复卷积具反对称正交约束保U(1)相位协变，无约束实卷积引入共轭剪切与镜像假频。
+            
+            <span class="lang-en">Complex convolutions enforce skew-symmetric orthogonal coupling to preserve U(1) equivariance, whereas unconstrained real convolutions leak conjugate shear and create mirror-frequency ghosts.</span>
+            <span class="lang-zh">复卷积具反对称正交约束保U(1)相位协变，无约束实卷积引入共轭剪切与镜像假频。</span>
+            
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L08/pc.html">💻 电脑版</a>
-          <a class="m" href="L08/mobile.html">📱 手机版</a>
-          
-        </div>
-      </div>
-      
-      <div class="lec-row pub">
-        <div style="flex:1;min-width:260px;">
-          <div>
-            <span class="badge pub">
-              已发布 · 2026-12-15
-            </span>
-            <strong>第 9 讲：相位的圆环拓扑灾难：为什么直接回归角度或相位总在 ±pi 处崩溃？</strong>
-          </div>
-          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 相位属圆环流形S^1，实标量MSE在±π割线引发反向梯度与向零坍缩，须投单位圆用余弦弦损失。
-          </div>
-          
-        </div>
-        <div class="links">
-          
-          <a href="L09/pc.html">💻 电脑版</a>
-          <a class="m" href="L09/mobile.html">📱 手机版</a>
+          <a href="L08/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L08/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -503,19 +557,25 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-16
+              
+              <span class="lang-en">Published · 2026-12-15</span><span class="lang-zh">已发布 · 2026-12-15</span>
+              
             </span>
-            <strong>第 10 讲：60~100 dB 压缩的信息论账本：全局归一化是怎么把弱目标挤进死区的？</strong>
+            <strong class="lang-en">Lecture 9: The Circular-Topology Trap of Phase: Why Direct Angle Regression Breaks Down at +/-pi</strong>
+            <strong class="lang-zh">第 9 讲：相位的圆环拓扑灾难：为什么直接回归角度或相位总在 ±pi 处崩溃？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 全局归一化易被单帧强峰劫持将弱目标挤入死区，须锚定局部底噪功率做log1p软对数压扩。
+            
+            <span class="lang-en">Phase lives on S^1; scalar MSE at the ±pi branch cut reverses gradients and collapses predictions toward zero, requiring unit-circle embedding with chord/cosine loss.</span>
+            <span class="lang-zh">相位属圆环流形S^1，实标量MSE在±π割线引发反向梯度与向零坍缩，须投单位圆用余弦弦损失。</span>
+            
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L10/pc.html">💻 电脑版</a>
-          <a class="m" href="L10/mobile.html">📱 手机版</a>
+          <a href="L09/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L09/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -524,19 +584,25 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-17
+              
+              <span class="lang-en">Published · 2026-12-16</span><span class="lang-zh">已发布 · 2026-12-16</span>
+              
             </span>
-            <strong>第 11 讲：高斯假设的破产：乘性散斑与重尾海杂波如何击穿标准线性卷积？</strong>
+            <strong class="lang-en">Lecture 10: The Information-Theoretic Cost of Compressing 60-100 dB: How Global Normalization Crushes Weak Targets into the Dead Zone</strong>
+            <strong class="lang-zh">第 10 讲：60~100 dB 压缩的信息论账本：全局归一化是怎么把弱目标挤进死区的？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 高分辨海杂波呈复合高斯乘性重尾致纹理穿透线性卷积，须借对数同态或白化球投影约消纹理。
+            
+            <span class="lang-en">Global normalization is hijacked by single-frame strong peaks and pushes weak targets into dead zones; anchor on local noise power with log1p soft-log companding.</span>
+            <span class="lang-zh">全局归一化易被单帧强峰劫持将弱目标挤入死区，须锚定局部底噪功率做log1p软对数压扩。</span>
+            
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L11/pc.html">💻 电脑版</a>
-          <a class="m" href="L11/mobile.html">📱 手机版</a>
+          <a href="L10/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L10/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -545,19 +611,25 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-10
+              
+              <span class="lang-en">Published · 2026-12-17</span><span class="lang-zh">已发布 · 2026-12-17</span>
+              
             </span>
-            <strong>第 12 讲：平移等变性的几何撒谎：极坐标（R-theta）与正弦空间（u-v）上的度规畸变</strong>
+            <strong class="lang-en">Lecture 11: Collapse of the Gaussian Assumption: How Multiplicative Speckle and Heavy-Tailed Sea Clutter Break Linear Convolutions</strong>
+            <strong class="lang-zh">第 11 讲：高斯假设的破产：乘性散斑与重尾海杂波如何击穿标准线性卷积？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 极坐标切向按RΔθ扇形膨胀；相控阵波束仅在正弦(u,v)空间平移不变，(θ,φ)卷积会遭雅可比剪切与外漂。
+            
+            <span class="lang-en">High-resolution sea clutter follows a compound-Gaussian multiplicative heavy tail whose texture passes straight through linear convolution; apply logarithmic homomorphic stabilization or whitened spherical projection to cancel texture.</span>
+            <span class="lang-zh">高分辨海杂波呈复合高斯乘性重尾致纹理穿透线性卷积，须借对数同态或白化球投影约消纹理。</span>
+            
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L12/pc.html">💻 电脑版</a>
-          <a class="m" href="L12/mobile.html">📱 手机版</a>
+          <a href="L11/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L11/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -566,19 +638,25 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-18
+              
+              <span class="lang-en">Published · 2026-12-10</span><span class="lang-zh">已发布 · 2026-12-10</span>
+              
             </span>
-            <strong>第 13 讲：点扩散函数（PSF）与辛格副瓣：为什么稀疏点目标从来不是孤立单像素？</strong>
+            <strong class="lang-en">Lecture 12: When Translation Equivariance Lies: Metric Distortion in Polar (R-theta) and Sine (u-v) Spaces</strong>
+            <strong class="lang-zh">第 12 讲：平移等变性的几何撒谎：极坐标（R-theta）与正弦空间（u-v）上的度规畸变</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 有限带宽孔径令点目标呈sinc波包且主副瓣复幅相锁死，须保I/Q相位用大核或字典展开消去副瓣。
+            
+            <span class="lang-en">Polar cross-range step fans out as R*Delta_theta; phased-array beams are shift-invariant only in sine (u, v) space, so (theta, phi) convolution suffers Jacobian shear and outward drift.</span>
+            <span class="lang-zh">极坐标切向按RΔθ扇形膨胀；相控阵波束仅在正弦(u,v)空间平移不变，(θ,φ)卷积会遭雅可比剪切与外漂。</span>
+            
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L13/pc.html">💻 电脑版</a>
-          <a class="m" href="L13/mobile.html">📱 手机版</a>
+          <a href="L12/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L12/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -587,19 +665,25 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-19
+              
+              <span class="lang-en">Published · 2026-12-18</span><span class="lang-zh">已发布 · 2026-12-18</span>
+              
             </span>
-            <strong>第 14 讲：信噪比与贝叶斯错误率下界：为什么强喂极低 SNR 硬标签是在逼网络记噪声？</strong>
+            <strong class="lang-en">Lecture 13: Point Spread Function (PSF) and Sinc Sidelobes: Why Sparse Point Targets Are Never Isolated Single Pixels</strong>
+            <strong class="lang-zh">第 13 讲：点扩散函数（PSF）与辛格副瓣：为什么稀疏点目标从来不是孤立单像素？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 极低SNR样本落入噪底核统计不可分，硬标1逼核记忆正交噪声并失配反噬中高SNR目标。
+            
+            <span class="lang-en">Finite bandwidth and aperture spread point targets into sinc wavepackets with locked complex mainlobe-sidelobe amplitude and phase; preserve I/Q phase and use large kernels or dictionary unfolding to cancel sidelobes.</span>
+            <span class="lang-zh">有限带宽孔径令点目标呈sinc波包且主副瓣复幅相锁死，须保I/Q相位用大核或字典展开消去副瓣。</span>
+            
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L14/pc.html">💻 电脑版</a>
-          <a class="m" href="L14/mobile.html">📱 手机版</a>
+          <a href="L13/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L13/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -608,19 +692,52 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge pub">
-              已发布 · 2026-12-20
+              
+              <span class="lang-en">Published · 2026-12-19</span><span class="lang-zh">已发布 · 2026-12-19</span>
+              
             </span>
-            <strong>第 15 讲：数据增强的物理合法性：为什么 Mixup、随机缩放与亮度抖动在雷达上是毒药？</strong>
+            <strong class="lang-en">Lecture 14: SNR and the Bayes Error Floor: Why Hard Labels at Very Low SNR Force Networks to Memorize Noise</strong>
+            <strong class="lang-zh">第 14 讲：信噪比与贝叶斯错误率下界：为什么强喂极低 SNR 硬标签是在逼网络记噪声？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            💡 增强须保复基带流形自洽；禁dB域Mixup、对比度缩放与Resize，改用I/Q旋相与相干注入。
+            
+            <span class="lang-en">Ultra-low-SNR samples inside the noise-floor core are statistically inseparable; forcing hard label 1 drives kernels to memorize orthogonal noise and degrades mid/high-SNR detection via mismatch.</span>
+            <span class="lang-zh">极低SNR样本落入噪底核统计不可分，硬标1逼核记忆正交噪声并失配反噬中高SNR目标。</span>
+            
           </div>
           
         </div>
         <div class="links">
           
-          <a href="L15/pc.html">💻 电脑版</a>
-          <a class="m" href="L15/mobile.html">📱 手机版</a>
+          <a href="L14/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L14/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
+          
+        </div>
+      </div>
+      
+      <div class="lec-row pub">
+        <div style="flex:1;min-width:260px;">
+          <div>
+            <span class="badge pub">
+              
+              <span class="lang-en">Published · 2026-12-20</span><span class="lang-zh">已发布 · 2026-12-20</span>
+              
+            </span>
+            <strong class="lang-en">Lecture 15: Physical Validity of Data Augmentation: Why Mixup, Random Scaling, and Brightness Jitter Poison Radar Training</strong>
+            <strong class="lang-zh">第 15 讲：数据增强的物理合法性：为什么 Mixup、随机缩放与亮度抖动在雷达上是毒药？</strong>
+          </div>
+          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
+            
+            <span class="lang-en">Augmentation must preserve complex-baseband manifold consistency; ban dB-domain Mixup, contrast scaling, and Resize in favor of I/Q phase rotation and coherent injection.</span>
+            <span class="lang-zh">增强须保复基带流形自洽；禁dB域Mixup、对比度缩放与Resize，改用I/Q旋相与相干注入。</span>
+            
+          </div>
+          
+        </div>
+        <div class="links">
+          
+          <a href="L15/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+          <a class="m" href="L15/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           
         </div>
       </div>
@@ -629,20 +746,26 @@
     
     <section class="mod-block">
       <div class="mod-head">
-        <h2>模块三：深层信号传播：方差守恒、归一化陷阱与雅可比动力学</h2>
-        <p>用前向二阶矩与反向雅可比奇异值谱解释初始化、归一化、残差直通与低秩瓶颈</p>
+        <h2><span class="lang-en">Module 3: Deep Signal Propagation: Variance Conservation, Normalization Traps, and Jacobian Dynamics</span><span class="lang-zh">模块三：深层信号传播：方差守恒、归一化陷阱与雅可比动力学</span></h2>
+        <p><span class="lang-en">Explain initialization, normalization, residual skip paths, and low-rank bottlenecks through forward second moments and backward Jacobian singular value spectra</span><span class="lang-zh">用前向二阶矩与反向雅可比奇异值谱解释初始化、归一化、残差直通与低秩瓶颈</span></p>
       </div>
       
       <div class="lec-row pending">
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 16 讲：Xavier 与 Kaiming 初始化的第一性推导：无归一化深网如何在第 1 步暴毙？</strong>
+            <strong class="lang-en">Lecture 16: First-Principles Derivation of Xavier and Kaiming Initialization: Why Unnormalized Deep Networks Die at Step 1</strong>
+            <strong class="lang-zh">第 16 讲：Xavier 与 Kaiming 初始化的第一性推导：无归一化深网如何在第 1 步暴毙？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：自定义复数卷积层随手用 N(0, 0.01) 初始化，叠到 20 层后末层输出全为 0，梯度彻底断流。
+            
+            <span class="lang-en">Initializing a custom 20-layer complex ConvNet with N(0, 0.01) drives final-layer outputs straight to zero and completely cuts off gradients.</span>
+            <span class="lang-zh">引子：自定义复数卷积层随手用 N(0, 0.01) 初始化，叠到 20 层后末层输出全为 0，梯度彻底断流。</span>
+            
           </div>
           
         </div>
@@ -655,12 +778,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 17 讲：激活函数的谐波与死区代价：ReLU 死亡与逐点非线性制造的“互调假目标”</strong>
+            <strong class="lang-en">Lecture 17: Harmonics and Dead-Zone Costs of Activations: Dying ReLUs and Intermodulation False Targets from Pointwise Nonlinearities</strong>
+            <strong class="lang-zh">第 17 讲：激活函数的谐波与死区代价：ReLU 死亡与逐点非线性制造的“互调假目标”</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：复基带时频信号直接逐点过 ReLU/GELU，频谱上凭空冒出一串等间距假多普勒峰值。
+            
+            <span class="lang-en">Applying ReLU or GELU pointwise to complex baseband time-frequency signals spawns a comb of evenly spaced phantom Doppler peaks.</span>
+            <span class="lang-zh">引子：复基带时频信号直接逐点过 ReLU/GELU，频谱上凭空冒出一串等间距假多普勒峰值。</span>
+            
           </div>
           
         </div>
@@ -673,12 +802,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 18 讲：BatchNorm 的双重人格：为什么训练 Loss 狂降，一调 model.eval() 指标腰斩？</strong>
+            <strong class="lang-en">Lecture 18: The Split Personality of BatchNorm: Why Training Loss Plummets Yet model.eval() Cuts Metrics in Half</strong>
+            <strong class="lang-zh">第 18 讲：BatchNorm 的双重人格：为什么训练 Loss 狂降，一调 model.eval() 指标腰斩？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：训练态准确率 96%，切 eval() 跌到 52%；BatchSize 降到 2 时连训练本身都剧烈震荡。
+            
+            <span class="lang-en">Training accuracy hits 96%, switching to eval() drops it to 52%, and lowering batch size to 2 makes training oscillate wildly.</span>
+            <span class="lang-zh">引子：训练态准确率 96%，切 eval() 跌到 52%；BatchSize 降到 2 时连训练本身都剧烈震荡。</span>
+            
           </div>
           
         </div>
@@ -691,12 +826,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 19 讲：LayerNorm / InstanceNorm 的“幅度自毁”：稳住梯度的同时擦掉了什么不变量？</strong>
+            <strong class="lang-en">Lecture 19: Amplitude Self-Destruction in LayerNorm and InstanceNorm: Which Invariant Gets Erased While Stabilizing Gradients?</strong>
+            <strong class="lang-zh">第 19 讲：LayerNorm / InstanceNorm 的“幅度自毁”：稳住梯度的同时擦掉了什么不变量？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：把骨干网 BN 全换成逐样本 InstanceNorm，纯热噪声空帧和含弱目标帧输出特征几乎无法区分。
+            
+            <span class="lang-en">Replacing every BN in the backbone with per-sample InstanceNorm makes pure thermal-noise empty frames almost indistinguishable from frames holding weak targets.</span>
+            <span class="lang-zh">引子：把骨干网 BN 全换成逐样本 InstanceNorm，纯热噪声空帧和含弱目标帧输出特征几乎无法区分。</span>
+            
           </div>
           
         </div>
@@ -709,12 +850,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 20 讲：残差连接的真实面目：指数级浅层路径集成与无缩放累加的方差膨胀</strong>
+            <strong class="lang-en">Lecture 20: The True Nature of Residual Connections: Exponential Shallow-Path Ensembles and Unscaled Variance Growth</strong>
+            <strong class="lang-zh">第 20 讲：残差连接的真实面目：指数级浅层路径集成与无缩放累加的方差膨胀</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：深层网络不加残差训不动，加了残差却不做分支零初始化或 1/sqrt(L) 缩放，深层照样初期数值爆炸。
+            
+            <span class="lang-en">Very deep networks refuse to train without skip connections, yet adding unscaled residuals without zero-init or 1/sqrt(L) scaling still causes early numerical blow-up.</span>
+            <span class="lang-zh">引子：深层网络不加残差训不动，加了残差却不做分支零初始化或 1/sqrt(L) 缩放，深层照样初期数值爆炸。</span>
+            
           </div>
           
         </div>
@@ -727,12 +874,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 21 讲：Pre-LN vs Post-LN 的梯度生死劫：挪一下归一化位置为何能省掉漫长 Warmup？</strong>
+            <strong class="lang-en">Lecture 21: Pre-LN vs Post-LN Gradient Survival: Why Moving Normalization Removes the Need for Long Warmup</strong>
+            <strong class="lang-zh">第 21 讲：Pre-LN vs Post-LN 的梯度生死劫：挪一下归一化位置为何能省掉漫长 Warmup？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：自建注意力模块用 Post-LN，不加 Warmup 第一轮就崩；改成 Pre-LN 立刻稳定收敛。
+            
+            <span class="lang-en">A custom Post-LN attention block diverges in epoch 1 without warmup, whereas switching to Pre-LN converges smoothly right away.</span>
+            <span class="lang-zh">引子：自建注意力模块用 Post-LN，不加 Warmup 第一轮就崩；改成 Pre-LN 立刻稳定收敛。</span>
+            
           </div>
           
         </div>
@@ -745,12 +898,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 22 讲：雅可比奇异值谱与动态等距：为什么“均值 0 方差 1”的网络底层依然没有梯度？</strong>
+            <strong class="lang-en">Lecture 22: Jacobian Singular Value Spectra and Dynamical Isometry: Why Zero-Mean Unit-Variance Networks Still Lose Bottom-Layer Gradients</strong>
+            <strong class="lang-zh">第 22 讲：雅可比奇异值谱与动态等距：为什么“均值 0 方差 1”的网络底层依然没有梯度？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：逐层打印激活均值 0、方差 1 完美达标，40 层网络前几层的参数梯度依然比末层小四个数量级。
+            
+            <span class="lang-en">Every layer logs perfect mean 0 and variance 1 activations, yet gradients in early layers of a 40-layer network remain four orders of magnitude smaller than the final layer.</span>
+            <span class="lang-zh">引子：逐层打印激活均值 0、方差 1 完美达标，40 层网络前几层的参数梯度依然比末层小四个数量级。</span>
+            
           </div>
           
         </div>
@@ -763,164 +922,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 23 讲：线性瓶颈层的低秩截断灾难：前端 1x1 降维在什么时候等同于“精准滤除目标”？</strong>
+            <strong class="lang-en">Lecture 23: Low-Rank Truncation in Linear Bottlenecks: When Front-End 1x1 Compression Acts as a Target-Deleting Filter</strong>
+            <strong class="lang-zh">第 23 讲：线性瓶颈层的低秩截断灾难：前端 1x1 降维在什么时候等同于“精准滤除目标”？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：为了降算力在网络前端加了个 64 -> 8 -> 64 通道瓶颈，强目标无损，12 dB 弱目标全灭。
-          </div>
-          
-        </div>
-        <div class="links">
-          
-        </div>
-      </div>
-      
-    </section>
-    
-    <section class="mod-block">
-      <div class="mod-head">
-        <h2>模块四：损失地形与优化几何：似然假设、曲率病态与随机动力学</h2>
-        <p>打通最大似然对偶、海森条件数峡谷、AdamW 解耦与极低虚警尾部秩统计错位</p>
-      </div>
-      
-      <div class="lec-row pending">
-        <div style="flex:1;min-width:260px;">
-          <div>
-            <span class="badge ">
-              待连载
-            </span>
-            <strong>第 24 讲：损失函数的隐藏军令状：写下 MSE 或 L1 时，你在对物理噪声做什么分布假设？</strong>
-          </div>
-          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：用 MSE 训练雷达杂波背景估计自编码器，结果为了迁就几个强散射峰把整片底噪基线抬高。
-          </div>
-          
-        </div>
-        <div class="links">
-          
-        </div>
-      </div>
-      
-      <div class="lec-row pending">
-        <div style="flex:1;min-width:260px;">
-          <div>
-            <span class="badge ">
-              待连载
-            </span>
-            <strong>第 25 讲：海森矩阵条件数与狭长峡谷：为什么梯度下降总在山谷两侧疯狂“之字撞墙”？</strong>
-          </div>
-          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：学习率调大一点就发散震荡，调小一点不震荡了，训练十万步 Loss 却像焊死一样不降。
-          </div>
-          
-        </div>
-        <div class="links">
-          
-        </div>
-      </div>
-      
-      <div class="lec-row pending">
-        <div style="flex:1;min-width:260px;">
-          <div>
-            <span class="badge ">
-              待连载
-            </span>
-            <strong>第 26 讲：动量与 Adam 的预条件几何：对角自适应学习率是怎么在强脉冲样本后失灵的？</strong>
-          </div>
-          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：Adam 前期收敛飞快，但每逢扫过几个极端强杂波 Batch，后面几百步模型就像冻住一样不更新。
-          </div>
-          
-        </div>
-        <div class="links">
-          
-        </div>
-      </div>
-      
-      <div class="lec-row pending">
-        <div style="flex:1;min-width:260px;">
-          <div>
-            <span class="badge ">
-              待连载
-            </span>
-            <strong>第 27 讲：L2 正则根本不等于 Weight Decay：为什么给普通 Adam 加 L2 专杀稀疏弱目标核？</strong>
-          </div>
-          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：在普通 Adam 里开 weight_decay 越训越差，换 AdamW 解耦后弱目标检出率立刻回升。
-          </div>
-          
-        </div>
-        <div class="links">
-          
-        </div>
-      </div>
-      
-      <div class="lec-row pending">
-        <div style="flex:1;min-width:260px;">
-          <div>
-            <span class="badge ">
-              待连载
-            </span>
-            <strong>第 28 讲：百万比一类别失衡下的梯度霸权：正类重加权与 Focal Loss 如何扭曲后验概率？</strong>
-          </div>
-          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：RD 图正负比 1:10^5，不加权全猜 0；加了大权重或 Focal Loss 能检出了，但输出概率全挤在 0.5 附近。
-          </div>
-          
-        </div>
-        <div class="links">
-          
-        </div>
-      </div>
-      
-      <div class="lec-row pending">
-        <div style="flex:1;min-width:260px;">
-          <div>
-            <span class="badge ">
-              待连载
-            </span>
-            <strong>第 29 讲：Batch Size 与学习率的随机微分方程：为什么盲目拉大 Batch 会掉进泛化脆弱的尖锐坑？</strong>
-          </div>
-          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：多卡把 BatchSize 扩 16 倍，训练 Loss 创历史新低，一换新海况测试集漏检率反涨 4 个点。
-          </div>
-          
-        </div>
-        <div class="links">
-          
-        </div>
-      </div>
-      
-      <div class="lec-row pending">
-        <div style="flex:1;min-width:260px;">
-          <div>
-            <span class="badge ">
-              待连载
-            </span>
-            <strong>第 30 讲：梯度裁剪的几何分岔：为什么按值截断 clip_value 会把参数推向错误方向？</strong>
-          </div>
-          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：加了按元素值梯度截断防爆炸后，模型不再出 NaN，却收敛到一个偏置极大的荒谬解。
-          </div>
-          
-        </div>
-        <div class="links">
-          
-        </div>
-      </div>
-      
-      <div class="lec-row pending">
-        <div style="flex:1;min-width:260px;">
-          <div>
-            <span class="badge ">
-              待连载
-            </span>
-            <strong>第 31 讲：全局代理损失与极低虚警尾部指标的背离：为什么验证 Loss 越降，真实 P_d 反而倒退？</strong>
-          </div>
-          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：按最低验证 BCE Loss 挑出的权重，测 P_d @ P_fa=10^-6 竟然输给早 20 轮的模型。
+            
+            <span class="lang-en">Inserting a 64 -> 8 -> 64 channel bottleneck near the input to save FLOPs leaves strong targets intact while wiping out 12 dB weak targets.</span>
+            <span class="lang-zh">引子：为了降算力在网络前端加了个 64 -> 8 -> 64 通道瓶颈，强目标无损，12 dB 弱目标全灭。</span>
+            
           </div>
           
         </div>
@@ -933,20 +946,26 @@
     
     <section class="mod-block">
       <div class="mod-head">
-        <h2>模块五：架构归纳偏置与频谱视角：采样定理、频谱偏差与空间几何</h2>
-        <p>用傅里叶频谱与奈奎斯特采样统一重塑 CNN/ViT/FPN，直面点目标高频信号保真难题</p>
+        <h2><span class="lang-en">Module 4: Loss Landscapes and Optimization Geometry: Likelihood Assumptions, Curvature Ill-Conditioning, and Stochastic Dynamics</span><span class="lang-zh">模块四：损失地形与优化几何：似然假设、曲率病态与随机动力学</span></h2>
+        <p><span class="lang-en">Connect maximum-likelihood duality, Hessian condition-number ravines, decoupled AdamW weight decay, and extreme low-false-alarm tail-rank misalignment</span><span class="lang-zh">打通最大似然对偶、海森条件数峡谷、AdamW 解耦与极低虚警尾部秩统计错位</span></p>
       </div>
       
       <div class="lec-row pending">
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 32 讲：神经网络的频谱偏差（Spectral Bias）：为什么网络天生“先学大片杂波，最后才理睬点目标”？</strong>
+            <strong class="lang-en">Lecture 24: The Hidden Statistical Contract of Loss Functions: What Noise Distribution Do MSE and L1 Assume?</strong>
+            <strong class="lang-zh">第 24 讲：损失函数的隐藏军令状：写下 MSE 或 L1 时，隐含了对物理噪声的什么分布假设？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：训练前 30 轮网络完美拟合了海杂波慢变大轮廓，对单像素点目标却像瞎了一样毫无反应。
+            
+            <span class="lang-en">Training a radar clutter-background autoencoder with MSE pulls the entire estimated noise floor upward just to accommodate a few strong scatterer spikes.</span>
+            <span class="lang-zh">引子：用 MSE 训练雷达杂波背景估计自编码器，结果为了迁就几个强散射峰把整片底噪基线抬高。</span>
+            
           </div>
           
         </div>
@@ -959,12 +978,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 33 讲：步长卷积与池化的奈奎斯特背叛：stride=2 如何让点目标随 1 像素平移忽隐忽现？</strong>
+            <strong class="lang-en">Lecture 25: Hessian Condition Number and Narrow Ravines: Why Gradient Descent Zig-Zags Across Valley Walls</strong>
+            <strong class="lang-zh">第 25 讲：海森矩阵条件数与狭长峡谷：为什么梯度下降总在山谷两侧疯狂“之字撞墙”？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：把同一个目标在距离维仅右移 1 个采样点，网络预测置信度就从 0.93 暴跌到 0.15。
+            
+            <span class="lang-en">Nudging the learning rate up causes divergence; lowering it stops oscillations, yet 100k steps barely budge the loss.</span>
+            <span class="lang-zh">引子：学习率调大一点就发散震荡，调小一点不震荡了，训练十万步 Loss 却像焊死一样不降。</span>
+            
           </div>
           
         </div>
@@ -977,12 +1002,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 34 讲：理论感受野 vs 有效感受野（ERF）：为什么算出来够宽的卷积网看不见外围参考单元？</strong>
+            <strong class="lang-en">Lecture 26: Preconditioning Geometry of Momentum and Adam: How Diagonal Adaptive Rates Stall After Strong Impulse Samples</strong>
+            <strong class="lang-zh">第 26 讲：动量与 Adam 的预条件几何：对角自适应学习率是怎么在强脉冲样本后失灵的？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：堆了 20 层 3x3 卷积理论感受野达 41，却连距离目标 8 个单元外的杂波背景均值都估不准。
+            
+            <span class="lang-en">Adam converges rapidly at first, then stalls for hundreds of iterations right after scanning a few extreme clutter batches.</span>
+            <span class="lang-zh">引子：Adam 前期收敛飞快，但每逢扫过几个极端强杂波 Batch，后面几百步模型就像冻住一样不更新。</span>
+            
           </div>
           
         </div>
@@ -995,12 +1026,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 35 讲：零填充（Zero-Padding）的边界伪影与隐式坐标泄漏：全卷积网如何制造边缘虚警墙？</strong>
+            <strong class="lang-en">Lecture 27: L2 Regularization Is Not Weight Decay: Why Coupled L2 in Standard Adam Kills Sparse Weak-Target Kernels</strong>
+            <strong class="lang-zh">第 27 讲：L2 正则根本不等于 Weight Decay：为什么给普通 Adam 加 L2 专杀稀疏弱目标核？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：纯全卷积网络在距离分段切片（Patch）拼接处总是框出一整排固定虚警或漏检。
+            
+            <span class="lang-en">Enabling weight_decay in standard Adam hurts accuracy progressively, whereas switching to decoupled AdamW immediately restores weak-target detection.</span>
+            <span class="lang-zh">引子：在普通 Adam 里开 weight_decay 越训越差，换 AdamW 解耦后弱目标检出率立刻回升。</span>
+            
           </div>
           
         </div>
@@ -1013,12 +1050,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 36 讲：自注意力的秩坍缩与 Patch 稀释：为什么直接把 RD 图喂给 ViT 会抹平弱目标？</strong>
+            <strong class="lang-en">Lecture 28: Gradient Dominance Under Million-to-One Class Imbalance: How Positive Reweighting and Focal Loss Distort Posteriors</strong>
+            <strong class="lang-zh">第 28 讲：百万比一类别失衡下的梯度霸权：正类重加权与 Focal Loss 如何扭曲后验概率？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：把雷达图按 16x16 切 Patch 进 Transformer，几层后所有 Token 趋同，弱目标彻底消失。
+            
+            <span class="lang-en">At a 1:10^5 positive-to-negative ratio on RD maps, unweighted loss predicts all zeros; heavy weighting or Focal Loss enables detection but clusters probabilities near 0.5.</span>
+            <span class="lang-zh">引子：RD 图正负比 1:10^5，不加权全猜 0；加了大权重或 Focal Loss 能检出了，但输出概率全挤在 0.5 附近。</span>
+            
           </div>
           
         </div>
@@ -1031,12 +1074,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 37 讲：上采样与转置卷积的棋盘格幽灵：热力图上的周期暗纹是如何毁掉亚像素测距的？</strong>
+            <strong class="lang-en">Lecture 29: Stochastic Differential Equations of Batch Size and Learning Rate: Why Blindly Scaling Batch Size Lands in Sharp Minima</strong>
+            <strong class="lang-zh">第 29 讲：Batch Size 与学习率的随机微分方程：为什么盲目拉大 Batch 会掉进泛化脆弱的尖锐坑？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：用转置卷积解码输出目标概率热力图，质心插值解算出的距离误差呈现诡异的半分辨单元周期摆动。
+            
+            <span class="lang-en">Scaling batch size 16x across GPUs hits a record-low training loss, yet missed detections jump 4 percentage points on a new sea-state test set.</span>
+            <span class="lang-zh">引子：多卡把 BatchSize 扩 16 倍，训练 Loss 创历史新低，一换新海况测试集漏检率反涨 4 个点。</span>
+            
           </div>
           
         </div>
@@ -1049,12 +1098,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 38 讲：多尺度特征金字塔（FPN）的路由错位：给尺寸恒定的点目标硬套大目标分支会怎样？</strong>
+            <strong class="lang-en">Lecture 30: Geometric Divergence in Gradient Clipping: Why Value Clipping (clip_value) Steers Parameters in the Wrong Direction</strong>
+            <strong class="lang-zh">第 30 讲：梯度裁剪的几何分岔：为什么按值截断 clip_value 会把参数推向错误方向？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：照搬检测器把点目标同时分配给 P3/P4/P5 多级检测头，深层分支不仅不提召回反而狂出假框。
+            
+            <span class="lang-en">Element-wise gradient clipping stops NaNs from appearing, yet training converges to a heavily biased nonsense solution.</span>
+            <span class="lang-zh">引子：加了按元素值梯度截断防爆炸后，模型不再出 NaN，却收敛到一个偏置极大的荒谬解。</span>
+            
           </div>
           
         </div>
@@ -1067,12 +1122,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 39 讲：经典匹配滤波 vs 数据驱动非线性核：神经网络在什么条件下永远赢不了传统算法？</strong>
+            <strong class="lang-en">Lecture 31: Divergence Between Global Surrogate Loss and Extreme Low-False-Alarm Tails: Why Lower Validation Loss Can Lower True P_d</strong>
+            <strong class="lang-zh">第 31 讲：全局代理损失与极低虚警尾部指标的背离：为什么验证 Loss 越降，真实 P_d 反而倒退？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：在均匀高斯白噪声仿真集上调了三个月深度网络，ROC 曲线始终贴着匹配滤波+CA-CFAR 跑，无法超越。
+            
+            <span class="lang-en">The checkpoint with the lowest validation BCE loss loses in P_d @ P_fa=10^-6 against a checkpoint saved 20 epochs earlier.</span>
+            <span class="lang-zh">引子：按最低验证 BCE Loss 挑出的权重，测 P_d @ P_fa=10^-6 竟然输给早 20 轮的模型。</span>
+            
           </div>
           
         </div>
@@ -1085,20 +1146,26 @@
     
     <section class="mod-block">
       <div class="mod-head">
-        <h2>模块六：泛化边界与科学排障：捷径作弊、概率校准与探针诊断学</h2>
-        <p>建立从捷径识别、CFAR 尺度齐次性到 15 分钟梯度探针定位的可证伪排障流程</p>
+        <h2><span class="lang-en">Module 5: Architectural Inductive Biases and Spectral Perspective: Sampling Theory, Spectral Bias, and Spatial Geometry</span><span class="lang-zh">模块五：架构归纳偏置与频谱视角：采样定理、频谱偏差与空间几何</span></h2>
+        <p><span class="lang-en">Reframe CNNs, ViTs, and FPNs through Fourier spectra and Nyquist sampling while addressing high-frequency fidelity for point targets</span><span class="lang-zh">用傅里叶频谱与奈奎斯特采样统一重塑 CNN/ViT/FPN，直面点目标高频信号保真难题</span></p>
       </div>
       
       <div class="lec-row pending">
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 40 讲：捷径学习（Shortcut Learning）解剖学：模型是怎么靠底噪台阶与波位编号刷出假满分的？</strong>
+            <strong class="lang-en">Lecture 32: Spectral Bias in Neural Networks: Why Networks Naturally Learn Broad Clutter Before Point Targets</strong>
+            <strong class="lang-zh">第 32 讲：神经网络的频谱偏差（Spectral Bias）：为什么网络天生“先学大片杂波，最后才理睬点目标”？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：测试集检出率 99.5%，把测试集正样本里的目标幅度手动抹成 0 只留背景，模型竟然照样报有目标！
+            
+            <span class="lang-en">In the first 30 epochs, the network fits slowly varying sea-clutter contours accurately while showing virtually zero response to single-pixel point targets.</span>
+            <span class="lang-zh">引子：训练前 30 轮网络完美拟合了海杂波慢变大轮廓，对单像素点目标却像瞎了一样毫无反应。</span>
+            
           </div>
           
         </div>
@@ -1111,12 +1178,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 41 讲：分段线性网络的过度自信症：为什么模型对从未见过的异步干扰打出 0.9999 置信度？</strong>
+            <strong class="lang-en">Lecture 33: Strided Convolutions and Pooling vs Nyquist: How stride=2 Makes Point Targets Flicker Under a 1-Pixel Shift</strong>
+            <strong class="lang-zh">第 33 讲：步长卷积与池化的奈奎斯特背叛：stride=2 如何让点目标随 1 像素平移忽隐忽现？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：实测扫过一道从未见过的通信基站脉冲干扰，形状与目标截然不同，网络却报出全场最高置信度。
+            
+            <span class="lang-en">Shifting the same target by just 1 sample in range drops predicted confidence from 0.93 to 0.15.</span>
+            <span class="lang-zh">引子：把同一个目标在距离维仅右移 1 个采样点，网络预测置信度就从 0.93 暴跌到 0.15。</span>
+            
           </div>
           
         </div>
@@ -1129,12 +1202,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 42 讲：深度网络与恒虚警（CFAR）的婚姻危机：为什么 Softmax 固定门限扛不住杂波功率漂移？</strong>
+            <strong class="lang-en">Lecture 34: Theoretical vs Effective Receptive Field (ERF): Why Wide-Enough ConvNets Still Miss Outer Reference Cells</strong>
+            <strong class="lang-zh">第 34 讲：理论感受野 vs 有效感受野（ERF）：为什么算出来够宽的卷积网看不见外围参考单元？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：晴天标定好 score > 0.75 严格满足 P_fa=10^-6，一遇海况升高或换仰角，虚警率暴涨百倍。
+            
+            <span class="lang-en">Stacking 20 layers of 3x3 convolutions yields a theoretical receptive field of 41, yet the network fails to estimate clutter mean 8 cells away from the target.</span>
+            <span class="lang-zh">引子：堆了 20 层 3x3 卷积理论感受野达 41，却连距离目标 8 个单元外的杂波背景均值都估不准。</span>
+            
           </div>
           
         </div>
@@ -1147,12 +1226,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 43 讲：离线评测满分、上线流式掉点：跨平台流水线里的“静默算子裂痕”</strong>
+            <strong class="lang-en">Lecture 35: Boundary Artifacts and Implicit Coordinate Leakage from Zero-Padding: How FCNs Build Edge False-Alarm Walls</strong>
+            <strong class="lang-zh">第 35 讲：零填充（Zero-Padding）的边界伪影与隐式坐标泄漏：全卷积网如何制造边缘虚警墙？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：同一模型权重和同一段原始回波，Python 离线评测 92%，接入实时流水线后零报错掉到 76%。
+            
+            <span class="lang-en">A fully convolutional network consistently fires fixed strips of false alarms or missed detections along range-patch splice seams.</span>
+            <span class="lang-zh">引子：纯全卷积网络在距离分段切片（Patch）拼接处总是框出一整排固定虚警或漏检。</span>
+            
           </div>
           
         </div>
@@ -1165,12 +1250,18 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 44 讲：拒绝盲目炼丹的“15 分钟梯度探针学”：如何用 2 个样本和三行统计量锁定病灶？</strong>
+            <strong class="lang-en">Lecture 36: Rank Collapse and Patch Dilution in Self-Attention: Why Feeding RD Maps Directly to ViTs Erases Weak Targets</strong>
+            <strong class="lang-zh">第 36 讲：自注意力的秩坍缩与 Patch 稀释：为什么直接把 RD 图喂给 ViT 会抹平弱目标？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：新模型训了一宿不收敛，盲改学习率和网络结构烧掉两周，最后发现是极坐标弧度写成了角度。
+            
+            <span class="lang-en">Slicing radar maps into 16x16 patches for a Transformer causes tokens to converge after a few layers and wipes out weak targets.</span>
+            <span class="lang-zh">引子：把雷达图按 16x16 切 Patch 进 Transformer，几层后所有 Token 趋同，弱目标彻底消失。</span>
+            
           </div>
           
         </div>
@@ -1183,12 +1274,218 @@
         <div style="flex:1;min-width:260px;">
           <div>
             <span class="badge ">
-              待连载
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
             </span>
-            <strong>第 45 讲：第一性原理诊断总纲：当“视觉 SOTA 技巧”失灵时，老司机的五维白板推演树</strong>
+            <strong class="lang-en">Lecture 37: Checkerboard Artifacts in Upsampling and Transposed Convolutions: How Periodic Heatmap Patterns Corrupt Sub-Pixel Ranging</strong>
+            <strong class="lang-zh">第 37 讲：上采样与转置卷积的棋盘格幽灵：热力图上的周期暗纹是如何毁掉亚像素测距的？</strong>
           </div>
           <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
-            引子：顶会新模块搬过来参数涨三倍、指标降五点，不知该砍模块、换表征还是改损失。
+            
+            <span class="lang-en">Using transposed convolutions to decode target heatmaps introduces a periodic half-cell ripple in centroid-interpolated range errors.</span>
+            <span class="lang-zh">引子：用转置卷积解码输出目标概率热力图，质心插值解算出的距离误差呈现诡异的半分辨单元周期摆动。</span>
+            
+          </div>
+          
+        </div>
+        <div class="links">
+          
+        </div>
+      </div>
+      
+      <div class="lec-row pending">
+        <div style="flex:1;min-width:260px;">
+          <div>
+            <span class="badge ">
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
+            </span>
+            <strong class="lang-en">Lecture 38: Routing Mismatch in Feature Pyramid Networks (FPN): What Happens When Constant-Size Point Targets Enter Large-Object Heads</strong>
+            <strong class="lang-zh">第 38 讲：多尺度特征金字塔（FPN）的路由错位：给尺寸恒定的点目标硬套大目标分支会怎样？</strong>
+          </div>
+          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
+            
+            <span class="lang-en">Assigning point targets across P3/P4/P5 detection heads adds false boxes from deep branches without lifting recall.</span>
+            <span class="lang-zh">引子：照搬检测器把点目标同时分配给 P3/P4/P5 多级检测头，深层分支不仅不提召回反而狂出假框。</span>
+            
+          </div>
+          
+        </div>
+        <div class="links">
+          
+        </div>
+      </div>
+      
+      <div class="lec-row pending">
+        <div style="flex:1;min-width:260px;">
+          <div>
+            <span class="badge ">
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
+            </span>
+            <strong class="lang-en">Lecture 39: Classical Matched Filtering vs Data-Driven Nonlinear Kernels: When Neural Networks Cannot Beat Traditional Algorithms</strong>
+            <strong class="lang-zh">第 39 讲：经典匹配滤波 vs 数据驱动非线性核：神经网络在什么条件下永远赢不了传统算法？</strong>
+          </div>
+          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
+            
+            <span class="lang-en">Three months of deep-network tuning on uniform AWGN radar simulations still yields an ROC curve pinned underneath matched filtering plus CA-CFAR.</span>
+            <span class="lang-zh">引子：在均匀高斯白噪声仿真集上调了三个月深度网络，ROC 曲线始终贴着匹配滤波+CA-CFAR 跑，无法超越。</span>
+            
+          </div>
+          
+        </div>
+        <div class="links">
+          
+        </div>
+      </div>
+      
+    </section>
+    
+    <section class="mod-block">
+      <div class="mod-head">
+        <h2><span class="lang-en">Module 6: Generalization Boundaries and Scientific Debugging: Shortcut Exploitation, Probability Calibration, and Probe Diagnostics</span><span class="lang-zh">模块六：泛化边界与科学排障：捷径作弊、概率校准与探针诊断学</span></h2>
+        <p><span class="lang-en">Build a falsifiable debugging workflow spanning shortcut detection, CFAR scale homogeneity, and 15-minute gradient-probe localization</span><span class="lang-zh">建立从捷径识别、CFAR 尺度齐次性到 15 分钟梯度探针定位的可证伪排障流程</span></p>
+      </div>
+      
+      <div class="lec-row pending">
+        <div style="flex:1;min-width:260px;">
+          <div>
+            <span class="badge ">
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
+            </span>
+            <strong class="lang-en">Lecture 40: Anatomy of Shortcut Learning: How Models Score Fake Perfection from Noise-Floor Steps and Beam Indices</strong>
+            <strong class="lang-zh">第 40 讲：捷径学习（Shortcut Learning）解剖学：模型是怎么靠底噪台阶与波位编号刷出假满分的？</strong>
+          </div>
+          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
+            
+            <span class="lang-en">A detector logs 99.5% test recall, yet zeroing out the target amplitude while keeping its surrounding background still triggers a positive detection.</span>
+            <span class="lang-zh">引子：测试集检出率 99.5%，把测试集正样本里的目标幅度手动抹成 0 只留背景，模型竟然照样报有目标！</span>
+            
+          </div>
+          
+        </div>
+        <div class="links">
+          
+        </div>
+      </div>
+      
+      <div class="lec-row pending">
+        <div style="flex:1;min-width:260px;">
+          <div>
+            <span class="badge ">
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
+            </span>
+            <strong class="lang-en">Lecture 41: Overconfidence in Piecewise-Linear Networks: Why Models Assign 0.9999 Confidence to Unseen Asynchronous Interference</strong>
+            <strong class="lang-zh">第 41 讲：分段线性网络的过度自信症：为什么模型对从未见过的异步干扰打出 0.9999 置信度？</strong>
+          </div>
+          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
+            
+            <span class="lang-en">An unseen telecom base-station pulse jammer with nothing resembling target shape triggers the highest confidence score on the entire screen.</span>
+            <span class="lang-zh">引子：实测扫过一道从未见过的通信基站脉冲干扰，形状与目标截然不同，网络却报出全场最高置信度。</span>
+            
+          </div>
+          
+        </div>
+        <div class="links">
+          
+        </div>
+      </div>
+      
+      <div class="lec-row pending">
+        <div style="flex:1;min-width:260px;">
+          <div>
+            <span class="badge ">
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
+            </span>
+            <strong class="lang-en">Lecture 42: The Marriage Crisis of Deep Networks and CFAR: Why Fixed Softmax Thresholds Fail Under Clutter Power Drift</strong>
+            <strong class="lang-zh">第 42 讲：深度网络与恒虚警（CFAR）的婚姻危机：为什么 Softmax 固定门限扛不住杂波功率漂移？</strong>
+          </div>
+          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
+            
+            <span class="lang-en">A threshold score > 0.75 calibrated to P_fa=10^-6 in calm weather spikes false alarms 100x when sea state rises or elevation angle changes.</span>
+            <span class="lang-zh">引子：晴天标定好 score > 0.75 严格满足 P_fa=10^-6，一遇海况升高或换仰角，虚警率暴涨百倍。</span>
+            
+          </div>
+          
+        </div>
+        <div class="links">
+          
+        </div>
+      </div>
+      
+      <div class="lec-row pending">
+        <div style="flex:1;min-width:260px;">
+          <div>
+            <span class="badge ">
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
+            </span>
+            <strong class="lang-en">Lecture 43: Perfect Offline Evaluation, Degraded Live Streaming: Silent Operator Cracks Across Deployment Pipelines</strong>
+            <strong class="lang-zh">第 43 讲：离线评测满分、上线流式掉点：跨平台流水线里的“静默算子裂痕”</strong>
+          </div>
+          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
+            
+            <span class="lang-en">Using identical weights and raw echoes, offline Python evaluation scores 92%, while the live streaming pipeline drops silently to 76% with zero errors thrown.</span>
+            <span class="lang-zh">引子：同一模型权重和同一段原始回波，Python 离线评测 92%，接入实时流水线后零报错掉到 76%。</span>
+            
+          </div>
+          
+        </div>
+        <div class="links">
+          
+        </div>
+      </div>
+      
+      <div class="lec-row pending">
+        <div style="flex:1;min-width:260px;">
+          <div>
+            <span class="badge ">
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
+            </span>
+            <strong class="lang-en">Lecture 44: 15-Minute Gradient-Probe Diagnostics Instead of Blind Tuning: Isolating Bugs with 2 Samples and 3 Statistics</strong>
+            <strong class="lang-zh">第 44 讲：拒绝盲目炼丹的“15 分钟梯度探针学”：如何用 2 个样本和三行统计量锁定病灶？</strong>
+          </div>
+          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
+            
+            <span class="lang-en">Overnight runs fail to converge, burning two weeks on learning-rate and architecture tweaks before discovering polar radians were passed as degrees.</span>
+            <span class="lang-zh">引子：新模型训了一宿不收敛，盲改学习率和网络结构烧掉两周，最后发现是极坐标弧度写成了角度。</span>
+            
+          </div>
+          
+        </div>
+        <div class="links">
+          
+        </div>
+      </div>
+      
+      <div class="lec-row pending">
+        <div style="flex:1;min-width:260px;">
+          <div>
+            <span class="badge ">
+              
+              <span class="lang-en">Upcoming</span><span class="lang-zh">待连载</span>
+              
+            </span>
+            <strong class="lang-en">Lecture 45: First-Principles Diagnostic Synthesis: A Five-Dimensional Engineering Decision Tree When Vision SOTA Fails</strong>
+            <strong class="lang-zh">第 45 讲：第一性原理诊断总纲：当“视觉 SOTA 技巧”失灵时，工程五维白板推演树</strong>
+          </div>
+          <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">
+            
+            <span class="lang-en">Porting a conference-winning module triples parameter count and drops metrics by 5 points, leaving it unclear whether to prune blocks, change representation, or revise the loss.</span>
+            <span class="lang-zh">引子：顶会新模块搬过来参数涨三倍、指标降五点，不知该砍模块、换表征还是改损失。</span>
+            
           </div>
           
         </div>
@@ -1201,11 +1498,14 @@
     
   </main>
   <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -1221,21 +1521,21 @@
       } catch (e) {}
       updateThemeUI(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>L09｜相位的圆环拓扑灾难——为什么直接回归角度或相位总在 ±pi 处崩溃？ - 深度学习第一性原理与底层机理微课</title>
+  <title>L09 | The Circle-Topology Trap for Phase: Why Direct Angle or Phase Regression Collapses at ±pi - Deep Learning First-Principles & Mechanics Lab</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
     })();
@@ -231,50 +236,63 @@
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div>
-        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块二：物理世界与张量表征——电磁信号统计、复数相位与流形错配</div>
-        <h1>第 9 讲：相位的圆环拓扑灾难——为什么直接回归角度或相位总在 ±pi 处崩溃？</h1>
+        <div class="kicker">
+          <span class="lang-en">Deep Learning First-Principles & Mechanics Lab · Module 2: Physical World and Tensor Representation (Electromagnetic Signal Statistics, Complex Phase, and Manifold Mismatch)</span>
+          <span class="lang-zh">深度学习第一性原理与底层机理微课 · 模块二：物理世界与张量表征（电磁信号统计、复数相位与流形错配）</span>
+        </div>
+        <h1 class="lang-en">Lecture 9: The Circle-Topology Trap for Phase: Why Direct Angle or Phase Regression Collapses at ±pi</h1>
+        <h1 class="lang-zh">第 9 讲：相位的圆环拓扑灾难：为什么直接回归角度或相位总在 ±pi 处崩溃？</h1>
         <div style="font-size:13.5px;color:#e0e7ff;">
-          第 9 / 45 讲 · 发布日期 2026-12-15 · 约 12 分钟（7250 字）
+          <span class="lang-en">Lecture 9 / 45 · Published 2026-12-15 · ~12 min</span>
+          <span class="lang-zh">第 9 / 45 讲 · 发布日期 2026-12-15 · 约 12 分钟（7204 字）</span>
         </div>
       </div>
       <div class="nav-pills">
-        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
-        <a class="pill" href="../index.html">🏫 课程总首页</a>
-        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
-        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
-        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a class="pill" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+        <a class="pill" href="../index.html"><span class="lang-en">Course Hub</span><span class="lang-zh">课程总首页</span></a>
+        <a class="pill" href="../syllabus.html"><span class="lang-en">Syllabus</span><span class="lang-zh">45讲大纲</span></a>
+        <a class="pill" href="../supplements.html"><span class="lang-en">Supplements</span><span class="lang-zh">补充子刊</span></a>
+        <button class="pill" type="button" id="langBtn" onclick="toggleLang()" style="font-family:inherit;">中文</button>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme" style="font-family:inherit;">Dark</button>
       </div>
     </div>
   </header>
 
   <main class="layout">
     <aside class="sidebar">
-      <h3>本讲六大板块</h3>
+      <h3><span class="lang-en">Lecture Sections</span><span class="lang-zh">本讲六大板块</span></h3>
       
-      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      <a class="toc-item" href="#sec-1"><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></a>
       
-      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      <a class="toc-item" href="#sec-2"><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></a>
       
-      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      <a class="toc-item" href="#sec-3"><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></a>
       
-      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      <a class="toc-item" href="#sec-4"><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></a>
       
-      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      <a class="toc-item" href="#sec-5"><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></a>
       
-      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      <a class="toc-item" href="#sec-6"><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></a>
       
 
       <div class="meta-card">
-        <div><strong>一句话带走</strong></div>
-        <p style="margin:6px 0 10px;">相位属圆环流形S^1，实标量MSE在±π割线引发反向梯度与向零坍缩，须投单位圆用余弦弦损失。</p>
-        <div><strong>前置依赖讲次</strong></div>
-        <p style="margin:4px 0 0;">第 8 讲</p>
+        <div><strong><span class="lang-en">Key Takeaway</span><span class="lang-zh">核心结论</span></strong></div>
+        <p class="lang-en" style="margin:6px 0 10px;">Phase lives on S^1; scalar MSE at the ±pi branch cut reverses gradients and collapses predictions toward zero, requiring unit-circle embedding with chord/cosine loss.</p>
+        <p class="lang-zh" style="margin:6px 0 10px;">相位属圆环流形S^1，实标量MSE在±π割线引发反向梯度与向零坍缩，须投单位圆用余弦弦损失。</p>
+        <div><strong><span class="lang-en">Prerequisites</span><span class="lang-zh">前置依赖讲次</span></strong></div>
+        <p style="margin:4px 0 0;">
+          
+          <span class="lang-en">Lectures 8</span><span class="lang-zh">第 8 讲</span>
+          
+        </p>
         
       </div>
     </aside>
@@ -282,22 +300,47 @@
     <div>
       
       <section id="sec-1" class="section-card ">
-        <h2>【上期回扣 · 30 秒揭秘】</h2>
-        <div class="section-body"><p>模型输出真实边界角 <span class="math-inline">$\hat{\phi} = +\pi$</span> 时，负侧 <span class="math-inline">$-0.9\pi$</span> 样本因跨越 <span class="math-inline">$\pm\pi$</span> 割线被错算成 <span class="math-inline">$1.9\pi$</span> 巨额误差，期望 <code>MSE</code> 高达 <span class="math-inline">$\frac{(0.1\pi)^2 + (1.9\pi)^2}{2} = \mathbf{1.81\pi^2}$</span>！而欧氏平方损失的唯一极小值点是算术期望 <span class="math-inline">$\hat{\phi}^* = \frac{+0.9\pi - 0.9\pi}{2} = \mathbf{0\text{ rad}}$</span>，期望 <code>MSE</code> 降至 <span class="math-inline">$\mathbf{0.81\pi^2}$</span>，足足小了 <span class="math-inline">$1.00\pi^2$</span>！用实直线 <span class="math-inline">$\mathbb{R}^1$</span> 的欧氏距离回归圆环流形 <span class="math-inline">$S^1$</span> 的相位，竟把正后方 <span class="math-inline">$180^\circ$</span> 目标硬拉向正前方 <span class="math-inline">$0^\circ$</span>，这正是本讲要清算的圆环拓扑灾难。</p></div>
+        <h2><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></h2>
+        <div class="section-body lang-en"><p>When the model predicts the true boundary angle <span class="math-inline">$\hat{\phi} = +\pi$</span>, the <span class="math-inline">$-0.9\pi$</span> sample crosses the <span class="math-inline">$\pm\pi$</span> branch cut and incurs an erroneous Euclidean error of <span class="math-inline">$1.9\pi$</span>, raising expected <code>MSE</code> to <span class="math-inline">$\frac{(0.1\pi)^2 + (1.9\pi)^2}{2} = \mathbf{1.81\pi^2}$</span>. The unique minimizer of Euclidean squared loss is the arithmetic mean <span class="math-inline">$\hat{\phi}^* = \frac{+0.9\pi - 0.9\pi}{2} = \mathbf{0\text{ rad}}$</span>, where expected <code>MSE</code> falls to <span class="math-inline">$\mathbf{0.81\pi^2}$</span> (<span class="math-inline">$1.00\pi^2$</span> lower). Using Euclidean distance on <span class="math-inline">$\mathbb{R}^1$</span> to regress phase on <span class="math-inline">$S^1$</span> pulls a rear <span class="math-inline">$180^\circ$</span> target straight to <span class="math-inline">$0^\circ$</span> in front.</p></div>
+        <div class="section-body lang-zh"><p>模型输出真实边界角 <span class="math-inline">$\hat{\phi} = +\pi$</span> 时，负侧 <span class="math-inline">$-0.9\pi$</span> 样本因跨越 <span class="math-inline">$\pm\pi$</span> 割线被错算成 <span class="math-inline">$1.9\pi$</span> 巨额误差，期望 <code>MSE</code> 高达 <span class="math-inline">$\frac{(0.1\pi)^2 + (1.9\pi)^2}{2} = \mathbf{1.81\pi^2}$</span>。而欧氏平方损失的唯一极小值点是算术期望 <span class="math-inline">$\hat{\phi}^* = \frac{+0.9\pi - 0.9\pi}{2} = \mathbf{0\text{ rad}}$</span>，期望 <code>MSE</code> 降至 <span class="math-inline">$\mathbf{0.81\pi^2}$</span>，足足小了 <span class="math-inline">$1.00\pi^2$</span>。用实直线 <span class="math-inline">$\mathbb{R}^1$</span> 的欧氏距离回归圆环流形 <span class="math-inline">$S^1$</span> 的相位，竟把正后方 <span class="math-inline">$180^\circ$</span> 目标拉向正前方 <span class="math-inline">$0^\circ$</span>，这正是本讲要剖析的圆环拓扑灾难。</p></div>
       </section>
       
       <section id="sec-2" class="section-card ">
-        <h2>【案发现场 · 诡异现象】</h2>
-        <div class="section-body"><p>在阵列波达角（<code>DOA</code>）阵元相位差回归、干涉合成孔径（<code>InSAR</code>）相位恢复或脉冲多普勒模糊速度估计中，最顺手的写法是在网络末端接单通道实标量头（或 <code>tanh</code> 乘 <span class="math-inline">$\pi$</span>），直接对主值标签 <span class="math-inline">$\phi \in [-\pi, \pi)$</span> 最小化 <code>MSE</code> 或 <code>SmoothL1</code>。训练后模型在法线 <span class="math-inline">$0^\circ$</span> 附近误差低至 <span class="math-inline">$1^\circ$</span>；可一旦目标靠近 <span class="math-inline">$\pm 180^\circ$</span>（<span class="math-inline">$\pm\pi$</span>）缠绕边界，误差便断崖式暴增，梯度剧烈尖峰震荡，真值-预测散点图在两端齐刷刷向 <span class="math-inline">$0^\circ$</span> 垂落坍缩！不少人怀疑边界样本不足，拼命加采样权重、换 <code>Huber</code> 损失或堆深全连接层，结果只在 <span class="math-inline">$[-\pi, \pi]$</span> 间糊出横跨零度的假均值。<strong>真凶绝非拟合容量不足，而是强迫欧氏直线 <span class="math-inline">$\mathbb{R}^1$</span> 表征圆环流形 <span class="math-inline">$S^1$</span> 时撞上了拓扑同胚死锁。</strong></p></div>
+        <h2><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></h2>
+        <div class="section-body lang-en"><p>In array DOA phase-difference regression, <code>InSAR</code> phase recovery, or ambiguous Doppler velocity estimation, a common setup attaches a scalar output head (or <code>tanh</code> scaled by <span class="math-inline">$\pi$</span>) and minimizes <code>MSE</code> or <code>SmoothL1</code> against wrapped labels <span class="math-inline">$\phi \in [-\pi, \pi)$</span>. Accuracy looks sharp near boresight (<span class="math-inline">$0^\circ$</span>, under <span class="math-inline">$1^\circ$</span> error), yet near the <span class="math-inline">$\pm 180^\circ$</span> (<span class="math-inline">$\pm\pi$</span>) wrap boundary errors spike sharply, gradients oscillate, and prediction-vs-truth scatter plots droop toward <span class="math-inline">$0^\circ$</span> at both ends. Reweighting boundary samples, switching to <code>Huber</code> loss, or deepening dense layers only blurs predictions near zero. <strong>The root cause is a topological obstruction encountered when forcing the Euclidean line <span class="math-inline">$\mathbb{R}^1$</span> to represent the circle manifold <span class="math-inline">$S^1$</span>.</strong></p></div>
+        <div class="section-body lang-zh"><p>在阵列波达角（<code>DOA</code>）阵元相位差回归、干涉合成孔径（<code>InSAR</code>）相位恢复或脉冲多普勒模糊速度估计中，最顺手的写法是在网络末端接单通道实标量头（或 <code>tanh</code> 乘 <span class="math-inline">$\pi$</span>），直接对主值标签 <span class="math-inline">$\phi \in [-\pi, \pi)$</span> 最小化 <code>MSE</code> 或 <code>SmoothL1</code>。训练后模型在法线 <span class="math-inline">$0^\circ$</span> 附近误差低至 <span class="math-inline">$1^\circ$</span>；可一旦目标靠近 <span class="math-inline">$\pm 180^\circ$</span>（<span class="math-inline">$\pm\pi$</span>）缠绕边界，误差便断崖式增加，梯度剧烈尖峰震荡，真值-预测散点图在两端齐刷刷向 <span class="math-inline">$0^\circ$</span> 垂落坍缩。不少人怀疑边界样本不足，拼命加采样权重、换 <code>Huber</code> 损失或堆深全连接层，结果只在 <span class="math-inline">$[-\pi, \pi]$</span> 间糊出横跨零度的假均值。<strong>根源在于强迫欧氏直线 <span class="math-inline">$\mathbb{R}^1$</span> 表征圆环流形 <span class="math-inline">$S^1$</span> 时撞上了拓扑同胚障碍。</strong></p></div>
       </section>
       
       <section id="sec-3" class="section-card ">
-        <h2>【白板拆解 · 第一性原理】</h2>
-        <div class="section-body"><p>物理相位或包裹角度并非实数轴 <span class="math-inline">$\mathbb{R}^1$</span> 上的普通标量，而是定义在商空间 <span class="math-inline">$\mathbb{R}/2\pi\mathbb{Z}$</span> 上的周期等价类，几何上同胚于<strong>一维紧致连通无边流形——单位圆环 <span class="math-inline">$S^1 \subset \mathbb{R}^2$</span></strong>，其中 <span class="math-inline">$-\pi$</span> 与 <span class="math-inline">$+\pi$</span> 是<strong>同一个物理点</strong>。强行用单标量实数与欧氏距离回归相位，会在表征侧与损失侧引发双重崩塌：</p>
+        <h2><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></h2>
+        <div class="section-body lang-en"><p>Physical phase and wrapped angle belong to the quotient space <span class="math-inline">$\mathbb{R}/2\pi\mathbb{Z}$</span>, topologically homeomorphic to the <strong>1D compact connected manifold without boundary (the unit circle <span class="math-inline">$S^1 \subset \mathbb{R}^2$</span>)</strong>, where <span class="math-inline">$-\pi$</span> and <span class="math-inline">$+\pi$</span> identify the <strong>exact same physical point</strong>. Regressing phase with a single real scalar and Euclidean loss fails in both representation and optimization:</p>
+<ol>
+<li>
+<p><strong>Representation obstruction: any continuous scalar head must sweep back across the interval</strong>
+   Let the input follow a continuous phase loop <span class="math-inline">$z(\phi) = A e^{j\phi} \in S^1$</span>, and let the scalar head be a continuous map <span class="math-inline">$g_\theta: S^1 \to \mathbb{R}^1$</span>. By <strong>[Strict Mathematical Theorem] Continuous Image of Compact Connected Space and Intermediate Value Theorem</strong>, <span class="math-inline">$g_\theta(S^1)$</span> is a closed interval <span class="math-inline">$[a, b]$</span> with <span class="math-inline">$g_\theta(z(-\pi)) = g_\theta(z(+\pi))$</span>. The network cannot output <span class="math-inline">$-\pi$</span> on one side and <span class="math-inline">$+\pi$</span> on the other side of the exact same point: if it tracks the identity on <span class="math-inline">$(-\pi+\delta, \pi-\delta)$</span>, it must <strong>continuously sweep backward through all of <span class="math-inline">$(-\pi, \pi)$</span> (passing through <span class="math-inline">$0^\circ$</span>)</strong> inside the tiny arc <span class="math-inline">$[\pi-\delta, \pi+\delta]$</span>. Conversely, inserting <code>atan2(Q, I)</code> after complex layers introduces a non-differentiable <span class="math-inline">$2\pi$</span> jump cliff along the negative real axis.</p>
+</li>
+<li>
+<p><strong>Metric mismatch: Euclidean loss inflates cross-boundary error and reverses gradient direction</strong>
+   The true geodesic distance on <span class="math-inline">$S^1$</span> is the <strong>shortest arc</strong>:
+   <div class="math-block">$$
+d_{S^1}(\hat{\phi}, \phi) = \min_{k \in \mathbb{Z}} |\hat{\phi} - \phi + 2\pi k| \in [0, \pi]
+$$</div>
+   By contrast, Euclidean MSE <span class="math-inline">$\mathcal{L}_{\text{MSE}} = \frac{1}{2}(\hat{\phi} - \phi)^2$</span> on <span class="math-inline">$[-\pi, \pi)$</span> has gradient <span class="math-inline">$\frac{\partial \mathcal{L}_{\text{MSE}}}{\partial \hat{\phi}} = \hat{\phi} - \phi$</span>. When <span class="math-inline">$\phi = -\pi + \delta$</span> and <span class="math-inline">$\hat{\phi} = +\pi - \delta$</span> (<span class="math-inline">$0 &lt; \delta \ll 1$</span>), the true arc separation is just <span class="math-inline">$2\delta$</span> and <span class="math-inline">$\hat{\phi}$</span> should increase by <span class="math-inline">$+2\delta$</span> across <span class="math-inline">$+\pi$</span>. Euclidean gradient instead evaluates to <span class="math-inline">$+2\pi - 2\delta &gt; 0$</span>, inflating magnitude by <span class="math-inline">$\pi/\delta$</span> and <strong>reversing the descent step</strong> <span class="math-inline">$-\eta\frac{\partial \mathcal{L}_{\text{MSE}}}{\partial \hat{\phi}} &lt; 0$</span> away from <span class="math-inline">$\pm\pi$</span> toward <span class="math-inline">$0^\circ$</span>. By <strong>[Strict Mathematical Theorem] Fréchet Mean on Manifolds</strong>, the Euclidean arithmetic expectation under symmetric boundary noise collapses toward the opposite side at <span class="math-inline">$0^\circ$</span>.</p>
+</li>
+<li>
+<p><strong>Topologically consistent solution: 2D unit-circle embedding with chord/cosine loss</strong>
+   By <strong>[Strict Mathematical Theorem] Minimum Euclidean Embedding Dimension for <span class="math-inline">$S^1$</span></strong>, the smallest Euclidean space hosting a smooth self-intersection-free embedding of <span class="math-inline">$S^1$</span> is <strong><span class="math-inline">$\mathbb{R}^2$</span></strong>. Predict a 2D real vector <span class="math-inline">$\mathbf{u} = [u_c, u_s]^T \in \mathbb{R}^2$</span> (or reuse complex outputs <span class="math-inline">$u_c + j u_s$</span> from Lecture 8), normalize smoothly onto the unit circle <span class="math-inline">$\hat{\mathbf{v}} = \frac{\mathbf{u}}{\sqrt{u_c^2 + u_s^2 + \epsilon}} = [\cos\hat{\phi}, \sin\hat{\phi}]^T \in S^1$</span>, and minimize the <strong>chord squared loss</strong> against <span class="math-inline">$\mathbf{v} = [\cos\phi, \sin\phi]^T$</span>:
+   <div class="math-block">$$
+\mathcal{L}_{\text{chord}}(\hat{\mathbf{v}}, \mathbf{v}) = \frac{1}{2}\|\hat{\mathbf{v}} - \mathbf{v}\|_2^2 = 1 - \hat{\mathbf{v}}^T \mathbf{v} = 1 - \cos(\hat{\phi} - \phi)
+$$</div>
+   This equals both half the squared chord length in <span class="math-inline">$\mathbb{R}^2$</span> and the negative log-likelihood of a circular <code>von Mises</code> distribution. Its angular derivative <span class="math-inline">$\frac{\partial \mathcal{L}_{\text{chord}}}{\partial \hat{\phi}} = \sin(\hat{\phi} - \phi)$</span> is smooth and <span class="math-inline">$2\pi$</span>-periodic with no branch cut; near the boundary <span class="math-inline">$\sin(2\pi - 2\delta) = -\sin(2\delta) &lt; 0$</span>, so gradient descent <span class="math-inline">$-\eta\sin(2\pi-2\delta) &gt; 0$</span> properly pulls <span class="math-inline">$\hat{\phi}$</span> across <span class="math-inline">$+\pi$</span>. Under <strong>[Second-Order Taylor Approximation for <span class="math-inline">$|\hat{\phi}-\phi| \ll 1$</span>]</strong>, <span class="math-inline">$\mathcal{L}_{\text{chord}} \approx \frac{1}{2}(\hat{\phi}-\phi)^2$</span> matches local Gaussian MLE curvature. By <strong>[Engineering Heuristic]</strong>, add norm regularization <span class="math-inline">$\lambda(\|\mathbf{u}\|_2 - 1)^2$</span> during training and call <code>atan2(u_s, u_c)</code> only at inference to avoid origin <code>0/0</code> singularities and antipodal saddle stalls.</p>
+</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>物理相位或包裹角度定义在商空间 <span class="math-inline">$\mathbb{R}/2\pi\mathbb{Z}$</span> 上的周期等价类，几何上同胚于<strong>一维紧致连通无边流形（单位圆环 <span class="math-inline">$S^1 \subset \mathbb{R}^2$</span>）</strong>，其中 <span class="math-inline">$-\pi$</span> 与 <span class="math-inline">$+\pi$</span> 是<strong>同一个物理点</strong>。强行用单标量实数与欧氏距离回归相位，会在表征侧与损失侧引发双重崩塌：</p>
 <ol>
 <li>
 <p><strong>表征侧拓扑同胚障碍：单标量连续网络必在圆环上撕开回扫过渡带</strong>
-   设输入为随真实相位连续旋转的回波轨线 <span class="math-inline">$z(\phi) = A e^{j\phi} \in S^1$</span>，单标量回归头为连续映射 <span class="math-inline">$g_\theta: S^1 \to \mathbb{R}^1$</span>。由 <strong>【严格数学定理】紧致连通空间连续像与介值定理</strong>，<span class="math-inline">$S^1$</span> 在实连续映射下的像必为有界闭区间 <span class="math-inline">$[a, b]$</span>，且在圆环缝合点处恒有 <span class="math-inline">$g_\theta(z(-\pi)) = g_\theta(z(+\pi))$</span>。这意味着网络绝无可能在一侧输出 <span class="math-inline">$-\pi$</span> 而在同一点另一侧输出 <span class="math-inline">$+\pi$</span>：只要它在 <span class="math-inline">$(-\pi+\delta, \pi-\delta)$</span> 内逼近恒等主值，就必须在跨界微弧 <span class="math-inline">$[\pi-\delta, \pi+\delta]$</span> 内<strong>反向连续横穿整个 <span class="math-inline">$(-\pi, \pi)$</span>（必过 <span class="math-inline">$0^\circ$</span>）</strong>！反之，若在复数层后硬接不可导主值截断 <code>atan2(Q, I)</code>，虽可跳变，却在负实轴割线处埋下了 <span class="math-inline">$2\pi$</span> 阶跃悬崖。</p>
+   设输入为随真实相位连续旋转的回波轨线 <span class="math-inline">$z(\phi) = A e^{j\phi} \in S^1$</span>，单标量回归头为连续映射 <span class="math-inline">$g_\theta: S^1 \to \mathbb{R}^1$</span>。由 <strong>【严格数学定理】紧致连通空间连续像与介值定理</strong>，<span class="math-inline">$S^1$</span> 在实连续映射下的像必为有界闭区间 <span class="math-inline">$[a, b]$</span>，且在圆环缝合点处恒有 <span class="math-inline">$g_\theta(z(-\pi)) = g_\theta(z(+\pi))$</span>。这意味着网络绝无可能在一侧输出 <span class="math-inline">$-\pi$</span> 而在同一点另一侧输出 <span class="math-inline">$+\pi$</span>：只要它在 <span class="math-inline">$(-\pi+\delta, \pi-\delta)$</span> 内逼近恒等主值，就必须在跨界微弧 <span class="math-inline">$[\pi-\delta, \pi+\delta]$</span> 内<strong>反向连续横穿整个 <span class="math-inline">$(-\pi, \pi)$</span>（必过 <span class="math-inline">$0^\circ$</span>）</strong>。反之，若在复数层后硬接不可导主值截断 <code>atan2(Q, I)</code>，虽可跳变，却在负实轴割线处埋下了 <span class="math-inline">$2\pi$</span> 阶跃悬崖。</p>
 </li>
 <li>
 <p><strong>损失侧度规错配：欧氏距离把跨界微扰放大并彻底反转梯度方向</strong>
@@ -305,29 +348,46 @@
    <div class="math-block">$$
 d_{S^1}(\hat{\phi}, \phi) = \min_{k \in \mathbb{Z}} |\hat{\phi} - \phi + 2\pi k| \in [0, \pi]
 $$</div>
-   反观主值区间 <span class="math-inline">$[-\pi, \pi)$</span> 上的欧氏平方损失 <span class="math-inline">$\mathcal{L}_{\text{MSE}} = \frac{1}{2}(\hat{\phi} - \phi)^2$</span>，其梯度为 <span class="math-inline">$\frac{\partial \mathcal{L}_{\text{MSE}}}{\partial \hat{\phi}} = \hat{\phi} - \phi$</span>。当真值 <span class="math-inline">$\phi = -\pi + \delta$</span>、预测 <span class="math-inline">$\hat{\phi} = +\pi - \delta$</span>（<span class="math-inline">$0 &lt; \delta \ll 1$</span>）时，真实圆弧相距仅 <span class="math-inline">$2\delta$</span>，预测角本应逆时针微增 <span class="math-inline">$+2\delta$</span> 越过 <span class="math-inline">$+\pi$</span> 闭合；欧氏梯度却算得 <span class="math-inline">$+2\pi - 2\delta &gt; 0$</span>，不仅幅值虚高约 <span class="math-inline">$\pi/\delta$</span> 倍，梯度下降步 <span class="math-inline">$-\eta\frac{\partial \mathcal{L}_{\text{MSE}}}{\partial \hat{\phi}} &lt; 0$</span> 更<strong>方向完全颠倒</strong>，驱使预测角背离 <span class="math-inline">$\pm\pi$</span> 向 <span class="math-inline">$0^\circ$</span> 狂奔！由 <strong>【严格数学定理】流形弗雷歇均值（Fréchet Mean）定理</strong>，跨界对称噪声下的欧氏算术期望必背离圆环外心而坍缩向反侧 <span class="math-inline">$0^\circ$</span>。</p>
+   反观主值区间 <span class="math-inline">$[-\pi, \pi)$</span> 上的欧氏平方损失 <span class="math-inline">$\mathcal{L}_{\text{MSE}} = \frac{1}{2}(\hat{\phi} - \phi)^2$</span>，其梯度为 <span class="math-inline">$\frac{\partial \mathcal{L}_{\text{MSE}}}{\partial \hat{\phi}} = \hat{\phi} - \phi$</span>。当真值 <span class="math-inline">$\phi = -\pi + \delta$</span>、预测 <span class="math-inline">$\hat{\phi} = +\pi - \delta$</span>（<span class="math-inline">$0 &lt; \delta \ll 1$</span>）时，真实圆弧相距仅 <span class="math-inline">$2\delta$</span>，预测角本应逆时针微增 <span class="math-inline">$+2\delta$</span> 越过 <span class="math-inline">$+\pi$</span> 闭合；欧氏梯度却算得 <span class="math-inline">$+2\pi - 2\delta &gt; 0$</span>，不仅幅值虚高约 <span class="math-inline">$\pi/\delta$</span> 倍，梯度下降步 <span class="math-inline">$-\eta\frac{\partial \mathcal{L}_{\text{MSE}}}{\partial \hat{\phi}} &lt; 0$</span> 更<strong>方向完全颠倒</strong>，驱使预测角背离 <span class="math-inline">$\pm\pi$</span> 向 <span class="math-inline">$0^\circ$</span> 偏移。由 <strong>【严格数学定理】流形弗雷歇均值（Fréchet Mean）定理</strong>，跨界对称噪声下的欧氏算术期望必背离圆环外心而坍缩向反侧 <span class="math-inline">$0^\circ$</span>。</p>
 </li>
 <li>
-<p><strong>拓扑自洽根治法：二维单位圆嵌入与弦平方余弦损失</strong>
+<p><strong>拓扑自洽解法：二维单位圆嵌入与弦平方余弦损失</strong>
    由 <strong>【严格数学定理】圆环无奇点欧氏嵌入维数下界</strong>，<span class="math-inline">$S^1$</span> 无自交光滑嵌入欧氏空间的最小维数是 <strong><span class="math-inline">$2$</span> 维（<span class="math-inline">$\mathbb{R}^2$</span>）</strong>。令输出头预测二维实向量 <span class="math-inline">$\mathbf{u} = [u_c, u_s]^T \in \mathbb{R}^2$</span>（或承接第 8 讲复数层输出 <span class="math-inline">$u_c + j u_s$</span>），经防零奇点归一化投上单位圆 <span class="math-inline">$\hat{\mathbf{v}} = \frac{\mathbf{u}}{\sqrt{u_c^2 + u_s^2 + \epsilon}} = [\cos\hat{\phi}, \sin\hat{\phi}]^T \in S^1$</span>，对真值向量 <span class="math-inline">$\mathbf{v} = [\cos\phi, \sin\phi]^T$</span> 最小化<strong>单位圆弦平方损失</strong>：
    <div class="math-block">$$
 \mathcal{L}_{\text{chord}}(\hat{\mathbf{v}}, \mathbf{v}) = \frac{1}{2}\|\hat{\mathbf{v}} - \mathbf{v}\|_2^2 = 1 - \hat{\mathbf{v}}^T \mathbf{v} = 1 - \cos(\hat{\phi} - \phi)
 $$</div>
-   其中 <span class="math-inline">$1 - \cos(\hat{\phi}-\phi)$</span> 既是 <span class="math-inline">$\mathbb{R}^2$</span> 弦长平方半值，又等价于圆环冯·米塞斯（<code>von Mises</code>）分布的负对数似然。其切向导数 <span class="math-inline">$\frac{\partial \mathcal{L}_{\text{chord}}}{\partial \hat{\phi}} = \sin(\hat{\phi} - \phi)$</span> 严格 <span class="math-inline">$2\pi$</span> 周期光滑，<span class="math-inline">$\pm\pi$</span> 割线彻底消失；在跨界点处 <span class="math-inline">$\sin(2\pi - 2\delta) = -\sin(2\delta) &lt; 0$</span>，梯度下降步 <span class="math-inline">$-\eta\sin(2\pi-2\delta) &gt; 0$</span> 自动恢复正向越界推力！在 <strong>【带 <span class="math-inline">$|\hat{\phi}-\phi| \ll 1$</span> 小误差前提的二阶泰勒近似】</strong> 下，<span class="math-inline">$\mathcal{L}_{\text{chord}} \approx \frac{1}{2}(\hat{\phi}-\phi)^2$</span> 与局部高斯最大似然曲率严丝合缝；按 <strong>【工程经验启发律】</strong> 训练时附加模长锚定正则 <span class="math-inline">$\lambda(\|\mathbf{u}\|_2 - 1)^2$</span>，推理末端再调 <code>atan2(u_s, u_c)</code> 解角，即可彻底避开原点 <code>0/0</code> 奇点与反相 <span class="math-inline">$\pm\pi$</span> 鞍点停滞。</p>
+   其中 <span class="math-inline">$1 - \cos(\hat{\phi}-\phi)$</span> 既是 <span class="math-inline">$\mathbb{R}^2$</span> 弦长平方半值，又等价于圆环冯·米塞斯（<code>von Mises</code>）分布的负对数似然。其切向导数 <span class="math-inline">$\frac{\partial \mathcal{L}_{\text{chord}}}{\partial \hat{\phi}} = \sin(\hat{\phi} - \phi)$</span> 严格 <span class="math-inline">$2\pi$</span> 周期光滑，<span class="math-inline">$\pm\pi$</span> 割线彻底消失；在跨界点处 <span class="math-inline">$\sin(2\pi - 2\delta) = -\sin(2\delta) &lt; 0$</span>，梯度下降步 <span class="math-inline">$-\eta\sin(2\pi-2\delta) &gt; 0$</span> 自动恢复正向越界推力。在 <strong>【带 <span class="math-inline">$|\hat{\phi}-\phi| \ll 1$</span> 小误差前提的二阶泰勒近似】</strong> 下，<span class="math-inline">$\mathcal{L}_{\text{chord}} \approx \frac{1}{2}(\hat{\phi}-\phi)^2$</span> 与局部高斯最大似然曲率严丝合缝；按 <strong>【工程经验启发律】</strong> 训练时附加模长锚定正则 <span class="math-inline">$\lambda(\|\mathbf{u}\|_2 - 1)^2$</span>，推理末端再调 <code>atan2(u_s, u_c)</code> 解角，即可避开原点 <code>0/0</code> 奇点与反相 <span class="math-inline">$\pm\pi$</span> 鞍点停滞。</p>
 </li>
 </ol></div>
       </section>
       
       <section id="sec-4" class="section-card sec-sandpit">
-        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
-        <div class="section-body"><p>取正后方 <span class="math-inline">$\pm\pi$</span> 割线两侧各偏 <span class="math-inline">$30^\circ$</span>（<span class="math-inline">$\frac{\pi}{6}$</span>）的一对相位点：真值 <span class="math-inline">$\phi = -\frac{5\pi}{6}$</span>（<span class="math-inline">$-150^\circ$</span>），当前预测 <span class="math-inline">$\hat{\phi} = +\frac{5\pi}{6}$</span>（<span class="math-inline">$+150^\circ$</span>），真实圆环最短弧长仅为 <span class="math-inline">$d_{S^1} = \frac{\pi}{6} + \frac{\pi}{6} = \mathbf{\frac{\pi}{3}}$</span>（<span class="math-inline">$60^\circ$</span>），正向反向双向闭合核验：</p>
+        <h2><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></h2>
+        <div class="section-body lang-en"><p>Take two phases <span class="math-inline">$30^\circ$</span> (<span class="math-inline">$\frac{\pi}{6}$</span>) on either side of the rear <span class="math-inline">$\pm\pi$</span> cut: target <span class="math-inline">$\phi = -\frac{5\pi}{6}$</span> (<span class="math-inline">$-150^\circ$</span>) and prediction <span class="math-inline">$\hat{\phi} = +\frac{5\pi}{6}$</span> (<span class="math-inline">$+150^\circ$</span>). The true shortest arc is <span class="math-inline">$d_{S^1} = \frac{\pi}{6} + \frac{\pi}{6} = \mathbf{\frac{\pi}{3}}$</span> (<span class="math-inline">$60^\circ$</span>). Cross-check both forward and inverse computations:</p>
+<ol>
+<li><strong>Single-sample loss and gradient direction</strong>:
+   - <strong>Scalar Euclidean <code>MSE</code></strong>: Erroneous difference <span class="math-inline">$\hat{\phi} - \phi = \frac{5\pi}{6} - (-\frac{5\pi}{6}) = \mathbf{+\frac{5\pi}{3}}$</span> (<span class="math-inline">$300^\circ$</span>, <strong>5x inflation</strong>). Loss is <span class="math-inline">$\mathcal{L}_{\text{MSE}} = \frac{1}{2}(\frac{5\pi}{3})^2 = \mathbf{\frac{25\pi^2}{18}}$</span>, <strong>25x larger</strong> than half the squared geodesic <span class="math-inline">$\frac{1}{2}(\frac{\pi}{3})^2 = \frac{\pi^2}{18}$</span>. The positive gradient <span class="math-inline">$+\frac{5\pi}{3} &gt; 0$</span> drives <span class="math-inline">$\Delta\hat{\phi} &lt; 0$</span>, <strong>pulling backward toward <span class="math-inline">$0^\circ$</span></strong>.
+   - <strong>Unit-circle chord loss <span class="math-inline">$\mathcal{L}_{\text{chord}}$</span></strong>: With <span class="math-inline">$\hat{\mathbf{v}} = [-\frac{\sqrt{3}}{2}, +\frac{1}{2}]^T$</span> and <span class="math-inline">$\mathbf{v} = [-\frac{\sqrt{3}}{2}, -\frac{1}{2}]^T$</span>, <span class="math-inline">$\hat{\mathbf{v}}-\mathbf{v} = [0, +1]^T$</span>, so <span class="math-inline">$\mathcal{L}_{\text{chord}} = \frac{1}{2}(0^2 + 1^2) = \mathbf{0.50}$</span>. Cross-check via cosine: <span class="math-inline">$1 - \cos(\frac{5\pi}{3}) = 1 - 0.5 = \mathbf{0.50}$</span>. Angular derivative is <span class="math-inline">$\sin(\frac{5\pi}{3}) = \mathbf{-\frac{\sqrt{3}}{2}} &lt; 0$</span>; verifying via the normalization chain rule gives <span class="math-inline">$-\nabla_{\mathbf{u}}\mathcal{L}_{\text{chord}}|_{\mathbf{u}=\hat{\mathbf{v}}} = (\mathbf{I}-\hat{\mathbf{v}}\hat{\mathbf{v}}^T)\mathbf{v} = [-\frac{\sqrt{3}}{4}, -\frac{3}{4}]^T$</span> (norm <span class="math-inline">$\sqrt{\frac{3+9}{16}} = \mathbf{\frac{\sqrt{3}}{2}}$</span>), <strong>pushing cleanly along the lower-left tangent across <span class="math-inline">$(-1, 0)$</span></strong>.</li>
+<li><strong>Symmetric two-sample jitter equilibrium</strong> (target at <span class="math-inline">$\pm\frac{5\pi}{6}$</span> with <span class="math-inline">$50\%$</span> probability each; true center at <span class="math-inline">$\pm\pi$</span>):
+   - Scalar <code>MSE</code> evaluates to <span class="math-inline">$\frac{1}{4}[(\frac{\pi}{6})^2 + (\frac{11\pi}{6})^2] = \mathbf{\frac{61\pi^2}{72}} \approx 8.36$</span> at the true center <span class="math-inline">$+\pi$</span>, versus <span class="math-inline">$\frac{1}{2}(\frac{5\pi}{6})^2 = \mathbf{\frac{25\pi^2}{72}} \approx 3.43$</span> at <span class="math-inline">$0^\circ$</span>, locking optimization onto the exact opposite direction <span class="math-inline">$\mathbf{0^\circ}$</span>.
+   - Chord loss minimizes <span class="math-inline">$1 - \hat{\mathbf{v}}^T \mathbb{E}[\mathbf{v}]$</span>. Since <span class="math-inline">$\bar{\mathbf{v}} = \mathbb{E}[\mathbf{v}] = [-\frac{\sqrt{3}}{2}, 0]^T$</span>, normalizing yields the unique global minimizer <span class="math-inline">$\hat{\mathbf{v}}^* = \bar{\mathbf{v}}/\|\bar{\mathbf{v}}\|_2 = \mathbf{[-1, 0]^T}$</span> (<span class="math-inline">$\operatorname{atan2}(0, -1) = \mathbf{\pi}$</span>, expected loss <span class="math-inline">$1 - \frac{\sqrt{3}}{2} \approx \mathbf{0.134}$</span> versus <span class="math-inline">$1 + \frac{\sqrt{3}}{2} \approx \mathbf{1.866}$</span> at <span class="math-inline">$0^\circ$</span>). The resultant length <span class="math-inline">$\|\bar{\mathbf{v}}\|_2 = \frac{\sqrt{3}}{2} \approx 0.866$</span> directly measures phase concentration.</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">[True S^1 Circle Topology]                  [Cut-and-Flatten R^1 [-pi, +pi) Illusion]
+       (+150 deg) v_hat = [-rt3/2, +1/2]       -pi  -5pi/6         0          +5pi/6  +pi
+            \     |                            --+----*------------+------------+----+--
+  shortest   \    | chord ||dv|| = 1            |&lt;----+--- Euclidean diff +5pi/3 ---+&gt;|
+  arc pi/3  (-1,0)=+-pi  L_chord = 0.50         |    MSE grad +5pi/3 &gt; 0 pulls to 0 deg!
+  forward!   /    | grad -rt3/2 -&gt; cross +-pi   +-- Symmetric mean E[phi] = 0 deg (180 deg wrong!)
+            /     |
+       (-150 deg) v_true = [-rt3/2, -1/2]      ==&gt; R^2 embed: E[v]=[-rt3/2,0] -&gt; [-1,0] (+-pi)</code></pre></p></div>
+        <div class="section-body lang-zh"><p>取正后方 <span class="math-inline">$\pm\pi$</span> 割线两侧各偏 <span class="math-inline">$30^\circ$</span>（<span class="math-inline">$\frac{\pi}{6}$</span>）的一对相位点：真值 <span class="math-inline">$\phi = -\frac{5\pi}{6}$</span>（<span class="math-inline">$-150^\circ$</span>），当前预测 <span class="math-inline">$\hat{\phi} = +\frac{5\pi}{6}$</span>（<span class="math-inline">$+150^\circ$</span>），真实圆环最短弧长仅为 <span class="math-inline">$d_{S^1} = \frac{\pi}{6} + \frac{\pi}{6} = \mathbf{\frac{\pi}{3}}$</span>（<span class="math-inline">$60^\circ$</span>），正向反向双向闭合核验：</p>
 <ol>
 <li><strong>单样本损失与梯度方向对决</strong>：
-   - <strong>标量欧氏 <code>MSE</code></strong>：错算差值 <span class="math-inline">$\hat{\phi} - \phi = \frac{5\pi}{6} - (-\frac{5\pi}{6}) = \mathbf{+\frac{5\pi}{3}}$</span>（<span class="math-inline">$300^\circ$</span>，距离夸大 <strong><span class="math-inline">$5$</span> 倍</strong>）；损失 <span class="math-inline">$\mathcal{L}_{\text{MSE}} = \frac{1}{2}(\frac{5\pi}{3})^2 = \mathbf{\frac{25\pi^2}{18}}$</span>，比真实测地线平方半值 <span class="math-inline">$\frac{1}{2}(\frac{\pi}{3})^2 = \frac{\pi^2}{18}$</span> 暴涨 <strong><span class="math-inline">$25$</span> 倍</strong>！切向梯度 <span class="math-inline">$+\frac{5\pi}{3} &gt; 0$</span>，更新步 <span class="math-inline">$\Delta\hat{\phi} &lt; 0$</span> <strong>反向拽往 <span class="math-inline">$0^\circ$</span></strong>。
-   - <strong>单位圆弦损失 <span class="math-inline">$\mathcal{L}_{\text{chord}}$</span></strong>：正向代直角坐标 <span class="math-inline">$\hat{\mathbf{v}} = [-\frac{\sqrt{3}}{2}, +\frac{1}{2}]^T$</span>、<span class="math-inline">$\mathbf{v} = [-\frac{\sqrt{3}}{2}, -\frac{1}{2}]^T$</span>，差向量 <span class="math-inline">$\hat{\mathbf{v}}-\mathbf{v} = [0, +1]^T$</span>，得 <span class="math-inline">$\mathcal{L}_{\text{chord}} = \frac{1}{2}(0^2 + 1^2) = \mathbf{0.50}$</span>；反向代余弦公式 <span class="math-inline">$1 - \cos(\frac{5\pi}{3}) = 1 - 0.5 = \mathbf{0.50}$</span>，分毫不差！切向导数 <span class="math-inline">$\sin(\frac{5\pi}{3}) = \mathbf{-\frac{\sqrt{3}}{2}} &lt; 0$</span>；再反向核验归一化层链式负梯度 <span class="math-inline">$-\nabla_{\mathbf{u}}\mathcal{L}_{\text{chord}}|_{\mathbf{u}=\hat{\mathbf{v}}} = (\mathbf{I}-\hat{\mathbf{v}}\hat{\mathbf{v}}^T)\mathbf{v} = [-\frac{\sqrt{3}}{4}, -\frac{3}{4}]^T$</span>（模长恰为 <span class="math-inline">$\sqrt{\frac{3+9}{16}} = \mathbf{\frac{\sqrt{3}}{2}}$</span>），沿左下切线<strong>精准推过 <span class="math-inline">$(-1, 0)$</span> 缝合点命中真值</strong>。</li>
+   - <strong>标量欧氏 <code>MSE</code></strong>：错算差值 <span class="math-inline">$\hat{\phi} - \phi = \frac{5\pi}{6} - (-\frac{5\pi}{6}) = \mathbf{+\frac{5\pi}{3}}$</span>（<span class="math-inline">$300^\circ$</span>，距离夸大 <strong><span class="math-inline">$5$</span> 倍</strong>）；损失 <span class="math-inline">$\mathcal{L}_{\text{MSE}} = \frac{1}{2}(\frac{5\pi}{3})^2 = \mathbf{\frac{25\pi^2}{18}}$</span>，比真实测地线平方半值 <span class="math-inline">$\frac{1}{2}(\frac{\pi}{3})^2 = \frac{\pi^2}{18}$</span> 增大至 <strong><span class="math-inline">$25$</span> 倍</strong>。切向梯度 <span class="math-inline">$+\frac{5\pi}{3} &gt; 0$</span>，更新步 <span class="math-inline">$\Delta\hat{\phi} &lt; 0$</span> <strong>反向拽往 <span class="math-inline">$0^\circ$</span></strong>。
+   - <strong>单位圆弦损失 <span class="math-inline">$\mathcal{L}_{\text{chord}}$</span></strong>：正向代直角坐标 <span class="math-inline">$\hat{\mathbf{v}} = [-\frac{\sqrt{3}}{2}, +\frac{1}{2}]^T$</span>、<span class="math-inline">$\mathbf{v} = [-\frac{\sqrt{3}}{2}, -\frac{1}{2}]^T$</span>，差向量 <span class="math-inline">$\hat{\mathbf{v}}-\mathbf{v} = [0, +1]^T$</span>，得 <span class="math-inline">$\mathcal{L}_{\text{chord}} = \frac{1}{2}(0^2 + 1^2) = \mathbf{0.50}$</span>；反向代余弦公式 <span class="math-inline">$1 - \cos(\frac{5\pi}{3}) = 1 - 0.5 = \mathbf{0.50}$</span>，完全一致。切向导数 <span class="math-inline">$\sin(\frac{5\pi}{3}) = \mathbf{-\frac{\sqrt{3}}{2}} &lt; 0$</span>；再反向核验归一化层链式负梯度 <span class="math-inline">$-\nabla_{\mathbf{u}}\mathcal{L}_{\text{chord}}|_{\mathbf{u}=\hat{\mathbf{v}}} = (\mathbf{I}-\hat{\mathbf{v}}\hat{\mathbf{v}}^T)\mathbf{v} = [-\frac{\sqrt{3}}{4}, -\frac{3}{4}]^T$</span>（模长恰为 <span class="math-inline">$\sqrt{\frac{3+9}{16}} = \mathbf{\frac{\sqrt{3}}{2}}$</span>），沿左下切线<strong>精准推过 <span class="math-inline">$(-1, 0)$</span> 缝合点命中真值</strong>。</li>
 <li><strong>双样本对称抖动收敛点核验</strong>（真值以各 <span class="math-inline">$50\%$</span> 概率落在 <span class="math-inline">$\pm\frac{5\pi}{6}$</span>，真实物理中心为 <span class="math-inline">$\pm\pi$</span>）：
-   - 标量 <code>MSE</code> 在真中心 <span class="math-inline">$+\pi$</span> 处的期望损失高达 <span class="math-inline">$\frac{1}{4}[(\frac{\pi}{6})^2 + (\frac{11\pi}{6})^2] = \mathbf{\frac{61\pi^2}{72}} \approx 8.36$</span>，在正前方 <span class="math-inline">$0^\circ$</span> 处却骤降至 <span class="math-inline">$\frac{1}{2}(\frac{5\pi}{6})^2 = \mathbf{\frac{25\pi^2}{72}} \approx 3.43$</span>，优化器必将预测角死死拽向彻底指反的 <span class="math-inline">$\mathbf{0^\circ}$</span>！
-   - 单位圆弦损失最小化 <span class="math-inline">$1 - \hat{\mathbf{v}}^T \mathbb{E}[\mathbf{v}]$</span>：因合成均值向量为 <span class="math-inline">$\bar{\mathbf{v}} = \mathbb{E}[\mathbf{v}] = [-\frac{\sqrt{3}}{2}, 0]^T$</span>，归一化得唯一全局极小值点 <span class="math-inline">$\hat{\mathbf{v}}^* = \bar{\mathbf{v}}/\|\bar{\mathbf{v}}\|_2 = \mathbf{[-1, 0]^T}$</span>（调用 <span class="math-inline">$\operatorname{atan2}(0, -1) = \mathbf{\pi}$</span>，期望损失仅 <span class="math-inline">$1 - \frac{\sqrt{3}}{2} \approx \mathbf{0.134}$</span>，而误指 <span class="math-inline">$0^\circ$</span> 时损失飙至 <span class="math-inline">$1 + \frac{\sqrt{3}}{2} \approx \mathbf{1.866}$</span>），且合成模长 <span class="math-inline">$\|\bar{\mathbf{v}}\|_2 = \frac{\sqrt{3}}{2} \approx 0.866$</span> 直接给出相位集中度！</li>
+   - 标量 <code>MSE</code> 在真中心 <span class="math-inline">$+\pi$</span> 处的期望损失高达 <span class="math-inline">$\frac{1}{4}[(\frac{\pi}{6})^2 + (\frac{11\pi}{6})^2] = \mathbf{\frac{61\pi^2}{72}} \approx 8.36$</span>，在正前方 <span class="math-inline">$0^\circ$</span> 处却骤降至 <span class="math-inline">$\frac{1}{2}(\frac{5\pi}{6})^2 = \mathbf{\frac{25\pi^2}{72}} \approx 3.43$</span>，优化器必将预测角拉向彻底指反的 <span class="math-inline">$\mathbf{0^\circ}$</span>。
+   - 单位圆弦损失最小化 <span class="math-inline">$1 - \hat{\mathbf{v}}^T \mathbb{E}[\mathbf{v}]$</span>：因合成均值向量为 <span class="math-inline">$\bar{\mathbf{v}} = \mathbb{E}[\mathbf{v}] = [-\frac{\sqrt{3}}{2}, 0]^T$</span>，归一化得唯一全局极小值点 <span class="math-inline">$\hat{\mathbf{v}}^* = \bar{\mathbf{v}}/\|\bar{\mathbf{v}}\|_2 = \mathbf{[-1, 0]^T}$</span>（调用 <span class="math-inline">$\operatorname{atan2}(0, -1) = \mathbf{\pi}$</span>，期望损失仅 <span class="math-inline">$1 - \frac{\sqrt{3}}{2} \approx \mathbf{0.134}$</span>，而误指 <span class="math-inline">$0^\circ$</span> 时损失升至 <span class="math-inline">$1 + \frac{\sqrt{3}}{2} \approx \mathbf{1.866}$</span>），且合成模长 <span class="math-inline">$\|\bar{\mathbf{v}}\|_2 = \frac{\sqrt{3}}{2} \approx 0.866$</span> 直接给出相位集中度。</li>
 </ol>
 <p><pre class="code-sandpit"><code class="language-text">【圆环流形 S^1 真实拓扑】                    【剪开铺平至实直线 R^1 [-π, +π) 的欧氏错觉】
        (+150°) v_hat = [-√3/2, +1/2]           -π  -5π/6          0          +5π/6  +π
@@ -340,26 +400,42 @@ $$</div>
       </section>
       
       <section id="sec-5" class="section-card sec-radar">
-        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
-        <div class="section-body"><p>为什么视觉检测框直接用欧氏坐标回归 <code>SmoothL1</code> 稳如磐石，搬到雷达相位与测速测角上却全线崩盘？</p>
+        <h2><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></h2>
+        <div class="section-body lang-en"><p>Why does Euclidean <code>SmoothL1</code> regression work reliably for visual bounding boxes yet break on radar phase, velocity, and angle estimation?</p>
+<ol>
+<li><strong>Image bounding boxes live in a bounded convex Euclidean rectangle without wrap-around</strong>:
+   Box coordinates <span class="math-inline">$(x, y) \in [0, W]\times[0, H]$</span> never glue <span class="math-inline">$x=0$</span> to <span class="math-inline">$x=W$</span>. Values <span class="math-inline">$0.05W$</span> and <span class="math-inline">$0.95W$</span> represent opposite edges of the image frame, so Euclidean interpolation and regression have no boundary identification singularities.</li>
+<li><strong>Radar interferometry, sparse arrays, and Doppler experience frequent wrapping and coherent nulls</strong>:
+   - <strong>Multiple <span class="math-inline">$\pm\pi$</span> crossings inside the field of view</strong>: A half-wavelength array (<span class="math-inline">$d=\lambda/2$</span>) reaches <span class="math-inline">$\pm\pi$</span> at endfire (<span class="math-inline">$\Delta\phi = \pi\sin\theta$</span>), while a sparse automotive baseline <span class="math-inline">$d = 2\lambda$</span> yields <span class="math-inline">$\Delta\phi = 4\pi\sin\theta$</span>, crossing the <span class="math-inline">$\pm\pi$</span> cut <strong><span class="math-inline">$4$</span> times</strong> across <span class="math-inline">$[-90^\circ, +90^\circ]$</span>. High-speed targets in pulse-Doppler radar likewise wrap repeatedly across blind speeds <span class="math-inline">$\pm v_{\max} = \pm\frac{\lambda}{4 T_{\text{PRI}}}$</span>.
+   - <strong>Phase bias collapses digital beamforming (DBF) coherent gain</strong>: For a two-element equal-amplitude array with phase error <span class="math-inline">$\Delta\phi$</span>, normalized coherent amplitude drops to <span class="math-inline">$|\frac{1 + e^{j\Delta\phi}}{2}| = |\cos(\Delta\phi/2)|$</span>, changing SNR by <span class="math-inline">$10\log_{10}\cos^2(\Delta\phi/2) = 20\log_{10}|\cos(\Delta\phi/2)|$</span>. A <span class="math-inline">$\Delta\phi = 90^\circ$</span> pull causes <strong><span class="math-inline">$-3.01\text{ dB}$</span></strong> loss; <span class="math-inline">$120^\circ$</span> causes <strong><span class="math-inline">$-6.02\text{ dB}$</span></strong>; collapsing to <span class="math-inline">$0^\circ$</span> at <span class="math-inline">$\pm\pi$</span> (<span class="math-inline">$\Delta\phi = 180^\circ$</span>) gives <span class="math-inline">$\cos(90^\circ)=0$</span>, turning the constructive mainlobe into a <strong>deep destructive null</strong> that cancels the target completely.</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>为什么视觉检测框直接用欧氏坐标回归 <code>SmoothL1</code> 稳如磐石，搬到雷达相位与测速测角上却全线崩盘？</p>
 <ol>
 <li><strong>自然图像框的“无粘合有界凸欧氏空间”公理</strong>：
    图像边界框坐标 <span class="math-inline">$(x, y) \in [0, W]\times[0, H]$</span> 位于平直欧氏矩形内，左边缘 <span class="math-inline">$x=0$</span> 与右边缘 <span class="math-inline">$x=W$</span> 物理上相隔整幅视场，<strong>绝不首尾粘合</strong>。两个样本落在 <span class="math-inline">$0.05W$</span> 与 <span class="math-inline">$0.95W$</span> 代表画面两端截然不同的位置，欧氏凸组合与线性插值不存在任何跨界拓扑奇点。</li>
 <li><strong>雷达干涉、稀疏阵与多普勒的“高频周期缠绕 + 相参合成零陷”硬约束</strong>：
    - <strong>视场内多次跨越 <span class="math-inline">$\pm\pi$</span> 割线</strong>：半波长阵（<span class="math-inline">$d=\lambda/2$</span>）相位差 <span class="math-inline">$\Delta\phi = \pi\sin\theta$</span> 在端火方向触及 <span class="math-inline">$\pm\pi$</span>，而车载高分辨稀疏阵若取基线 <span class="math-inline">$d = 2\lambda$</span>，<span class="math-inline">$\Delta\phi = 4\pi\sin\theta$</span> 在 <span class="math-inline">$[-90^\circ, +90^\circ]$</span> 内会反复横跨 <span class="math-inline">$\pm\pi$</span> 割线 <strong><span class="math-inline">$4$</span> 次</strong>；脉冲多普勒雷达中高速目标一旦掠过盲速折返点 <span class="math-inline">$\pm v_{\max} = \pm\frac{\lambda}{4 T_{\text{PRI}}}$</span>，慢时间相位同样在 <span class="math-inline">$\pm\pi$</span> 两侧高频跳变。
-   - <strong>相位拉偏直接摧毁数字波束形成（DBF）相参增益</strong>：在双通道相参合成或通道幅相校准中，若相位回归头受欧氏割线拖累产生 <span class="math-inline">$\Delta\phi$</span> 偏差，等幅双阵元归一化合成幅度变为 <span class="math-inline">$|\frac{1 + e^{j\Delta\phi}}{2}| = |\cos(\Delta\phi/2)|$</span>，信噪比增益按<strong>线性功率比</strong>计为 <span class="math-inline">$10\log_{10}\cos^2(\Delta\phi/2)$</span>（恒等于<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}|\cos(\Delta\phi/2)|$</span>）。哪怕被向零拉偏 <span class="math-inline">$\Delta\phi = 90^\circ$</span>，相参功率即损失 <strong><span class="math-inline">$-3.01\text{ dB}$</span></strong>；拉偏 <span class="math-inline">$120^\circ$</span> 损失达 <strong><span class="math-inline">$-6.02\text{ dB}$</span></strong>；而在跨界区坍缩至 <span class="math-inline">$0^\circ$</span>（误差 <span class="math-inline">$\Delta\phi = 180^\circ$</span>）时，<span class="math-inline">$\cos(90^\circ)=0$</span>，原本同相叠加的主瓣峰值直接翻转成<strong>反相相消深零陷</strong>，目标回波被当场抹除！</li>
+   - <strong>相位拉偏直接摧毁数字波束形成（DBF）相参增益</strong>：在双通道相参合成或通道幅相校准中，若相位回归头受欧氏割线拖累产生 <span class="math-inline">$\Delta\phi$</span> 偏差，等幅双阵元归一化合成幅度变为 <span class="math-inline">$|\frac{1 + e^{j\Delta\phi}}{2}| = |\cos(\Delta\phi/2)|$</span>，信噪比增益按<strong>线性功率比</strong>计为 <span class="math-inline">$10\log_{10}\cos^2(\Delta\phi/2)$</span>（恒等于<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}|\cos(\Delta\phi/2)|$</span>）。哪怕被向零拉偏 <span class="math-inline">$\Delta\phi = 90^\circ$</span>，相参功率即损失 <strong><span class="math-inline">$-3.01\text{ dB}$</span></strong>；拉偏 <span class="math-inline">$120^\circ$</span> 损失达 <strong><span class="math-inline">$-6.02\text{ dB}$</span></strong>；而在跨界区坍缩至 <span class="math-inline">$0^\circ$</span>（误差 <span class="math-inline">$\Delta\phi = 180^\circ$</span>）时，<span class="math-inline">$\cos(90^\circ)=0$</span>，原本同相叠加的主瓣峰值直接翻转成<strong>反相相消深零陷</strong>，目标回波被当场抵消。</li>
 </ol></div>
       </section>
       
       <section id="sec-6" class="section-card sec-question">
-        <h2>【老司机排障清单 & 30 秒思考题】</h2>
-        <div class="section-body"><p><strong>工程排查动作</strong>：
+        <h2><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></h2>
+        <div class="section-body lang-en"><p><strong>Engineering Checklist</strong>:
+1. <strong>Reverse-S droop at scatter-plot edges</strong>: Predictions bend toward <span class="math-inline">$0$</span> near <span class="math-inline">$\pm\pi$</span> → indicates Euclidean branch-cut mismatch → output 2D <span class="math-inline">$[u_c, u_s]$</span>, normalize onto <span class="math-inline">$S^1$</span>, and train with chord loss <span class="math-inline">$1 - \cos(\hat{\phi}-\phi)$</span>.
+2. <strong>Erratic low-SNR phase or <code>NaN</code></strong>: <span class="math-inline">$\|\mathbf{u}\|_2 \to 0$</span> hits the origin singularity → indicates radial collapse → add <span class="math-inline">$\epsilon=10^{-8}$</span> in the denominator plus <span class="math-inline">$0.1(\|\mathbf{u}\|_2-1)^2$</span> regularization, keeping <span class="math-inline">$\|\mathbf{u}\|_2$</span> as confidence.
+3. <strong><span class="math-inline">$N$</span>-fold symmetry cancellation</strong>: Period <span class="math-inline">$2\pi/N$</span> regressed at fundamental frequency → indicates quotient-group mismatch → predict harmonic vector <span class="math-inline">$[\cos(N\phi), \sin(N\phi)]$</span> and decode with <span class="math-inline">$\frac{1}{N}\operatorname{atan2}(u_s, u_c)$</span>.</p>
+<p><strong>Reflection Question</strong>:</p>
+<blockquote>
+<p>Normalizing by modulus <span class="math-inline">$\mathbf{z}/|z|$</span> preserves circular phase, yet detection also requires amplitude <span class="math-inline">$|z|$</span>. Suppose a radar frame has noise floor <span class="math-inline">$\sigma_n = 1$</span> (<span class="math-inline">$0\text{ dB}$</span>), minimum <span class="math-inline">$|z|_{\min}=0$</span>, and a <span class="math-inline">$+20\text{ dB}$</span> weak target (<span class="math-inline">$|z_{\text{weak}}| = 10$</span>), when a <span class="math-inline">$+80\text{ dB}$</span> strong clutter peak (<span class="math-inline">$|z|_{\max} = 10^4$</span>) enters the corner. Applying frame-wide <code>Min-Max</code> normalization <span class="math-inline">$\tilde{x} = |z|/|z|_{\max} \in [0, 1]$</span> followed by <code>8-bit</code> uniform quantization <span class="math-inline">$q = \operatorname{round}(255\,\tilde{x})$</span>, what value does <span class="math-inline">$\tilde{x}_{\text{weak}}$</span> fall to, and what code <span class="math-inline">$q$</span> does it receive? (Answer in the next lecture.)</p>
+</blockquote></div>
+        <div class="section-body lang-zh"><p><strong>工程排查动作</strong>：
 1. <strong>散点图两端“反 S 型向零垂落”</strong>：<span class="math-inline">$\pm\pi$</span> 处预测向 <span class="math-inline">$0$</span> 弯曲 → 命中欧氏割线错配 → 改双通道 <span class="math-inline">$[u_c, u_s]$</span> 单位圆归一化配弦损失 <span class="math-inline">$1 - \cos(\hat{\phi}-\phi)$</span>。
 2. <strong>低信噪比相位乱跳或爆 <code>NaN</code></strong>：<span class="math-inline">$\|\mathbf{u}\|_2 \to 0$</span> 踩原点奇点 → 命中圆心坍缩 → 分母加 <span class="math-inline">$\epsilon=10^{-8}$</span> 并加正则 <span class="math-inline">$0.1(\|\mathbf{u}\|_2-1)^2$</span>，保留 <span class="math-inline">$\|\mathbf{u}\|_2$</span> 作置信度。
 3. <strong><span class="math-inline">$N$</span> 重对称方向正负抵消</strong>：周期为 <span class="math-inline">$2\pi/N$</span> 仍按基频回归 → 命中商群失配 → 改预测倍角 <span class="math-inline">$[\cos(N\phi), \sin(N\phi)]$</span>，末级用 <span class="math-inline">$\frac{1}{N}\operatorname{atan2}(u_s, u_c)$</span> 解角。</p>
-<p><strong>本期 30 秒思考题</strong>：</p>
+<p><strong>本讲思考题</strong>：</p>
 <blockquote>
-<p>模值归一化 <span class="math-inline">$\mathbf{z}/|z|$</span> 保住了圆环相位，但检测还须输入幅度 <span class="math-inline">$|z|$</span>。设某帧雷达图底噪 <span class="math-inline">$\sigma_n = 1$</span>（<span class="math-inline">$0\text{ dB}$</span>）、最小值 <span class="math-inline">$|z|_{\min}=0$</span>，含一个 <span class="math-inline">$+20\text{ dB}$</span> 弱目标（<span class="math-inline">$|z_{\text{weak}}| = 10$</span>）；此时角落闯入一个 <span class="math-inline">$+80\text{ dB}$</span> 强杂波峰（<span class="math-inline">$|z|_{\max} = 10^4$</span>）。若按视觉常规做整帧全局 <code>Min-Max</code> 归一化 <span class="math-inline">$\tilde{x} = |z|/|z|_{\max} \in [0, 1]$</span> 后送入 <code>8-bit</code> 均匀量化 <span class="math-inline">$q = \operatorname{round}(255\,\tilde{x})$</span>：该 <span class="math-inline">$+20\text{ dB}$</span> 目标的 <span class="math-inline">$\tilde{x}_{\text{weak}}$</span> 跌到多少？量化码值 <span class="math-inline">$q$</span> 变成了多少？（答案下期揭晓！）</p>
+<p>模值归一化 <span class="math-inline">$\mathbf{z}/|z|$</span> 保住了圆环相位，但检测还须输入幅度 <span class="math-inline">$|z|$</span>。设某帧雷达图底噪 <span class="math-inline">$\sigma_n = 1$</span>（<span class="math-inline">$0\text{ dB}$</span>）、最小值 <span class="math-inline">$|z|_{\min}=0$</span>，含一个 <span class="math-inline">$+20\text{ dB}$</span> 弱目标（<span class="math-inline">$|z_{\text{weak}}| = 10$</span>）；此时角落闯入一个 <span class="math-inline">$+80\text{ dB}$</span> 强杂波峰（<span class="math-inline">$|z|_{\max} = 10^4$</span>）。若按视觉常规做整帧全局 <code>Min-Max</code> 归一化 <span class="math-inline">$\tilde{x} = |z|/|z|_{\max} \in [0, 1]$</span> 后送入 <code>8-bit</code> 均匀量化 <span class="math-inline">$q = \operatorname{round}(255\,\tilde{x})$</span>：该 <span class="math-inline">$+20\text{ dB}$</span> 目标的 <span class="math-inline">$\tilde{x}_{\text{weak}}$</span> 跌到多少？量化码值 <span class="math-inline">$q$</span> 变成了多少？（解析见下一讲。）</p>
 </blockquote></div>
       </section>
       
@@ -368,10 +444,10 @@ $$</div>
 
       <div class="pager">
         <div>
-          <a href="../L08/pc.html">← 上一讲 (L08)</a>
+          <a href="../L08/pc.html"><span class="lang-en">← Previous (L08)</span><span class="lang-zh">← 上一讲 (L08)</span></a>
         </div>
         <div>
-          <a href="../L10/pc.html">下一讲 (L10) →</a>
+          <a href="../L10/pc.html"><span class="lang-en">Next (L10) →</span><span class="lang-zh">下一讲 (L10) →</span></a>
         </div>
       </div>
     </div>
@@ -401,8 +477,9 @@ $$</div>
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -411,17 +488,20 @@ $$</div>
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -438,22 +518,25 @@ $$</div>
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

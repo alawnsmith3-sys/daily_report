@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RadarKernel | 2026-12-27 交互仿真精读</title>
+  <title>RadarKernel | 2026-12-27 Interactive Simulation Deep Dive</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
   <script>
@@ -16,6 +16,11 @@
         (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
     })();
@@ -67,6 +72,8 @@
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
     .topbar {
       position: sticky;
       top: 0;
@@ -371,110 +378,129 @@
   <header class="topbar">
     <div class="topbar-left">
       <a class="brand" href="../index.html">RadarKernel</a>
-      <span class="pill">2026-12-27 · 电脑精读版</span>
-      <span style="font-size: 13px; color: var(--muted);">约 14 分钟</span>
+      <span class="pill">2026-12-27 · <span class="lang-en">Desktop Lab</span><span class="lang-zh">电脑精读版</span></span>
+      <span style="font-size: 13px; color: var(--muted);"><span class="lang-en">~14 min read</span><span class="lang-zh">约 14 分钟</span></span>
     </div>
     <div class="topbar-actions">
-      <a class="btn" href="../index.html">官网首页</a>
-      <a class="btn" href="../radar.html">全部归档</a>
-      <a class="btn" href="../kb.html">知识库</a>
-      <a class="btn btn-primary" href="mobile.html">手机竖屏版</a>
-      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="切换夜间模式">夜间模式</button>
+      <a class="btn" href="../index.html"><span class="lang-en">Home</span><span class="lang-zh">官网首页</span></a>
+      <a class="btn" href="../radar.html"><span class="lang-en">Archive</span><span class="lang-zh">全部归档</span></a>
+      <a class="btn" href="../kb.html"><span class="lang-en">Knowledge Base</span><span class="lang-zh">知识库</span></a>
+      <a class="btn btn-primary" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+      <button type="button" class="btn" id="langBtn" onclick="toggleLang()">中文</button>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle color theme">Dark</button>
     </div>
   </header>
 
   <div class="layout">
     <aside class="sidebar">
-      <h4>本期目录（五层结构）</h4>
+      <h4><span class="lang-en">Outline</span><span class="lang-zh">本期目录</span></h4>
       <ul>
-        <li><a href="#summary">本期主线</a></li>
+        <li><a href="#summary"><span class="lang-en">Overview</span><span class="lang-zh">本期主线</span></a></li>
         
-        <li><a href="#layer1-1">01 执行摘要与定性</a></li>
-        <li><a href="#layer2-1">02 交互仿真实验台</a></li>
-        <li><a href="#layer3-1">03 机理、算例与公式</a></li>
-        <li><a href="#layer4-1">04 工程局限与迁移评估</a></li>
-        <li><a href="#layer5-1">05 原文对照与折叠附录</a></li>
+        <li><a href="#layer1-1"><span class="lang-en">01 Executive Summary</span><span class="lang-zh">01 执行摘要与定性</span></a></li>
+        <li><a href="#layer2-1"><span class="lang-en">02 Interactive Lab</span><span class="lang-zh">02 交互仿真实验台</span></a></li>
+        <li><a href="#layer3-1"><span class="lang-en">03 Mechanics &amp; Formulas</span><span class="lang-zh">03 原理解析与公式</span></a></li>
+        <li><a href="#layer4-1"><span class="lang-en">04 Limitations &amp; Transfer</span><span class="lang-zh">04 工程局限与迁移评估</span></a></li>
+        <li><a href="#layer5-1"><span class="lang-en">05 Abstract &amp; Excerpts</span><span class="lang-zh">05 原文对照与附录</span></a></li>
         
-        <li><a href="#quick-reads">前沿速览（3 篇）</a></li>
+        <li><a href="#quick-reads"><span class="lang-en">Quick Reads (3)</span><span class="lang-zh">前沿速览（3 篇）</span></a></li>
       </ul>
     </aside>
 
     <main>
       <section class="card hero-summary" id="summary">
-        <h1>剑桥/爱丁堡 STARS 重杂波多目标贝叶斯检测跟踪深度拆解与海事雷达仿真实测</h1>
+        <h1 class="lang-en">Deep Dive into Cambridge/Edinburgh STARS for Heavy-Clutter Multi-Object Bayesian Detection-and-Tracking with Maritime Radar Simulation Benchmarks</h1>
+        <h1 class="lang-zh">剑桥/爱丁堡 STARS 重杂波多目标贝叶斯检测跟踪深度拆解与海事雷达仿真实测</h1>
         <div class="meta-row">
-          <span>日期：2026-12-27</span>
-          <span>深度精讲：1 篇</span>
-          <span>前沿速览：3 篇</span>
+          <span><span class="lang-en">Date: </span><span class="lang-zh">日期：</span>2026-12-27</span>
+          <span><span class="lang-en">Deep Dives: </span><span class="lang-zh">深度精讲：</span>1</span>
+          <span><span class="lang-en">Quick Reads: </span><span class="lang-zh">前沿速览：</span>3</span>
         </div>
       </section>
 
       
+      
       <article class="card" id="deep-1">
         <div class="meta-row">
-          <span class="pill">深度精讲 1</span>
+          <span class="pill"><span class="lang-en">Deep Dive 1</span><span class="lang-zh">深度精讲 1</span></span>
           
           <span class="pill">arXiv Preprint (19 pages, submitted to IEEE Transactions on Signal Processing)</span>
           
-          <span class="tag">相关度 5/5</span>
-          <span class="tag">重要性 5/5</span>
-          <span class="tag">雷达多目标检测跟踪</span><span class="tag">重杂波抑制</span><span class="tag">扩展目标跟踪</span><span class="tag">RJMCMC</span><span class="tag">Rao-Blackwell化</span><span class="tag">海事雷达</span>
+          <span class="tag"><span class="lang-en">Relevance </span><span class="lang-zh">相关度 </span>5/5</span>
+          <span class="tag"><span class="lang-en">Importance </span><span class="lang-zh">重要性 </span>5/5</span>
+          <span class="tag lang-zh">雷达多目标检测跟踪</span><span class="tag lang-zh">重杂波抑制</span><span class="tag lang-zh">扩展目标跟踪</span><span class="tag lang-zh">RJMCMC</span><span class="tag lang-zh">Rao-Blackwell化</span><span class="tag lang-zh">海事雷达</span>
+          <span class="tag lang-en">Multi-Object Joint Detection & Tracking</span><span class="tag lang-en">Heavy-Clutter Suppression</span><span class="tag lang-en">Extended Target Tracking</span><span class="tag lang-en">RJMCMC</span><span class="tag lang-en">Rao-Blackwellisation</span><span class="tag lang-en">Maritime Radar</span>
         </div>
 
-        <h1 style="margin: 6px 0 4px; font-size: 24px; line-height: 1.35;">STARS：面向重杂波多目标联合检测与跟踪的结构化跨维 Rao-Blackwell 化吉布斯采样器</h1>
-        <p style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Scalable Multi-object Tracking with STARS: A Structured Trans-dimensional Rao-Blackwellised Gibbs Sampler</p>
+        <h1 class="lang-en" style="margin: 6px 0 4px; font-size: 24px; line-height: 1.35;">Scalable Multi-object Tracking with STARS: A Structured Trans-dimensional Rao-Blackwellised Gibbs Sampler</h1>
+        <h1 class="lang-zh" style="margin: 6px 0 4px; font-size: 24px; line-height: 1.35;">STARS：面向重杂波多目标联合检测与跟踪的结构化跨维 Rao-Blackwell 化吉布斯采样器</h1>
+        <p class="lang-zh" style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Scalable Multi-object Tracking with STARS: A Structured Trans-dimensional Rao-Blackwellised Gibbs Sampler</p>
         <div class="meta-row">
-          <span>作者：Qing Li, Runze Gan, Sara Wade, Víctor Elvira 等</span>
-          <span>发表时间：2026-12-22</span>
-          <a href="https://arxiv.org/abs/2612.36289" target="_blank" rel="noopener">原文链接</a>
+          <span><span class="lang-en">Authors: </span><span class="lang-zh">作者：</span>Qing Li, Runze Gan, Sara Wade, Víctor Elvira<span class="lang-en"> et al.</span><span class="lang-zh"> 等</span></span>
+          <span><span class="lang-en">Published: </span><span class="lang-zh">发表时间：</span>2026-12-22</span>
+          <a href="https://arxiv.org/abs/2612.36289" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文链接</span></a>
           <a href="https://arxiv.org/pdf/2612.36289.pdf" target="_blank" rel="noopener">PDF</a>
         </div>
 
         <h2 class="layer-title" id="layer1-1">
           <span class="layer-num">01</span>
-          <span>执行摘要与定性</span>
+          <span class="lang-en">Executive Summary</span>
+          <span class="lang-zh">执行摘要与定性</span>
         </h2>
         <div class="callout callout-blue">
-          <strong>选题背景：</strong>高分辨海事/车载雷达里，一艘船往往反射出一团散点，淹没在每帧数百上千个海浪假点里，而且船只数量随时增减、频繁交叉。现有顶流随机有限集滤波器（PMBM）和置信传播跟踪器（SPA）在超重杂波和几十上百个目标下会遭遇假设爆炸、严重漏检甚至内存崩溃；传统跨维蒙特卡洛（RJMCMC）又因为历史轨迹和当前增删强耦合而极度发黏。剑桥 Simon Godsill 组与爱丁堡 Víctor Elvira 组这篇投稿 IEEE TSP 的 19 页长文给出了一套把 RJMCMC 嵌入阻塞吉布斯采样器并结合解析早停与分区近似的完整贝叶斯方案，在重杂波合成基准和真实内河海事雷达点云上均直面 PMBM 与 SPA 做正面对决。
+          <div class="lang-en"><strong>Context: </strong>In high-resolution maritime and automotive radar, a single vessel typically returns a cluster of scattered detections buried inside hundreds to thousands of sea-clutter false alarms per scan, while object count fluctuates and trajectories frequently cross. Leading random finite set trackers (PMBM) and belief-propagation trackers (SPA) suffer hypothesis explosion, heavy missed detections, or out-of-memory failures under extreme clutter and dozens to hundreds of targets. Classical trans-dimensional MCMC (RJMCMC) mixes poorly because historical trajectories are tightly coupled with current birth/death moves. This 19-page IEEE TSP submission from Simon Godsill's group (Cambridge) and Víctor Elvira's group (Edinburgh) embeds RJMCMC inside a blocked Gibbs sampler with analytic early termination and a partition approximation, benchmarking head-to-head against PMBM and SPA on heavy-clutter synthetic suites and real inland maritime radar point clouds.</div>
+          <div class="lang-zh"><strong>选题背景：</strong>高分辨海事/车载雷达里，一艘船往往反射出一团散点，淹没在每帧数百上千个海浪假点里，而且船只数量随时增减、频繁交叉。现有顶流随机有限集滤波器（PMBM）和置信传播跟踪器（SPA）在超重杂波和几十上百个目标下会遭遇假设爆炸、严重漏检甚至内存崩溃；传统跨维蒙特卡洛（RJMCMC）又因为历史轨迹和当前增删强耦合而极度发黏。剑桥 Simon Godsill 组与爱丁堡 Víctor Elvira 组这篇投稿 IEEE TSP 的 19 页长文给出了一套把 RJMCMC 嵌入阻塞吉布斯采样器并结合解析早停与分区近似的完整贝叶斯方案，在重杂波合成基准和真实内河海事雷达点云上均直面 PMBM 与 SPA 做正面对决。</div>
         </div>
+        
         
         <div class="takeaway-grid">
           <div class="takeaway-cell">
-            <span class="tk-label">现有瓶颈</span>
-            <div>重杂波下多目标数量随时变动，主流多假设跟踪器易因组合爆炸严重漏检甚至爆内存，老派跨维采样又因状态强耦合极慢。</div>
+            <span class="tk-label"><span class="lang-en">Bottleneck</span><span class="lang-zh">现有瓶颈</span></span>
+            <div class="lang-en">Under heavy clutter with time-varying target counts, mainstream multi-hypothesis trackers suffer combinatorial blow-up and severe misses, while classical RJMCMC stalls from strong state coupling.</div>
+            <div class="lang-zh">重杂波下多目标数量随时变动，主流多假设跟踪器易因组合爆炸严重漏检甚至爆内存，老派跨维采样又因状态强耦合极慢。</div>
           </div>
           <div class="takeaway-cell">
-            <span class="tk-label">核心机制</span>
-            <div>把跨维增删采样塞进阻塞吉布斯内循环，用聚类引导新生提议，靠部分解析消元让被拒跳转提前止损，再以分区近似应对百目标。</div>
+            <span class="tk-label"><span class="lang-en">Core Mechanism</span><span class="lang-zh">核心机制</span></span>
+            <div class="lang-en">Embeds trans-dimensional birth/death moves inside a blocked Gibbs inner loop, proposes births via clustering, skips rejected association sampling via partial analytic cancellation, and applies a partition approximation for ~100 targets.</div>
+            <div class="lang-zh">把跨维增删采样塞进阻塞吉布斯内循环，用聚类引导新生提议，靠部分解析消元让被拒跳转提前止损，再以分区近似应对百目标。</div>
           </div>
           <div class="takeaway-cell">
-            <span class="tk-label">下游用途</span>
-            <div>直接吐出带持久身份批号的船只轨迹、存在概率与椭圆外形，还能把检出的静止礁石/桥梁积累成杂波图反哺后续扫描。</div>
+            <span class="tk-label"><span class="lang-en">Downstream Use</span><span class="lang-zh">下游用途</span></span>
+            <div class="lang-en">Directly outputs vessel tracks with persistent ID labels, existence probabilities, and elliptical extents, while accumulating stationary reflectors (bridges, reefs) into a clutter map for later scans.</div>
+            <div class="lang-zh">直接吐出带持久身份批号的船只轨迹、存在概率与椭圆外形，还能把检出的静止礁石/桥梁积累成杂波图反哺后续扫描。</div>
           </div>
           <div class="takeaway-cell">
-            <span class="tk-label">实测收益与边界</span>
-            <div>超重杂波误差近乎腰斩且提速26倍，但中杂波虚警高于PMBM，且海事实测缺真值与多普勒、单帧耗时达秒级。</div>
+            <span class="tk-label"><span class="lang-en">Gains &amp; Boundaries</span><span class="lang-zh">实测收益与边界</span></span>
+            <div class="lang-en">Nearly halves GOSPA error and runs 26x faster than PMBM in extreme clutter, but raises false alarms in moderate clutter, lacks ground truth and Doppler on real maritime data, and still requires second-level CPU runtime per frame.</div>
+            <div class="lang-zh">超重杂波误差近乎腰斩且提速26倍，但中杂波虚警高于PMBM，且海事实测缺真值与多普勒、单帧耗时达秒级。</div>
           </div>
         </div>
         
 
         <h2 class="layer-title" id="layer2-1">
           <span class="layer-num">02</span>
-          <span>交互仿真实验台</span>
+          <span class="lang-en">Interactive Simulation Lab</span>
+          <span class="lang-zh">交互仿真实验台</span>
         </h2>
         
         <div class="demo-card">
           <div class="demo-head">
             <div>
-              <span class="pill">仿真对比 / 机理实验台</span>
-              <strong style="font-size: 16px; margin-left: 8px;">STARS 重杂波海事多目标雷达跟踪与采样机理交互实验台</strong>
+              <span class="pill"><span class="lang-en">Simulation Comparison / Mechanism Lab</span><span class="lang-zh">仿真对比 / 机理实验台</span></span>
+              <strong class="lang-en" style="font-size: 16px; margin-left: 8px;">STARS Heavy-Clutter Maritime Multi-Object Radar Tracking & Sampling Lab</strong>
+              <strong class="lang-zh" style="font-size: 16px; margin-left: 8px;">STARS 重杂波海事多目标雷达跟踪与采样机理交互实验台</strong>
             </div>
-            <a class="btn" href="demos/stars_clutter_tracker.html" target="_blank" rel="noopener">新窗口全屏打开</a>
+            <a class="btn" href="demos/stars_clutter_tracker.html" target="_blank" rel="noopener"><span class="lang-en">Open Fullscreen ↗</span><span class="lang-zh">新窗口全屏打开</span></a>
           </div>
-          <div style="font-size: 14px; color: var(--muted);">基于真实 NumPy 实现的全局最近邻卡尔曼滤波（GNN-KF）公平基线、STARS、STARS-U 与 STARSP 算法，在同随机种子海事雷达点云上直观演示多船同步进出、近距交叉、零回波漏检、非均匀杂波热点失效边界以及 RJMCMC 混合早停规律。</div>
+          <div class="lang-en" style="font-size: 14px; color: var(--muted);">Real NumPy implementations of a fair GNN-KF baseline, STARS, STARS-U, and STARSP on identical random seeds, demonstrating simultaneous vessel entry/exit, close crossings, zero-echo dropouts, non-uniform clutter-hotspot failure boundaries, and RJMCMC mixing/early-termination behavior.</div>
+          <div class="lang-zh" style="font-size: 14px; color: var(--muted);">基于真实 NumPy 实现的全局最近邻卡尔曼滤波（GNN-KF）公平基线、STARS、STARS-U 与 STARSP 算法，在同随机种子海事雷达点云上直观演示多船同步进出、近距交叉、零回波漏检、非均匀杂波热点失效边界以及 RJMCMC 混合早停规律。</div>
           <div class="demo-guide">
-            <strong>建议观察步骤：</strong>
-            <ol>
+            <strong class="lang-en">Suggested Observations:</strong>
+            <strong class="lang-zh">建议观察步骤：</strong>
+            <ol class="lang-en">
+              <li>Step 1: In Tab 1 on Moderate Clutter, click t=4 (two ships enter together; step forward to see the sparse cluster initiate at t=5), t=10 (close crossing), and t=14 (Target 1 zero-echo dropout). Compare track-ID continuity and GOSPA between GNN-KF (left) and STARS (right).</li><li>Step 2: Switch to Heavy Clutter to see rigid clustering spawn false tracks, then select the red Non-Uniform Hotspot (Failure Boundary!) button to observe STARS initiating a static ghost track on an unmodeled bridge/reef clutter hotspot.</li><li>Step 3: Switch to Tab 2 and click $M_{\mathrm{RJ}}=1 \to 35 \to \text{STARS-U}$ to see how inner-chain length and cluster proposals move the sampler from sticky to fast mixing and inspect the skipped-association rate; finish in Tab 3 comparing low vs. high density for STARS and STARSP.</li>
+            </ol>
+            <ol class="lang-zh">
               <li>第 1 步在 Tab 1 保持「中杂波基准」点击 t=4（两船同步进入，可点下一帧观察稀疏点团船在 t=5 补齐建批）、t=10（两船近距交叉）和 t=14（目标 1 零回波），对比左屏全局最近邻基线（GNN-KF）与右屏 STARS 的批号连续性与 GOSPA 变化。</li><li>第 2 步切到「重杂波强压」看传统硬聚类误建假批，再特意切到红色按钮「非均匀热点 (失效边界!)」，亲眼观察 STARS 在未建模桥梁/礁石杂波热点上同样会误建静态假目标。</li><li>第 3 步切到 Tab 2 依次点击 $M_{\mathrm{RJ}}=1 \to 35 \to \text{STARS-U}$，体会内层链长度和聚类提议如何把链条从发黏拉到快速混合，并查看早停跳过的关联采样比例；最后在 Tab 3 切换低/高密度，对比 STARS 与 STARSP 的互有胜负。</li>
             </ol>
           </div>
@@ -482,7 +508,7 @@
             class="demo-frame"
             data-demo-id="stars_clutter_tracker"
             src="demos/stars_clutter_tracker.html"
-            title="STARS 重杂波海事多目标雷达跟踪与采样机理交互实验台"
+            title="STARS Heavy-Clutter Maritime Multi-Object Radar Tracking & Sampling Lab"
             style="height: 670px;"
             loading="eager"
           ></iframe>
@@ -491,46 +517,59 @@
 
         
         <div class="figure-box">
-          <img src="figures/stars_gospa_clutter_sweep.png" alt="Python 数值仿真：杂波扫描、GOSPA 误差拆解、热点失配与耗时权衡" />
-          <div class="figure-caption">
+          <img class="lang-zh" src="figures/stars_gospa_clutter_sweep.png" alt="Python 数值仿真：杂波扫描、GOSPA 误差拆解、热点失配与耗时权衡" />
+          <img class="lang-en" src="figures/stars_gospa_clutter_sweep.png" alt="Python Numerical Simulation: Clutter Sweep, GOSPA Breakdown, Hotspot Mismatch & Runtime Trade-off" />
+          <div class="figure-caption lang-zh">
             <span class="sim-badge">Python 数值仿真</span>
             <strong>图 1｜Python 数值仿真：杂波扫描、GOSPA 误差拆解、热点失配与耗时权衡：</strong>在 $1000\,\mathrm{m}\times 1000\,\mathrm{m}$ 海区（每帧目标泊松点率 $4.0$、5 次蒙特卡洛 $\times 12$ 帧）实测：A 图显示随均匀杂波率 $\Lambda_0$ 从 $15$ 升至 $150$，STARS/STARSP 将平均 GOSPA 压在 $58.0\text{--}93.2$，优于收紧参数后的公平全局最近邻卡尔曼滤波基线（GNN-KF，$112.5\text{--}160.3$）和均匀提议 STARS-U（$70.0\text{--}108.5$）；但在同种子同生率配对的 $\Lambda_0=45$ 场景加入未建模岸线热点（每帧 $+10$ 静态杂波点）后，红叉标出 STARS 误差立刻从 $79.2$ 恶化至 $155.95$。B 图拆解 $\Lambda_0=150$ 误差来源；C 图诚实展示 GNN-KF 单帧仅需 $2.7\,\mathrm{ms}$，而 Python 版 STARS 需 $35.8\,\mathrm{ms}$（STARSP 为 $35.7\,\mathrm{ms}$），精度收益是以十余倍算力换来的。
           </div>
-        </div>
-        
-        <div class="figure-box">
-          <img src="figures/stars_mixing_and_scalability.png" alt="Python 数值仿真：内层 RJMCMC 步数 $M_{\mathrm{RJ}}$ 混合诊断与高密度 STARSP 扩展性" />
-          <div class="figure-caption">
-            <span class="sim-badge">Python 数值仿真</span>
-            <strong>图 2｜Python 数值仿真：内层 RJMCMC 步数 $M_{\mathrm{RJ}}$ 混合诊断与高密度 STARSP 扩展性：</strong>A/B 图复现原论文 Section VI-C 共享前序粒子协议（3 条独立链 $\times 70$ 样本）：用相对有效样本量（RESS，衡量去除链条自相关后的独立样本占比）和每秒有效样本数（ESS/s，衡量单位时间采样效率）评估混合质量。当 $M_{\mathrm{RJ}}=1$ 时目标数自相关拖尾严重、RESS 仅 $15.2\%$；增至 $M_{\mathrm{RJ}}=35$ 时自相关 $1\text{--}2$ 步内归零、RESS 达 $100\%$ 且 ESS/s 登顶 $362.4$（同时早停跳过约 $97.6\%$ 被拒跳转的关联计算）；继续加到 $M_{\mathrm{RJ}}=60$ 后 ESS/s 反降至 $283.8$。C 图在紧粒子预算 $N_p=8$ 下验证双向边界：低密度（约 $7$ 目标）时 STARS（$44.3$）略优于 STARSP（$48.6$），高密度（约 $25$ 目标）时 STARSP（$236.2$）反超 STARS（$244.8$）。
+          <div class="figure-caption lang-en">
+            <span class="sim-badge">Python Simulation</span>
+            <strong>Fig 1 | Python Numerical Simulation: Clutter Sweep, GOSPA Breakdown, Hotspot Mismatch & Runtime Trade-off: </strong>Measured on a $1000\,\mathrm{m}\times 1000\,\mathrm{m}$ sea area (target Poisson rate $4.0$/frame, 5 Monte Carlo runs $\times 12$ frames): Panel A shows that as uniform clutter rate $\Lambda_0$ rises from $15$ to $150$, STARS/STARSP keep mean GOSPA at $58.0\text{--}93.2$, outperforming the tuned fair GNN-KF baseline ($112.5\text{--}160.3$) and uniform-proposal STARS-U ($70.0\text{--}108.5$). However, adding an unmodeled shoreline hotspot ($+10$ static clutter points/frame) to the strictly paired $\Lambda_0=45$ seed causes the red cross for STARS to jump from $79.2$ to $155.95$. Panel B decomposes error sources at $\Lambda_0=150$. Panel C honestly reports compute cost: GNN-KF runs in $2.7\,\mathrm{ms}$/frame versus $35.8\,\mathrm{ms}$ for Python STARS ($35.7\,\mathrm{ms}$ for STARSP).
           </div>
         </div>
         
         <div class="figure-box">
-          <img src="figures/fig_table1_data3.png" alt="原论文 Table I Data 3 超重杂波基准实测对比（736–2665 杂波点/帧，越低越好）" />
-          <div class="figure-caption">
+          <img class="lang-zh" src="figures/stars_mixing_and_scalability.png" alt="Python 数值仿真：内层 RJMCMC 步数 $M_{\mathrm{RJ}}$ 混合诊断与高密度 STARSP 扩展性" />
+          <img class="lang-en" src="figures/stars_mixing_and_scalability.png" alt="Python Numerical Simulation: Inner RJMCMC Step Count $M_{\mathrm{RJ}}$ Mixing Diagnostics & STARSP Scalability" />
+          <div class="figure-caption lang-zh">
+            <span class="sim-badge">Python 数值仿真</span>
+            <strong>图 2｜Python 数值仿真：内层 RJMCMC 步数 $M_{\mathrm{RJ}}$ 混合诊断与高密度 STARSP 扩展性：</strong>A/B 图复现原论文 Section VI-C 共享前序粒子协议（3 条独立链 $\times 70$ 样本）：用相对有效样本量（RESS，衡量去除链条自相关后的独立样本占比）和每秒有效样本数（ESS/s，衡量单位时间采样效率）评估混合质量。当 $M_{\mathrm{RJ}}=1$ 时目标数自相关拖尾严重、RESS 仅 $15.2\%$；增至 $M_{\mathrm{RJ}}=35$ 时自相关 $1\text{--}2$ 步内归零、RESS 达 $100\%$ 且 ESS/s 登顶 $362.4$（同时早停跳过约 $97.6\%$ 被拒跳转的关联计算）；继续加到 $M_{\mathrm{RJ}}=60$ 后 ESS/s 反降至 $283.8$。C 图在紧粒子预算 $N_p=8$ 下验证双向边界：低密度（约 $7$ 目标）时 STARS（$44.3$）略优于 STARSP（$48.6$），高密度（约 $25$ 目标）时 STARSP（$236.2$）反超 STARS（$244.8$）。
+          </div>
+          <div class="figure-caption lang-en">
+            <span class="sim-badge">Python Simulation</span>
+            <strong>Fig 2 | Python Numerical Simulation: Inner RJMCMC Step Count $M_{\mathrm{RJ}}$ Mixing Diagnostics & STARSP Scalability: </strong>Panels A/B reproduce the shared-prior particle protocol from Section VI-C (3 independent chains $\times 70$ samples), evaluating mixing via Relative Effective Sample Size (RESS) and Effective Samples per Second (ESS/s). At $M_{\mathrm{RJ}}=1$, cardinality autocorrelation decays slowly with RESS at only $15.2\%$. At $M_{\mathrm{RJ}}=35$, autocorrelation vanishes within $1\text{--}2$ lags, RESS reaches $100\%$, and ESS/s peaks at $362.4$ (skipping $\approx 97.6\%$ of association computations on rejected moves). Pushing to $M_{\mathrm{RJ}}=60$ lowers ESS/s to $283.8$. Panel C validates both sides under a tight budget ($N_p=8$): at low density (~$7$ targets) STARS ($44.3$) slightly edges STARSP ($48.6$), while at high density (~$25$ targets) STARSP ($236.2$) overtakes STARS ($244.8$).
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img class="lang-zh" src="figures/fig_table1_data3.png" alt="原论文 Table I Data 3 超重杂波基准实测对比（736–2665 杂波点/帧，越低越好）" />
+          <img class="lang-en" src="figures/fig_table1_data3_en.png" alt="Paper Table I Data 3 Extreme-Clutter Benchmark (736–2665 clutter pts/frame, lower is better)" />
+          <div class="figure-caption lang-zh">
             
             <strong>图 3｜原论文 Table I Data 3 超重杂波基准实测对比（736–2665 杂波点/帧，越低越好）：</strong>严格摘自原论文 Table I Data 3（15–30 个扩展目标、目标点率 8、100 次蒙特卡洛×30 帧、Apple M1 Pro）：STARSP20 取得最低 GOSPA 118.2（单帧 1.3 s），相比 PMBM（235.6，33.8 s）误差降低 49.8% 且提速 26 倍，相比 SPA100（281.2，66.1 s）误差降低 58.0% 且提速 50 倍。
+          </div>
+          <div class="figure-caption lang-en">
+            
+            <strong>Fig 3 | Paper Table I Data 3 Extreme-Clutter Benchmark (736–2665 clutter pts/frame, lower is better): </strong>Taken directly from Table I Data 3 (15–30 extended targets, target rate 8, 100 Monte Carlo runs × 30 frames, Apple M1 Pro): STARSP20 reaches the lowest GOSPA of 118.2 (1.3 s/frame), reducing error by 49.8% and running 26x faster than PMBM (235.6, 33.8 s), and reducing error by 58.0% and running 50x faster than SPA100 (281.2, 66.1 s).
           </div>
         </div>
         
 
         <h2 class="layer-title" id="layer3-1">
           <span class="layer-num">03</span>
-          <span>原理解析、算例与公式</span>
+          <span class="lang-en">Mechanics, Worked Example &amp; Formulas</span>
+          <span class="lang-zh">原理解析、算例与公式</span>
         </h2>
         
+        
         <div class="callout">
-          <strong>场景基础：先看懂现场：高分辨海事雷达是怎么在一屏幕雪花点里盯住几十艘船的？</strong>
+          <strong class="lang-zh">场景基础：先看懂现场：高分辨海事雷达是怎么在一屏幕雪花点里盯住几十艘船的？</strong>
+          <strong class="lang-en">Physical Context: Understand the Scene First: How Does High-Resolution Maritime Radar Track Dozens of Vessels Through a Snowstorm of Clutter?</strong>
+          <p class="lang-zh" style="margin: 8px 0 0;">把岸基或舰载海事监视雷达想象成一台每 1~2 秒旋转一圈的探照灯。每转完一圈（称为一帧扫描），雷达前端的恒虚警检测器（CFAR）会把强于局部背景的回波挑出来，在二维海图上打出一堆坐标点迹。因为现代雷达距离和方位分辨率很高，一艘几米到几十米长的船在屏幕上往往呈现为一小团散点（例如每帧平均 3~8 个点，也可能某帧刚好被波浪遮挡变成 0 个点），工程上称作「扩展目标」。</p><p class="lang-zh" style="margin: 8px 0 0;">真正让跟踪算法头疼的是，同一张屏幕里同时混杂着大量海浪尖峰、岸线反光和桥梁折射带来的虚警点（海杂波），一帧里可能冒出几百甚至四千多个点。雷达系统根本不知道此刻江面上到底有几艘船（每帧都有新船闯入视野，也有旧船驶出边界），也不知道屏幕上哪几个点属于哪艘船、哪几个点纯属海浪捣乱。如果像传统全局最近邻卡尔曼滤波（GNN-KF，Global Nearest Neighbor Kalman Filter，注意这里的 GNN 是经典雷达跟踪术语，与图神经网络无关）那样，先用聚类把靠得近的点硬生生捆成一团，再做一对一航迹配对，一旦两艘船擦肩而过点团粘在一起，或者海浪随机聚成一小堆假点，系统就会把两艘船合批吞掉，或者把海浪误判成幽灵船。</p><p class="lang-zh" style="margin: 8px 0 0;">STARS 走的是另一条路：它绝不草率地把点迹硬切死，而是把「现在有几艘船、每艘船叫什么编号、每个雷达点归谁、船的位置和速度是多少」放在同一个贝叶斯概率框架里反复抽样评估。每抽一轮，它先回头核对上一帧的历史轨迹，再在当前帧连续试探性地「加一艘船」或「删一艘船」，只有算出来确实能更好解释整屏雷达点云的试探才会被放行，最后把连续状态的猜测交给精确的卡尔曼滤波解析收敛，从而在密密麻麻的杂波雪花里稳稳拎出每一艘船的轨迹。</p>
+          <p class="lang-en" style="margin: 8px 0 0;">Picture a shore-based or shipborne maritime surveillance radar as a spotlight completing one sweep every 1–2 seconds. After each rotation (one scan), a Constant False Alarm Rate (CFAR) detector picks echoes rising above local background and plots their 2D coordinates on a chart. Because modern range and azimuth resolution is fine, a vessel several meters to tens of meters long appears as a small cluster of scattered dots (say 3–8 points per frame on average, occasionally dropping to 0 under wave shadowing), known as an extended target.</p><p class="lang-en" style="margin: 8px 0 0;">The hard part is that the same screen is flooded with sea-wave spikes, shoreline reflections, and bridge multipath false alarms (sea clutter), producing hundreds to over four thousand detections per frame. The tracker does not know how many vessels are present (new ships enter, old ships leave), nor which dots belong to which vessel versus random waves. A classical Global Nearest Neighbor Kalman Filter (GNN-KF, the classic radar tracking algorithm unrelated to graph neural networks) first clusters nearby points rigidly and performs one-to-one track assignment. When two vessels pass closely and their clusters merge, or waves bunch into a false clump, it merges real tracks or spawns ghost vessels.</p><p class="lang-en" style="margin: 8px 0 0;">STARS avoids premature hard cuts. It places object count, persistent track IDs, per-point associations, and vessel kinematics inside one joint Bayesian sampler. Each iteration conditions on the previous frame's history, then runs a sequence of tentative single-vessel birth or death proposals, accepting only changes that genuinely explain the full point cloud better, and finally hands continuous state estimation to exact Kalman filtering to pull every vessel trajectory cleanly out of heavy clutter.</p>
           
-          <p style="margin: 8px 0 0;">把岸基或舰载海事监视雷达想象成一台每 1~2 秒旋转一圈的探照灯。每转完一圈（称为一帧扫描），雷达前端的恒虚警检测器（CFAR）会把强于局部背景的回波挑出来，在二维海图上打出一堆坐标点迹。因为现代雷达距离和方位分辨率很高，一艘几米到几十米长的船在屏幕上往往呈现为一小团散点（例如每帧平均 3~8 个点，也可能某帧刚好被波浪遮挡变成 0 个点），工程上称作「扩展目标」。</p>
-          
-          <p style="margin: 8px 0 0;">真正让跟踪算法头疼的是，同一张屏幕里同时混杂着大量海浪尖峰、岸线反光和桥梁折射带来的虚警点（海杂波），一帧里可能冒出几百甚至四千多个点。雷达系统根本不知道此刻江面上到底有几艘船（每帧都有新船闯入视野，也有旧船驶出边界），也不知道屏幕上哪几个点属于哪艘船、哪几个点纯属海浪捣乱。如果像传统全局最近邻卡尔曼滤波（GNN-KF，Global Nearest Neighbor Kalman Filter，注意这里的 GNN 是经典雷达跟踪术语，与图神经网络无关）那样，先用聚类把靠得近的点硬生生捆成一团，再做一对一航迹配对，一旦两艘船擦肩而过点团粘在一起，或者海浪随机聚成一小堆假点，系统就会把两艘船合批吞掉，或者把海浪误判成幽灵船。</p>
-          
-          <p style="margin: 8px 0 0;">STARS 走的是另一条路：它绝不草率地把点迹硬切死，而是把「现在有几艘船、每艘船叫什么编号、每个雷达点归谁、船的位置和速度是多少」放在同一个贝叶斯概率框架里反复抽样评估。每抽一轮，它先回头核对上一帧的历史轨迹，再在当前帧连续试探性地「加一艘船」或「删一艘船」，只有算出来确实能更好解释整屏雷达点云的试探才会被放行，最后把连续状态的猜测交给精确的卡尔曼滤波解析收敛，从而在密密麻麻的杂波雪花里稳稳拎出每一艘船的轨迹。</p>
-          
-          
-          <div class="glossary-grid">
+          <div class="glossary-grid lang-zh">
             
             <div class="glossary-card">
               <div class="glossary-term">扩展目标与非均匀泊松点云（NHPP, Non-Homogeneous Poisson Process）</div>
@@ -563,53 +602,125 @@
             </div>
             
           </div>
+          <div class="glossary-grid lang-en">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Extended Target & Non-Homogeneous Poisson Process (NHPP)</div>
+              <div>A high-resolution radar hits a large vessel and returns a random Poisson-distributed cluster of detections (occasionally 0 during brief shadowing), while wave clutter scatters randomly across the sea surface.</div>
+              <div class="glossary-cue">Visual cue: Corresponds to the green dot clusters (vessel echoes) and the gray dots scattered across the entire canvas below.</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Trans-Dimensional Birth/Death Moves (RJMCMC)</div>
+              <div>Because the target count is unknown and varies per scan, state dimension grows and shrinks. The sampler repeatedly proposes creating or removing a vessel ID and accepts or rejects each move probabilistically.</div>
+              <div class="glossary-cue">Visual cue: Corresponds to the blue newly born track circle at t=4 in Tab 1, and the fluctuating target-count trace across iterations in Tab 2.</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Partial Analytic Early Termination</div>
+              <div>When proposing a birth or death, analytic marginalization computes the exact mixture-likelihood ratio without assigning individual points first. Rejected moves abort immediately, skipping costly reassignment of hundreds or thousands of detections.</div>
+              <div class="glossary-cue">Visual cue: Corresponds to the skipped-association ratio readout (92.2%–95.3% in clutter sweeps, 96.3%–98.2% in demo/mixing runs) and runtime metrics in Tab 2.</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">GOSPA Composite Tracking Error</div>
+              <div>The standard scorecard for multi-object tracking that decomposes frame error into three parts: localization offset on matched targets, false-alarm penalty, and missed-detection penalty. Lower is better.</div>
+              <div class="glossary-cue">Visual cue: Corresponds to the live GOSPA breakdown badges at the top of the canvas and the three-color stacked bars in Figure 1B.</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Partitioned Independent Marginal Approximation (STARSP)</div>
+              <div>When dozens to hundreds of vessels share a tight particle budget, requiring one joint particle to nail every vessel's history fails. STARSP lets each vessel independently select its own best historical prediction component.</div>
+              <div class="glossary-cue">Visual cue: Corresponds to the green solid curve (STARSP) hugging the black dashed ground truth tighter than the blue curve (STARS) in the high-density mode of Tab 3.</div>
+            </div>
+            
+          </div>
           
         </div>
         
 
-        <p>如果把多目标跟踪看成一场「在暴风雪里数移动车灯」的游戏，普通跨维采样（标准 RJMCMC）之所以跑不动，是因为它每次提议「多加一辆车」时，必须同时把上一帧的历史轨迹、这一帧所有车的坐标、以及全屏上千片雪花分别归谁全都打包一起碰运气，稍微有一处没对上整次提议就作废，链条卡死在原地动弹不得。</p><p>STARS 做了四步极其克制的拆骨手术。第一步是「阻塞切分（Blocked Gibbs）」：每轮先把上一帧的历史粒子固定好，再专门开一个内层小循环跑 $M_{\mathrm{RJ}}$ 次单目标增删微调（允许一帧里多次进出），最后再用两轮局域吉布斯精修把连续位置和点迹归属拧紧，把高维耦合拆成了三个顺滑的小条件分布。</p><p>第二步是「算完似然比再决定要不要分点（部分解析早停）」：由于泊松点云下每个点迹的归属在给定目标位置时相互独立，把归属提议设成精确满条件分布后，接受率公式里的所有归属变量会神奇地全部抵消，只剩一个极快算出的混合似然比。于是被拒绝的 92%–98% 无效跳转当场退回，压根不用浪费算力给全屏点迹重新摇号分配。</p><p>第三步是「先聚团、再对齐、能复活」：用单一阈值的 DBSCAN 圈出密集点团做高斯混合新生提议，再用马氏距离门限检查它是不是已有老船（防止一船双号），同时允许把上一帧存在但当前步被临时删掉的老船直接拉回。第四步是「百目标拆包（STARSP）」：目标少时整条历史粒子能保留跨目标关联；目标一多粒子不够分，就改成每艘船各自独立挑选自己的历史卡尔曼预测，用一点可控的边缘独立近似换来百目标场景下的不漏估。</p>
-        <ul>
+        <p class="lang-zh">如果把多目标跟踪看成一场「在暴风雪里数移动车灯」的游戏，普通跨维采样（标准 RJMCMC）之所以跑不动，是因为它每次提议「多加一辆车」时，必须同时把上一帧的历史轨迹、这一帧所有车的坐标、以及全屏上千片雪花分别归谁全都打包一起碰运气，稍微有一处没对上整次提议就作废，链条卡死在原地动弹不得。</p><p class="lang-zh">STARS 做了四步极其克制的拆骨手术。第一步是「阻塞切分（Blocked Gibbs）」：每轮先把上一帧的历史粒子固定好，再专门开一个内层小循环跑 $M_{\mathrm{RJ}}$ 次单目标增删微调（允许一帧里多次进出），最后再用两轮局域吉布斯精修把连续位置和点迹归属拧紧，把高维耦合拆成了三个顺滑的小条件分布。</p><p class="lang-zh">第二步是「算完似然比再决定要不要分点（部分解析早停）」：由于泊松点云下每个点迹的归属在给定目标位置时相互独立，把归属提议设成精确满条件分布后，接受率公式里的所有归属变量会神奇地全部抵消，只剩一个极快算出的混合似然比。于是被拒绝的 92%–98% 无效跳转当场退回，压根不用浪费算力给全屏点迹重新摇号分配。</p><p class="lang-zh">第三步是「先聚团、再对齐、能复活」：用单一阈值的 DBSCAN 圈出密集点团做高斯混合新生提议，再用马氏距离门限检查它是不是已有老船（防止一船双号），同时允许把上一帧存在但当前步被临时删掉的老船直接拉回。第四步是「百目标拆包（STARSP）」：目标少时整条历史粒子能保留跨目标关联；目标一多粒子不够分，就改成每艘船各自独立挑选自己的历史卡尔曼预测，用一点可控的边缘独立近似换来百目标场景下的不漏估。</p>
+        <p class="lang-en">Think of multi-object tracking as counting moving headlights in a blizzard. Standard trans-dimensional sampling (vanilla RJMCMC) stalls because whenever it proposes adding a car, it must simultaneously guess the previous frame's history, every car's position, and which of a thousand snowflakes belongs to which car in one shot; any mismatch rejects the entire move and freezes the chain.</p><p class="lang-en">STARS performs four disciplined decouplings. First, Blocked Gibbs splits each sweep: fix the sampled history particle first, run an inner loop of $M_{\mathrm{RJ}}$ single-target birth/death tweaks (allowing multiple arrivals and departures per frame), and then run two local Gibbs passes to tighten continuous positions and point associations, turning one stiff high-dimensional jump into three smooth conditionals.</p><p class="lang-en">Second, partial analytic early termination checks the likelihood ratio before assigning points: under Poisson clouds, point associations are conditionally independent given target positions. Setting the association proposal to the exact conditional distribution makes every association variable cancel out of the acceptance ratio, leaving only a fast mixture-likelihood ratio. Thus the 92%–98% of rejected moves exit immediately without wasting compute reassigning the whole scan.</p><p class="lang-en">Third, cluster, align, and resurrect: a single-threshold DBSCAN forms a Gaussian-mixture birth pool around dense dot clusters, checks Mahalanobis gating against existing tracks (preventing duplicate IDs), and lets the sampler resurrect recently deleted targets from the previous frame. Fourth, partition for ~100 targets (STARSP): when target count is modest, whole-particle histories preserve cross-target correlations; when dozens of targets starve the particle budget, each vessel independently selects its own historical Kalman prediction, trading a small marginal-independence approximation to prevent under-estimation in dense scenes.</p>
+        <ul class="lang-zh">
           <li>三段式阻塞吉布斯 + 持续内层 RJMCMC 链（Algorithm 1）：先重采样历史离散路径，再在缩减条件空间连跑 $M_{\mathrm{RJ}}$ 次单目标生/死跳转（支持单帧多生多死与已有目标复活），最后做状态-关联局域精修，显著缓解跨维采样发黏。</li><li>部分解析结构实现精确早停（Eq. 26–29）：令关联提议等于精确条件后验，令 $\theta_n$ 在 RJ-MH 接受率中完全解析抵消，仅靠 NHPP 混合似然评估即可提前拒掉无效跳转，不改变平稳分布且在本期杂波扫描中跳过 $92.2\%\text{--}95.3\%$（演示与混合实验跳过 $96.3\%\text{--}98.2\%$）的冗余关联采样。</li><li>非坍缩 Rao-Blackwell 化（Section III）：采样期保留连续状态 $X_n$ 以维持 $M_n$ 个点迹关联的完全并行采样结构，收敛后丢弃 $X_n$ 样本并用卡尔曼滤波解析恢复精确高斯混合后验，兼顾低方差与并行扩展性。</li><li>高密度分区先验近似 STARSP（Algorithm 2）：把联合历史粒子替换为逐标签经验边缘的乘积，使各目标历史预测可按标签独立并行选取，在 50–100 目标紧预算下显著抑制完整粒子退化导致的基数低估。</li>
+        </ul>
+        <ul class="lang-en">
+          <li>Three-stage Blocked Gibbs + persistent inner RJMCMC chain (Algorithm 1): resamples discrete history paths, runs $M_{\mathrm{RJ}}$ single-object birth/death/resurrection moves on a reduced conditional space, then refines states and associations locally to sharply improve mixing.</li><li>Partial analytic structure for exact early termination (Eq. 26–29): setting the association proposal to the exact conditional posterior cancels $\theta_n$ from the RJ-MH ratio, allowing rejected moves to abort after NHPP mixture-likelihood evaluation without altering the stationary distribution—skipping $92.2\%\text{--}95.3\%$ of association sampling in clutter sweeps ($96.3\%\text{--}98.2\%$ in demo/mixing tests).</li><li>Non-collapsed Rao-Blackwellisation (Section III): retains continuous state $X_n$ during sampling to keep all $M_n$ point-association updates fully parallel, then discards sampled $X_n$ after burn-in and recovers exact Gaussian-mixture posteriors via Kalman filtering.</li><li>High-cardinality partition prior STARSP (Algorithm 2): replaces joint history particles with a product of per-label empirical marginals so each track selects its history independently in parallel, curbing cardinality underestimation under tight budgets for 50–100 objects.</li>
         </ul>
 
         
-        <h3 style="font-size: 16px; margin: 18px 0 8px;">信号流与下游作用</h3>
-        
-        <div class="vc-card">
-          <div class="vc-title">动作一：用后验存在概率与基数不确定带取代硬门限起批/删批</div>
-          <div class="vc-what"><strong>新增输出：</strong>STARS 每帧输出 $N_p$ 组 Rao-Blackwell 化卡尔曼高斯分量，既给出每个目标编号的边缘存在概率 $r_\ell$，也给出全屏目标总数 $K_n$ 的后验均值与 $\pm 2\sigma$ 置信带。</div>
-          <div class="vc-compare">
-            <div class="vc-bad"><strong>缺乏该模块时：</strong>传统全局最近邻卡尔曼滤波（GNN-KF）或统计硬判决一旦遇到某帧泊松回波数为 0 或杂波成团，就会触发不可逆的硬删批或硬建假批；PMBM 在重杂波下为控算力做剪枝与聚类截断后，在原论文 Data 2/3 上出现大面积漏检（Missed 分别达 46.2 与 117.4）。</div>
-            <div class="vc-good"><strong>下游使用方式：</strong>下游态势融合或告警模块直接按任务风险调节 $r_\ell$ 声明门限（论文基准取 $0.2$），对高不确定度边界航迹保留假设而不贸然删批，并把 $\pm 2\sigma$ 基数波动喂给上游波束调度器安排重点重照。</div>
+        <h3 style="font-size: 16px; margin: 18px 0 8px;"><span class="lang-en">Signal Flow &amp; Downstream Impact</span><span class="lang-zh">信号流与下游作用</span></h3>
+        <div class="lang-zh">
+          
+          <div class="vc-card">
+            <div class="vc-title">动作一：用后验存在概率与基数不确定带取代硬门限起批/删批</div>
+            <div class="vc-what"><strong>新增输出：</strong>STARS 每帧输出 $N_p$ 组 Rao-Blackwell 化卡尔曼高斯分量，既给出每个目标编号的边缘存在概率 $r_\ell$，也给出全屏目标总数 $K_n$ 的后验均值与 $\pm 2\sigma$ 置信带。</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>缺乏该模块时：</strong>传统全局最近邻卡尔曼滤波（GNN-KF）或统计硬判决一旦遇到某帧泊松回波数为 0 或杂波成团，就会触发不可逆的硬删批或硬建假批；PMBM 在重杂波下为控算力做剪枝与聚类截断后，在原论文 Data 2/3 上出现大面积漏检（Missed 分别达 46.2 与 117.4）。</div>
+              <div class="vc-good"><strong>下游使用方式：</strong>下游态势融合或告警模块直接按任务风险调节 $r_\ell$ 声明门限（论文基准取 $0.2$），对高不确定度边界航迹保留假设而不贸然删批，并把 $\pm 2\sigma$ 基数波动喂给上游波束调度器安排重点重照。</div>
+            </div>
+            <div class="vc-gain"><strong>预期收益：</strong>在原论文 Table I Data 2 上将漏检误差从 PMBM 的 46.2 压到 STARSP50 的 5.1，Data 3 上从 117.4 压到 STARSP20 的 18.9。但必须看清这一激进低门限（$0.2$）的双向代价：在 Data 2 上 PMBM 的定位误差（$31.8$ 优于 STARSP50 的 $34.6$）和虚警误差（$2.3$ 优于 STARSP50 的 $8.9$，近 4 倍差距）反而胜过 STARS 系列；在较轻杂波的 Data 1 上 PMBM 虚警也更低（$3.7$ vs $4.5/5.9$）且耗时持平（$0.1\,\mathrm{s}$），同时 STARSP10 总误差（$43.5$）略逊于 STARS10（$41.8$）。工程部署需按漏检/虚警代价重新标定声明门限。</div>
           </div>
-          <div class="vc-gain"><strong>预期收益：</strong>在原论文 Table I Data 2 上将漏检误差从 PMBM 的 46.2 压到 STARSP50 的 5.1，Data 3 上从 117.4 压到 STARSP20 的 18.9。但必须看清这一激进低门限（$0.2$）的双向代价：在 Data 2 上 PMBM 的定位误差（$31.8$ 优于 STARSP50 的 $34.6$）和虚警误差（$2.3$ 优于 STARSP50 的 $8.9$，近 4 倍差距）反而胜过 STARS 系列；在较轻杂波的 Data 1 上 PMBM 虚警也更低（$3.7$ vs $4.5/5.9$）且耗时持平（$0.1\,\mathrm{s}$），同时 STARSP10 总误差（$43.5$）略逊于 STARS10（$41.8$）。工程部署需按漏检/虚警代价重新标定声明门限。</div>
-        </div>
-        
-        <div class="vc-card">
-          <div class="vc-title">动作二：自带持久身份批号与共轭椭圆形状估计，打通检测-跟踪-形态一体化</div>
-          <div class="vc-what"><strong>新增输出：</strong>每条新生航迹永久绑定唯一标签 $(n, i_b)$，并在 Appendix D 的逆威沙特（Inverse-Wishart）共轭扩展下同步输出每艘船的 $2\times 2$ 空间椭圆协方差 $R_{n,\ell}$。</div>
-          <div class="vc-compare">
-            <div class="vc-bad"><strong>缺乏该模块时：</strong>标准扩展目标 PMBM（如文献 [5] 实现）仅输出无标签的逐帧目标集合，下游必须再外挂一套航迹关联器才能拼出连续轨迹，在船只交叉超车场景极易发生批号互换。</div>
-            <div class="vc-good"><strong>下游使用方式：</strong>直接以标签 $(n, i_b)$ 索引每艘船的完整历史航迹和时变椭圆主轴长度，无需额外航迹拼接即可送入碰撞预警、航道流量统计或船型尺寸分类模块。</div>
+          
+          <div class="vc-card">
+            <div class="vc-title">动作二：自带持久身份批号与共轭椭圆形状估计，打通检测-跟踪-形态一体化</div>
+            <div class="vc-what"><strong>新增输出：</strong>每条新生航迹永久绑定唯一标签 $(n, i_b)$，并在 Appendix D 的逆威沙特（Inverse-Wishart）共轭扩展下同步输出每艘船的 $2\times 2$ 空间椭圆协方差 $R_{n,\ell}$。</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>缺乏该模块时：</strong>标准扩展目标 PMBM（如文献 [5] 实现）仅输出无标签的逐帧目标集合，下游必须再外挂一套航迹关联器才能拼出连续轨迹，在船只交叉超车场景极易发生批号互换。</div>
+              <div class="vc-good"><strong>下游使用方式：</strong>直接以标签 $(n, i_b)$ 索引每艘船的完整历史航迹和时变椭圆主轴长度，无需额外航迹拼接即可送入碰撞预警、航道流量统计或船型尺寸分类模块。</div>
+            </div>
+            <div class="vc-gain"><strong>预期收益：</strong>在原论文 Section VI-F 的 140 帧内河海事雷达实测（均值 4,018 点/帧）中，STARS 一次性输出连续带标轨迹与贴合点云几何的船体椭圆，避免了 SPA 的内存溢出与 PMBM 的无标签碎片输出。</div>
           </div>
-          <div class="vc-gain"><strong>预期收益：</strong>在原论文 Section VI-F 的 140 帧内河海事雷达实测（均值 4,018 点/帧）中，STARS 一次性输出连续带标轨迹与贴合点云几何的船体椭圆，避免了 SPA 的内存溢出与 PMBM 的无标签碎片输出。</div>
-        </div>
-        
-        <div class="vc-card">
-          <div class="vc-title">动作三：利用连续跟踪轨迹反推近静止背景，构建数据驱动杂波图（Clutter Map）</div>
-          <div class="vc-what"><strong>新增输出：</strong>STARS 在未提前输入地图的情况下，会把桥梁、锚泊船、浮标和岸线强反射点持续跟踪为稳定批号，且速度估计长期接近零。</div>
-          <div class="vc-compare">
-            <div class="vc-bad"><strong>缺乏该模块时：</strong>真实内河/近岸海事雷达杂波极度空间非均匀，如果后端一直死守均匀杂波密度 $1/V$ 假设，桥梁和岸线每一帧都会持续污染新生提议并催生大量静态虚警。</div>
-            <div class="vc-good"><strong>下游使用方式：</strong>对 STARS 输出轨迹做轻量位移筛选，将长期零位移批号标定为静态环境散射体（如原论文 Fig. 9c 红色椭圆），把其空间分布积累为非均匀杂波强度先验图 $\Lambda_{n,0}(x)$，在后续扫描周期直接抑制静态区虚警。</div>
+          
+          <div class="vc-card">
+            <div class="vc-title">动作三：利用连续跟踪轨迹反推近静止背景，构建数据驱动杂波图（Clutter Map）</div>
+            <div class="vc-what"><strong>新增输出：</strong>STARS 在未提前输入地图的情况下，会把桥梁、锚泊船、浮标和岸线强反射点持续跟踪为稳定批号，且速度估计长期接近零。</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>缺乏该模块时：</strong>真实内河/近岸海事雷达杂波极度空间非均匀，如果后端一直死守均匀杂波密度 $1/V$ 假设，桥梁和岸线每一帧都会持续污染新生提议并催生大量静态虚警。</div>
+              <div class="vc-good"><strong>下游使用方式：</strong>对 STARS 输出轨迹做轻量位移筛选，将长期零位移批号标定为静态环境散射体（如原论文 Fig. 9c 红色椭圆），把其空间分布积累为非均匀杂波强度先验图 $\Lambda_{n,0}(x)$，在后续扫描周期直接抑制静态区虚警。</div>
+            </div>
+            <div class="vc-gain"><strong>预期收益：</strong>无需人工测绘岸线掩膜即可自适应隔离桥墩、浮标与码头固定杂波，把有限采样预算集中到真正运动的航行船只上。</div>
           </div>
-          <div class="vc-gain"><strong>预期收益：</strong>无需人工测绘岸线掩膜即可自适应隔离桥墩、浮标与码头固定杂波，把有限采样预算集中到真正运动的航行船只上。</div>
+          
         </div>
-        
+        <div class="lang-en">
+          
+          <div class="vc-card">
+            <div class="vc-title">Action 1: Replace Hard Track Initiation/Deletion Thresholds with Existence Probabilities and Cardinality Uncertainty Bands</div>
+            <div class="vc-what"><strong>New Output: </strong>Each scan outputs $N_p$ Rao-Blackwellised Kalman Gaussian components, providing both marginal existence probability $r_\ell$ per track ID and the posterior mean $\pm 2\sigma$ band of total target count $K_n$.</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>Without It: </strong>GNN-KF and hard-decision trackers trigger irreversible deletions during zero-echo Poisson frames or spawn false tracks on clutter clumps; PMBM pruning in heavy clutter causes massive missed detections in Data 2/3 (Missed = 46.2 and 117.4).</div>
+              <div class="vc-good"><strong>Downstream Use: </strong>Downstream fusion or alert modules tune the $r_\ell$ declaration threshold to mission risk (0.2 in the paper), retaining uncertain boundary hypotheses instead of dropping them early, and feed cardinality uncertainty into upstream beam scheduling.</div>
+            </div>
+            <div class="vc-gain"><strong>Expected Gain: </strong>Cuts Data 2 missed-detection error from 46.2 (PMBM) to 5.1 (STARSP50), and Data 3 from 117.4 to 18.9 (STARSP20). Note the two-sided trade-off of the aggressive 0.2 threshold: on Data 2 PMBM still achieves lower localization error ($31.8$ vs $34.6$) and nearly 4x lower false-alarm error ($2.3$ vs $8.9$); on lighter Data 1 PMBM has fewer false alarms ($3.7$ vs $4.5/5.9$) at equal runtime ($0.1\,\mathrm{s}$), and STARSP10 ($43.5$) slightly trails STARS10 ($41.8$). Recalibrate the threshold to mission cost ratios.</div>
+          </div>
+          
+          <div class="vc-card">
+            <div class="vc-title">Action 2: Persistent Track IDs + Conjugate Elliptical Extent Estimation Unify Detection, Tracking, and Morphology</div>
+            <div class="vc-what"><strong>New Output: </strong>Each newly born track receives a unique permanent label $(n, i_b)$, and under Appendix D's conjugate Inverse-Wishart extension the tracker jointly outputs a $2\times 2$ elliptical spatial covariance $R_{n,\ell}$ per vessel.</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>Without It: </strong>Standard extended-target PMBM (e.g., [5]) returns unlabeled per-frame target sets, forcing downstream pipelines to bolt on an extra track linker that swaps IDs easily during close crossings.</div>
+              <div class="vc-good"><strong>Downstream Use: </strong>Index each vessel's full history and time-varying ellipse axes directly by label $(n, i_b)$ for collision warning, waterway traffic counts, or hull-size classification with no separate stitching step.</div>
+            </div>
+            <div class="vc-gain"><strong>Expected Gain: </strong>On Section VI-F's 140-frame inland maritime radar scan (4,018 points/frame mean), STARS directly outputs continuous labeled tracks and geometry-fitted hull ellipses without SPA's out-of-memory failure or PMBM's unlabeled fragments.</div>
+          </div>
+          
+          <div class="vc-card">
+            <div class="vc-title">Action 3: Infer Near-Stationary Background Tracks to Build a Data-Driven Clutter Map</div>
+            <div class="vc-what"><strong>New Output: </strong>Without prior shoreline maps, STARS persistently tracks bridges, moored ships, buoys, and coastal reflectors as stable IDs with near-zero estimated velocity.</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>Without It: </strong>Real inland and coastal maritime radar clutter is strongly non-uniform; keeping a constant $1/V$ clutter density causes bridges and banks to pollute birth proposals and spawn persistent static false tracks every frame.</div>
+              <div class="vc-good"><strong>Downstream Use: </strong>Apply a lightweight displacement filter to label long-lived zero-motion tracks as static environmental scatterers (red ellipses in Fig. 9c of the paper), accumulating their spatial footprint into a non-uniform clutter intensity map $\Lambda_{n,0}(x)$ to suppress static clutter in subsequent scans.</div>
+            </div>
+            <div class="vc-gain"><strong>Expected Gain: </strong>Isolates bridge piers, buoys, and docks adaptively without manual coastline masks, concentrating sampling budget on genuinely moving vessels.</div>
+          </div>
+          
+        </div>
         
 
         <div class="mermaid-box">
-          <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 6px;">方法架构流图</div>
-          <pre class="mermaid">flowchart LR
+          <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 6px;"><span class="lang-en">Architecture Diagram</span><span class="lang-zh">方法架构流图</span></div>
+          <pre class="mermaid lang-zh">flowchart LR
   A["当前帧雷达点云 Z_n 与上帧粒子池"] --> B["Step 1: 历史回溯采样 (STARS整粒子 / STARSP逐标签独立)"]
   A --> C["帧级预处理: DBSCAN 聚类 + χ² 对齐构造 GM 新生候选池"]
   B --> D["Step 2: 内层 RJMCMC 链 (循环执行 M_RJ 次生/死/复活提议)"]
@@ -619,9 +730,20 @@
   E -->|"接受 (更新状态与关联，继续内循环)"| D
   D -->|"跑满 M_RJ 步后退出"| F["Step 3: 局域 Gibbs 精修 (并行采样 θ_n + 扩展KF更新 X_n)"]
   F --> G["非坍缩 Rao-Blackwell 化输出: 持久批号 + 轨迹 + 椭圆形状"]</pre>
+          <pre class="mermaid lang-en">flowchart LR
+  A["Current Radar Point Cloud Z_n & Prior Particles"] --> B["Step 1: History Resampling (STARS Joint / STARSP Per-Label)"]
+  A --> C["Frame Prep: DBSCAN Clustering + Chi-Square GM Birth Pool"]
+  B --> D["Step 2: Inner RJMCMC Loop (M_RJ Birth/Death/Resurrection Moves)"]
+  C --> D
+  D --> E{"Eq. (28) Mixture-Likelihood Early Termination"}
+  E -->|"Reject (Skip theta_n Sampling, Continue)"| D
+  E -->|"Accept (Update State & Assoc, Continue)"| D
+  D -->|"After M_RJ Steps"| F["Step 3: Local Gibbs Refinement (Parallel theta_n + Extended KF X_n)"]
+  F --> G["Non-Collapsed RB Output: Persistent IDs + Tracks + Ellipses"]</pre>
         </div>
 
-        <div class="callout callout-warm">
+        
+        <div class="callout callout-warm lang-zh">
           <h3 style="margin-top: 0; font-size: 16px;">对照小算例：5 个雷达点迹走一遍「均匀盲猜无早停」vs「STARS 聚类提议 + 解析早停」</h3>
           <p><strong>算例设定：</strong>设海区面积 $V = 10^6\,\mathrm{m}^2$（$1000\,\mathrm{m} \times 1000\,\mathrm{m}$），均匀杂波期望点率 $\Lambda_{n,0} = 50$，单船期望点率 $\Lambda_{n,k} = 5$，船体回波协方差 $R = 100 I_2$（标准差 $10\,\mathrm{m}$）。当前帧收到 $M_n = 5$ 个检测点：$z_1=(102,100),\,z_2=(98,103)$ 来自已知 1 号船 $(100,100)$；$z_3=(600,600),\,z_4=(608,604)$ 来自刚闯入的 2 号新船；$z_5=(300,300)$ 是孤立海浪杂波点。设新增第 2 艘船时的先验与提议综合惩罚因子为 $C_{\mathrm{prior\cdot prop}} = 0.002$。</p>
           <div class="step-list">
@@ -649,146 +771,310 @@
           </div>
           <p style="margin-bottom: 0;"><strong>算例结论：</strong>把孤立杂波与成团真目标的似然比差距（$103.66$ vs $13609.72$，相差超 130 倍）交给无须归属采样的混合似然直接裁决，既靠聚类把新生火力打在刀刃上，又靠解析早停把 92%–98% 被拒跳转的算力当场止损。</p>
         </div>
-
-        <h3 style="font-size: 16px; margin: 20px 0 8px;">核心公式与符号说明</h3>
         
-        <div class="formula-card">
-          <div class="formula-head">
-            <span class="formula-title">NHPP 扩展目标条件混合似然（Eq. 10）</span>
-            <span class="pill">公式 1</span>
+        <div class="callout callout-warm lang-en">
+          <h3 style="margin-top: 0; font-size: 16px;">Worked Toy Example: 5 Radar Detections — Blind Uniform Proposal vs. STARS Cluster Proposal + Analytic Early Termination</h3>
+          <p><strong>Setup: </strong>Consider a sea area $V = 10^6\,\mathrm{m}^2$ ($1000\,\mathrm{m} \times 1000\,\mathrm{m}$), uniform clutter rate $\Lambda_{n,0} = 50$, per-vessel rate $\Lambda_{n,k} = 5$, and target echo covariance $R = 100 I_2$ (std $10\,\mathrm{m}$). The current scan contains $M_n = 5$ detections: $z_1=(102,100),\,z_2=(98,103)$ from known Vessel 1 at $(100,100)$; $z_3=(600,600),\,z_4=(608,604)$ from newly entering Vessel 2; and $z_5=(300,300)$ as isolated wave clutter. Assume combined prior-and-proposal penalty factor $C_{\mathrm{prior\cdot prop}} = 0.002$ for adding a second vessel.</p>
+          <div class="step-list">
+            
+            <div class="step-card">
+              <span class="step-badge">Step 1</span>
+              <div style="flex: 1;">Step 1 (Baseline mixture likelihood at $K=1$): Total rate is $\Lambda_s = 50 + 5 = 55$, giving uniform clutter density $(\Lambda_{n,0}/\Lambda_s)/V = 9.091\times 10^{-7}$. Eq. (10) yields point densities $[1.427\times 10^{-4},\, 1.365\times 10^{-4},\, 9.091\times 10^{-7},\, 9.091\times 10^{-7},\, 9.091\times 10^{-7}]$, so $\log p(Z_n\mid X_n^{[r]}) = -59.4863$.</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 2</span>
+              <div style="flex: 1;">Step 2 (Naive failure: blind clutter proposal + no early termination): A uniform single-point proposal (like STARS-U) picking isolated clutter $z_5=(300,300)$ forces classical RJMCMC to sample associations $\theta'_n$ for all 5 points first. At $K=2$, $\Lambda_s=60$: only $z_5$'s density rises to $1.335\times 10^{-4}$ while the others dilute slightly, giving log-likelihood $-54.8452$ (ratio $e^{4.6411}=103.66$) and $\rho_{\mathrm{bad}} = 0.2073$. With 79.3% chance the move is rejected and the entire association sweep is wasted.</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 3</span>
+              <div style="flex: 1;">Step 3 (STARS: DBSCAN-GM proposal + Eq. 28 zero-association early termination): Clustering locks onto $\{z_3, z_4\}$ and proposes a birth at $(604,602)$. Because Eq. (29) cancels $\theta_n$, mixture likelihood is evaluated directly without association sampling: both $z_3$ and $z_4$ jump to $1.208\times 10^{-4}$, raising log-likelihood to $-49.9677$ (ratio $e^{9.5185}=13609.72$), giving $\rho_{\mathrm{good}} = 27.22 \Rightarrow \alpha = \min(1, 27.22) = 1.0$, immediately accepted.</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 4</span>
+              <div style="flex: 1;">Step 4 (Sample associations $\theta_n$ only after acceptance): Eq. (27) runs only on accepted states. For $z_3=(600,600)$, clutter weight is $w_0 = 50/10^6 = 5.0\times 10^{-5}$ versus Vessel 2 weight $w_2 = 5\times 1.440\times 10^{-3} = 7.200\times 10^{-3}$, assigning $z_3$ to Vessel 2 with $99.31\%$ probability—while rejected clutter proposals incur zero association cost.</div>
+            </div>
+            
           </div>
-          <div class="formula-lead"><strong>含义概述：</strong>把每一个雷达点迹看作来自「海面均匀杂波」或「$K_n$ 艘船中某一艘的高斯散点团」的概率混合，把 $M_n$ 个点乘在一起，无需提前指认点迹归属就能直接给当前目标配置打分。</div>
-          <div class="formula-math">$$ \begin{aligned}
+          <p style="margin-bottom: 0;"><strong>Takeaway: </strong>Letting the association-free mixture likelihood adjudicate isolated clutter versus clustered targets (ratio $103.66$ vs $13609.72$, over 130x apart) directs birth proposals where detections cluster and eliminates association compute on the 92%–98% of rejected moves.</p>
+        </div>
+        
+
+        <h3 style="font-size: 16px; margin: 20px 0 8px;"><span class="lang-en">Core Formulas &amp; Symbols</span><span class="lang-zh">核心公式与符号说明</span></h3>
+        <div class="lang-zh">
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">NHPP 扩展目标条件混合似然（Eq. 10）</span>
+              <span class="pill">公式 1</span>
+            </div>
+            <div class="formula-lead"><strong>含义概述：</strong>把每一个雷达点迹看作来自「海面均匀杂波」或「$K_n$ 艘船中某一艘的高斯散点团」的概率混合，把 $M_n$ 个点乘在一起，无需提前指认点迹归属就能直接给当前目标配置打分。</div>
+            <div class="formula-math">$$ \begin{aligned}
 p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_{n,k}}{\Lambda_{s_n}} \ell(Z_{n,j}; X_{n,k}) \right] \\
 \Lambda_{s_n} &= \sum_{k=0}^{K_n} \Lambda_{n,k}
 \end{aligned} $$</div>
-          
-          <table class="symbol-table">
-            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
-            <tbody>
-              
-              <tr><td><span class="sym-chip">$Z_n = [Z_{n,1},\dots,Z_{n,M_n}]$</span></td><td>第 $n$ 帧收到的 $M_n$ 个雷达检测点坐标集合</td></tr>
-              
-              <tr><td><span class="sym-chip">$\Lambda_{n,0},\,\Lambda_{n,k}$</span></td><td>杂波泊松点率与第 $k$ 个扩展目标的泊松回波点率，$\Lambda_{s_n}$ 为当前总期望点率</td></tr>
-              
-              <tr><td><span class="sym-chip">$\ell(Z_{n,j}; X_{n,k})$</span></td><td>空间似然：目标分量 $k\neq 0$ 为高斯 $\mathcal{N}(Z_{n,j}; H X_{n,k}, R_{n,k})$，杂波分量 $k=0$ 为均匀密度 $1/V$</td></tr>
-              
-            </tbody>
-          </table>
-          
-        </div>
-        
-        <div class="formula-card">
-          <div class="formula-head">
-            <span class="formula-title">部分解析早停 RJ-MH 接受率（Eq. 28–29）</span>
-            <span class="pill">公式 2</span>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$Z_n = [Z_{n,1},\dots,Z_{n,M_n}]$</span></td><td>第 $n$ 帧收到的 $M_n$ 个雷达检测点坐标集合</td></tr>
+                
+                <tr><td><span class="sym-chip">$\Lambda_{n,0},\,\Lambda_{n,k}$</span></td><td>杂波泊松点率与第 $k$ 个扩展目标的泊松回波点率，$\Lambda_{s_n}$ 为当前总期望点率</td></tr>
+                
+                <tr><td><span class="sym-chip">$\ell(Z_{n,j}; X_{n,k})$</span></td><td>空间似然：目标分量 $k\neq 0$ 为高斯 $\mathcal{N}(Z_{n,j}; H X_{n,k}, R_{n,k})$，杂波分量 $k=0$ 为均匀密度 $1/V$</td></tr>
+                
+              </tbody>
+            </table>
+            
           </div>
-          <div class="formula-lead"><strong>含义概述：</strong>判定要不要增删一艘船时，全屏点迹归属向量 $\theta_n$ 从接受率里彻底消失了，只剩混合似然比、运动预测比、标签转移比和提议矫正比四项；算完若拒掉，直接省去给所有点分配归属的步骤。</div>
-          <div class="formula-math">$$ \begin{aligned}
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">部分解析早停 RJ-MH 接受率（Eq. 28–29）</span>
+              <span class="pill">公式 2</span>
+            </div>
+            <div class="formula-lead"><strong>含义概述：</strong>判定要不要增删一艘船时，全屏点迹归属向量 $\theta_n$ 从接受率里彻底消失了，只剩混合似然比、运动预测比、标签转移比和提议矫正比四项；算完若拒掉，直接省去给所有点分配归属的步骤。</div>
+            <div class="formula-math">$$ \begin{aligned}
 \rho &= \frac{p(Z_n \mid X'_n, M_n)}{p(Z_n \mid X_n^{[r]}, M_n)} \cdot \frac{p(X'_n \mid \theta_{1:n-1}^m, L_{1:n-1}^m, L'_n, Z_{1:n-1})}{p(X_n^{[r]} \mid \theta_{1:n-1}^m, L_{1:n-1}^m, L_n^{[r]}, Z_{1:n-1})} \\
 &\quad \times \frac{p(L'_n \mid L_{n-1}^m)}{p(L_n^{[r]} \mid L_{n-1}^m)} \cdot \frac{q(X_n^{[r]}, L_n^{[r]} \mid X'_n, L'_n, Z_n)}{q(X'_n, L'_n \mid X_n^{[r]}, L_n^{[r]}, Z_n)}
 \end{aligned} $$</div>
-          
-          <table class="symbol-table">
-            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
-            <tbody>
-              
-              <tr><td><span class="sym-chip">$\rho$</span></td><td>跨维生/死提议的 Metropolis-Hastings 比率，最终接受概率 $\alpha = \min(1, \rho)$</td></tr>
-              
-              <tr><td><span class="sym-chip">$(X'_n, L'_n)$ vs $(X_n^{[r]}, L_n^{[r]})$</span></td><td>提议增删后的目标状态与标签集合，对比当前内层链状态（Jacobian 行列式为 1）</td></tr>
-              
-              <tr><td><span class="sym-chip">$q(\theta_n \mid X_n, Z_n) = p(\theta_n \mid X_n, Z_n)$</span></td><td>精确条件关联提议，通过恒等式 $p(Z_n\mid\theta_n,X_n,M_n)p(\theta_n\mid L_n,M_n)/q(\theta_n\mid X_n,Z_n) = p(Z_n\mid X_n,M_n)$ 令 $\theta_n$ 在 $\rho$ 中完全消去</td></tr>
-              
-            </tbody>
-          </table>
-          
-        </div>
-        
-        <div class="formula-card">
-          <div class="formula-head">
-            <span class="formula-title">非坍缩 Rao-Blackwell 化状态后验（Eq. 14–15）</span>
-            <span class="pill">公式 3</span>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\rho$</span></td><td>跨维生/死提议的 Metropolis-Hastings 比率，最终接受概率 $\alpha = \min(1, \rho)$</td></tr>
+                
+                <tr><td><span class="sym-chip">$(X'_n, L'_n)$ vs $(X_n^{[r]}, L_n^{[r]})$</span></td><td>提议增删后的目标状态与标签集合，对比当前内层链状态（Jacobian 行列式为 1）</td></tr>
+                
+                <tr><td><span class="sym-chip">$q(\theta_n \mid X_n, Z_n) = p(\theta_n \mid X_n, Z_n)$</span></td><td>精确条件关联提议，通过恒等式 $p(Z_n\mid\theta_n,X_n,M_n)p(\theta_n\mid L_n,M_n)/q(\theta_n\mid X_n,Z_n) = p(Z_n\mid X_n,M_n)$ 令 $\theta_n$ 在 $\rho$ 中完全消去</td></tr>
+                
+              </tbody>
+            </table>
+            
           </div>
-          <div class="formula-lead"><strong>含义概述：</strong>采样过程中暂时留着连续坐标 $X_n$ 让所有点迹归属能并行抽样，采样收敛后把粗糙的 $X_n$ 样本直接扔掉，改用每个离散粒子对应的精确卡尔曼高斯分布做均值融合，把蒙特卡洛方差大幅压低。</div>
-          <div class="formula-math">$$ p(X_n \mid Z_{1:n}) \approx \frac{1}{N_p} \sum_{p=1}^{N_p} \prod_{\ell \in L_n^{(p)}} \mathcal{N}\!\left(X_{n,\ell};\, \mu_{n|n,\ell}^{(p)},\, \Sigma_{n|n,\ell}^{(p)}\right) $$</div>
           
-          <table class="symbol-table">
-            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
-            <tbody>
-              
-              <tr><td><span class="sym-chip">$N_p$</span></td><td>经过预热（burn-in）后留存的非加权离散粒子数（文中常取 10–50）</td></tr>
-              
-              <tr><td><span class="sym-chip">$\mu_{n|n,\ell}^{(p)},\,\Sigma_{n|n,\ell}^{(p)}$</span></td><td>给定第 $p$ 个粒子的离散归属与标签历史后，由扩展目标卡尔曼滤波（用分配点团质心 $\tilde{Z}_{n,i}$ 与缩减协方差 $R_i/|\Theta_i|$）解析算出的后验均值与协方差</td></tr>
-              
-            </tbody>
-          </table>
-          
-        </div>
-        
-        <div class="formula-card">
-          <div class="formula-head">
-            <span class="formula-title">高密度分区先验近似 STARSP（Eq. 43–44）</span>
-            <span class="pill">公式 4</span>
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">非坍缩 Rao-Blackwell 化状态后验（Eq. 14–15）</span>
+              <span class="pill">公式 3</span>
+            </div>
+            <div class="formula-lead"><strong>含义概述：</strong>采样过程中暂时留着连续坐标 $X_n$ 让所有点迹归属能并行抽样，采样收敛后把粗糙的 $X_n$ 样本直接扔掉，改用每个离散粒子对应的精确卡尔曼高斯分布做均值融合，把蒙特卡洛方差大幅压低。</div>
+            <div class="formula-math">$$ p(X_n \mid Z_{1:n}) \approx \frac{1}{N_p} \sum_{p=1}^{N_p} \prod_{\ell \in L_n^{(p)}} \mathcal{N}\!\left(X_{n,\ell};\, \mu_{n|n,\ell}^{(p)},\, \Sigma_{n|n,\ell}^{(p)}\right) $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$N_p$</span></td><td>经过预热（burn-in）后留存的非加权离散粒子数（文中常取 10–50）</td></tr>
+                
+                <tr><td><span class="sym-chip">$\mu_{n|n,\ell}^{(p)},\,\Sigma_{n|n,\ell}^{(p)}$</span></td><td>给定第 $p$ 个粒子的离散归属与标签历史后，由扩展目标卡尔曼滤波（用分配点团质心 $\tilde{Z}_{n,i}$ 与缩减协方差 $R_i/|\Theta_i|$）解析算出的后验均值与协方差</td></tr>
+                
+              </tbody>
+            </table>
+            
           </div>
-          <div class="formula-lead"><strong>含义概述：</strong>不再强迫全屏上百艘船捆绑继承同一个历史粒子，而是把联合历史拆成每艘船各自独立的边缘分布，让每艘船并行挑出最贴合当前帧的历史预测，避免紧粒子预算下的组合退化。</div>
-          <div class="formula-math">$$ \begin{aligned}
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">高密度分区先验近似 STARSP（Eq. 43–44）</span>
+              <span class="pill">公式 4</span>
+            </div>
+            <div class="formula-lead"><strong>含义概述：</strong>不再强迫全屏上百艘船捆绑继承同一个历史粒子，而是把联合历史拆成每艘船各自独立的边缘分布，让每艘船并行挑出最贴合当前帧的历史预测，避免紧粒子预算下的组合退化。</div>
+            <div class="formula-math">$$ \begin{aligned}
 \tilde{p}(J_{n-1} \mid Z_{1:n-1}) &= \prod_{\ell \in \mathcal{L}_{n-1}^E} \tilde{p}(J_\ell \mid Z_{1:n-1}) \\
 \tilde{p}(J_\ell \mid Z_{1:n-1}) &= \begin{cases} 1 - r_\ell, & J_\ell = 0 \\ r_\ell / |\mathcal{P}_\ell|, & J_\ell \in \mathcal{P}_\ell \end{cases}
 \end{aligned} $$</div>
-          
-          <table class="symbol-table">
-            <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
-            <tbody>
-              
-              <tr><td><span class="sym-chip">$\mathcal{L}_{n-1}^E$</span></td><td>上一帧留存粒子池里出现过的所有历史标签并集</td></tr>
-              
-              <tr><td><span class="sym-chip">$\mathcal{P}_\ell,\, r_\ell$</span></td><td>支持标签 $\ell$ 的粒子下标集合及其经验存在概率 $r_\ell = |\mathcal{P}_\ell| / N_p$</td></tr>
-              
-              <tr><td><span class="sym-chip">$J_\ell \in \{0\} \cup \mathcal{P}_\ell$</span></td><td>标签 $\ell$ 的独立选择器：$0$ 表示上帧不存在，否则独立抽取某一历史粒子的卡尔曼预测分量</td></tr>
-              
-            </tbody>
-          </table>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\mathcal{L}_{n-1}^E$</span></td><td>上一帧留存粒子池里出现过的所有历史标签并集</td></tr>
+                
+                <tr><td><span class="sym-chip">$\mathcal{P}_\ell,\, r_\ell$</span></td><td>支持标签 $\ell$ 的粒子下标集合及其经验存在概率 $r_\ell = |\mathcal{P}_\ell| / N_p$</td></tr>
+                
+                <tr><td><span class="sym-chip">$J_\ell \in \{0\} \cup \mathcal{P}_\ell$</span></td><td>标签 $\ell$ 的独立选择器：$0$ 表示上帧不存在，否则独立抽取某一历史粒子的卡尔曼预测分量</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
           
         </div>
-        
+        <div class="lang-en">
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">NHPP Extended-Target Conditional Mixture Likelihood (Eq. 10)</span>
+              <span class="pill">Eq. 1</span>
+            </div>
+            <div class="formula-lead"><strong>Meaning: </strong>Models every detection as drawn from either uniform sea clutter or one of the $K_n$ vessel Gaussian clusters, multiplying across all $M_n$ detections to score a configuration without committing to hard point assignments first.</div>
+            <div class="formula-math">$$ \begin{aligned}
+p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_{n,k}}{\Lambda_{s_n}} \ell(Z_{n,j}; X_{n,k}) \right] \\
+\Lambda_{s_n} &= \sum_{k=0}^{K_n} \Lambda_{n,k}
+\end{aligned} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">Symbol</th><th>Physical Meaning &amp; Shape</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$Z_n = [Z_{n,1},\dots,Z_{n,M_n}]$</span></td><td>Set of $M_n$ radar detection coordinates received at scan $n$</td></tr>
+                
+                <tr><td><span class="sym-chip">$\Lambda_{n,0},\,\Lambda_{n,k}$</span></td><td>Clutter Poisson rate and target $k$'s Poisson echo rate; $\Lambda_{s_n}$ is the total expected count</td></tr>
+                
+                <tr><td><span class="sym-chip">$\ell(Z_{n,j}; X_{n,k})$</span></td><td>Spatial likelihood: Gaussian $\mathcal{N}(Z_{n,j}; H X_{n,k}, R_{n,k})$ for targets $k\neq 0$, uniform $1/V$ for clutter $k=0$</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">Partial Analytic Early-Termination RJ-MH Ratio (Eq. 28–29)</span>
+              <span class="pill">Eq. 2</span>
+            </div>
+            <div class="formula-lead"><strong>Meaning: </strong>When deciding whether to add or remove a vessel, the full association vector $\theta_n$ disappears from the ratio, leaving only mixture-likelihood, kinematic-prediction, label-transition, and proposal ratios; rejected moves skip association sampling altogether.</div>
+            <div class="formula-math">$$ \begin{aligned}
+\rho &= \frac{p(Z_n \mid X'_n, M_n)}{p(Z_n \mid X_n^{[r]}, M_n)} \cdot \frac{p(X'_n \mid \theta_{1:n-1}^m, L_{1:n-1}^m, L'_n, Z_{1:n-1})}{p(X_n^{[r]} \mid \theta_{1:n-1}^m, L_{1:n-1}^m, L_n^{[r]}, Z_{1:n-1})} \\
+&\quad \times \frac{p(L'_n \mid L_{n-1}^m)}{p(L_n^{[r]} \mid L_{n-1}^m)} \cdot \frac{q(X_n^{[r]}, L_n^{[r]} \mid X'_n, L'_n, Z_n)}{q(X'_n, L'_n \mid X_n^{[r]}, L_n^{[r]}, Z_n)}
+\end{aligned} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">Symbol</th><th>Physical Meaning &amp; Shape</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\rho$</span></td><td>Trans-dimensional Metropolis-Hastings acceptance ratio; final acceptance probability is $\alpha = \min(1, \rho)$</td></tr>
+                
+                <tr><td><span class="sym-chip">$(X'_n, L'_n)$ vs $(X_n^{[r]}, L_n^{[r]})$</span></td><td>Proposed post-birth/death states and label set versus current inner-chain state (unit Jacobian)</td></tr>
+                
+                <tr><td><span class="sym-chip">$q(\theta_n \mid X_n, Z_n) = p(\theta_n \mid X_n, Z_n)$</span></td><td>Exact conditional association proposal; the identity $p(Z_n\mid\theta_n,X_n,M_n)p(\theta_n\mid L_n,M_n)/q(\theta_n\mid X_n,Z_n) = p(Z_n\mid X_n,M_n)$ cancels $\theta_n$ completely</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">Non-Collapsed Rao-Blackwellised State Posterior (Eq. 14–15)</span>
+              <span class="pill">Eq. 3</span>
+            </div>
+            <div class="formula-lead"><strong>Meaning: </strong>Retains sampled continuous states $X_n$ during MCMC so associations can be sampled in parallel, then discards raw $X_n$ draws after convergence and averages exact per-particle Kalman Gaussians to cut Monte Carlo variance.</div>
+            <div class="formula-math">$$ p(X_n \mid Z_{1:n}) \approx \frac{1}{N_p} \sum_{p=1}^{N_p} \prod_{\ell \in L_n^{(p)}} \mathcal{N}\!\left(X_{n,\ell};\, \mu_{n|n,\ell}^{(p)},\, \Sigma_{n|n,\ell}^{(p)}\right) $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">Symbol</th><th>Physical Meaning &amp; Shape</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$N_p$</span></td><td>Number of unweighted discrete particles retained after burn-in (typically 10–50)</td></tr>
+                
+                <tr><td><span class="sym-chip">$\mu_{n|n,\ell}^{(p)},\,\Sigma_{n|n,\ell}^{(p)}$</span></td><td>Exact posterior mean and covariance from extended-target Kalman updates using assigned cluster centroid $\tilde{Z}_{n,i}$ and reduced covariance $R_i/|\Theta_i|$</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">High-Density Partition Prior Approximation STARSP (Eq. 43–44)</span>
+              <span class="pill">Eq. 4</span>
+            </div>
+            <div class="formula-lead"><strong>Meaning: </strong>Instead of forcing a hundred vessels to inherit the same joint history particle, splits the prior into independent per-label marginals so each vessel picks the history prediction matching the current scan best.</div>
+            <div class="formula-math">$$ \begin{aligned}
+\tilde{p}(J_{n-1} \mid Z_{1:n-1}) &= \prod_{\ell \in \mathcal{L}_{n-1}^E} \tilde{p}(J_\ell \mid Z_{1:n-1}) \\
+\tilde{p}(J_\ell \mid Z_{1:n-1}) &= \begin{cases} 1 - r_\ell, & J_\ell = 0 \\ r_\ell / |\mathcal{P}_\ell|, & J_\ell \in \mathcal{P}_\ell \end{cases}
+\end{aligned} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">Symbol</th><th>Physical Meaning &amp; Shape</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\mathcal{L}_{n-1}^E$</span></td><td>Union of all historical track labels present across retained particles from scan $n-1$</td></tr>
+                
+                <tr><td><span class="sym-chip">$\mathcal{P}_\ell,\, r_\ell$</span></td><td>Indices of particles supporting label $\ell$ and its empirical existence probability $r_\ell = |\mathcal{P}_\ell| / N_p$</td></tr>
+                
+                <tr><td><span class="sym-chip">$J_\ell \in \{0\} \cup \mathcal{P}_\ell$</span></td><td>Independent selector for label $\ell$: $0$ for absent, otherwise selects one historical particle's Kalman prediction</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+        </div>
 
         <h2 class="layer-title" id="layer4-1">
           <span class="layer-num">04</span>
-          <span>工程局限与迁移评估</span>
+          <span class="lang-en">Technical Limitations &amp; Transfer Assessment</span>
+          <span class="lang-zh">工程局限与迁移评估</span>
         </h2>
         
-        <div class="audit-box">
+        
+        <div class="audit-box lang-zh">
           <div class="audit-head">
             <span class="audit-badge">工程定性：重杂波实用改进（强先验前提）</span>
             <span style="font-size: 13px; color: var(--muted); font-weight: 600;">来源与成色：arXiv 预印本 (19页，在投 IEEE TSP) · 爱丁堡/剑桥组 · 尚无同行评审与开源代码</span>
           </div>
-          <div><strong>技术局限与仿真假设审计（Technical Limitations &amp; Simulation Audit）：</strong></div>
+          <div><strong>技术局限与仿真假设审计：</strong></div>
           <ul style="margin: 8px 0 10px; padding-left: 20px;">
             <li>硬伤1（丢弃复数 IQ 与多普勒特征，天生分不清静止杂波与低速目标）：STARS 的输入停留在前端 CFAR 门限后的二维笛卡尔点迹 $(x, y)$，把雷达最关键的复数基带相位、径向多普勒速度与回波幅度全部丢弃；在真实内河海事雷达数据（Section VI-F）中，桥墩、浮标与岸线强反射在空间似然下和静止船只完全无法区分，算法只能先全部当真目标建批，再靠事后位移阈值人工标红剔除，既白烧采样算力，遇到慢速靠泊船或遮蔽区也极易误杀。</li><li>硬伤2（强依赖已知准确先验与空间均匀 $1/V$ 杂波假设）：Table I 全部定量基准（Data 1–3）均假设目标泊松点率 $\Lambda_{n,k}$、均匀杂波点率 $\Lambda_{n,0}$、过程噪声 $Q$ 与固定形状 $R_{n,k}$ 精确已知且与数据生成完全同分布；真实海面重尾杂波（K 分布/威布尔尖峰）高度空间非均匀且船只回波点数随姿态与浪涌剧烈起伏，一旦先验失配（如本期桥梁热点实验），似然比会立刻失效并催生持久假航迹，而论文把点率估计与在线杂波图学习留作「可类比扩展」，并未在主实验验证其鲁棒性。</li><li>硬伤3（单帧秒级 CPU 延迟与实时雷达板卡严重脱节，且低门限伴随高虚警代价）：Apple M1 Pro 上 Data 3 单帧耗时达 0.9–2.8 s（每帧需串行推进 10 次预热 + 10–20 个粒子 × 50 步内层 RJMCMC），仅勉强适配 1–2 秒一转的慢速岸基旋转航海雷达，离相控阵/车载雷达 10–50 ms 级 FPGA/DSP 实时预算差了两个数量级；同时 STARS 为压低漏检把声明门限压到极宽的 0.2（SPA 为 0.5），在 Table I Data 2 上 STARSP50 的虚警误差高达 8.9、接近 PMBM（2.3）的 4 倍，定位误差也略逊于 PMBM（34.6 vs 31.8）。</li><li>硬伤4（唯一实测雷达实验无真值定量背书，且无开源代码复现门槛高）：Section VI-F 的 140 帧内河海事雷达数据（均值 4018 点/帧）既没有 AIS/GPS 真值轨迹做定量 GOSPA 评测，也未披露该实测场景下的单帧耗时，仅凭最终帧叠加图用蓝/绿框肉眼标注 PMBM 疑似漏检与虚警，说服力明显偏弱；加上全文尚未开源代码，且对比基线 PMBM/SPA 的剪枝与聚类上限对重杂波结果高度敏感，外部复现与公平复核成本极高。</li>
           </ul>
           <div class="audit-sub"><strong>仿真假设说明：</strong>本期 sim.py 的全局最近邻卡尔曼滤波（GNN-KF）公平基线与 STARS/STARSP/STARS-U 均由真实 NumPy 概率采样和卡尔曼滤波计算生成，未假造曲线也未恶意劣化基线（热点失配实验亦与 $\Lambda_0=45$ 基准严格配对同种子同生率）；但相比原论文与真实雷达仍存在四处理想化简化：(1) 固定已知各向同性目标形状 $R = 64 I_2$，未实现 Appendix D 的逆威沙特动态椭圆形状估计；(2) 除专门的桥梁热点失配测试外，默认已知准确的泊松点率 $\Lambda_{n,k}$、$\Lambda_{n,0}$ 与过程噪声 $Q$；(3) 省略了原论文 Section VI-B/E/F 启用的 Step 2(c) 局域 Gibbs 步，采用 0.30 的存在概率门限（原文为 0.20），并将 STARS-U 候选池截断至最多 50 点（独立复测确认该截断略微改善而非劣化了 STARS-U）；(4) 场景规模与蒙特卡洛次数大幅缩小（最多 150 杂波点/帧、约 25 目标、3–5 次运行），且未在本地复现耗时的 PMBM/SPA。若换成真实重尾非均匀海杂波、未知起伏点率或强机动目标，STARS 的优势会显著收窄且高算力开销依旧突出。</div>
-          <div class="audit-sub"><strong>借鉴与规避建议：</strong>建议优先借鉴它【阻塞吉布斯解耦跨维 RJMCMC + 部分解析混合似然早停（Eq. 28）+ 非坍缩并行关联采样】这套高混合效率贝叶斯骨架，千万别照搬它【纯二维坐标、空间均匀 $1/V$ 杂波与已知固定泊松点率】的理想建模前提，也别指望把串行 MCMC 直接塞进毫秒级相控阵或车载雷达实时板卡。</div>
+          <div class="audit-sub"><strong>可借鉴设计与规避事项：</strong>建议优先借鉴它【阻塞吉布斯解耦跨维 RJMCMC + 部分解析混合似然早停（Eq. 28）+ 非坍缩并行关联采样】这套高混合效率贝叶斯骨架，千万别照搬它【纯二维坐标、空间均匀 $1/V$ 杂波与已知固定泊松点率】的理想建模前提，也别指望把串行 MCMC 直接塞进毫秒级相控阵或车载雷达实时板卡。</div>
         </div>
         
+        <div class="audit-box lang-en">
+          <div class="audit-head">
+            <span class="audit-badge">Assessment: Practical Heavy-Clutter Advance (Strong Priors Required)</span>
+            <span style="font-size: 13px; color: var(--muted); font-weight: 600;">Origin: arXiv Preprint (19 pages, submitted to IEEE TSP) · Edinburgh / Cambridge · No peer review or public code yet</span>
+          </div>
+          <div><strong>Technical Limitations &amp; Simulation Assumptions:</strong></div>
+          <ul style="margin: 8px 0 10px; padding-left: 20px;">
+            <li>Flaw 1 (Discards complex I/Q and Doppler features, unable to separate static clutter from slow vessels): STARS consumes only 2D Cartesian CFAR detections $(x, y)$, discarding baseband phase, radial Doppler velocity, and echo amplitude. On the real inland maritime radar dataset (Section VI-F), bridge piers, buoys, and shoreline reflections are indistinguishable from stationary vessels in spatial likelihood alone; the tracker initiates tracks on all of them and relies on post-hoc displacement thresholds to flag them red, wasting sampling budget and risking false pruning of slow berthing vessels.</li><li>Flaw 2 (Strong reliance on exact known priors and spatially uniform $1/V$ clutter): All quantitative benchmarks in Table I (Data 1–3) assume exact known target Poisson rates $\Lambda_{n,k}$, uniform clutter rate $\Lambda_{n,0}$, process noise $Q$, and fixed extent $R_{n,k}$ matched to data generation. Real sea clutter (K-distribution / Weibull spikes) is strongly non-uniform and vessel return counts fluctuate with aspect angle and waves. Under prior mismatch (such as our bridge-hotspot test), the likelihood ratio breaks down and spawns persistent false tracks; the authors leave rate estimation and online clutter-map learning as analogous extensions without validating them in main experiments.</li><li>Flaw 3 (Second-level CPU latency misses real-time radar budgets, and low threshold inflates false alarms): On an Apple M1 Pro, Data 3 takes 0.9–2.8 s per frame (10 burn-in + 10–20 particles × 50 inner RJMCMC steps), barely keeping up with 1–2 s rotating shore radars and two orders of magnitude slower than 10–50 ms FPGA/DSP budgets for phased-array or automotive radar. Moreover, STARS sets an aggressive existence declaration threshold of 0.2 (SPA uses 0.5) to cut misses; on Table I Data 2, STARSP50 incurs a false-alarm error of 8.9 (nearly 4x PMBM's 2.3) and slightly worse localization error (34.6 vs 31.8).</li><li>Flaw 4 (Sole real radar experiment lacks quantitative ground truth, and no public code raises reproduction barrier): Section VI-F's 140-frame inland maritime radar scan (4,018 detections/frame mean) lacks AIS/GPS ground truth for GOSPA scoring and omits per-frame runtime, relying only on visual blue/green boxes over the final frame to suggest missed/false PMBM detections. With no open-source code and strong sensitivity of PMBM/SPA pruning caps to heavy clutter, independent replication and fair auditing are costly.</li>
+          </ul>
+          <div class="audit-sub"><strong>Simulation Assumptions: </strong>In this issue's `sim.py`, both the tuned Global Nearest Neighbor Kalman Filter (GNN-KF) fair baseline and STARS/STARSP/STARS-U are computed from genuine NumPy probabilistic sampling and Kalman filtering without fabricated curves or deliberately weakened baselines (the hotspot mismatch test is strictly paired with the $\Lambda_0=45$ baseline under identical seeds and birth rates). Still, four idealizations remain relative to the paper and real radar: (1) fixed known isotropic target shape $R = 64 I_2$ instead of Appendix D's dynamic Inverse-Wishart ellipse estimation; (2) exact known Poisson rates $\Lambda_{n,k}$, $\Lambda_{n,0}$, and process noise $Q$ outside the hotspot test; (3) omission of Step 2(c) local Gibbs refinement enabled in Section VI-B/E/F, use of a 0.30 existence threshold (0.20 in the paper), and truncation of the STARS-U candidate pool to 50 points (verified to slightly improve rather than degrade STARS-U); and (4) smaller scale and Monte Carlo count (up to 150 clutter points/frame, ~25 targets, 3–5 runs) without reproducing costly PMBM/SPA locally. Under real heavy-tailed non-uniform sea clutter, unknown fluctuating rates, or strong maneuvers, STARS's margin would narrow considerably while compute overhead stays high.</div>
+          <div class="audit-sub"><strong>Transferable Design &amp; Pitfalls: </strong>Borrow the high-mixing Bayesian skeleton: blocked Gibbs decoupling for trans-dimensional RJMCMC, partial analytic mixture-likelihood early termination (Eq. 28), and non-collapsed parallel association sampling. Skip the idealized modeling assumptions (2D-only coordinates, uniform $1/V$ clutter, fixed known Poisson rates), and do not expect serial MCMC to drop straight onto millisecond-level phased-array or automotive radar boards.</div>
+        </div>
+        
+        
 
-        <div class="callout callout-green">
-          <h3 style="margin-top: 0; font-size: 16px;">工程迁移与最小验证方案（Engineering Transfer &amp; Minimal Verification）</h3>
-          <p><strong>直接关联场景：</strong>你主攻的低信噪比/低信杂比雷达目标检测与多帧检测前跟踪（TBD），核心瓶颈之一就是前端 CFAR 门限调低保弱目标后会涌入成百上千个虚警点。STARS 给出了一条极其扎实的后端多帧联合检测-跟踪出路：直接吞进低门限 CFAR 吐出的高虚警点云，在变维贝叶斯框架里同时完成真假目标甄别（检测）与跨帧轨迹关联（跟踪），与前端低门限检波天然互补。</p>
+        
+        <div class="callout callout-green lang-zh">
+          <h3 style="margin-top: 0; font-size: 16px;">工程迁移与最小验证方案</h3>
+          <p><strong>适用场景：</strong>低信噪比/低信杂比雷达目标检测与多帧检测前跟踪（TBD）的核心瓶颈之一，是前端 CFAR 门限调低保弱目标后会涌入成百上千个虚警点。STARS 给出了一条扎实的后端多帧联合检测-跟踪出路：直接吞进低门限 CFAR 吐出的高虚警点云，在变维贝叶斯框架里同时完成真假目标甄别（检测）与跨帧轨迹关联（跟踪），与前端低门限检波天然互补。</p>
           <p style="margin-bottom: 4px;"><strong>模块迁移思路：</strong></p>
           <ul style="margin-top: 4px;">
             <li>把径向多普勒速度和回波幅度塞进 STARS 的空间似然 $\ell(Z_{n,j}; X_{n,k})$：原论文只用了二维笛卡尔坐标 $(x, y)$，直接导致桥梁/岸线静止点被当成静止船；只要在似然里拼上多普勒观测项或幅度信噪比似然，静态杂波和低速海杂波就会在 Eq. (28) 的早停判定里被瞬间秒杀。</li><li>用轻量化神经网络替换手写 DBSCAN 构造新生提议池 $\mathcal{B}_n$：STARS 的收敛正确性由 RJ-MH 接受率保底，不要求新生提议完美：这意味着可以把深度小目标检测器（在低 SCR 距离-多普勒图上输出候选热图）直接作为 STARS 的高斯混合新生提议器，既吃到深度学习提取弱特征的红利，又保留严格的贝叶斯不确定性与恒稳跟踪框架。</li><li>将「非坍缩并行关联 + 静态轨迹反哺杂波图 $\Lambda_{n,0}(x)$」搬进强地/海杂波体制：把均一常数 $1/V$ 替换成在线更新的网格杂波密度图，专门克制近岸礁石、海浪破碎带或雷达旁瓣泄露区。</li>
           </ul>
           <p><strong>对比基线与常见陷阱：</strong>若拿 STARS 当论文基线或二次开发有四个必须提前踩准的坑：(1) 原文尚未开源代码，且 Table I Data 1–3 用的是与仿真生成完全匹配的已知泊松点率 $\Lambda_{n,k}, \Lambda_{n,0}$ 和已知固定形状 $R_{n,k}$，真实雷达里这些参数未知且随海况剧烈漂移，直接套固定值容易失配；(2) 单帧 CPU 耗时在重杂波下达 0.9–2.8 s（Apple M1 Pro），若要上毫秒级相控阵/车载雷达，必须把并行的 Eq. (27) 关联采样和 Eq. (10) 混合似然向量化搬到 C++/GPU 或缩减到滑动门限局部子区域；(3) 条件似然 Eq. (10) 刻意省略了总点数泊松项 $p(M_n \mid X_n)$，在目标点率极低或杂波骤变时建议按正文提醒把计数似然比补回接受率；(4) 低密度场景别盲目开 STARSP，原文 Data 1 与本期仿真都验证了目标少时 STARSP 会比完整 STARS 略差。</p>
-          <p style="margin-bottom: 0;"><strong>最小验证实验：</strong>直接复用本期 `本期数值仿真脚本`，在 `mismatch`（非均匀桥梁热点）场景里做 1 小时对照实验：给每个雷达点迹额外生成 1 维径向多普勒速度 $v_r$（船只满足运动学投影 $v_r \approx \mathbf{u}\cdot\mathbf{v} + \epsilon$，静止桥梁杂波 $v_r \sim \mathcal{N}(0, 0.5^2)$），只改 `single_obj_dens_2d` 把 1 维多普勒高斯似然乘进去，观察桥梁热点处的虚假建批数和 GOSPA 是否从 125.4 直接回落到接近无热点基准（32.3）。</p>
+          <p style="margin-bottom: 0;"><strong>最小验证实验：</strong>直接复用本期 `sim.py` 脚本，在 `mismatch`（非均匀桥梁热点）场景里做 1 小时对照实验：给每个雷达点迹额外生成 1 维径向多普勒速度 $v_r$（船只满足运动学投影 $v_r \approx \mathbf{u}\cdot\mathbf{v} + \epsilon$，静止桥梁杂波 $v_r \sim \mathcal{N}(0, 0.5^2)$），只改 `single_obj_dens_2d` 把 1 维多普勒高斯似然乘进去，观察桥梁热点处的虚假建批数和 GOSPA 是否从 125.4 直接回落到接近无热点基准（32.3）。</p>
         </div>
+        
+        <div class="callout callout-green lang-en">
+          <h3 style="margin-top: 0; font-size: 16px;">Engineering Transfer &amp; Minimal Verification</h3>
+          <p><strong>Applicable Scenarios: </strong>A central bottleneck in low-SNR/low-SCR radar detection and multi-frame track-before-detect (TBD) is that lowering the frontend CFAR threshold to catch weak targets floods the tracker with hundreds or thousands of false alarms. STARS offers a principled backend solution for joint detection and tracking: ingesting high-false-alarm point clouds straight from low-threshold CFAR and jointly discriminating true targets from clutter across scans inside a variable-dimensional Bayesian framework.</p>
+          <p style="margin-bottom: 4px;"><strong>Transfer Ideas:</strong></p>
+          <ul style="margin-top: 4px;">
+            <li>Append radial Doppler velocity and echo amplitude into the spatial likelihood $\ell(Z_{n,j}; X_{n,k})$: using 2D $(x, y)$ alone causes bridges and shorelines to mimic stationary vessels. Adding Doppler or SNR terms allows static clutter and slow sea clutter to be rejected inside Eq. (28)'s early-termination step.</li><li>Replace hand-tuned DBSCAN birth proposals $\mathcal{B}_n$ with a lightweight neural detector: STARS's exactness is guaranteed by the RJ-MH acceptance ratio regardless of proposal perfection, so a deep small-target heatmap detector on low-SCR range-Doppler maps can supply high-recall birth proposals while preserving Bayesian uncertainty calibration.</li><li>Port non-collapsed parallel association plus static-track clutter-map feedback $\Lambda_{n,0}(x)$ to heavy land/sea clutter regimes: replace the constant $1/V$ background density with an online-updated grid map targeting reefs, breaking surf, or sidelobe leakage zones.</li>
+          </ul>
+          <p><strong>Baselines &amp; Pitfalls: </strong>Four pitfalls matter when using STARS as a baseline or adapting it: (1) no public code yet, and Table I Data 1–3 use exact known Poisson rates $\Lambda_{n,k}, \Lambda_{n,0}$ and fixed extents $R_{n,k}$ matching data generation, which drift sharply in real sea states; (2) per-frame CPU runtime hits 0.9–2.8 s in heavy clutter (Apple M1 Pro), requiring C++/GPU vectorization of parallel Eq. (27) association sampling and Eq. (10) mixture likelihoods—or local gating—to approach millisecond radar budgets; (3) conditional Eq. (10) omits the total-count Poisson factor $p(M_n \mid X_n)$, which should be restored when target rates are tiny or clutter surges; (4) do not blindly enable STARSP at low target density, where both Data 1 and our simulation show full STARS slightly outperforms it.</p>
+          <p style="margin-bottom: 0;"><strong>Minimal Verification Experiment: </strong>Reuse this issue's `sim.py` on the `mismatch` (non-uniform bridge hotspot) scenario for a 1-hour ablation: generate a 1D radial Doppler measurement $v_r$ per detection (vessels follow kinematic projection $v_r \approx \mathbf{u}\cdot\mathbf{v} + \epsilon$, while stationary bridge clutter draws $v_r \sim \mathcal{N}(0, 0.5^2)$), update only `single_obj_dens_2d` to multiply in the 1D Doppler Gaussian likelihood, and verify whether false hotspot tracks and GOSPA drop from 125.4 back toward the hotspot-free baseline (32.3).</p>
+        </div>
+        
 
         <h2 class="layer-title" id="layer5-1">
           <span class="layer-num">05</span>
-          <span>原文对照与折叠附录</span>
+          <span class="lang-en">Original Abstract &amp; Excerpts</span>
+          <span class="lang-zh">原文对照与折叠附录</span>
         </h2>
         <details class="fold-panel">
-          <summary>展开查看：英文摘要与关键段落中英对照</summary>
-          <div class="bilingual-grid">
+          <summary><span class="lang-en">Expand: English Abstract &amp; Key Excerpts</span><span class="lang-zh">展开查看：英文摘要与关键段落中英对照</span></summary>
+          <div class="bilingual-grid lang-zh">
             <div class="lang-pane">
               <h4>English Abstract</h4>
               <p style="margin: 0;">This paper proposes STARS, a structured trans-dimensional Rao-Blackwellised Gibbs sampler for joint multi-object detection and tracking in clutter under a non-homogeneous Poisson process measurement model. We formulate multi-object tracking directly in a variable-dimensional state space and perform Bayesian inference over object number, kinematic states, extents, and data associations without pre-specifying a maximum object count. STARS embeds reversible jump Markov chain Monte Carlo (RJMCMC) moves within a sequential blocked Gibbs sampler that restricts RJMCMC to a reduced conditional space for more effective trans-dimensional exploration. In particular, it departs from standard RJMCMC by decoupling the strong dependencies between cardinality changes and state estimation into more tractable conditional updates. Computational efficiency is further enhanced by problem-informed proposals and early termination of rejected RJMCMC moves, and by a non-collapsed Rao-Blackwellisation that preserves a parallelisable structure. To improve scalability in high-cardinality regimes, we introduce a partition approximation that improves sampling efficiency under limited computational budgets. Results show that the proposed methods compare favourably with existing trackers in challenging cluttered scenarios, offering strong tracking performance at competitive computational cost. A real maritime radar dataset further illustrates the practical applicability of the proposed framework for joint estimation of interacting vessel trajectories and shapes in the presence of non-uniform clutter.</p>
@@ -798,92 +1084,145 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
               <p style="margin: 0;">本文提出 STARS：一种面向非均匀泊松过程（NHPP）量测模型下杂波环境多目标联合检测与跟踪的结构化跨维 Rao-Blackwell 化吉布斯采样器。该方法直接在变维状态空间中构建多目标跟踪问题，无需预设最大目标数上限，即可对目标数量、运动学状态、扩展外形及数据关联进行联合贝叶斯推断。STARS 将可逆跳转马尔可夫链蒙特卡洛（RJMCMC）嵌入序贯阻塞吉布斯采样器中，把 RJMCMC 限制在缩减后的条件空间内以实现更高效的跨维探索，从而打破标准 RJMCMC 中目标基数变化与状态估计之间的强耦合。通过问题导向的新生提议、被拒绝 RJMCMC 跳转的提前终止以及保留可并行结构的非坍缩 Rao-Blackwell 化策略，计算效率得到进一步提升。针对高目标密度场景，本文还引入分区近似以改善有限计算预算下的采样效率。实验表明，该方法在强杂波挑战场景中相较现有跟踪器表现优越，以具有竞争力的计算代价取得强健的跟踪精度；一组真实海事雷达数据集进一步展示了该框架在空间非均匀杂波中联合估计交互船只轨迹与外形的实用潜力。</p>
             </div>
           </div>
-          
-          <div style="margin-top: 16px;">
-            <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 1：Section IV-B2 / 部分解析早停机制</div>
-            <div class="bilingual-grid">
+          <div class="lang-en" style="margin-top: 12px;">
+            <div class="lang-pane">
+              <h4>Original English Abstract</h4>
+              <p style="margin: 0;">This paper proposes STARS, a structured trans-dimensional Rao-Blackwellised Gibbs sampler for joint multi-object detection and tracking in clutter under a non-homogeneous Poisson process measurement model. We formulate multi-object tracking directly in a variable-dimensional state space and perform Bayesian inference over object number, kinematic states, extents, and data associations without pre-specifying a maximum object count. STARS embeds reversible jump Markov chain Monte Carlo (RJMCMC) moves within a sequential blocked Gibbs sampler that restricts RJMCMC to a reduced conditional space for more effective trans-dimensional exploration. In particular, it departs from standard RJMCMC by decoupling the strong dependencies between cardinality changes and state estimation into more tractable conditional updates. Computational efficiency is further enhanced by problem-informed proposals and early termination of rejected RJMCMC moves, and by a non-collapsed Rao-Blackwellisation that preserves a parallelisable structure. To improve scalability in high-cardinality regimes, we introduce a partition approximation that improves sampling efficiency under limited computational budgets. Results show that the proposed methods compare favourably with existing trackers in challenging cluttered scenarios, offering strong tracking performance at competitive computational cost. A real maritime radar dataset further illustrates the practical applicability of the proposed framework for joint estimation of interacting vessel trajectories and shapes in the presence of non-uniform clutter.</p>
+            </div>
+          </div>
+          <div class="lang-zh">
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 1：Section IV-B2 / 部分解析早停机制</div>
+              <div class="bilingual-grid">
+                <div class="lang-pane">Most importantly, the association proposal in (26) yields the partial analytic structure of [25]: $\theta'_n$ need not be sampled unless the proposed RJ-MH move in $(X'_n, L'_n)$ is accepted, while preserving the valid joint transition for $(\theta_n, L_n, X_n)$.</div>
+                <div class="lang-pane">最为关键的是，式 (26) 中的关联提议带来了文献 [25] 所述的部分解析结构：除非对 $(X'_n, L'_n)$ 的 RJ-MH 跳转提议获得接受，否则根本无需对 $\theta'_n$ 进行采样，同时仍严格保持对 $(\theta_n, L_n, X_n)$ 的合法联合转移。</div>
+              </div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>术语说明：</strong>Partial analytic structure（部分解析结构）：通过对离散关联变量解析求和消元，在不改变马尔可夫链平稳分布的前提下延迟或跳过高开销子变量采样。 ｜ RJ-MH move（可逆跳转 Metropolis-Hastings 步）：在不同维度状态空间之间保持细致平衡的增删跳转机制。
+              </div>
+              
+            </div>
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 2：Section VI-B2 / 超重杂波基准（Table I Data 3）</div>
+              <div class="bilingual-grid">
+                <div class="lang-pane">Specifically, up to 30 objects can be present simultaneously, with object Poisson rate 8. The clutter intensity is $5\times 10^{-4}$ per unit area, yielding clutter rates ranging from 736 to 2665 across the 100 MC runs... STARS-based methods achieve the lowest GOSPA errors at substantially lower computational cost.</div>
+                <div class="lang-pane">具体而言，Data 3 最多可同时存在 30 个目标，目标泊松点率为 8；杂波强度为每单位面积 $5\times 10^{-4}$，在 100 次蒙特卡洛运行中对应的每帧杂波点率高达 736 至 2665……STARS 系列方法以明显更低的计算代价取得了最低的 GOSPA 误差。</div>
+              </div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>术语说明：</strong>Clutter intensity（杂波强度）：单位监视面积内的期望虚警点数，乘以监视面积 $V$ 即每帧期望杂波总数 $\Lambda_{n,0}$。 ｜ GOSPA（广义最优子模式分配度量）：将多目标误差分解为定位、虚警、漏检三项的标准指标。
+              </div>
+              
+            </div>
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 3：Section VI-F / 真实海事雷达实测与真值缺口</div>
+              <div class="bilingual-grid">
+                <div class="lang-pane">The dataset comprises 140 time frames with an average of 4018 detections per frame... SPA is not included because it exceeded the available memory on the laptop used here. Ground truth is unavailable for this dataset; however, the measurement pattern reveals several likely missed and false estimates.</div>
+                <div class="lang-pane">该真实海事雷达数据集包含 140 帧扫描，平均每帧有 4018 个检测点……对比中未纳入 SPA，因为它在所用笔记本电脑上超出了可用内存。该数据集缺乏真实轨迹真值（ground truth）；但从点云分布模式仍可看出对比基线存在若干疑似漏检与虚警估计。</div>
+              </div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>术语说明：</strong>Measurement-occupancy map（量测占据图）：统计每个网格单元在多少帧内至少出现过一次检测，用来定位岸线、桥梁、浮标等持续性静止强杂波区。 ｜ Ground truth unavailable（无真值）：意味着实测海事雷达部分目前只能做定性目视比对，尚未给出定量 GOSPA 得分。
+              </div>
+              
+            </div>
+            
+          </div>
+          <div class="lang-en">
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Excerpt 1: Section IV-B2 / Partial Analytic Early Termination</div>
               <div class="lang-pane">Most importantly, the association proposal in (26) yields the partial analytic structure of [25]: $\theta'_n$ need not be sampled unless the proposed RJ-MH move in $(X'_n, L'_n)$ is accepted, while preserving the valid joint transition for $(\theta_n, L_n, X_n)$.</div>
-              <div class="lang-pane">最为关键的是，式 (26) 中的关联提议带来了文献 [25] 所述的部分解析结构：除非对 $(X'_n, L'_n)$ 的 RJ-MH 跳转提议获得接受，否则根本无需对 $\theta'_n$ 进行采样，同时仍严格保持对 $(\theta_n, L_n, X_n)$ 的合法联合转移。</div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>Key Terms: </strong>Partial analytic structure: summing out discrete associations analytically to skip costly sub-variable sampling without changing the Markov chain's stationary distribution. | RJ-MH move: a reversible-jump Metropolis-Hastings step that preserves detailed balance across spaces of varying dimension.
+              </div>
+              
             </div>
             
-            <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
-              <strong>术语说明：</strong>Partial analytic structure（部分解析结构）：通过对离散关联变量解析求和消元，在不改变马尔可夫链平稳分布的前提下延迟或跳过高开销子变量采样。 ｜ RJ-MH move（可逆跳转 Metropolis-Hastings 步）：在不同维度状态空间之间保持细致平衡的增删跳转机制。
-            </div>
-            
-          </div>
-          
-          <div style="margin-top: 16px;">
-            <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 2：Section VI-B2 / 超重杂波基准（Table I Data 3）</div>
-            <div class="bilingual-grid">
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Excerpt 2: Section VI-B2 / Extreme-Clutter Benchmark (Table I Data 3)</div>
               <div class="lang-pane">Specifically, up to 30 objects can be present simultaneously, with object Poisson rate 8. The clutter intensity is $5\times 10^{-4}$ per unit area, yielding clutter rates ranging from 736 to 2665 across the 100 MC runs... STARS-based methods achieve the lowest GOSPA errors at substantially lower computational cost.</div>
-              <div class="lang-pane">具体而言，Data 3 最多可同时存在 30 个目标，目标泊松点率为 8；杂波强度为每单位面积 $5\times 10^{-4}$，在 100 次蒙特卡洛运行中对应的每帧杂波点率高达 736 至 2665……STARS 系列方法以明显更低的计算代价取得了最低的 GOSPA 误差。</div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>Key Terms: </strong>Clutter intensity: expected false-alarm count per unit surveillance area; multiplying by area $V$ gives per-frame clutter rate $\Lambda_{n,0}$. | GOSPA (Generalized Optimal Sub-Pattern Assignment): standard metric decomposing multi-object error into localization, false-alarm, and missed-detection penalties.
+              </div>
+              
             </div>
             
-            <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
-              <strong>术语说明：</strong>Clutter intensity（杂波强度）：单位监视面积内的期望虚警点数，乘以监视面积 $V$ 即每帧期望杂波总数 $\Lambda_{n,0}$。 ｜ GOSPA（广义最优子模式分配度量）：将多目标误差分解为定位、虚警、漏检三项的标准指标。
-            </div>
-            
-          </div>
-          
-          <div style="margin-top: 16px;">
-            <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 3：Section VI-F / 真实海事雷达实测与真值缺口</div>
-            <div class="bilingual-grid">
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Excerpt 3: Section VI-F / Real Maritime Radar & Ground-Truth Gap</div>
               <div class="lang-pane">The dataset comprises 140 time frames with an average of 4018 detections per frame... SPA is not included because it exceeded the available memory on the laptop used here. Ground truth is unavailable for this dataset; however, the measurement pattern reveals several likely missed and false estimates.</div>
-              <div class="lang-pane">该真实海事雷达数据集包含 140 帧扫描，平均每帧有 4018 个检测点……对比中未纳入 SPA，因为它在所用笔记本电脑上超出了可用内存。该数据集缺乏真实轨迹真值（ground truth）；但从点云分布模式仍可看出对比基线存在若干疑似漏检与虚警估计。</div>
-            </div>
-            
-            <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
-              <strong>术语说明：</strong>Measurement-occupancy map（量测占据图）：统计每个网格单元在多少帧内至少出现过一次检测，用来定位岸线、桥梁、浮标等持续性静止强杂波区。 ｜ Ground truth unavailable（无真值）：意味着实测海事雷达部分目前只能做定性目视比对，尚未给出定量 GOSPA 得分。
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>Key Terms: </strong>Measurement-occupancy map: counts how many frames register at least one detection per grid cell, locating persistent static clutter such as shorelines, bridges, and buoys. | Ground truth unavailable: the real maritime radar evaluation is qualitative/visual only, without quantitative GOSPA scores.
+              </div>
+              
             </div>
             
           </div>
-          
         </details>
       </article>
       
 
       <section class="card" id="quick-reads">
-        <h2 style="margin-top: 0; font-size: 19px;">前沿速览（3 篇）</h2>
+        <h2 style="margin-top: 0; font-size: 19px;">
+          <span class="lang-en">Quick Reads (3)</span>
+          <span class="lang-zh">前沿速览（3 篇）</span>
+        </h2>
         
         <div class="quick-grid">
           
           <div class="quick-card">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
-              <span class="pill">海面强杂波弱小目标检测 / 含开源代码</span>
+              <span class="pill"><span class="lang-en">Maritime Strong-Clutter Small Target Detection / Open Code</span><span class="lang-zh">海面强杂波弱小目标检测 / 含开源代码</span></span>
               <span class="tag">arXiv Preprint (Open Code + Field Trials)</span>
-              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
+              <span style="font-size: 12px; color: var(--muted);"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>4/5 · <span class="lang-en">Imp </span><span class="lang-zh">重要 </span>4/5</span>
             </div>
-            <h3 style="margin: 4px 0; font-size: 16px;">FAQC-DETR：面向海面强杂波小目标检测的前景先验引导非对称查询竞争</h3>
-            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">FAQC-DETR:Foreground Prior-Guided Asymmetric Query Competition for Maritime Small Object Detection</div>
-            <p style="font-size: 14px; margin: 6px 0;">针对海面搜救小目标容易被背景剪枝误杀、又在 DETR 查询槽竞争中输给强海面波浪杂波的问题，提出基于背景原型模糊度匹配的软前景先验，并设计「非对称查询竞争」：前景先验超过均值的候选位置会获得随视觉置信度升高而递减的有界增益（重点托举弱目标），其余先验未超均值的位置保持原分，保留全图信息的同时降低计算开销，在 SeaDronesSee、TinyWOD 和实景海试中均表现优于对比基线并已开源代码。</p>
-            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>非对称增益的思路可直接迁移到雷达 DETR/端到端检测器的查询初始化：用物理 CFAR/信杂比先验对高先验弱回波施加递减有界托举，避免查询槽全被强海杂波尖峰抢光。</p>
-            <a href="https://arxiv.org/abs/2612.36696" target="_blank" rel="noopener" style="font-size: 13px;">查看原文 (2612.36696)</a>
+            <h3 class="lang-en" style="margin: 4px 0; font-size: 16px;">FAQC-DETR:Foreground Prior-Guided Asymmetric Query Competition for Maritime Small Object Detection</h3>
+            <h3 class="lang-zh" style="margin: 4px 0; font-size: 16px;">FAQC-DETR：面向海面强杂波小目标检测的前景先验引导非对称查询竞争</h3>
+            <div class="lang-zh" style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">FAQC-DETR:Foreground Prior-Guided Asymmetric Query Competition for Maritime Small Object Detection</div>
+            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">To prevent tiny maritime search-and-rescue targets from being pruned as background or losing DETR query slots to strong sea-wave clutter, this work introduces a soft foreground prior via background-prototype ambiguity matching and asymmetric query competition. Candidates above the mean prior receive a bounded boost that decays as visual confidence rises (lifting weak targets), while remaining positions keep their raw scores to preserve global context at lower compute. Outperforms baselines on SeaDronesSee, TinyWOD, and real sea trials with open-source code.</p>
+            <p class="lang-zh" style="font-size: 14px; margin: 6px 0;">针对海面搜救小目标容易被背景剪枝误杀、又在 DETR 查询槽竞争中输给强海面波浪杂波的问题，提出基于背景原型模糊度匹配的软前景先验，并设计「非对称查询竞争」：前景先验超过均值的候选位置会获得随视觉置信度升高而递减的有界增益（重点托举弱目标），其余先验未超均值的位置保持原分，保留全图信息的同时降低计算开销，在 SeaDronesSee、TinyWOD 和实景海试中均表现优于对比基线并已开源代码。</p>
+            <p class="lang-en" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>Engineering Note: </strong>The asymmetric boost translates directly to query initialization in radar DETR or end-to-end detectors: use a physical CFAR or SCR prior to apply a decaying bounded lift to high-prior weak echoes so strong sea-clutter spikes do not monopolize query slots.</p>
+            <p class="lang-zh" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>非对称增益的思路可直接迁移到雷达 DETR/端到端检测器的查询初始化：用物理 CFAR/信杂比先验对高先验弱回波施加递减有界托举，避免查询槽全被强海杂波尖峰抢光。</p>
+            <a href="https://arxiv.org/abs/2612.36696" target="_blank" rel="noopener" style="font-size: 13px;"><span class="lang-en">Source</span><span class="lang-zh">查看原文</span> (2612.36696)</a>
           </div>
           
           <div class="quick-card">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
-              <span class="pill">反无人机微弱小目标时空检测 / AAAI 2027</span>
+              <span class="pill"><span class="lang-en">Counter-UAV Weak Small Target Spatiotemporal Detection / AAAI 2027</span><span class="lang-zh">反无人机微弱小目标时空检测 / AAAI 2027</span></span>
               <span class="tag">AAAI 2027 (Accepted)</span>
-              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
+              <span style="font-size: 12px; color: var(--muted);"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>4/5 · <span class="lang-en">Imp </span><span class="lang-zh">重要 </span>4/5</span>
             </div>
-            <h3 style="margin: 4px 0; font-size: 16px;">S²-POEM：面向反无人机事件流微小目标检测的极性编码运动脉冲稀疏网络（AAAI 2027）</h3>
-            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">$S^2$-POEM: Spiking Sparse Networks with Polarity-Encoded Motion Learning for Event-Based Small Object Detection</div>
-            <p style="font-size: 14px; margin: 6px 0;">针对高速微弱无人机目标缺乏外观纹理、传统事件检测器又把正负极性仅当二值输入浪费运动线索的短板，提出脉冲稀疏卷积框架 S²-POEM：用极性编码运动模块（POEM）解耦正负极性异步交互以强化运动一致性响应，并用自适应整数漏电积分发火神经元（AI-LIF）动态调整衰减时间常数适配异构运动模式，在 EV-UAV 上实现 +15.03% IoU 和 +9.45% 准确率提升。</p>
-            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>AI-LIF 根据局部特征自适应调节时间衰减常数，本质上类似慢时间多帧积累的自适应遗忘因子，对处理低慢小无人机跨多普勒/跨距离单元的稀疏微弱轨迹积累很有启发。</p>
-            <a href="https://arxiv.org/abs/2612.41171" target="_blank" rel="noopener" style="font-size: 13px;">查看原文 (2612.41171)</a>
+            <h3 class="lang-en" style="margin: 4px 0; font-size: 16px;">$S^2$-POEM: Spiking Sparse Networks with Polarity-Encoded Motion Learning for Event-Based Small Object Detection</h3>
+            <h3 class="lang-zh" style="margin: 4px 0; font-size: 16px;">S²-POEM：面向反无人机事件流微小目标检测的极性编码运动脉冲稀疏网络（AAAI 2027）</h3>
+            <div class="lang-zh" style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">$S^2$-POEM: Spiking Sparse Networks with Polarity-Encoded Motion Learning for Event-Based Small Object Detection</div>
+            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">Fast, tiny UAVs lack appearance texture, and conventional event-based detectors treat positive and negative polarities merely as binary inputs, discarding motion cues. S²-POEM introduces a Polarity-Encoded Motion (POEM) module that decouples asynchronous positive/negative polarity interactions to strengthen motion-consistency responses, paired with an Adaptive Integer Leaky Integrate-and-Fire (AI-LIF) neuron that dynamically tunes decay constants for heterogeneous motion patterns. Achieves +15.03% IoU and +9.45% accuracy on EV-UAV.</p>
+            <p class="lang-zh" style="font-size: 14px; margin: 6px 0;">针对高速微弱无人机目标缺乏外观纹理、传统事件检测器又把正负极性仅当二值输入浪费运动线索的短板，提出脉冲稀疏卷积框架 S²-POEM：用极性编码运动模块（POEM）解耦正负极性异步交互以强化运动一致性响应，并用自适应整数漏电积分发火神经元（AI-LIF）动态调整衰减时间常数适配异构运动模式，在 EV-UAV 上实现 +15.03% IoU 和 +9.45% 准确率提升。</p>
+            <p class="lang-en" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>Engineering Note: </strong>AI-LIF's locally adaptive decay time constant acts like an adaptive forgetting factor in slow-time multi-frame integration, offering a useful cue for integrating sparse weak trajectories of low-slow-small UAVs migrating across Doppler and range bins.</p>
+            <p class="lang-zh" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>AI-LIF 根据局部特征自适应调节时间衰减常数，本质上类似慢时间多帧积累的自适应遗忘因子，对处理低慢小无人机跨多普勒/跨距离单元的稀疏微弱轨迹积累很有启发。</p>
+            <a href="https://arxiv.org/abs/2612.41171" target="_blank" rel="noopener" style="font-size: 13px;"><span class="lang-en">Source</span><span class="lang-zh">查看原文</span> (2612.41171)</a>
           </div>
           
           <div class="quick-card">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
-              <span class="pill">稀疏/坏阵元物理感知场重建 / 含实测验证</span>
+              <span class="pill"><span class="lang-en">Sparse/Faulty-Channel Physics-Aware Field Reconstruction / Real Data</span><span class="lang-zh">稀疏/坏阵元物理感知场重建 / 含实测验证</span></span>
               <span class="tag">arXiv Preprint (Real PandaX-4T Detector Data)</span>
-              <span style="font-size: 12px; color: var(--muted);">相关 4/5 · 重要 4/5</span>
+              <span style="font-size: 12px; color: var(--muted);"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>4/5 · <span class="lang-en">Imp </span><span class="lang-zh">重要 </span>4/5</span>
             </div>
-            <h3 style="margin: 4px 0; font-size: 16px;">BambooSR：面向稀疏非规则坏通道阵列微弱信号定位的物理感知隐式神经超分辨</h3>
-            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">BambooSR: Super-Resolving Dark Matter Detection with Physics-Aware Implicit Neural Representation</div>
-            <p style="font-size: 14px; margin: 6px 0;">针对 PandaX-4T 暗物质探测器中 169 通道稀疏非规则阵列的微弱光信号重构难题（含失效坏通道与器壁边界反射畸变），BambooSR 不直接从传感器计数回归坐标，而是融入直达传播与边界反射物理先验重建连续信号场，再在有限传感器孔径上积分生成更密虚拟阵列读数（含坏通道补全）；在 112,890 组仿真与 5,583 例真实器壁事件上把标定定位分辨率提升 39.6%（作者声明计划开源代码与数据集，目前尚未放出链接）。</p>
-            <p style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>直达波+边界反射物理先验叠加连续场隐式表示，再向更密虚拟阵元重采样的范式，与稀疏/受损相控阵雷达的坏通道插值及近边界多径畸变补偿同构。</p>
-            <a href="https://arxiv.org/abs/2612.31909" target="_blank" rel="noopener" style="font-size: 13px;">查看原文 (2612.31909)</a>
+            <h3 class="lang-en" style="margin: 4px 0; font-size: 16px;">BambooSR: Super-Resolving Dark Matter Detection with Physics-Aware Implicit Neural Representation</h3>
+            <h3 class="lang-zh" style="margin: 4px 0; font-size: 16px;">BambooSR：面向稀疏非规则坏通道阵列微弱信号定位的物理感知隐式神经超分辨</h3>
+            <div class="lang-zh" style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">BambooSR: Super-Resolving Dark Matter Detection with Physics-Aware Implicit Neural Representation</div>
+            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">Addressing weak optical signal reconstruction on the 169-channel sparse irregular PandaX-4T dark-matter detector array (with dead channels and wall-reflection distortion), BambooSR reconstructs a continuous signal field using direct-propagation and boundary-reflection physics priors rather than regressing coordinates straight from raw counts, then integrates over finite sensor apertures to synthesize a denser virtual array (including dead-channel inpainting). Improves calibrated localization resolution by 39.6% across 112,890 simulations and 5,583 real wall events (code and dataset release planned, link not yet public).</p>
+            <p class="lang-zh" style="font-size: 14px; margin: 6px 0;">针对 PandaX-4T 暗物质探测器中 169 通道稀疏非规则阵列的微弱光信号重构难题（含失效坏通道与器壁边界反射畸变），BambooSR 不直接从传感器计数回归坐标，而是融入直达传播与边界反射物理先验重建连续信号场，再在有限传感器孔径上积分生成更密虚拟阵列读数（含坏通道补全）；在 112,890 组仿真与 5,583 例真实器壁事件上把标定定位分辨率提升 39.6%（作者声明计划开源代码与数据集，目前尚未放出链接）。</p>
+            <p class="lang-en" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>Engineering Note: </strong>Combining direct-path plus boundary-reflection physics priors with an implicit continuous field before resampling onto a denser virtual array is isomorphic to faulty-element interpolation and near-boundary multipath compensation in sparse or degraded phased-array radar.</p>
+            <p class="lang-zh" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>直达波+边界反射物理先验叠加连续场隐式表示，再向更密虚拟阵元重采样的范式，与稀疏/受损相控阵雷达的坏通道插值及近边界多径畸变补偿同构。</p>
+            <a href="https://arxiv.org/abs/2612.31909" target="_blank" rel="noopener" style="font-size: 13px;"><span class="lang-en">Source</span><span class="lang-zh">查看原文</span> (2612.31909)</a>
           </div>
           
         </div>
@@ -916,8 +1255,9 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -926,17 +1266,21 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
-    function syncDemoThemes(theme) {
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function syncDemoState(theme, lang) {
       document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
         try {
           if (frame.contentWindow) {
-            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+            if (theme) frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+            if (lang) frame.contentWindow.postMessage({ type: 'radarkernel-lang', lang: lang }, '*');
           }
         } catch (e) {}
       });
@@ -955,19 +1299,19 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
     });
     document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
       frame.addEventListener('load', function () {
-        var cur = document.documentElement.getAttribute('data-theme') || 'light';
-        syncDemoThemes(cur);
+        syncDemoState(document.documentElement.getAttribute('data-theme') || 'light', getLang());
       });
     });
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        btn.textContent = theme === 'dark' ? '日间模式' : '夜间模式';
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
-      syncDemoThemes(theme);
+      syncDemoState(theme, getLang());
     }
     function toggleTheme() {
       var root = document.documentElement;
@@ -980,8 +1324,25 @@ p(Z_n \mid X_n, M_n) &= \prod_{j=1}^{M_n} \left[ \sum_{k=0}^{K_n} \frac{\Lambda_
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
     window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

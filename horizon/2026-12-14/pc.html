@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界视野晚报 2026-12-14｜电脑杂志版</title>
+  <title>RadarKernel Horizon 2026-12-14 | Desktop Edition</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#0f3d3e" />
   <script>
@@ -15,6 +15,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
     })();
@@ -326,415 +331,398 @@
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div>
-        <div class="kicker">HORIZON BRIEFING · 2026-12-14 · 约 9 分钟</div>
-        <h1>🔭 世界视野与真突破晚报</h1>
-        <p class="theme">AI 代理抠出 303 款显示器私钥，东大竖叠显存帮 GPU 降温，塔塔在印度加薪七成挖富士康。</p>
+        <div class="kicker">HORIZON BRIEFING · 2026-12-14 · <span class="lang-en">~9 min</span><span class="lang-zh">约 9 分钟</span></div>
+        <h1><span class="lang-en">RadarKernel Horizon · Science &amp; Systems Briefing</span><span class="lang-zh">RadarKernel Horizon · 科学与系统简报</span></h1>
+        <p class="theme lang-en">AI agent extracts private keys from 303 monitors; UTokyo stacks GPU memory vertically to stay cool; Tata hikes pay 70% to poach Foxconn staff in India.</p>
+        <p class="theme lang-zh">AI 代理抠出 303 款显示器私钥，东大竖叠显存帮 GPU 降温，塔塔在印度加薪七成挖富士康。</p>
       </div>
       <div class="nav-actions">
-        <a class="btn-pill" href="mobile.html">📱 手机竖屏版</a>
-        <a class="btn-pill" href="../index.html">📚 晚报归档</a>
-        <a class="btn-pill accent" href="../ideas.html">💡 灵感实验室 & 吐槽箱</a>
-        <button type="button" class="btn-pill theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a class="btn-pill" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+        <a class="btn-pill" href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">简报归档</span></a>
+        <a class="btn-pill accent" href="../ideas.html"><span class="lang-en">Research Notes</span><span class="lang-zh">研究观察库</span></a>
+        <button type="button" class="btn-pill" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="btn-pill theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
   </header>
 
   <main class="layout">
     <aside class="sidebar">
-      <h3>本期导航</h3>
-      <a class="toc-link" href="#sec-bt"><span>🔬 硬核真突破</span><span class="toc-count">3</span></a>
-      <a class="toc-link" href="#sec-ai"><span>🤖 AI 圈时事</span><span class="toc-count">4</span></a>
-      <a class="toc-link" href="#sec-world"><span>🌍 国际与思潮</span><span class="toc-count">4</span></a>
-      <a class="toc-link" href="#sec-wild"><span>✨ 他山之石</span><span class="toc-count">2</span></a>
-      <a class="toc-link" href="#sec-ask"><span>✍️ 30秒发问 & 随手记</span><span class="toc-count">1</span></a>
+      <h3><span class="lang-en">Sections</span><span class="lang-zh">本期导航</span></h3>
+      <a class="toc-link" href="#sec-bt"><span><span class="lang-en">Research Advances</span><span class="lang-zh">科学进展</span></span><span class="toc-count">3</span></a>
+      <a class="toc-link" href="#sec-ai"><span><span class="lang-en">AI &amp; Engineering</span><span class="lang-zh">AI 工程脉搏</span></span><span class="toc-count">4</span></a>
+      <a class="toc-link" href="#sec-world"><span><span class="lang-en">Global Policy &amp; Context</span><span class="lang-zh">国际与政策动态</span></span><span class="toc-count">4</span></a>
+      <a class="toc-link" href="#sec-wild"><span><span class="lang-en">Cross-Domain Mechanisms</span><span class="lang-zh">跨学科机制</span></span><span class="toc-count">2</span></a>
+      <a class="toc-link" href="#sec-ask"><span><span class="lang-en">Open Question</span><span class="lang-zh">延伸思考问题</span></span><span class="toc-count">1</span></a>
       <div class="side-box">
-        <div><strong>阅读约定</strong></div>
-        <p style="margin:6px 0 0;">一手突破直击软肋泼冷水，国际报道区分「报道实录」与「利益推演」；有半成品脑洞直接在底部一键入库，周日碰撞证伪实验。</p>
+        <div><strong><span class="lang-en">Editorial Standard</span><span class="lang-zh">阅读约定</span></strong></div>
+        <p style="margin:6px 0 0;"><span class="lang-en">Every advance notes explicit technical boundaries; policy items separate reported statements from structural analysis.</span><span class="lang-zh">每项进展附技术边界说明；国际报道区分「报道实录」与「利益推演」。</span></p>
       </div>
     </aside>
 
     <div>
       <div id="sec-bt" class="section-head">
-        <h2>🔬 一、硬核真突破（附泼冷水）</h2>
-        <span class="section-sub">宁缺毋滥 · 拒绝公关套话与车轱辘指标</span>
+        <h2><span class="lang-en">1. Research Advances &amp; Limitations</span><span class="lang-zh">一、前沿科学进展（附技术边界说明）</span></h2>
+        <span class="section-sub"><span class="lang-en">Primary literature only · Explicit scope</span><span class="lang-zh">一手信源 · 明确实验边界</span></span>
       </div>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge verdict">硬核工程实证</span>
-          <span class="badge">存内计算 / 神经形态器件</span>
+          <span class="badge verdict"><span class="lang-en">Rigorous Engineering Evidence</span><span class="lang-zh">硬核工程实证</span></span>
+          <span class="badge"><span class="lang-en">Compute-in-Memory / Neuromorphic Devices</span><span class="lang-zh">存内计算 / 神经形态器件</span></span>
           <span class="badge">Nature Materials</span>
         </div>
-        <h3>《自然·材料》用铂钌合金“自限流”做出高阻忆阻器阵列，存内计算甩掉大电流包袱</h3>
+        <h3 class="lang-en">Nature Materials uses Pt-Ru alloy self-limiting filaments for high-resistance memristor arrays, cutting compute-in-memory current</h3>
+        <h3 class="lang-zh">《自然·材料》用铂钌合金“自限流”做出高阻忆阻器阵列，存内计算甩掉大电流包袱</h3>
         <div class="orig-title">
-          Low-energy in-memory computing with high-resistance and low-current memristor arrays
-          <a href="https://www.nature.com/articles/s41563-026-02821-1" target="_blank" rel="noopener">查看原始出处 ↗</a>
+          <span class="lang-zh">Low-energy in-memory computing with high-resistance and low-current memristor arrays</span>
+          <a href="https://www.nature.com/articles/s41563-026-02821-1" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看原始出处 ↗</span></a>
           
         </div>
-        <p><strong>到底发生了什么：</strong>存内计算要求阵列单元同时通电，传统导电丝忆阻器阻值太低，一扩容就碰上互连压降（IR-drop）和外围电路饱和。团队在 Ru:Pt/HfO2/Pt 结构里给钌电极掺入特定比例的铂：钌原子进入氧化层后，电极界面富铂相变会自动刹车、阻断继续氧化，在 CMOS 兼容工艺下把导电丝稳在不连续高阻态。</p>
+        <p class="lang-en"><strong>Summary: </strong>Compute-in-memory activates array cells simultaneously, where conventional low-resistance conductive-filament memristors quickly hit IR-drop and peripheral saturation limits. In a Ru:Pt/HfO2/Pt stack, doping platinum into ruthenium causes a Pt-rich phase transition at the electrode interface once Ru atoms enter the oxide, automatically halting further oxidation and holding filaments in a discontinuous high-resistance state under CMOS-compatible processing.</p>
+        <p class="lang-zh"><strong>核心进展：</strong>存内计算要求阵列单元同时通电，传统导电丝忆阻器阻值太低，一扩容就碰上互连压降（IR-drop）和外围电路饱和。团队在 Ru:Pt/HfO2/Pt 结构里给钌电极掺入特定比例的铂：钌原子进入氧化层后，电极界面富铂相变会自动刹车、阻断继续氧化，在 CMOS 兼容工艺下把导电丝稳在不连续高阻态。</p>
         
-        <p><strong>硬核证据/指标：</strong>电导稳定在 0.1–10 μS（较传统金属丝 100 μS–1 mS 降 1–2 个数量级）；已流片验证晶圆级 128 × 64 的 1T1R 阵列，支持多态编程。</p>
+        <p class="lang-en"><strong>Evidence / Metrics: </strong>Conductance stabilized at 0.1–10 μS (1–2 orders of magnitude below conventional 100 μS–1 mS metallic filaments); validated on a wafer-scale 128 × 64 1T1R array supporting multi-level programming.</p>
+        <p class="lang-zh"><strong>关键证据/指标：</strong>电导稳定在 0.1–10 μS（较传统金属丝 100 μS–1 mS 降 1–2 个数量级）；已流片验证晶圆级 128 × 64 的 1T1R 阵列，支持多态编程。</p>
         
         <div class="cold-water-box">
-          <strong>🧊 泼冷水（软肋与质疑）：</strong>128 × 64 阵列离大模型百万级权重还差好几个数量级；文首也没交代微安以下读出信噪比、ADC 延时与多态漂移。电流压低能省电，但跨阻放大器热噪声和读取延迟会抬头，整套系统功耗账还没算清。
+          <div class="lang-en"><strong>Technical Limitations: </strong>A 128 × 64 array remains orders of magnitude smaller than million-weight models, and the abstract omits sub-microamp readout SNR, ADC latency, and multi-level drift. Lower current saves power, yet transimpedance-amplifier thermal noise and read latency rise, leaving total system energy unquantified.</div>
+          <div class="lang-zh"><strong>技术边界说明：</strong>128 × 64 阵列离大模型百万级权重还差好几个数量级；文首也没交代微安以下读出信噪比、ADC 延时与多态漂移。电流压低能省电，但跨阻放大器热噪声和读取延迟会抬头，整套系统功耗账还没算清。</div>
         </div>
-        <p style="margin-bottom:0;"><strong>机制启发：</strong>没靠外挂限流电路，而是借电极界面相变热力学在原子层装上“自关阀门”，把材料物理直接做成了负反馈环。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Significance: </strong>Rather than adding external current-limiting circuits, electrode-interface phase thermodynamics acts as an atomic-scale self-shutoff valve, turning materials physics directly into a negative feedback loop.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>机制启发：</strong>没靠外挂限流电路，而是借电极界面相变热力学在原子层装上“自关阀门”，把材料物理直接做成了负反馈环。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge verdict">硬核工程实证</span>
-          <span class="badge">先进封装 / GPU 热管理</span>
+          <span class="badge verdict"><span class="lang-en">Rigorous Engineering Evidence</span><span class="lang-zh">硬核工程实证</span></span>
+          <span class="badge"><span class="lang-en">Advanced Packaging / GPU Thermal Management</span><span class="lang-zh">先进封装 / GPU 热管理</span></span>
           <span class="badge">Nature Electronics</span>
         </div>
-        <h3>东京大学把 48 颗标准显存“竖着”装进有机中介层，免穿硅孔帮 GPU 压住 85 °C 峰值</h3>
+        <h3 class="lang-en">UTokyo mounts 48 standard DRAM dies vertically in an organic interposer, keeping GPUs at 85 °C without TSVs</h3>
+        <h3 class="lang-zh">东京大学把 48 颗标准显存“竖着”装进有机中介层，免穿硅孔帮 GPU 压住 85 °C 峰值</h3>
         <div class="orig-title">
-          An interposer-based stacked memory that keeps GPUs cool
-          <a href="https://www.nature.com/articles/s41928-026-01768-0" target="_blank" rel="noopener">查看原始出处 ↗</a>
+          <span class="lang-zh">An interposer-based stacked memory that keeps GPUs cool</span>
+          <a href="https://www.nature.com/articles/s41928-026-01768-0" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看原始出处 ↗</span></a>
           
         </div>
-        <p><strong>到底发生了什么：</strong>传统 HBM 往 GPU 头顶平叠，叠得越高，芯片到散热器间的热阻墙就越厚。东京大学团队在 2026 IEDM 换了方向：把标准内存裸片正交“竖排”在 GPU 上，侧壁布线直接埋进有机中介层。整套封装省去硅通孔（TSV）和芯片侧壁金属化，同时把散热热阻与堆叠片数彻底脱钩。</p>
+        <p class="lang-en"><strong>Summary: </strong>Conventional HBM stacks dies flat atop a GPU, adding thermal resistance between the logic die and heatsink with every layer. At IEDM 2026, University of Tokyo researchers rotated standard memory dies vertically onto the GPU and routed sidewall wiring through an organic interposer. The package eliminates through-silicon vias (TSVs) and sidewall metallization while decoupling thermal resistance from stack count.</p>
+        <p class="lang-zh"><strong>核心进展：</strong>传统 HBM 往 GPU 头顶平叠，叠得越高，芯片到散热器间的热阻墙就越厚。东京大学团队在 2026 IEDM 换了方向：把标准内存裸片正交“竖排”在 GPU 上，侧壁布线直接埋进有机中介层。整套封装省去硅通孔（TSV）和芯片侧壁金属化，同时把散热热阻与堆叠片数彻底脱钩。</p>
         
-        <p><strong>硬核证据/指标：</strong>单 GPU 顶面正交集成 48 颗标准裸片（单片 1.75 GB，共 84 GB）；峰值温度 85 °C，带宽 3.1 TB/s，访存能耗 1.1 pJ/bit。</p>
+        <p class="lang-en"><strong>Evidence / Metrics: </strong>48 standard dies orthogonally integrated over a single GPU (1.75 GB each, 84 GB total); 85 °C peak temperature, 3.1 TB/s bandwidth, and 1.1 pJ/bit memory access energy.</p>
+        <p class="lang-zh"><strong>关键证据/指标：</strong>单 GPU 顶面正交集成 48 颗标准裸片（单片 1.75 GB，共 84 GB）；峰值温度 85 °C，带宽 3.1 TB/s，访存能耗 1.1 pJ/bit。</p>
         
         <div class="cold-water-box">
-          <strong>🧊 泼冷水（软肋与质疑）：</strong>84 GB 容量与 3.1 TB/s 带宽放眼旗舰 AI 卡只算中游，单片 1.75 GB 颗粒也偏小。有机中介层与硅片热膨胀系数差异大，48 片竖插结构在反复冷热循环下的翘曲、微凸点疲劳与量产良率均未披露。
+          <div class="lang-en"><strong>Technical Limitations: </strong>Capacity (84 GB) and bandwidth (3.1 TB/s) sit mid-pack for flagship AI accelerators, and 1.75 GB per die is small. The CTE mismatch between organic interposers and silicon raises unaddressed questions around warpage, micro-bump fatigue under thermal cycling, and manufacturing yield.</div>
+          <div class="lang-zh"><strong>技术边界说明：</strong>84 GB 容量与 3.1 TB/s 带宽放眼旗舰 AI 卡只算中游，单片 1.75 GB 颗粒也偏小。有机中介层与硅片热膨胀系数差异大，48 片竖插结构在反复冷热循环下的翘曲、微凸点疲劳与量产良率均未披露。</div>
         </div>
-        <p style="margin-bottom:0;"><strong>机制启发：</strong>把“叠罗汉”改成“书架竖排”，再把麻烦的侧壁走线挪进有机中介层；换个几何排布，就把热阻和容量从死锁里拆开了。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Significance: </strong>Flipping a horizontal stack into a vertical bookshelf and sinking tricky sidewall routing into an organic interposer breaks the coupling between memory capacity and thermal resistance.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>机制启发：</strong>把“叠罗汉”改成“书架竖排”，再把麻烦的侧壁走线挪进有机中介层；换个几何排布，就把热阻和容量从死锁里拆开了。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge verdict">关键阶段进展</span>
-          <span class="badge">海洋生物物理 / 热调节</span>
+          <span class="badge verdict"><span class="lang-en">Key Advance</span><span class="lang-zh">关键阶段进展</span></span>
+          <span class="badge"><span class="lang-en">Marine Biophysics / Thermoregulation</span><span class="lang-zh">海洋生物物理 / 热调节</span></span>
           <span class="badge">Nature</span>
         </div>
-        <h3>近六千头座头鲸无人机实测：裹着厚脂肪跨 30 °C 海域，八成体表散热靠胸鳍和尾鳍</h3>
+        <h3 class="lang-en">Drone survey of ~6,000 humpback whales shows flippers and flukes dump 80% of skin heat across 30 °C swings</h3>
+        <h3 class="lang-zh">近六千头座头鲸无人机实测：裹着厚脂肪跨 30 °C 海域，八成体表散热靠胸鳍和尾鳍</h3>
         <div class="orig-title">
-          How humpback whales beat the heat in tropical waters
-          <a href="https://www.nature.com/articles/d41586-026-03995-z" target="_blank" rel="noopener">查看原始出处 ↗</a>
+          <span class="lang-zh">How humpback whales beat the heat in tropical waters</span>
+          <a href="https://www.nature.com/articles/d41586-026-03995-z" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看原始出处 ↗</span></a>
           
         </div>
-        <p><strong>到底发生了什么：</strong>座头鲸每年往返阿拉斯加冷海与夏威夷热带繁殖区，要扛住 30 °C 水温差。过去研究多盯着厚实的鲸脂层，夏威夷大学团队发现真正的温控阀门在肢体末端：到暖海就把血液泵进脂肪极薄的大胸鳍和尾鳍排热，回冷海再收缩末梢血流保温，靠这套开关让多数个体避开过热。</p>
+        <p class="lang-en"><strong>Summary: </strong>Humpback whales migrate annually between cold Alaskan waters and tropical Hawaiian breeding grounds, spanning a 30 °C water-temperature swing. While prior studies emphasized thick blubber, University of Hawaii researchers found the active thermal valves sit at the extremities: blood floods thinly insulated flippers and flukes to shed heat in warm seas and restricts peripheral flow to conserve warmth in cold water.</p>
+        <p class="lang-zh"><strong>核心进展：</strong>座头鲸每年往返阿拉斯加冷海与夏威夷热带繁殖区，要扛住 30 °C 水温差。过去研究多盯着厚实的鲸脂层，夏威夷大学团队发现真正的温控阀门在肢体末端：到暖海就把血液泵进脂肪极薄的大胸鳍和尾鳍排热，回冷海再收缩末梢血流保温，靠这套开关让多数个体避开过热。</p>
         
-        <p><strong>硬核证据/指标：</strong>基于夏威夷与阿拉斯加东南近 6,000 头座头鲸无人机影像、搁浅个体鲸脂厚度与标牌呼吸率建模；胸鳍和尾鳍承担约 80% 的皮肤散热量。</p>
+        <p class="lang-en"><strong>Evidence / Metrics: </strong>Modeled from drone imagery of nearly 6,000 humpbacks in Hawaii and Southeast Alaska, blubber measurements from stranded whales, and tagged respiration rates; flippers and flukes account for roughly 80% of skin heat loss.</p>
+        <p class="lang-zh"><strong>关键证据/指标：</strong>基于夏威夷与阿拉斯加东南近 6,000 头座头鲸无人机影像、搁浅个体鲸脂厚度与标牌呼吸率建模；胸鳍和尾鳍承担约 80% 的皮肤散热量。</p>
         
         <div class="cold-water-box">
-          <strong>🧊 泼冷水（软肋与质疑）：</strong>80% 散热占比来自影像、搁浅鲸脂与呼吸率拼出的传热模型，并非活体游动时的表面热流直测。研究也指出体型最大的成年鲸在夏威夷仍可能过热——海水继续升温时这套生理冷排还剩几度余量，尚无实测数字。
+          <div class="lang-en"><strong>Technical Limitations: </strong>The 80% share comes from a heat-transfer model built on imagery, stranded blubber thickness, and breath rates rather than direct surface heat-flux measurements on swimming whales. The largest adults may still overheat in Hawaii, and remaining thermal margin under further ocean warming has not been directly measured.</div>
+          <div class="lang-zh"><strong>技术边界说明：</strong>80% 散热占比来自影像、搁浅鲸脂与呼吸率拼出的传热模型，并非活体游动时的表面热流直测。研究也指出体型最大的成年鲸在夏威夷仍可能过热，海水继续升温时这套生理冷排还剩几度余量，尚无实测数字。</div>
         </div>
-        <p style="margin-bottom:0;"><strong>机制启发：</strong>躯干穿极地保温层，末端靠血流开关变成可调液冷排——一副躯体扛住 30 °C 宽温区，和工程里的旁路散热如出一辙。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Significance: </strong>An insulated core paired with blood-flow-switched radiators lets one body operate across a 30 °C range, directly paralleling bypass cooling loops in thermal engineering.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>机制启发：</strong>躯干穿极地保温层，末端靠血流开关变成可调液冷排，一副躯体扛住 30 °C 宽温区，和工程里的旁路散热如出一辙。</p>
       </article>
       
 
       <div id="sec-ai" class="section-head">
-        <h2>🤖 二、AI 圈时事与工程脉搏</h2>
-        <span class="section-sub">看一线实测、算力基建与真实生态变局</span>
+        <h2><span class="lang-en">2. AI Systems &amp; Engineering</span><span class="lang-zh">二、AI 工程与基础设施动态</span></h2>
+        <span class="section-sub"><span class="lang-en">Benchmarks, compute &amp; open-source ecosystems</span><span class="lang-zh">关注实测、算力基建与开源生态</span></span>
       </div>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge hype-real">硬核实干</span>
-          <span class="badge">AI 安全攻防 / 硬件逆向</span>
+          <span class="badge hype-real"><span class="lang-en">Substantive Engineering</span><span class="lang-zh">硬核实干</span></span>
+          <span class="badge"><span class="lang-en">AI Security / Hardware Reverse Engineering</span><span class="lang-zh">AI 安全攻防 / 硬件逆向</span></span>
           <span class="badge">Hacker News Frontpage</span>
         </div>
-        <h3>AI Agent 扫 814 份显示器固件抠出 HDCP 2.x 私钥，24 小时写 FPGA 解密 4K Netflix</h3>
+        <h3 class="lang-en">AI agent extracts HDCP 2.x keys from 814 monitor firmwares and writes FPGA receiver to decrypt 4K Netflix in 24 hours</h3>
+        <h3 class="lang-zh">AI Agent 扫 814 份显示器固件抠出 HDCP 2.x 私钥，24 小时写 FPGA 解密 4K Netflix</h3>
         <div class="orig-title">
-          AI agent cracks HDMI's HDCP 2.x encryption with keys from 303 monitors
-          <a href="https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/" target="_blank" rel="noopener">原文链接 ↗</a>
+          <span class="lang-zh">AI agent cracks HDMI's HDCP 2.x encryption with keys from 303 monitors</span>
+          <a href="https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文链接 ↗</span></a>
           
-          <a class="hn-link" href="https://news.ycombinator.com/item?id=50869724" target="_blank" rel="noopener">💬 HN 同行讨论 (201评) ↗</a>
+          <a class="hn-link" href="https://news.ycombinator.com/item?id=50869724" target="_blank" rel="noopener">HN (201) ↗</a>
           
         </div>
-        <p><strong>核心事实：</strong>Vector 35 研究员 Xusheng Li 本想查显示器是否偷传屏幕内容，意外撞见裸露的 HDCP 密钥。他放 AI Agent 扫描三星、LG、华硕等 303 款型号的 814 份公开固件，挖出 12 把私钥并在 627 份固件里找到共享密钥 LC128（此前 Agent 还花 5.5 小时 root 旧一加 7 Pro 逐字节爆破），再花 24 小时在 Xilinx ZCU104 FPGA 上写出接收端，实测解开 Chrome 视频和 Safari 4K Netflix。尴尬的是管理方 DCP 的吊销列表至今为零——封掉共享私钥会连坐 303 款合法显示器。HN 201 评一边倒拍手，吐槽 HDCP 没挡住盗版、只折腾 Linux 正版用户，也有人追问哪家前沿模型竟没拒答这类逆向活。</p>
-        <p style="margin-bottom:0;"><strong>实际影响：</strong>过去要资深硬件逆向手磨几周的固件扫描到 FPGA 复现，现在 AI Agent 两天打穿；靠“藏密钥 + 赌没人翻固件”撑着的 DRM 防线彻底失守。</p>
+        <p class="lang-en"><strong>Key Facts: </strong>While checking whether monitors exfiltrated screen data, Vector 35 researcher Xusheng Li stumbled onto exposed HDCP keys. He tasked an AI agent with scanning 814 public firmwares across 303 models from Samsung, LG, ASUS, and others, extracting 12 private keys and the shared LC128 key inside 627 firmwares (after an earlier 5.5-hour agent run rooted an old OnePlus 7 Pro for byte-level extraction), then built a receiver on a Xilinx ZCU104 FPGA in 24 hours that decrypted Chrome video and Safari 4K Netflix. Licensing body DCP maintains an empty revocation list because revoking the shared key would break 303 legitimate monitors. Across 201 HN comments, readers largely criticized HDCP as inconveniencing Linux owners while questioning which frontier model allowed the reverse-engineering workflow.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>Vector 35 研究员 Xusheng Li 本想查显示器是否偷传屏幕内容，意外撞见裸露的 HDCP 密钥。他放 AI Agent 扫描三星、LG、华硕等 303 款型号的 814 份公开固件，挖出 12 把私钥并在 627 份固件里找到共享密钥 LC128（此前 Agent 还花 5.5 小时 root 旧一加 7 Pro 逐字节爆破），再花 24 小时在 Xilinx ZCU104 FPGA 上写出接收端，实测解开 Chrome 视频和 Safari 4K Netflix。尴尬的是管理方 DCP 的吊销列表至今为零，封掉共享私钥会连坐 303 款合法显示器。HN 201 评一边倒拍手，批评 HDCP 没挡住盗版、只折腾 Linux 正版用户，也有人追问哪家前沿模型竟没拒答这类逆向活。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Impact: </strong>Work that once took senior hardware reverse engineers weeks now takes an AI agent two days end to end. DRM schemes resting on obscured firmware keys rather than revocable hardware roots are fundamentally broken.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>过去要资深硬件逆向手磨几周的固件扫描到 FPGA 复现，现在 AI Agent 两天打穿；靠“藏密钥 + 赌没人翻固件”撑着的 DRM 防线彻底失守。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge hype-real">实干</span>
-          <span class="badge">AI for Science / 电网调度</span>
+          <span class="badge hype-real"><span class="lang-en">Substantive</span><span class="lang-zh">实干</span></span>
+          <span class="badge"><span class="lang-en">AI for Science / Power Grid Dispatch</span><span class="lang-zh">AI for Science / 电网调度</span></span>
           <span class="badge">Google DeepMind Blog</span>
         </div>
-        <h3>DeepMind 推 CANOS 电网模型：GNN 嵌可微潮流求解器，毫秒级重路由削减三成过载</h3>
+        <h3 class="lang-en">DeepMind introduces CANOS grid models pairing GNNs with differentiable power-flow solvers to cut congestion by 31%</h3>
+        <h3 class="lang-zh">DeepMind 推 CANOS 电网模型：GNN 嵌可微潮流求解器，毫秒级重路由削减三成过载</h3>
         <div class="orig-title">
-          Easing power grid congestion
-          <a href="https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/" target="_blank" rel="noopener">原文链接 ↗</a>
+          <span class="lang-zh">Easing power grid congestion</span>
+          <a href="https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文链接 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>电网发电够用却常因局部线路过载被迫高价改调电厂出力——2025 年美国电网拥堵账单超 170 亿美元，欧洲 2024 年约 89 亿欧元。DeepMind 发布 CANOS-PST 与 CANOS-Switch，把图神经网络和可微交流潮流求解器绑在一起，毫秒级给出移相变压器（PST）档位或变电站开关组合。在千座变电站的美国仿真网中，CANOS-PST 削减总过载 31%，追平精确优化器却快 2–3 个数量级；CANOS-Switch 控 15 个开关压低过载 21%，远胜快速近似求解器的 10%。</p>
-        <p style="margin-bottom:0;"><strong>实际影响：</strong>没让黑盒模型硬猜物理约束，而是嵌入可微求解器兜底合规性；不过目前全在仿真网与 ARPA-E 竞赛集跑分，真实调度台对故障瞬态极保守，上产线还得过监管关。</p>
+        <p class="lang-en"><strong>Key Facts: </strong>Grids frequently have enough generation yet pay heavily to redispatch around local line bottlenecks—over $17B in US congestion costs in 2025 and ~€8.9B in Europe in 2024. DeepMind released CANOS-PST and CANOS-Switch, coupling graph neural networks with a differentiable AC power-flow solver to output phase-shifting transformer taps or substation switch topologies in milliseconds. On a simulated 1,000-substation US grid, CANOS-PST cut total overload by 31%, matching exact optimizers 2–3 orders of magnitude faster; controlling 15 switches, CANOS-Switch reduced overload by 21% versus 10% for fast approximate solvers.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>电网发电够用却常因局部线路过载被迫高价改调电厂出力，2025 年美国电网拥堵账单超 170 亿美元，欧洲 2024 年约 89 亿欧元。DeepMind 发布 CANOS-PST 与 CANOS-Switch，把图神经网络和可微交流潮流求解器绑在一起，毫秒级给出移相变压器（PST）档位或变电站开关组合。在千座变电站的美国仿真网中，CANOS-PST 削减总过载 31%，追平精确优化器却快 2–3 个数量级；CANOS-Switch 控 15 个开关压低过载 21%，远胜快速近似求解器的 10%。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Impact: </strong>Embedding a differentiable physics solver keeps neural predictions physically valid instead of relying on black-box guesses. Still, all benchmarks run on simulated grids and ARPA-E datasets; real control rooms remain highly conservative about fault transients and regulatory sign-off.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>没让黑盒模型硬猜物理约束，而是嵌入可微求解器守住物理合规性；不过目前全在仿真网与 ARPA-E 竞赛集跑分，真实调度台对故障瞬态极保守，上产线还得过监管关。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge hype-real">实干</span>
-          <span class="badge">开源驱动 / LLM 硬件逆向</span>
+          <span class="badge hype-real"><span class="lang-en">Substantive</span><span class="lang-zh">实干</span></span>
+          <span class="badge"><span class="lang-en">Open-Source Drivers / LLM Reverse Engineering</span><span class="lang-zh">开源驱动 / LLM 硬件逆向</span></span>
           <span class="badge">Hacker News Frontpage</span>
         </div>
-        <h3>Gravity Linux 放出 M4 Mac Alpha 版：LLM 助攻重写 GPU 驱动提速翻倍，跑通老头环</h3>
+        <h3 class="lang-en">Gravity Linux ships M4 Mac alpha with LLM-assisted GPU driver rewrite, doubling speed and running Elden Ring</h3>
+        <h3 class="lang-zh">Gravity Linux 放出 M4 Mac Alpha 版：LLM 助攻重写 GPU 驱动提速翻倍，跑通老头环</h3>
         <div class="orig-title">
-          Linux for M4 Macs with Vulkan 1.4; M5 Launch Imminent; Gravity Linux Release
-          <a href="https://gravitylinux.org/blog/m4-release/" target="_blank" rel="noopener">原文链接 ↗</a>
+          <span class="lang-zh">Linux for M4 Macs with Vulkan 1.4; M5 Launch Imminent; Gravity Linux Release</span>
+          <a href="https://gravitylinux.org/blog/m4-release/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文链接 ↗</span></a>
           
-          <a class="hn-link" href="https://news.ycombinator.com/item?id=50880229" target="_blank" rel="noopener">💬 HN 同行讨论 (265评) ↗</a>
+          <a class="hn-link" href="https://news.ycombinator.com/item?id=50880229" target="_blank" rel="noopener">HN (265) ↗</a>
           
         </div>
-        <p><strong>核心事实：</strong>Gravity Linux 推出全系 M4 Mac 及 MacBook Neo 的 Alpha 版，GPU 驱动补齐 Vulkan 1.4 与 D3D12，M4 Mac mini 跑《艾尔登法环》1080p 稳在 40–45 fps；M5 逆向也已收尾，只缺真机测试。团队直言靠现代 LLM 吃透苹果 GPU 瓶颈，重写内核驱动后性能比初版翻倍，并黑盒逆向出内联 DSP 音频守护进程 beatdropd。HN 265 评里，有人吐槽数字音频吹“音质惊艳”太玄，但内核老手反手点赞：相比 Asahi 外挂监控出事再掐音的 speakersafetyd，把保护限幅做进内联 DSP 通道确实更硬核。</p>
-        <p style="margin-bottom:0;"><strong>实际影响：</strong>LLM 辅助底层逆向已打进真实内核图形驱动；但未摸到真机的型号仍锁在开发者模式，苹果硬件也删不掉底层 macOS，能否进 Linux 主线才是试金石。</p>
+        <p class="lang-en"><strong>Key Facts: </strong>Gravity Linux released an alpha build covering all M4 Macs and MacBook Neo with Vulkan 1.4 and D3D12 support, running Elden Ring at a steady 40–45 fps at 1080p on an M4 Mac mini; M5 reverse engineering is complete pending hardware. The team credits modern LLMs with diagnosing Apple GPU bottlenecks, doubling performance after rewriting the kernel driver and black-box reverse engineering an inline DSP audio daemon, beatdropd. In 265 HN comments, some dismissed audiophile praise for digital sound while kernel veterans praised moving speaker limiting into the inline DSP path over Asahi's external watchdog daemon.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>Gravity Linux 推出全系 M4 Mac 及 MacBook Neo 的 Alpha 版，GPU 驱动补齐 Vulkan 1.4 与 D3D12，M4 Mac mini 跑《艾尔登法环》1080p 稳在 40–45 fps；M5 逆向也已收尾，只缺真机测试。团队直言靠现代 LLM 吃透苹果 GPU 瓶颈，重写内核驱动后性能比初版翻倍，并黑盒逆向出内联 DSP 音频守护进程 beatdropd。HN 265 评里，有人质疑数字音频吹“音质惊艳”太玄，但内核老手反手点赞：相比 Asahi 外挂监控出事再掐音的 speakersafetyd，把保护限幅做进内联 DSP 通道确实更扎实。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Impact: </strong>LLM-assisted reverse engineering is now shipping inside real kernel graphics drivers. Even so, untested models remain gated in developer mode, Apple hardware still requires macOS underneath, and upstreaming to mainline Linux will be the real durability test.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>LLM 辅助底层逆向已打进真实内核图形驱动；但未摸到真机的型号仍锁在开发者模式，苹果硬件也删不掉底层 macOS，能否进 Linux 主线才是试金石。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge hype-mixed">生态争议</span>
-          <span class="badge">AI 安全 / 合规立法</span>
+          <span class="badge hype-mixed"><span class="lang-en">Ecosystem Debate</span><span class="lang-zh">生态争议</span></span>
+          <span class="badge"><span class="lang-en">AI Safety / Regulation</span><span class="lang-zh">AI 安全 / 合规立法</span></span>
           <span class="badge">TechCrunch AI</span>
         </div>
-        <h3>前 Anthropic 与 OpenAI 安全员离职推加州 SB 27，拟给“递归自我改进”设权重冷却期</h3>
+        <h3 class="lang-en">Former Anthropic and OpenAI safety staff push California SB 27 with cooldown periods on recursive self-improvement</h3>
+        <h3 class="lang-zh">前 Anthropic 与 OpenAI 安全员离职推加州 SB 27，拟给“递归自我改进”设权重冷却期</h3>
         <div class="orig-title">
-          Ex-OpenAI and Anthropic safety insiders turn to lawmakers to rein in former employers
-          <a href="https://techcrunch.com/2026/12/12/ex-openai-and-anthropic-safety-insiders-turn-to-lawmakers-to-rein-in-former-employers/" target="_blank" rel="noopener">原文链接 ↗</a>
+          <span class="lang-zh">Ex-OpenAI and Anthropic safety insiders turn to lawmakers to rein in former employers</span>
+          <a href="https://techcrunch.com/2026/12/12/ex-openai-and-anthropic-safety-insiders-turn-to-lawmakers-to-rein-in-former-employers/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文链接 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>Anthropic 前安全员工 Gavin Weinberg 辞职，与遭解雇的 OpenAI 前安全研究员 Jasmine Wang 同赴倡议机构 Encode，推动加州 SB 27 法案。法案拟授权州政府限制前沿 AI 研发算力，专门盯住“递归自我改进（RSI）”——模型权重更新后必须强等冷却期，才能用于推进下代研发。Weinberg 称 2 月入职时 Claude 只主导 Anthropic 约 1% 研发，8 月已升至 26%；METR 11 月报告也估算 AI 或贡献其近期迭代提速约 80%（同时注明高度不确定）。两人均批前东家把竞速压在安全之上。</p>
-        <p style="margin-bottom:0;"><strong>实际影响：</strong>大厂“靠自律守安全”的说法被内部出走潮戳破，立法首次瞄准算力上限与权重冷却期这类硬闸门；即便法案折中，也会逼实验室交出更多审计透明账。</p>
+        <p class="lang-en"><strong>Key Facts: </strong>Former Anthropic safety employee Gavin Weinberg resigned and joined terminated OpenAI safety researcher Jasmine Wang at advocacy group Encode to back California SB 27. The bill would authorize state limits on frontier R&D compute and target recursive self-improvement (RSI) by mandating a cooldown period before updated model weights can aid next-generation development. Weinberg claimed Claude led ~1% of Anthropic R&D when he joined in February, rising to 26% by August; a November METR report estimated AI may have contributed ~80% of recent iteration speedups while flagging high uncertainty. Both criticized former employers for prioritizing speed over safety.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>Anthropic 前安全员工 Gavin Weinberg 辞职，与遭解雇的 OpenAI 前安全研究员 Jasmine Wang 同赴倡议机构 Encode，推动加州 SB 27 法案。法案拟授权州政府限制前沿 AI 研发算力，专门盯住“递归自我改进（RSI）”，即模型权重更新后必须强等冷却期，才能用于推进下代研发。Weinberg 称 2 月入职时 Claude 只主导 Anthropic 约 1% 研发，8 月已升至 26%；METR 11 月报告也估算 AI 或贡献其近期迭代提速约 80%（同时注明高度不确定）。两人均批前东家把竞速压在安全之上。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Impact: </strong>Insider departures weaken lab self-regulation narratives, and lawmakers are now proposing hard gates like compute caps and weight cooldowns. Even a watered-down bill would compel greater audit transparency.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>大厂“靠自律守安全”的说法被内部出走潮戳破，立法首次瞄准算力上限与权重冷却期这类硬闸门；即便法案折中，也会逼实验室交出更多审计透明账。</p>
       </article>
       
 
       <div id="sec-world" class="section-head">
-        <h2>🌍 三、国际局势 & 社会思潮</h2>
-        <span class="section-sub">区分报道实录与利益推演 · 多极信源</span>
+        <h2><span class="lang-en">3. Global Policy &amp; Industry Context</span><span class="lang-zh">三、国际局势与产业政策</span></h2>
+        <span class="section-sub"><span class="lang-en">Reported facts vs. structural analysis</span><span class="lang-zh">区分报道实录与利益推演</span></span>
       </div>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">印度制造 / 苹果供应链</span>
+          <span class="badge amber"><span class="lang-en">India Manufacturing / Apple Supply Chain</span><span class="lang-zh">印度制造 / 苹果供应链</span></span>
           <span class="badge">Rest of World</span>
         </div>
-        <h3>印度 iPhone 代工爆发抢人战：塔塔电子加薪七成狂挖富士康，四成员工来自对手</h3>
+        <h3 class="lang-en">India iPhone talent war heats up: Tata Electronics offers 70% raises to poach Foxconn staff, now 40% of its workforce</h3>
+        <h3 class="lang-zh">印度 iPhone 代工爆发抢人战：塔塔电子加薪七成狂挖富士康，四成员工来自对手</h3>
         <div class="orig-title">
-          Apple’s iPhone makers are fighting over talent in India
-          <a href="https://restofworld.org/2026/tata-electronics-foxconn-iphone-manufacturing-india-talent-poaching/?utm_source=rss&utm_medium=rss&utm_campaign=feeds" target="_blank" rel="noopener">原文报道 ↗</a>
+          <span class="lang-zh">Apple’s iPhone makers are fighting over talent in India</span>
+          <a href="https://restofworld.org/2026/tata-electronics-foxconn-iphone-manufacturing-india-talent-poaching/?utm_source=rss&utm_medium=rss&utm_campaign=feeds" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文报道 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>苹果在美方压力下加速向印度扩产 iPhone，引爆印度南部两大代工厂塔塔电子与富士康的抢人战。五名两厂现职及前员工告诉 Rest of World，塔塔 2024 年涉足 iPhone 组装，即便买下纬创和和硕印度工厂，靠自家体系招人仍达不到精度标准，只好开出最高 70% 涨薪、签约奖和正式编制，专挖富士康金奈厂的合约熟手。三名受访者称，塔塔目前至少 40% 员工来自富士康，高频互挖已导致出货延误。</p>
-        <div><strong>各方表态与利益算盘：</strong></div>
-        <ul class="stakeholder-list">
-          
-          <li>[报道实录] 塔塔电子前招聘高管与员工：坦言起初不挖富士康导致爬坡受挫，唯有富士康及周边 EMS 厂有合格熟手，但人员高频互挖已拖慢交付。</li>
-          
-          <li>[报道实录] 印度工业联合会经济学家 Amit Basole：点破核心瓶颈是“隐性知识”——买得到同样设备、招得到工科生，缺的是中国主管二十多年攒下的产线排障手艺。</li>
-          
-          <li>[利益推演] 苹果与富士康：苹果扶植塔塔当二供原为分摊风险并压价，却撞上印度熟手池见底；富士康留人成本骤增，两家拒评正说明都不愿扩产期闹大内耗。</li>
-          
+        <p class="lang-en"><strong>Facts: </strong>US pressure to expand iPhone assembly in India has ignited a poaching battle in southern India between Tata Electronics and Foxconn. Five current and former employees told Rest of World that after acquiring Wistron and Pegatron plants in 2024, Tata struggled to hit precision standards with outside hires and began offering up to 70% raises, signing bonuses, and permanent roles to recruit experienced Foxconn Chennai contractors. Three sources said at least 40% of Tata's workforce now comes from Foxconn, with high turnover delaying shipments.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>苹果在美方压力下加速向印度扩产 iPhone，引爆印度南部两大代工厂塔塔电子与富士康的抢人战。五名两厂现职及前员工告诉 Rest of World，塔塔 2024 年涉足 iPhone 组装，即便买下纬创和和硕印度工厂，靠自家体系招人仍达不到精度标准，只好开出最高 70% 涨薪、签约奖和正式编制，专挖富士康金奈厂的合约熟手。三名受访者称，塔塔目前至少 40% 员工来自富士康，高频互挖已导致出货延误。</p>
+        <div><strong><span class="lang-en">Stakeholder Positions:</span><span class="lang-zh">各方立场与动因：</span></strong></div>
+        <ul class="stakeholder-list lang-en">
+          <li>[Reported] Former Tata Electronics recruiter and staff: initially avoiding Foxconn hires slowed ramp-up since only Foxconn and nearby EMS plants held qualified line technicians, though aggressive poaching now delays deliveries.</li><li>[Reported] Economist Amit Basole: identified tacit knowledge as the core bottleneck—firms can buy identical machines and hire engineers, yet lack the troubleshooting habits Chinese line supervisors accumulated over two decades.</li><li>[Analysis] Apple and Foxconn: Apple backed Tata as a second supplier to diversify risk and press pricing, only to hit a thin skilled-labor pool; rising retention costs strain Foxconn, explaining both companies' silence during expansion.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>实际冲击：</strong>果链南移卡住的不是厂房与补贴，而是精密装配的排障人才池；熟手薪酬暴涨和良率爬坡拉长，正让印度代工成本比账面规划更快走高。</p>
+        <ul class="stakeholder-list lang-zh">
+          <li>[报道实录] 塔塔电子前招聘高管与员工：坦言起初不挖富士康导致爬坡受挫，唯有富士康及周边 EMS 厂有合格熟手，但人员高频互挖已拖慢交付。</li><li>[报道实录] 印度工业联合会经济学家 Amit Basole：点破核心瓶颈是“隐性知识”：买得到同样设备、招得到工科生，缺的是中国主管二十多年攒下的产线排障手艺。</li><li>[利益推演] 苹果与富士康：苹果扶植塔塔当二供原为分摊风险并压价，却撞上印度熟手池见底；富士康留人成本骤增，两家拒评正说明都不愿扩产期闹大内耗。</li>
+        </ul>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Implications: </strong>Shifting Apple assembly to India is bottlenecked by experienced precision-assembly troubleshooters rather than factories or subsidies; surging wages and slower yield ramps are pushing actual Indian costs higher than planned.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>果链南移真正卡住的是精密装配的排障人才池，厂房与补贴反而次之；熟手薪酬暴涨和良率爬坡拉长，正让印度代工成本比账面规划更快走高。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">迈阿密 G20 / 贸易秩序</span>
+          <span class="badge amber"><span class="lang-en">Miami G20 / Global Trade Order</span><span class="lang-zh">迈阿密 G20 / 贸易秩序</span></span>
           <span class="badge">NPR World</span>
         </div>
-        <h3>迈阿密 G20 前夜万斯宣称“全球化时代终结”，特朗普在自家高尔夫球场迎二十国</h3>
+        <h3 class="lang-en">On eve of Miami G20, Vance declares 'era of globalism is over' as Trump hosts summit at personal golf resort</h3>
+        <h3 class="lang-zh">迈阿密 G20 前夜万斯宣称“全球化时代终结”，特朗普在自家高尔夫球场迎二十国</h3>
         <div class="orig-title">
-          The era of globalism is over, says the Trump administration ahead of G20 summit
-          <a href="https://www.npr.org/2026/12/13/nx-s1-6072193/the-era-of-globalism-is-over-says-the-trump-administration-ahead-of-g20-summit" target="_blank" rel="noopener">原文报道 ↗</a>
+          <span class="lang-zh">The era of globalism is over, says the Trump administration ahead of G20 summit</span>
+          <a href="https://www.npr.org/2026/12/13/nx-s1-6072193/the-era-of-globalism-is-over-says-the-trump-administration-ahead-of-g20-summit" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文报道 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>特朗普将于迈阿密自家高尔夫度假村主持本届 G20 峰会，正值伊朗与乌克兰两场战事冲击全球市场。峰会前夕，美国副总统万斯周六在佛罗里达 CEO 会议上高调定调，称“全球化时代已经结束，我们正进入新的经济时代”。NPR 指出，中国领导人习近平赴会是最受关注的变量，中美关于全球经济秩序的分歧将直接碰撞。</p>
-        <div><strong>各方表态与利益算盘：</strong></div>
-        <ul class="stakeholder-list">
-          
-          <li>[报道实录] 万斯与特朗普政府：借 G20 东道主主场和企业界场合定调“美国优先”，公开宣告告别多边自由贸易旧框架。</li>
-          
-          <li>[利益推演] 中方与其余主要经济体：在美方单边关税和地区战火交织下，中方既要借迈阿密会晤稳住对美经贸底线，也会把“维护多边稳定”做成拉拢欧亚与全球南方的筹码。</li>
-          
+        <p class="lang-en"><strong>Facts: </strong>President Trump hosts this year's G20 summit at his Miami golf resort amid market shocks from conflicts in Iran and Ukraine. Ahead of the summit, Vice President JD Vance told a Florida CEO gathering Saturday that the era of globalism is over and a new economic era has begun. NPR flagged Chinese President Xi Jinping's attendance as the pivotal variable setting up a direct clash over global economic rules.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>特朗普将于迈阿密自家高尔夫度假村主持本届 G20 峰会，正值伊朗与乌克兰两场战事冲击全球市场。峰会前夕，美国副总统万斯周六在佛罗里达 CEO 会议上高调定调，称“全球化时代已经结束，我们正进入新的经济时代”。NPR 指出，中国领导人习近平赴会是最受关注的变量，中美关于全球经济秩序的分歧将直接碰撞。</p>
+        <div><strong><span class="lang-en">Stakeholder Positions:</span><span class="lang-zh">各方立场与动因：</span></strong></div>
+        <ul class="stakeholder-list lang-en">
+          <li>[Reported] Vance and the Trump administration: used the host platform and business forum to frame an America First agenda and declare the multilateral free-trade order finished.</li><li>[Analysis] China and other major economies: amid unilateral US tariffs and regional wars, Beijing seeks both a stable bilateral trade floor in Miami and diplomatic leverage with Europe, Asia, and the Global South by positioning itself as a defender of multilateral stability.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>实际冲击：</strong>G20 东道主亲口宣告旧全球化退场，跨国制造与大宗贸易企业已不能指望多边公报兜底关税，双边交易与本地设厂成了必须算进预算的硬成本。</p>
+        <ul class="stakeholder-list lang-zh">
+          <li>[报道实录] 万斯与特朗普政府：借 G20 东道主主场和企业界场合定调“美国优先”，公开宣告告别多边自由贸易旧框架。</li><li>[利益推演] 中方与其余主要经济体：在美方单边关税和地区战火交织下，中方既要借迈阿密会晤稳住对美经贸底线，也会把“维护多边稳定”做成拉拢欧亚与全球南方的筹码。</li>
+        </ul>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Implications: </strong>With the G20 host dismissing multilateral globalization, multinational manufacturers and commodity traders can no longer rely on joint communiqués for tariff stability and must budget directly for bilateral deals and local plants.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>G20 东道主亲口宣告旧全球化退场，跨国制造与大宗贸易企业已不能指望多边公报保障关税预期，双边交易与本地设厂成了必须算进预算的硬成本。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">英俄博弈 / 能源网安</span>
+          <span class="badge amber"><span class="lang-en">UK-Russia Relations / Energy Cybersecurity</span><span class="lang-zh">英俄博弈 / 能源网安</span></span>
           <span class="badge">Al Jazeera</span>
         </div>
-        <h3>英国首次点名俄 FSB 第 16 中心网攻本土能源网并制裁，警告明年欧洲混合破坏恐加码</h3>
+        <h3 class="lang-en">UK publicly blames Russia's FSB Center 16 for energy cyberattack, sanctions unit, and warns of rising hybrid sabotage</h3>
+        <h3 class="lang-zh">英国首次点名俄 FSB 第 16 中心网攻本土能源网并制裁，警告明年欧洲混合破坏恐加码</h3>
         <div class="orig-title">
-          UK accuses Russia of cyberattack on energy sector this summer
-          <a href="https://www.aljazeera.com/news/2026/12/14/uk-accuses-russia-of-cyberattack-on-energy-sector?traffic_source=rss" target="_blank" rel="noopener">原文报道 ↗</a>
+          <span class="lang-zh">UK accuses Russia of cyberattack on energy sector this summer</span>
+          <a href="https://www.aljazeera.com/news/2026/12/14/uk-accuses-russia-of-cyberattack-on-energy-sector?traffic_source=rss" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文报道 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>英国首相府周一声明，指控俄联邦安全局（FSB）今年 6 月网攻英国能源基础设施，称这是已知首起俄国家级对英能源网攻。英方未披露受害目标，仅称影响有限、未危及供应，同时制裁专司电子渗透的 FSB 第 16 中心，并指其去年 12 月可能也攻击了波兰能源系统。赴迈阿密参会的英国首相伯纳姆表示，若普京远程连线，他会留场当面要求立即停火。</p>
-        <div><strong>各方表态与利益算盘：</strong></div>
-        <ul class="stakeholder-list">
-          
-          <li>[报道实录] 英国政府与军情机构：伯纳姆称绝不容忍攻击关键基建；新解密的联合情报委员会评估及国防参谋长均预警，俄方无意与西方直接开战，但 2027 年可能加大低于战争门槛的混合破坏以分化北约。</li>
-          
-          <li>[报道实录] 克里姆林宫：直接驳斥英方指控“毫无根据”。</li>
-          
-          <li>[利益推演] 欧洲能源运营商：无论单次攻击是否停电，工控系统被拖入灰色地带对抗已成明牌，运营方只能把更多预算挪向网络隔离和冗余备份。</li>
-          
+        <p class="lang-en"><strong>Facts: </strong>On Monday, Downing Street accused Russia's Federal Security Service (FSB) of cyberattacking UK energy infrastructure in June—the first known Russian state attack on British energy—saying impact was limited without disrupting supply. London sanctioned FSB Center 16, specializing in electronic intrusions, and linked it to a probable December attack on Poland's energy system. UK PM Burnham, attending Miami G20, said he would remain to demand an immediate ceasefire if Putin joins remotely.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>英国首相府周一声明，指控俄联邦安全局（FSB）今年 6 月网攻英国能源基础设施，称这是已知首起俄国家级对英能源网攻。英方未披露受害目标，仅称影响有限、未危及供应，同时制裁专司电子渗透的 FSB 第 16 中心，并指其去年 12 月可能也攻击了波兰能源系统。赴迈阿密参会的英国首相伯纳姆表示，若普京远程连线，他会留场当面要求立即停火。</p>
+        <div><strong><span class="lang-en">Stakeholder Positions:</span><span class="lang-zh">各方立场与动因：</span></strong></div>
+        <ul class="stakeholder-list lang-en">
+          <li>[Reported] UK government and intelligence agencies: Burnham vowed zero tolerance for critical-infrastructure attacks; declassified Joint Intelligence Committee and defense assessments warn Moscow avoids direct war with the West but may escalate sub-threshold hybrid sabotage in 2027 to divide NATO.</li><li>[Reported] Kremlin: dismissed the British accusations as baseless.</li><li>[Analysis] European energy operators: whether or not a single strike causes blackouts, industrial control systems are now firmly inside gray-zone confrontation, forcing higher budgets for air-gapping and redundancy.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>实际冲击：</strong>欧洲电力与油气管网的工控安全站上地缘前排，电网运营方及能源设备商的安全审计、隔离改造与运维预算都会被硬性推高。</p>
+        <ul class="stakeholder-list lang-zh">
+          <li>[报道实录] 英国政府与军情机构：伯纳姆称绝不容忍攻击关键基建；新解密的联合情报委员会评估及国防参谋长均预警，俄方无意与西方直接开战，但 2027 年可能加大低于战争门槛的混合破坏以分化北约。</li><li>[报道实录] 克里姆林宫：直接驳斥英方指控“毫无根据”。</li><li>[利益推演] 欧洲能源运营商：无论单次攻击是否停电，工控系统被拖入灰色地带对抗已成明牌，运营方只能把更多预算挪向网络隔离和冗余备份。</li>
+        </ul>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Implications: </strong>Industrial control security for European power and fuel networks moves squarely onto the geopolitical front line, pushing up mandatory audit, segmentation, and maintenance spending.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>欧洲电力与油气管网的工控安全站上地缘前排，电网运营方及能源设备商的安全审计、隔离改造与运维预算都会被硬性推高。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">中国科研治理 / 学术反腐</span>
+          <span class="badge amber"><span class="lang-en">China Science Governance / Anti-Corruption</span><span class="lang-zh">中国科研治理 / 学术反腐</span></span>
           <span class="badge">South China Morning Post</span>
         </div>
-        <h3>中科院官网悄然撤下两名知名院士资料，科研顶层反腐从国防延伸至民用学科</h3>
+        <h3 class="lang-en">Two prominent CAS academicians quietly removed from official roster as science anti-corruption reaches civilian fields</h3>
+        <h3 class="lang-zh">中科院官网悄然撤下两名知名院士资料，科研顶层反腐从国防延伸至民用学科</h3>
         <div class="orig-title">
-          From defence to civilian research, more names vanish from China’s top academy list
-          <a href="https://www.scmp.com/news/china/science/article/3378020/defence-civilian-research-more-names-vanish-chinas-top-academys-list" target="_blank" rel="noopener">原文报道 ↗</a>
+          <span class="lang-zh">From defence to civilian research, more names vanish from China’s top academy list</span>
+          <a href="https://www.scmp.com/news/china/science/article/3378020/defence-civilian-research-more-names-vanish-chinas-top-academys-list" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文报道 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>《南华早报》援引清华校友创办的“知社学术圈”消息称，物理学家徐红星与高分子化学家陈学思的姓名和简介已于上周六从中国科学院现职院士官方名录中悄然撤下。报道称，这是中国反腐行动从国防科技系统进一步向民用科研最高层级延伸的信号。</p>
-        <div><strong>各方表态与利益算盘：</strong></div>
-        <ul class="stakeholder-list">
-          
-          <li>[报道实录] “知社学术圈”与媒体观察：比对中科院官网公开名录后确认两名民用领域知名院士资料被下架，官方尚未公开说明原因。</li>
-          
-          <li>[利益推演] 科研资助部门与高校院所：院士头衔关联重大专项立项、实验室资源与评审话语权，整肃扩至民用学科意味着经费审计和头衔风控会全面收紧。</li>
-          
+        <p class="lang-en"><strong>Facts: </strong>The South China Morning Post, citing Tsinghua alumni outlet Zhishie Academic Circle, reported that physicist Xu Hongxing and polymer chemist Chen Xuesi were quietly removed from the official roster of active Chinese Academy of Sciences members on Saturday. The report frames the removals as China's anti-corruption campaign extending from defense technology into top civilian science.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>《南华早报》援引清华校友创办的“知社学术圈”消息称，物理学家徐红星与高分子化学家陈学思的姓名和简介已于上周六从中国科学院现职院士官方名录中悄然撤下。报道称，这是中国反腐行动从国防科技系统进一步向民用科研最高层级延伸的信号。</p>
+        <div><strong><span class="lang-en">Stakeholder Positions:</span><span class="lang-zh">各方立场与动因：</span></strong></div>
+        <ul class="stakeholder-list lang-en">
+          <li>[Reported] Academic media tracking: comparing the public CAS directory confirmed the removal of profiles for two prominent civilian scientists without official explanation.</li><li>[Analysis] Research funders and universities: because academy status influences major grants, lab resources, and review panels, extending scrutiny into civilian disciplines points to tighter budget audits and conflict-of-interest checks.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>实际冲击：</strong>科研界“顶尖荣誉豁免区”继续收窄，高校与院所在大专项申报、仪器采购和成果转化里的经费核查与利益回避会更严。</p>
+        <ul class="stakeholder-list lang-zh">
+          <li>[报道实录] “知社学术圈”与媒体观察：比对中科院官网公开名录后确认两名民用领域知名院士资料被下架，官方尚未公开说明原因。</li><li>[利益推演] 科研资助部门与高校院所：院士头衔关联重大专项立项、实验室资源与评审话语权，整肃扩至民用学科意味着经费审计和头衔风控会全面收紧。</li>
+        </ul>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Implications: </strong>Safe harbors for top academic honors continue to shrink, bringing stricter expenditure audits and conflict-of-interest reviews to major grant applications, equipment procurement, and commercialization.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>科研界“顶尖荣誉豁免区”继续收窄，高校与院所在大专项申报、仪器采购和成果转化里的经费核查与利益回避会更严。</p>
       </article>
       
 
       <div id="sec-wild" class="section-head">
-        <h2>✨ 四、好玩 / 跨界他山之石</h2>
-        <span class="section-sub">纯粹欣赏异构领域里的巧妙机制</span>
+        <h2><span class="lang-en">4. Cross-Domain Mechanisms &amp; Case Studies</span><span class="lang-zh">四、跨学科机制与工程案例</span></h2>
+        <span class="section-sub"><span class="lang-en">Transferable principles from adjacent disciplines</span><span class="lang-zh">来自相邻学科的可迁移机制</span></span>
       </div>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">反常识发现</span>
-          <span class="badge">Solidot 奇客</span>
+          <span class="badge amber"><span class="lang-en">Counterintuitive Finding</span><span class="lang-zh">反常识发现</span></span>
+          <span class="badge">Solidot</span>
         </div>
-        <h3>68 只狗与 65 只猫同解“无解题”：自己折腾时长差不多，狗却更早回头找人兜底</h3>
+        <h3 class="lang-en">68 dogs vs. 65 cats on an unsolvable puzzle: similar solo persistence, yet dogs ask humans for help much earlier</h3>
+        <h3 class="lang-zh">68 只狗与 65 只猫同解“无解题”：自己折腾时长差不多，狗却更早回头求助人类</h3>
         <div class="orig-title">
-          当遇到无法解决的问题时狗比猫更早寻求人类的帮助
-          <a href="https://www.solidot.org/story?sid=86156" target="_blank" rel="noopener">查看详情 ↗</a>
+          <span class="lang-zh">当遇到无法解决的问题时狗比猫更早寻求人类的帮助</span>
+          <a href="https://www.solidot.org/story?sid=86156" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看详情 ↗</span></a>
           
         </div>
-        <p>研究人员训练 68 只家犬和 65 只家猫从机关里取食，熟手后悄悄把机关锁死成“无解题”。反直觉的是，猫和狗自己折腾装置的总时长差不多，并非猫更执着、狗一碰壁就躺平；真正分出高低的是求助时机——源自社会化祖先的狗一卡壳就更早扭头盯住主人且持续更久，独居祖先的猫则晚得多才偶尔看人。</p>
+        <p class="lang-en">Researchers trained 68 domestic dogs and 65 domestic cats to extract food from a puzzle box, then locked the box into an unsolvable state. Counterintuitively, both species spent nearly the same total time manipulating the box independently; cats were not more persistent and dogs did not give up sooner. The dividing line was timing: descending from social ancestors, dogs looked toward their owners far earlier and longer once stuck, while solitary-ancestry cats waited much longer before glancing at humans.</p>
+        <p class="lang-zh">研究人员训练 68 只家犬和 65 只家猫从机关里取食，熟手后悄悄把机关锁死成“无解题”。反直觉的是，猫和狗自己折腾装置的总时长差不多，猫并不比狗更执着，狗也未一碰壁就放弃；真正分出高低的是求助时机，源自社会化祖先的狗一卡壳就更早扭头盯住主人且持续更久，独居祖先的猫则晚得多才偶尔看人。</p>
         <div class="spark-box">
-          <strong>💡 底层机制抽提 & 跨界启发：</strong>狗和猫的差别不在“肯不肯自己试”，而在何时果断切换策略、把外部协作者拉进求解回路。对复杂排障或半自主 AI Agent 也一样：省时间的关键不是多死磕几轮，而是尽早认出任务落入“单打独斗无解区”，干脆触发人工接管。
+          <div class="lang-en"><strong>General Principle: </strong>The difference lies in when an agent switches strategy to pull an external collaborator into the loop rather than sheer solo grit. Complex debugging and semi-autonomous AI agents save time by spotting unsolvable regions early and escalating cleanly to human handoff.</div>
+          <div class="lang-zh"><strong>底层机制提炼：</strong>狗和猫的差别不在“肯不肯自己试”，而在何时果断切换策略、把外部协作者拉进求解回路。对复杂排障或半自主 AI Agent 也一样：省时间的关键在于尽早认出任务落入“单打独斗无解区”，减少无谓空转，干脆触发人工接管。</div>
         </div>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">跨界机制</span>
+          <span class="badge amber"><span class="lang-en">Cross-Domain Mechanism</span><span class="lang-zh">跨界机制</span></span>
           <span class="badge">Works in Progress</span>
         </div>
-        <h3>拿破仑劈成两半的莱茵河边境小城，1958 年缝合欧洲电网，如今接上占瑞士 7% 电力的 AI 机房</h3>
+        <h3 class="lang-en">Border town split by Napoleon linked Europe's grid in 1958 and now hosts an AI data center drawing 7% of Swiss power</h3>
+        <h3 class="lang-zh">拿破仑劈成两半的莱茵河边境小城，1958 年连通欧洲电网，如今接上占瑞士 7% 电力的 AI 机房</h3>
         <div class="orig-title">
-          Gigawatts for Europe
-          <a href="https://www.worksinprogress.news/p/gigawatts-for-europe" target="_blank" rel="noopener">查看详情 ↗</a>
+          <span class="lang-zh">Gigawatts for Europe</span>
+          <a href="https://www.worksinprogress.news/p/gigawatts-for-europe" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看详情 ↗</span></a>
           
         </div>
-        <p>1801 年拿破仑沿莱茵河把劳芬堡劈给德瑞两国，这段旧账竟造就了欧洲电网枢纽：1958 年投运的“劳芬堡之星”变电站首次连起西德、瑞士和法国电网。如今瑞士一侧居民大会几分钟就放行改地，依托老高压走廊开建近 0.5 吉瓦（吃掉全瑞士 7% 电力）的 AI 机房。作者顺手算了笔欧美反差账：全欧在运 AI 机房合起来还不及 Anthropic 在印第安纳的一座集群；按现有环评审批速度，就算美国今天停工，欧洲追平存量也得 15 年；一座吉瓦级机房造价约 400 亿美元（大头买 GPU），月租收约 10 亿美元、不到四年回本，买法国核电每月电费仅 5,000 万欧元。</p>
+        <p class="lang-en">Napoleon split Laufenburg along the Rhine between Germany and Switzerland in 1801, inadvertently creating a power-grid hub: the 1958 Star of Laufenburg substation first linked West Germany, Switzerland, and France. Recently, Swiss residents voted within minutes to rezone land beside that old corridor for a nearly 0.5 GW AI data center consuming 7% of Switzerland's electricity. The essay highlights the transatlantic gap: Europe's entire operating AI footprint trails a single Anthropic cluster in Indiana; at current permitting speeds, Europe would take 15 years to catch up even if the US stopped today. A gigawatt-scale site costs ~$40B (mostly GPUs), bills ~$1B/month for under four-year payback, and spends only €50M/month on French nuclear power.</p>
+        <p class="lang-zh">1801 年拿破仑沿莱茵河把劳芬堡劈给德瑞两国，这段旧账竟造就了欧洲电网枢纽：1958 年投运的“劳芬堡之星”变电站首次连起西德、瑞士和法国电网。如今瑞士一侧居民大会几分钟就放行改地，依托老高压走廊开建近 0.5 吉瓦（吃掉全瑞士 7% 电力）的 AI 机房。作者顺手算了笔欧美反差账：全欧在运 AI 机房合起来还不及 Anthropic 在印第安纳的一座集群；按现有环评审批速度，就算美国今天停工，欧洲追平存量也得 15 年；一座吉瓦级机房造价约 400 亿美元（大头买 GPU），月租收约 10 亿美元、不到四年回本，买法国核电每月电费仅 5,000 万欧元。</p>
         <div class="spark-box">
-          <strong>💡 底层机制抽提 & 跨界启发：</strong>新基建很少平地起高楼，总寄生在半个世纪前的旧骨干节点上——1958 年的高压变电站决定了今天算力机房落脚哪座小城。而真正拉开代差的往往不是缺钱或算法，而是环评和土地审批把同一笔高回报工程拖成 15 年身位差。
+          <div class="lang-en"><strong>General Principle: </strong>New infrastructure rarely starts from scratch; it latches onto half-century-old backbone nodes, so a 1958 substation determines where today's compute lands. The widest gap stems from environmental and land permitting turning identical high-return builds into a 15-year lag rather than shortages of capital or algorithms.</div>
+          <div class="lang-zh"><strong>底层机制提炼：</strong>新基建很少平地起高楼，总寄生在半个世纪前的旧骨干节点上，1958 年的高压变电站决定了今天算力机房落脚哪座小城。真正拉开代差的往往是环评和土地审批，而非资金或算法，同样的工程能被审批流程拖出 15 年身位差。</div>
         </div>
       </article>
       
 
       <section id="sec-ask" class="prompt-footer">
-        <h3>❓ 睡前 30 秒假设反转发问</h3>
-        <p style="margin:0 0 8px;">303 款显示器共用被 AI 抠出的私钥，管理方却怕误伤正版用户不敢吊销——封漏洞比放任泄密代价更高时，硬件防线该怎么改？</p>
-
-        <div class="capture-box" data-repo="alawnsmith3-sys/daily_report" data-date="2026-12-14">
-          <div style="font-size:14px;color:#fde68a;font-weight:600;">✍️ 随手记一条吐槽 / 异常现象 / 脑洞（手机电脑通用，周日自动汇总碰撞）</div>
-          <div class="capture-row">
-            <select id="capKind" aria-label="记录类型">
-              <option value="spark">spark · 跨界脑洞</option>
-              <option value="anomaly">anomaly · 反直觉现象</option>
-              <option value="friction">friction · 实验卡点吐槽</option>
-              <option value="question">question · 未解疑问</option>
-            </select>
-            <input id="capTags" type="text" placeholder="标签（可选，如 radar, fp16, clutter）" style="width:240px;" />
-            <input id="capText" type="text" placeholder="一句话写下刚才闪过的念头或实验怪象..." style="flex:1;min-width:260px;" />
-          </div>
-          <div class="capture-row">
-            <button type="button" class="capture-btn" onclick="submitQuickLog()">📱 一键在线提交入库 (GitHub Issue)</button>
-            <button type="button" class="capture-btn secondary" onclick="copyCliLog()">📋 复制本地 CLI 命令</button>
-            <span id="capHint" style="font-size:13px;color:#fde68a;align-self:center;"></span>
-          </div>
-        </div>
+        <h3><span class="lang-en">Open Engineering Question</span><span class="lang-zh">延伸思考问题</span></h3>
+        <p class="lang-en" style="margin:0;">When 303 monitor models share a private key extracted by an AI agent and the licensing body fears revoking it will break legitimate hardware, how should hardware security be redesigned when patching costs more than leaving the leak open?</p>
+        <p class="lang-zh" style="margin:0;">303 款显示器共用被 AI 抠出的私钥，管理方却怕误伤正版用户不敢吊销：封漏洞比放任泄密代价更高时，硬件防线该怎么改？</p>
       </section>
     </div>
   </main>
   <script>
-    function submitQuickLog() {
-      var box = document.querySelector('.capture-box');
-      var repo = (box && box.getAttribute('data-repo')) || '';
-      var dt = (box && box.getAttribute('data-date')) || '';
-      var kind = document.getElementById('capKind').value || 'spark';
-      var text = (document.getElementById('capText').value || '').trim();
-      var tags = (document.getElementById('capTags').value || '').trim();
-      var hint = document.getElementById('capHint');
-      try {
-        localStorage.setItem('horizon_draft_log', JSON.stringify({ kind: kind, text: text, tags: tags }));
-      } catch (e) {}
-      if (!repo) {
-        copyCliLog();
-        if (hint) hint.textContent = '未配置远端仓库，已复制本地 CLI 命令';
-        return;
-      }
-      var title = '[horizon-log:' + kind + '] ' + (text || '');
-      var body = 'Tags: ' + tags + '\n\n<!-- 来自 ' + dt + ' 晚报随手记，直接点 Submit new issue 即可自动同步入库 -->';
-      var url = 'https://github.com/' + repo + '/issues/new?labels=horizon-log&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-      window.open(url, '_blank', 'noopener');
-      if (hint) hint.textContent = '已打开提交页，点绿色 Submit new issue 即可自动同步入库';
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
     }
-    function copyCliLog() {
-      var kind = document.getElementById('capKind').value || 'spark';
-      var text = (document.getElementById('capText').value || '在此填写吐槽或脑洞').trim().replace(/"/g, '\\"');
-      var tags = (document.getElementById('capTags').value || '').trim().replace(/"/g, '');
-      var cmd = 'python E:\\lbz\\horizon_briefing\\src\\cli.py log --kind ' + kind + (tags ? ' --tags "' + tags + '"' : '') + ' --text "' + text + '"';
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(cmd);
-      }
-      var hint = document.getElementById('capHint');
-      if (hint) hint.textContent = '已复制本地 CLI 命令（也可双击根目录 记一条吐槽或脑洞.bat）';
-    }
-    (function () {
-      try {
-        var saved = JSON.parse(localStorage.getItem('horizon_draft_log') || 'null');
-        if (saved && saved.text) {
-          document.getElementById('capText').value = saved.text;
-          if (saved.tags) document.getElementById('capTags').value = saved.tags;
-          if (saved.kind) document.getElementById('capKind').value = saved.kind;
-        }
-      } catch (e) {}
-    })();
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -747,21 +735,21 @@
       try { localStorage.setItem('daily_reports_theme', next); } catch (e) {}
       updateThemeUI(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

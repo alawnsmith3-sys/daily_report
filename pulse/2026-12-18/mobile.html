@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RadarKernel Tech Pulse | 2026-12-18 (Mobile)</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffaf3;
+      --card: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --header-bg: linear-gradient(135deg, #ea580c, #f59e0b);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --card: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --header-bg: linear-gradient(135deg, #2a190e, #3d2413);
+      --nav-bg: rgba(27, 22, 19, 0.95);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.74;
+    }
+    a { color: var(--accent); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); }
+    .portal-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 6px 14px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .portal-bar a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .portal-bar a.active { background: var(--accent-soft); color: var(--accent); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 16px 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0; font-size: 20px; line-height: 1.35; }
+    .header-sub { margin-top: 4px; font-size: 13px; opacity: 0.92; }
+    .container { max-width: 680px; margin: 0 auto; padding: 12px 12px 92px; }
+    .filter-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 12px 2px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(234, 88, 12, 0.05);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; }
+    .badge-insane { background: #fef3c7; color: #b45309; }
+    .badge-lol { background: #ffe4e6; color: #be123c; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); }
+    .badge-hn { background: #ffedd5; color: #c2410c; text-decoration: none; }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; }
+    .card h3 { margin: 4px 0 4px; font-size: 18px; line-height: 1.42; }
+    .card h3 a { color: var(--text); text-decoration: none; }
+    .card h3 a:hover { color: var(--accent); }
+    .media-wrap {
+      margin: 10px 0 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 215px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 215px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 7px 11px;
+      border-radius: 0 9px 9px 0;
+      font-size: 14.2px;
+      font-weight: 600;
+      margin: 8px 0 10px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 14.5px;
+    }
+    .facts-box ul, .facts-fold ul { margin: 4px 0 0; padding-left: 18px; }
+    .facts-box li, .facts-fold li { margin: 3px 0; }
+    .facts-fold {
+      margin: 8px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+    }
+    .facts-fold summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+    .detail-body { margin: 10px 0; font-size: 15.5px; }
+    .detail-body p { margin: 6px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 11px 13px;
+      font-size: 14.8px;
+      margin-top: 10px;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 11px;
+      gap: 8px;
+    }
+    .link-btn {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .share-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pager-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 0 8px;
+    }
+    .pager-btn {
+      flex: 1;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12px;
+    }
+    .bottom-nav a { color: var(--muted); text-decoration: none; text-align: center; padding: 3px 6px; }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <nav class="portal-bar" aria-label="Portal Navigation">
+    <a class="" href="../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
+    <a class="" href="../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+    <a class="" href="../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
+    <a class="" href="../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
+    <a class="active" href="index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
+  </nav>
+
+  <header class="header">
+    <div class="header-top">
+      <span>2026-12-18 · <span class="lang-en">~8 min</span><span class="lang-zh">约 8 分钟</span></span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">归档</span></a>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
+      </div>
+    </div>
+    <h1>RadarKernel Tech Pulse</h1>
+    <div class="header-sub"><span class="lang-en">Open-source tools, hardware builds &amp; AI updates · 11 items</span><span class="lang-zh">开源工具、硬件实验与 AI 工程动态快讯 · 共 11 条</span></div>
+  </header>
+
+  <main class="container">
+    <div class="filter-scroll" role="toolbar" aria-label="Filter">
+      <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)"><span class="lang-en">All (11)</span><span class="lang-zh">全部 (11)</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'tech_watch', this)"><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span> (6)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)"><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span> (5)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '硬件实验', this)"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '开源工程', this)"><span class="lang-en">Open Source</span><span class="lang-zh">开源工程</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '系统安全', this)"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span></button>
+    </div>
+
+    <section class="col-section" data-col-section="tech_watch">
+      <div class="col-title" id="col-tech_watch">
+        <span><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span></span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">6</span>
+      </div>
+      <article class="card" data-col="tech_watch" data-tag="硬件实验">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+          <span class="badge badge-entity"><span class="lang-en">ESP32-S3 / Jonathan Muller</span><span class="lang-zh">ESP32-S3 / Jonathan Muller</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/17/esp32-sdr-breaks-into-lte-just-beware-the-fcc/" target="_blank" rel="noopener"><span class="lang-en">1. Maker Turns an ESP32-S3 Into an Experimental LTE Modem Inside a Shielded Lab</span><span class="lang-zh">1. 开发者基于 ESP32-S3 软件无线电实验性跑通 LTE 蜂窝通信</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-18</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/17/esp32-sdr-breaks-into-lte-just-beware-the-fcc/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/ESP32-S3-LTE-antenna.jpg" alt="Maker Turns an ESP32-S3 Into an Experimental LTE Modem Inside a Shielded Lab" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">A developer built a working LTE cellular modem on an ESP32-S3, restricting all tests to a shielded lab to satisfy radio regulations.</span>
+            <span class="lang-zh">开发者将 ESP32-S3 改造为可运行 LTE 协议的实验性调制解调器，并在射频屏蔽实验室内完成合规测试。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>随着 ESP32 系列射频底层细节逐步被社区剖析并用作软件定义无线电（SDR）实验平台，开发者 Jonathan Muller 展示了一项更具挑战性的实验：基于廉价 ESP32-S3 芯片实现可运行的 LTE 蜂窝调制解调器。</p><p>由于多个 LTE 频段恰好落在该芯片可覆盖的频率范围内，作者在理论上验证了以纯软件无线电方式接入蜂窝模式的可行性。为避免干扰公共蜂窝网络并满足监管要求，全部实验均严格限制在射频屏蔽实验室内开展。</p>          </div>
+          <div class="detail-body lang-en">
+<p>As community work has uncovered the ESP32's radio internals for software-defined radio (SDR) experiments, creator Jonathan Muller demonstrated a functional LTE cellular modem built on an ESP32-S3 microcontroller.</p><p>Because several LTE bands fall within the chip's tunable range, implementing LTE as another software radio mode is feasible in principle. To avoid interfering with licensed spectrum and stay clear of regulatory violations, all testing was performed strictly inside a shielded RF lab.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Running a cellular protocol on an inexpensive Wi-Fi microcontroller is an impressive timing and RF demonstration, though practical use remains constrained by oscillator stability, link budgets, and strict spectrum regulations.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在低成本 Wi-Fi 单片机上跑通蜂窝协议栈具有突出的射频与实时调度验证价值，但实际使用仍受限于发射功率、晶振精度以及严格的无线电频谱法规。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/17/esp32-sdr-breaks-into-lte-just-beware-the-fcc/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="硬件实验"
+            data-tag-en="Hardware Lab"
+            data-headline="开发者基于 ESP32-S3 软件无线电实验性跑通 LTE 蜂窝通信"
+            data-headline-en="Maker Turns an ESP32-S3 Into an Experimental LTE Modem Inside a Shielded Lab"
+            data-comment="在低成本 Wi-Fi 单片机上跑通蜂窝协议栈具有突出的射频与实时调度验证价值，但实际使用仍受限于发射功率、晶振精度以及严格的无线电频谱法规。"
+            data-comment-en="Running a cellular protocol on an inexpensive Wi-Fi microcontroller is an impressive timing and RF demonstration, though practical use remains constrained by oscillator stability, link budgets, and strict spectrum regulations."
+            data-url="https://hackaday.com/2026/12/17/esp32-sdr-breaks-into-lte-just-beware-the-fcc/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="开源工程">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-interesting"><span class="lang-en">Open Source</span><span class="lang-zh">开源工程</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Kitten Red / Show HN</span><span class="lang-zh">Kitten Red / Show HN</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50944081" target="_blank" rel="noopener">HN (19) ↗</a>
+        </div>
+        <h3><a href="https://github.com/FedNazar/KittenRed" target="_blank" rel="noopener"><span class="lang-en">2. Show HN: Kitten Red Targets zlib -9 Compression Ratios With LZ4-Like Decode Speed</span><span class="lang-zh">2. Show HN：Kitten Red 压缩算法瞄准接近 zlib -9 的压缩率与 LZ4 级解压速度</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Show HN · 2026-12-18</div>
+
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Kitten Red, an open-source compressor aiming for zlib -9 ratios with LZ4-like decoding speed, drew interest on Show HN.</span>
+            <span class="lang-zh">开源压缩库 Kitten Red 在 Show HN 引发关注，主打高压缩率与高速解码的工程平衡。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>开发者 FedNazar 在 Show HN 开源了压缩项目 Kitten Red（获 66 赞、19 条评论），代码托管于 GitHub。该项目旨在兼顾高压缩率与极快解压速度，宣称压缩率接近 zlib -9，同时保持接近 LZ4 的解码吞吐表现。</p><p>在存储归档、静态资源分发与内存快照加载等场景中，一次压缩、多次高速解压是非对称性能权衡的常见需求。社区讨论通常关注其在标准语料库上的实测基准、编码耗时以及跨平台 SIMD 优化空间。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Developer FedNazar shared Kitten Red on Show HN (66 points, 19 comments), an open-source compression library hosted on GitHub designed to achieve compression ratios close to zlib -9 while preserving LZ4-like decode speeds.</p><p>Asymmetric compress-once, decompress-many workloads across asset bundling, log archives, and snapshot loading continue to drive interest in fast-decode formats. Independent benchmarking across standard corpora, encode cost, and SIMD portability will determine practical adoption.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Pareto gains along the compression-ratio versus decode-speed frontier remain valuable for systems engineers. Publishing reproducible corpus benchmarks and a frozen bitstream spec will be key to wider adoption.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在“压缩率 vs 解压速度”曲线上的帕累托改进始终具备底层工程价值。项目后续若能补充公开语料基准和稳定字节流格式规范，将更有利于工业级集成。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://github.com/FedNazar/KittenRed" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="开源工程"
+            data-tag-en="Open Source"
+            data-headline="Show HN：Kitten Red 压缩算法瞄准接近 zlib -9 的压缩率与 LZ4 级解压速度"
+            data-headline-en="Show HN: Kitten Red Targets zlib -9 Compression Ratios With LZ4-Like Decode Speed"
+            data-comment="在“压缩率 vs 解压速度”曲线上的帕累托改进始终具备底层工程价值。项目后续若能补充公开语料基准和稳定字节流格式规范，将更有利于工业级集成。"
+            data-comment-en="Pareto gains along the compression-ratio versus decode-speed frontier remain valuable for systems engineers. Publishing reproducible corpus benchmarks and a frozen bitstream spec will be key to wider adoption."
+            data-url="https://github.com/FedNazar/KittenRed"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="系统安全">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-insane"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Keycloak / CVE-2026-127227</span><span class="lang-zh">Keycloak / CVE-2026-127227</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50942394" target="_blank" rel="noopener">HN (100) ↗</a>
+        </div>
+        <h3><a href="https://nvd.nist.gov/vuln/detail/cve-2026-127227" target="_blank" rel="noopener"><span class="lang-en">3. Keycloak Discloses Authentication Bypass and Account Takeover Flaw (CVE-2026-127227)</span><span class="lang-zh">3. Keycloak 曝身份验证绕过与账号接管漏洞 CVE-2026-127227</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News · 2026-12-18</div>
+
+
+          <div class="hook-ribbon">
+            <span class="lang-en">NVD and CERT-EU listings for CVE-2026-127227 flagged a critical authentication bypass and account takeover vulnerability in Keycloak.</span>
+            <span class="lang-zh">开源身份认证平台 Keycloak 出现高危认证绕过通报（CVE-2026-127227），引发开发者社区集中关注。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>美国国家漏洞库（NVD）与欧洲网络安全应急响应机构（CERT-EU）相关条目披露了 Keycloak 身份验证绕过与账号接管漏洞 CVE-2026-127227，在 Hacker News 引发热议（339 赞、100 评）。</p><p>作为广泛部署于企业内网与云原生架构的开源单点登录（SSO）和身份管理（IAM）基础设施，Keycloak 的认证逻辑漏洞可能直接波及下游多项业务服务，建议运维与安全团队核对受影响版本并参照官方公告完成升级与会话轮换。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Vulnerability listings on NVD and CERT-EU flagged CVE-2026-127227, an authentication bypass and account takeover issue affecting Keycloak, generating 339 points and 100 comments on Hacker News.</p><p>Because Keycloak underpins single sign-on and identity management across many enterprise and cloud-native stacks, flaws in its authentication flow carry broad blast radius. Operators should verify affected versions immediately and apply official patches alongside session reviews.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Centralized identity providers amplify authentication bugs across every connected service. Timely patching paired with anomaly detection and least-privilege policies helps limit potential blast radius.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>统一身份中心属于高价值单点资产，认证绕过风险往往具有放大效应。除了及时升级补丁，建议结合异常登录告警和最小权限策略降低横向移动空间。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://nvd.nist.gov/vuln/detail/cve-2026-127227" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="系统安全"
+            data-tag-en="Systems & Security"
+            data-headline="Keycloak 曝身份验证绕过与账号接管漏洞 CVE-2026-127227"
+            data-headline-en="Keycloak Discloses Authentication Bypass and Account Takeover Flaw (CVE-2026-127227)"
+            data-comment="统一身份中心属于高价值单点资产，认证绕过风险往往具有放大效应。除了及时升级补丁，建议结合异常登录告警和最小权限策略降低横向移动空间。"
+            data-comment-en="Centralized identity providers amplify authentication bugs across every connected service. Timely patching paired with anomaly detection and least-privilege policies helps limit potential blast radius."
+            data-url="https://nvd.nist.gov/vuln/detail/cve-2026-127227"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="系统安全">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-insane"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span></span>
+          <span class="badge badge-entity"><span class="lang-en">1Password / Terra Security</span><span class="lang-zh">1Password / Terra Security</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50939439" target="_blank" rel="noopener">HN (210) ↗</a>
+        </div>
+        <h3><a href="https://www.terra.security/blog/1leak-1password-autofill-leak" target="_blank" rel="noopener"><span class="lang-en">4. 1Password Autofill Leak Exposed Names, Emails, and Partial Card Numbers</span><span class="lang-zh">4. 研究披露 1Password 自动填充漏洞导致姓名、邮箱与部分卡号泄露</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News · 2026-12-18</div>
+
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Terra Security reported an autofill flaw in 1Password that leaked names, email addresses, and partial card numbers.</span>
+            <span class="lang-zh">Terra Security 博客报告 1Password 自动填充行为可能向页面泄露姓名、邮箱与部分银行卡信息。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>安全团队 Terra Security 发布研究文章（在 Hacker News 获 424 赞、210 评），披露密码管理器 1Password 的自动填充机制存在信息泄露问题，可能导致用户姓名、电子邮箱及部分银行卡号码被意外暴露。</p><p>该事件引发了开发者对浏览器扩展权限边界与自动填充交互模型的广泛讨论：便捷的自动填表在提升体验的同时，也容易在不可信 DOM 结构或跨源脚本场景下产生侧信道泄露风险。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Researchers at Terra Security published findings (424 points, 210 comments on Hacker News) detailing a 1Password autofill issue that exposed user names, email addresses, and partial payment card numbers.</p><p>The report sparked broad developer discussion around browser extension trust boundaries and autofill ergonomics, underscoring how silent or overly permissive form-filling can leak metadata when interacting with untrusted page DOMs.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Browser password managers constantly trade convenience against isolation from untrusted web pages. Requiring explicit user gestures and tightening cross-origin fill rules remains the safest defense against silent leaks.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>密码管理器自动填充的核心挑战在于平衡操作便捷性与不可信网页隔离。收紧手动触发边界、减少跨源静默填充仍是降低客户端信息泄露的有效做法。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.terra.security/blog/1leak-1password-autofill-leak" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="系统安全"
+            data-tag-en="Systems & Security"
+            data-headline="研究披露 1Password 自动填充漏洞导致姓名、邮箱与部分卡号泄露"
+            data-headline-en="1Password Autofill Leak Exposed Names, Emails, and Partial Card Numbers"
+            data-comment="密码管理器自动填充的核心挑战在于平衡操作便捷性与不可信网页隔离。收紧手动触发边界、减少跨源静默填充仍是降低客户端信息泄露的有效做法。"
+            data-comment-en="Browser password managers constantly trade convenience against isolation from untrusted web pages. Requiring explicit user gestures and tightening cross-origin fill rules remains the safest defense against silent leaks."
+            data-url="https://www.terra.security/blog/1leak-1password-autofill-leak"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="硬件实验">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Jim Falk / ARMAC</span><span class="lang-zh">Jim Falk / ARMAC</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/17/an-automated-wildfire-defense-system/" target="_blank" rel="noopener"><span class="lang-en">5. Engineer Builds ARMAC, an Automated Remote-Controlled Wildfire Defense System</span><span class="lang-zh">5. 澳大利亚工程师自建远程可控自动化野火防御系统 ARMAC</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-18</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/17/an-automated-wildfire-defense-system/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/armacb_image20_147cbb-e1797482744474.jpg?w=800" alt="Engineer Builds ARMAC, an Automated Remote-Controlled Wildfire Defense System" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Designed for rural Victoria, Australia, the ARMAC project offers an adjustable, remotely monitored home wildfire defense system.</span>
+            <span class="lang-zh">面向澳大利亚维多利亚州干旱林区住宅风险，工程师设计了可调、可远程监控的自动化防灾喷淋系统 ARMAC。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>在澳大利亚等高温干旱地区，林火对偏远住宅构成严峻威胁，人工留守防御既危险又依赖大量前期装备准备。来自维多利亚州农村地区的工程师 Jim Falk 开发了一套名为 ARMAC（可调、远程监控与控制的火灾防御系统）的半自动化防护装置。</p><p>系统旨在住宅面临火情威胁且人员撤离或远程值守的情况下提供主动防御能力，展示了嵌入式控制、远程遥测与现场水路执行机构在极端环境防灾工程中的实用组合。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Wildfires pose severe threats to rural homes in hot, dry regions of Australia, where manual defense carries significant safety risks and heavy preparation demands. In rural Victoria, Jim Falk built ARMAC, short for Adjustable, Remotely Monitored and Controlled fire defense system.</p><p>Intended to help protect property when fire approaches, the system illustrates how ruggedized embedded control, remote telemetry, and automated actuation apply to practical household disaster resilience.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Field automation built for extreme hazards must treat fail-safe design as paramount. Local autonomy during network loss, heat-resistant wiring, and backup power and water matter as much as the control software.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>面向恶劣灾害环境的自研自动化系统需要把失效保护放在首位：除核心控制链路外，断网本地自治、耐高温走线与备用供水电源设计同样决定系统在关键时刻是否可靠。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/17/an-automated-wildfire-defense-system/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="硬件实验"
+            data-tag-en="Hardware Lab"
+            data-headline="澳大利亚工程师自建远程可控自动化野火防御系统 ARMAC"
+            data-headline-en="Engineer Builds ARMAC, an Automated Remote-Controlled Wildfire Defense System"
+            data-comment="面向恶劣灾害环境的自研自动化系统需要把失效保护放在首位：除核心控制链路外，断网本地自治、耐高温走线与备用供水电源设计同样决定系统在关键时刻是否可靠。"
+            data-comment-en="Field automation built for extreme hazards must treat fail-safe design as paramount. Local autonomy during network loss, heat-resistant wiring, and backup power and water matter as much as the control software."
+            data-url="https://hackaday.com/2026/12/17/an-automated-wildfire-defense-system/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="开源工程">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-interesting"><span class="lang-en">Open Source</span><span class="lang-zh">开源工程</span></span>
+          <span class="badge badge-entity"><span class="lang-en">RMK / Hackaday</span><span class="lang-zh">RMK / Hackaday</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/17/a-versatile-keyboard-firmware-written-in-rust/" target="_blank" rel="noopener"><span class="lang-en">6. RMK Delivers a Ready-to-Use Open-Source Keyboard Firmware Written in Rust</span><span class="lang-zh">6. 基于 Rust 编写的开源键盘固件 RMK 提供开箱即用开发体验</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-18</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/17/a-versatile-keyboard-firmware-written-in-rust/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/pando-e1797481707924.jpg?w=800" alt="RMK Delivers a Ready-to-Use Open-Source Keyboard Firmware Written in Rust" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Written in Rust, the RMK firmware aims to eliminate repetitive boilerplate for custom mechanical keyboard builders.</span>
+            <span class="lang-zh">开源项目 RMK 用 Rust 实现通用键盘固件，减少客制化硬件开发者在底层固件上的重复造轮子。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>从零设计一款客制化键盘的硬件难度相对可控，但每次都要重新编写矩阵扫描、去抖、USB/蓝牙协议栈与按键映射等固件逻辑往往耗费大量精力。开源项目 RMK 试图解决这一痛点，提供基于 Rust 语言编写、开箱即用的多功能键盘固件框架。</p><p>对于熟悉 Rust 的嵌入式开发者，RMK 提供了现代化的内存安全开发体验和模块化扩展能力；对于只关注硬件组装的玩家，也可以直接烧录现成配置快速上手。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Designing custom keyboard hardware from scratch is manageable, yet repeatedly reimplementing matrix scanning, debouncing, and protocol stacks in firmware quickly becomes tedious. Hackaday highlighted RMK, an open-source keyboard firmware written in Rust designed to work out of the box.</p><p>Rust-fluent builders gain memory-safe embedded tooling and modular extensibility, while makers focused primarily on hardware assembly can flash preconfigured builds with minimal friction.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Embedded Rust is moving steadily from low-level HALs into mature application frameworks. Turnkey firmwares like RMK lower maintenance overhead for custom peripheral hardware projects.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>Rust 在嵌入式开源社区的渗透正从底层驱动扩展到成熟的应用级框架。像 RMK 这样兼顾可配置性与安全性的通用固件，有助于降低定制外设项目的长期维护负担。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/17/a-versatile-keyboard-firmware-written-in-rust/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="开源工程"
+            data-tag-en="Open Source"
+            data-headline="基于 Rust 编写的开源键盘固件 RMK 提供开箱即用开发体验"
+            data-headline-en="RMK Delivers a Ready-to-Use Open-Source Keyboard Firmware Written in Rust"
+            data-comment="Rust 在嵌入式开源社区的渗透正从底层驱动扩展到成熟的应用级框架。像 RMK 这样兼顾可配置性与安全性的通用固件，有助于降低定制外设项目的长期维护负担。"
+            data-comment-en="Embedded Rust is moving steadily from low-level HALs into mature application frameworks. Turnkey firmwares like RMK lower maintenance overhead for custom peripheral hardware projects."
+            data-url="https://hackaday.com/2026/12/17/a-versatile-keyboard-firmware-written-in-rust/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+    </section>
+    <section class="col-section" data-col-section="ai_models">
+      <div class="col-title" id="col-ai_models">
+        <span><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span></span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">5</span>
+      </div>
+      <article class="card" data-col="ai_models" data-tag="开源权重">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+          <span class="badge badge-interesting"><span class="lang-en">Open Weights</span><span class="lang-zh">开源权重</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Mistral AI × NVIDIA</span><span class="lang-zh">Mistral AI × NVIDIA</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50940325" target="_blank" rel="noopener">HN (326) ↗</a>
+        </div>
+        <h3><a href="https://mistral.ai/news/mistral-5" target="_blank" rel="noopener"><span class="lang-en">1. Mistral and NVIDIA Open-Weight Mistral 5 Nano and Flash, Matching Top Open Models at Smaller Footprint</span><span class="lang-zh">1. Mistral 联合 NVIDIA 开源 Mistral 5 Nano 与 Flash：轻量激活规模逼近顶级开源水平</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Mistral AI · 2026-12-17</div>
+
+        <div class="media-wrap">
+          <a href="https://mistral.ai/news/mistral-5" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://mistral.ai/cms-media/api/media/file/Property%201%3DLandscape.jpg" alt="Mistral and NVIDIA Open-Weight Mistral 5 Nano and Flash, Matching Top Open Models at Smaller Footprint" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>双规格 MoE 预览版（官方代号 NemoChonks）：Mistral 5 Nano 为 95B 总参 / 7B 激活，单张 NVIDIA Hopper GPU 可跑；Flash 为 422B 总参 / 24B 激活。</li><li>与 NVIDIA 及 Nemotron 联盟在 DSX AI Factory 联合预训练、Mistral 独立后训练，采用灵活开源权重许可；Flash 在 Artificial Analysis 指数拿 40.4 分，双双进入开源前五。</li><li>HN 热度破 1200 赞：社区分析其结合 Gated DeltaNet、DeepSeek 稀疏注意力、超连接与多 Token 预测，官方延续提供 BitTorrent 种子分发。</li></ul>
+            <ul class="lang-en"><li>Two MoE preview models (codenamed NemoChonks): Mistral 5 Nano packs 95B total / 7B active parameters to fit on one NVIDIA Hopper GPU; Flash scales to 422B total / 24B active.</li><li>Jointly pre-trained with NVIDIA and the Nemotron consortium on DSX AI Factory and post-trained by Mistral under a permissive open-weights license; Flash scored 40.4 on Artificial Analysis, with both entering the open top five.</li><li>Passed 1,200 points on Hacker News as developers noted its mix of Gated DeltaNet, DeepSeek sparse attention, hyper-connections, and multi-token prediction, distributed via BitTorrent alongside direct downloads.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>Mistral AI 联合 NVIDIA 及 Nemotron 联盟预览新一代开源模型家族 Mistral 5（代号 NemoChonks），强调单位显存与算力下的综合性能。其中 95B 总参、7B 激活的 Nano 体积仅为部分主流前沿模型的十分之一，单张 Hopper GPU 即可私有部署，并在自动化网络安全补丁与恶意任务拒答指标上表现突出；422B 总参、24B 激活的 Flash 在 Artificial Analysis 综合指数获得 40.4 分，以显著更小的参数体量对齐 DeepSeek、GLM 与 Qwen 最新一代开源模型。</p><p>Hacker News 320 余条评论对架构与分发方式展开热议：不少开发者肯定 95B/7B 结合 Gated DeltaNet 与 DeepSeek 稀疏注意力的设计对私有化 VPC 部署十分友好，同时也调侃“Flash”这一命名已被多家厂商重复使用，并赞赏官方持续通过 BT 种子开放权重。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Mistral AI, NVIDIA, and the Nemotron consortium previewed the Mistral 5 open-weights family (codenamed NemoChonks), emphasizing performance per gigabyte and compute dollar. Nano (95B total / 7B active) runs on a single Hopper GPU and posts strong results on automated security patching and refusal rates; Flash (422B total / 24B active) reaches 40.4 on Artificial Analysis, matching newer DeepSeek, GLM, and Qwen open models at a fraction of trillion-parameter scale.</p><p>Across 320+ Hacker News comments, developers praised the single-node deployment ergonomics combining Gated DeltaNet and DeepSeek sparse attention, joked about naming collisions around 'Flash,' and welcomed continued BitTorrent distribution.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>As trillion-parameter models price out self-hosted clusters, Mistral's collaboration with NVIDIA delivers a practical 7B-active single-GPU tier combining modern sparse and linear-attention components. Because these are preview releases, broader coding and long-horizon agent benchmarks still warrant independent testing.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在万亿参数模型抬高自建部署门槛的背景下，Mistral 借助 NVIDIA 算力合作整合多项前沿稀疏与线性注意力组件，切出了 7B 激活单卡可跑的实用档位。不过当前仍属预览发布，细项基准与长程 Agent 稳定性尚待社区独立复测。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://mistral.ai/news/mistral-5" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="开源权重"
+            data-tag-en="Open Weights"
+            data-headline="Mistral 联合 NVIDIA 开源 Mistral 5 Nano 与 Flash：轻量激活规模逼近顶级开源水平"
+            data-headline-en="Mistral and NVIDIA Open-Weight Mistral 5 Nano and Flash, Matching Top Open Models at Smaller Footprint"
+            data-comment="在万亿参数模型抬高自建部署门槛的背景下，Mistral 借助 NVIDIA 算力合作整合多项前沿稀疏与线性注意力组件，切出了 7B 激活单卡可跑的实用档位。不过当前仍属预览发布，细项基准与长程 Agent 稳定性尚待社区独立复测。"
+            data-comment-en="As trillion-parameter models price out self-hosted clusters, Mistral's collaboration with NVIDIA delivers a practical 7B-active single-GPU tier combining modern sparse and linear-attention components. Because these are preview releases, broader coding and long-horizon agent benchmarks still warrant independent testing."
+            data-url="https://mistral.ai/news/mistral-5"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="模型评测/研究">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+          <span class="badge badge-lol"><span class="lang-en">Evaluation / Research</span><span class="lang-zh">模型评测/研究</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Anthropic</span><span class="lang-zh">Anthropic</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50938868" target="_blank" rel="noopener">HN (332) ↗</a>
+        </div>
+        <h3><a href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener"><span class="lang-en">2. Anthropic Launches Claude Conjectures: Hundreds of Open Biology Hypotheses and $100M in Lab Grants</span><span class="lang-zh">2. Anthropic 推出 Claude Conjectures：开放数百条生物猜想并设立 1 亿美元实验资助</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Anthropic News · 2026-12-17</div>
+
+        <div class="media-wrap">
+          <a href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://assets.claude.com/cf14c0d1a64956bd9e98ebce5e1789946ed4b72b.jpg" alt="Anthropic Launches Claude Conjectures: Hundreds of Open Biology Hypotheses and $100M in Lab Grants" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>分子生物学团队联手 Claude Agent 团队耗时两个月挖掘公开基因组数据，从数万候选线索中人工筛选出数百条“猜想”向全球开放目录。</li><li>设立最高 1 亿美元科研资助计划，资助具备湿实验能力的外部科学家认领目录中的猜想并设计实验验证或证伪。</li><li>Anthropic 自有实验室已对 4 项猜想获得初步实验支持（含新型 RNA 引导 DNA 切割酶、困扰学界 50 年的细菌酶功能与动物界疑似首例自剪接蛋白）。</li></ul>
+            <ul class="lang-en"><li>Molecular biologists and Claude agent teams mined public genomic datasets for two months, manually curating hundreds of open hypotheses from tens of thousands of candidate leads.</li><li>Established up to $100 million in research grants funding external wet-lab scientists to test, validate, or falsify entries from the catalog.</li><li>Anthropic's internal lab reported preliminary experimental support for 4 hypotheses, including a new RNA-guided DNA-cutting enzyme, a 50-year-old bacterial enzyme mystery, and a putative animal self-splicing protein.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>Anthropic 推出 Claude Conjectures 计划，试图回应外界关于“大模型仅能重组既有知识、难以提出新科学假设”的质疑。过去两个月，其内部生物学家借助多组 Claude Agent 深度挖掘公共基因组数据，产出数万条候选线索，经人工复核精选出数百条带有证据链与实验建议的生物学猜想，涵盖潜在的非三联体遗传密码、人脑中被长期忽略的活跃基因、天然基因编辑工具及新型嗅觉受体家族。</p><p>为弥合干计算与湿实验之间的鸿沟，Anthropic 同步开放最高 1 亿美元资助申请，并率先发布了 4 项内部实验室的初步验证结果。Hacker News 330 余条评论意见分化：部分读者认为这是 AI 加速基础科学发现的实用模式，也有学者对部分极端猜想的进化合理性持保留态度。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Anthropic introduced Claude Conjectures to test whether AI systems can generate novel, testable scientific hypotheses rather than merely remixing textbook knowledge. Over two months, biologists deployed Claude agent teams across public genomic databases, distilling tens of thousands of leads into hundreds of curated hypotheses complete with evidence trails and proposed assays.</p><p>To bridge computational discovery and bench validation, Anthropic opened up to $100 million in wet-lab grants and published preliminary support for four internal experiments. Across 330+ Hacker News comments, readers praised the funding mechanism while debating the evolutionary plausibility of bolder claims such as alternative genetic codes.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Funding external wet labs with $100 million to test model-generated hypotheses carries far more scientific weight than leaderboard scores. Still, cheap hypothesis generation paired with costly physical experiments requires rigorous filtering to avoid burning grant budgets on statistical false positives.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>以 1 亿美元资助外部湿实验室验证模型提出的假设，比单纯刷新基准榜更具科研说服力。同时需要注意，AI 生成假设的边际成本极低而湿实验成本高昂，目录筛选若缺乏严格的统计控制，容易消耗大量实验资源验证假阳性线索。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="模型评测/研究"
+            data-tag-en="Evaluation / Research"
+            data-headline="Anthropic 推出 Claude Conjectures：开放数百条生物猜想并设立 1 亿美元实验资助"
+            data-headline-en="Anthropic Launches Claude Conjectures: Hundreds of Open Biology Hypotheses and $100M in Lab Grants"
+            data-comment="以 1 亿美元资助外部湿实验室验证模型提出的假设，比单纯刷新基准榜更具科研说服力。同时需要注意，AI 生成假设的边际成本极低而湿实验成本高昂，目录筛选若缺乏严格的统计控制，容易消耗大量实验资源验证假阳性线索。"
+            data-comment-en="Funding external wet labs with $100 million to test model-generated hypotheses carries far more scientific weight than leaderboard scores. Still, cheap hypothesis generation paired with costly physical experiments requires rigorous filtering to avoid burning grant budgets on statistical false positives."
+            data-url="https://www.anthropic.com/conjectures"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="开源权重">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-interesting"><span class="lang-en">Open Weights</span><span class="lang-zh">开源权重</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Google DeepMind</span><span class="lang-zh">Google DeepMind</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50943576" target="_blank" rel="noopener">HN ↗</a>
+        </div>
+        <h3><a href="https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/" target="_blank" rel="noopener"><span class="lang-en">3. Google Open-Sources EmbeddingGemma for Biomedicine for Offline Multimodal Clinical Retrieval</span><span class="lang-zh">3. Google 开源 EmbeddingGemma 生物医学版，支持影像、病历与单细胞数据离线检索</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Google AI Blog · 2026-12-18</div>
+
+        <div class="media-wrap">
+          <a href="https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/FINAL__2_-__A__BLOG-IMG__EmbeddingGemma-Biome.width-1300.png" alt="Google Open-Sources EmbeddingGemma for Biomedicine for Offline Multimodal Clinical Retrieval" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>基于 Gemma 4 架构与端侧 EmbeddingGemma 2 设计，将胸片/钼靶/病理切片、临床病历文本与单细胞基因表达谱统一映射到 768 维共享向量空间。</li><li>模块化单检查点设计：总包 740M 参数（保留 300M 音频编码器以兼容工具链），按需仅加载 270M（纯文本）或 440M（图文）即可运行。</li><li>支持 8,192 Token 长上下文，可完整嵌入整份影像报告或 FHIR 患者摘要，支持医院内网完全离线部署并与 MedGemma 2 联动构建私有 RAG。</li></ul>
+            <ul class="lang-en"><li>Built on Gemma 4 and edge-oriented EmbeddingGemma 2, mapping chest X-rays, mammograms, pathology slides, clinical notes, and single-cell expression profiles into a shared 768-dimensional vector space.</li><li>Modular single checkpoint: 740M parameters total (retaining a 300M audio encoder for toolchain compatibility), loading only 270M for text or 440M for vision-text tasks on demand.</li><li>Offers an 8,192-token context window covering full radiology reports or FHIR patient summaries, enabling fully offline hospital deployment paired with MedGemma 2 for private RAG.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>Google DeepMind 开源面向医疗健康开发者的轻量化多模态嵌入模型 EmbeddingGemma for Biomedicine。通用嵌入模型主要针对网页文本与日常照片训练，面对缩写密集的临床病历、病理切片或单细胞基因表达谱时检索精度往往下降，同时医疗隐私法规限制敏感数据上云。新版模型基于 Gemma 4 架构，将影像、临床记录与单细胞数据对齐到同一个 768 维语义空间，使院内工作站或内网服务器能够完全离线执行跨模态检索、分类、聚类与私有 RAG。</p><p>在工程实现上，统一 740M 权重包支持按任务按需加载：纯文本场景仅占 270M，图文多模态占 440M；8,192 Token 上下文窗口足以覆盖整份影像报告或指南章节，可与开源 MedGemma 2 配合完成本地推理。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Google DeepMind open-sourced EmbeddingGemma for Biomedicine, a compact multimodal embedding model tailored for clinical developers. General-purpose embedders struggle with abbreviation-heavy medical notes, pathology slides, and single-cell profiles, while strict privacy rules block cloud uploads. Built on Gemma 4, the model maps all three modalities into a unified 768-dimensional space for fully offline cross-modal search, clustering, classification, and private RAG.</p><p>The modular 740M checkpoint loads selectively at 270M for text-only or 440M for image-text pipelines, and its 8,192-token window fits full radiology reports or FHIR summaries directly alongside MedGemma 2.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Enterprise healthcare AI often stalls on private data alignment rather than cloud reasoning power. Modular 270M/440M loading with an 8K window directly targets offline hospital deployment constraints.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>垂直行业落地的关键瓶颈往往在于能否在离线内网环境中低成本完成多模态专业数据对齐与检索。270M/440M 模块化加载搭配 8K 窗口直接针对临床私有化部署约束，工程务实度很高。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="开源权重"
+            data-tag-en="Open Weights"
+            data-headline="Google 开源 EmbeddingGemma 生物医学版，支持影像、病历与单细胞数据离线检索"
+            data-headline-en="Google Open-Sources EmbeddingGemma for Biomedicine for Offline Multimodal Clinical Retrieval"
+            data-comment="垂直行业落地的关键瓶颈往往在于能否在离线内网环境中低成本完成多模态专业数据对齐与检索。270M/440M 模块化加载搭配 8K 窗口直接针对临床私有化部署约束，工程务实度很高。"
+            data-comment-en="Enterprise healthcare AI often stalls on private data alignment rather than cloud reasoning power. Modular 270M/440M loading with an 8K window directly targets offline hospital deployment constraints."
+            data-url="https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="新模型发布">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-wtf"><span class="lang-en">New Model</span><span class="lang-zh">新模型发布</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Thinking Machines Lab</span><span class="lang-zh">Thinking Machines Lab</span></span>
+        </div>
+        <h3><a href="https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/" target="_blank" rel="noopener"><span class="lang-en">4. Thinking Machines Previews 410B Real-Time Multimodal Model Inkling Interaction</span><span class="lang-zh">4. Thinking Machines 预览 410B 实时交互模型 Inkling Interaction</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">TechCrunch AI · 2026-12-18</div>
+
+        <div class="media-wrap">
+          <a href="https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://techcrunch.com/wp-content/uploads/2025/04/GettyImages-1730510668.jpg?resize=1200,800" alt="Thinking Machines Previews 410B Real-Time Multimodal Model Inkling Interaction" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>Inkling Interaction 开放美国网页限量预览（单次限 6 分钟、每日 15 次，开发者 API 仍需排队），参数从 5 月演示的 276B 扩至约 410B。</li><li>支持全双工语音、视频与屏幕共享，可常驻监听并自主判断何时插话，对话期间能把复杂任务异步派给后台 Agent（如同步生成图表、3D 模型与网页）。</li><li>自测语音对语音指数 86.9 微超 Google Gemini 4 Live 的 86.6，但首字响应更慢（0.55 秒 vs 0.41 秒），网页版视频仅每秒抽 1 帧易漏快速动作。</li></ul>
+            <ul class="lang-en"><li>Limited U.S. web preview (6 minutes per session, 15 sessions daily; developer API remains waitlisted), scaling from 276B parameters shown in May to roughly 410B.</li><li>Supports full-duplex voice, video, and screen sharing with autonomous turn-taking, asynchronously delegating complex tasks (charts, 3D assets, web pages) to background agents.</li><li>Self-reported speech-to-speech index hits 86.9 versus 86.6 for Google Gemini 4 Live, though first-response latency trails (0.55 s vs 0.41 s) and web video samples at 1 fps.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>在经历核心成员变动与估值调整后，由前 OpenAI CTO Mira Murati 创办的 Thinking Machines Lab（TML）兑现今年 5 月的预告，推出实时多模态交互模型 Inkling Interaction 的美国限量网页预览。模型规模由 276B 增至约 410B，支持边听边说、理解屏幕画面，并在维持自然对话的同时向后台 Agent 异步派发复杂任务，官方演示覆盖交互式数学辅导以及口述生成图表、3D 模型与网页。</p><p>TML 也公布了当前存在的短板：尽管在自测基准上以 86.9 对 86.6 略高于 Gemini 4 Live，但其开口延迟慢了 140 毫秒（0.55 秒对 0.41 秒），且后台检索常需等待用户说完才触发，网页端每秒 1 帧的视频采样率对快速画面变化仍有局限。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Following a turbulent year of departures and valuation shifts, Thinking Machines Lab (founded by former OpenAI CTO Mira Murati) opened a limited U.S. web preview of its real-time model Inkling Interaction. Scaled from 276B to roughly 410B parameters, it handles continuous audio, video, and screen sharing while delegating heavier jobs such as charts, 3D models, and web apps to background agents.</p><p>The company transparently noted trade-offs: despite edging Gemini 4 Live on an internal benchmark (86.9 vs 86.6), first-audio latency trails by 140 ms (0.55 s vs 0.41 s), background lookups often wait for end-of-turn pauses, and 1 fps web sampling misses rapid motion.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Against shipping full-duplex APIs from competitors, a 410B waitlisted web preview trails on latency and availability. Its most notable contribution is the split pattern coupling a responsive full-duplex front end with asynchronous background agent execution.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在全双工多模态竞争加剧的阶段，410B 规模且仅限短时网页体验的预览版，在延迟和开放程度上仍落后于已提供 API 的同类竞品。其更有参考价值的部分在于“前台全双工交互加后台异步任务委派”的系统设计思路。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="新模型发布"
+            data-tag-en="New Model"
+            data-headline="Thinking Machines 预览 410B 实时交互模型 Inkling Interaction"
+            data-headline-en="Thinking Machines Previews 410B Real-Time Multimodal Model Inkling Interaction"
+            data-comment="在全双工多模态竞争加剧的阶段，410B 规模且仅限短时网页体验的预览版，在延迟和开放程度上仍落后于已提供 API 的同类竞品。其更有参考价值的部分在于“前台全双工交互加后台异步任务委派”的系统设计思路。"
+            data-comment-en="Against shipping full-duplex APIs from competitors, a 410B waitlisted web preview trails on latency and availability. Its most notable contribution is the split pattern coupling a responsive full-duplex front end with asynchronous background agent execution."
+            data-url="https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="API/功能更新">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-insane"><span class="lang-en">API / Feature</span><span class="lang-zh">API/功能更新</span></span>
+          <span class="badge badge-entity"><span class="lang-en">IBM Granite × Hugging Face</span><span class="lang-zh">IBM Granite × Hugging Face</span></span>
+        </div>
+        <h3><a href="https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2" target="_blank" rel="noopener"><span class="lang-en">5. IBM Releases Granite Switch 4.1.2 Decision Adapters to Cut AskIBM's 8.5-Second Routing Bottleneck</span><span class="lang-zh">5. IBM 发布 Granite Switch 4.1.2 决策路由适配器，缓解 AskIBM 8.5 秒路由延迟</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hugging Face Blog · 2026-12-18</div>
+
+        <div class="media-wrap">
+          <a href="https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://cdn-uploads.huggingface.co/production/uploads/662836b742709fe826510597/NJ8ktkGyLA3eZ5bAJjnkQ.png" alt="IBM Releases Granite Switch 4.1.2 Decision Adapters to Cut AskIBM's 8.5-Second Routing Bottleneck" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>重训 Granite 4.1 8B/30B 的 Decision 适配器，在 Jev 决策指数大幅提升：30B LoRA 从 53.8 升至 67.6，8B LoRA 从 48.2 升至 64.4。</li><li>原生对接 vLLM 新端点 /v1/systemone（单请求批量输出校准概率、免提示词工程），aLoRA 版本可与主模型共享对话 Prompt Cache；同步提供 MCP 服务器封装澄清、幻觉检测与引用生成。</li><li>内部生产案例 AskIBM（服务超 25 万员工、日均 2 万次对话）原用 Claude Sonnet 5 做每轮路由中位耗时达 8.5 秒，现测用单 GPU 跑 3 合 1 的 Granite Switch 4.1 8B 替代。</li></ul>
+            <ul class="lang-en"><li>Retrained Decision adapters for Granite 4.1 8B and 30B lifted Jev Decision Index scores sharply: 30B LoRA rose from 53.8 to 67.6, and 8B LoRA climbed from 48.2 to 64.4.</li><li>Integrates natively with vLLM's new /v1/systemone endpoint for prompt-free batched calibrated probabilities, while aLoRA shares the base model's Prompt Cache; ships an MCP server bundling clarification, hallucination checks, and citations.</li><li>AskIBM (250k+ employees, 20k daily conversations) previously spent a median 8.5 s per turn routing with Claude Sonnet 5 and is testing a single-GPU 8B Granite Switch 4.1 bundle instead.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>IBM 在 Hugging Face 开源发布 Granite Switch 4.1.2，核心思路是不重训基座模型，转而通过轻量化适配器（LoRA / aLoRA）为大型闭源前沿模型提供高速外挂判定能力。新版改进了面向首位排序与概率校准的训练目标，使 8B 与 30B 模型在 Jev 决策指数上提升 13 至 16 分；工程侧原生对接 vLLM 的 `/v1/systemone` 端点支持批量打分，aLoRA 可在实时对话中复用主模型的 KV 缓存，同时将追问澄清、可答性校验、幻觉检测和引用生成封装为标准 MCP 工具。</p><p>内部案例揭示了企业 Agent 的常见性能瓶颈：服务 25 万员工的 AskIBM 原先每轮依赖 Claude Sonnet 5 判断任务路由，中位耗时高达 8.5 秒；切换至单张 GPU 运行组合三个 Switch 适配器的 8B 模型后，显著降低了高频路由的固定延迟与 token 开销。</p>          </div>
+          <div class="detail-body lang-en">
+<p>IBM open-sourced Granite Switch 4.1.2 on Hugging Face, attaching lightweight LoRA and aLoRA adapters to augment frontier models without retraining base weights. A new objective emphasizing top-rank ordering and probability calibration lifted 8B and 30B models by 13 to 16 points on the Jev Decision Index, while vLLM's `/v1/systemone` endpoint returns batched scores without prompt engineering and aLoRA reuses the main model's KV cache. Clarification, answerability, hallucination checks, and citations are packaged as an MCP server.</p><p>The AskIBM internal deployment highlights a common production drag: routing 20,000 daily conversations for 250,000+ employees through Claude Sonnet 5 incurred an 8.5-second median overhead per turn, motivating a move to a single-GPU 8B model bundling three Switch adapters.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Running flagship LLMs on every routing decision and hallucination check adds heavy latency and token cost in enterprise agents. IBM's combination of an 8B adapter bundle, vLLM probability endpoint, shared KV cache, and MCP tooling offers a pragmatic blueprint for tiered model serving.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在企业 Agent 系统中，使用旗舰大模型承担高频意图路由、幻觉检查和可答性判断会引入高昂的延迟与调用费用。IBM 展示的“8B 决策小模型加 vLLM 概率端点加共享缓存加 MCP 插件”方案贴合生产实践，体现出大小模型协同架构的成熟趋势。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="API/功能更新"
+            data-tag-en="API / Feature"
+            data-headline="IBM 发布 Granite Switch 4.1.2 决策路由适配器，缓解 AskIBM 8.5 秒路由延迟"
+            data-headline-en="IBM Releases Granite Switch 4.1.2 Decision Adapters to Cut AskIBM's 8.5-Second Routing Bottleneck"
+            data-comment="在企业 Agent 系统中，使用旗舰大模型承担高频意图路由、幻觉检查和可答性判断会引入高昂的延迟与调用费用。IBM 展示的“8B 决策小模型加 vLLM 概率端点加共享缓存加 MCP 插件”方案贴合生产实践，体现出大小模型协同架构的成熟趋势。"
+            data-comment-en="Running flagship LLMs on every routing decision and hallucination check adds heavy latency and token cost in enterprise agents. IBM's combination of an 8B adapter bundle, vLLM probability endpoint, shared KV cache, and MCP tooling offers a pragmatic blueprint for tiered model serving."
+            data-url="https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+    </section>
+
+    <div class="pager-row">
+      <a class="pager-btn" href="../2026-12-17/mobile.html"><span class="lang-en">← Prev (12-17)</span><span class="lang-zh">← 上一期 (12-17)</span></a>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="../2026-12-17/mobile.html"><span class="lang-en">Prev</span><span class="lang-zh">上一期</span></a>
+    <a href="#col-tech_watch"><span class="lang-en">Hardware</span><span class="lang-zh">开源硬件</span></a>
+    <a href="#col-ai_models"><span class="lang-en">AI</span><span class="lang-zh">AI 模型</span></a>
+    <a href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">归档</span></a>
+  </nav>
+
+  <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
+      if (btn) {
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var isEn = getLang() === 'en';
+      var tag = btn.getAttribute(isEn ? 'data-tag-en' : 'data-tag') || '';
+      var headline = btn.getAttribute(isEn ? 'data-headline-en' : 'data-headline') || '';
+      var comment = btn.getAttribute(isEn ? 'data-comment-en' : 'data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = isEn
+        ? ('[' + tag + '] ' + headline + '\nNote: ' + comment + '\nSource: ' + url)
+        : ('【' + tag + '】' + headline + '\n点评：' + comment + '\n原文：' + url);
+      var done = function () {
+        var old = btn.innerHTML;
+        btn.textContent = isEn ? 'Copied' : '已复制';
+        setTimeout(function () { btn.innerHTML = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    applyLang(getLang());
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement;
+      var pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+  </script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>RadarKernel | 2026-12-26 手机精读版</title>
+  <title>RadarKernel | 2026-12-26 Mobile Simulation Lab</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
   <script>
@@ -16,6 +16,11 @@
         (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
     })();
@@ -66,6 +71,8 @@
       line-height: 1.72;
     }
     a { color: var(--accent); text-decoration: none; }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
     .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; background: transparent; }
     .progress-bar { height: 100%; width: 0%; background: var(--accent); }
     .header {
@@ -173,64 +180,77 @@
 
   <header class="header">
     <div class="header-top">
-      <span>RadarKernel · 2026-12-26 · 约 14 分钟</span>
+      <span>RadarKernel · 2026-12-26 · <span class="lang-en">~14 min</span><span class="lang-zh">约 14 分钟</span></span>
       <div style="display: flex; gap: 6px; align-items: center;">
-        <a href="../index.html">官网</a>
-        <a href="../radar.html">归档</a>
-        <a href="../kb.html">知识库</a>
-        <a href="pc.html">电脑版</a>
-        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">夜间</button>
+        <a href="../index.html"><span class="lang-en">Home</span><span class="lang-zh">官网</span></a>
+        <a href="../radar.html"><span class="lang-en">Archive</span><span class="lang-zh">归档</span></a>
+        <a href="../kb.html"><span class="lang-en">KB</span><span class="lang-zh">知识库</span></a>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
-    <h1>用去噪得分匹配连接经典统计检测：从重尾杂波崩塌、平滑尺度匹配到雷达跨域恒虚警与多基地感知</h1>
+    <h1 class="lang-en">Bridging Denoising Score Matching and Classical Detection: Heavy-Tailed Clutter, Smoothing-Scale Tuning, and Blind-Spot DARTS</h1>
+    <h1 class="lang-zh">用去噪得分匹配连接经典统计检测：从重尾杂波崩塌、平滑尺度匹配到雷达跨域恒虚警与多基地感知</h1>
   </header>
 
   <main class="container">
     
+    
     <section class="card" id="sec-focus">
       <div class="badges">
-        <span class="badge">深度精讲</span>
+        <span class="badge"><span class="lang-en">Deep Dive</span><span class="lang-zh">深度精讲</span></span>
         
         <span class="badge">arXiv Preprint (IEEE TSP template, 20 pages)</span>
-        <span class="badge" style="background: var(--green-soft); color: var(--green);">含开源代码</span>
-        <span class="badge badge-gray">相关 5/5</span>
-        <span class="badge badge-gray">重要 5/5</span>
-        <span class="badge badge-gray">统计目标检测</span><span class="badge badge-gray">去噪得分匹配</span><span class="badge badge-gray">Rao检验与GLRT</span><span class="badge badge-gray">重尾杂波</span><span class="badge badge-gray">模型数据双驱动</span>
+        <span class="badge" style="background: var(--green-soft); color: var(--green);"><span class="lang-en">Open Source</span><span class="lang-zh">含开源代码</span></span>
+        <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>5/5</span>
+        <span class="badge badge-gray"><span class="lang-en">Imp </span><span class="lang-zh">重要 </span>5/5</span>
+        <span class="badge badge-gray lang-zh">统计目标检测</span><span class="badge badge-gray lang-zh">去噪得分匹配</span><span class="badge badge-gray lang-zh">Rao检验与GLRT</span><span class="badge badge-gray lang-zh">重尾杂波</span><span class="badge badge-gray lang-zh">模型数据双驱动</span>
+        <span class="badge badge-gray lang-en">Statistical Target Detection</span><span class="badge badge-gray lang-en">Denoising Score Matching</span><span class="badge badge-gray lang-en">Rao Test & GLRT</span><span class="badge badge-gray lang-en">Heavy-Tailed Clutter</span><span class="badge badge-gray lang-en">Model-Data Hybrid</span>
       </div>
-      <h2 style="font-size: 19px; line-height: 1.4; margin-bottom: 4px;">基于去噪得分匹配的目标检测：以平滑尺度调谐单侧 Rao 检验的统计理论与盲点网络 DARTS</h2>
-      <div style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">Target Detection using Denoising Score Matching</div>
+      <h2 class="lang-en" style="font-size: 19px; line-height: 1.4; margin-bottom: 4px;">Target Detection using Denoising Score Matching</h2>
+      <h2 class="lang-zh" style="font-size: 19px; line-height: 1.4; margin-bottom: 4px;">基于去噪得分匹配的目标检测：以平滑尺度调谐单侧 Rao 检验的统计理论与盲点网络 DARTS</h2>
+      <div class="lang-zh" style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">Target Detection using Denoising Score Matching</div>
 
-      <h2><span class="layer-num">01</span><span>执行摘要与定性</span></h2>
+      <h2><span class="layer-num">01</span><span class="lang-en">Executive Summary</span><span class="lang-zh">执行摘要与定性</span></h2>
       <div class="box-blue" style="margin-bottom: 10px;">
-        <strong>选题背景：</strong>雷达与遥感目标检测长期卡在一个两难困境里：传统统计检测器（如 AMF、Kelly GLRT）假设杂波是高斯分布，遇到重尾海杂波或多种地物混杂就会失效；而端到端深度检测器要么按指定目标签名构造训练样本（如 TSTTD，换签名须重训），要么像自监督表征模型（如 HTD-Mamba）虽可跨签名比对，却不输出可供各类经典统计检验复用的背景得分。统计信号处理名家 Ami Wiesel 团队的这篇 20 页长文给出了极干净的桥梁：用扩散模型的去噪得分匹配（DSM）在无标签背景上学习“背景对数密度梯度（得分）”，再直接插进经典单侧 Rao 检验；更惊人的是，作者从数学上证明了扩散里的“加噪平滑尺度”不只是正则化技巧，它还能精确补齐非均匀背景下 Rao 检验缺失的常数门限截距，让单次前向推理逼近昂贵 GLRT 的检测率。
+        <div class="lang-en"><strong>Context: </strong>Radar and remote-sensing detection face a classic dilemma: Gaussian detectors (AMF, Kelly GLRT) break under heavy-tailed or mixed clutter, while end-to-end detectors either tie training to a fixed target signature (e.g. TSTTD) or skip outputting a reusable background score (e.g. HTD-Mamba). Ami Wiesel's group bridges this gap in 20 pages: train a denoising score matching (DSM) network on unlabeled background to estimate the log-density gradient (score) and plug it straight into the one-sided Rao test. Remarkably, the diffusion noise/smoothing level supplies the exact missing threshold intercept for heterogeneous backgrounds, letting one forward pass approximate costly GLRT amplitude search.</div>
+        <div class="lang-zh"><strong>选题背景：</strong>雷达与遥感目标检测长期卡在一个两难困境里：传统统计检测器（如 AMF、Kelly GLRT）假设杂波是高斯分布，遇到重尾海杂波或多种地物混杂就会失效；而端到端深度检测器要么按指定目标签名构造训练样本（如 TSTTD，换签名须重训），要么像自监督表征模型（如 HTD-Mamba）虽可跨签名比对，却不输出可供各类经典统计检验复用的背景得分。统计信号处理名家 Ami Wiesel 团队的这篇 20 页长文给出了极干净的桥梁：用扩散模型的去噪得分匹配（DSM）在无标签背景上学习“背景对数密度梯度（得分）”，再直接插进经典单侧 Rao 检验；更惊人的是，作者从数学上证明了扩散里的“加噪平滑尺度”不只是正则化技巧，它还能精确补齐非均匀背景下 Rao 检验缺失的常数门限截距，让单次前向推理逼近昂贵 GLRT 的检测率。</div>
       </div>
       
-      <div class="m-takeaway-item"><span class="m-takeaway-label">现有瓶颈</span><div>背景混杂多种杂波时，高斯检测器抓不住重尾，而经典局部最优检验在目标变强时得分反而倒跌漏检。</div></div>
-      <div class="m-takeaway-item"><span class="m-takeaway-label">核心机制</span><div>用盲点神经网络做去噪得分匹配，看周围邻居学局部背景得分，再靠加噪平滑尺度 σ 补齐最优判决截距。</div></div>
-      <div class="m-takeaway-item"><span class="m-takeaway-label">下游用途</span><div>有纯净无目标底图时背景模型可复用给不同目标与检验规则，推理仅需单次得分前向，替代慢约 19 倍的幅值搜索。</div></div>
-      <div class="m-takeaway-item"><span class="m-takeaway-label">收益与边界</span><div>2 个合成弱植入与 1 个真实场景登顶 PD（Pavia U 90.4%），但真实飞机 San Diego pAUC（0.843）倒数第二、ABU 全局 AUC 排 10/16，且缺无标签恒虚警门限。</div></div>
+      
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Bottleneck</span><span class="lang-zh">现有瓶颈</span></span><div class="lang-en">Under mixed clutter regimes, Gaussian detectors miss heavy tails while classical locally optimal tests suffer falling scores at high target amplitudes.</div><div class="lang-zh">背景混杂多种杂波时，高斯检测器抓不住重尾，而经典局部最优检验在目标变强时得分反而倒跌漏检。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Core Mechanism</span><span class="lang-zh">核心机制</span></span><div class="lang-en">Blind-spot DSM network learns local conditional background scores from neighbors while smoothing scale $\sigma$ supplies the optimal decision intercept.</div><div class="lang-zh">用盲点神经网络做去噪得分匹配，看周围邻居学局部背景得分，再靠加噪平滑尺度 σ 补齐最优判决截距。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Downstream Use</span><span class="lang-zh">下游用途</span></span><div class="lang-en">With clean target-free background data, one background model serves multiple signatures and tests in a single forward pass—~19x faster than amplitude search.</div><div class="lang-zh">有纯净无目标底图时背景模型可复用给不同目标与检验规则，推理仅需单次得分前向，替代慢约 19 倍的幅值搜索。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Gains &amp; Boundaries</span><span class="lang-zh">收益与边界</span></span><div class="lang-en">Leads $P_D$ on 2 synthetic weak-implant scenes (Pavia U 90.4%) and ABU-beach-4 (64.7%), yet ranks 2nd-worst on real aircraft San Diego pAUC (0.843) and 10/16 on ABU global AUC, while lacking label-free CFAR threshold calibration.</div><div class="lang-zh">2 个合成弱植入与 1 个真实场景登顶 PD（Pavia U 90.4%），但真实飞机 San Diego pAUC（0.843）倒数第二、ABU 全局 AUC 排 10/16，且缺无标签恒虚警门限。</div></div>
       
     </section>
 
     <section class="card" id="sec-visual">
-      <h2><span class="layer-num">02</span><span>交互仿真实验台</span></h2>
+      <h2><span class="layer-num">02</span><span class="lang-en">Interactive Simulation Lab</span><span class="lang-zh">交互仿真实验台</span></h2>
       
       <div class="m-demo-box">
-        <div class="badges" style="margin-bottom: 6px;"><span class="badge">三阶段机理与实战实验台</span></div>
-        <div style="font-weight: 700; font-size: 15.5px;">DARTS 去噪得分匹配交互实验台：平滑调谐边界、2D 杂波实战与失效压力测试</div>
-        <div style="font-size: 14px; color: var(--muted); margin-top: 4px;">全部数据由 PyTorch 实时训练与 NumPy 蒙特卡洛计算生成（零硬编码假曲线）：先亲手拖动平滑尺度 σ 看判决直线如何对齐 Neyman-Pearson 理论最优边界，再到 48 分区 2D 异构复合高斯杂波里切换 7 种检测器，最后一键触发扩展目标污染、未知正负相位和强弱共存三类真实失效边界。</div>
+        <div class="badges" style="margin-bottom: 6px;"><span class="badge"><span class="lang-en">Three-Stage Mechanism & Stress-Test Lab</span><span class="lang-zh">三阶段机理与实战实验台</span></span></div>
+        <div class="lang-en" style="font-weight: 700; font-size: 15.5px;">DARTS Score-Matching Lab: Smoothing-Scale Boundary, 2D Clutter & Failure Stress Tests</div>
+        <div class="lang-zh" style="font-weight: 700; font-size: 15.5px;">DARTS 去噪得分匹配交互实验台：平滑调谐边界、2D 杂波实战与失效压力测试</div>
+        <div class="lang-en" style="font-size: 14px; color: var(--muted); margin-top: 4px;">Backed by real PyTorch training and NumPy Monte Carlo (zero hardcoded curves): tune $\sigma$ to match the Neyman-Pearson boundary, toggle 7 detectors on a 48-region 2D compound-Gaussian scene, and trigger extended-target, unknown-phase, and weak-plus-strong failures.</div>
+        <div class="lang-zh" style="font-size: 14px; color: var(--muted); margin-top: 4px;">全部数据由 PyTorch 实时训练与 NumPy 蒙特卡洛计算生成（零硬编码假曲线）：先亲手拖动平滑尺度 σ 看判决直线如何对齐 Neyman-Pearson 理论最优边界，再到 48 分区 2D 异构复合高斯杂波里切换 7 种检测器，最后一键触发扩展目标污染、未知正负相位和强弱共存三类真实失效边界。</div>
         <div style="font-size: 13.5px; margin-top: 8px;">
-          <strong>建议观察步骤：</strong>
-          <ol style="margin: 4px 0 0; padding-left: 20px;">
+          <strong class="lang-en">Suggested Observations:</strong>
+          <strong class="lang-zh">建议观察步骤：</strong>
+          <ol class="lang-en" style="margin: 4px 0 0; padding-left: 20px;">
+            <li>Step 1 (Tab 1): Start at $\sigma=0.00$ where unsmoothed Rao (red dashed) is pinned to the origin and misses high-variance targets. Drag $\sigma$ or snap to theoretical $\bar{\sigma}=0.85$ so green overlaps black MP ($P_d: 33.5\%\to 50.1\%$); push to $\sigma=2.30$ to see oversmoothing.</li><li>Step 2 (Tab 2): At $\theta=1.00$, compare No-Context DART, Blind-Spot DARTS ($\hat{\sigma}$), Local AMF (7x7), Local ACE (7x7), and DARTS GLRT across green hits, blue misses, and orange false alarms, watching unconditional Rao collapse to zero as $\theta$ grows.</li><li>Step 3 (Tab 3): Trigger 3x3 Extended Target, Unknown Sign ($\pm\theta$), and Weak+Strong Coexistence to observe neighbor leakage, one-sided sign failure, and single-$\sigma$ compromise.</li>
+          </ol>
+          <ol class="lang-zh" style="margin: 4px 0 0; padding-left: 20px;">
             <li>第 1 步（Tab 1 原理实验）：先保持 σ=0.00，观察红虚线（未平滑 Rao）因被迫过原点而在右侧高杂波区切掉大量橙色目标三角；再慢慢向右拖动 σ 滑块或点击“一键对齐理论匹配 σ̄”（吸附至 σ=0.85），看绿线抬起截距 δσ 精准压在黑实线（理论最强 MP）上，检测率从 33.5% 跃升至 50.1%；继续拉到 σ=2.30 感受过度平滑的反效果。</li><li>第 2 步（Tab 2 2D 异构实战）：选“中等目标 θ=1.00”，依次点击“无上下文 DART”→“盲点 DARTS (自动 σ̂)”→“Local AMF (7×7)”→“Local ACE (7×7)”→“DARTS GLRT”，对照左侧 2D 纹理底图上的绿点（命中）、蓝叉（漏检）与橙圈（虚警），以及右侧曲线中红线“解析无条件 Rao”在幅度变大后彻底归零的崩塌现象与 Local AMF 在低维 B=8 下的公平强势表现。</li><li>第 3 步（Tab 3 诚实失效压力测试）：依次点击“3×3 扩展目标”、“未知正负相位 (±θ)”和“弱强共存”，亲眼观察盲点邻域污染、单侧正号假设破产与单全局 σ 妥协如何拉低 DARTS 表现。</li>
           </ol>
         </div>
-        <a class="m-demo-btn" href="demos/darts_score_lab.html" target="_blank" rel="noopener">新窗口全屏打开</a>
+        <a class="m-demo-btn" href="demos/darts_score_lab.html" target="_blank" rel="noopener"><span class="lang-en">Open Fullscreen ↗</span><span class="lang-zh">新窗口全屏打开</span></a>
         <iframe
           class="demo-frame"
           data-demo-id="darts_score_lab"
           src="demos/darts_score_lab.html"
-          title="DARTS 去噪得分匹配交互实验台：平滑调谐边界、2D 杂波实战与失效压力测试"
+          title="DARTS Score-Matching Lab: Smoothing-Scale Boundary, 2D Clutter & Failure Stress Tests"
           style="height: 780px;"
           loading="eager"
         ></iframe>
@@ -239,107 +259,192 @@
 
       
       <div class="fig-card">
-        <img src="figures/darts_mechanism_and_boundaries.png" alt="Python 数值仿真：异方差平滑截距对齐、Student-t 重尾得分反折与 PyTorch DARTS 固定 σ 交叉曲线" />
-        <div class="fig-cap">
+        <img class="lang-zh" src="figures/darts_mechanism_and_boundaries.png" alt="Python 数值仿真：异方差平滑截距对齐、Student-t 重尾得分反折与 PyTorch DARTS 固定 σ 交叉曲线" />
+        <img class="lang-en" src="figures/darts_mechanism_and_boundaries.png" alt="Numerical Simulation: Heteroscedastic Intercept Alignment, Student-t Score Foldback & Fixed-σ Crossovers" />
+        <div class="fig-cap lang-zh">
           <span class="sim-badge">数值仿真</span>
           <strong>图 1｜Python 数值仿真：异方差平滑截距对齐、Student-t 重尾得分反折与 PyTorch DARTS 固定 σ 交叉曲线：</strong>左图（θ=1.8，PFA=1%）：未平滑 Rao（红虚线，33.5%）因缺截距严重落后，匹配平滑 Rao（绿点划线，σ̄=0.85，50.1%）几乎与理论最优 Neyman-Pearson（黑实线，50.0%）完全重合，过度平滑（紫点线，31.1%）反降。中图：无上下文 Student-t（ν=4）解析得分在 x=√ν=2.0 后斜率转负，目标越强得分越低。右图：PyTorch 实训 DARTS 在 112×112 异构场景的固定 σ 曲线族呈明显交叉（弱目标偏爱 σ=0.20，强目标偏爱 σ=1.60），无标签规则 σ̂ 沿包络切换（注：θ=2.8 时规则偏保守低估幅度）。
         </div>
+        <div class="fig-cap lang-en">
+          <span class="sim-badge">Simulation</span>
+          <strong>Fig 1 | Numerical Simulation: Heteroscedastic Intercept Alignment, Student-t Score Foldback & Fixed-σ Crossovers: </strong>Left ($\theta=1.8$, $P_{\mathrm{FA}}=1\%$): unsmoothed Rao (33.5%) trails matched smoothed Rao ($\bar{\sigma}=0.85$, 50.1%), aligning with Neyman-Pearson (50.0%); oversmoothing (31.1%) degrades. Middle: unconditional Student-$t$ ($\nu=4$) score folds downward beyond $x=\sqrt{\nu}=2.0$. Right: PyTorch DARTS fixed-$\sigma$ curves cross (weak targets prefer $\sigma=0.20$, strong targets $\sigma=1.60$); label-free $\hat{\sigma}$ tracks the envelope (conservative at $\theta=2.8$).
+        </div>
       </div>
       
       <div class="fig-card">
-        <img src="figures/darts_scene_and_stress_test.png" alt="Python 数值仿真：2D 异构复合高斯杂波公平基线对比、检测地图与四类失效压力测试" />
-        <div class="fig-cap">
+        <img class="lang-zh" src="figures/darts_scene_and_stress_test.png" alt="Python 数值仿真：2D 异构复合高斯杂波公平基线对比、检测地图与四类失效压力测试" />
+        <img class="lang-en" src="figures/darts_scene_and_stress_test.png" alt="Numerical Simulation: 2D Heterogeneous Compound-Gaussian Comparison, Detection Map & Stress Tests" />
+        <div class="fig-cap lang-zh">
           <span class="sim-badge">数值仿真</span>
           <strong>图 2｜Python 数值仿真：2D 异构复合高斯杂波公平基线对比、检测地图与四类失效压力测试：</strong>左图（B=8 通道、48 分区、ν=4 复合高斯，PFA=10⁻³）：解析无条件 Rao（红线）在 θ≥1.4 归零；盲点 DARTS Rao（绿实线，21.0 ms/图）在 θ=1.0 时达到 23.9%（较无上下文 DART 2.2% 提升逾 10 倍，且比自身 16 网格 Plug-in GLRT 的 326.2 ms 快 15.5 倍）；同时如实呈现：在 B=8 低维且 40 样本满秩的理想分块高斯代理中，7×7 滑窗 Local AMF（浅蓝线，168.9 ms）仍高于轻量 CPU 版 DARTS。右图压力测试揭示扩展目标邻域泄漏（23.9%→18.3%）与未知正负相位（23.9%→12.2%）的真实掉点。
         </div>
-      </div>
-      
-      <div class="fig-card">
-        <img src="figures/fig_paper_pavia_table2.png" alt="原论文表 II 实测对照：Pavia University 弱植入目标 ($\theta=0.75$) 检测率 $P_D@10^{-3}$ (%)" />
-        <div class="fig-cap">
-          
-          <strong>图 3｜原论文表 II 实测对照：Pavia University 弱植入目标 ($\theta=0.75$) 检测率 $P_D@10^{-3}$ (%)：</strong>严格摘自原论文 Table II（高维高光谱弱植入基准，PFA=10⁻³）。在该高维场景下，Local AMF/ACE 因局部滑窗样本相对维度不足受限于 39.6% / 58.8%，经典级联滤波器 E-CEM（1.2%）与深度检测器 TSTTD / HTD-Mamba（均为 0.0%）在极弱植入上几近失效，而 DARTS Rao 单次推理即达 90.4%，与慢 19 倍的自身 Plug-in GLRT（90.9%）仅差 0.5 个百分点。
+        <div class="fig-cap lang-en">
+          <span class="sim-badge">Simulation</span>
+          <strong>Fig 2 | Numerical Simulation: 2D Heterogeneous Compound-Gaussian Comparison, Detection Map & Stress Tests: </strong>Left ($B=8$, 48 regions, $\nu=4$, $P_{\mathrm{FA}}=10^{-3}$): unconditional Rao hits zero at $\theta\ge 1.4$; blind-spot DARTS Rao (21.0 ms/map) hits 23.9% at $\theta=1.0$ (>10x no-context DART 2.2%, 15.5x faster than 16-grid Plug-in GLRT at 326.2 ms), while full-rank 40-sample 7x7 Local AMF (168.9 ms) leads at low $B=8$. Right: extended-target leakage ($23.9\%\to 18.3\%$) and unknown sign ($23.9\%\to 12.2\%$) drops.
         </div>
       </div>
       
       <div class="fig-card">
-        <img src="figures/fig_paper_sigma_table3.png" alt="原论文表 III 选参消融：Pavia University 45 组植入场景平均检测率 $P_D@10^{-3}$ (%)" />
-        <div class="fig-cap">
+        <img class="lang-zh" src="figures/fig_paper_pavia_table2.png" alt="原论文表 II 实测对照：Pavia University 弱植入目标 ($\theta=0.75$) 检测率 $P_D@10^{-3}$ (%)" />
+        <img class="lang-en" src="figures/fig_paper_pavia_table2_en.png" alt="Paper Table II: Pavia University Weak Implant (θ=0.75) P_D@10^-3 (%)" />
+        <div class="fig-cap lang-zh">
+          
+          <strong>图 3｜原论文表 II 实测对照：Pavia University 弱植入目标 ($\theta=0.75$) 检测率 $P_D@10^{-3}$ (%)：</strong>严格摘自原论文 Table II（高维高光谱弱植入基准，PFA=10⁻³）。在该高维场景下，Local AMF/ACE 因局部滑窗样本相对维度不足受限于 39.6% / 58.8%，经典级联滤波器 E-CEM（1.2%）与深度检测器 TSTTD / HTD-Mamba（均为 0.0%）在极弱植入上几近失效，而 DARTS Rao 单次推理即达 90.4%，与慢 19 倍的自身 Plug-in GLRT（90.9%）仅差 0.5 个百分点。
+        </div>
+        <div class="fig-cap lang-en">
+          
+          <strong>Fig 3 | Paper Table II: Pavia University Weak Implant (θ=0.75) P_D@10^-3 (%): </strong>Exact values from Paper Table II ($P_{\mathrm{FA}}=10^{-3}$). High-dimensional Local AMF/ACE are sample-limited (39.6%/58.8%), E-CEM hits 1.2%, and TSTTD/HTD-Mamba hit 0.0%; DARTS Rao reaches 90.4% in one pass, 0.5 pp behind 19x slower Plug-in GLRT (90.9%).
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img class="lang-zh" src="figures/fig_paper_sigma_table3.png" alt="原论文表 III 选参消融：Pavia University 45 组植入场景平均检测率 $P_D@10^{-3}$ (%)" />
+        <img class="lang-en" src="figures/fig_paper_sigma_table3_en.png" alt="Paper Table III Ablation: Pavia University 45-Scene Mean P_D@10^-3 (%)" />
+        <div class="fig-cap lang-zh">
           
           <strong>图 4｜原论文表 III 选参消融：Pavia University 45 组植入场景平均检测率 $P_D@10^{-3}$ (%)：</strong>严格摘自原论文 Table III。死守最小噪声级仅得 20.0%（印证“平滑不只是正则化”）；去掉幅度估计的固定搜索得 76.5%；而本文无标签两阶段选参规则（83.7%）追平需要真实幅度的理论匹配公式 Eq.(26)（83.7%），距需真值标签的逐场景神谕最优（84.4%）仅差 0.7 个百分点。
+        </div>
+        <div class="fig-cap lang-en">
+          
+          <strong>Fig 4 | Paper Table III Ablation: Pavia University 45-Scene Mean P_D@10^-3 (%): </strong>Exact values from Paper Table III. Minimum noise yields only 20.0% (confirming smoothing is more than regularization); label-free two-stage selection (83.7%) matches the oracle-amplitude formula Eq. (26) (83.7%), within 0.7 pp of per-scene oracle (84.4%).
         </div>
       </div>
       
     </section>
 
     <section class="card" id="sec-mechanics">
-      <h2><span class="layer-num">03</span><span>原理解析、算例与公式</span></h2>
+      <h2><span class="layer-num">03</span><span class="lang-en">Mechanics, Example &amp; Formulas</span><span class="lang-zh">原理解析、算例与公式</span></h2>
       
-      <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">场景基础：先看懂现场：真实雷达与多光谱接收机里，目标检测到底怎么判？</div>
-      <p style="margin: 6px 0;">想象你坐在海边雷达站（或高光谱遥感终端）前，屏幕把前方区域切成了成千上万个小格子。每个格子里拿到的是一个包含幅度与噪声波动的一串多通道向量（雷达里是一组慢时间脉冲回波或阵列通道，高光谱里是上百个波段反射率）。绝大多数格子里只有背景杂波（平静海面、波浪、海岸岩石、草地）；极少数格子里除了背景，还叠加上了一个已知形状特征的目标回波，但目标强弱（幅度）事先未知。</p><p style="margin: 6px 0;">老式检测器的思路很朴素：把整张图的背景都当成一口“大钟形曲线”（高斯分布），算一个平均背景和总方差，看当前格子沿目标特征方向凸出来多少。可真实环境是一块块拼起来的：平静水面波动极小，碎浪区和海岸线波动剧烈。把平静区和强浪区混在一起统计，背景分布就会长出又厚又长的重尾（就像复合高斯 / Student-t 分布）。</p><p style="margin: 6px 0;">更要命的是统计检验里的“单次打分 vs 遍历搜索”矛盾：如果只用局部最敏感的一阶斜率去打分（Rao 检验），算一次就完事，但它在非均匀背景下天生缺了一个“起跑门槛截距”，为了压住平静区的假警报，只能把强浪区的门槛拉得奇高，甚至在重尾分布里目标越强得分反而越低；如果改用遍历所有可能目标强度的广义似然比（GLRT），强目标能救回来，但每个格子得沿不同强度反复算十几二十遍，速度直接慢出一个数量级。这篇论文要解决的，就是怎么既看清周围邻居的局部背景，又用一次计算同时兼顾弱目标和强目标。</p>
       
-      <div class="m-glossary-card">
-        <div style="font-weight: 700;">背景得分（Score 函数 ∇log p）</div>
-        <div>指向背景分布“最常见中心”的引力箭头：如果一个格子顺着目标特征方向被强力拉回背景，说明它很像叠了目标。</div>
-        <div class="m-glossary-cue">对应画面：对应实验台 Tab 3 右侧曲线：正常局部高斯得分（蓝虚线）随目标变强单调上升，混杂重尾得分（红实线）过了拐点反而掉头往下</div>
+      <div class="lang-zh" style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">场景基础：先看懂现场：真实雷达与多光谱接收机里，目标检测到底怎么判？</div>
+      <div class="lang-en" style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">Physical Context: Physical Context: How Are Weak Targets Separated From Mixed Clutter in Radar and Hyperspectral Receivers?</div>
+      <p class="lang-zh" style="margin: 6px 0;">设想一座海边雷达站（或高光谱遥感终端）前，屏幕把前方区域切成了成千上万个小格子。每个格子里拿到的是一个包含幅度与噪声波动的一串多通道向量（雷达里是一组慢时间脉冲回波或阵列通道，高光谱里是上百个波段反射率）。绝大多数格子里只有背景杂波（平静海面、波浪、海岸岩石、草地）；极少数格子里除了背景，还叠加上了一个已知形状特征的目标回波，但目标强弱（幅度）事先未知。</p><p class="lang-zh" style="margin: 6px 0;">老式检测器的思路很朴素：把整张图的背景都当成一口“大钟形曲线”（高斯分布），算一个平均背景和总方差，看当前格子沿目标特征方向凸出来多少。可真实环境是一块块拼起来的：平静水面波动极小，碎浪区和海岸线波动剧烈。把平静区和强浪区混在一起统计，背景分布就会长出又厚又长的重尾（就像复合高斯 / Student-t 分布）。</p><p class="lang-zh" style="margin: 6px 0;">更要命的是统计检验里的“单次打分 vs 遍历搜索”矛盾：如果只用局部最敏感的一阶斜率去打分（Rao 检验），算一次就完事，但它在非均匀背景下天生缺了一个“起跑门槛截距”，为了压住平静区的假警报，只能把强浪区的门槛拉得奇高，甚至在重尾分布里目标越强得分反而越低；如果改用遍历所有可能目标强度的广义似然比（GLRT），强目标能救回来，但每个格子得沿不同强度反复算十几二十遍，速度直接慢出一个数量级。这篇论文要解决的，就是怎么既看清周围邻居的局部背景，又用一次计算同时兼顾弱目标和强目标。</p>
+      <p class="lang-en" style="margin: 6px 0;">Think of a grid of cells where each cell yields a multi-channel vector (slow-time radar pulses/array channels or hyperspectral bands). Most cells hold background clutter; rare cells add an unknown-amplitude scaled copy of a known target signature.</p><p class="lang-en" style="margin: 6px 0;">Treating the entire scene as one Gaussian bell curve fails when calm water sits beside heavy surf: mixing low-variance and high-variance regions creates a heavy-tailed distribution (like Student-$t$). Classical detection then faces a speed-vs-power split: the Rao test uses a single local slope evaluation yet lacks a constant threshold intercept across varying variances (and folds downward on strong targets under heavy tails), while GLRT searches candidate amplitudes to rescue strong targets at an order-of-magnitude higher compute cost.</p><p class="lang-en" style="margin: 6px 0;">This paper shows how inspecting neighbors through a blind spot collapses mixed clutter back into locally Gaussian regimes, while picking a smoothing scale $\sigma$ supplies the missing threshold intercept in a single forward pass.</p>
+      <div class="lang-zh">
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">背景得分（Score 函数 ∇log p）</div>
+          <div>指向背景分布“最常见中心”的引力箭头：如果一个格子顺着目标特征方向被强力拉回背景，说明它很像叠了目标。</div>
+          <div class="m-glossary-cue">对应画面：对应实验台 Tab 3 右侧曲线：正常局部高斯得分（蓝虚线）随目标变强单调上升，混杂重尾得分（红实线）过了拐点反而掉头往下</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">去噪得分匹配与平滑尺度（DSM / σ）</div>
+          <div>训练时故意给背景样本加幅度为 σ 的高斯噪声再让网络猜噪声；推理时不给观测加噪，但可以自由挑选 σ 对应的平滑背景尺度。</div>
+          <div class="m-glossary-cue">对应画面：对应实验台 Tab 1 里的“平滑尺度 σ”滑块和绿实线：拖动 σ 时，绿色判决线会从原点抬起截距，直到与黑实线重合</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">局部杂波方差（纹理尺度 λ / τ）</div>
+          <div>衡量当前格子附近背景有多“吵”的标尺：平静区 λ 很小，强浪/地物交界区 λ 很大。</div>
+          <div class="m-glossary-cue">对应画面：对应实验台 Tab 1 散点图横轴 λ，以及 Tab 2 左侧 2D 地图里由浅灰（平静）到深灰（强杂波）的分块底色</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">盲点空间上下文（Blind-Spot Context）</div>
+          <div>只偷看中心格子周围一圈邻居来判断当前处于什么杂波区，严格蒙住中心格子自己，防止目标信号泄露进背景估计。</div>
+          <div class="m-glossary-cue">对应画面：对应实验台 Tab 2“无上下文 DART”与“盲点 DARTS”按钮切换，以及 Tab 3“3×3 扩展目标邻域污染”压力测试</div>
+        </div>
+        
       </div>
-      
-      <div class="m-glossary-card">
-        <div style="font-weight: 700;">去噪得分匹配与平滑尺度（DSM / σ）</div>
-        <div>训练时故意给背景样本加幅度为 σ 的高斯噪声再让网络猜噪声；推理时不给观测加噪，但可以自由挑选 σ 对应的平滑背景尺度。</div>
-        <div class="m-glossary-cue">对应画面：对应实验台 Tab 1 里的“平滑尺度 σ”滑块和绿实线：拖动 σ 时，绿色判决线会从原点抬起截距，直到与黑实线重合</div>
+      <div class="lang-en">
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Background Score (∇ log p)</div>
+          <div>Gradient arrow pulling toward high-density background: a cell pulled strongly backward along the target signature likely contains a target.</div>
+          <div class="m-glossary-cue">Visual cue: Tab 3 right curve: local Gaussian score (dashed blue) rises monotonically, whereas mixed heavy-tailed score (solid red) turns downward past the peak.</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Denoising Score Matching & Smoothing (DSM / σ)</div>
+          <div>Trains by adding Gaussian noise of scale $\sigma$ to background samples; at test time, input stays clean while $\sigma$ selects the smoothed background scale.</div>
+          <div class="m-glossary-cue">Visual cue: Tab 1 smoothing slider $\sigma$: dragging raises the green line's intercept until it coincides with the optimal black Neyman-Pearson line.</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Local Clutter Variance (Texture λ / τ)</div>
+          <div>Scale of local background variability: tiny $\lambda$ in calm zones, large $\lambda$ in rough surf or clutter boundaries.</div>
+          <div class="m-glossary-cue">Visual cue: Horizontal axis $\lambda$ in Tab 1 scatter plot and light-to-dark gray blocks in Tab 2's 2D map.</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Blind-Spot Context</div>
+          <div>Inspects only neighboring cells to identify local clutter variance while masking the center cell so target energy cannot leak into the background estimate.</div>
+          <div class="m-glossary-cue">Visual cue: No-context DART vs Blind-spot DARTS buttons in Tab 2 and the 3x3 extended-target leakage test in Tab 3.</div>
+        </div>
+        
       </div>
-      
-      <div class="m-glossary-card">
-        <div style="font-weight: 700;">局部杂波方差（纹理尺度 λ / τ）</div>
-        <div>衡量当前格子附近背景有多“吵”的标尺：平静区 λ 很小，强浪/地物交界区 λ 很大。</div>
-        <div class="m-glossary-cue">对应画面：对应实验台 Tab 1 散点图横轴 λ，以及 Tab 2 左侧 2D 地图里由浅灰（平静）到深灰（强杂波）的分块底色</div>
-      </div>
-      
-      <div class="m-glossary-card">
-        <div style="font-weight: 700;">盲点空间上下文（Blind-Spot Context）</div>
-        <div>只偷看中心格子周围一圈邻居来判断当前处于什么杂波区，严格蒙住中心格子自己，防止目标信号泄露进背景估计。</div>
-        <div class="m-glossary-cue">对应画面：对应实验台 Tab 2“无上下文 DART”与“盲点 DARTS”按钮切换，以及 Tab 3“3×3 扩展目标邻域污染”压力测试</div>
-      </div>
-      
       
 
-      <p style="margin: 10px 0;">把整篇 20 页的推导剥掉外壳，只剩下两个极其反直觉但又非常朴素的物理真相。</p><p style="margin: 10px 0;">第一个真相叫“混在一起看反而瞎”。把平静水面和惊涛骇浪的回波混进同一个统计直方图，整体分布就会拉出很长的重尾（就像自由度 $\nu=4$ 的 Student-$t$ 分布）。对重尾分布求对数梯度（得分）会发现一个荒诞的现象：一旦目标足够强、把观测值推到远离中心的尾部，重尾分布反而会认为“尾巴本来就很平，往哪挪概率变化都不大”，于是梯度衰减趋近于零！结果就是越强的目标，经典无条件 Rao 得分反而越低。解决思路很直接：给中心像元配一双“只看四周、不看自己”的盲点眼睛（$c = h(r)$），先认清当前脚下是平静海面还是强浪区，原本扭曲的重尾混合分布立刻坍缩回规整的局部近似高斯分布，得分重新单调上升。</p><p style="margin: 10px 0;">第二个真相更精彩：“加噪平滑 $\sigma$ 是一把隐形的门限扳手”。即便认清了局部方差 $\lambda$，经典 Rao 检验（$x/\lambda > \kappa_0$）的判决线依然被迫穿过原点，没有常数截距。为了不让低方差平静区疯狂报虚警，系统只能把斜率 $\kappa_0$ 扳得很陡，连带把高方差强杂波区里好端端的目标全切掉了。而理论最强的 Neyman-Pearson 检验只比它多了一截常数抬升 $\theta/2$。论文一眼看穿：在背景模型里掺入 $\sigma^2$ 平滑噪声后，分母从 $\lambda$ 变成 $\lambda + \sigma^2$，移项后判决线自动长出了一截常数 $\kappa_\sigma \sigma^2$！当 $\sigma$ 挑到让 $\kappa_\sigma \sigma^2 \approx \frac{1}{2}\omega\theta\|t\|^2$ 时，单次评估的平滑 Rao 检验在数学上就变成了该幅度下的最强大检验。反过来说，这也解释了它的软肋：如果同一张图里同时藏着极弱目标和极强目标，或者目标相位正负未知，一把全局单侧扳手就不可能同时拧紧两颗不同尺寸的螺丝。</p>
-      <ul style="padding-left: 20px; margin: 8px 0;">
+      <p class="lang-zh" style="margin: 10px 0;">把整篇 20 页的推导剥掉外壳，只剩下两个极其反直觉但又非常朴素的物理真相。</p><p class="lang-zh" style="margin: 10px 0;">第一个真相叫“混在一起看反而瞎”。把平静水面和惊涛骇浪的回波混进同一个统计直方图，整体分布就会拉出很长的重尾（就像自由度 $\nu=4$ 的 Student-$t$ 分布）。对重尾分布求对数梯度（得分）会发现一个荒诞的现象：一旦目标足够强、把观测值推到远离中心的尾部，重尾分布反而会认为“尾巴本来就很平，往哪挪概率变化都不大”，于是梯度衰减趋近于零！结果就是越强的目标，经典无条件 Rao 得分反而越低。解决思路很直接：给中心像元配一双“只看四周、不看自己”的盲点眼睛（$c = h(r)$），先认清当前脚下是平静海面还是强浪区，原本扭曲的重尾混合分布立刻坍缩回规整的局部近似高斯分布，得分重新单调上升。</p><p class="lang-zh" style="margin: 10px 0;">第二个真相更精彩：“加噪平滑 $\sigma$ 是一把隐形的门限扳手”。即便认清了局部方差 $\lambda$，经典 Rao 检验（$x/\lambda > \kappa_0$）的判决线依然被迫穿过原点，没有常数截距。为了不让低方差平静区疯狂报虚警，系统只能把斜率 $\kappa_0$ 扳得很陡，连带把高方差强杂波区里好端端的目标全切掉了。而理论最强的 Neyman-Pearson 检验只比它多了一截常数抬升 $\theta/2$。论文一眼看穿：在背景模型里掺入 $\sigma^2$ 平滑噪声后，分母从 $\lambda$ 变成 $\lambda + \sigma^2$，移项后判决线自动长出了一截常数 $\kappa_\sigma \sigma^2$！当 $\sigma$ 挑到让 $\kappa_\sigma \sigma^2 \approx \frac{1}{2}\omega\theta\|t\|^2$ 时，单次评估的平滑 Rao 检验在数学上就变成了该幅度下的最强大检验。反过来说，这也解释了它的软肋：如果同一张图里同时藏着极弱目标和极强目标，或者目标相位正负未知，一把全局单侧扳手就不可能同时拧紧两颗不同尺寸的螺丝。</p>
+      <p class="lang-en" style="margin: 10px 0;">Stripped to essentials, this 20-page paper delivers two sharp insights.</p><p class="lang-en" style="margin: 10px 0;">First, mixing different clutter regimes makes a detector blind: pooling calm water and rough surf creates a Student-$t$-like heavy tail. Far in the tail, log-density slope flattens toward zero, so stronger targets counterintuitively receive lower unconditional Rao scores. Giving each pixel a blind-spot context ($c=h(r)$) looking only at neighbors collapses the mixture back to a locally well-behaved regime where scores climb again.</p><p class="lang-en" style="margin: 10px 0;">Second, smoothing scale $\sigma$ acts as a hidden threshold wrench: classical Rao ($x/\lambda > \kappa_0$) is pinned through the origin, forcing steep slopes that cut valid targets in rough zones just to suppress calm-zone false alarms. Adding $\sigma^2$ smoothing changes $\lambda$ into $\lambda+\sigma^2$, automatically injecting the exact constant intercept $\kappa_\sigma \sigma^2$ missing relative to Neyman-Pearson ($\theta/2$). Matching $\kappa_\sigma \sigma^2 \approx \frac{1}{2}\omega\theta\|t\|^2$ turns one forward pass into the most powerful test for that amplitude—and also explains why a single global one-sided wrench cannot fit weak and strong targets simultaneously or handle unknown phase signs.</p>
+      <ul class="lang-zh" style="padding-left: 20px; margin: 8px 0;">
         <li style="margin: 5px 0;">【定理桥接】Lemma 1 用沿目标方向的得分均方误差 $F_t(\hat{s})$ 给出插件 Rao 局部检测遗憾的显式上界，证明得分匹配（控制对数密度梯度）比最大似然/KL 散度更直接对齐弱目标检测目标；Proposition 1 证明仿射 DSM 平滑精确等价于雷达经典的对角加载 $\hat{C}_n + \sigma^2 I$。</li><li style="margin: 5px 0;">【平滑调幅定律】Section IV-E、Lemma 2 与 Corollary 1 揭示了扩散噪声级 $\sigma$ 的第二重作用：不仅正则化有限样本估计，还在异方差背景下提供常数判决截距 $\delta_\sigma = \kappa_\sigma \sigma^2$，在匹配尺度 $\bar{\sigma}_\theta^2 = \omega\theta\|t\|^2 / (2\kappa_{\bar{\sigma}_\theta})$ 处令单次前向的平滑 Rao 逼近甚至精确达到 Neyman-Pearson 最强检验。</li><li style="margin: 5px 0;">【盲点保守势能网络 DARTS】用 Ledoit-Wolf 白化 + $25\times 25$ 四方向半平面盲点卷积提取上下文 $c$，以标量势能梯度 $\hat{\epsilon} = \sigma a_\sigma^2 y + \nabla_y \psi(y, c, \sigma)$ 保证估计得分是保守向量场（使 Plug-in GLRT 可直接用势能差免数值积分），整网仅 3.4 万~4.0 万参数。</li><li style="margin: 5px 0;">【无标签两阶段自动选参】Algorithm 1 利用前 10% AMF 粗筛像素 $S$ 在各 $\sigma$ 下的“响亮比例曲线”与留出背景 $H$ 的合成植入曲线匹配估出 $\hat{\theta}$，再在 $[\hat{\theta}/2, \hat{\theta}]$ 最大化代理检测率选出 $\hat{\sigma}$，在 69 个植入场景上把均分从最小噪声级的 0.200/0.219 拉升至 0.837/0.598，逼近真值选参上界。</li>
+      </ul>
+      <ul class="lang-en" style="padding-left: 20px; margin: 8px 0;">
+        <li style="margin: 5px 0;">Theorem bridge (Lemma 1 & Prop. 1): bounds local weak-target detection regret via directional score MSE $F_t(\hat{s})$ and proves affine DSM equals diagonal loading $\hat{C}_n + \sigma^2 I$.</li><li style="margin: 5px 0;">Amplitude-tuning law (Sec. IV-E, Lemma 2, Cor. 1): shows $\sigma$ injects decision intercept $\delta_\sigma = \kappa_\sigma \sigma^2$, aligning smoothed Rao with Neyman-Pearson at $\bar{\sigma}_\theta^2 = \omega\theta\|t\|^2/(2\kappa_{\bar{\sigma}_\theta})$.</li><li style="margin: 5px 0;">Blind-spot conservative potential network (DARTS): Ledoit-Wolf whitening + 25x25 four-direction blind-spot CNN + scalar potential gradient $\hat{\epsilon}=\sigma a_\sigma^2 y + \nabla_y \psi(y,c,\sigma)$ (34k-40k params) enabling integral-free Plug-in GLRT.</li><li style="margin: 5px 0;">Label-free two-stage tuning (Algorithm 1): matches loud-fraction curves to estimate $\hat{\theta}$ and picks $\hat{\sigma}$, jumping from 0.200/0.219 (min noise) to 0.837/0.598 across 69 implanted scenes.</li>
       </ul>
 
       
-      
-      <div class="m-vc-card">
-        <div style="font-weight: 700; margin-bottom: 4px;">动作一：把“非高斯杂波建模”与“目标特征/检测规则”彻底拆开</div>
-        <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>一个仅在无标签（或粗筛后）背景上训练出的条件得分函数 $\hat{s}_\sigma(x \mid c)$，无需目标真值标签即可描述重尾、多模态与空间异构背景。</div>
-        <div class="m-vc-bad"><strong>缺乏该模块时：</strong>老系统要么硬套高斯假设（AMF/ACE 在强非高斯或复杂多模态场景下失配），要么走端到端判别/表征路线：其中 TSTTD 依赖指定目标签名构造样本无法免重训切换，而自监督表征模型 HTD-Mamba 虽可跨签名比对却不输出供不同统计检验复用的背景得分，且两者在 Pavia U 与 MUUFL 合成弱植入上的 $P_D@10^{-3}$ 仅 $0.0\%\sim 24.5\%$。</div>
-        <div class="m-vc-good"><strong>下游使用方式：</strong>推理时把任意待检目标特征向量 $t$ 直接与学习到的背景得分做负内积 $\hat{U}(x \mid r) = -t^\top \hat{s}_{\hat{\sigma}}(x \mid c)$（单侧 Rao），或沿 $x - u t$ 路径求势能差得到 Plug-in GLRT。注意只有当手头有干净无目标历史背景图时才可彻底免筛查跨签名复用；若直接在含目标场景训练并启用 Section V-D 的 10% AMF 粗筛，训练本身仍会绑定当前目标签名。</div>
-        <div class="m-vc-gain"><strong>预期收益：</strong>论文在 2 个合成加性弱植入场景（Pavia U 达 90.4%、MUUFL 达 97.2%）和 1 个真实目标场景（ABU-beach-4 达 64.7%，但其全局 AUC 仅 0.9332 排 10/16）拿下最高 $P_D@10^{-3}$；在真实多像元扩展目标 San Diego 上则得 $P_D=89.7\%$（仅平 Local ACE，落后 E-CEM/CS-TTD/HTD-Mamba 的 100%）且低虚警 pAUC=0.843 在 16 个非匕首检测器中排倒数第二。</div>
+      <div class="lang-zh">
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">动作一：把“非高斯杂波建模”与“目标特征/检测规则”彻底拆开</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>一个仅在无标签（或粗筛后）背景上训练出的条件得分函数 $\hat{s}_\sigma(x \mid c)$，无需目标真值标签即可描述重尾、多模态与空间异构背景。</div>
+          <div class="m-vc-bad"><strong>缺乏该模块时：</strong>老系统要么硬套高斯假设（AMF/ACE 在强非高斯或复杂多模态场景下失配），要么走端到端判别/表征路线：其中 TSTTD 依赖指定目标签名构造样本无法免重训切换，而自监督表征模型 HTD-Mamba 虽可跨签名比对却不输出供不同统计检验复用的背景得分，且两者在 Pavia U 与 MUUFL 合成弱植入上的 $P_D@10^{-3}$ 仅 $0.0\%\sim 24.5\%$。</div>
+          <div class="m-vc-good"><strong>下游使用方式：</strong>推理时把任意待检目标特征向量 $t$ 直接与学习到的背景得分做负内积 $\hat{U}(x \mid r) = -t^\top \hat{s}_{\hat{\sigma}}(x \mid c)$（单侧 Rao），或沿 $x - u t$ 路径求势能差得到 Plug-in GLRT。注意只有当具备干净无目标历史背景图时才可彻底免筛查跨签名复用；若直接在含目标场景训练并启用 Section V-D 的 10% AMF 粗筛，训练本身仍会绑定当前目标签名。</div>
+          <div class="m-vc-gain"><strong>预期收益：</strong>论文在 2 个合成加性弱植入场景（Pavia U 达 90.4%、MUUFL 达 97.2%）和 1 个真实目标场景（ABU-beach-4 达 64.7%，但其全局 AUC 仅 0.9332 排 10/16）拿下最高 $P_D@10^{-3}$；在真实多像元扩展目标 San Diego 上则得 $P_D=89.7\%$（仅平 Local ACE，落后 E-CEM/CS-TTD/HTD-Mamba 的 100%）且低虚警 pAUC=0.843 在 16 个非匕首检测器中排倒数第二。</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">动作二：用平滑尺度 $\hat{\sigma}$ 替代昂贵的幅值搜索，单次前向逼近 GLRT</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>论文证明背景平滑尺度 $\sigma$ 在异方差杂波里等价于向判决线注入常数截距 $\delta_\sigma = \kappa_\sigma \sigma^2$，配合 Algorithm 1 无需真值标签即可从场景自动估出 $\hat{\sigma}$。</div>
+          <div class="m-vc-bad"><strong>缺乏该模块时：</strong>若不调 $\sigma$ 直接用最小噪声级做 Rao 检验，45 个 Pavia U 与 24 个 MUUFL 场景的平均 $P_D@10^{-3}$ 分别只有 $20.0\%$ 与 $21.9\%$；若为了抢救有限幅度目标改跑 Plug-in GLRT，则每个像元都要沿幅值网格反复评估得分，计算量膨胀近 20 倍。</div>
+          <div class="m-vc-good"><strong>下游使用方式：</strong>先用 10% AMF 粗筛候选像素 $S$，在留出背景 $H$ 上注入合成目标匹配“响亮比例曲线”反推代表幅度 $\hat{\theta}$，再在 $[\hat{\theta}/2, \hat{\theta}]$ 上最大化代理检测率选出单一 $\hat{\sigma}$，推理时仅在 $\sigma=\hat{\sigma}$ 处跑 1 次前向传播。</div>
+          <div class="m-vc-gain"><strong>预期收益：</strong>原论文 Apple M4 Pro 实测单图推理从 Plug-in GLRT 的 0.76 s 降至 0.04 s（提速 19 倍）；在 Table II 的两个真实目标场景上 Rao 的 $P_D$ 胜过自身 GLRT at $\hat{\sigma}_G$（San Diego 0.897 vs 0.879、ABU-beach-4 0.647 vs 0.603）且在全部 4 个场景的 pAUC 上均高于 GLRT（0.843/0.778/0.906/0.963 vs 0.837/0.765/0.871/0.928）；在两个合成弱植入场景上 Rao 的 $P_D$ 略低 0.003~0.005（0.904 vs 0.909、0.972 vs 0.975），在合成 Experiment 2 弱幅度区同 $\hat{\sigma}$ 下则优于 GLRT；无标签选参均分（0.837 / 0.598）紧贴真值选参上界（0.844 / 0.610）。</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">动作三：用盲点空间条件化消除“重尾混叠”，稳住有限幅度检测</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>基于 $25 \times 25$ 盲点卷积编码器提取的局部上下文表征 $c = h(r)$，将全图混杂的重尾多模态背景拆解为更接近局部单峰高斯的条件下背景 $p_0(x \mid r)$。</div>
+          <div class="m-vc-bad"><strong>缺乏该模块时：</strong>把多个局部杂波区拼成全局边缘分布 $p_0(x)$ 会诱发 Student-t 式重尾，在 $q(x) > \nu$ 区域得分斜率转负，导致哪怕拥有神谕级精确边缘密度，无条件 Rao 检验在中等和强目标上也会彻底崩盘（本仿真中 $\theta \ge 1.4$ 时归零）。</div>
+          <div class="m-vc-good"><strong>下游使用方式：</strong>训练时只对中心像元加噪 $y = x + \sigma \epsilon$、保持邻域 $r$ 干净，且通过四方向半平面卷积严格挖空中心像元（再掩码掉前 10% 疑似目标），用局部上下文指导中心得分预测。</div>
+          <div class="m-vc-gain"><strong>预期收益：</strong>本仿真中 $\theta=1.0$ 时盲点 DARTS 较无上下文 DART 将检测率从 2.2% 拉升至 23.9%，原论文 Experiment 2 也验证条件化把 Rao 的有效工作幅度拓宽了整整一个量级；但必须警惕：当目标大于单像元（如 3×3 扩展目标）时，1×1 盲点仍会遭遇邻域泄漏。</div>
+        </div>
+        
       </div>
-      
-      <div class="m-vc-card">
-        <div style="font-weight: 700; margin-bottom: 4px;">动作二：用平滑尺度 $\hat{\sigma}$ 替代昂贵的幅值搜索，单次前向逼近 GLRT</div>
-        <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>论文证明背景平滑尺度 $\sigma$ 在异方差杂波里等价于向判决线注入常数截距 $\delta_\sigma = \kappa_\sigma \sigma^2$，配合 Algorithm 1 无需真值标签即可从场景自动估出 $\hat{\sigma}$。</div>
-        <div class="m-vc-bad"><strong>缺乏该模块时：</strong>若不调 $\sigma$ 直接用最小噪声级做 Rao 检验，45 个 Pavia U 与 24 个 MUUFL 场景的平均 $P_D@10^{-3}$ 分别只有 $20.0\%$ 与 $21.9\%$；若为了抢救有限幅度目标改跑 Plug-in GLRT，则每个像元都要沿幅值网格反复评估得分，计算量膨胀近 20 倍。</div>
-        <div class="m-vc-good"><strong>下游使用方式：</strong>先用 10% AMF 粗筛候选像素 $S$，在留出背景 $H$ 上注入合成目标匹配“响亮比例曲线”反推代表幅度 $\hat{\theta}$，再在 $[\hat{\theta}/2, \hat{\theta}]$ 上最大化代理检测率选出单一 $\hat{\sigma}$，推理时仅在 $\sigma=\hat{\sigma}$ 处跑 1 次前向传播。</div>
-        <div class="m-vc-gain"><strong>预期收益：</strong>原论文 Apple M4 Pro 实测单图推理从 Plug-in GLRT 的 0.76 s 降至 0.04 s（提速 19 倍）；在 Table II 的两个真实目标场景上 Rao 的 $P_D$ 胜过自身 GLRT at $\hat{\sigma}_G$（San Diego 0.897 vs 0.879、ABU-beach-4 0.647 vs 0.603）且在全部 4 个场景的 pAUC 上均高于 GLRT（0.843/0.778/0.906/0.963 vs 0.837/0.765/0.871/0.928）；在两个合成弱植入场景上 Rao 的 $P_D$ 略低 0.003~0.005（0.904 vs 0.909、0.972 vs 0.975），在合成 Experiment 2 弱幅度区同 $\hat{\sigma}$ 下则优于 GLRT；无标签选参均分（0.837 / 0.598）紧贴真值选参上界（0.844 / 0.610）。</div>
+      <div class="lang-en">
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">Action 1: Decouple non-Gaussian background modeling from target signature and detector rule</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>A conditional score model $\hat{s}_\sigma(x \mid c)$ trained on unlabeled (or screened) background without target labels.</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Gaussian AMF/ACE misfits heavy-tailed clutter; TSTTD binds to one signature; HTD-Mamba lacks a reusable background score ($P_D@10^{-3}$ only $0.0\%\sim 24.5\%$ on Pavia U/MUUFL weak implants).</div>
+          <div class="m-vc-good"><strong>Downstream Use: </strong>Contract any signature $t$ via $\hat{U}(x \mid r) = -t^\top \hat{s}_{\hat{\sigma}}(x \mid c)$ (Rao) or integrate along $x - u t$ (GLRT). True cross-signature reuse holds only with target-free historical background (Sec. V-D's 10% AMF screen re-binds to the screened signature).</div>
+          <div class="m-vc-gain"><strong>Expected Gain: </strong>Leads $P_D@10^{-3}$ on Pavia U (90.4%), MUUFL (97.2%), and ABU-beach-4 (64.7%, though global AUC 0.9332 ranks 10/16); on real airplanes San Diego, $P_D=89.7\%$ ties Local ACE while pAUC=0.843 ranks 15/16 non-dagger detectors.</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">Action 2: Replace costly amplitude search with smoothing scale σ̂ for one-pass GLRT approximation</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>Optimal intercept $\delta_\sigma = \kappa_\sigma \sigma^2$ controlled by $\sigma$, auto-selected label-free via Algorithm 1.</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Using minimum noise crashes mean $P_D@10^{-3}$ to $20.0\%$ (Pavia U) and $21.9\%$ (MUUFL); Plug-in GLRT increases inference ~19x.</div>
+          <div class="m-vc-good"><strong>Downstream Use: </strong>Screen top-10% AMF candidates $S$, match loud-fraction curves against synthetic implants on holdout background $H$ to estimate $\hat{\theta}$, then maximize proxy $P_D$ over $[\hat{\theta}/2, \hat{\theta}]$ for single-pass inference at $\hat{\sigma}$.</div>
+          <div class="m-vc-gain"><strong>Expected Gain: </strong>Cuts Apple M4 Pro single-map runtime from 0.76 s (GLRT) to 0.04 s (19x speedup). Rao beats GLRT on both real scenes (San Diego 0.897 vs 0.879, ABU 0.647 vs 0.603) and all 4 pAUCs; trails slightly by 0.003-0.005 on synthetic implants. Label-free tuning (0.837/0.598) nears oracle upper bounds (0.844/0.610).</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">Action 3: Eliminate heavy-tailed mixing via blind-spot spatial conditioning</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>25x25 blind-spot context $c=h(r)$ collapsing heavy-tailed mixtures back into locally unimodal Gaussian-like conditionals $p_0(x \mid r)$.</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Marginal mixing produces Student-$t$ tails whose score slope turns negative past $q(x)>\nu$, collapsing unconditional Rao to zero at $\theta\ge 1.4$.</div>
+          <div class="m-vc-good"><strong>Downstream Use: </strong>Add noise only to center pixel $y=x+\sigma\epsilon$ while masking the center and top-10% suspected targets inside four-direction half-plane convolutions.</div>
+          <div class="m-vc-gain"><strong>Expected Gain: </strong>Raises simulation $P_d$ from 2.2% (no-context DART) to 23.9% at $\theta=1.0$ and widens effective amplitude span by an order of magnitude—though 1x1 holes still leak for 3x3 extended targets.</div>
+        </div>
+        
       </div>
-      
-      <div class="m-vc-card">
-        <div style="font-weight: 700; margin-bottom: 4px;">动作三：用盲点空间条件化消除“重尾混叠”，稳住有限幅度检测</div>
-        <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>基于 $25 \times 25$ 盲点卷积编码器提取的局部上下文表征 $c = h(r)$，将全图混杂的重尾多模态背景拆解为更接近局部单峰高斯的条件下背景 $p_0(x \mid r)$。</div>
-        <div class="m-vc-bad"><strong>缺乏该模块时：</strong>把多个局部杂波区拼成全局边缘分布 $p_0(x)$ 会诱发 Student-t 式重尾，在 $q(x) > \nu$ 区域得分斜率转负，导致哪怕拥有神谕级精确边缘密度，无条件 Rao 检验在中等和强目标上也会彻底崩盘（本仿真中 $\theta \ge 1.4$ 时归零）。</div>
-        <div class="m-vc-good"><strong>下游使用方式：</strong>训练时只对中心像元加噪 $y = x + \sigma \epsilon$、保持邻域 $r$ 干净，且通过四方向半平面卷积严格挖空中心像元（再掩码掉前 10% 疑似目标），用局部上下文指导中心得分预测。</div>
-        <div class="m-vc-gain"><strong>预期收益：</strong>本仿真中 $\theta=1.0$ 时盲点 DARTS 较无上下文 DART 将检测率从 2.2% 拉升至 23.9%，原论文 Experiment 2 也验证条件化把 Rao 的有效工作幅度拓宽了整整一个量级；但必须警惕：当目标大于单像元（如 3×3 扩展目标）时，1×1 盲点仍会遭遇邻域泄漏。</div>
-      </div>
-      
       
 
       <div class="mermaid-scroll">
-        <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 6px;">纵向流程示意图</div>
-        <pre class="mermaid">flowchart TD
+        <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 6px;"><span class="lang-en">Flow Diagram</span><span class="lang-zh">纵向流程示意图</span></div>
+        <pre class="mermaid lang-zh">flowchart TD
   A["多通道观测场景 x 与邻域 r"] --> B["Ledoit-Wolf 白化与 10% AMF 粗筛"]
   B --> C["盲点卷积编码器 c = h(r) (排除中心)"]
   B --> D["中心加噪 y = x + σ·ε (DSM 无标签训练)"]
@@ -347,9 +452,18 @@
   D --> E
   E --> F["无标签两阶段选参 σ̂ (Algorithm 1)"]
   F --> G["单次前向 Rao 检测 Û = -tᵀ ŝ_σ̂(x|c)"]</pre>
+        <pre class="mermaid lang-en">flowchart TD
+  A["Multi-Channel Scene x & Neighborhood r"] --> B["Ledoit-Wolf Whitening & 10% AMF"]
+  B --> C["Blind-Spot CNN c = h(r)"]
+  B --> D["Center Noise y = x + sigma * eps"]
+  C --> E["Conservative Score Head s_hat = -eps_hat/sigma"]
+  D --> E
+  E --> F["Label-Free Selection sigma_hat (Alg. 1)"]
+  F --> G["One-Pass Rao U_hat = -t^T s_hat(x|c)"]</pre>
       </div>
 
-      <div class="box-warm" style="margin-top: 14px;">
+      
+      <div class="box-warm lang-zh" style="margin-top: 14px;">
         <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：2 个异方差单元跑两遍（看清 σ 如何把翻车的 Rao 掰回最强检验）</div>
         <p style="margin: 4px 0 8px;"><strong>算例设定：</strong>设目标签名归一化为 $\|t\| = 1$，场景中同时存在两个像元：单元 A 是**平静区无目标假尖峰**（$H_0$），局部杂波方差 $\lambda_A = 0.25$（局部标准差 $\sqrt{\lambda_A} = 0.50$），沿目标方向投影残差 $x_A = 1.20$（相当于 $2.4\sqrt{\lambda_A}$ 的杂波尖峰）；单元 B 是**强浪区真实中等目标**（$H_1$，真实幅度 $\theta = 2.0$），局部杂波方差 $\lambda_B = 2.00$（局部标准差 $\sqrt{\lambda_B} \approx 1.414$），观测残差 $x_B = 3.20$（含目标 $2.00$ 与杂波 $+1.20$）。（下文 $\sigma$ 专指背景平滑尺度，与局部杂波标准差 $\sqrt{\lambda}$ 严格区分。）</p>
         
@@ -363,122 +477,251 @@
         
         <p style="margin: 8px 0 0;"><strong>算例结论：</strong>未平滑 Rao 输在把不同方差区的判别线硬钉在原点，过度平滑输在把局部方差差异彻底抹平；唯有让平滑注入的截距 $\kappa_\sigma \sigma^2$ 匹配真实目标幅度的半值 $\theta/2$，单次得分才能同时兼顾平静区控虚警与强杂波区保检测。</p>
       </div>
+      
+      <div class="box-warm lang-en" style="margin-top: 14px;">
+        <div style="font-weight: 700; margin-bottom: 6px;">Hand Calculation: 2 Heteroscedastic Cells Showing How σ Aligns Rao With Neyman-Pearson</div>
+        <p style="margin: 4px 0 8px;"><strong>Setup: </strong>Assume unit target signature $\|t\|=1$. Cell A is a calm-zone clutter spike ($H_0$): $\lambda_A=0.25$ ($\sqrt{\lambda_A}=0.50$), $x_A=1.20$ ($2.4\sqrt{\lambda_A}$). Cell B is a rough-zone target ($H_1, \theta=2.0$): $\lambda_B=2.00$ ($\sqrt{\lambda_B}\approx 1.414$), $x_B=3.20$ (target 2.00 + clutter 1.20).</p>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 1</span>Step 1 (Unsmoothed Rao, $\sigma=0$, $U_0=x/\lambda$): $U_0(A)=1.20/0.25=4.80$ vs $U_0(B)=3.20/2.00=1.60$. The clutter spike outscores the target 3x; raising the gate above 4.80 misses Cell B entirely.</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 2</span>Step 2 (Oracle Neyman-Pearson for $\theta=2.0$, $T_{\mathrm{MP}}=(x-1.00)/\lambda$): $T_{\mathrm{MP}}(A)=0.80$ vs $T_{\mathrm{MP}}(B)=1.10$. Ranking flips cleanly; gate 0.95 yields zero false alarms.</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 3</span>Step 3 (Matched smoothed Rao, $\sigma=1.0$, $U_1=x/(\lambda+1.00)$): $U_1(A)=1.20/1.25=0.960$ vs $U_1(B)=3.20/3.00\approx 1.067$. At $\kappa_\sigma=1.00$, intercept $\delta_\sigma=\kappa_\sigma\sigma^2=1.00=\theta/2$: Cell A faces threshold $1.25>1.20$ (rejected), Cell B faces $3.00<3.20$ (detected).</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 4</span>Step 4 (Oversmoothing $\sigma=3.0, \sigma^2=9.0$): A calm-zone weak target C ($\lambda_C=0.25, x_C=1.30$) detected at $\sigma=1.0$ ($1.04>1.00$) drops to $U_3(C)=1.30/9.25\approx 0.1405$, swamped by ordinary rough-zone clutter D ($\lambda_D=2.00, x_D=2.00 \Rightarrow U_3(D)=2.00/11.00\approx 0.1818$).</div>
+        
+        <p style="margin: 8px 0 0;"><strong>Takeaway: </strong>Unsmoothed Rao pins decision lines to the origin; oversmoothing erases local variance contrast. Matching $\kappa_\sigma \sigma^2$ to $\theta/2$ hits both calm-zone rejection and rough-zone detection in one pass.</p>
+      </div>
+      
 
-      <div style="font-weight: 700; font-size: 15.5px; margin: 16px 0 6px;">核心公式说明（4 条）</div>
-      
-      <div class="formula-item">
-        <div style="font-weight: 700; font-size: 15.5px;">单侧 Rao 幅度得分与局部遗憾界（Lemma 1, Eq. 9 & 18）</div>
-        <div class="formula-meaning"><strong>含义：</strong>只要把网络在目标特征方向 $t$ 上的得分预测均方误差压低，弱目标检测率的局部损失就一定被严格封顶，直接证明了“去噪得分匹配目标”与“弱目标检测”在数学上天然对齐。</div>
-        <div class="math-scroll">$$ R(\hat{s}) \le \sqrt{2 P_{\mathrm{FA}}} \, \mathrm{sd}_0\!\left[t^\top (\hat{s} - s)\right] \le \sqrt{2 P_{\mathrm{FA}} \, \mathbb{E}_0\!\left[(t^\top (\hat{s} - s))^2\right]} $$</div>
-        <div class="scroll-hint">左右滑动查看完整公式</div>
+      <div style="font-weight: 700; font-size: 15.5px; margin: 16px 0 6px;"><span class="lang-en">Core Formulas (4)</span><span class="lang-zh">核心公式说明（4 条）</span></div>
+      <div class="lang-zh">
         
-        <div class="sym-item">
-          <div class="sym-badge">$R(\hat{s})$</div>
-          <div class="sym-desc">插件 Rao 检验相对于局部最强大（LMP）检验在 $\theta=0$ 处损失的检测率斜率（局部检测遗憾）</div>
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">单侧 Rao 幅度得分与局部遗憾界（Lemma 1, Eq. 9 & 18）</div>
+          <div class="formula-meaning"><strong>含义：</strong>只要把网络在目标特征方向 $t$ 上的得分预测均方误差压低，弱目标检测率的局部损失就一定被严格封顶，直接证明了“去噪得分匹配目标”与“弱目标检测”在数学上天然对齐。</div>
+          <div class="math-scroll">$$ R(\hat{s}) \le \sqrt{2 P_{\mathrm{FA}}} \, \mathrm{sd}_0\!\left[t^\top (\hat{s} - s)\right] \le \sqrt{2 P_{\mathrm{FA}} \, \mathbb{E}_0\!\left[(t^\top (\hat{s} - s))^2\right]} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$R(\hat{s})$</div>
+            <div class="sym-desc">插件 Rao 检验相对于局部最强大（LMP）检验在 $\theta=0$ 处损失的检测率斜率（局部检测遗憾）</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$P_{\mathrm{FA}}$</div>
+            <div class="sym-desc">规定的全局虚警概率（如 $10^{-3}$）</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$t$</div>
+            <div class="sym-desc">已知目标特征向量，维度 $B \times 1$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\hat{s}, s$</div>
+            <div class="sym-desc">网络估计的背景得分向量与真实背景对数密度梯度 $\nabla_x \log p_0(x)$，维度均为 $B \times 1$</div>
+          </div>
+          
         </div>
         
-        <div class="sym-item">
-          <div class="sym-badge">$P_{\mathrm{FA}}$</div>
-          <div class="sym-desc">规定的全局虚警概率（如 $10^{-3}$）</div>
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">异方差背景下的平滑调幅匹配公式（Section IV-E, Eq. 24 & 26）</div>
+          <div class="formula-meaning"><strong>含义：</strong>平滑尺度 $\sigma$ 提供的截距 $\delta_\sigma$ 一旦等于目标幅度要求的半值 $\delta_\theta$，等效门限随局部方差 $\beta$ 的抖动就会抵消归零，使单次得分评估直接对齐 Neyman-Pearson 最强检验。</div>
+          <div class="math-scroll">$$ \begin{aligned} \tilde{\kappa}_\sigma &= \kappa_\sigma + \beta (\delta_\sigma - \delta_\theta) + D_\sigma, \quad \delta_\sigma = \kappa_\sigma \sigma^2, \; \delta_\theta = \tfrac{1}{2}\omega \theta \|t\|^2 \\ \bar{\sigma}_\theta^2 &= \frac{\omega \theta \|t\|^2}{2 \kappa_{\bar{\sigma}_\theta}} \end{aligned} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\tilde{\kappa}_\sigma$</div>
+            <div class="sym-desc">把平滑 Rao 检验改写到最强检验统计量 $\ell(\theta;x)/\theta$ 坐标下对应的随像元变化等效门限</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\beta$</div>
+            <div class="sym-desc">局部幅度得分斜率（标量异方差模型里即 $1/\lambda$），在异构背景中随像元剧烈波动</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\omega$</div>
+            <div class="sym-desc">目标签名 $t$ 与平均梯度方向 $Jt$ 的对齐因子，$\omega = \|t_\parallel\|^2 / \|t\|^2 \le 1$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$D_\sigma$</div>
+            <div class="sym-desc">残差项，包含签名非对齐分量 $A_\sigma$ 与得分非线性曲率项 $N_\sigma$（在 Corollary 1 条件高斯且对齐时精确为 0）</div>
+          </div>
+          
         </div>
         
-        <div class="sym-item">
-          <div class="sym-badge">$t$</div>
-          <div class="sym-desc">已知目标特征向量，维度 $B \times 1$</div>
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">盲点条件保守势能去噪参数化（Section V-C, Eq. 31）</div>
+          <div class="formula-meaning"><strong>含义：</strong>网络不需要从零学背景，而是以全局高斯 AMF 为保底底座，只专心学习由空间邻域和非高斯结构带来的保守势能修正量。</div>
+          <div class="math-scroll">$$ \begin{aligned} \hat{\epsilon}(y, c, \sigma) &= \sigma a_\sigma^2 y + \nabla_y \psi(y, c, \sigma), \quad a_\sigma^2 = \frac{1}{1 + \sigma^2} \\ \hat{s}_\sigma(y \mid c) &= -\frac{\hat{\epsilon}(y, c, \sigma)}{\sigma} \end{aligned} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$y$</div>
+            <div class="sym-desc">白化坐标系下给中心像元加噪后的观测向量 $y = x + \sigma \epsilon$，维度 $B \times 1$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$c$</div>
+            <div class="sym-desc">$25 \times 25$ 盲点卷积编码器从干净邻域 $r$ 提取的局部空间上下文特征</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\sigma a_\sigma^2 y$</div>
+            <div class="sym-desc">标准高斯背景下的精确解析去噪基线项（当 $\psi=0$ 时退化为全局白化 AMF）</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\nabla_y \psi(y, c, \sigma)$</div>
+            <div class="sym-desc">标量势能网络 $\psi$ 对输入的自动微分梯度，保证估计得分是无旋保守向量场，且可直接用势能差求 Plug-in GLRT</div>
+          </div>
+          
         </div>
         
-        <div class="sym-item">
-          <div class="sym-badge">$\hat{s}, s$</div>
-          <div class="sym-desc">网络估计的背景得分向量与真实背景对数密度梯度 $\nabla_x \log p_0(x)$，维度均为 $B \times 1$</div>
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">重尾 Student-t 无条件得分反折公式（Supplement Section S3-A）</div>
+          <div class="formula-meaning"><strong>含义：</strong>分母里多出的 $q(x)$ 决定了沿目标方向的局部斜率符号与 $\nu - q(x)$ 同号：一旦强目标把马氏距离平方推过 $\nu$，无条件得分就会掉头下滑，这正是必须引入空间邻域条件化的根本数学原因。</div>
+          <div class="math-scroll">$$ s(x) = -\frac{(\nu + B) C^{-1}(x - \mu)}{\nu + q(x)}, \quad q(x) = (x - \mu)^\top C^{-1}(x - \mu) $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\nu$</div>
+            <div class="sym-desc">复合高斯背景逆伽马纹理的自由度（论文 Experiment 2 与本仿真取 $\nu = 4$，越小尾越重）</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$q(x)$</div>
+            <div class="sym-desc">观测点到背景中心的马氏距离平方</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$C, \mu$</div>
+            <div class="sym-desc">散射协方差矩阵（$B \times B$）与均值向量（$B \times 1$）</div>
+          </div>
+          
         </div>
         
       </div>
-      
-      <div class="formula-item">
-        <div style="font-weight: 700; font-size: 15.5px;">异方差背景下的平滑调幅匹配公式（Section IV-E, Eq. 24 & 26）</div>
-        <div class="formula-meaning"><strong>含义：</strong>平滑尺度 $\sigma$ 提供的截距 $\delta_\sigma$ 一旦等于目标幅度要求的半值 $\delta_\theta$，等效门限随局部方差 $\beta$ 的抖动就会抵消归零，使单次得分评估直接对齐 Neyman-Pearson 最强检验。</div>
-        <div class="math-scroll">$$ \begin{aligned} \tilde{\kappa}_\sigma &= \kappa_\sigma + \beta (\delta_\sigma - \delta_\theta) + D_\sigma, \quad \delta_\sigma = \kappa_\sigma \sigma^2, \; \delta_\theta = \tfrac{1}{2}\omega \theta \|t\|^2 \\ \bar{\sigma}_\theta^2 &= \frac{\omega \theta \|t\|^2}{2 \kappa_{\bar{\sigma}_\theta}} \end{aligned} $$</div>
-        <div class="scroll-hint">左右滑动查看完整公式</div>
+      <div class="lang-en">
         
-        <div class="sym-item">
-          <div class="sym-badge">$\tilde{\kappa}_\sigma$</div>
-          <div class="sym-desc">把平滑 Rao 检验改写到最强检验统计量 $\ell(\theta;x)/\theta$ 坐标下对应的随像元变化等效门限</div>
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">One-Sided Rao Score & Local Regret Bound (Lemma 1, Eq. 9 & 18)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Driving down directional score MSE along $t$ strictly caps weak-target detection loss, aligning score matching directly with local detection.</div>
+          <div class="math-scroll">$$ R(\hat{s}) \le \sqrt{2 P_{\mathrm{FA}}} \, \mathrm{sd}_0\!\left[t^\top (\hat{s} - s)\right] \le \sqrt{2 P_{\mathrm{FA}} \, \mathbb{E}_0\!\left[(t^\top (\hat{s} - s))^2\right]} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$R(\hat{s})$</div>
+            <div class="sym-desc">Local detection slope regret vs LMP test at $\theta=0$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$P_{\mathrm{FA}}$</div>
+            <div class="sym-desc">Target global false-alarm probability (e.g. $10^{-3}$)</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$t$</div>
+            <div class="sym-desc">Known target signature vector ($B \times 1$)</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\hat{s}, s$</div>
+            <div class="sym-desc">Estimated and true background log-density gradient $\nabla_x \log p_0(x)$</div>
+          </div>
+          
         </div>
         
-        <div class="sym-item">
-          <div class="sym-badge">$\beta$</div>
-          <div class="sym-desc">局部幅度得分斜率（标量异方差模型里即 $1/\lambda$），在异构背景中随像元剧烈波动</div>
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">Heteroscedastic Smoothing-Amplitude Matching (Sec. IV-E, Eq. 24 & 26)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>When smoothing intercept $\delta_\sigma$ matches $\delta_\theta$, variance-dependent threshold jitter cancels out, aligning single-pass Rao with Neyman-Pearson.</div>
+          <div class="math-scroll">$$ \begin{aligned} \tilde{\kappa}_\sigma &= \kappa_\sigma + \beta (\delta_\sigma - \delta_\theta) + D_\sigma, \quad \delta_\sigma = \kappa_\sigma \sigma^2, \; \delta_\theta = \tfrac{1}{2}\omega \theta \|t\|^2 \\ \bar{\sigma}_\theta^2 &= \frac{\omega \theta \|t\|^2}{2 \kappa_{\bar{\sigma}_\theta}} \end{aligned} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\tilde{\kappa}_\sigma$</div>
+            <div class="sym-desc">Pixel-varying effective threshold of smoothed Rao in MP coordinates $\ell(\theta;x)/\theta$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\beta$</div>
+            <div class="sym-desc">Local amplitude-score slope ($1/\lambda$ in scalar heteroscedastic case)</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\omega$</div>
+            <div class="sym-desc">Alignment factor $\|t_\parallel\|^2/\|t\|^2 \le 1$ between signature $t$ and mean Fisher direction $Jt$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$D_\sigma$</div>
+            <div class="sym-desc">Residual containing misalignment $A_\sigma$ and score curvature $N_\sigma$ (0 in Corollary 1)</div>
+          </div>
+          
         </div>
         
-        <div class="sym-item">
-          <div class="sym-badge">$\omega$</div>
-          <div class="sym-desc">目标签名 $t$ 与平均梯度方向 $Jt$ 的对齐因子，$\omega = \|t_\parallel\|^2 / \|t\|^2 \le 1$</div>
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">Blind-Spot Conservative Potential Denoiser (Sec. V-C, Eq. 31)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Anchors on global Gaussian AMF and learns only the conservative potential residual driven by local context and non-Gaussianity.</div>
+          <div class="math-scroll">$$ \begin{aligned} \hat{\epsilon}(y, c, \sigma) &= \sigma a_\sigma^2 y + \nabla_y \psi(y, c, \sigma), \quad a_\sigma^2 = \frac{1}{1 + \sigma^2} \\ \hat{s}_\sigma(y \mid c) &= -\frac{\hat{\epsilon}(y, c, \sigma)}{\sigma} \end{aligned} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$y$</div>
+            <div class="sym-desc">Noisy whitened center vector $y=x+\sigma\epsilon$ ($B \times 1$)</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$c$</div>
+            <div class="sym-desc">25x25 blind-spot context extracted from clean neighbors $r$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\sigma a_\sigma^2 y$</div>
+            <div class="sym-desc">Exact Gaussian baseline term (reduces to whitened AMF when $\psi=0$)</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\nabla_y \psi(y, c, \sigma)$</div>
+            <div class="sym-desc">Autograd gradient of scalar potential $\psi$, guaranteeing a conservative score field for integral-free GLRT</div>
+          </div>
+          
         </div>
         
-        <div class="sym-item">
-          <div class="sym-badge">$D_\sigma$</div>
-          <div class="sym-desc">残差项，包含签名非对齐分量 $A_\sigma$ 与得分非线性曲率项 $N_\sigma$（在 Corollary 1 条件高斯且对齐时精确为 0）</div>
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">Unconditional Heavy-Tailed Student-t Score Foldback (Supplement S3-A)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Denominator $q(x)$ flips the directional slope sign with $\nu - q(x)$: strong targets past $q(x)>\nu$ drop unconditional scores, motivating spatial conditioning.</div>
+          <div class="math-scroll">$$ s(x) = -\frac{(\nu + B) C^{-1}(x - \mu)}{\nu + q(x)}, \quad q(x) = (x - \mu)^\top C^{-1}(x - \mu) $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\nu$</div>
+            <div class="sym-desc">Inverse-gamma texture degrees of freedom ($\nu=4$ in Exp. 2 and sim; smaller means heavier tail)</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$q(x)$</div>
+            <div class="sym-desc">Squared Mahalanobis distance from background mean</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$C, \mu$</div>
+            <div class="sym-desc">Scatter covariance ($B\times B$) and mean ($B\times 1$)</div>
+          </div>
+          
         </div>
         
       </div>
-      
-      <div class="formula-item">
-        <div style="font-weight: 700; font-size: 15.5px;">盲点条件保守势能去噪参数化（Section V-C, Eq. 31）</div>
-        <div class="formula-meaning"><strong>含义：</strong>网络不需要从零学背景，而是以全局高斯 AMF 为保底底座，只专心学习由空间邻域和非高斯结构带来的保守势能修正量。</div>
-        <div class="math-scroll">$$ \begin{aligned} \hat{\epsilon}(y, c, \sigma) &= \sigma a_\sigma^2 y + \nabla_y \psi(y, c, \sigma), \quad a_\sigma^2 = \frac{1}{1 + \sigma^2} \\ \hat{s}_\sigma(y \mid c) &= -\frac{\hat{\epsilon}(y, c, \sigma)}{\sigma} \end{aligned} $$</div>
-        <div class="scroll-hint">左右滑动查看完整公式</div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$y$</div>
-          <div class="sym-desc">白化坐标系下给中心像元加噪后的观测向量 $y = x + \sigma \epsilon$，维度 $B \times 1$</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$c$</div>
-          <div class="sym-desc">$25 \times 25$ 盲点卷积编码器从干净邻域 $r$ 提取的局部空间上下文特征</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\sigma a_\sigma^2 y$</div>
-          <div class="sym-desc">标准高斯背景下的精确解析去噪基线项（当 $\psi=0$ 时退化为全局白化 AMF）</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\nabla_y \psi(y, c, \sigma)$</div>
-          <div class="sym-desc">标量势能网络 $\psi$ 对输入的自动微分梯度，保证估计得分是无旋保守向量场，且可直接用势能差求 Plug-in GLRT</div>
-        </div>
-        
-      </div>
-      
-      <div class="formula-item">
-        <div style="font-weight: 700; font-size: 15.5px;">重尾 Student-t 无条件得分反折公式（Supplement Section S3-A）</div>
-        <div class="formula-meaning"><strong>含义：</strong>分母里多出的 $q(x)$ 决定了沿目标方向的局部斜率符号与 $\nu - q(x)$ 同号：一旦强目标把马氏距离平方推过 $\nu$，无条件得分就会掉头下滑，这正是必须引入空间邻域条件化的根本数学原因。</div>
-        <div class="math-scroll">$$ s(x) = -\frac{(\nu + B) C^{-1}(x - \mu)}{\nu + q(x)}, \quad q(x) = (x - \mu)^\top C^{-1}(x - \mu) $$</div>
-        <div class="scroll-hint">左右滑动查看完整公式</div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\nu$</div>
-          <div class="sym-desc">复合高斯背景逆伽马纹理的自由度（论文 Experiment 2 与本仿真取 $\nu = 4$，越小尾越重）</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$q(x)$</div>
-          <div class="sym-desc">观测点到背景中心的马氏距离平方</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$C, \mu$</div>
-          <div class="sym-desc">散射协方差矩阵（$B \times B$）与均值向量（$B \times 1$）</div>
-        </div>
-        
-      </div>
-      
     </section>
 
     <section class="card" id="sec-audit">
-      <h2><span class="layer-num">04</span><span>工程局限与迁移评估</span></h2>
+      <h2><span class="layer-num">04</span><span class="lang-en">Limitations &amp; Transfer Assessment</span><span class="lang-zh">工程局限与迁移评估</span></h2>
       
-      <div class="m-audit-box">
+      
+      <div class="m-audit-box lang-zh">
         <span class="m-audit-badge">理论扎实（强假设·未验雷达）</span>
         <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">来源与成色：arXiv 预印本 (20页，含7页推导补充，采用 IEEE TSP 模板) · 希伯来大学 Ami Wiesel 组 · 尚无同行评审 · PDF 首页附 GitHub 仓库 (shir-schneorson/DARTS)</div>
         <div style="font-weight: 700;">技术局限与仿真假设审计：</div>
@@ -486,24 +729,48 @@
           <li style="margin: 4px 0;">硬伤1（实数单侧正幅度假设撞死相干雷达未知相位）：全篇信号模型 Eq. (1)–(2) 严格限定实数向量 x∈R^B 且已知正号幅度 θ>0；相干脉冲雷达回波是携带未知随机初相的复数 IQ 序列，一旦目标回波反相或落入正交象限，单侧 Rao 统计量 -tᵀŝ_σ 会直接丢掉负半轴与正交分量能量（本期仿真 Tab 3 随机正负相测试即腰斩：23.9%→12.2%），必须重写为复数/双侧能量得分统计量才能进雷达链路。</li><li style="margin: 4px 0;">硬伤2（零实测雷达数据、真实扩展目标失守且“免重训复用”名不副实）：引言虽援引复合高斯雷达杂波，但全篇 4 组实景实验清一色是高光谱数据，且大幅领先的 Pavia U（90.4%）与 MUUFL（97.2%）均为理想单像元加性合成植入；面对真实多像元扩展目标 San Diego（三架飞机），仅挖空 1×1 中心的盲点编码器遭遇邻域目标泄漏与像元混合，PD@10⁻³=0.897 落后 3 个基线（仅平经典 Local ACE）且 pAUC=0.843 在全部 16 个非匕首检测器中排倒数第二；ABU-beach-4 全局 AUC=0.9332 也仅排 10/16。此外，缺少纯净无目标历史底图时，Section V-D 的 10% AMF 粗筛会把背景网络重新锁死在单一目标签名上，主打的“跨签名复用”大打折扣。</li><li style="margin: 4px 0;">硬伤3（逐场景重训开销远超实时算力预算 + 单全局 σ̂ 难兼顾大动态范围）：Table II 报告的 0.04 s 只是 Apple M4 Pro GPU 上已训好模型的单次推理耗时，掩盖了每个新场景都要跑至多 20,000 步 AdamW 重训以及在 16 级噪声网格运行 Algorithm 1 选参的巨大开销：海况和波位毫秒级切换的机载/舰载雷达 FPGA/DSP 实时板卡完全扛不住逐区重训。同时全图共用单一全局 σ̂ 导致近距强船只与远距弱小目标互相掣肘，且原论文实验 4 中极弱目标普遍高估幅度（全部 15 例超半倍频程高估均集中在最弱两档）。</li><li style="margin: 4px 0;">硬伤4（未解决无标签 CFAR 恒虚警门限校准，工程上缺临门一脚）：全篇全部 PD@10⁻³ 与 ROC 评测均在测试集已知真实背景 H0 上事后卡分位门限得到；Algorithm 1 的 κ_σ 来自经 10% AMF 截断过的留出集 H，原论文 Section V-F 与 Section VII 也明确承认其并非校准后的全局虚警门限。真实雷达无法预知纯背景掩码，缺少解析或可控的无标签 CFAR 门限标定机制，输出得分尚不能直接充当可用工程告警器。</li>
         </ul>
         <div class="m-audit-sub"><strong>仿真假设说明：</strong>本期 sim.py 全部曲线均由 PyTorch 实时训练与 NumPy 蒙特卡洛计算生成，Global/Local AMF 与 ACE 基线参数公平（无恶意劣化，7×7 Local AMF 在 B=8 下甚至全面高于本仿真 DARTS），但相比原论文 DARTS 与真实雷达工况存在三层关键简化：(1) 模型结构强先验简化：原论文采用可端到端训练的 25×25 四方向半平面盲点卷积网络 + Eq. (31) 通用标量势能残差 ∇_y ψ(y,c,σ)，以权重 w(σ)=1+σ² 在 σ∈[0.005,4] 上训练至多 20,000 步；而 sim.py 为实现 CPU 秒级复现，改用人工设计的 3×3/7×7 去中心统计矩（含贴合 Toeplitz 协方差的相邻通道 lag-1/lag-2 互相关）送入 MLP，并在 ConservativeScoreNet 条件分支中直接硬编码了显式条件高斯协方差头 Σ_sm(c,σ)=AAᵀ+diag(d)+σ²I 及解析加性平滑律，仅以均匀权重训 850 步，相当于把合成场景的“分块条件高斯”生成族结构预先写进了网络骨架；(2) 规模与选参行为差异：仿真仅取 B=8 通道、112×112 网格、48 分区，低维下 7×7 滑窗 40 样本满秩使 Local AMF 占优，同时轻量版 Algorithm 1 选参在 7 个幅度中有 6 个停留在 θ̂=0.85（θ=2.8 时 σ̂=0.35 明显偏保守），且 Plug-in GLRT 因大位移残差外推失真并沿用 Rao 选出的 σ̂（非原论文专选的 σ̂_G）而表现偏低；(3) 雷达物理简化：仿真仍为实数已知正号向量、理想分区复合高斯（无 K 分布极重尾海尖峰、无复数 IQ 相位、无多普勒频偏与通道幅相误差），且全部门限依赖仿真已知 H0 真值校准，一旦切入真实非平稳复数海杂波并启用无标签 CFAR，该方法收益将明显收窄。</div>
-        <div class="m-audit-sub"><strong>借鉴与规避建议：</strong>建议优先借鉴它【用背景平滑尺度 σ 向异方差 Rao 检验注入常数截距 δ_σ = κ_σ σ²，单次前向逼近 GLRT】与【背景得分建模解耦检测统计量】的清晰数学洞察，千万别照搬它【假定实数正幅度的单侧公式与仅挖空 1×1 中心的盲点结构】去硬接相干雷达复数/扩展目标，也别指望在实时雷达板卡上逐场景硬跑两万步训练或跳过无标签 CFAR 门限校准。</div>
+        <div class="m-audit-sub"><strong>可借鉴设计与规避事项：</strong>建议优先借鉴它【用背景平滑尺度 σ 向异方差 Rao 检验注入常数截距 δ_σ = κ_σ σ²，单次前向逼近 GLRT】与【背景得分建模解耦检测统计量】的清晰数学洞察，千万别照搬它【假定实数正幅度的单侧公式与仅挖空 1×1 中心的盲点结构】去硬接相干雷达复数/扩展目标，也别指望在实时雷达板卡上逐场景硬跑两万步训练或跳过无标签 CFAR 门限校准。</div>
       </div>
       
+      <div class="m-audit-box lang-en">
+        <span class="m-audit-badge">Solid Theory (Strong Assumptions, No Radar Data)</span>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">Origin: arXiv Preprint (20 pages, 7-page supplement, IEEE TSP template) · Hebrew Univ. Ami Wiesel Group · Not peer-reviewed · GitHub: shir-schneorson/DARTS</div>
+        <div style="font-weight: 700;">Technical Limitations &amp; Simulation Assumptions:</div>
+        <ul style="padding-left: 18px; margin: 6px 0 8px;">
+          <li style="margin: 4px 0;">Limitation 1 (Real one-sided positive amplitude assumption breaks under unknown radar phase): Signal model Eq. (1)-(2) assumes real $x \in \mathbb{R}^B$ and known positive $\theta > 0$. Coherent pulse radar returns are complex I/Q with random unknown phase; anti-phase or quadrature echoes lose energy under $-t^\top \hat{s}_\sigma$ (Tab 3 random-sign test halves $P_D$: $23.9\%\to 12.2\%$). Complex/two-sided energy statistics are mandatory for radar.</li><li style="margin: 4px 0;">Limitation 2 (Zero measured radar data, extended-target drop, and limited reuse without clean background): All 4 real scenes are hyperspectral, and the big leads on Pavia U (90.4%) and MUUFL (97.2%) use ideal single-pixel additive implants. On real multi-pixel airplanes in San Diego, the 1x1 blind-spot encoder leaks neighboring target energy: $P_D@10^{-3}=0.897$ trails 3 baselines (tying Local ACE) and pAUC=0.843 ranks 15/16 non-dagger detectors; ABU-beach-4 global AUC=0.9332 ranks 10/16. Without target-free historical background, Sec. V-D's 10% AMF pre-screen re-binds training to one target signature.</li><li style="margin: 4px 0;">Limitation 3 (Per-scene retraining cost and single global $\hat{\sigma}$): Table II's 0.04 s reflects single-pass inference on M4 Pro GPU, omitting up to 20,000 AdamW steps and 16-level Algorithm 1 tuning per new scene—untenable for millisecond-switching airborne/shipborne FPGA/DSP boards. A single global $\hat{\sigma}$ also forces trade-offs between strong near targets and weak distant targets (all 15 severe overestimates in Exp. 4 occur at the weakest levels).</li><li style="margin: 4px 0;">Limitation 4 (No label-free CFAR threshold calibration): All $P_D@10^{-3}$ and ROC results use post-hoc quantiles from known ground-truth $H_0$. Algorithm 1's $\kappa_\sigma$ uses the 10%-AMF-trimmed holdout $H$, which Sections V-F and VII admit is not a calibrated global false-alarm threshold.</li>
+        </ul>
+        <div class="m-audit-sub"><strong>Simulation Assumptions: </strong>All curves in sim.py come from live PyTorch training and NumPy Monte Carlo with fair Global/Local AMF and ACE baselines (7x7 Local AMF even beats this lightweight DARTS at $B=8$). Three key simplifications apply relative to DARTS and real radar: (1) Instead of the paper's 25x25 four-direction half-plane blind-spot CNN + Eq. (31) general scalar potential $\nabla_y \psi$ trained 20,000 steps with $w(\sigma)=1+\sigma^2$, sim.py feeds 3x3/7x7 centered moments (including Toeplitz-friendly lag-1/lag-2 cross-correlations) into an MLP with an explicit conditional Gaussian covariance head $\Sigma_{\mathrm{sm}}(c,\sigma)=AA^\top+\mathrm{diag}(d)+\sigma^2 I$ trained 850 steps; (2) smaller scale ($B=8$, 112x112, 48 regions) gives 40-sample 7x7 Local AMF full rank, lightweight Algorithm 1 stays at $\hat{\theta}=0.85$ on 6/7 amplitudes, and Plug-in GLRT reuses Rao's $\hat{\sigma}$ rather than $\hat{\sigma}_G$; (3) real-valued known-sign Gaussian-textured proxy lacks K-distribution spikes, complex I/Q, Doppler shift, and label-free CFAR calibration.</div>
+        <div class="m-audit-sub"><strong>Transferable Design &amp; Pitfalls: </strong>Worth adopting: injecting intercept $\delta_\sigma = \kappa_\sigma \sigma^2$ via background smoothing $\sigma$ into heteroscedastic Rao tests to approximate GLRT in one pass, and decoupling background score estimation from test statistics. Skip: real one-sided positive formulas and 1x1 blind-spot holes for coherent/extended radar targets, plus per-scene 20k-step retraining without label-free CFAR calibration.</div>
+      </div>
+      
+      
 
-      <div class="box-green">
-        <p style="margin: 4px 0 8px;"><strong>直接关联场景：</strong>与你的核心主攻方向（非均匀重尾海/地杂波下的微弱目标检测、统计检测器 GLRT/AMF 与深度学习的模型数据双驱动融合）高度同源。论文把“复合高斯杂波（参考文献 [8] Conte-Lops-Ricci）”和“协方差对角加载（参考文献 [43] Carlson）”无缝翻译进了扩散得分匹配框架，甚至直接引用了 Ami Wiesel 组另一篇已入库论文（2409.10896 协方差归一化 SNR 理论），堪称模型-数据双驱动检测的范式级参考。</p>
+      
+      <div class="box-green lang-zh">
+        <p style="margin: 4px 0 8px;"><strong>适用场景：</strong>与非均匀重尾海/地杂波下的微弱目标检测、统计检测器 GLRT/AMF 及深度学习的模型数据双驱动融合高度同源。论文把“复合高斯杂波（参考文献 [8] Conte-Lops-Ricci）”和“协方差对角加载（参考文献 [43] Carlson）”无缝翻译进了扩散得分匹配框架，甚至直接引用了 Ami Wiesel 组另一篇已入库论文（2409.10896 协方差归一化 SNR 理论），堪称模型-数据双驱动检测的范式级参考。</p>
         <p style="margin: 6px 0 4px;"><strong>模块迁移思路：</strong></p>
         <ul style="padding-left: 20px; margin: 4px 0 8px;">
           <li style="margin: 4px 0;">复数基带与未知相位改造（雷达必做补课）：把实数单侧检验 $U = -t^\top s$ 改造成面向相干雷达复数多普勒/阵列向量 $x \in \mathbb{C}^B$ 的复数双侧/模值平滑得分检验 $\|t^H \hat{s}_\sigma(x \mid c)\|^2$（将复数拆成 $2B$ 实向量训练圆对称复数得分网络，或直接对双通道正交签名 $[t_R, t_I]$ 求二维能量统计量），彻底解决本仿真 Tab 3 中“未知正负相位腰斩”的问题。</li><li style="margin: 4px 0;">保护环盲点架构（应对距离扩展目标）：参考传统 CA/OS-CFAR 的保护单元（Guard Cells）思想，把 DARTS 仅挖空 $1\times 1$ 中心的盲点掩码扩大为 $3\times 3$ 或 $5\times 3$（距离-多普勒）保护洞，既保留全局杂波字典共享优势，又彻底堵住扩展目标邻域泄漏。</li><li style="margin: 4px 0;">多尺度 $\sigma$ 融合或局部纹理门限归一化：面对海面同一帧里“远距弱小目标 + 近距强船只”共存场景，用 3 个对数间隔的固定 $\sigma$ 并行输出多尺度平滑 Rao 得分再做局部归一化融合（或结合背景留出集 $H$ 尾部极值分布 EVT 拟合无标签 CFAR 门限）。</li>
         </ul>
         <p style="margin: 6px 0;"><strong>对比基线与陷阱：</strong>第一大坑是直接拿单侧实数 DARTS 跑相干雷达回波：只要目标初相未知，单侧检验必然漏掉一半相位象限；第二大坑是离线训练开销与实时性错配：虽然单图推理很快（M4 Pro GPU 0.04 s），但每换一个新雷达工况/海况要跑上万步 AdamW 重训，实船/机载实时系统只能“离线按多海况预训练条件上下文模型 + 在线零训练推理”；第三大坑是不要盲目把单图 ROC 指标当成已解决 CFAR 恒虚警，真实系统必须单独设计门限标定模块。</p>
-        <p style="margin: 6px 0 0;"><strong>最小验证实验：</strong>基于今天这份 `sim.py` 的骨架，1 小时内即可做两个直奔你雷达课题的最小验证：(1) 将 `ClutterSceneModel` 的 8 维实向量改为 $N=8$ 脉冲复数相干多普勒向量 $x = \sqrt{\tau_r} c + \alpha e^{j\phi} p(f_d)$（随机相位 $\phi \sim U[0,2\pi)$，K 分布重尾海杂波），把 `DARTS` 改为 2 维正交投影能量 $|t^H \hat{s}_\sigma(x \mid c)|^2$，验证未知相位下能否反超 7×7 复数 Local ACE；(2) 把 `extract_blindspot_context` 的 $1\times 1$ 挖空改成 $3\times 3$ 保护环挖空，立刻复测 Tab 3 的 3×3 扩展目标掉点能否彻底消失。</p>
+        <p style="margin: 6px 0 0;"><strong>最小验证实验：</strong>基于今天这份 `sim.py` 的骨架，1 小时内即可完成两个面向雷达场景的最小验证：(1) 将 `ClutterSceneModel` 的 8 维实向量改为 $N=8$ 脉冲复数相干多普勒向量 $x = \sqrt{\tau_r} c + \alpha e^{j\phi} p(f_d)$（随机相位 $\phi \sim U[0,2\pi)$，K 分布重尾海杂波），把 `DARTS` 改为 2 维正交投影能量 $|t^H \hat{s}_\sigma(x \mid c)|^2$，验证未知相位下能否反超 7×7 复数 Local ACE；(2) 把 `extract_blindspot_context` 的 $1\times 1$ 挖空改成 $3\times 3$ 保护环挖空，立刻复测 Tab 3 的 3×3 扩展目标掉点能否彻底消失。</p>
       </div>
+      
+      <div class="box-green lang-en">
+        <p style="margin: 4px 0 8px;"><strong>Applicable Scenarios: </strong>Directly aligned with weak-target detection under heterogeneous heavy-tailed sea/ground clutter and hybrid model-data fusion combining GLRT/AMF with deep learning. The paper translates compound-Gaussian clutter and diagonal loading seamlessly into denoising score matching, providing a strong conceptual template alongside prior covariance-normalized SNR work.</p>
+        <p style="margin: 6px 0 4px;"><strong>Transfer Ideas:</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          <li style="margin: 4px 0;">Complex baseband & unknown-phase extension: replace one-sided real $-t^\top s$ with complex two-sided/energy score $|t^H \hat{s}_\sigma(x \mid c)|^2$ over $2B$ real I/Q components to eliminate Tab 3 sign-flip collapse.</li><li style="margin: 4px 0;">Guard-cell blind-spot masking: expand the 1x1 blind-spot hole into a 3x3 or 5x3 (range-Doppler) guard ring mirroring CA/OS-CFAR to block extended-target neighbor leakage.</li><li style="margin: 4px 0;">Multi-scale $\sigma$ fusion & EVT thresholding: run 3 log-spaced $\sigma$ heads in parallel for mixed weak/strong scenes, pairing holdout tails with extreme value theory (EVT) toward label-free CFAR.</li>
+        </ul>
+        <p style="margin: 6px 0;"><strong>Baselines &amp; Pitfalls: </strong>(1) Direct one-sided real DARTS loses half of phase space on coherent radar; (2) per-scene retraining takes thousands of AdamW steps despite 0.04 s GPU inference, requiring offline multi-sea-state pretraining for real-time operation; (3) ROC curves alone do not solve CFAR threshold calibration.</p>
+        <p style="margin: 6px 0 0;"><strong>Minimal Verification Experiment: </strong>Building on sim.py, run two 1-hour radar validations: (1) upgrade ClutterSceneModel to $N=8$ complex coherent Doppler vectors with random phase $\phi\sim U[0,2\pi)$ and K-distribution clutter, testing $|t^H \hat{s}_\sigma(x \mid c)|^2$ vs 7x7 complex Local ACE; (2) expand extract_blindspot_context from 1x1 to a 3x3 guard hole and re-measure Tab 3's extended-target drop.</p>
+      </div>
+      
     </section>
 
     <details class="fold-card">
-      <summary>05 展开查看：英文原文与中英对照翻译</summary>
-      <div style="margin-top: 10px;">
+      <summary><span class="lang-en">05 Expand: Original Abstract &amp; Excerpts</span><span class="lang-zh">05 展开查看：英文原文与中英对照翻译</span></summary>
+      <div class="lang-zh" style="margin-top: 10px;">
         <p style="margin: 6px 0;"><strong>中文参考译文：</strong>一般非高斯背景分布下的目标检测既需要高表达能力的统计模型，也需要匹配目标强弱区间的检测规则。将背景建模独立于检测规则进行学习，能够使同一套背景模型复用于不同目标特征签名与统计检验。基于扩散的得分模型为这种解耦提供了理想框架：去噪得分匹配（DSM）能够灵活估计任意背景分布的得分函数并嵌入经典检测器。本文聚焦面向加性目标、直接依赖背景得分的单侧 Rao 检验，并以沿目标方向的得分估计误差界定了其局部检测遗憾；同时在同一背景模型上构造了基于得分积分的广义似然比检验（GLRT），从而将背景估计误差与检测规则本身的影响分离开来。尽管精确 Rao 检验具备局部最优性，其在较大目标幅度下仍可能出现检测率下滑。本文剖析了空间上下文混叠作为该现象的成因，并展示了利用邻域观测条件化如何缓解这一退化。进一步地，本文证明平滑噪声尺度除正则化得分估计外，还能够将 Rao 检验调谐至特定目标幅度，并在一类条件高斯背景下于该幅度达到最强大检验；据此提出了一套检测前的无标签尺度选择规则。由此构建的高光谱背景模型 DARTS 通过带盲点卷积编码器的去噪得分匹配估计条件得分。在所选平滑尺度下，其 Rao 检验在弱目标上整体优于自身 GLRT 且计算开销显著更低，并在四个真实或植入目标场景中的三个取得最高检测概率，在第四个场景中保持强竞争力。</p>
         <div class="en-quote"><strong>English Abstract:</strong><br />Target detection under general background distributions requires expressive statistical models and detection rules suited to the target regime of interest. Learning a background model independently of the detection rule enables its reuse across target signatures and statistical tests. Diffusion-based score models provide an appealing framework for this separation: denoising score matching flexibly estimates the scores of general background distributions for use in classical detectors. We focus on the one-sided Rao test for additive targets, which depends directly on the score, and bound its local detection regret in terms of directional score error. A score-integrated generalized likelihood ratio test (GLRT) on the same background model separates the effects of background estimation from those of the detection rule. Despite its local optimality, the exact Rao test can lose power at larger amplitudes. We investigate spatial context mixing as a mechanism underlying this behavior and demonstrate how conditioning on neighboring observations can mitigate it. We further show that the smoothing level, beyond regularizing score estimation, tunes the test to a target amplitude, at which it becomes most powerful for a class of conditionally Gaussian backgrounds, and propose a tuning rule applied prior to detection. The resulting hyperspectral background model, DARTS, estimates conditional scores through denoising score matching with a blind-spot convolutional encoder. At the selected level, its Rao test generally outperforms its GLRT for weaker targets at substantially lower evaluation cost and attains the highest detection probability on three of four scenes with real or implanted targets, while remaining competitive on the fourth.</div>
         
@@ -533,64 +800,99 @@
            · <a href="https://arxiv.org/pdf/2612.37353.pdf" target="_blank" rel="noopener">PDF</a>
         </p>
       </div>
+      <div class="lang-en" style="margin-top: 10px;">
+        <div class="en-quote"><strong>English Abstract:</strong><br />Target detection under general background distributions requires expressive statistical models and detection rules suited to the target regime of interest. Learning a background model independently of the detection rule enables its reuse across target signatures and statistical tests. Diffusion-based score models provide an appealing framework for this separation: denoising score matching flexibly estimates the scores of general background distributions for use in classical detectors. We focus on the one-sided Rao test for additive targets, which depends directly on the score, and bound its local detection regret in terms of directional score error. A score-integrated generalized likelihood ratio test (GLRT) on the same background model separates the effects of background estimation from those of the detection rule. Despite its local optimality, the exact Rao test can lose power at larger amplitudes. We investigate spatial context mixing as a mechanism underlying this behavior and demonstrate how conditioning on neighboring observations can mitigate it. We further show that the smoothing level, beyond regularizing score estimation, tunes the test to a target amplitude, at which it becomes most powerful for a class of conditionally Gaussian backgrounds, and propose a tuning rule applied prior to detection. The resulting hyperspectral background model, DARTS, estimates conditional scores through denoising score matching with a blind-spot convolutional encoder. At the selected level, its Rao test generally outperforms its GLRT for weaker targets at substantially lower evaluation cost and attains the highest detection probability on three of four scenes with real or implanted targets, while remaining competitive on the fourth.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>Excerpt 1 (Section IV-B / Score Error & Weak-Target Regret)</strong>
+          <div class="en-quote">Lemma 1 connects weak-target detection directly to directional score estimation error. This is distinct from the standard practice in statistical signal processing where we typically maximize log likelihoods and try to control the density estimation error via Kullback–Leibler (KL) divergence. KL does not generally control errors in the density’s derivatives. Thus, score matching is particularly well aligned with the local detection objective.</div>
+          <div style="font-size: 13px; color: var(--muted);">Terms: Directional score estimation error: projection of score error along the target signature vector. | Local detection objective: maximizing detection-probability slope at $\theta \to 0$.</div>
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>Excerpt 2 (Section IV-E / Smoothing Supplies the Missing MP Intercept)</strong>
+          <div class="en-quote">Smoothing thus supplies the constant θ/2 that the Rao test omits: the smoothed Rao test is most powerful for θ = 2κ_σ σ^2, whereas the Rao test, unless λ is constant, is most powerful at no positive amplitude.</div>
+          <div style="font-size: 13px; color: var(--muted);">Terms: Most powerful (MP) test: Neyman-Pearson upper bound on detection probability for a fixed false-alarm rate and amplitude. | Smoothing level $\sigma$: Gaussian convolution std added to the background model while leaving test observations clean.</div>
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>Excerpt 3 (Section VII / Candid Limitations)</strong>
+          <div class="en-quote">The method uses one noise level per scene and isotropic noise in the whitened coordinates, and both are compromises. When target amplitudes vary within a scene, no single level is matched to all of them, which motivates a level chosen per pixel from its context, or a statistic that combines evidence across levels. ... For these statistics, as for the present one, setting a label-free threshold at a prescribed false-alarm probability is the essential difficulty.</div>
+          <div style="font-size: 13px; color: var(--muted);">Terms: Isotropic noise: spherical $\sigma^2 I$ covariance causing mismatch term $A_\sigma$ when signature misaligns with Fisher geometry ($\omega<1$). | Label-free threshold calibration: core unsolved problem of setting an absolute CFAR cutoff without ground-truth $H_0$.</div>
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://arxiv.org/abs/2612.37353" target="_blank" rel="noopener">Open Source</a>
+           · <a href="https://arxiv.org/pdf/2612.37353.pdf" target="_blank" rel="noopener">PDF</a>
+        </p>
+      </div>
     </details>
     
 
     <section class="card" id="sec-quick">
-      <h2>前沿速览（3 篇）</h2>
+      <h2><span class="lang-en">Quick Reads (3)</span><span class="lang-zh">前沿速览（3 篇）</span></h2>
       
       
       <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
         <div class="badges" style="margin-bottom: 4px;">
-          <span class="badge">多基地雷达检测与参数估计</span>
+          <span class="badge"><span class="lang-en">Multistatic Radar Detection & Localization</span><span class="lang-zh">多基地雷达检测与参数估计</span></span>
           <span class="badge badge-gray">arXiv Preprint (25 pages, Submitted to IEEE)</span>
-          <span class="badge badge-gray">相关 5/5</span>
+          <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>5/5</span>
         </div>
-        <div style="font-weight: 700; margin-bottom: 4px;">可扩展无蜂窝大规模 MIMO-OFDM 通感一体化中的运动目标联合检测与定位</div>
-        <p style="margin: 4px 0; font-size: 14.5px;">Stefano Buzzi 团队 25 页长文针对残余杂波下的无蜂窝大规模 MIMO-OFDM 分布式多基地感知，推导了最大后验比检验（MAPRT）、广义似然比检验（GLRT）及条件克拉美罗下界（CRLB），并用粒子群优化（PSO）接准牛顿 BFGS 精修求解 6 维三维位置与速度联合搜索。仿真显示在保留约 93% 通信谱效率的同时，水平定位/测速根 CRLB 中位数分别低于 5 cm 与 2.5 cm/s（垂直误差大 5~6 倍受 AP 高度跨度制约，缺杂波先验会使下界翻倍），1% 虚警下弱目标检测率由仅测质心的 0.44 提升至 0.74。</p>
-        <div style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>非常扎实的分布式多基地杂波下联合检测定位推导，可直接对照单站距离-多普勒检测理解分布式空间分集对微弱运动目标检测率与 3D 速度估计的增益边界。</div>
-        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.41337" target="_blank" rel="noopener">原文 (2612.41337)</a></div>
+        <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">Joint Detection and Localization of Moving Targets in Scalable Cell-Free Massive MIMO-OFDM ISAC</div>
+        <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">可扩展无蜂窝大规模 MIMO-OFDM 通感一体化中的运动目标联合检测与定位</div>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">25-page paper by Stefano Buzzi's group deriving MAPRT, GLRT, and conditional CRLBs for cell-free massive MIMO-OFDM multistatic sensing under residual clutter, solved via PSO followed by quasi-Newton BFGS over 6D position/velocity. Preserving ~93% communication spectral efficiency, median horizontal position/velocity root CRLBs fall below 5 cm and 2.5 cm/s, lifting weak-target $P_d$ at 1% PFA from 0.44 to 0.74.</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">Stefano Buzzi 团队 25 页长文针对残余杂波下的无蜂窝大规模 MIMO-OFDM 分布式多基地感知，推导了最大后验比检验（MAPRT）、广义似然比检验（GLRT）及条件克拉美罗下界（CRLB），并用粒子群优化（PSO）接准牛顿 BFGS 精修求解 6 维三维位置与速度联合搜索。仿真显示在保留约 93% 通信谱效率的同时，水平定位/测速根 CRLB 中位数分别低于 5 cm 与 2.5 cm/s（垂直误差大 5~6 倍受 AP 高度跨度制约，缺杂波先验会使下界翻倍），1% 虚警下弱目标检测率由仅测质心的 0.44 提升至 0.74。</p>
+        <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Solid derivation of multistatic joint detection and localization under clutter, clarifying spatial-diversity gains on weak movers vs monostatic RD processing.</div>
+        <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>非常扎实的分布式多基地杂波下联合检测定位推导，可直接对照单站距离-多普勒检测理解分布式空间分集对微弱运动目标检测率与 3D 速度估计的增益边界。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.41337" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (2612.41337)</a></div>
       </div>
       
       <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
         <div class="badges" style="margin-bottom: 4px;">
-          <span class="badge">恒虚警（CFAR）跨域拓展</span>
+          <span class="badge"><span class="lang-en">Cross-Domain CFAR Adaptation</span><span class="lang-zh">恒虚警（CFAR）跨域拓展</span></span>
           <span class="badge badge-gray">arXiv Preprint (14 pages)</span>
-          <span class="badge badge-gray">相关 4/5</span>
+          <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>4/5</span>
         </div>
-        <div style="font-weight: 700; margin-bottom: 4px;">Event-CFAR：基于恒虚警检测原理的背景自适应事件流去噪</div>
-        <p style="margin: 4px 0; font-size: 14.5px;">把雷达经典的恒虚警（CFAR）思想系统迁移到事件相机背景活动（BA）噪声滤除中：先构造极性感知的双向时空邻域计数统计量 P-count，再在每个时间块内分别估计正、负极性背景噪声状态并自适应生成整数检测门限，解决噪声强度随时间漂移和正负极性失衡导致的固定门限失效；同时构建了可控评测集 BA-Shift。单一参数配置即可在均匀、时变噪声及极性偏移下保持去噪与目标事件留存平衡。</p>
-        <div style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>展示了经典 CFAR 统计建模跳出传统幅度检波后，如何在异步稀疏脉冲流上构造离散计数统计量与分极性自适应门限，对脉冲噪声/稀疏雷达点云前级滤波很有启发。</div>
-        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.36695" target="_blank" rel="noopener">原文 (2612.36695)</a></div>
+        <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">Event-CFAR: Background-Adaptive Event Denoising via Constant False Alarm Rate Detection</div>
+        <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">Event-CFAR：基于恒虚警检测原理的背景自适应事件流去噪</div>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">Adapts radar CFAR to event-camera background-activity (BA) denoising using polarity-aware bidirectional spatio-temporal count statistics (P-count) and per-block adaptive integer thresholds per polarity, alongside the BA-Shift benchmark. A single setting stays robust across uniform, drifting, and imbalanced noise.</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">把雷达经典的恒虚警（CFAR）思想系统迁移到事件相机背景活动（BA）噪声滤除中：先构造极性感知的双向时空邻域计数统计量 P-count，再在每个时间块内分别估计正、负极性背景噪声状态并自适应生成整数检测门限，解决噪声强度随时间漂移和正负极性失衡导致的固定门限失效；同时构建了可控评测集 BA-Shift。单一参数配置即可在均匀、时变噪声及极性偏移下保持去噪与目标事件留存平衡。</p>
+        <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Illustrates extending CFAR from continuous amplitude envelopes to sparse asynchronous pulse streams via discrete count statistics and polarity-split adaptive gates.</div>
+        <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>展示了经典 CFAR 统计建模跳出传统幅度检波后，如何在异步稀疏脉冲流上构造离散计数统计量与分极性自适应门限，对脉冲噪声/稀疏雷达点云前级滤波很有启发。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.36695" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (2612.36695)</a></div>
       </div>
       
       <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
         <div class="badges" style="margin-bottom: 4px;">
-          <span class="badge">多基地距离-多普勒跟踪与波形优化</span>
+          <span class="badge"><span class="lang-en">Multistatic RD Tracking & Waveform Shaping</span><span class="lang-zh">多基地距离-多普勒跟踪与波形优化</span></span>
           <span class="badge badge-gray">arXiv Preprint (eess.SP)</span>
-          <span class="badge badge-gray">相关 4/5</span>
+          <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>4/5</span>
         </div>
-        <div style="font-weight: 700; margin-bottom: 4px;">面向协作多小区感知辅助通信的概率星座整形与单双基地距离-多普勒联合跟踪</div>
-        <p style="margin: 4px 0; font-size: 14.5px;">Christos Masouros 团队提出双基站利用通信数据载荷联合处理单基地与双基地距离-多普勒（RD）观测量来跟踪运动车辆位置与速度，降低对高分辨测角的依赖；并解析建立了星座符号概率分布的“逆二阶矩”与跟踪预测误差之间的闭式联系，推导出最小化局部预测误差的闭式概率星座整形（PCS）方案与互信息权衡机制。对比单基站基线取得更低波束预测 RMSE 与更短实测处理耗时。</p>
-        <div style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>把单/双基地 RD 联合几何定位与发射波形的符号统计矩显式挂钩，对理解“波形统计特性如何反向影响雷达跟踪协方差”是一篇短小精悍的理论参考。</div>
-        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.23983" target="_blank" rel="noopener">原文 (2612.23983)</a></div>
+        <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">Probabilistic Constellation Shaping for Cooperative Multi-Cell Sensing-Assisted Communications</div>
+        <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">面向协作多小区感知辅助通信的概率星座整形与单双基地距离-多普勒联合跟踪</div>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">Christos Masouros's group fuses monostatic and bistatic RD measurements for joint vehicle tracking, analytically tying the inverse second moment of constellation symbols to tracking prediction error and deriving closed-form probabilistic constellation shaping (PCS) that lowers beam-prediction RMSE and runtime.</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">Christos Masouros 团队提出双基站利用通信数据载荷联合处理单基地与双基地距离-多普勒（RD）观测量来跟踪运动车辆位置与速度，降低对高分辨测角的依赖；并解析建立了星座符号概率分布的“逆二阶矩”与跟踪预测误差之间的闭式联系，推导出最小化局部预测误差的闭式概率星座整形（PCS）方案与互信息权衡机制。对比单基站基线取得更低波束预测 RMSE 与更短实测处理耗时。</p>
+        <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Explicitly links mono/bistatic RD geometry with transmit-symbol statistical moments—a concise reference on how waveform shaping shapes tracking covariance.</div>
+        <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>把单/双基地 RD 联合几何定位与发射波形的符号统计矩显式挂钩，对理解“波形统计特性如何反向影响雷达跟踪协方差”是一篇短小精悍的理论参考。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.23983" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (2612.23983)</a></div>
       </div>
       
       
 
       <label class="check-row">
         <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
-        <span>在当前浏览器本地标记本期已读（仅保存在本机，不上传服务器）</span>
+        <span><span class="lang-en">Mark as read locally in this browser (never uploaded)</span><span class="lang-zh">在当前浏览器本地标记本期已读（仅保存在本机，不上传服务器）</span></span>
       </label>
     </section>
   </main>
 
   <nav class="bottom-nav">
-    <a href="#sec-focus">摘要</a>
-    <a href="#sec-visual">仿真</a>
-    <a href="#sec-mechanics">原理</a>
-    <a href="#sec-audit">评估</a>
-    <a href="#sec-quick">速览</a>
+    <a href="#sec-focus"><span class="lang-en">Summary</span><span class="lang-zh">摘要</span></a>
+    <a href="#sec-visual"><span class="lang-en">Sim</span><span class="lang-zh">仿真</span></a>
+    <a href="#sec-mechanics"><span class="lang-en">Theory</span><span class="lang-zh">原理</span></a>
+    <a href="#sec-audit"><span class="lang-en">Audit</span><span class="lang-zh">评估</span></a>
+    <a href="#sec-quick"><span class="lang-en">Quick</span><span class="lang-zh">速览</span></a>
   </nav>
 
   <script src="../assets/katex/katex.min.js"></script>
@@ -625,8 +927,9 @@
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -635,17 +938,21 @@
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
-    function syncDemoThemes(theme) {
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function syncDemoState(theme, lang) {
       document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
         try {
           if (frame.contentWindow) {
-            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+            if (theme) frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+            if (lang) frame.contentWindow.postMessage({ type: 'radarkernel-lang', lang: lang }, '*');
           }
         } catch (e) {}
       });
@@ -664,19 +971,19 @@
     });
     document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
       frame.addEventListener('load', function () {
-        var cur = document.documentElement.getAttribute('data-theme') || 'light';
-        syncDemoThemes(cur);
+        syncDemoState(document.documentElement.getAttribute('data-theme') || 'light', getLang());
       });
     });
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        btn.textContent = theme === 'dark' ? '日间' : '夜间';
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
-      syncDemoThemes(theme);
+      syncDemoState(theme, getLang());
     }
     function toggleTheme() {
       var root = document.documentElement;
@@ -689,8 +996,25 @@
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
     window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
   <script>
     window.addEventListener('scroll', () => {

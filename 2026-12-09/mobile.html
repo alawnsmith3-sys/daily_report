@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>雷达日报 2026-12-09｜手机竖屏版</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>RadarKernel | 2026-12-09 Mobile Simulation Lab</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
   <script>
@@ -13,429 +13,166 @@
         saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
       } catch (e) {}
       var theme = (saved === 'dark' || saved === 'light') ? saved : (
-        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
-         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
     })();
   </script>
   <link rel="stylesheet" href="../assets/katex/katex.min.css" />
   <style>
     :root {
-      --bg: #f4f6fb;
+      --bg: #f8fafc;
       --card: #ffffff;
       --soft: #f1f5f9;
-      --text: #111827;
-      --muted: #4b5563;
-      --border: #e5e7eb;
-      --accent: #2563eb;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
       --accent-soft: #eff6ff;
-      --warm-soft: #fff7ed;
-      --warm: #c2410c;
-      --warm-border: #fed7aa;
-      --green-soft: #f0fdf4;
+      --warm: #b45309;
+      --warm-soft: #fffbeb;
       --green: #15803d;
-      --header-bg: linear-gradient(135deg, #1d4ed8, #2563eb);
-      --nav-bg: rgba(255, 255, 255, 0.96);
+      --green-soft: #f0fdf4;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
     }
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg: #0c111b;
-      --card: #131a27;
-      --soft: #1b2436;
-      --text: #d8e1ee;
-      --muted: #8c9bb3;
-      --border: #243147;
-      --accent: #6ea8fe;
-      --accent-soft: #16243d;
-      --warm-soft: #2a1d14;
-      --warm: #f09c5a;
-      --warm-border: #5a3822;
-      --green-soft: #12281e;
-      --green: #58c987;
-      --header-bg: linear-gradient(135deg, #111c33, #172747);
-      --nav-bg: rgba(19, 26, 39, 0.94);
+      --bg: #080d17;
+      --card: #111827;
+      --soft: #1a2436;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #243249;
+      --accent: #60a5fa;
+      --accent-soft: #16243f;
+      --warm: #fbbf24;
+      --warm-soft: #261e10;
+      --green: #4ade80;
+      --green-soft: #11261c;
+      --red: #f87171;
+      --red-soft: #2a1518;
     }
     * { box-sizing: border-box; }
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      overflow-x: hidden;
+      padding-bottom: 72px;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      font-size: 17px;
-      line-height: 1.75;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.72;
     }
-    a { color: var(--accent); }
-    .progress-wrap {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 3px;
-      background: transparent;
-      z-index: 60;
-    }
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.1s ease-out;
-    }
+    a { color: var(--accent); text-decoration: none; }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; background: transparent; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); }
     .header {
-      background: var(--header-bg);
+      background: linear-gradient(135deg, #0b132b, #1d4ed8);
       color: #ffffff;
-      padding: 18px 16px 20px;
-      border-bottom: 1px solid var(--border);
+      padding: 16px 16px 18px;
     }
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      opacity: 0.92;
-      margin-bottom: 8px;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .header-top a,
-    .header-top .theme-btn {
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; margin-bottom: 8px; }
+    .header-top a, .theme-btn {
       color: #ffffff;
-      background: rgba(255, 255, 255, 0.18);
-      padding: 4px 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       border-radius: 999px;
-      text-decoration: none;
-      font-size: 12.5px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
-      font-family: inherit;
-      line-height: 1.4;
-      white-space: nowrap;
     }
-    .header h1 {
-      margin: 0 0 6px;
-      font-size: 20px;
-      line-height: 1.4;
-    }
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 14px 12px 92px;
-    }
+    .header h1 { margin: 0; font-size: 19px; line-height: 1.4; }
+    .container { padding: 14px 12px; max-width: 720px; margin: 0 auto; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 16px;
+      border-radius: 14px;
+      padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .card h2 { margin: 0 0 10px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .layer-num {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--soft);
+      color: var(--accent);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .badge {
-      font-size: 12.5px;
-      padding: 2px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .badge-gray {
-      background: var(--soft);
-      color: var(--muted);
-      font-weight: 500;
-    }
-    h2 {
-      font-size: 18px;
-      margin: 0 0 10px;
-      color: var(--text);
-    }
-    .box-blue {
-      background: var(--accent-soft);
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 15.5px;
-    }
-    .box-warm {
-      background: var(--warm-soft);
-      border-left: 4px solid var(--warm);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 15.5px;
-    }
-    .box-green {
-      background: var(--green-soft);
-      border-left: 4px solid var(--green);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 15.5px;
-    }
-    .fig-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      background: var(--card);
-      margin: 12px 0;
-    }
-    [data-theme="dark"] .fig-card { background: var(--soft); }
-    .fig-card img { width: 100%; height: auto; border-radius: 8px; display: block; }
-    [data-theme="dark"] .fig-card img { filter: invert(0.88) hue-rotate(180deg) brightness(0.95); }
-    .fig-cap { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
-    .mermaid-scroll {
-      overflow-x: auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin: 10px 0;
-    }
-    [data-theme="dark"] .mermaid-scroll { background: var(--soft); }
-    .math-scroll {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
-      padding: 14px 12px;
-      margin: 10px 0 6px;
-      font-size: 1.08em;
-      line-height: 1.85;
-    }
-    .math-scroll .katex-display { margin: 0.15em 0; }
-    .scroll-hint {
-      display: none;
-      text-align: center;
-      font-size: 12px;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-    .formula-item {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 12px;
-    }
-    .formula-meaning {
-      background: var(--accent-soft);
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 15px;
-      margin: 8px 0;
-      line-height: 1.65;
-    }
-    .sym-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      margin-top: 8px;
-    }
-    .sym-badge {
-      display: inline-block;
-      background: var(--accent-soft);
-      border-radius: 6px;
       padding: 2px 9px;
-      font-size: 1.04em;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    .sym-desc { font-size: 15px; color: var(--text); line-height: 1.6; }
-    .m-step-card {
-      background: var(--card);
-      border: 1px solid var(--warm-border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin: 8px 0;
-      font-size: 15.5px;
-      line-height: 1.75;
-    }
-    .m-step-tag {
-      display: inline-block;
-      background: var(--warm);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 1px 8px;
       border-radius: 999px;
-      margin-right: 6px;
-    }
-    details.fold-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--card);
-      margin-bottom: 14px;
-      overflow: hidden;
-    }
-    details.fold-card summary {
-      padding: 15px 16px;
-      font-weight: 700;
-      font-size: 16.5px;
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--card);
-      color: var(--text);
-    }
-    details.fold-card summary::after {
-      content: "展开 ▾";
-      font-size: 13px;
-      color: var(--accent);
+      font-size: 12px;
       font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
     }
-    details.fold-card[open] summary::after {
-      content: "收起 ▴";
-    }
-    .fold-body {
-      padding: 4px 16px 16px;
-      border-top: 1px solid var(--border);
-      font-size: 15.5px;
-    }
-    .en-quote {
+    .badge-gray { background: var(--soft); color: var(--muted); }
+    .box-blue { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 15px; }
+    .box-warm { background: var(--warm-soft); border-left: 3px solid var(--warm); border-radius: 8px; padding: 12px; font-size: 15px; }
+    .box-green { background: var(--green-soft); border-left: 3px solid var(--green); border-radius: 8px; padding: 12px; font-size: 15px; }
+    .m-takeaway-item {
       background: var(--soft);
-      padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin: 7px 0;
       font-size: 14.5px;
-      color: var(--muted);
-      margin: 8px 0;
     }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      background: var(--soft);
-      border-radius: 10px;
-      font-size: 15px;
-      margin-top: 10px;
-    }
+    .m-takeaway-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+    .m-demo-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--soft); margin-bottom: 12px; }
+    .m-demo-btn { display: inline-block; margin: 10px 0 8px; padding: 7px 14px; border-radius: 8px; background: var(--accent); color: #ffffff; font-size: 13.5px; font-weight: 600; }
+    iframe.demo-frame { width: 100%; border: 1px solid var(--border); border-radius: 9px; background: #ffffff; }
+    .fig-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 12px; }
+    .fig-card img { width: 100%; height: auto; border-radius: 6px; }
+    .fig-cap { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+    .sim-badge { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 5px; }
+    .m-glossary-card { background: var(--soft); border-radius: 9px; padding: 9px 11px; margin: 7px 0; font-size: 14px; }
+    .m-glossary-cue { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .m-vc-card { border: 1px solid var(--border); border-radius: 10px; padding: 11px; margin: 10px 0; }
+    .m-vc-bad { background: var(--warm-soft); border-radius: 7px; padding: 7px 9px; margin: 5px 0; font-size: 14px; }
+    .m-vc-good { background: var(--green-soft); border-radius: 7px; padding: 7px 9px; margin: 5px 0; font-size: 14px; }
+    .m-vc-gain { background: var(--accent-soft); border-radius: 7px; padding: 7px 9px; font-size: 14px; }
+    .m-step-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: 14.5px; }
+    .m-step-tag { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 6px; }
+    .mermaid-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--soft); margin-top: 10px; }
+    .formula-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 10px 0; }
+    .formula-meaning { font-size: 14px; color: var(--muted); margin: 4px 0 8px; }
+    .math-scroll { overflow-x: auto; padding: 4px 0; }
+    .scroll-hint { display: none; font-size: 12px; color: var(--muted); text-align: center; }
+    .sym-item { display: flex; gap: 8px; border-top: 1px solid var(--border); padding: 6px 0; font-size: 13.5px; }
+    .sym-badge { font-weight: 700; min-width: 68px; }
+    .m-audit-box { border: 1px solid var(--red); background: var(--red-soft); border-radius: 12px; padding: 13px; margin-bottom: 12px; font-size: 14.5px; }
+    .m-audit-badge { display: inline-block; background: var(--red); color: #ffffff; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin-bottom: 6px; }
+    .m-audit-sub { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-top: 8px; font-size: 14px; }
+    details.fold-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    details.fold-card summary { font-weight: 700; cursor: pointer; font-size: 15px; }
+    .en-quote { background: var(--soft); border-radius: 8px; padding: 10px; font-size: 13.5px; color: var(--muted); margin: 8px 0; }
+    .check-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; padding: 10px; border-radius: 10px; background: var(--soft); font-size: 13.5px; }
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--nav-bg);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
-      z-index: 50;
-      font-size: 12.5px;
-    }
-    .bottom-nav a {
-      color: var(--muted);
-      text-decoration: none;
-      text-align: center;
-      padding: 4px 8px;
-      border-radius: 8px;
-    }
-    .bottom-nav a:active { background: var(--accent-soft); color: var(--accent); }
-    .m-takeaway-item {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 15px;
-    }
-    .m-takeaway-label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--accent);
-      display: block;
-      margin-bottom: 3px;
-    }
-    .m-glossary-card {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 8px;
-      font-size: 14.5px;
-    }
-    .m-glossary-cue {
-      margin-top: 5px;
-      font-size: 12.5px;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border-radius: 6px;
-      padding: 2px 8px;
-      display: inline-block;
-    }
-    .m-demo-box {
-      border: 2px solid var(--accent);
-      border-radius: 12px;
-      padding: 12px;
-      margin: 10px 0 14px;
-      background: var(--soft);
-    }
-    .m-demo-btn {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .demo-frame {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 10px;
       background: var(--card);
-      display: block;
-      margin-top: 10px;
-    }
-    .sim-badge {
-      display: inline-block;
-      background: var(--green-soft);
-      color: var(--green);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 1px 8px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 50;
       font-size: 12px;
-      font-weight: 700;
-      margin-right: 6px;
+      text-align: center;
     }
-    .m-vc-card {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      font-size: 15px;
-    }
-    .m-vc-bad {
-      background: var(--warm-soft);
-      border-left: 4px solid var(--warm);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin: 6px 0;
-      font-size: 14.5px;
-    }
-    .m-vc-good {
-      background: var(--green-soft);
-      border-left: 4px solid var(--green);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin: 6px 0;
-      font-size: 14.5px;
-    }
-    .m-vc-gain {
-      background: var(--accent-soft);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 14.5px;
-    }
+    .bottom-nav a { padding: 10px 2px; color: var(--muted); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -443,128 +180,77 @@
 
   <header class="header">
     <div class="header-top">
-      <span>📡 2026-12-09 · 约 14 分钟</span>
+      <span>RadarKernel · 2026-12-09 · <span class="lang-en">~14 min</span><span class="lang-zh">约 14 分钟</span></span>
       <div style="display: flex; gap: 6px; align-items: center;">
-        <a href="../index.html">归档</a>
-        <a href="../kb.html">🔍 知识库</a>
-        <a href="pc.html">💻 电脑版</a>
-        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+        <a href="../index.html"><span class="lang-en">Home</span><span class="lang-zh">官网</span></a>
+        <a href="../radar.html"><span class="lang-en">Archive</span><span class="lang-zh">归档</span></a>
+        <a href="../kb.html"><span class="lang-en">KB</span><span class="lang-zh">知识库</span></a>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
-    <h1>毫米波雷达无显式关联多目标跟踪与角色识别，兼顾点云时序与双站同步</h1>
+    <h1 class="lang-en">Association-free multi-person mmWave radar tracking and interaction role recognition, alongside point-cloud temporal modeling and bistatic ISAC synchronization</h1>
+    <h1 class="lang-zh">毫米波雷达无显式关联多目标跟踪与角色识别，兼顾点云时序与双站同步</h1>
   </header>
 
   <main class="container">
     
+    
     <section class="card" id="sec-focus">
       <div class="badges">
-        <span class="badge">深度精讲</span>
-        <span class="badge badge-gray">相关 ★★★★★</span>
-        <span class="badge badge-gray">重要 ★★★★</span>
+        <span class="badge"><span class="lang-en">Deep Dive</span><span class="lang-zh">深度精讲</span></span>
         
-        <span class="badge badge-gray">毫米波雷达</span>
+        <span class="badge">arXiv Preprint (Imperial College London & University of Cambridge)</span>
         
-        <span class="badge badge-gray">预检测RA/RD图</span>
-        
-        <span class="badge badge-gray">无显式关联多目标跟踪</span>
-        
-        <span class="badge badge-gray">持久人物查询</span>
-        
-        <span class="badge badge-gray">交互角色识别</span>
-        
+        <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>5/5</span>
+        <span class="badge badge-gray"><span class="lang-en">Imp </span><span class="lang-zh">重要 </span>4/5</span>
+        <span class="badge badge-gray lang-zh">毫米波雷达</span><span class="badge badge-gray lang-zh">预检测RA/RD图</span><span class="badge badge-gray lang-zh">无显式关联多目标跟踪</span><span class="badge badge-gray lang-zh">持久人物查询</span><span class="badge badge-gray lang-zh">交互角色识别</span>
+        <span class="badge badge-gray lang-en">mmWave Radar</span><span class="badge badge-gray lang-en">Pre-Detection RA/RD Maps</span><span class="badge badge-gray lang-en">Association-Free Multi-Target Tracking</span><span class="badge badge-gray lang-en">Persistent Person Queries</span><span class="badge badge-gray lang-en">Interaction Role Recognition</span>
       </div>
-      <h2 style="font-size: 20px; line-height: 1.4;">RaSTAR：基于毫米波雷达的运动中多人联合跟踪与交互角色感知活动识别</h2>
-      <div style="font-size: 13.5px; color: var(--muted); margin-bottom: 12px;">RaSTAR: Joint Multi-Person Tracking and Interaction-Aware Activity Recognition in Motion with mmWave Radar</div>
-      <div class="box-blue" style="margin-bottom: 14px;">
-        <strong>🎯 为什么读它：</strong>这篇来自帝国理工与剑桥大学的新作直击雷达多目标检测跟踪中最要命的“分步级联崩盘”痛点：它在 77 GHz 实测毫米波雷达上用同一套「持久人物查询」打通检测、计数、定位、跨帧跟踪和动作角色识别，把经典 CA-CFAR+卡尔曼的 1094 次身份跳变（IDSW）硬生生打到 7.12 次，堪称把 MOTR 端到端查询范式落地到雷达 RA/RD 原始谱图的教科书级样本。
-      </div>
+      <h2 class="lang-en" style="font-size: 19px; line-height: 1.4; margin-bottom: 4px;">RaSTAR: Joint Multi-Person Tracking and Interaction-Aware Activity Recognition in Motion with mmWave Radar</h2>
+      <h2 class="lang-zh" style="font-size: 19px; line-height: 1.4; margin-bottom: 4px;">RaSTAR：基于毫米波雷达的运动中多人联合跟踪与交互角色感知活动识别</h2>
+      <div class="lang-zh" style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">RaSTAR: Joint Multi-Person Tracking and Interaction-Aware Activity Recognition in Motion with mmWave Radar</div>
 
-      
-      <h2>⚡ 30 秒先抓重点</h2>
-      <div class="m-takeaway-item">
-        <span class="m-takeaway-label" style="color: var(--warm);">1. 老方法卡在哪</span>
-        <div>两人在室内边走边近距交互时，雷达空间图会把两人糊成一团；老套路先切点云再连轨迹，频频漏数、串号甚至把“攻击者”和“受害者”搞反。</div>
-      </div>
-      <div class="m-takeaway-item">
-        <span class="m-takeaway-label">2. 这篇加了什么关键动作</span>
-        <div>放弃硬门限点云和外接跟踪器，把未删减的「距离-方位图」与「距离-速度图」直接喂给每人专属的「持久人物查询」及因果时序网络。</div>
-      </div>
-      <div class="m-takeaway-item">
-        <span class="m-takeaway-label">3. 拿到输出后下游怎么用</span>
-        <div>空间重叠时借速度图里的反向移动与肢体快慢微动稳锁各自身份，用同一份表征直接绑定位置、轨迹编号和“发起/受迫”角色。</div>
-      </div>
-      <div class="m-takeaway-item" style="margin-bottom: 12px;">
-        <span class="m-takeaway-label" style="color: var(--green);">4. 直观收益</span>
-        <div>身份跳变比 CA-CFAR+卡尔曼减少 99.3%（1094→7.12），端到端动作 Macro F1 达 90.60%，比强基线 MARS 高出 30.5 个百分点。</div>
+      <h2><span class="layer-num">01</span><span class="lang-en">Executive Summary</span><span class="lang-zh">执行摘要与定性</span></h2>
+      <div class="box-blue" style="margin-bottom: 10px;">
+        <div class="lang-en"><strong>Context: </strong>This study from Imperial College London and the University of Cambridge tackles cascade failure in radar multi-target detection and tracking: using a single set of persistent person queries on measured 77 GHz mmWave radar data, it unifies detection, counting, localization, cross-frame tracking, and action-role recognition. Identity switches (IDSW) drop from 1,094 under classical CA-CFAR + Kalman to 7.12, making it a strong demonstration of adapting MOTR-style end-to-end query tracking directly to pre-detection radar RA/RD spectrograms.</div>
+        <div class="lang-zh"><strong>选题背景：</strong>这篇来自帝国理工与剑桥大学的新作直击雷达多目标检测跟踪中最要命的“分步级联崩盘”痛点：它在 77 GHz 实测毫米波雷达上用同一套「持久人物查询」打通检测、计数、定位、跨帧跟踪和动作角色识别，把经典 CA-CFAR+卡尔曼的 1094 次身份跳变（IDSW）硬生生打到 7.12 次，堪称把 MOTR 端到端查询范式落地到雷达 RA/RD 原始谱图的教科书级样本。</div>
       </div>
       
-
       
-      <h2>🛰️ 零基础补课：先看懂现场：没有摄像头的 77 GHz 毫米波雷达，是怎么在 5m×8m 屋子里同时盯住走动的人的？</h2>
-      
-      <p style="margin: 8px 0;">想象一间 5 米宽、8 米长的室内走廊（论文 Fig. 2），出于隐私保护不能装摄像头，墙边只放了一块巴掌大的 77 GHz 毫米波雷达开发板（TI IWR1843BOOST，3 发 4 收共 12 个虚拟天线通道）。雷达每隔 0.1 秒（10 Hz）发射一帧共 384 个调频连续波脉冲（Chirp），电磁波撞到人体躯干和摆动的手臂后弹回来被天线接收。</p>
-      
-      <p style="margin: 8px 0;">在雷达做任何“有没有人”的裁决之前，信号处理先用两次快速傅里叶变换和波束成形，把这一帧的原始回波画成两张互补的“热力图”：第一张叫距离-方位图（RA 图），像俯视雷达平面图，告诉你反射能量在多远、偏左还是偏右（距离分辨率精细到 0.125 m，但受限于 8 个水平虚拟天线，在 4 m 远处横向模糊宽达约 0.95 m）；第二张叫距离-多普勒图（RD 图），横轴是径向速度、纵轴是距离，速度分辨率高达 0.0845 m/s，不仅分得清谁在靠近、谁在远离，还能看见手臂猛伸或身体骤撤的微多普勒回波。</p>
-      
-      <p style="margin: 8px 0;">传统雷达系统都是“三段式流水线”：第 1 步先在 RA 图上用 CA-CFAR 设门限切出零散点云（弱回波直接丢弃）；第 2 步用卡尔曼滤波加匈牙利算法把每一帧的点连成轨迹；第 3 步按轨迹坐标去切对应的 RD 片段送给分类器猜动作。听起来很自然，但只要两个人迎面走近到 0.3~0.8 m 发生推挤或冲突，RA 图上两个人的回波瞬间融成一团大红斑——CFAR 立刻少报一个人，卡尔曼跟踪器在交错瞬间张冠李戴把 ID 1 和 ID 2 互换，后面的分类器拿到混在一起的错信号，连“谁是施暴发起者、谁是需要救助的受迫者”都会彻底反串。</p>
-      
-      
-      <div class="m-glossary-card">
-        <div style="font-weight: 700;">预检测 RA 图（距离-方位图 / Range-Azimuth Map）</div>
-        <div>还没设门限丢信息的雷达俯视能量图，横轴是左右角度、纵轴是距离，但两个人在近距擦肩时受天线波束宽度限制会糊成一团。</div>
-        <div class="m-glossary-cue">👀 对应下方交互实验台左下角的暖色热力图：在 t=2.4s 交错帧，蓝点与橙点被同一个红色高亮斑吞没。</div>
-      </div>
-      
-      <div class="m-glossary-card">
-        <div style="font-weight: 700;">预检测 RD 图（距离-多普勒图 / Range-Doppler Map）</div>
-        <div>同一瞬间的距离-速度能量图，横轴显示朝向/背离雷达的速度，哪怕两人站在一起，反向移动或推挤/后退也会把能量拉得很开。</div>
-        <div class="m-glossary-cue">👀 对应下方交互实验台右下角的蓝绿色热力图：在 t=2.4s，左半边负速区与右半边正速区清晰分家，绝不混叠。</div>
-      </div>
-      
-      <div class="m-glossary-card">
-        <div style="font-weight: 700;">CA-CFAR 硬门限与身份跳变（ID Switch / IDSW）</div>
-        <div>传统恒虚警检峰法先把连续热力图砍成孤立点，一旦合峰漏检或擦肩误关联，跟踪器就会把同一个人的编号切给别人或重起新号。</div>
-        <div class="m-glossary-cue">👀 对应下方左侧画布里的红色叉号“×”与顶部红色“身份串号”警报条：交错时叉号掉成 1 个，随后 ID 编号彻底错位。</div>
-      </div>
-      
-      <div class="m-glossary-card">
-        <div style="font-weight: 700;">持久人物查询（Persistent Person Query）</div>
-        <div>给场景里每个人发一张跨帧不断线的“数字工牌”，每一帧直接带着上一帧的记忆去 RA 和 RD 两张全图里拉取属于自己的特征。</div>
-        <div class="m-glossary-cue">👀 对应下方右侧画布与 RD 图中套在目标外的绿色锁定圆环 Q1、Q2：始终紧贴各自人物并同步刷新“发起/受迫”标签。</div>
-      </div>
-      
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Bottleneck</span><span class="lang-zh">现有瓶颈</span></span><div class="lang-en">When two people walk and interact at close range indoors, radar spatial maps merge them into a single blob; conventional point-cloud-then-track pipelines frequently undercount, swap IDs, and invert initiating versus receiving roles.</div><div class="lang-zh">两人在室内边走边近距交互时，雷达空间图会把两人糊成一团；老套路先切点云再连轨迹，频频漏数、串号甚至把“攻击者”和“受害者”搞反。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Core Mechanism</span><span class="lang-zh">核心机制</span></span><div class="lang-en">Drops hard-threshold point clouds and external trackers, feeding intact pre-detection range-azimuth (RA) and range-Doppler (RD) maps directly to per-person persistent queries and a causal temporal Transformer.</div><div class="lang-zh">放弃硬门限点云和外接跟踪器，把未删减的「距离-方位图」与「距离-速度图」直接喂给每人专属的「持久人物查询」及因果时序网络。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Downstream Use</span><span class="lang-zh">下游用途</span></span><div class="lang-en">During spatial overlap, opposite radial velocities and limb micro-Doppler in the RD map keep identities cleanly separated, binding position, track ID, and initiating/receiving role inside one shared representation.</div><div class="lang-zh">空间重叠时借速度图里的反向移动与肢体快慢微动稳锁各自身份，用同一份表征直接绑定位置、轨迹编号和“发起/受迫”角色。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Gains &amp; Boundaries</span><span class="lang-zh">收益与边界</span></span><div class="lang-en">Cuts ID switches by 99.3% versus CA-CFAR + Kalman (1,094 to 7.12) and reaches 90.60% end-to-end activity Macro F1, outperforming the strong MARS baseline by 30.5 percentage points.</div><div class="lang-zh">身份跳变比 CA-CFAR+卡尔曼减少 99.3%（1094→7.12），端到端动作 Macro F1 达 90.60%，比强基线 MARS 高出 30.5 个百分点。</div></div>
       
     </section>
 
     <section class="card" id="sec-visual">
-      <h2>🧪 动手看懂：交互仿真与图解</h2>
+      <h2><span class="layer-num">02</span><span class="lang-en">Interactive Simulation Lab</span><span class="lang-zh">交互仿真实验台</span></h2>
       
       <div class="m-demo-box">
-        <div class="badges" style="margin-bottom: 6px;">
-          <span class="badge">分屏物理仿真 + 同步 RA/RD 谱对比</span>
-        </div>
-        <div style="font-weight: 700; font-size: 16px;">RaSTAR 双人交叉交互仿真实验台（传统 CA-CFAR+卡尔曼 vs 预检测 RA+RD 持久查询）</div>
-        <div style="font-size: 14.5px; color: var(--muted); margin-top: 4px;">按论文 Table I 的 77 GHz IWR1843BOOST 真实物理参数（ΔR=0.125 m、Δv=0.0845 m/s、8 水平虚拟阵元波束方向图）逐帧仿真双人相向接近、近距推挤交互、擦肩分离与远距弱回波全过程，亲眼看懂为何 RA 合峰让老流水线串号翻车、而联合 RD 的持久查询能稳锁身份与角色。</div>
-        <div style="font-size: 14px; margin-top: 8px;">
-          <strong>👀 推荐观察步骤：</strong>
-          <ol style="margin: 4px 0 0; padding-left: 20px;">
-            
-            <li>第 1 步（默认停在最关键的 ② RA合并交错 2.4s 帧）：先看下方左图 RA 热力图，蓝橙两人已糊成一个红斑，左侧 CA-CFAR 只检出 1 个红色叉号；再看下方右图 RD 热力图，两人因一进一退加上肢体微多普勒，在速度轴拉开了约 19 个多普勒单元！</li>
-            
-            <li>第 2 步：点击顶部「① 相向接近」后按「▶ 播放」，观察双人从相距 1.5m 走进中心交错区再分开的全过程，留意左侧老方法在 t≈2.8~3.2s 触发红色「身份串号」警报。</li>
-            
-            <li>第 3 步：点击「③ 分离后ID检验」和「④ 远距弱回波」，对比左右两块画布：老方法在分离后继续错跟或被远端墙体杂波带偏，而右侧 RaSTAR 的绿环 Q1/Q2 始终零串号锁定并准确区分发起/受迫角色。</li>
-            
-            <li>第 4 步：切换右上角「紧贴强杂波 (0.22m)」难度档，体验强静态墙体杂波如何让传统硬门限计数准确率断崖式暴跌，而预检测持久查询依然稳如泰山。</li>
-            
+        <div class="badges" style="margin-bottom: 6px;"><span class="badge"><span class="lang-en">Split-Screen Physics Sim + Synced RA/RD Comparison</span><span class="lang-zh">分屏物理仿真 + 同步 RA/RD 谱对比</span></span></div>
+        <div class="lang-en" style="font-weight: 700; font-size: 15.5px;">RaSTAR Two-Person Crossing Simulation Lab (CA-CFAR + Kalman vs. Pre-Detection RA+RD Persistent Queries)</div>
+        <div class="lang-zh" style="font-weight: 700; font-size: 15.5px;">RaSTAR 双人交叉交互仿真实验台（传统 CA-CFAR+卡尔曼 vs 预检测 RA+RD 持久查询）</div>
+        <div class="lang-en" style="font-size: 14px; color: var(--muted); margin-top: 4px;">Simulates frame-by-frame approach, close-range push interaction, separation, and far-range weak returns using Table I TI IWR1843BOOST parameters (delta R = 0.125 m, delta v = 0.0845 m/s, 8-element horizontal virtual array beam pattern), illustrating why RA merging breaks cascaded trackers while RD-coupled persistent queries preserve identity and roles.</div>
+        <div class="lang-zh" style="font-size: 14px; color: var(--muted); margin-top: 4px;">按论文 Table I 的 77 GHz IWR1843BOOST 真实物理参数（ΔR=0.125 m、Δv=0.0845 m/s、8 水平虚拟阵元波束方向图）逐帧仿真双人相向接近、近距推挤交互、擦肩分离与远距弱回波全过程，亲眼看懂为何 RA 合峰让老流水线串号翻车、而联合 RD 的持久查询能稳锁身份与角色。</div>
+        <div style="font-size: 13.5px; margin-top: 8px;">
+          <strong class="lang-en">Suggested Observations:</strong>
+          <strong class="lang-zh">建议观察步骤：</strong>
+          <ol class="lang-en" style="margin: 4px 0 0; padding-left: 20px;">
+            <li>Step 1 (defaults to the critical 2.4 s RA-merging frame): in the bottom-left RA heatmap, both people blur into one red lobe so CA-CFAR outputs only 1 red 'x'; in the bottom-right RD heatmap, opposite velocity and limb micro-Doppler separate them by ~19 Doppler bins.</li><li>Step 2: select Phase 1 (Approach) and press Play to watch the crossing from 1.5 m separation through contact and divergence; note the red ID-switch alert on the classical side around t = 2.8 to 3.2 s.</li><li>Step 3: jump to Phase 3 (Post-Crossing ID Check) and Phase 4 (Far Weak Return) to compare both panels: the classical tracker drifts or snaps to wall clutter, while RaSTAR's green Q1/Q2 rings hold zero-switch tracks and accurate role labels.</li><li>Step 4: toggle the Tight Strong-Clutter (0.22 m) difficulty preset to see how static wall clutter collapses hard-threshold count accuracy while pre-detection persistent queries remain stable.</li>
+          </ol>
+          <ol class="lang-zh" style="margin: 4px 0 0; padding-left: 20px;">
+            <li>第 1 步（默认停在最关键的 ② RA合并交错 2.4s 帧）：先看下方左图 RA 热力图，蓝橙两人已糊成一个红斑，左侧 CA-CFAR 只检出 1 个红色叉号；再看下方右图 RD 热力图，两人因一进一退加上肢体微多普勒，在速度轴拉开了约 19 个多普勒单元！</li><li>第 2 步：点击顶部「① 相向接近」后按「▶ 播放」，观察双人从相距 1.5m 走进中心交错区再分开的全过程，留意左侧老方法在 t≈2.8~3.2s 触发红色「身份串号」警报。</li><li>第 3 步：点击「③ 分离后ID检验」和「④ 远距弱回波」，对比左右两块画布：老方法在分离后继续错跟或被远端墙体杂波带偏，而右侧 RaSTAR 的绿环 Q1/Q2 始终零串号锁定并准确区分发起/受迫角色。</li><li>第 4 步：切换右上角「紧贴强杂波 (0.22m)」难度档，体验强静态墙体杂波如何让传统硬门限计数准确率断崖式暴跌，而预检测持久查询依然稳如泰山。</li>
           </ol>
         </div>
-        <a class="m-demo-btn" href="demos/rastar_crossing_lab.html" target="_blank" rel="noopener">⛶ 全屏单独打开演示</a>
+        <a class="m-demo-btn" href="demos/rastar_crossing_lab.html" target="_blank" rel="noopener"><span class="lang-en">Open Fullscreen ↗</span><span class="lang-zh">新窗口全屏打开</span></a>
         <iframe
           class="demo-frame"
           data-demo-id="rastar_crossing_lab"
           src="demos/rastar_crossing_lab.html"
-          title="RaSTAR 双人交叉交互仿真实验台（传统 CA-CFAR+卡尔曼 vs 预检测 RA+RD 持久查询）"
+          title="RaSTAR Two-Person Crossing Simulation Lab (CA-CFAR + Kalman vs. Pre-Detection RA+RD Persistent Queries)"
           style="height: 1020px;"
           loading="eager"
         ></iframe>
@@ -573,82 +259,179 @@
 
       
       <div class="fig-card">
-        <img src="figures/sim_ra_rd_crossing.png" alt="Python 物理仿真：交错瞬间 RA 波束合并（翻车源头）vs RD 速度分离（破局关键）与全程追踪对比" />
-        <div class="fig-cap">
-          <span class="sim-badge">🧪 数值仿真</span>
-          <strong>图 1｜Python 物理仿真：交错瞬间 RA 波束合并（翻车源头）vs RD 速度分离（破局关键）与全程追踪对比：</strong>基于论文 Table I 的 77 GHz 12 虚拟通道参数仿真（60 帧 = 6.0 s）。B 图直观暴露传统纯 RA 检测的死穴：间距 0.30 m 小于约 0.95 m 横向波束宽，CA-CFAR 仅检出 1 个合并黑叉；C 图证明同一时刻 RD 谱在速度轴上完全分家（+0.79 vs -0.79 m/s 及外侧肢体微多普勒），让 Query 1/2 稳稳锁定，D 图显示老方法交错后按原 ID 追踪立刻偏离至 1.5 m 以上。
+        <img class="lang-zh" src="figures/sim_ra_rd_crossing.png" alt="Python 物理仿真：交错瞬间 RA 波束合并（翻车源头）vs RD 速度分离（破局关键）与全程追踪对比" />
+        <img class="lang-en" src="figures/sim_ra_rd_crossing.png" alt="Python Physics Simulation: RA Beam Merging at Crossing (Failure Root) vs. RD Velocity Separation & Full-Trajectory Tracking" />
+        <div class="fig-cap lang-zh">
+          <span class="sim-badge">数值仿真</span>
+          <strong>图 1｜Python 物理仿真：交错瞬间 RA 波束合并（翻车源头）vs RD 速度分离（破局关键）与全程追踪对比：</strong>基于论文 Table I 的 77 GHz 12 虚拟通道参数仿真（60 帧 = 6.0 s）。B 图直观暴露传统纯 RA 检测的失效边界：间距 0.30 m 小于约 0.95 m 横向波束宽，CA-CFAR 仅检出 1 个合并黑叉；C 图证明同一时刻 RD 谱在速度轴上完全分家（+0.79 vs -0.79 m/s 及外侧肢体微多普勒），让 Query 1/2 稳稳锁定，D 图显示老方法交错后按原 ID 追踪立刻偏离至 1.5 m 以上。
+        </div>
+        <div class="fig-cap lang-en">
+          <span class="sim-badge">Simulation</span>
+          <strong>Fig 1 | Python Physics Simulation: RA Beam Merging at Crossing (Failure Root) vs. RD Velocity Separation & Full-Trajectory Tracking: </strong>Simulated with Table I 77 GHz 12-virtual-channel parameters (60 frames = 6.0 s). Panel B exposes the limitation of RA-only detection: 0.30 m spacing falls inside the ~0.95 m cross-range beamwidth, leaving CA-CFAR with a single merged black 'x'. Panel C shows the simultaneous RD map cleanly separated along velocity (+0.79 vs. -0.79 m/s plus limb micro-Doppler) so Queries 1/2 stay locked. Panel D shows classical ID-locked error jumping above 1.5 m after crossing.
         </div>
       </div>
       
       <div class="fig-card">
-        <img src="figures/sim_pipeline_collapse_analysis.png" alt="左：Python 蒙特卡洛间距扫描（分辨率混叠崖）｜右：原论文 Table IV 实测端到端崩塌对比" />
-        <div class="fig-cap">
-          <span class="sim-badge">🧪 数值仿真</span>
+        <img class="lang-zh" src="figures/sim_pipeline_collapse_analysis.png" alt="左：Python 蒙特卡洛间距扫描（分辨率混叠崖）｜右：原论文 Table IV 实测端到端崩塌对比" />
+        <img class="lang-en" src="figures/sim_pipeline_collapse_analysis.png" alt="Left: Monte Carlo Spacing Sweep (Resolution Aliasing Cliff) | Right: Paper Table IV End-to-End Collapse" />
+        <div class="fig-cap lang-zh">
+          <span class="sim-badge">数值仿真</span>
           <strong>图 2｜左：Python 蒙特卡洛间距扫描（分辨率混叠崖）｜右：原论文 Table IV 实测端到端崩塌对比：</strong>左图为 Python 仿真结果：当交错间距大于 1.3 m 时老方法表现正常（92.5%），一旦跌入 RA 波束混叠区（< 1.0 m），端到端角色准确率骤降至 34%~37% 且 ID 跳变激增；右图忠实绘制论文 Table IV 实测数据：点云分步流水线（Multi-HAR/MARS）一旦计入漏检与错配，E2E Macro F1 相比 Matched F1 暴跌 7.9~27.0 个百分点，而 RaSTAR 落差仅 0.21 个百分点且 IDSW 仅 7.12。
         </div>
+        <div class="fig-cap lang-en">
+          <span class="sim-badge">Simulation</span>
+          <strong>Fig 2 | Left: Monte Carlo Spacing Sweep (Resolution Aliasing Cliff) | Right: Paper Table IV End-to-End Collapse: </strong>Left (Python simulation): when crossing spacing exceeds 1.3 m the classical pipeline holds 92.5%, but inside the RA beam-aliasing zone (<1.0 m) end-to-end role accuracy collapses to 34%-37% with spiking IDSW. Right (paper Table IV measurements): point-cloud cascaded pipelines (Multi-HAR/MARS) lose 7.9 to 27.0 percentage points from Matched to E2E Macro F1 once missed and unmatched detections are counted, whereas RaSTAR drops only 0.21 pp with IDSW = 7.12.
+        </div>
       </div>
       
       <div class="fig-card">
-        <img src="figures/fig_table3_gate_generalization.png" alt="原论文 Table III 实测：不同空间匹配门限（0.2→1.0 m）下的跨试验 vs 跨受试者泛化曲线" />
-        <div class="fig-cap">
+        <img class="lang-zh" src="figures/fig_table3_gate_generalization.png" alt="原论文 Table III 实测：不同空间匹配门限（0.2→1.0 m）下的跨试验 vs 跨受试者泛化曲线" />
+        <img class="lang-en" src="figures/fig_table3_gate_generalization_en.png" alt="Paper Table III: Trial-Held-Out vs. Participant-Held-Out Generalization Across Matching Gates (0.2 to 1.0 m)" />
+        <div class="fig-cap lang-zh">
           
           <strong>图 3｜原论文 Table III 实测：不同空间匹配门限（0.2→1.0 m）下的跨试验 vs 跨受试者泛化曲线：</strong>严格取自论文 Table III 实测数据。可以看到两点关键规律：（1）门限放宽到 0.4 m 后定位召回率即超过 98.5% 并迅速饱和（说明绝大多数预测误差都落在 0.1 m 左右）；（2）跨受试者（未见新人物）时定位召回率几乎不掉（99.63%→99.49%），但端到端活动 F1 从 90.60% 降至 68.21%，暴露了个体微多普勒动作域偏移的核心挑战。
+        </div>
+        <div class="fig-cap lang-en">
+          
+          <strong>Fig 3 | Paper Table III: Trial-Held-Out vs. Participant-Held-Out Generalization Across Matching Gates (0.2 to 1.0 m): </strong>Taken directly from Table III. Two patterns stand out: (1) localization recall exceeds 98.5% once the gate reaches 0.4 m and quickly saturates, reflecting ~0.1 m errors; (2) on unseen participants, recall barely changes (99.63% to 99.49%) while E2E activity F1 drops from 90.60% to 68.21%, exposing subject-specific micro-Doppler domain shift.
         </div>
       </div>
       
     </section>
 
-    <section class="card" id="sec-intuition">
+    <section class="card" id="sec-mechanics">
+      <h2><span class="layer-num">03</span><span class="lang-en">Mechanics, Example &amp; Formulas</span><span class="lang-zh">原理解析、算例与公式</span></h2>
       
-      <h2>⚙️ 为什么加它？拿到怎么用？</h2>
       
-      <div class="m-vc-card">
-        <div style="font-weight: 700; margin-bottom: 4px;">动作一：直接吃进预检测 RA+RD 双图，堵死硬门限点云的“源头失血”</div>
-        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>跳过 CFAR 阈值裁剪，保留整幅连续的 2D 距离-方位空间分布和 2D 距离-多普勒微动能量图。</div>
-        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>老系统（如 Multi-HAR、MPAR）必须先用 CFAR 提取稀疏点云；远距弱反射或肢体微动被门限一刀切掉，两人靠近时点云聚成一团，导致 Multi-HAR 计数准确率跌到 49.94%、定位召回率仅 69.19%。</div>
-        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>主干网络对每一帧同步提取场景级 RA 与 RD 特征，让后续查询直接用软注意力在整张连续特征图上“按需取数”，弱回波和肢体边带全员保留。</div>
-        <div class="m-vc-gain"><strong>📈 收益：</strong>论文 Table IV 实测显示，人数计数准确率从 CA-CFAR 的 68.07% / Multi-HAR 的 49.94% 跃升至 98.86%，定位召回率达 99.63%，位置 MAE 缩至 0.082 m。</div>
+      <div class="lang-zh" style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">场景基础：先看懂现场：没有摄像头的 77 GHz 毫米波雷达，是怎么在 5m×8m 屋子里同时盯住走动的人的？</div>
+      <div class="lang-en" style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">Physical Context: System Context: How does a camera-free 77 GHz mmWave radar track multiple moving people inside a 5m x 8m room?</div>
+      <p class="lang-zh" style="margin: 6px 0;">想象一间 5 米宽、8 米长的室内走廊（论文 Fig. 2），出于隐私保护不能装摄像头，墙边只放了一块巴掌大的 77 GHz 毫米波雷达开发板（TI IWR1843BOOST，3 发 4 收共 12 个虚拟天线通道）。雷达每隔 0.1 秒（10 Hz）发射一帧共 384 个调频连续波脉冲（Chirp），电磁波撞到人体躯干和摆动的手臂后弹回来被天线接收。</p><p class="lang-zh" style="margin: 6px 0;">在雷达做任何“有没有人”的裁决之前，信号处理先用两次快速傅里叶变换和波束成形，把这一帧的原始回波画成两张互补的“热力图”：第一张叫距离-方位图（RA 图），像俯视雷达平面图，展示反射能量在多远、偏左还是偏右（距离分辨率精细到 0.125 m，但受限于 8 个水平虚拟天线，在 4 m 远处横向模糊宽达约 0.95 m）；第二张叫距离-多普勒图（RD 图），横轴是径向速度、纵轴是距离，速度分辨率高达 0.0845 m/s，不仅分得清谁在靠近、谁在远离，还能看见手臂猛伸或身体骤撤的微多普勒回波。</p><p class="lang-zh" style="margin: 6px 0;">传统雷达系统都是“三段式流水线”：第 1 步先在 RA 图上用 CA-CFAR 设门限切出零散点云（弱回波直接丢弃）；第 2 步用卡尔曼滤波加匈牙利算法把每一帧的点连成轨迹；第 3 步按轨迹坐标去切对应的 RD 片段送给分类器猜动作。听起来很自然，但只要两个人迎面走近到 0.3~0.8 m 发生推挤或冲突，RA 图上两个人的回波瞬间融成一团大红斑，CFAR 立刻少报一个人，卡尔曼跟踪器在交错瞬间张冠李戴把 ID 1 和 ID 2 互换，后面的分类器拿到混在一起的错信号，连“谁是施暴发起者、谁是需要救助的受迫者”都会彻底反串。</p>
+      <p class="lang-en" style="margin: 6px 0;">Picture an indoor corridor 5 m wide and 8 m long (Fig. 2 of the paper). Privacy constraints forbid cameras, so a palm-sized 77 GHz mmWave radar board (TI IWR1843BOOST, 3 TX x 4 RX = 12 virtual antenna channels) sits along one wall. Every 0.1 s (10 Hz) it transmits a frame of 384 FMCW chirps that reflect off human torsos and swinging arms.</p><p class="lang-en" style="margin: 6px 0;">Before making any binary detection decision, two FFTs and beamforming turn raw echoes into two complementary heatmaps. The first is the Range-Azimuth (RA) map, a top-down energy view showing range and bearing (0.125 m range resolution, yet limited by 8 horizontal virtual antennas to roughly 0.95 m cross-range blur at 4 m). The second is the Range-Doppler (RD) map plotting radial velocity against range at 0.0845 m/s resolution, distinguishing approaching from receding motion as well as fast limb micro-Doppler.</p><p class="lang-en" style="margin: 6px 0;">Conventional radar stacks use a three-stage cascade: Stage 1 applies CA-CFAR on the RA map to extract sparse point clouds (discarding weak returns); Stage 2 links points across frames with Kalman filtering and Hungarian assignment; Stage 3 crops RD segments around each track to classify actions. Whenever two people walk within 0.3 to 0.8 m and shove or collide, their RA signatures merge into one red lobe. CFAR undercounts to one detection, the Kalman tracker swaps ID 1 and ID 2 during crossing, and the downstream classifier ingests mixed signatures, potentially inverting who initiated the conflict and who received it.</p>
+      <div class="lang-zh">
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">预检测 RA 图（距离-方位图 / Range-Azimuth Map）</div>
+          <div>还没设门限丢信息的雷达俯视能量图，横轴是左右角度、纵轴是距离，但两个人在近距擦肩时受天线波束宽度限制会糊成一团。</div>
+          <div class="m-glossary-cue">对应画面：对应下方交互实验台左下角的暖色热力图：在 t=2.4s 交错帧，蓝点与橙点被同一个红色高亮斑吞没。</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">预检测 RD 图（距离-多普勒图 / Range-Doppler Map）</div>
+          <div>同一瞬间的距离-速度能量图，横轴显示朝向/背离雷达的速度，哪怕两人站在一起，反向移动或推挤/后退也会把能量拉得很开。</div>
+          <div class="m-glossary-cue">对应画面：对应下方交互实验台右下角的蓝绿色热力图：在 t=2.4s，左半边负速区与右半边正速区清晰分家，绝不混叠。</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">CA-CFAR 硬门限与身份跳变（ID Switch / IDSW）</div>
+          <div>传统恒虚警检峰法先把连续热力图砍成孤立点，一旦合峰漏检或擦肩误关联，跟踪器就会把同一个人的编号切给别人或重起新号。</div>
+          <div class="m-glossary-cue">对应画面：对应下方左侧画布里的红色叉号“×”与顶部红色“身份串号”警报条：交错时叉号掉成 1 个，随后 ID 编号彻底错位。</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">持久人物查询（Persistent Person Query）</div>
+          <div>给场景里每个人发一张跨帧不断线的“数字工牌”，每一帧直接带着上一帧的记忆去 RA 和 RD 两张全图里拉取属于自己的特征。</div>
+          <div class="m-glossary-cue">对应画面：对应下方右侧画布与 RD 图中套在目标外的绿色锁定圆环 Q1、Q2：始终紧贴各自人物并同步刷新“发起/受迫”标签。</div>
+        </div>
+        
+      </div>
+      <div class="lang-en">
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Pre-Detection RA Map (Range-Azimuth Map)</div>
+          <div>An unthresholded top-down radar energy map spanning bearing and range. When two people pass closely, finite antenna beamwidth merges them into one blob.</div>
+          <div class="m-glossary-cue">Visual cue: Corresponds to the warm heatmap at bottom-left of the interactive lab: at t = 2.4 s, the blue and orange dots are swallowed by a single red highlight.</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Pre-Detection RD Map (Range-Doppler Map)</div>
+          <div>A simultaneous range-versus-velocity energy map. Even when two people overlap in space, opposite motion or push/recoil separates their energy cleanly along velocity.</div>
+          <div class="m-glossary-cue">Visual cue: Corresponds to the blue-green heatmap at bottom-right of the interactive lab: at t = 2.4 s, negative and positive velocity lobes remain completely distinct.</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">CA-CFAR Hard Threshold & ID Switch (IDSW)</div>
+          <div>Classical constant-false-alarm peak picking discards continuous energy into sparse points. Peak merging or misassociation causes the tracker to swap or reset identities.</div>
+          <div class="m-glossary-cue">Visual cue: Corresponds to the red 'x' markers in the left canvas and the red ID-switch alert bar: the marker count drops to 1 at crossing, followed by swapped IDs.</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Persistent Person Query</div>
+          <div>A cross-frame digital token assigned to each person that carries prior state memory into the current RA and RD feature maps to pull that individual's updated evidence.</div>
+          <div class="m-glossary-cue">Visual cue: Corresponds to the green locking rings Q1 and Q2 in the right canvas and RD panel, staying tightly attached to each person with live initiating/receiving labels.</div>
+        </div>
+        
       </div>
       
-      <div class="m-vc-card">
-        <div style="font-weight: 700; margin-bottom: 4px;">动作二：用持久人物查询替代外接卡尔曼/匈牙利关联，消灭交叉瞬间的“串号灾难”</div>
-        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>每个被跟踪个体拥有一个跨帧延续的查询向量（Persistent Query），内部同时编码了“上一帧在哪、速度多快、动作做到哪一步”。</div>
-        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>即便单帧检测器很强（论文 Table IV 中 RODNet+Kalman 的单帧定位召回高达 99.84%，甚至比 RaSTAR 还高 0.21%！），外接卡尔曼在近距交叉与分裂鬼影面前仍疯狂串号，产生惊人的 2,204.75 次 IDSW，HOTA 跌到 70.03%、IDF1 仅 74.72%。</div>
-        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>不再做显式的“检测框→航迹”二分图匹配：每个持久查询带着自身运动状态和历史表征，在当前帧联合 RA 与 RD 特征上直接更新存在概率、距离、方位、径向速度并天然继承同一 Track ID。</div>
-        <div class="m-vc-gain"><strong>📈 收益：</strong>身份跳变 IDSW 从 RODNet+Kalman 的 2,204.75 次、CA-CFAR+Kalman 的 1,094.00 次断崖式降至 7.12 次（降幅超 99%），IDF1 飙升至 99.38%，HOTA 达 91.15%。</div>
-      </div>
-      
-      <div class="m-vc-card">
-        <div style="font-weight: 700; margin-bottom: 4px;">动作三：同一查询接因果时序 Transformer，实现“边走边判角色”的端到端闭环</div>
-        <div style="font-size: 14px; color: var(--muted);"><strong>拿到什么：</strong>一条严格因果（只看当前及过去帧、不偷看未来）的个体级状态流，同步输出每一帧的轨迹 ID 与人物专属动作标签（如“发起胁迫”vs“被动受迫”）。</div>
-        <div class="m-vc-bad"><strong>❌ 没有它会怎样：</strong>传统事件级方法（如 mmHIU、mmMulti）只报“房间里发生了打斗”，不知道谁打谁；而分步多目标方法（MARS、Multi-HAR）一旦跟踪断批或串号，把 A 的轨迹喂进 B 的分类窗，导致 Matched→E2E F1 暴跌 7.86~26.96 个百分点，安防响应者甚至会找错需要救助的人。</div>
-        <div class="m-vc-good"><strong>✅ 拿到怎么用：</strong>因果时序 Transformer 直接沿着每条持久查询自身的历史向量序列演进，实时更新该人的动作类别；因为空间坐标、Track ID 与动作分类共用同一条查询，交互双方即使边移动边冲突、随后各自走散，系统仍能准确锁定谁曾发起攻击、谁需要援助。</div>
-        <div class="m-vc-gain"><strong>📈 收益：</strong>Matched 活动 Macro F1 达 90.81%（超越给真值距离裁剪的 RadMamba 73.45% 与 SelaFD 78.38%），端到端 E2E Macro F1 达 90.60%，从匹配到端到端仅损失 0.21 个百分点。</div>
-      </div>
-      
-      <h2 style="margin-top: 16px;">💡 深入机理与纵向流程</h2>
-      
-      
-      <p style="margin: 10px 0;">把 RaSTAR 想象成一位盯着两块监控屏幕的资深雷达调度员：左屏是平面雷达图（RA），右屏是速度频谱图（RD）。传统做法是雇三个互不说话的实习生——实习生甲拿红笔在左屏画圈（CA-CFAR），实习生乙只看红圈连线（卡尔曼），实习生丙按线去右屏截小图猜动作。只要两个人在左屏重合，实习生甲少画一个圈，乙就连错线，丙猜错人，误差一路雪球越滚越大。</p>
-      
-      <p style="margin: 10px 0;">RaSTAR 彻底裁掉了中间传话环节，改用 MOTR 风格的「持久人物查询」：每出现一个人，系统就派出一张专属的“跟随记忆卡”。这张卡每一帧同时扫视左屏（RA）和右屏（RD），既知道这个人上一秒走到哪、朝哪个方向多快，又记得他前几帧的动作惯性。当两人在左屏撞成一团时，卡片立刻转头看右屏——一个正往正速度方向前冲挥臂、一个往负速度方向后退，各自毫不费力地认领回自己的信号。</p>
-      
-      <p style="margin: 10px 0;">更值得雷达研究者玩味的是论文在跨人泛化（Participant-held-out）实验里坦诚暴露的“剪刀差”：换一批训练时从未见过的新测试者，RaSTAR 的定位误差（0.082 m → 0.108 m）和身份连续性（IDF1 99.38% → 98.63%）几乎纹丝不动，但动作识别 Macro F1 从 90.81% 掉到 68.48%（尤其是短促的“发起刺击”仅 55.04%，容易与正常行走混淆）。这说明空间几何和运动规律是跨个体通用的物理不变量，而精细微多普勒动作模式存在显著的个体身高、步态与习惯差异——这也正是后续雷达深度学习最肥沃的研究切入点。</p>
-      
-      <ul style="padding-left: 20px; margin: 8px 0;">
-        
-        <li style="margin: 6px 0;">【预检测 RA+RD 联合表征】抛弃有损的 CFAR 点云聚类和按跟踪距离二次裁剪 RD 的流水线，直接以同步场景级 RA 与 RD 图序列作为端到端输入，兼顾空间定位与精细微多普勒速度分辨。</li>
-        
-        <li style="margin: 6px 0;">【持久人物查询实现无显式关联跟踪】借鉴 DETR/TrackFormer/MOTR 思路将同一人物的检测、状态估计（存在性、距离、方位、径向速度）、序列内 Track ID 与行为识别绑定在同一持久查询上，无需外部卡尔曼/匈牙利关联。</li>
-        
-        <li style="margin: 6px 0;">【因果时序建模 + 角色级细粒度监督】使用因果时序 Transformer 仅凭历史查询状态实时预测运动中连续变化的活动，并在自建 RaSTAR-Dataset（9 人、11 场景、12 类活动）上区分同一交互中的“发起者”与“受迫者”互补角色。</li>
-        
-        <li style="margin: 6px 0;">【揭示“高单帧召回 ≠ 好端到端感知”规律】通过 Table IV 对比证明 RODNet+Kalman 虽有 99.84% 单帧召回却爆发 2204.75 次 IDSW，而统一持久查询将 Matched→E2E F1 落差从 7.9~27.0 pp 压低至 0.21 pp。</li>
-        
+
+      <p class="lang-zh" style="margin: 10px 0;">把 RaSTAR 想象成一位盯着两块监控屏幕的资深雷达调度员：左屏是平面雷达图（RA），右屏是速度频谱图（RD）。传统做法是雇三个互不说话的实习生：实习生甲拿红笔在左屏画圈（CA-CFAR），实习生乙只看红圈连线（卡尔曼），实习生丙按线去右屏截小图猜动作。只要两个人在左屏重合，实习生甲少画一个圈，乙就连错线，丙猜错人，误差一路雪球越滚越大。</p><p class="lang-zh" style="margin: 10px 0;">RaSTAR 彻底裁掉了中间传话环节，改用 MOTR 风格的「持久人物查询」：每出现一个人，系统就派出一张专属的“跟随记忆卡”。这张卡每一帧同时扫视左屏（RA）和右屏（RD），既知道这个人上一秒走到哪、朝哪个方向多快，又记得他前几帧的动作惯性。当两人在左屏撞成一团时，卡片立刻转头看右屏，一个正往正速度方向前冲挥臂、一个往负速度方向后退，各自毫不费力地认领回自己的信号。</p><p class="lang-zh" style="margin: 10px 0;">更值得雷达研究者玩味的是论文在跨人泛化（Participant-held-out）实验里坦诚暴露的“剪刀差”：换一批训练时从未见过的新测试者，RaSTAR 的定位误差（0.082 m → 0.108 m）和身份连续性（IDF1 99.38% → 98.63%）几乎纹丝不动，但动作识别 Macro F1 从 90.81% 掉到 68.48%（尤其是短促的“发起刺击”仅 55.04%，容易与正常行走混淆）。这说明空间几何和运动规律是跨个体通用的物理不变量，而精细微多普勒动作模式存在显著的个体身高、步态与习惯差异，这也正是后续雷达深度学习最肥沃的研究切入点。</p>
+      <p class="lang-en" style="margin: 10px 0;">Think of RaSTAR as a seasoned radar operator watching two monitors: a top-down spatial radar screen (RA) on the left and a velocity spectrogram (RD) on the right. The traditional approach hires three interns who never talk to one another: Intern A circles bright dots on the left screen (CA-CFAR), Intern B connects dots across frames (Kalman), and Intern C crops small patches from the right screen along B's lines to guess actions. As soon as two people overlap on the left screen, Intern A misses a circle, B wires the lines wrong, C classifies the wrong person, and errors snowball.</p><p class="lang-en" style="margin: 10px 0;">RaSTAR removes those hand-offs with MOTR-style persistent person queries: every person gets a dedicated memory card that scans both RA and RD maps at every frame, carrying where they were, how fast they moved, and how their motion was evolving. When two signatures collide on the RA monitor, the memory card immediately checks the RD monitor: one person surges forward at positive velocity while the other recoils at negative velocity, so each query effortlessly reclaims its own echo.</p><p class="lang-en" style="margin: 10px 0;">Equally instructive is the generalization gap disclosed by participant-held-out validation: for unseen subjects, localization error (0.082 m to 0.108 m) and identity continuity (IDF1 99.38% to 98.63%) barely budge, yet Activity Macro F1 drops from 90.81% to 68.48% (with brief 'initiating punch' falling to 55.04%, often confused with walking). Spatial geometry and kinematics transfer robustly across people, whereas fine micro-Doppler action patterns shift strongly with height, gait, and style, highlighting a fertile direction for domain-generalizable radar learning.</p>
+      <ul class="lang-zh" style="padding-left: 20px; margin: 8px 0;">
+        <li style="margin: 5px 0;">【预检测 RA+RD 联合表征】抛弃有损的 CFAR 点云聚类和按跟踪距离二次裁剪 RD 的流水线，直接以同步场景级 RA 与 RD 图序列作为端到端输入，兼顾空间定位与精细微多普勒速度分辨。</li><li style="margin: 5px 0;">【持久人物查询实现无显式关联跟踪】借鉴 DETR/TrackFormer/MOTR 思路将同一人物的检测、状态估计（存在性、距离、方位、径向速度）、序列内 Track ID 与行为识别绑定在同一持久查询上，无需外部卡尔曼/匈牙利关联。</li><li style="margin: 5px 0;">【因果时序建模 + 角色级细粒度监督】使用因果时序 Transformer 仅凭历史查询状态实时预测运动中连续变化的活动，并在自建 RaSTAR-Dataset（9 人、11 场景、12 类活动）上区分同一交互中的“发起者”与“受迫者”互补角色。</li><li style="margin: 5px 0;">【揭示“高单帧召回 ≠ 好端到端感知”规律】通过 Table IV 对比证明 RODNet+Kalman 虽有 99.84% 单帧召回却爆发 2204.75 次 IDSW，而统一持久查询将 Matched→E2E F1 落差从 7.9~27.0 pp 压低至 0.21 pp。</li>
       </ul>
+      <ul class="lang-en" style="padding-left: 20px; margin: 8px 0;">
+        <li style="margin: 5px 0;">[Pre-detection joint RA+RD representation] Replaces lossy CFAR point clouds and range-cropped RD inputs with synchronized scene-level RA and RD sequences, preserving both spatial localization and fine micro-Doppler resolution.</li><li style="margin: 5px 0;">[Association-free tracking via persistent queries] Adapts DETR/TrackFormer/MOTR paradigms to bind detection, state regression (presence, range, azimuth, radial velocity), within-sequence track ID, and activity inside one persistent query without external Kalman/Hungarian matching.</li><li style="margin: 5px 0;">[Causal temporal modeling with role-level supervision] Uses a causal temporal Transformer operating on past query states for online activity prediction, distinguishing initiating versus receiving roles on the RaSTAR-Dataset (9 participants, 11 scenarios, 12 classes).</li><li style="margin: 5px 0;">[High single-frame recall does not equal strong E2E sensing] Table IV shows RODNet+Kalman achieves 99.84% localization recall yet suffers 2,204.75 IDSW, while unified persistent queries shrink the Matched-to-E2E F1 gap from 7.9-27.0 pp down to 0.21 pp.</li>
+      </ul>
+
+      
+      <div class="lang-zh">
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">动作一：直接吃进预检测 RA+RD 双图，堵死硬门限点云的“源头失血”</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>跳过 CFAR 阈值裁剪，保留整幅连续的 2D 距离-方位空间分布和 2D 距离-多普勒微动能量图。</div>
+          <div class="m-vc-bad"><strong>缺乏该模块时：</strong>老系统（如 Multi-HAR、MPAR）必须先用 CFAR 提取稀疏点云；远距弱反射或肢体微动被门限一刀切掉，两人靠近时点云聚成一团，导致 Multi-HAR 计数准确率跌到 49.94%、定位召回率仅 69.19%。</div>
+          <div class="m-vc-good"><strong>下游使用方式：</strong>主干网络对每一帧同步提取场景级 RA 与 RD 特征，让后续查询直接用软注意力在整张连续特征图上“按需取数”，弱回波和肢体边带全员保留。</div>
+          <div class="m-vc-gain"><strong>预期收益：</strong>论文 Table IV 实测显示，人数计数准确率从 CA-CFAR 的 68.07% / Multi-HAR 的 49.94% 跃升至 98.86%，定位召回率达 99.63%，位置 MAE 缩至 0.082 m。</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">动作二：用持久人物查询替代外接卡尔曼/匈牙利关联，消灭交叉瞬间的“串号灾难”</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>每个被跟踪个体拥有一个跨帧延续的查询向量（Persistent Query），内部同时编码了“上一帧在哪、速度多快、动作做到哪一步”。</div>
+          <div class="m-vc-bad"><strong>缺乏该模块时：</strong>即便单帧检测器很强（论文 Table IV 中 RODNet+Kalman 的单帧定位召回高达 99.84%，甚至比 RaSTAR 还高 0.21%！），外接卡尔曼在近距交叉与分裂鬼影面前仍疯狂串号，产生惊人的 2,204.75 次 IDSW，HOTA 跌到 70.03%、IDF1 仅 74.72%。</div>
+          <div class="m-vc-good"><strong>下游使用方式：</strong>不再做显式的“检测框→航迹”二分图匹配：每个持久查询带着自身运动状态和历史表征，在当前帧联合 RA 与 RD 特征上直接更新存在概率、距离、方位、径向速度并天然继承同一 Track ID。</div>
+          <div class="m-vc-gain"><strong>预期收益：</strong>身份跳变 IDSW 从 RODNet+Kalman 的 2,204.75 次、CA-CFAR+Kalman 的 1,094.00 次断崖式降至 7.12 次（降幅超 99%），IDF1 飙升至 99.38%，HOTA 达 91.15%。</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">动作三：同一查询接因果时序 Transformer，实现“边走边判角色”的端到端一体化流程</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>一条严格因果（只看当前及过去帧、不偷看未来）的个体级状态流，同步输出每一帧的轨迹 ID 与人物专属动作标签（如“发起胁迫”vs“被动受迫”）。</div>
+          <div class="m-vc-bad"><strong>缺乏该模块时：</strong>传统事件级方法（如 mmHIU、mmMulti）只报“房间里发生了打斗”，不知道谁打谁；而分步多目标方法（MARS、Multi-HAR）一旦跟踪断批或串号，把 A 的轨迹喂进 B 的分类窗，导致 Matched→E2E F1 暴跌 7.86~26.96 个百分点，安防响应者甚至会找错需要救助的人。</div>
+          <div class="m-vc-good"><strong>下游使用方式：</strong>因果时序 Transformer 直接沿着每条持久查询自身的历史向量序列演进，实时更新该人的动作类别；因为空间坐标、Track ID 与动作分类共用同一条查询，交互双方即使边移动边冲突、随后各自走散，系统仍能准确锁定谁曾发起攻击、谁需要援助。</div>
+          <div class="m-vc-gain"><strong>预期收益：</strong>Matched 活动 Macro F1 达 90.81%（超越给真值距离裁剪的 RadMamba 73.45% 与 SelaFD 78.38%），端到端 E2E Macro F1 达 90.60%，从匹配到端到端仅损失 0.21 个百分点。</div>
+        </div>
+        
+      </div>
+      <div class="lang-en">
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">Step 1: Consume pre-detection RA+RD maps directly to prevent hard-threshold information loss</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>Retains the full continuous 2D range-azimuth spatial distribution and 2D range-Doppler micro-motion spectrogram without CFAR pruning.</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Point-cloud pipelines (Multi-HAR, MPAR) discard weak far-range returns and limb sidebands at CFAR, and merge nearby people into one cluster, depressing Multi-HAR count accuracy to 49.94% and localization recall to 69.19%.</div>
+          <div class="m-vc-good"><strong>Downstream Use: </strong>Extract synchronized scene-level RA and RD feature maps each frame so persistent queries retrieve continuous evidence via cross-attention, keeping weak returns and limb sidebands intact.</div>
+          <div class="m-vc-gain"><strong>Expected Gain: </strong>In paper Table IV, count accuracy rises from 68.07% (CA-CFAR) and 49.94% (Multi-HAR) to 98.86%, with 99.63% localization recall and 0.082 m Position MAE.</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">Step 2: Replace external Kalman/Hungarian association with persistent person queries</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>Each tracked individual owns a cross-frame query vector encoding prior position, velocity, and ongoing action state.</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Even a strong single-frame detector (RODNet+Kalman reaches 99.84% localization recall in Table IV, 0.21% above RaSTAR) suffers 2,204.75 ID switches under crossing and split ghosts, dragging HOTA down to 70.03% and IDF1 to 74.72%.</div>
+          <div class="m-vc-good"><strong>Downstream Use: </strong>Eliminate explicit detection-to-track bipartite matching: each persistent query updates existence probability, range, azimuth, and radial velocity directly from joint RA/RD features while inheriting its track ID.</div>
+          <div class="m-vc-gain"><strong>Expected Gain: </strong>IDSW falls from 2,204.75 (RODNet+Kalman) and 1,094.00 (CA-CFAR+Kalman) to 7.12 (>99% reduction), pushing IDF1 to 99.38% and HOTA to 91.15%.</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">Step 3: Attach a causal temporal Transformer to each query for end-to-end online role recognition</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>A strictly causal per-person state stream (using only current and past frames) that outputs track ID and complementary role labels (initiating vs. receiving) at every frame.</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Event-level detectors (mmHIU, mmMulti) only flag that an altercation happened without naming who did what; cascaded multi-person stacks (MARS, Multi-HAR) lose 7.86 to 26.96 pp from Matched to E2E F1 when track swaps feed A's motion window into B's label.</div>
+          <div class="m-vc-good"><strong>Downstream Use: </strong>Run a causal temporal Transformer over each query's own historical embeddings. Because location, ID, and action share one query identity, participants remain correctly labeled even as they collide and separate.</div>
+          <div class="m-vc-gain"><strong>Expected Gain: </strong>Reaches 90.81% Matched Activity Macro F1 (beating ground-truth range-cropped RadMamba at 73.45% and SelaFD at 78.38%) and 90.60% E2E Macro F1 (only a 0.21 pp drop).</div>
+        </div>
+        
+      </div>
+      
+
       <div class="mermaid-scroll">
-        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">纵向流程示意图</div>
-        <pre class="mermaid">flowchart TD
+        <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 6px;"><span class="lang-en">Flow Diagram</span><span class="lang-zh">纵向流程示意图</span></div>
+        <pre class="mermaid lang-zh">flowchart TD
   A["77 GHz 3T4R 毫米波雷达<br/>10 Hz 同步采集"] --> B["预检测双谱图<br/>场景级 RA 图 + RD 图"]
   B --> C["双谱特征编码器"]
   Q["上一帧持久人物查询 Q(t-1)"] --> D["持久查询联合解码<br/>跳过 CFAR 与外接卡尔曼"]
@@ -656,258 +439,423 @@
   D --> E["帧级空间与轨迹输出<br/>位置(R,θ) / 径向速度 / Track ID"]
   D --> F["因果时序 Transformer<br/>沿单人查询历史建模"]
   F --> G["运动中角色动作识别<br/>精准区分发起者与受迫者"]</pre>
+        <pre class="mermaid lang-en">flowchart TD
+  A["77 GHz 3T4R mmWave Radar<br/>10 Hz Synced Capture"] --> B["Pre-Detection Dual Maps<br/>Scene-Level RA + RD"]
+  B --> C["Dual-Spectrum Encoder"]
+  Q["Prior Persistent Query Q(t-1)"] --> D["Joint Persistent Query Decoder<br/>Skips CFAR & External Kalman"]
+  C --> D
+  D --> E["Frame State & Track Output<br/>Pos (R, theta) / Vel / Track ID"]
+  D --> F["Causal Temporal Transformer<br/>Along Single Query History"]
+  F --> G["Online Role Recognition<br/>Initiating vs Receiving"]</pre>
       </div>
-    </section>
 
-    <section class="card" id="sec-example">
-      <h2>🧮 对照小算例（同一组数字跑两遍）</h2>
-      <div class="box-warm">
+      
+      <div class="box-warm lang-zh" style="margin-top: 14px;">
         <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：t=2.4s 双人 0.30 m 擦肩推挤，同一组雷达数据跑两遍（老方法翻车 vs RaSTAR 稳锁）</div>
-        <p style="margin: 6px 0 10px;"><strong>设定：</strong>设 TI IWR1843BOOST 雷达参数严格取自 Table I：距离分辨 $\Delta R = 0.125\text{ m}$，速度分辨 $\Delta v = 0.0845\text{ m/s}$，8 水平虚拟阵元在 $R = 4.15\text{ m}$ 处的横向 3 dB 波束分辨率约 $\Delta L_{\perp} \approx 0.95\text{ m}$（张角约 $13.1^{\circ}$）。在 $t = 2.4\text{ s}$ 交错瞬间，人物 A（发起推挤，真值 ID 1）位于 $(R_A, \theta_A) = (4.15\text{ m}, -2.1^{\circ})$、躯干径向速度 $v_A = +0.79\text{ m/s}$ 且前伸手臂产生 $+1.95\text{ m/s}$ 微多普勒边带；人物 B（被动受迫，真值 ID 2）位于 $(R_B, \theta_B) = (4.15\text{ m}, +2.1^{\circ})$、径向速度 $v_B = -0.79\text{ m/s}$ 且后撤产生 $-1.74\text{ m/s}$ 边带。两人真实空间距离仅 $d_{AB} = 0.30\text{ m}$。</p>
+        <p style="margin: 4px 0 8px;"><strong>算例设定：</strong>设 TI IWR1843BOOST 雷达参数严格取自 Table I：距离分辨 $\Delta R = 0.125\text{ m}$，速度分辨 $\Delta v = 0.0845\text{ m/s}$，8 水平虚拟阵元在 $R = 4.15\text{ m}$ 处的横向 3 dB 波束分辨率约 $\Delta L_{\perp} \approx 0.95\text{ m}$（张角约 $13.1^{\circ}$）。在 $t = 2.4\text{ s}$ 交错瞬间，人物 A（发起推挤，真值 ID 1）位于 $(R_A, \theta_A) = (4.15\text{ m}, -2.1^{\circ})$、躯干径向速度 $v_A = +0.79\text{ m/s}$ 且前伸手臂产生 $+1.95\text{ m/s}$ 微多普勒边带；人物 B（被动受迫，真值 ID 2）位于 $(R_B, \theta_B) = (4.15\text{ m}, +2.1^{\circ})$、径向速度 $v_B = -0.79\text{ m/s}$ 且后撤产生 $-1.74\text{ m/s}$ 边带。两人真实空间距离仅 $d_{AB} = 0.30\text{ m}$。</p>
         
-        <div class="m-step-card">
-          <span class="m-step-tag">第 1 步</span>第 1 步（老方法 CA-CFAR + 卡尔曼在纯 RA 图上算，开始翻车）：两人的角度差仅 $|\theta_A - \theta_B| = 4.2^{\circ} < 13.1^{\circ}$，横向间距 $0.30\text{ m} < 0.95\text{ m}$，两团反射波束在 RA 图里完全融合为单一中心峰 $(4.15\text{ m}, 0.0^{\circ})$。CA-CFAR 硬门限只能吐出 1 个点，人数计数立刻错报为 $1$（真实为 $2$）。
+        <div class="m-step-card"><span class="m-step-tag">步骤 1</span>第 1 步（老方法 CA-CFAR + 卡尔曼在纯 RA 图上算，开始翻车）：两人的角度差仅 $|\theta_A - \theta_B| = 4.2^{\circ} < 13.1^{\circ}$，横向间距 $0.30\text{ m} < 0.95\text{ m}$，两团反射波束在 RA 图里完全融合为单一中心峰 $(4.15\text{ m}, 0.0^{\circ})$。CA-CFAR 硬门限只能吐出 1 个点，人数计数立刻错报为 $1$（真实为 $2$）。</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 2</span>第 2 步（老方法外部关联与分类级联崩盘）：卡尔曼预测 Track 1 到 $(-0.15, 4.15)$、Track 2 到 $(+0.15, 4.15)$，二者到唯一合峰 $(0.0, 4.15)$ 的欧氏距离均为 $0.15\text{ m}$，只能二选一更新，另一条航迹连续漏检滑行或掉批；几帧后两人分开时，新检出点极易错配给对方航迹导致 ID 互换（IDSW +1）。更糟的是，下游分类器按单一距离 $R = 4.15\text{ m}$ 去切 RD 图，同时切进了 $+1.95\text{ m/s}$ 和 $-1.74\text{ m/s}$ 两个冲突边带，彻底分不清谁发起、谁受迫！</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 3</span>第 3 步（RaSTAR 持久查询在预检测 RA+RD 双图上算，精准破局）：跳过硬门限，计算 RD 速度轴上的物理分离度：两人躯干速度差为 $|v_A - v_B| = |0.79 - (-0.79)| = 1.58\text{ m/s}$，对应 $\Delta k_v = 1.58 / 0.0845 \approx 18.7$ 个多普勒单元；加上推挤/后撤微多普勒，边带相距高达 $|1.95 - (-1.74)| / 0.0845 \approx 43.7$ 个多普勒单元！</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 4</span>第 4 步（持久查询各取所需 + 因果锁角色）：Query 1 带着上一帧 $v_{1,t-1} \approx +0.78\text{ m/s}$ 的运动记忆，交叉注意力直接锁定 RD 右半屏 $+0.79\text{ m/s}$ 主峰及其 $+1.95\text{ m/s}$ 边带，因果时序头输出「ID 1 · 发起交互」；Query 2 带着 $v_{2,t-1} \approx -0.76\text{ m/s}$ 的记忆，精准锁定 RD 左半屏 $-0.79\text{ m/s}$ 主峰及其 $-1.74\text{ m/s}$ 边带，因果时序头输出「ID 2 · 被动受迫」。零漏检、零串号、零角色反串！</div>
+        
+        <p style="margin: 8px 0 0;"><strong>算例结论：</strong>空间维度（RA）在近距交叉时受天线孔径物理极限必然混叠，但速度与微动维度（RD）拥有高达 0.0845 m/s 的超高分辨率；RaSTAR 的本质就是用「持久查询」把这两张互补图绑在同一张跨帧记忆卡上，绕开了“一刀切硬门限”和“只看位置连线”的两大死结。</p>
+      </div>
+      
+      <div class="box-warm lang-en" style="margin-top: 14px;">
+        <div style="font-weight: 700; margin-bottom: 6px;">Worked Comparison: t = 2.4 s Two-Person 0.30 m Push Crossing (Classical Failure vs. RaSTAR Lock)</div>
+        <p style="margin: 4px 0 8px;"><strong>Setup: </strong>Using TI IWR1843BOOST parameters from Table I: range resolution $\Delta R = 0.125\text{ m}$, velocity resolution $\Delta v = 0.0845\text{ m/s}$, and 8 horizontal virtual elements giving 3 dB cross-range beam resolution $\Delta L_{\perp} \approx 0.95\text{ m}$ ($\approx 13.1^{\circ}$) at $R = 4.15\text{ m}$. At $t = 2.4\text{ s}$, Person A (initiating push, ground-truth ID 1) stands at $(R_A, \theta_A) = (4.15\text{ m}, -2.1^{\circ})$ with torso radial velocity $v_A = +0.79\text{ m/s}$ and arm micro-Doppler at $+1.95\text{ m/s}$; Person B (receiving push, ground-truth ID 2) stands at $(R_B, \theta_B) = (4.15\text{ m}, +2.1^{\circ})$ with torso velocity $v_B = -0.79\text{ m/s}$ and recoil sideband at $-1.74\text{ m/s}$. True separation is only $d_{AB} = 0.30\text{ m}$.</p>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 1</span>Step 1 (Classical CA-CFAR + Kalman on RA map): angular separation $|\theta_A - \theta_B| = 4.2^{\circ} < 13.1^{\circ}$ and cross-range spacing $0.30\text{ m} < 0.95\text{ m}$, so both returns merge into one peak at $(4.15\text{ m}, 0.0^{\circ})$. CA-CFAR outputs only 1 point, immediately undercounting as $1$ instead of $2$.</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 2</span>Step 2 (Cascaded association & classification collapse): Kalman predicts Track 1 at $(-0.15, 4.15)$ and Track 2 at $(+0.15, 4.15)$, both equidistant ($0.15\text{ m}$) from the merged peak. Only one track can update while the other coasts or drops; when the subjects separate frames later, detections easily swap (IDSW +1). Worse, cropping the RD map at $R = 4.15\text{ m}$ pulls in both $+1.95\text{ m/s}$ and $-1.74\text{ m/s}$ sidebands, obscuring who initiated and who received.</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 3</span>Step 3 (RaSTAR persistent queries on joint RA+RD): skipping hard thresholds, radial velocity separation in RD is $|v_A - v_B| = |0.79 - (-0.79)| = 1.58\text{ m/s}$, spanning $\Delta k_v = 1.58 / 0.0845 \approx 18.7$ Doppler bins. Including push/recoil micro-Doppler, the sidebands sit $|1.95 - (-1.74)| / 0.0845 \approx 43.7$ bins apart.</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 4</span>Step 4 (Per-query retrieval & causal role lock): Query 1 carries prior velocity $v_{1,t-1} \approx +0.78\text{ m/s}$ and attends cleanly to the $+0.79\text{ m/s}$ peak and $+1.95\text{ m/s}$ sideband, outputting 'ID 1: Initiating'. Query 2 carries $v_{2,t-1} \approx -0.76\text{ m/s}$ and locks onto $-0.79\text{ m/s}$ and $-1.74\text{ m/s}$, outputting 'ID 2: Receiving', with zero misses, zero switches, and zero role inversions.</div>
+        
+        <p style="margin: 8px 0 0;"><strong>Takeaway: </strong>Spatial RA maps inevitably alias inside close-range crossings due to finite antenna aperture, while RD maps maintain 0.0845 m/s velocity resolution. Persistent queries couple both complementary views onto one cross-frame token, bypassing hard-threshold pruning and position-only association.</p>
+      </div>
+      
+
+      <div style="font-weight: 700; font-size: 15.5px; margin: 16px 0 6px;"><span class="lang-en">Core Formulas (4)</span><span class="lang-zh">核心公式说明（4 条）</span></div>
+      <div class="lang-zh">
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">FMCW 雷达有效带宽与距离分辨率（对应 Table I 参数推导）</div>
+          <div class="formula-meaning"><strong>含义：</strong>决定了雷达在距离轴上能分辨多细的物体间隔：有效扫频带宽越宽，距离格子越细；IWR1843BOOST 1.2 GHz 有效带宽正好给出 12.5 厘米一格的精细距离分辨。</div>
+          <div class="math-scroll">$$ \Delta R = \frac{c}{2 B_{\mathrm{eff}}} = \frac{c}{2 S (N_s / f_s)} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\Delta R$</div>
+            <div class="sym-desc">径向距离分辨率，代入 Table I 数值可得 $0.125\text{ m}$，最大标称测距 $R_{\max} = N_s \Delta R = 16\text{ m}$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$c$</div>
+            <div class="sym-desc">光速，$3 \times 10^8\text{ m/s}$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$S$</div>
+            <div class="sym-desc">调频斜率（Frequency Slope），Table I 中为 $100\text{ MHz}/\mu\text{s}$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$N_s, f_s$</div>
+            <div class="sym-desc">单 Chirp ADC 采样点数 $N_s = 128$ 与采样率 $f_s = 10.666\text{ MS/s}$，有效采样时长 $12.0\ \mu\text{s}$，有效带宽 $B_{\mathrm{eff}} = 1.2\text{ GHz}$</div>
+          </div>
+          
         </div>
         
-        <div class="m-step-card">
-          <span class="m-step-tag">第 2 步</span>第 2 步（老方法外部关联与分类级联崩盘）：卡尔曼预测 Track 1 到 $(-0.15, 4.15)$、Track 2 到 $(+0.15, 4.15)$，二者到唯一合峰 $(0.0, 4.15)$ 的欧氏距离均为 $0.15\text{ m}$——只能二选一更新，另一条航迹连续漏检滑行或掉批；几帧后两人分开时，新检出点极易错配给对方航迹导致 ID 互换（IDSW +1）。更糟的是，下游分类器按单一距离 $R = 4.15\text{ m}$ 去切 RD 图，同时切进了 $+1.95\text{ m/s}$ 和 $-1.74\text{ m/s}$ 两个冲突边带，彻底分不清谁发起、谁受迫！
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">TDM-MIMO 慢时间多普勒速度分辨与无模糊上限（对应 Table I 参数推导）</div>
+          <div class="formula-meaning"><strong>含义：</strong>决定了 RD 图横轴的细腻程度：0.0845 m/s 的速度分辨比普通人慢走还细十几倍，这正是两人在 RA 空间重合时仍能在 RD 速度轴上轻松分家的物理底气。</div>
+          <div class="math-scroll">$$ \Delta v = \frac{\lambda}{2 N_c T_c}, \quad v_{\max} = \pm \frac{\lambda}{4 T_c} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\lambda$</div>
+            <div class="sym-desc">77 GHz 载波波长，$\lambda = c / f_0 \approx 3.896\text{ mm}$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$T_c$</div>
+            <div class="sym-desc">同一发射天线相邻脉冲间隔，3 发时分复用下 $T_c = 3 \times (40 + 20)\ \mu\text{s} = 180\ \mu\text{s}$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$N_c$</div>
+            <div class="sym-desc">每帧每发射天线的 Chirp 数，Table I 中为 $128$（总计 $3 \times 128 = 384$）</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\Delta v, v_{\max}$</div>
+            <div class="sym-desc">代入后精确得到速度分辨率 $\Delta v = 0.0845\text{ m/s}$ 与最大无模糊速度 $v_{\max} = \pm 5.408\text{ m/s}$</div>
+          </div>
+          
         </div>
         
-        <div class="m-step-card">
-          <span class="m-step-tag">第 3 步</span>第 3 步（RaSTAR 持久查询在预检测 RA+RD 双图上算，精准破局）：跳过硬门限，计算 RD 速度轴上的物理分离度——两人躯干速度差为 $|v_A - v_B| = |0.79 - (-0.79)| = 1.58\text{ m/s}$，对应 $\Delta k_v = 1.58 / 0.0845 \approx 18.7$ 个多普勒单元；加上推挤/后撤微多普勒，边带相距高达 $|1.95 - (-1.74)| / 0.0845 \approx 43.7$ 个多普勒单元！
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">持久人物查询跨帧联合解码与因果活动预测（对应第 III 节架构的标准形式化）</div>
+          <div class="formula-meaning"><strong>含义：</strong>一句话看懂整个 RaSTAR：每一帧先拿上一帧的“专属人物记忆卡”去 RA 和 RD 两张全图里拉新证据更新位置与速度，再顺着这张卡自己的历史记录在线推演当下动作，彻底省掉外部关联器。</div>
+          <div class="math-scroll">$$ \begin{aligned} \mathbf{q}_{i,t} &= \mathrm{Dec}\!\left(\mathbf{q}_{i,t-1},\; \mathcal{F}_{\mathrm{RA},t},\; \mathcal{F}_{\mathrm{RD},t}\right) \\ \hat{c}_{i,t} &= \mathrm{CausalTrans}\!\left(\mathbf{q}_{i,1}, \mathbf{q}_{i,2}, \dots, \mathbf{q}_{i,t}\right) \end{aligned} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{q}_{i,t}$</div>
+            <div class="sym-desc">第 $i$ 个持久人物查询在第 $t$ 帧更新后的统一表征向量（隐式锁定同一 Track ID），同时回归存在概率、距离、方位角与径向速度</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathcal{F}_{\mathrm{RA},t}, \mathcal{F}_{\mathrm{RD},t}$</div>
+            <div class="sym-desc">第 $t$ 帧预检测场景级 RA 图与 RD 图提取出的共享特征图</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathrm{Dec}(\cdot)$</div>
+            <div class="sym-desc">跨帧查询解码模块（注：6 页预印本正文未给出编号公式，此式按第 III 节叙述及所引 MOTR/RadarMOTR 范式整理）</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\hat{c}_{i,t}$</div>
+            <div class="sym-desc">因果时序 Transformer 仅基于 $1 \dots t$ 历史查询序列预测出的第 $i$ 个人当前活动/交互角色类别</div>
+          </div>
+          
         </div>
         
-        <div class="m-step-card">
-          <span class="m-step-tag">第 4 步</span>第 4 步（持久查询各取所需 + 因果锁角色）：Query 1 带着上一帧 $v_{1,t-1} \approx +0.78\text{ m/s}$ 的运动记忆，交叉注意力直接锁定 RD 右半屏 $+0.79\text{ m/s}$ 主峰及其 $+1.95\text{ m/s}$ 边带，因果时序头输出「ID 1 · 发起交互」；Query 2 带着 $v_{2,t-1} \approx -0.76\text{ m/s}$ 的记忆，精准锁定 RD 左半屏 $-0.79\text{ m/s}$ 主峰及其 $-1.74\text{ m/s}$ 边带，因果时序头输出「ID 2 · 被动受迫」。零漏检、零串号、零角色反串！
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">端到端活动 F1 与空间匹配门限评测公式（对应第 IV-C 节定义）</div>
+          <div class="formula-meaning"><strong>含义：</strong>这是把“纸面分类高分”打回原形的照妖镜：如果前面检测漏人或乱报鬼影，哪怕分类器在匹配样本上分不低，分母里暴增的未匹配项也会把端到端得分瞬间拉垮。</div>
+          <div class="math-scroll">$$ \mathrm{E2E\text{-}F1}_{c} = \frac{2\,\mathrm{TP}^{\mathrm{matched}}_{c}}{2\,\mathrm{TP}^{\mathrm{matched}}_{c} + \mathrm{FP}^{\mathrm{cls}}_{c} + \mathrm{FN}^{\mathrm{cls}}_{c} + \mathrm{FP}^{\mathrm{unmatched}}_{c} + \mathrm{FN}^{\mathrm{unmatched}}_{c}} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathrm{TP}^{\mathrm{matched}}_{c}$</div>
+            <div class="sym-desc">在匈牙利空间匹配门限（$0.2 \sim 1.0\text{ m}$）内既定位配对成功、又把活动类别 $c$ 预测正确的样本数</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathrm{FP}^{\mathrm{cls}}_{c}, \mathrm{FN}^{\mathrm{cls}}_{c}$</div>
+            <div class="sym-desc">位置匹配成功但动作分类判错产生的假正/假负（Matched F1 仅统计这三项）</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathrm{FP}^{\mathrm{unmatched}}_{c}, \mathrm{FN}^{\mathrm{unmatched}}_{c}$</div>
+            <div class="sym-desc">因检测器漏报目标或产生多余虚警导致未能在门限内匹配的样本（E2E F1 额外计入这两项惩罚）</div>
+          </div>
+          
         </div>
         
-        <p style="margin: 10px 0 0;"><strong>✅ 核心收获：</strong>空间维度（RA）在近距交叉时受天线孔径物理极限必然混叠，但速度与微动维度（RD）拥有高达 0.0845 m/s 的超高分辨率；RaSTAR 的本质就是用「持久查询」把这两张互补图绑在同一张跨帧记忆卡上，绕开了“一刀切硬门限”和“只看位置连线”的两大死结。</p>
+      </div>
+      <div class="lang-en">
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">FMCW Effective Bandwidth & Range Resolution (derived from Table I)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Sets how finely the radar separates targets along range: wider effective sweep bandwidth yields finer bins, giving 12.5 cm spacing for the 1.2 GHz IWR1843BOOST.</div>
+          <div class="math-scroll">$$ \Delta R = \frac{c}{2 B_{\mathrm{eff}}} = \frac{c}{2 S (N_s / f_s)} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\Delta R$</div>
+            <div class="sym-desc">Radial range resolution; Table I parameters yield $0.125\text{ m}$, with nominal max range $R_{\max} = N_s \Delta R = 16\text{ m}$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$c$</div>
+            <div class="sym-desc">Speed of light, $3 \times 10^8\text{ m/s}$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$S$</div>
+            <div class="sym-desc">Chirp frequency slope, $100\text{ MHz}/\mu\text{s}$ in Table I</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$N_s, f_s$</div>
+            <div class="sym-desc">ADC samples per chirp $N_s = 128$ and sampling rate $f_s = 10.666\text{ MS/s}$, giving $12.0\ \mu\text{s}$ active window and $B_{\mathrm{eff}} = 1.2\text{ GHz}$</div>
+          </div>
+          
+        </div>
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">TDM-MIMO Slow-Time Doppler Velocity Resolution & Unambiguous Limit (Table I)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Controls the granularity of the RD velocity axis: 0.0845 m/s resolution is more than ten times finer than normal walking speed, physically enabling separation when targets overlap spatially.</div>
+          <div class="math-scroll">$$ \Delta v = \frac{\lambda}{2 N_c T_c}, \quad v_{\max} = \pm \frac{\lambda}{4 T_c} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\lambda$</div>
+            <div class="sym-desc">77 GHz carrier wavelength, $\lambda = c / f_0 \approx 3.896\text{ mm}$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$T_c$</div>
+            <div class="sym-desc">Inter-chirp interval per TX antenna; under 3-TX TDM, $T_c = 3 \times (40 + 20)\ \mu\text{s} = 180\ \mu\text{s}$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$N_c$</div>
+            <div class="sym-desc">Chirps per TX per frame, $128$ in Table I ($3 \times 128 = 384$ total)</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\Delta v, v_{\max}$</div>
+            <div class="sym-desc">Gives velocity resolution $\Delta v = 0.0845\text{ m/s}$ and unambiguous velocity $v_{\max} = \pm 5.408\text{ m/s}$</div>
+          </div>
+          
+        </div>
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">Persistent Person Query Cross-Frame Decoding & Causal Activity Prediction (formalized from Sec. III)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Captures RaSTAR in one view: each frame updates every person's memory card using intact RA and RD evidence, then infers ongoing activity strictly from that card's past trajectory without an external tracker.</div>
+          <div class="math-scroll">$$ \begin{aligned} \mathbf{q}_{i,t} &= \mathrm{Dec}\!\left(\mathbf{q}_{i,t-1},\; \mathcal{F}_{\mathrm{RA},t},\; \mathcal{F}_{\mathrm{RD},t}\right) \\ \hat{c}_{i,t} &= \mathrm{CausalTrans}\!\left(\mathbf{q}_{i,1}, \mathbf{q}_{i,2}, \dots, \mathbf{q}_{i,t}\right) \end{aligned} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{q}_{i,t}$</div>
+            <div class="sym-desc">Updated latent vector of the $i$-th persistent person query at frame $t$ (implicitly locking track ID), regressing presence, range, azimuth, and radial velocity</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathcal{F}_{\mathrm{RA},t}, \mathcal{F}_{\mathrm{RD},t}$</div>
+            <div class="sym-desc">Shared feature maps extracted from the pre-detection scene-level RA and RD maps at frame $t$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathrm{Dec}(\cdot)$</div>
+            <div class="sym-desc">Cross-frame query decoder (note: the 6-page preprint omits numbered equations; formalized here from Section III and cited MOTR/RadarMOTR conventions)</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\hat{c}_{i,t}$</div>
+            <div class="sym-desc">Activity/role class predicted by the causal temporal Transformer using only query history $1 \dots t$</div>
+          </div>
+          
+        </div>
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">End-to-End Activity F1 & Spatial Matching Gate Evaluation (Section IV-C)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Exposes inflated offline classification scores: if upstream detection drops targets or spawns ghosts, surging unmatched terms pull end-to-end F1 sharply downward.</div>
+          <div class="math-scroll">$$ \mathrm{E2E\text{-}F1}_{c} = \frac{2\,\mathrm{TP}^{\mathrm{matched}}_{c}}{2\,\mathrm{TP}^{\mathrm{matched}}_{c} + \mathrm{FP}^{\mathrm{cls}}_{c} + \mathrm{FN}^{\mathrm{cls}}_{c} + \mathrm{FP}^{\mathrm{unmatched}}_{c} + \mathrm{FN}^{\mathrm{unmatched}}_{c}} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathrm{TP}^{\mathrm{matched}}_{c}$</div>
+            <div class="sym-desc">Samples both spatially matched within the Hungarian gate ($0.2$ to $1.0\text{ m}$) and correctly classified as class $c$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathrm{FP}^{\mathrm{cls}}_{c}, \mathrm{FN}^{\mathrm{cls}}_{c}$</div>
+            <div class="sym-desc">Classification errors among spatially matched samples (Matched F1 counts only these and TP)</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathrm{FP}^{\mathrm{unmatched}}_{c}, \mathrm{FN}^{\mathrm{unmatched}}_{c}$</div>
+            <div class="sym-desc">Unmatched false alarms and missed detections outside the gate (penalized additionally by E2E F1)</div>
+          </div>
+          
+        </div>
+        
       </div>
     </section>
 
-    <section class="card" id="sec-connect">
-      <h2>🔬 怎么结合我的雷达研究？</h2>
-      <div class="box-green">
-        <p style="margin: 4px 0 8px;"><strong>直接关联：</strong>与你主攻的「低 SNR/强杂波弱小目标检测 + Range-Doppler 表征 + 多帧检测前跟踪（TBD）」高度同源！RaSTAR 验证了一个对雷达深度学习极其关键的架构原则：只要前段做了不可逆的 CFAR 硬门限裁剪，弱小目标和多目标近距交错信息就会永久丢失；而把预检测 RA+RD 双谱直接输入持久查询（Query-based TBD），本质上是用深度注意力实现了“联合检测-关联-分类”的检测前跟踪。</p>
-        <p style="margin: 6px 0 4px;"><strong>可迁移点：</strong></p>
+    <section class="card" id="sec-audit">
+      <h2><span class="layer-num">04</span><span class="lang-en">Limitations &amp; Transfer Assessment</span><span class="lang-zh">工程局限与迁移评估</span></h2>
+      
+
+      
+      <div class="box-green lang-zh">
+        <p style="margin: 4px 0 8px;"><strong>适用场景：</strong>该工作与「低 SNR/强杂波弱小目标检测、Range-Doppler 表征及多帧检测前跟踪（TBD）」方向高度契合。RaSTAR 验证了一个对雷达深度学习极其关键的架构原则：只要前段做了不可逆的 CFAR 硬门限裁剪，弱小目标和多目标近距交错信息就会永久丢失；而把预检测 RA+RD 双谱直接输入持久查询（Query-based TBD），本质上是用深度注意力实现了“联合检测-关联-分类”的检测前跟踪。</p>
+        <p style="margin: 6px 0 4px;"><strong>模块迁移思路：</strong></p>
         <ul style="padding-left: 20px; margin: 4px 0 8px;">
-          
-          <li style="margin: 4px 0;">把 RaSTAR 的「RA + RD 联合持久查询」直接迁移到海杂波/地杂波下的多弱小目标 TBD：用持久查询携带每个弱目标的跨帧多普勒演化轨迹，绕过单帧 CA-CFAR 漏检瓶颈，在低 SCR 下通过多帧查询累积把目标从杂波里“捞”出来。</li>
-          
-          <li style="margin: 4px 0;">针对远距/强杂波虚警控制，可把传统 CFAR 的局部噪声功率估计或背景杂波先验作为额外通道拼接到 RA/RD 预检测图里（Model-driven + Data-driven），让持久查询既保留预检测完整能量、又具备抗未知杂波分布的恒虚警泛化能力。</li>
-          
-          <li style="margin: 4px 0;">针对论文暴露的跨受试者域偏移（90.81% → 68.48%），在微多普勒目标分类或无人机/行人辨识中引入速度归一化与对比/对抗域泛化损失，解耦目标绝对体态/RCS 强弱与相对运动模式。</li>
-          
+          <li style="margin: 4px 0;">把 RaSTAR 的「RA + RD 联合持久查询」直接迁移到海杂波/地杂波下的多弱小目标 TBD：用持久查询携带每个弱目标的跨帧多普勒演化轨迹，绕过单帧 CA-CFAR 漏检瓶颈，在低 SCR 下通过多帧查询累积把目标从杂波里“捞”出来。</li><li style="margin: 4px 0;">针对远距/强杂波虚警控制，可把传统 CFAR 的局部噪声功率估计或背景杂波先验作为额外通道拼接到 RA/RD 预检测图里（Model-driven + Data-driven），让持久查询既保留预检测完整能量、又具备抗未知杂波分布的恒虚警泛化能力。</li><li style="margin: 4px 0;">针对论文暴露的跨受试者域偏移（90.81% → 68.48%），在微多普勒目标分类或无人机/行人辨识中引入速度归一化与对比/对抗域泛化损失，解耦目标绝对体态/RCS 强弱与相对运动模式。</li>
         </ul>
-        <p style="margin: 6px 0;"><strong>踩坑提示：</strong>1）本篇 6 页预印本目前只验证了 0/1/2 名目标的室内场景，且未开源模型细节与长距离密集目标（如 10+ 交叉目标）的查询扩容测试——若直接照搬固定少量查询槽到高密度雷达场景，需要仔细设计新目标起批（detect queries）与消亡（track termination）门限；2）当两目标不仅位置重合而且径向速度恰好都接近 0（切向穿越雷达视线）时，RD 图也会短暂丧失速度分离优势，此时需依赖更长的时序运动惯性或俯仰角/多视角信息补救；3）跨未见目标的细粒度行为/微动泛化掉点显著（如短促刺击发起角色 F1 仅 55.04%），做基线对比时务必同时汇报 Matched 和 E2E 两套指标，切忌只报给定真值裁剪的离线分类分数。</p>
-        <p style="margin: 6px 0 0;"><strong>🚀 1小时小实验：</strong>直接基于今天的 `sim.py` 扩展一个 1 小时最小 PyTorch 验证实验：用 `sim.py` 批量生成 200 段含不同最小交错间距（0.15~1.2 m）与不同 SNR/杂波强度的 30 帧同步 (RA, RD) 序列，搭建一个极简 2-Query Cross-Attention + GRU 因果网络（输入帧序列形状 `(B, T, 2, 31, 36)`），与 `sim.py` 里现成的 2D CA-CFAR+Kalman 基线同场对比「单独输入 RA」vs「联合输入 RA+RD」消融实验，1 小时内即可亲手复现出 IDSW 暴降和近距交错鲁棒性跃升的定量曲线！</p>
-      </div>
-    </section>
-
-    <section class="card" id="sec-formula">
-      <h2>📐 核心公式拆步读（4 条）</h2>
-      
-      <div class="formula-item">
-        <div style="font-weight: 700; font-size: 16.5px;">FMCW 雷达有效带宽与距离分辨率（对应 Table I 参数推导）</div>
-        <div class="formula-meaning"><strong>人话：</strong>决定了雷达在距离轴上能分辨多细的物体间隔：有效扫频带宽越宽，距离格子越细；IWR1843BOOST 1.2 GHz 有效带宽正好给出 12.5 厘米一格的精细距离分辨。</div>
-        <div class="math-scroll">$$ \Delta R = \frac{c}{2 B_{\mathrm{eff}}} = \frac{c}{2 S (N_s / f_s)} $$</div>
-        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\Delta R$</div>
-          <div class="sym-desc">径向距离分辨率，代入 Table I 数值可得 $0.125\text{ m}$，最大标称测距 $R_{\max} = N_s \Delta R = 16\text{ m}$</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$c$</div>
-          <div class="sym-desc">光速，$3 \times 10^8\text{ m/s}$</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$S$</div>
-          <div class="sym-desc">调频斜率（Frequency Slope），Table I 中为 $100\text{ MHz}/\mu\text{s}$</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$N_s, f_s$</div>
-          <div class="sym-desc">单 Chirp ADC 采样点数 $N_s = 128$ 与采样率 $f_s = 10.666\text{ MS/s}$，有效采样时长 $12.0\ \mu\text{s}$，有效带宽 $B_{\mathrm{eff}} = 1.2\text{ GHz}$</div>
-        </div>
-        
+        <p style="margin: 6px 0;"><strong>对比基线与陷阱：</strong>1）本篇 6 页预印本目前只验证了 0/1/2 名目标的室内场景，且未开源模型细节与长距离密集目标（如 10+ 交叉目标）的查询扩容测试，若直接照搬固定少量查询槽到高密度雷达场景，需要仔细设计新目标起批（detect queries）与消亡（track termination）门限；2）当两目标不仅位置重合而且径向速度恰好都接近 0（切向穿越雷达视线）时，RD 图也会短暂丧失速度分离优势，此时需依赖更长的时序运动惯性或俯仰角/多视角信息补救；3）跨未见目标的细粒度行为/微动泛化掉点显著（如短促刺击发起角色 F1 仅 55.04%），做基线对比时务必同时汇报 Matched 和 E2E 两套指标，切忌只报给定真值裁剪的离线分类分数。</p>
+        <p style="margin: 6px 0 0;"><strong>最小验证实验：</strong>直接基于今天的 `sim.py` 扩展一个 1 小时最小 PyTorch 验证实验：用 `sim.py` 批量生成 200 段含不同最小交错间距（0.15~1.2 m）与不同 SNR/杂波强度的 30 帧同步 (RA, RD) 序列，搭建一个极简 2-Query Cross-Attention + GRU 因果网络（输入帧序列形状 `(B, T, 2, 31, 36)`），与 `sim.py` 里现成的 2D CA-CFAR+Kalman 基线同场对比「单独输入 RA」vs「联合输入 RA+RD」消融实验，1 小时内即可亲手复现出 IDSW 暴降和近距交错鲁棒性跃升的定量曲线！</p>
       </div>
       
-      <div class="formula-item">
-        <div style="font-weight: 700; font-size: 16.5px;">TDM-MIMO 慢时间多普勒速度分辨与无模糊上限（对应 Table I 参数推导）</div>
-        <div class="formula-meaning"><strong>人话：</strong>决定了 RD 图横轴的细腻程度：0.0845 m/s 的速度分辨比普通人慢走还细十几倍，这正是两人在 RA 空间重合时仍能在 RD 速度轴上轻松分家的物理底气。</div>
-        <div class="math-scroll">$$ \Delta v = \frac{\lambda}{2 N_c T_c}, \quad v_{\max} = \pm \frac{\lambda}{4 T_c} $$</div>
-        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\lambda$</div>
-          <div class="sym-desc">77 GHz 载波波长，$\lambda = c / f_0 \approx 3.896\text{ mm}$</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$T_c$</div>
-          <div class="sym-desc">同一发射天线相邻脉冲间隔，3 发时分复用下 $T_c = 3 \times (40 + 20)\ \mu\text{s} = 180\ \mu\text{s}$</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$N_c$</div>
-          <div class="sym-desc">每帧每发射天线的 Chirp 数，Table I 中为 $128$（总计 $3 \times 128 = 384$）</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\Delta v, v_{\max}$</div>
-          <div class="sym-desc">代入后精确得到速度分辨率 $\Delta v = 0.0845\text{ m/s}$ 与最大无模糊速度 $v_{\max} = \pm 5.408\text{ m/s}$</div>
-        </div>
-        
-      </div>
-      
-      <div class="formula-item">
-        <div style="font-weight: 700; font-size: 16.5px;">持久人物查询跨帧联合解码与因果活动预测（对应第 III 节架构的标准形式化）</div>
-        <div class="formula-meaning"><strong>人话：</strong>一句话看懂整个 RaSTAR：每一帧先拿上一帧的“专属人物记忆卡”去 RA 和 RD 两张全图里拉新证据更新位置与速度，再顺着这张卡自己的历史记录在线推演当下动作，彻底省掉外部关联器。</div>
-        <div class="math-scroll">$$ \begin{aligned} \mathbf{q}_{i,t} &= \mathrm{Dec}\!\left(\mathbf{q}_{i,t-1},\; \mathcal{F}_{\mathrm{RA},t},\; \mathcal{F}_{\mathrm{RD},t}\right) \\ \hat{c}_{i,t} &= \mathrm{CausalTrans}\!\left(\mathbf{q}_{i,1}, \mathbf{q}_{i,2}, \dots, \mathbf{q}_{i,t}\right) \end{aligned} $$</div>
-        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\mathbf{q}_{i,t}$</div>
-          <div class="sym-desc">第 $i$ 个持久人物查询在第 $t$ 帧更新后的统一表征向量（隐式锁定同一 Track ID），同时回归存在概率、距离、方位角与径向速度</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\mathcal{F}_{\mathrm{RA},t}, \mathcal{F}_{\mathrm{RD},t}$</div>
-          <div class="sym-desc">第 $t$ 帧预检测场景级 RA 图与 RD 图提取出的共享特征图</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\mathrm{Dec}(\cdot)$</div>
-          <div class="sym-desc">跨帧查询解码模块（注：6 页预印本正文未给出编号公式，此式按第 III 节叙述及所引 MOTR/RadarMOTR 范式整理）</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\hat{c}_{i,t}$</div>
-          <div class="sym-desc">因果时序 Transformer 仅基于 $1 \dots t$ 历史查询序列预测出的第 $i$ 个人当前活动/交互角色类别</div>
-        </div>
-        
-      </div>
-      
-      <div class="formula-item">
-        <div style="font-weight: 700; font-size: 16.5px;">端到端活动 F1 与空间匹配门限评测公式（对应第 IV-C 节定义）</div>
-        <div class="formula-meaning"><strong>人话：</strong>这是把“纸面分类高分”打回原形的照妖镜：如果前面检测漏人或乱报鬼影，哪怕分类器在匹配样本上分不低，分母里暴增的未匹配项也会把端到端得分瞬间拉垮。</div>
-        <div class="math-scroll">$$ \mathrm{E2E\text{-}F1}_{c} = \frac{2\,\mathrm{TP}^{\mathrm{matched}}_{c}}{2\,\mathrm{TP}^{\mathrm{matched}}_{c} + \mathrm{FP}^{\mathrm{cls}}_{c} + \mathrm{FN}^{\mathrm{cls}}_{c} + \mathrm{FP}^{\mathrm{unmatched}}_{c} + \mathrm{FN}^{\mathrm{unmatched}}_{c}} $$</div>
-        <div class="scroll-hint">← 左右滑动查看完整公式 →</div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\mathrm{TP}^{\mathrm{matched}}_{c}$</div>
-          <div class="sym-desc">在匈牙利空间匹配门限（$0.2 \sim 1.0\text{ m}$）内既定位配对成功、又把活动类别 $c$ 预测正确的样本数</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\mathrm{FP}^{\mathrm{cls}}_{c}, \mathrm{FN}^{\mathrm{cls}}_{c}$</div>
-          <div class="sym-desc">位置匹配成功但动作分类判错产生的假正/假负（Matched F1 仅统计这三项）</div>
-        </div>
-        
-        <div class="sym-item">
-          <div class="sym-badge">$\mathrm{FP}^{\mathrm{unmatched}}_{c}, \mathrm{FN}^{\mathrm{unmatched}}_{c}$</div>
-          <div class="sym-desc">因检测器漏报目标或产生多余虚警导致未能在门限内匹配的样本（E2E F1 额外计入这两项惩罚）</div>
-        </div>
-        
+      <div class="box-green lang-en">
+        <p style="margin: 4px 0 8px;"><strong>Applicable Scenarios: </strong>Directly aligns with low-SNR/heavy-clutter weak-target detection, range-Doppler representation learning, and multi-frame track-before-detect (TBD). RaSTAR reinforces an architectural lesson: irreversible CFAR thresholding prematurely discards weak returns and multi-target overlap cues, whereas feeding intact RA+RD spectra into persistent queries acts as attention-driven joint detection, association, and classification.</p>
+        <p style="margin: 6px 0 4px;"><strong>Transfer Ideas:</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          <li style="margin: 4px 0;">Transfer joint RA+RD persistent queries to sea/ground-clutter multi-target TBD so queries track cross-frame Doppler evolution and recover weak targets below single-frame CA-CFAR thresholds.</li><li style="margin: 4px 0;">Append classical local noise-power estimates or clutter-background priors as extra channels alongside intact RA/RD maps (model-driven plus data-driven) to preserve weak energy while improving CFAR generalization under unknown clutter distributions.</li><li style="margin: 4px 0;">Address the observed cross-subject domain shift (90.81% to 68.48%) in micro-Doppler target classification (e.g., UAV vs. pedestrian) via velocity normalization and contrastive/domain-invariant losses decoupling absolute RCS from relative kinematics.</li>
+        </ul>
+        <p style="margin: 6px 0;"><strong>Baselines &amp; Pitfalls: </strong>1) This 6-page preprint only validates 0/1/2 indoor subjects with no open-source model release or dense multi-target scaling tests (e.g., 10+ crossing tracks); extending a fixed small query pool to dense radar scenes requires careful detect-query birth and termination gating. 2) When two targets overlap both spatially and near zero radial velocity (tangential crossing), RD loses velocity separation and requires longer motion inertia, elevation, or multi-view cues. 3) Unseen-subject fine-grained action recognition degrades markedly (initiating punch F1 = 55.04%); always report both Matched and E2E metrics rather than ground-truth-cropped offline classification alone.</p>
+        <p style="margin: 6px 0 0;"><strong>Minimal Verification Experiment: </strong>Extend today's `sim.py` into a 1-hour minimal PyTorch benchmark: generate 200 30-frame synced (RA, RD) sequences spanning crossing gaps from 0.15 to 1.2 m and varying SNR/clutter, train a compact 2-query Cross-Attention + GRU causal network on `(B, T, 2, 31, 36)` tensors, and compare 'RA-only' vs. 'RA+RD' against the existing 2D CA-CFAR + Kalman baseline to reproduce the IDSW collapse and close-crossing robustness curve.</p>
       </div>
       
     </section>
 
     <details class="fold-card">
-      <summary>📖 点击展开：英文原文与中英对照翻译</summary>
-      <div class="fold-body">
-        <p><strong>中文精译摘要：</strong>多人活动识别需要同时分离并发动作、维持个体运动轨迹，并在交互过程中识别不同参与者的角色。本文提出了一种端到端毫米波（mmWave）雷达感知系统 RaSTAR（mmWave Radar Sensing, Tracking and Activity Recognition），面向多名移动人员实现连续的个体级活动识别。该系统直接以预处理后的场景级距离-方位（RA）图和距离-多普勒（RD）图为输入，利用持久人物查询（persistent person queries）构建统一表征，在无需显式“检测-到-航迹关联”的前提下，逐帧联合估计每个人的存在性、位置、径向速度、序列内轨迹编号（track ID）以及活动类别。因果时序建模持续追踪每个人不断变化的动作，而帧级人物专属标注则使得系统能够对交互双方做出独立估计，即区分发起角色（initiating）与受迫/接收角色（receiving）。作者采集了包含 9 名受试者、11 种场景与 12 类活动的 RaSTAR-Dataset，提供对齐的帧级个体状态、轨迹编号与活动标注。在跨试验留出测试（trial-held-out）中，在 1.0 m 空间匹配门限下平均位置 MAE 为 0.082 m，匹配活动 Macro F1 达到 90.81%，平均 HOTA 与 IDF1 分别达到 91.15% 和 99.38%。在相同距离门限的跨受试者交叉验证（participant-held-out）中，平均位置 MAE 为 0.108 m，匹配活动 Macro F1 为 68.48%。</p>
+      <summary><span class="lang-en">05 Expand: Original Abstract &amp; Excerpts</span><span class="lang-zh">05 展开查看：英文原文与中英对照翻译</span></summary>
+      <div class="lang-zh" style="margin-top: 10px;">
+        <p style="margin: 6px 0;"><strong>中文参考译文：</strong>多人活动识别需要同时分离并发动作、维持个体运动轨迹，并在交互过程中识别不同参与者的角色。本文提出了一种端到端毫米波（mmWave）雷达感知系统 RaSTAR（mmWave Radar Sensing, Tracking and Activity Recognition），面向多名移动人员实现连续的个体级活动识别。该系统直接以预处理后的场景级距离-方位（RA）图和距离-多普勒（RD）图为输入，利用持久人物查询（persistent person queries）构建统一表征，在无需显式“检测-到-航迹关联”的前提下，逐帧联合估计每个人的存在性、位置、径向速度、序列内轨迹编号（track ID）以及活动类别。因果时序建模持续追踪每个人不断变化的动作，而帧级人物专属标注则使得系统能够对交互双方做出独立估计，即区分发起角色（initiating）与受迫/接收角色（receiving）。作者采集了包含 9 名受试者、11 种场景与 12 类活动的 RaSTAR-Dataset，提供对齐的帧级个体状态、轨迹编号与活动标注。在跨试验留出测试（trial-held-out）中，在 1.0 m 空间匹配门限下平均位置 MAE 为 0.082 m，匹配活动 Macro F1 达到 90.81%，平均 HOTA 与 IDF1 分别达到 91.15% 和 99.38%。在相同距离门限的跨受试者交叉验证（participant-held-out）中，平均位置 MAE 为 0.108 m，匹配活动 Macro F1 为 68.48%。</p>
         <div class="en-quote"><strong>English Abstract:</strong><br />Multi-person activity recognition requires separating simultaneous activities, maintaining individual trajectories, and identifying participants' roles during interactions. We propose an end-to-end millimetre-wave (mmWave) radar system, RaSTAR (mmWave Radar Sensing, Tracking and Activity Recognition), for continuous person-level activity recognition of multiple moving people. From preprocessed scene-level range-azimuth and range-Doppler maps, we use persistent person queries to form a unified representation for jointly estimating each person's presence, position, radial velocity, within-sequence track ID, and activity at every frame, without explicit detection-to-track association. Causal temporal modelling tracks each person's changing activity, while frame-level person-specific annotations enable separate estimations for interacting participants, i.e., initiating and receiving roles. We collect the RaSTAR-Dataset, comprising 9 participants across 11 scenarios and 12 activity classes, with aligned frame-level, person-specific state, track ID, and activity annotations. Under trial-held-out testing, mean Position MAE is 0.082 m and Matched Activity Macro F1 is 90.81% with predictions matched to reference positions within 1.0 m. Mean HOTA and IDF1 are 91.15% and 99.38%, respectively. Participant-held-out cross-validation yields a mean Position MAE of 0.108 m and Matched Activity Macro F1 of 68.48% at the same distance threshold.</div>
         
         <div style="margin-top: 12px;">
           <strong>片段 1（Section I · Introduction / 痛点与统一表征动机）</strong>
           <div class="en-quote">When two people interact while moving, their radar signals can overlap, making it difficult to tell whose motion is being observed. The pipeline must keep each person's activity estimate aligned with their own trajectory across frames, since a misassigned estimate can mix initiating and receiving roles. This motivates learning a shared person representation that links where each person is and what they are doing throughout the interaction.</div>
           <p style="margin: 6px 0;">当两个人在移动过程中发生交互时，他们的雷达信号可能会相互重叠，从而难以判断观测到的运动究竟属于谁。整个处理链路必须确保每个人的活动估计在跨帧过程中始终与其自身轨迹对齐，因为一次错配的估计就可能混淆发起角色与受迫角色。这促使我们学习一种共享的个体表征，在整个交互过程中把“每个人在哪”和“他在做什么”紧密绑定在一起。</p>
-          
-          <div style="font-size: 13.5px; color: var(--muted);">术语：initiating and receiving roles（发起角色与接收/受迫角色）：同一交互事件中的互补双方，如推挤者与被推者、攻击者与受害者。 ｜ shared person representation（共享个体表征）：让空间定位、跨帧跟踪与行为分类读同一份潜特征，而非分步串联。</div>
-          
+          <div style="font-size: 13px; color: var(--muted);">术语：initiating and receiving roles（发起角色与接收/受迫角色）：同一交互事件中的互补双方，如推挤者与被推者、攻击者与受害者。 ｜ shared person representation（共享个体表征）：让空间定位、跨帧跟踪与行为分类读同一份潜特征，而非分步串联。</div>
         </div>
         
         <div style="margin-top: 12px;">
           <strong>片段 2（Section III · Task and System Overview / 持久表征与因果更新）</strong>
           <div class="en-quote">A persistent representation links the predictions for an individual across frames. The representation is updated from the current radar observation and retains temporal context for activity recognition. The activity estimate is causal and can change as the person continues to move. During a shared interaction, complementary activities are assigned at the person level.</div>
           <p style="margin: 6px 0;">持久表征将同一个体在跨帧中的预测关联起来。该表征根据当前帧的雷达观测不断更新，并保留用于活动识别的时序上下文。活动估计是因果的，能够随着人员的持续移动实时变化。在共同交互期间，系统会在个体层级为双方分别赋予互补的活动标签。</p>
-          
-          <div style="font-size: 13.5px; color: var(--muted);">术语：persistent representation（持久表征）：类似 MOTR 中的 track query，从一帧传递到下一帧并自带隐式身份索引。 ｜ causal（因果的）：第 t 帧预测只能使用 ≤ t 时刻的历史信息，满足实时在线部署需求。</div>
-          
+          <div style="font-size: 13px; color: var(--muted);">术语：persistent representation（持久表征）：类似 MOTR 中的 track query，从一帧传递到下一帧并自带隐式身份索引。 ｜ causal（因果的）：第 t 帧预测只能使用 ≤ t 时刻的历史信息，满足实时在线部署需求。</div>
         </div>
         
         <div style="margin-top: 12px;">
           <strong>片段 3（Section IV-F · Comparison with Existing Methods / 高召回与低串号的本质分歧）</strong>
           <div class="en-quote">RODNet-Kalman achieves a Localisation Recall of 99.84%, alongside a HOTA of 70.03% and a lower count accuracy than RaSTAR. The metrics capture complementary aspects of performance because detecting a reference person and maintaining the same identity over time are distinct requirements... The difference between Matched and E2E Macro F1 is particularly relevant in the comparison of full pipelines. MARS attains a Matched Activity Macro F1 of 67.94%, while Multi-HAR attains 60.90%. Their E2E scores are 60.08% and 33.94%, respectively, once missed and unmatched person-frames are included.</div>
           <p style="margin: 6px 0;">RODNet-Kalman 虽然取得了 99.84% 的定位召回率，但其 HOTA 仅为 70.03%，且人数计数准确率低于 RaSTAR。这些指标刻画了互补的性能维度，因为“检出参考目标”与“在时间上持续维持同一身份”是截然不同的两项要求……在完整系统对比中，Matched 与 E2E Macro F1 之间的落差尤为关键：MARS 的 Matched Macro F1 为 67.94%，Multi-HAR 为 60.90%；一旦计入漏检和未匹配的人-帧样本，二者的端到端 E2E 得分分别跌至 60.08% 和 33.94%。</p>
-          
-          <div style="font-size: 13.5px; color: var(--muted);">术语：HOTA（Higher Order Tracking Accuracy，高阶跟踪准确率）：同时均衡衡量检测精度与跨帧关联精度的多目标跟踪综合指标。 ｜ Matched vs. E2E Macro F1（空间匹配 F1 vs 端到端 F1）：前者只算定位配对成功帧的分类表现，后者把漏检和虚警全部折算进最终分类失误。</div>
-          
+          <div style="font-size: 13px; color: var(--muted);">术语：HOTA（Higher Order Tracking Accuracy，高阶跟踪准确率）：同时均衡衡量检测精度与跨帧关联精度的多目标跟踪综合指标。 ｜ Matched vs. E2E Macro F1（空间匹配 F1 vs 端到端 F1）：前者只算定位配对成功帧的分类表现，后者把漏检和虚警全部折算进最终分类失误。</div>
         </div>
         
         <p style="margin-top: 12px; font-size: 14px;">
-          <a href="https://arxiv.org/abs/2612.11655" target="_blank" rel="noopener">🔗 打开 arXiv 原文</a>
-           · <a href="https://arxiv.org/pdf/2612.11655.pdf" target="_blank" rel="noopener">📄 PDF</a>
+          <a href="https://arxiv.org/abs/2612.11655" target="_blank" rel="noopener">打开原文</a>
+           · <a href="https://arxiv.org/pdf/2612.11655.pdf" target="_blank" rel="noopener">PDF</a>
+        </p>
+      </div>
+      <div class="lang-en" style="margin-top: 10px;">
+        <div class="en-quote"><strong>English Abstract:</strong><br />Multi-person activity recognition requires separating simultaneous activities, maintaining individual trajectories, and identifying participants' roles during interactions. We propose an end-to-end millimetre-wave (mmWave) radar system, RaSTAR (mmWave Radar Sensing, Tracking and Activity Recognition), for continuous person-level activity recognition of multiple moving people. From preprocessed scene-level range-azimuth and range-Doppler maps, we use persistent person queries to form a unified representation for jointly estimating each person's presence, position, radial velocity, within-sequence track ID, and activity at every frame, without explicit detection-to-track association. Causal temporal modelling tracks each person's changing activity, while frame-level person-specific annotations enable separate estimations for interacting participants, i.e., initiating and receiving roles. We collect the RaSTAR-Dataset, comprising 9 participants across 11 scenarios and 12 activity classes, with aligned frame-level, person-specific state, track ID, and activity annotations. Under trial-held-out testing, mean Position MAE is 0.082 m and Matched Activity Macro F1 is 90.81% with predictions matched to reference positions within 1.0 m. Mean HOTA and IDF1 are 91.15% and 99.38%, respectively. Participant-held-out cross-validation yields a mean Position MAE of 0.108 m and Matched Activity Macro F1 of 68.48% at the same distance threshold.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>Excerpt 1 (Section I: Introduction / Overlap Motivation & Unified Representation)</strong>
+          <div class="en-quote">When two people interact while moving, their radar signals can overlap, making it difficult to tell whose motion is being observed. The pipeline must keep each person's activity estimate aligned with their own trajectory across frames, since a misassigned estimate can mix initiating and receiving roles. This motivates learning a shared person representation that links where each person is and what they are doing throughout the interaction.</div>
+          <div style="font-size: 13px; color: var(--muted);">Terms: initiating and receiving roles: complementary participants in a single interaction (e.g., pusher vs. pushed, attacker vs. target). | shared person representation: letting localization, tracking, and action classification read the same latent query instead of cascaded stages.</div>
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>Excerpt 2 (Section III: Task and System Overview / Persistent Queries & Causal Updates)</strong>
+          <div class="en-quote">A persistent representation links the predictions for an individual across frames. The representation is updated from the current radar observation and retains temporal context for activity recognition. The activity estimate is causal and can change as the person continues to move. During a shared interaction, complementary activities are assigned at the person level.</div>
+          <div style="font-size: 13px; color: var(--muted);">Terms: persistent representation: similar to a MOTR track query carried forward with implicit identity indexing. | causal: frame-t predictions only use observations up to time t, enabling online real-time operation.</div>
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>Excerpt 3 (Section IV-F: Comparison with Existing Methods / Recall vs. Identity Continuity)</strong>
+          <div class="en-quote">RODNet-Kalman achieves a Localisation Recall of 99.84%, alongside a HOTA of 70.03% and a lower count accuracy than RaSTAR. The metrics capture complementary aspects of performance because detecting a reference person and maintaining the same identity over time are distinct requirements... The difference between Matched and E2E Macro F1 is particularly relevant in the comparison of full pipelines. MARS attains a Matched Activity Macro F1 of 67.94%, while Multi-HAR attains 60.90%. Their E2E scores are 60.08% and 33.94%, respectively, once missed and unmatched person-frames are included.</div>
+          <div style="font-size: 13px; color: var(--muted);">Terms: HOTA (Higher Order Tracking Accuracy): composite tracking metric balancing detection accuracy and cross-frame association. | Matched vs. E2E Macro F1: Matched scores only localized pairs; E2E folds all missed targets and false alarms into the final error denominator.</div>
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://arxiv.org/abs/2612.11655" target="_blank" rel="noopener">Open Source</a>
+           · <a href="https://arxiv.org/pdf/2612.11655.pdf" target="_blank" rel="noopener">PDF</a>
         </p>
       </div>
     </details>
     
 
     <section class="card" id="sec-quick">
-      <h2>⚡ 今日前沿速览（3 篇）</h2>
+      <h2><span class="lang-en">Quick Reads (3)</span><span class="lang-zh">前沿速览（3 篇）</span></h2>
+      
       
       <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
         <div class="badges" style="margin-bottom: 4px;">
-          <span class="badge">雷达点云定位与时序建模</span>
-          <span class="badge badge-gray">相关 4/5</span>
+          <span class="badge"><span class="lang-en">Radar Point-Cloud Localization & Temporal Modeling</span><span class="lang-zh">雷达点云定位与时序建模</span></span>
+          
+          <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>4/5</span>
         </div>
-        <div style="font-weight: 700; margin-bottom: 4px;">TEMPER：基于毫米波雷达点云的时序增强全局 3D 人体姿态估计</div>
-        <p style="margin: 4px 0; font-size: 15px;">针对毫米波雷达点云稀疏、多虚警噪点且单帧常缺失身体局部反射的问题，提出 TEMPER 框架：先用“人体距离 Token”区分真人体点与杂波伪点，并通过联合投票聚类精确定位骨盆中心；再利用运动对齐时序建模跨帧补全缺失观测，最后用全局定位信息反哺局部 3D 姿态精修，实现 SOTA 精度。</p>
-        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>其“前景距离 Token 滤除伪点 + 跨帧运动对齐补全缺失回波”的思路，非常值得迁移到低 SNR 雷达弱小目标间歇闪烁（单帧掉点）的多帧时空关联补全中。</div>
-        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2612.10279" target="_blank" rel="noopener">🔗 原文 (2612.10279)</a></div>
+        <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">Temporally Enhanced Global 3D Human Pose Estimation from Radar Point Clouds</div>
+        <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">TEMPER：基于毫米波雷达点云的时序增强全局 3D 人体姿态估计</div>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">To address sparse, noisy mmWave radar point clouds with missing local body reflections per frame, TEMPER introduces a human-distance token to separate true body points from clutter ghosts, refines pelvis localization via joint voting clustering, uses motion-aligned temporal modeling to fill missing observations, and feeds global localization back into local 3D pose refinement for state-of-the-art accuracy.</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">针对毫米波雷达点云稀疏、多虚警噪点且单帧常缺失身体局部反射的问题，提出 TEMPER 框架：先用“人体距离 Token”区分真人体点与杂波伪点，并通过联合投票聚类精确定位骨盆中心；再利用运动对齐时序建模跨帧补全缺失观测，最后用全局定位信息反哺局部 3D 姿态精修，实现 SOTA 精度。</p>
+        <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>The design of foreground-distance tokens for false-alarm filtering plus cross-frame motion-aligned completion transfers cleanly to multi-frame spatiotemporal association of intermittently blinking low-SNR radar targets.</div>
+        <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>其“前景距离 Token 滤除伪点 + 跨帧运动对齐补全缺失回波”的思路，非常值得迁移到低 SNR 雷达弱小目标间歇闪烁（单帧掉点）的多帧时空关联补全中。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.10279" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (2612.10279)</a></div>
       </div>
       
       <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
         <div class="badges" style="margin-bottom: 4px;">
-          <span class="badge">雷达信号处理 / ISAC 同步外场实测</span>
-          <span class="badge badge-gray">相关 3/5</span>
+          <span class="badge"><span class="lang-en">Radar Signal Processing / Bistatic ISAC Sync Field Trials</span><span class="lang-zh">雷达信号处理 / ISAC 同步外场实测</span></span>
+          
+          <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>3/5</span>
         </div>
-        <div style="font-weight: 700; margin-bottom: 4px;">双站通感一体化（ISAC）中的参考同步：GNSS 与 PTP 商用基站外场实测与误差分析</div>
-        <p style="margin: 4px 0; font-size: 15px;">用真实商用蜂窝基站实测 GNSS 与精密时间协议（PTP）参考同步下的双站雷达（用于无人机探测等）稳定性：所有链路频率同步均达亚赫兹（sub-Hz）精度；PTP 或布放良好的 GNSS 距离偏差稳定可校准，至少 3.5 小时内距离漂移小于 10 m；但所有链路相位在约 0.6 s 内就会漂移一整周（2π），多帧相干积累必须显式补偿相位漂移。</p>
-        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>为双站/多站协同雷达与通感一体化（ISAC）的长时间相干积累提供了宝贵的工程物理底线——超过 0.6 s 的跨帧复数相干处理若不做相位漂移补偿，相干增益会直接抵消崩塌。</div>
-        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2612.07030" target="_blank" rel="noopener">🔗 原文 (2612.07030)</a></div>
+        <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">Reference-based Synchronization in Bistatic ISAC: Field Trials and Analysis for GNSS and PTP</div>
+        <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">双站通感一体化（ISAC）中的参考同步：GNSS 与 PTP 商用基站外场实测与误差分析</div>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">Field trials on commercial cellular base stations evaluate GNSS and Precision Time Protocol (PTP) reference synchronization for bistatic radar sensing (e.g., UAV detection). All links achieve sub-Hz frequency sync; PTP or well-sited GNSS range bias stays calibratable with under 10 m drift over at least 3.5 hours, yet phase drifts a full cycle (2*pi) within roughly 0.6 s on every link, requiring explicit phase-drift compensation for multi-frame coherent integration.</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">用真实商用蜂窝基站实测 GNSS 与精密时间协议（PTP）参考同步下的双站雷达（用于无人机探测等）稳定性：所有链路频率同步均达亚赫兹（sub-Hz）精度；PTP 或布放良好的 GNSS 距离偏差稳定可校准，至少 3.5 小时内距离漂移小于 10 m；但所有链路相位在约 0.6 s 内就会漂移一整周（2π），多帧相干积累必须显式补偿相位漂移。</p>
+        <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Establishes a practical physical boundary for long coherent integration in bistatic and multistatic ISAC radar: complex cross-frame integration beyond 0.6 s suffers severe coherent gain collapse without phase-drift compensation.</div>
+        <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>为双站/多站协同雷达与通感一体化（ISAC）的长时间相干积累提供了宝贵的工程物理底线：超过 0.6 s 的跨帧复数相干处理若不做相位漂移补偿，相干增益会直接抵消崩塌。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.07030" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (2612.07030)</a></div>
       </div>
       
       <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
         <div class="badges" style="margin-bottom: 4px;">
-          <span class="badge">前沿高效时空架构</span>
-          <span class="badge badge-gray">相关 3/5</span>
+          <span class="badge"><span class="lang-en">Efficient Spatiotemporal Architecture</span><span class="lang-zh">前沿高效时空架构</span></span>
+          
+          <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>3/5</span>
         </div>
-        <div style="font-weight: 700; margin-bottom: 4px;">LoopViM：基于紧凑工作记忆的循环视觉 Transformer</div>
-        <p style="margin: 4px 0; font-size: 15px;">循环 Transformer 虽能复用参数迭代推理，但全注意力计算量随循环深度线性增长、随 Token 数平方爆炸。LoopViM 引入一个从输入采样初始化的紧凑“工作记忆”，每轮循环先从稠密特征汇总证据再回传引导稠密特征更新，且支持推理时动态调节记忆容量与循环深度；在多视角 3D 重建上以 4.7× 更低算力匹敌全注意力循环基线（同算力得分高 37.8%），1000 视角提速 3~12×。</p>
-        <div style="font-size: 14px; color: var(--green);"><strong>雷达启发：</strong>把高分辨率雷达 RD/RA 多帧立方体作为“稠密特征”、把少量目标候选作为“紧凑工作记忆”做多轮读写迭代，正是降低长时多帧雷达 Transformer 平方复杂度的绝佳轻量模板。</div>
-        <div style="margin-top: 6px; font-size: 13.5px;"><a href="https://arxiv.org/abs/2612.11715" target="_blank" rel="noopener">🔗 原文 (2612.11715)</a></div>
+        <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">LoopViM: Looped Visual Memory Transformer</div>
+        <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">LoopViM：基于紧凑工作记忆的循环视觉 Transformer</div>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">Looped Transformers reuse weights for iterative reasoning, but full attention scales linearly with loop depth and quadratically with token count. LoopViM introduces a compact working memory sampled from the input that aggregates evidence from dense features and updates them each iteration, with dynamic memory capacity and loop depth at inference. On multi-view 3D reconstruction it matches full-attention looped baselines at 4.7x lower compute (+37.8% at iso-compute) and runs 3x to 12x faster at 1000 views.</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">循环 Transformer 虽能复用参数迭代推理，但全注意力计算量随循环深度线性增长、随 Token 数平方爆炸。LoopViM 引入一个从输入采样初始化的紧凑“工作记忆”，每轮循环先从稠密特征汇总证据再回传引导稠密特征更新，且支持推理时动态调节记忆容量与循环深度；在多视角 3D 重建上以 4.7× 更低算力匹敌全注意力循环基线（同算力得分高 37.8%），1000 视角提速 3~12×。</p>
+        <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Treating high-resolution multi-frame radar RD/RA cubes as dense features and a small pool of target hypotheses as compact working memory offers a lightweight template to avoid quadratic complexity in multi-frame radar Transformers.</div>
+        <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>把高分辨率雷达 RD/RA 多帧立方体作为“稠密特征”、把少量目标候选作为“紧凑工作记忆”做多轮读写迭代，正是降低长时多帧雷达 Transformer 平方复杂度的绝佳轻量模板。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.11715" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (2612.11715)</a></div>
       </div>
+      
       
 
       <label class="check-row">
         <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
-        <span>在手机本地标记本期已精读（提示：电脑端运行「标记今日已读.bat」可同步关闭今晚提醒）</span>
+        <span><span class="lang-en">Mark as read locally in this browser (never uploaded)</span><span class="lang-zh">在当前浏览器本地标记本期已读（仅保存在本机，不上传服务器）</span></span>
       </label>
     </section>
   </main>
 
   <nav class="bottom-nav">
-    <a href="#sec-focus">⚡<br/>重点</a>
-    <a href="#sec-visual">🧪<br/>仿真</a>
-    <a href="#sec-intuition">⚙️<br/>闭环</a>
-    <a href="#sec-connect">🔬<br/>结合</a>
-    <a href="#sec-formula">📐<br/>公式</a>
-    <a href="#sec-quick">📋<br/>速览</a>
+    <a href="#sec-focus"><span class="lang-en">Summary</span><span class="lang-zh">摘要</span></a>
+    <a href="#sec-visual"><span class="lang-en">Sim</span><span class="lang-zh">仿真</span></a>
+    <a href="#sec-mechanics"><span class="lang-en">Theory</span><span class="lang-zh">原理</span></a>
+    <a href="#sec-audit"><span class="lang-en">Audit</span><span class="lang-zh">评估</span></a>
+    <a href="#sec-quick"><span class="lang-en">Quick</span><span class="lang-zh">速览</span></a>
   </nav>
 
   <script src="../assets/katex/katex.min.js"></script>
@@ -942,8 +890,9 @@
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -952,17 +901,21 @@
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
-    function syncDemoThemes(theme) {
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function syncDemoState(theme, lang) {
       document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
         try {
           if (frame.contentWindow) {
-            frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+            if (theme) frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+            if (lang) frame.contentWindow.postMessage({ type: 'radarkernel-lang', lang: lang }, '*');
           }
         } catch (e) {}
       });
@@ -981,20 +934,19 @@
     });
     document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
       frame.addEventListener('load', function () {
-        var cur = document.documentElement.getAttribute('data-theme') || 'light';
-        syncDemoThemes(cur);
+        syncDemoState(document.documentElement.getAttribute('data-theme') || 'light', getLang());
       });
     });
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#111c33' : '#1d4ed8');
-      syncDemoThemes(theme);
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
+      syncDemoState(theme, getLang());
     }
     function toggleTheme() {
       var root = document.documentElement;
@@ -1007,22 +959,25 @@
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
   <script>
     window.addEventListener('scroll', () => {

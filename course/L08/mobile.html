@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>L08｜复数网络不是“双通道实数图”——独立卷积 I/Q 如何撕裂相位旋转协变性？ - 手机精读版</title>
+  <title>L08 | Complex Networks Are Not Two-Channel Real Images: How Independent I/Q Convolutions Break Phase-Rotation Equivariance - Mobile Edition</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
     })();
@@ -169,6 +174,8 @@
       padding: 8px 14px;
       border-radius: 10px;
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
@@ -176,33 +183,60 @@
 
   <header class="header">
     <div class="header-top">
-      <span>第 8 / 45 讲 · 12 分钟</span>
+      <span><span class="lang-en">L08 / 45 · 12 min</span><span class="lang-zh">第 8 / 45 讲 · 12 分钟</span></span>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <a href="pc.html">💻 电脑版</a>
-        <a href="../supplements.html">🔍 子刊</a>
-        <a href="../index.html">🏫 首页</a>
-        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <a href="../supplements.html"><span class="lang-en">Notes</span><span class="lang-zh">子刊</span></a>
+        <a href="../index.html"><span class="lang-en">Hub</span><span class="lang-zh">首页</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
-    <h1>第 8 讲：复数网络不是“双通道实数图”——独立卷积 I/Q 如何撕裂相位旋转协变性？</h1>
-    <div style="font-size:13px;color:#e0e7ff;">模块二：物理世界与张量表征——电磁信号统计、复数相位与流形错配</div>
+    <h1 class="lang-en">Lecture 8: Complex Networks Are Not Two-Channel Real Images: How Independent I/Q Convolutions Break Phase-Rotation Equivariance</h1>
+    <h1 class="lang-zh">第 8 讲：复数网络不是“双通道实数图”：独立卷积 I/Q 如何破坏相位旋转协变性？</h1>
+    <div style="font-size:13px;color:#e0e7ff;"><span class="lang-en">Module 2: Physical World and Tensor Representation (Electromagnetic Signal Statistics, Complex Phase, and Manifold Mismatch)</span><span class="lang-zh">模块二：物理世界与张量表征（电磁信号统计、复数相位与流形错配）</span></div>
   </header>
 
   <main class="container">
     
     <section class="card ">
-      <h2>【上期回扣 · 30 秒揭秘】</h2>
-      <div><p>目标朝雷达微动 <span class="math-inline">$\Delta R = \lambda/8$</span> 使基带相位旋转 <span class="math-inline">$+\pi/2$</span>（输入由 <span class="math-inline">$[1, 0]^T$</span> 变为 <span class="math-inline">$[0, 1]^T$</span>），复数正交矩阵 <span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span> 输出 <span class="math-inline">$[-4, 3]^T$</span>，特征向量随回波同步旋转 <span class="math-inline">$90^\circ$</span>，输出功率保持 <span class="math-inline">$(-4)^2 + 3^2 = \mathbf{25}$</span> 分毫不变！反观无约束偏科实矩阵 <span class="math-inline">$\mathbf{W}_{\text{real}}$</span> 输出 <span class="math-inline">$[0, 0]^T$</span>，特征功率从 <span class="math-inline">$25$</span> 直接归零、当场失明！普通双通道实算子缺乏反对称正交耦合约束，将同一目标的亚毫米微动误判为能量湮灭，这正是今天要清算的“实卷积撕裂相位旋转协变性”灾变。</p></div>
+      <h2><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></h2>
+      <div class="lang-en"><p>When a target moves toward the radar by <span class="math-inline">$\Delta R = \lambda/8$</span>, the baseband phase rotates by <span class="math-inline">$+\pi/2$</span> (input changes from <span class="math-inline">$[1, 0]^T$</span> to <span class="math-inline">$[0, 1]^T$</span>). The complex orthogonal matrix <span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span> outputs <span class="math-inline">$[-4, 3]^T$</span>, rotating the feature vector synchronously by <span class="math-inline">$90^\circ$</span> and preserving output power <span class="math-inline">$(-4)^2 + 3^2 = \mathbf{25}$</span> identically. By contrast, the unconstrained real matrix <span class="math-inline">$\mathbf{W}_{\text{real}}$</span> outputs <span class="math-inline">$[0, 0]^T$</span>, collapsing output power from <span class="math-inline">$25$</span> to zero. Standard two-channel real operators lack skew-symmetric orthogonal coupling and mistake sub-millimeter motion for signal extinction.</p></div>
+      <div class="lang-zh"><p>目标朝雷达微动 <span class="math-inline">$\Delta R = \lambda/8$</span> 使基带相位旋转 <span class="math-inline">$+\pi/2$</span>（输入由 <span class="math-inline">$[1, 0]^T$</span> 变为 <span class="math-inline">$[0, 1]^T$</span>），复数正交矩阵 <span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span> 输出 <span class="math-inline">$[-4, 3]^T$</span>，特征向量随回波同步旋转 <span class="math-inline">$90^\circ$</span>，输出功率保持 <span class="math-inline">$(-4)^2 + 3^2 = \mathbf{25}$</span> 分毫不变。反观无约束偏科实矩阵 <span class="math-inline">$\mathbf{W}_{\text{real}}$</span> 输出 <span class="math-inline">$[0, 0]^T$</span>，特征功率从 <span class="math-inline">$25$</span> 直接归零、当场失明。普通双通道实算子缺乏反对称正交耦合约束，将同一目标的亚毫米微动误判为能量湮灭，这正是本讲要剖析的“实卷积破坏相位旋转协变性”问题。</p></div>
     </section>
     
     <section class="card ">
-      <h2>【案发现场 · 诡异现象】</h2>
-      <div><p>处理雷达基带复数回波 <span class="math-inline">$z = I + jQ$</span> 时，最常见的“视觉拿来主义”是把实虚部拼成双通道实张量 <code>[I, Q]</code>，直接喂给标准 <code>Conv2d(2, 2C)</code> 配分通道 <code>ReLU</code>。离线固定转台或同帧切分测试集上准确率高达 <span class="math-inline">$98\%$</span>；可一上外场，以 <code>77 GHz</code> 毫米波雷达（波长 <span class="math-inline">$\lambda \approx 3.9\text{ mm}$</span>）为例，目标在同一个距离门内仅径向微动 <span class="math-inline">$\Delta R = \lambda/8 \approx 0.49\text{ mm}$</span>，或雷达断电重启换了本振初相 <span class="math-inline">$\phi_0$</span>，检测率便骤降 <span class="math-inline">$30\%\sim 50\%$</span>，且随位移呈 <span class="math-inline">$\lambda/4$</span> 周期性失明！不少人拼命加深残差层、加随机相位增强硬灌，结果收敛极慢且通道利用率暴跌。<strong>真凶根本不在模型容量，而在于无约束实卷积与分通道激活劈开了复平面的正交旋转耦合，逼网络死记训练集的偶然初相。</strong></p></div>
+      <h2><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></h2>
+      <div class="lang-en"><p>When handling baseband complex radar echoes <span class="math-inline">$z = I + jQ$</span>, a common shortcut imported from computer vision is stacking real and imaginary parts into a two-channel real tensor <code>[I, Q]</code> and feeding it to a standard <code>Conv2d(2, 2C)</code> with split-channel <code>ReLU</code>. Accuracy reaches <span class="math-inline">$98\%$</span> on fixed-turntable or same-frame test splits. In field deployment, however, for a <code>77 GHz</code> millimeter-wave radar (<span class="math-inline">$\lambda \approx 3.9\text{ mm}$</span>), a radial shift of <span class="math-inline">$\Delta R = \lambda/8 \approx 0.49\text{ mm}$</span> within the same range bin—or a local-oscillator initial phase reset <span class="math-inline">$\phi_0$</span> after reboot—causes detection rate to drop by <span class="math-inline">$30\%\sim 50\%$</span>, oscillating periodically every <span class="math-inline">$\lambda/4$</span>. Deepening residual layers or adding random phase augmentation leads to slow convergence and low channel utilization. <strong>The root cause is that unconstrained real convolutions and split activations destroy orthogonal rotational coupling in the complex plane, forcing the network to memorize arbitrary training phases.</strong></p></div>
+      <div class="lang-zh"><p>处理雷达基带复数回波 <span class="math-inline">$z = I + jQ$</span> 时，最常见的“视觉拿来主义”是把实虚部拼成双通道实张量 <code>[I, Q]</code>，直接喂给标准 <code>Conv2d(2, 2C)</code> 配分通道 <code>ReLU</code>。离线固定转台或同帧切分测试集上准确率高达 <span class="math-inline">$98\%$</span>；可一上外场，以 <code>77 GHz</code> 毫米波雷达（波长 <span class="math-inline">$\lambda \approx 3.9\text{ mm}$</span>）为例，目标在同一个距离门内仅径向微动 <span class="math-inline">$\Delta R = \lambda/8 \approx 0.49\text{ mm}$</span>，或雷达断电重启换了本振初相 <span class="math-inline">$\phi_0$</span>，检测率便骤降 <span class="math-inline">$30\%\sim 50\%$</span>，且随位移呈 <span class="math-inline">$\lambda/4$</span> 周期性失明。不少人拼命加深残差层、加随机相位增强训练，结果收敛极慢且通道利用率暴跌。<strong>根源在于无约束实卷积与分通道激活破坏了复平面的正交旋转耦合，迫使网络记忆训练集的偶然初相。</strong></p></div>
     </section>
     
     <section class="card ">
-      <h2>【白板拆解 · 第一性原理】</h2>
-      <div><p>雷达基带 <span class="math-inline">$I$</span>（同相）与 <span class="math-inline">$Q$</span>（正交）绝非两幅独立灰度图，而是<strong>同一个电磁相量</strong> <span class="math-inline">$z = x_r + j x_i = A e^{j\phi}$</span> 在正交本振轴上的投影。在 <strong>【带点散射体远场窄带近似前提的回波模型】</strong>（带宽 <span class="math-inline">$B \ll f_c$</span> 且微动不跨距离门）下，目标径向微动 <span class="math-inline">$\Delta R$</span> 或本振初相漂移不改变包络幅度 <span class="math-inline">$A$</span>，仅对全张量左乘单位圆群 <span class="math-inline">$U(1)$</span> 相位旋转因子 <span class="math-inline">$e^{j\Delta\phi}$</span>（其中 <span class="math-inline">$\Delta\phi = -\frac{4\pi}{\lambda}\Delta R$</span>）。物理自洽的特征提取器 <span class="math-inline">$\mathcal{F}$</span> 必须满足 <strong><span class="math-inline">$U(1)$</span> 相位旋转协变性</strong>：输入旋转 <span class="math-inline">$\Delta\phi$</span>，特征相量同步旋转 <span class="math-inline">$\Delta\phi$</span> 而模值与能量严格守恒，即 <span class="math-inline">$\mathcal{F}(e^{j\Delta\phi} z) = e^{j\Delta\phi}\mathcal{F}(z)$</span>。</p>
+      <h2><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></h2>
+      <div class="lang-en"><p>Radar baseband <span class="math-inline">$I$</span> (in-phase) and <span class="math-inline">$Q$</span> (quadrature) are projections of <strong>one electromagnetic phasor</strong> <span class="math-inline">$z = x_r + j x_i = A e^{j\phi}$</span> onto orthogonal local-oscillator axes. Under <strong>[Far-Field Narrowband Point-Scatterer Echo Model]</strong> (bandwidth <span class="math-inline">$B \ll f_c$</span> and motion remaining within a single range cell), small radial displacement <span class="math-inline">$\Delta R$</span> or oscillator phase drift leaves envelope amplitude <span class="math-inline">$A$</span> unchanged and multiplies the entire tensor by a <span class="math-inline">$U(1)$</span> phase-rotation factor <span class="math-inline">$e^{j\Delta\phi}$</span> (<span class="math-inline">$\Delta\phi = -\frac{4\pi}{\lambda}\Delta R$</span>). A physically consistent feature extractor <span class="math-inline">$\mathcal{F}$</span> must obey <strong><span class="math-inline">$U(1)$</span> phase-rotation equivariance</strong>: rotating the input by <span class="math-inline">$\Delta\phi$</span> rotates the feature phasor synchronously while strictly conserving magnitude and energy, <span class="math-inline">$\mathcal{F}(e^{j\Delta\phi} z) = e^{j\Delta\phi}\mathcal{F}(z)$</span>.</p>
+<ol>
+<li>
+<p><strong>Algebraic isomorphism and halved degrees of freedom: complex multiplication is a constrained subalgebra of <span class="math-inline">$\mathbb{R}^{2\times 2}$</span></strong>
+   Physical matched filtering multiplies by a complex weight <span class="math-inline">$w = w_r + j w_i = |w|e^{j\theta_w}$</span>: <span class="math-inline">$y = w \cdot z = (w_r x_r - w_i x_i) + j(w_r x_i + w_i x_r)$</span>. Written as a 2D real matrix acting on <span class="math-inline">$\tilde{\mathbf{x}} = [x_r, x_i]^T$</span>:
+   <div class="math-block">$$
+\begin{bmatrix} y_r \\ y_i \end{bmatrix} = \underbrace{\begin{bmatrix} w_r &amp; -w_i \\ w_i &amp; w_r \end{bmatrix}}_{\mathbf{W}_{\mathbb{C}}} \begin{bmatrix} x_r \\ x_i \end{bmatrix} = |w| \underbrace{\begin{bmatrix} \cos\theta_w &amp; -\sin\theta_w \\ \sin\theta_w &amp; \cos\theta_w \end{bmatrix}}_{\mathbf{R}(\theta_w) \in SO(2)} \begin{bmatrix} x_r \\ x_i \end{bmatrix}
+$$</div>
+   By <strong>[Strict Mathematical Theorem] Isomorphism Between <span class="math-inline">$\mathbb{C}$</span> and Skew-Symmetric Scaled Real Matrices</strong>, <span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span> enforces equal diagonals (<span class="math-inline">$W_{11}=W_{22}=w_r$</span>) and opposite off-diagonals (<span class="math-inline">$W_{21}=-W_{12}=w_i$</span>), reducing <strong>degrees of freedom from <span class="math-inline">$4$</span> to <span class="math-inline">$2$</span></strong> with isotropic singular values (<span class="math-inline">$\sigma_1 = \sigma_2 = |w|$</span>): geometrically only uniform scaling <span class="math-inline">$|w|$</span> plus rigid rotation <span class="math-inline">$\theta_w$</span>. Extending to multi-channel convolution <span class="math-inline">$(\mathbf{W}_r * \mathbf{X}_r - \mathbf{W}_i * \mathbf{X}_i) + j(\mathbf{W}_r * \mathbf{X}_i + \mathbf{W}_i * \mathbf{X}_r)$</span>, the extra <span class="math-inline">$50\%$</span> degrees of freedom in standard <code>Conv2d(2C, 2M)</code> break rotational symmetry.</p>
+</li>
+<li>
+<p><strong>Wirtinger conjugate decomposition: how unconstrained real matrices shear an iso-energy circle into a flickering ellipse</strong>
+   By <strong>[Strict Mathematical Theorem] Commutant of <span class="math-inline">$SO(2)$</span></strong>, a real matrix <span class="math-inline">$\mathbf{W}$</span> commutes with all planar rotations <span class="math-inline">$\mathbf{R}(\Delta\phi) \in SO(2)$</span> (<span class="math-inline">$\mathbf{W}\mathbf{R} = \mathbf{R}\mathbf{W}$</span>) if and only if it has the complex matrix structure above. Any unconstrained real matrix <span class="math-inline">$\mathbf{W}_{\text{real}} = \begin{bmatrix} w_{11} &amp; w_{12} \\ w_{21} &amp; w_{22} \end{bmatrix}$</span> admits a unique Wirtinger complex-linear plus conjugate-linear decomposition:
+   <div class="math-block">$$
+f(z) = \alpha z + \beta z^*, \quad \alpha = \frac{(w_{11}+w_{22}) + j(w_{21}-w_{12})}{2}, \quad \beta = \frac{(w_{11}-w_{22}) + j(w_{21}+w_{12})}{2}
+$$</div>
+   Rotating the input by <span class="math-inline">$e^{j\Delta\phi}$</span> yields <span class="math-inline">$f(z e^{j\Delta\phi}) = \alpha z e^{+j\Delta\phi} + \beta z^* e^{-j\Delta\phi}$</span>: the main term <span class="math-inline">$\alpha z$</span> rotates counter-clockwise synchronously, whereas the <strong>parasitic conjugate term <span class="math-inline">$\beta z^*$</span> rotates clockwise</strong>. Coherent beating shears the iso-amplitude circle <span class="math-inline">$|z|=A$</span> into an <strong>ellipse with semi-major axis <span class="math-inline">$\sigma_{\max}A = (|\alpha|+|\beta|)A$</span> and semi-minor axis <span class="math-inline">$\sigma_{\min}A = ||\alpha|-|\beta||A$</span></strong>. Output power oscillates between <span class="math-inline">$\sigma_{\max}^2 A^2$</span> and <span class="math-inline">$\sigma_{\min}^2 A^2$</span>, producing a peak-to-valley ratio of <span class="math-inline">$10\log_{10}(\sigma_{\max}^2/\sigma_{\min}^2) = 20\log_{10}(\sigma_{\max}/\sigma_{\min})$</span> (approximated under <strong>[First-Order Taylor Approximation for <span class="math-inline">$|\beta| \ll |\alpha|$</span>]</strong> as <span class="math-inline">$17.37\,|\beta|/|\alpha|\text{ dB}$</span>). Only <span class="math-inline">$\beta = 0$</span> restores a flicker-free circle.</p>
+</li>
+<li>
+<p><strong>Equivariant design for nonlinearities and normalization</strong>
+   Even with complex convolutions, split-channel <code>CReLU(z) = ReLU(I) + j ReLU(Q)</code> zeroes out the entire third quadrant (<span class="math-inline">$I&lt;0, Q&lt;0$</span>). A <span class="math-inline">$U(1)$</span>-equivariant activation must <strong>scale magnitude only while keeping the unit phasor intact</strong>, such as smooth <code>ModReLU</code>: <span class="math-inline">$\sigma(z) = \operatorname{ReLU}(\tilde{r}+b)\cdot\frac{z}{\tilde{r}}$</span> (with <span class="math-inline">$\tilde{r}=\sqrt{I^2+Q^2+\epsilon}$</span> to avoid origin gradient singularities, recalling Lecture 5). Similarly, isotropic complex normalization using total variance <span class="math-inline">$\mathbb{E}[|z-\mu_z|^2]$</span> preserves equivariance. By <strong>[Engineering Heuristic]</strong>, <span class="math-inline">$2\times 2$</span> whitening <span class="math-inline">$\mathbf{\Sigma}_{IQ}^{-1/2}$</span> breaks exact rotation equivariance, so it belongs exclusively in the input calibration layer to correct analog receiver I/Q imbalance.</p>
+</li>
+</ol></div>
+      <div class="lang-zh"><p>雷达基带 <span class="math-inline">$I$</span>（同相）与 <span class="math-inline">$Q$</span>（正交）是<strong>同一个电磁相量</strong> <span class="math-inline">$z = x_r + j x_i = A e^{j\phi}$</span> 在正交本振轴上的投影。在 <strong>【带点散射体远场窄带近似前提的回波模型】</strong>（带宽 <span class="math-inline">$B \ll f_c$</span> 且微动不跨距离门）下，目标径向微动 <span class="math-inline">$\Delta R$</span> 或本振初相漂移不改变包络幅度 <span class="math-inline">$A$</span>，仅对全张量左乘单位圆群 <span class="math-inline">$U(1)$</span> 相位旋转因子 <span class="math-inline">$e^{j\Delta\phi}$</span>（其中 <span class="math-inline">$\Delta\phi = -\frac{4\pi}{\lambda}\Delta R$</span>）。物理自洽的特征提取器 <span class="math-inline">$\mathcal{F}$</span> 必须满足 <strong><span class="math-inline">$U(1)$</span> 相位旋转协变性</strong>：输入旋转 <span class="math-inline">$\Delta\phi$</span>，特征相量同步旋转 <span class="math-inline">$\Delta\phi$</span> 而模值与能量严格守恒，即 <span class="math-inline">$\mathcal{F}(e^{j\Delta\phi} z) = e^{j\Delta\phi}\mathcal{F}(z)$</span>。</p>
 <ol>
 <li>
 <p><strong>代数同构与自由度腰斩：复数乘法是 <span class="math-inline">$\mathbb{R}^{2\times 2}$</span> 的正交缩放子代数</strong>
@@ -210,7 +244,7 @@
    <div class="math-block">$$
 \begin{bmatrix} y_r \\ y_i \end{bmatrix} = \underbrace{\begin{bmatrix} w_r &amp; -w_i \\ w_i &amp; w_r \end{bmatrix}}_{\mathbf{W}_{\mathbb{C}}} \begin{bmatrix} x_r \\ x_i \end{bmatrix} = |w| \underbrace{\begin{bmatrix} \cos\theta_w &amp; -\sin\theta_w \\ \sin\theta_w &amp; \cos\theta_w \end{bmatrix}}_{\mathbf{R}(\theta_w) \in SO(2)} \begin{bmatrix} x_r \\ x_i \end{bmatrix}
 $$</div>
-   由 <strong>【严格数学定理】复数域与实反对称缩放矩阵环同构定理</strong>，<span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span> 必须强制主对角相等（<span class="math-inline">$W_{11}=W_{22}=w_r$</span>）、副对角反号（<span class="math-inline">$W_{21}=-W_{12}=w_i$</span>），<strong>自由度由 <span class="math-inline">$4$</span> 腰斩为 <span class="math-inline">$2$</span></strong>，两个奇异值严格各向同性（<span class="math-inline">$\sigma_1 = \sigma_2 = |w|$</span>），几何上只允许“等比例缩放 <span class="math-inline">$|w|$</span> + 刚性旋转 <span class="math-inline">$\theta_w$</span>”。推广至多通道空间卷积 <span class="math-inline">$(\mathbf{W}_r * \mathbf{X}_r - \mathbf{W}_i * \mathbf{X}_i) + j(\mathbf{W}_r * \mathbf{X}_i + \mathbf{W}_i * \mathbf{X}_r)$</span>，标准实卷积 <code>Conv2d(2C, 2M)</code> 多出的那 <span class="math-inline">$50\%$</span> 自由度非但不是增益，反而是破坏旋转对称性的毒药。</p>
+   由 <strong>【严格数学定理】复数域与实反对称缩放矩阵环同构定理</strong>，<span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span> 必须强制主对角相等（<span class="math-inline">$W_{11}=W_{22}=w_r$</span>）、副对角反号（<span class="math-inline">$W_{21}=-W_{12}=w_i$</span>），<strong>自由度由 <span class="math-inline">$4$</span> 减为 <span class="math-inline">$2$</span></strong>，两个奇异值严格各向同性（<span class="math-inline">$\sigma_1 = \sigma_2 = |w|$</span>），几何上只允许“等比例缩放 <span class="math-inline">$|w|$</span> + 刚性旋转 <span class="math-inline">$\theta_w$</span>”。推广至多通道空间卷积 <span class="math-inline">$(\mathbf{W}_r * \mathbf{X}_r - \mathbf{W}_i * \mathbf{X}_i) + j(\mathbf{W}_r * \mathbf{X}_i + \mathbf{W}_i * \mathbf{X}_r)$</span>，标准实卷积 <code>Conv2d(2C, 2M)</code> 多出的那 <span class="math-inline">$50\%$</span> 自由度会破坏旋转对称性。</p>
 </li>
 <li>
 <p><strong>Wirtinger 共轭分解：无约束实矩阵如何把“等能圆”剪切成“闪烁椭圆”</strong>
@@ -218,25 +252,45 @@ $$</div>
    <div class="math-block">$$
 f(z) = \alpha z + \beta z^*, \quad \alpha = \frac{(w_{11}+w_{22}) + j(w_{21}-w_{12})}{2}, \quad \beta = \frac{(w_{11}-w_{22}) + j(w_{21}+w_{12})}{2}
 $$</div>
-   当输入旋转 <span class="math-inline">$e^{j\Delta\phi}$</span> 时，输出变为 <span class="math-inline">$f(z e^{j\Delta\phi}) = \alpha z e^{+j\Delta\phi} + \beta z^* e^{-j\Delta\phi}$</span>：主项 <span class="math-inline">$\alpha z$</span> 逆时针正向同步旋转，<strong>寄生共轭项 <span class="math-inline">$\beta z^*$</span> 却顺时针反向旋转</strong>！两项相干拍频把输入等幅圆 <span class="math-inline">$|z|=A$</span> 各向异性剪切成<strong>长半轴 <span class="math-inline">$\sigma_{\max}A = (|\alpha|+|\beta|)A$</span>、短半轴 <span class="math-inline">$\sigma_{\min}A = ||\alpha|-|\beta||A$</span> 的椭圆</strong>。输出功率随初相在 <span class="math-inline">$\sigma_{\max}^2 A^2$</span> 与 <span class="math-inline">$\sigma_{\min}^2 A^2$</span> 间周期震荡；峰谷落差按<strong>线性功率比</strong>计为 <span class="math-inline">$10\log_{10}(\sigma_{\max}^2/\sigma_{\min}^2)$</span>，按<strong>线性幅度比</strong>计恒等于 <span class="math-inline">$20\log_{10}(\sigma_{\max}/\sigma_{\min})$</span>（在 <strong>【带 <span class="math-inline">$|\beta| \ll |\alpha|$</span> 微弱失配前提的一阶泰勒近似】</strong> 下约为 <span class="math-inline">$17.37\,|\beta|/|\alpha|\text{ dB}$</span>）。唯有令寄生共轭项 <span class="math-inline">$\beta = 0$</span>，椭圆才退化回零闪烁的等能圆。</p>
+   当输入旋转 <span class="math-inline">$e^{j\Delta\phi}$</span> 时，输出变为 <span class="math-inline">$f(z e^{j\Delta\phi}) = \alpha z e^{+j\Delta\phi} + \beta z^* e^{-j\Delta\phi}$</span>：主项 <span class="math-inline">$\alpha z$</span> 逆时针正向同步旋转，<strong>寄生共轭项 <span class="math-inline">$\beta z^*$</span> 却顺时针反向旋转</strong>。两项相干拍频把输入等幅圆 <span class="math-inline">$|z|=A$</span> 各向异性剪切成<strong>长半轴 <span class="math-inline">$\sigma_{\max}A = (|\alpha|+|\beta|)A$</span>、短半轴 <span class="math-inline">$\sigma_{\min}A = ||\alpha|-|\beta||A$</span> 的椭圆</strong>。输出功率随初相在 <span class="math-inline">$\sigma_{\max}^2 A^2$</span> 与 <span class="math-inline">$\sigma_{\min}^2 A^2$</span> 间周期震荡；峰谷落差按<strong>线性功率比</strong>计为 <span class="math-inline">$10\log_{10}(\sigma_{\max}^2/\sigma_{\min}^2)$</span>，按<strong>线性幅度比</strong>计恒等于 <span class="math-inline">$20\log_{10}(\sigma_{\max}/\sigma_{\min})$</span>（在 <strong>【带 <span class="math-inline">$|\beta| \ll |\alpha|$</span> 微弱失配前提的一阶泰勒近似】</strong> 下约为 <span class="math-inline">$17.37\,|\beta|/|\alpha|\text{ dB}$</span>）。唯有令寄生共轭项 <span class="math-inline">$\beta = 0$</span>，椭圆才退化回零闪烁的等能圆。</p>
 </li>
 <li>
-<p><strong>非线性与归一化的协变闭环</strong>
-   即便卷积保真，分通道 <code>CReLU(z) = ReLU(I) + j ReLU(Q)</code> 仍会在第三象限（<span class="math-inline">$I&lt;0, Q&lt;0$</span>）把相量整块腰斩归零。保持 <span class="math-inline">$U(1)$</span> 协变的激活必须<strong>只缩放模值、不动单位相量</strong>，如平滑 <code>ModReLU</code>：<span class="math-inline">$\sigma(z) = \operatorname{ReLU}(\tilde{r}+b)\cdot\frac{z}{\tilde{r}}$</span>（其中 <span class="math-inline">$\tilde{r}=\sqrt{I^2+Q^2+\epsilon}$</span>，回扣第 5 讲根号内加 <span class="math-inline">$\epsilon$</span> 消除原点梯度奇点）。同理，复数归一化按总复方差 <span class="math-inline">$\mathbb{E}[|z-\mu_z|^2]$</span> 各向同性缩放可严守旋转协变；而 <strong>【工程经验启发律】</strong> 用 <span class="math-inline">$2\times 2$</span> 协方差矩阵逆平方根 <span class="math-inline">$\mathbf{\Sigma}_{IQ}^{-1/2}$</span> 做白化虽会打破严格旋转协变，却适合单独放在首层校正模拟接收机的硬件 I/Q 幅相失衡。</p>
+<p><strong>非线性与归一化的协变设计</strong>
+   即便卷积保真，分通道 <code>CReLU(z) = ReLU(I) + j ReLU(Q)</code> 仍会在第三象限（<span class="math-inline">$I&lt;0, Q&lt;0$</span>）把相量整块截断归零。保持 <span class="math-inline">$U(1)$</span> 协变的激活必须<strong>只缩放模值、不动单位相量</strong>，如平滑 <code>ModReLU</code>：<span class="math-inline">$\sigma(z) = \operatorname{ReLU}(\tilde{r}+b)\cdot\frac{z}{\tilde{r}}$</span>（其中 <span class="math-inline">$\tilde{r}=\sqrt{I^2+Q^2+\epsilon}$</span>，回扣第 5 讲根号内加 <span class="math-inline">$\epsilon$</span> 消除原点梯度奇点）。同理，复数归一化按总复方差 <span class="math-inline">$\mathbb{E}[|z-\mu_z|^2]$</span> 各向同性缩放可严守旋转协变；而 <strong>【工程经验启发律】</strong> 用 <span class="math-inline">$2\times 2$</span> 协方差矩阵逆平方根 <span class="math-inline">$\mathbf{\Sigma}_{IQ}^{-1/2}$</span> 做白化虽会打破严格旋转协变，却适合单独放在首层校正模拟接收机的硬件 I/Q 幅相失衡。</p>
 </li>
 </ol></div>
     </section>
     
     <section class="card sandpit">
-      <h2>【纸笔验算 · 极简微缩沙盘】</h2>
-      <div><p>取单位功率回波相量 <span class="math-inline">$\tilde{\mathbf{x}}(\phi) = [\cos\phi, \sin\phi]^T$</span>（输入功率 <span class="math-inline">$P_{\text{in}}=1 \leftrightarrow 0.00\text{ dB}$</span>），对比<strong>仅差一个负号</strong>的两个满秩 <span class="math-inline">$2\times 2$</span> 卷积核：复正交核 <span class="math-inline">$\mathbf{W}_{\mathbb{C}} = \begin{bmatrix} 4 &amp; -3 \\ 3 &amp; 4 \end{bmatrix}$</span>（对应 <span class="math-inline">$w = 4+j3$</span>）与对称实核 <span class="math-inline">$\mathbf{W}_{\text{real}} = \begin{bmatrix} 4 &amp; +3 \\ 3 &amp; 4 \end{bmatrix}$</span>，正向与反向双向闭合验算：</p>
+      <h2><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></h2>
+      <div class="lang-en"><p>Take a unit-power echo phasor <span class="math-inline">$\tilde{\mathbf{x}}(\phi) = [\cos\phi, \sin\phi]^T$</span> (input power <span class="math-inline">$P_{\text{in}}=1 \leftrightarrow 0.00\text{ dB}$</span>) and compare two full-rank <span class="math-inline">$2\times 2$</span> kernels differing by <strong>only a single sign</strong>: the complex orthogonal kernel <span class="math-inline">$\mathbf{W}_{\mathbb{C}} = \begin{bmatrix} 4 &amp; -3 \\ 3 &amp; 4 \end{bmatrix}$</span> (<span class="math-inline">$w = 4+j3$</span>) and the symmetric real kernel <span class="math-inline">$\mathbf{W}_{\text{real}} = \begin{bmatrix} 4 &amp; +3 \\ 3 &amp; 4 \end{bmatrix}$</span>:</p>
+<ol>
+<li><strong>Parameter decomposition and singular-value cross-check</strong>:
+   - For <span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span>: <span class="math-inline">$\alpha = 4+j3$</span> (<span class="math-inline">$|\alpha|=5$</span>), <span class="math-inline">$\beta = 0$</span>, giving equal singular values <span class="math-inline">$\sigma_1=\sigma_2=5$</span>.
+   - For <span class="math-inline">$\mathbf{W}_{\text{real}}$</span>: <span class="math-inline">$\alpha = \frac{(4+4)+j(3-3)}{2} = 4$</span> (<span class="math-inline">$|\alpha|=4$</span>) and parasitic conjugate term <span class="math-inline">$\beta = \frac{(4-4)+j(3+3)}{2} = j3$</span> (<span class="math-inline">$|\beta|=3$</span>), predicting <span class="math-inline">$\sigma_{\max} = 4+3 = \mathbf{7}$</span> and <span class="math-inline">$\sigma_{\min} = 4-3 = \mathbf{1}$</span>. Cross-checking eigenvalues: <span class="math-inline">$\operatorname{Tr}(\mathbf{W}_{\text{real}}) = 8 = 7+1$</span> and <span class="math-inline">$\det(\mathbf{W}_{\text{real}}) = 16-9 = 7 = 7\times 1$</span>, fully consistent.</li>
+<li><strong>Matching training phase vs. sub-millimeter shift mismatch (using <span class="math-inline">$\log_{10}5 \approx 0.6990,\; \log_{10}7 \approx 0.8451$</span>)</strong>:
+   - <strong>Training phase <span class="math-inline">$\phi = 0$</span></strong> (input <span class="math-inline">$[1, 0]^T$</span>): Both kernels output <span class="math-inline">$[4, 3]^T$</span> with power <span class="math-inline">$4^2+3^2 = \mathbf{25}$</span> (<span class="math-inline">$10\log_{10}25 = 20\log_{10}5 = \mathbf{13.98\text{ dB}}$</span>), yielding identical training loss.
+   - <strong>Shifted to <span class="math-inline">$\phi = \pi/4$</span> and <span class="math-inline">$\phi = 3\pi/4$</span></strong> (inputs <span class="math-inline">$\frac{1}{\sqrt{2}}[1, 1]^T$</span> and <span class="math-inline">$\frac{1}{\sqrt{2}}[-1, 1]^T$</span>, separated by <span class="math-inline">$\Delta R = \lambda/8$</span>): <span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span> outputs <span class="math-inline">$\frac{1}{\sqrt{2}}[1, 7]^T$</span> and <span class="math-inline">$\frac{1}{\sqrt{2}}[-7, 1]^T$</span>, maintaining power <span class="math-inline">$\frac{1+49}{2} = \mathbf{25}$</span> (<strong><span class="math-inline">$13.98\text{ dB}$</span>, zero variation</strong>). <span class="math-inline">$\mathbf{W}_{\text{real}}$</span> swings from <span class="math-inline">$\frac{1}{\sqrt{2}}[7, 7]^T$</span> (<span class="math-inline">$\mathbf{49} \leftrightarrow \mathbf{16.90\text{ dB}}$</span>) down to <span class="math-inline">$\frac{1}{\sqrt{2}}[-1, 1]^T$</span> (<span class="math-inline">$\mathbf{1} \leftrightarrow \mathbf{0.00\text{ dB}}$</span>), a single sign flip opening a <strong><span class="math-inline">$49:1$</span> (<span class="math-inline">$16.90\text{ dB}$</span>) power gap</strong>.
+   - <strong>Activation check</strong>: At <span class="math-inline">$\phi = \pi$</span>, <span class="math-inline">$\mathbf{W}_{\mathbb{C}}[-1, 0]^T = [-4, -3]^T$</span>. Split <code>CReLU</code> truncates it to <span class="math-inline">$[0, 0]^T$</span> (zero power), whereas smooth <code>ModReLU</code> (<span class="math-inline">$b=-1$</span>) outputs <span class="math-inline">$4\times [-0.8, -0.6]^T = [-3.2, -2.4]^T$</span> with constant power <span class="math-inline">$\mathbf{16.00}$</span>.</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">[One Sign Flip: Unit-Circle Input ||x||^2 = 1 Through W_C vs. W_real]
+  Complex kernel W_C = [[4, -3], [3, 4]] (alpha=4+j3, beta=0  ==&gt; isotropic circle sigma1=sigma2=5):
+    phi = 0    -&gt; [4, 3]^T       (P=25 / 13.98 dB) --+-- CReLU(phi=pi): [-4,-3]-&gt;[0,0] (blind!)
+    phi = pi/4 -&gt; [1, 7]^T / rt2 (P=25 / 13.98 dB)   +-- ModReLU(b=-1): const P=16.00 (preserved)
+    phi = 3pi/4-&gt; [-7,1]^T / rt2 (P=25 / 13.98 dB) --+
+
+  Real kernel W_real = [[4, +3], [3, 4]] (alpha=4, beta=j3 ==&gt; 7:1 sheared ellipse sigma_max=7, sigma_min=1):
+    phi = 0    -&gt; [4, 3]^T       (P=25 / 13.98 dB, matches W_C at training phase)
+    phi = pi/4 -&gt; [7, 7]^T / rt2 (P=49 / 16.90 dB, major-axis boost +2.92 dB)
+    phi = 3pi/4-&gt; [-1,1]^T / rt2 (P= 1 /  0.00 dB, shifted lambda/8: minor-axis drop -16.90 dB!)</code></pre></p></div>
+      <div class="lang-zh"><p>取单位功率回波相量 <span class="math-inline">$\tilde{\mathbf{x}}(\phi) = [\cos\phi, \sin\phi]^T$</span>（输入功率 <span class="math-inline">$P_{\text{in}}=1 \leftrightarrow 0.00\text{ dB}$</span>），对比<strong>仅差一个负号</strong>的两个满秩 <span class="math-inline">$2\times 2$</span> 卷积核：复正交核 <span class="math-inline">$\mathbf{W}_{\mathbb{C}} = \begin{bmatrix} 4 &amp; -3 \\ 3 &amp; 4 \end{bmatrix}$</span>（对应 <span class="math-inline">$w = 4+j3$</span>）与对称实核 <span class="math-inline">$\mathbf{W}_{\text{real}} = \begin{bmatrix} 4 &amp; +3 \\ 3 &amp; 4 \end{bmatrix}$</span>，正向与反向双向闭合验算：</p>
 <ol>
 <li><strong>参数分解与奇异值反向核验</strong>：
    - 对 <span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span>：代入公式得 <span class="math-inline">$\alpha = 4+j3$</span>（<span class="math-inline">$|\alpha|=5$</span>）、<span class="math-inline">$\beta = 0$</span>，两奇异值恒为 <span class="math-inline">$\sigma_1=\sigma_2=5$</span>。
-   - 对 <span class="math-inline">$\mathbf{W}_{\text{real}}$</span>：正向算得 <span class="math-inline">$\alpha = \frac{(4+4)+j(3-3)}{2} = 4$</span>（<span class="math-inline">$|\alpha|=4$</span>），寄生共轭项 <span class="math-inline">$\beta = \frac{(4-4)+j(3+3)}{2} = j3$</span>（<span class="math-inline">$|\beta|=3$</span>），预测椭圆长短半轴奇异值为 <span class="math-inline">$\sigma_{\max} = 4+3 = \mathbf{7}$</span>、<span class="math-inline">$\sigma_{\min} = 4-3 = \mathbf{1}$</span>；反向核验特征值，由 <span class="math-inline">$\operatorname{Tr}(\mathbf{W}_{\text{real}}) = 8 = 7+1$</span>、<span class="math-inline">$\det(\mathbf{W}_{\text{real}}) = 16-9 = 7 = 7\times 1$</span>，完全闭合！</li>
-<li><strong>训练初相重合 vs 亚毫米微动撕裂（取 <span class="math-inline">$\log_{10}5 \approx 0.6990,\; \log_{10}7 \approx 0.8451$</span>）</strong>：
+   - 对 <span class="math-inline">$\mathbf{W}_{\text{real}}$</span>：正向算得 <span class="math-inline">$\alpha = \frac{(4+4)+j(3-3)}{2} = 4$</span>（<span class="math-inline">$|\alpha|=4$</span>），寄生共轭项 <span class="math-inline">$\beta = \frac{(4-4)+j(3+3)}{2} = j3$</span>（<span class="math-inline">$|\beta|=3$</span>），预测椭圆长短半轴奇异值为 <span class="math-inline">$\sigma_{\max} = 4+3 = \mathbf{7}$</span>、<span class="math-inline">$\sigma_{\min} = 4-3 = \mathbf{1}$</span>；反向核验特征值，由 <span class="math-inline">$\operatorname{Tr}(\mathbf{W}_{\text{real}}) = 8 = 7+1$</span>、<span class="math-inline">$\det(\mathbf{W}_{\text{real}}) = 16-9 = 7 = 7\times 1$</span>，完全闭合。</li>
+<li><strong>训练初相重合与亚毫米微动失配（取 <span class="math-inline">$\log_{10}5 \approx 0.6990,\; \log_{10}7 \approx 0.8451$</span>）</strong>：
    - <strong>训练初相 <span class="math-inline">$\phi = 0$</span></strong>（输入 <span class="math-inline">$[1, 0]^T$</span>）：两核输出同为 <span class="math-inline">$[4, 3]^T$</span>，线性功率皆为 <span class="math-inline">$4^2+3^2 = \mathbf{25}$</span>（功率分贝 <span class="math-inline">$10\log_{10}25 = 20\log_{10}5 = \mathbf{13.98\text{ dB}}$</span>），训练误差毫无二致。
-   - <strong>微动至 <span class="math-inline">$\phi = \pi/4$</span> 与 <span class="math-inline">$\phi = 3\pi/4$</span></strong>（输入 <span class="math-inline">$\frac{1}{\sqrt{2}}[1, 1]^T$</span> 与 <span class="math-inline">$\frac{1}{\sqrt{2}}[-1, 1]^T$</span>，仅差 <span class="math-inline">$\Delta R = \lambda/8$</span>）：<span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span> 依次输出 <span class="math-inline">$\frac{1}{\sqrt{2}}[1, 7]^T$</span> 与 <span class="math-inline">$\frac{1}{\sqrt{2}}[-7, 1]^T$</span>，功率死锁 <span class="math-inline">$\frac{1+49}{2} = \mathbf{25}$</span>（<strong><span class="math-inline">$13.98\text{ dB}$</span> 零波动</strong>）；而 <span class="math-inline">$\mathbf{W}_{\text{real}}$</span> 输出从 <span class="math-inline">$\frac{1}{\sqrt{2}}[7, 7]^T$</span>（功率 <span class="math-inline">$\mathbf{49} \leftrightarrow \mathbf{16.90\text{ dB}}$</span>）暴跌至 <span class="math-inline">$\frac{1}{\sqrt{2}}[-1, 1]^T$</span>（功率 <span class="math-inline">$\mathbf{1} \leftrightarrow \mathbf{0.00\text{ dB}}$</span>），仅改一个符号便撕开 <strong><span class="math-inline">$49:1$</span>（高达 <span class="math-inline">$16.90\text{ dB}$</span>）</strong> 的功率深渊！
+   - <strong>微动至 <span class="math-inline">$\phi = \pi/4$</span> 与 <span class="math-inline">$\phi = 3\pi/4$</span></strong>（输入 <span class="math-inline">$\frac{1}{\sqrt{2}}[1, 1]^T$</span> 与 <span class="math-inline">$\frac{1}{\sqrt{2}}[-1, 1]^T$</span>，仅差 <span class="math-inline">$\Delta R = \lambda/8$</span>）：<span class="math-inline">$\mathbf{W}_{\mathbb{C}}$</span> 依次输出 <span class="math-inline">$\frac{1}{\sqrt{2}}[1, 7]^T$</span> 与 <span class="math-inline">$\frac{1}{\sqrt{2}}[-7, 1]^T$</span>，功率稳定在 <span class="math-inline">$\frac{1+49}{2} = \mathbf{25}$</span>（<strong><span class="math-inline">$13.98\text{ dB}$</span> 零波动</strong>）；而 <span class="math-inline">$\mathbf{W}_{\text{real}}$</span> 输出从 <span class="math-inline">$\frac{1}{\sqrt{2}}[7, 7]^T$</span>（功率 <span class="math-inline">$\mathbf{49} \leftrightarrow \mathbf{16.90\text{ dB}}$</span>）跌至 <span class="math-inline">$\frac{1}{\sqrt{2}}[-1, 1]^T$</span>（功率 <span class="math-inline">$\mathbf{1} \leftrightarrow \mathbf{0.00\text{ dB}}$</span>），仅改一个符号便拉开 <strong><span class="math-inline">$49:1$</span>（高达 <span class="math-inline">$16.90\text{ dB}$</span>）</strong> 的功率落差。
    - <strong>激活层二次检验</strong>：当 <span class="math-inline">$\phi = \pi$</span> 时 <span class="math-inline">$\mathbf{W}_{\mathbb{C}}[-1, 0]^T = [-4, -3]^T$</span>，分通道 <code>CReLU</code> 直接截成 <span class="math-inline">$[0, 0]^T$</span>（功率归零），而平滑 <code>ModReLU</code>（偏置 <span class="math-inline">$b=-1$</span>）输出 <span class="math-inline">$4\times [-0.8, -0.6]^T = [-3.2, -2.4]^T$</span>，功率恒守 <span class="math-inline">$\mathbf{16.00}$</span>。</li>
 </ol>
 <p><pre class="code-sandpit"><code class="language-text">【仅差一个符号：单位圆输入 ||x||^2 = 1 经 W_C 与 W_real 的复平面轨迹解剖】
@@ -252,26 +306,42 @@ $$</div>
     </section>
     
     <section class="card radar">
-      <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
-      <div><p>为什么计算机视觉把 <code>RGB</code> 三通道喂给无约束实卷积 <code>Conv2d(3, C)</code> 天经地义，照搬到雷达基带 <code>[I, Q]</code> 却成物理灾难？</p>
+      <h2><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></h2>
+      <div class="lang-en"><p>Why does feeding three <code>RGB</code> channels to an unconstrained real <code>Conv2d(3, C)</code> work naturally in vision, while failing on radar <code>[I, Q]</code>?</p>
+<ol>
+<li><strong>Natural images record non-coherent photon integration over independent spectral bands</strong>:
+   A camera exposure integrates over more than <span class="math-inline">$10^{11}$</span> optical wave cycles, recording non-negative real photon energies across red, green, and blue filters with carrier phase averaged away. Translating an object by <span class="math-inline">$0.5\text{ mm}$</span> does not rotate the <code>(R, G)</code> plane, so unconstrained color-opponent combinations like <code>R-G</code> fit optical physics.</li>
+<li><strong>Radar baseband faces sub-millimeter phase sensitivity and multi-pulse mirror-frequency ghosts</strong>:
+   - <strong>A <span class="math-inline">$1\%$</span> shift inside one range cell rotates orthogonal axes by <span class="math-inline">$90^\circ$</span></strong>: In a <code>77 GHz</code> automotive radar (<span class="math-inline">$\lambda \approx 3.90\text{ mm}$</span>, <span class="math-inline">$4\text{ GHz}$</span> bandwidth giving <span class="math-inline">$3.75\text{ cm}$</span> range resolution), moving <span class="math-inline">$0.49\text{ mm}$</span> (<span class="math-inline">$1.3\%$</span> of a cell) rotates <code>[I, Q]</code> by <span class="math-inline">$90^\circ$</span>. Even with heavy random-phase augmentation, unconstrained real networks waste extra channels approximating a circle with a polygon, leaving blind spots at sector boundaries.
+   - <strong>Image ghosting across slow-time / array dimensions</strong>: Moving targets rotate as <span class="math-inline">$z[n] = A e^{j2\pi f_d n T}$</span> across pulses. A parasitic conjugate term <span class="math-inline">$\beta z^*[n] = \beta A e^{-j2\pi f_d n T}$</span> leaked by a real front-end layer generates a <strong>mirror ghost target</strong> at <span class="math-inline">$-f_d$</span> after slow-time coherent integration, with image rejection ratio <span class="math-inline">$\text{IRR} = 20\log_{10}(|\alpha|/|\beta|) = 10\log_{10}(|\alpha|^2/|\beta|^2)$</span>. Even <span class="math-inline">$10\%$</span> conjugate leakage (<span class="math-inline">$|\beta|/|\alpha|=0.1$</span>, <span class="math-inline">$\text{IRR}=20.0\text{ dB}$</span>) turns a <span class="math-inline">$60\text{ dB}$</span> approaching target into a <strong><span class="math-inline">$40.0\text{ dB}$</span> ghost target</strong> in the receding Doppler channel, easily exceeding the CFAR threshold.</li>
+</ol></div>
+      <div class="lang-zh"><p>为什么计算机视觉把 <code>RGB</code> 三通道喂给无约束实卷积 <code>Conv2d(3, C)</code> 天经地义，照搬到雷达基带 <code>[I, Q]</code> 却成物理灾难？</p>
 <ol>
 <li><strong>自然图像的“非相参光子积分 + 独立光谱基底”公理</strong>：
    相机传感器毫秒级曝光跨越逾 <span class="math-inline">$10^{11}$</span> 个光波周期，像素记录的是红、绿、蓝三个独立波段的<strong>非相参光子能量积分</strong>（实非负强度），高频载波相位早已平均归零。目标平移 <span class="math-inline">$0.5\text{ mm}$</span> 绝不会引起 <code>R</code> 与 <code>G</code> 通道发生平面正交旋转，视觉卷积跨通道自由组合颜色拮抗特征（如 <code>R-G</code>）完全顺应光学物理。</li>
 <li><strong>雷达基带的“亚毫米相位敏感性 + 多脉冲镜像假频硬约束”</strong>：
-   - <strong>距离门内 <span class="math-inline">$1\%$</span> 微动即翻转正交轴</strong>：以 <code>77 GHz</code> 车载雷达（<span class="math-inline">$\lambda \approx 3.90\text{ mm}$</span>、<span class="math-inline">$4\text{ GHz}$</span> 带宽对应距离门分辨率 <span class="math-inline">$3.75\text{ cm}$</span>）为例，目标在同一距离门内仅位移 <span class="math-inline">$0.49\text{ mm}$</span>（不足单元宽度的 <strong><span class="math-inline">$1.3\%$</span></strong>），<code>[I, Q]</code> 便整体旋转 <span class="math-inline">$90^\circ$</span>。无约束实网络即便靠海量随机相位增强硬背，也只能浪费数倍通道拼凑“多边形近似圆”，扇区接缝处仍逃不掉周期性检测盲沟。
-   - <strong>慢时间/阵元维度的镜像鬼影（Image Ghosting）</strong>：动目标回波跨脉冲呈单频旋转 <span class="math-inline">$z[n] = A e^{j2\pi f_d n T}$</span>。一旦前置实卷积混入寄生共轭项 <span class="math-inline">$\beta z^*[n] = \beta A e^{-j2\pi f_d n T}$</span>，后接慢时间相参积累便会在对称负多普勒 <span class="math-inline">$-f_d$</span> 处劈出<strong>镜像假目标</strong>，镜像抑制比仅为 <span class="math-inline">$\text{IRR} = 20\log_{10}(|\alpha|/|\beta|) = 10\log_{10}(|\alpha|^2/|\beta|^2)$</span>！哪怕只有 <span class="math-inline">$10\%$</span> 的共轭权重泄漏（<span class="math-inline">$|\beta|/|\alpha|=0.1$</span>，<span class="math-inline">$\text{IRR}=20.0\text{ dB}$</span>），面对 <span class="math-inline">$60\text{ dB}$</span> 强逼近目标时，反向远离通道上也会凭空炸出高出噪底 <strong><span class="math-inline">$40.0\text{ dB}$</span></strong> 的幽灵假目标，直接击穿恒虚警门限！</li>
+   - <strong>距离门内 <span class="math-inline">$1\%$</span> 微动即翻转正交轴</strong>：以 <code>77 GHz</code> 车载雷达（<span class="math-inline">$\lambda \approx 3.90\text{ mm}$</span>、<span class="math-inline">$4\text{ GHz}$</span> 带宽对应距离门分辨率 <span class="math-inline">$3.75\text{ cm}$</span>）为例，目标在同一距离门内仅位移 <span class="math-inline">$0.49\text{ mm}$</span>（不足单元宽度的 <strong><span class="math-inline">$1.3\%$</span></strong>），<code>[I, Q]</code> 便整体旋转 <span class="math-inline">$90^\circ$</span>。无约束实网络即便靠海量随机相位增强训练，也只能浪费数倍通道拼凑“多边形近似圆”，扇区接缝处仍逃不掉周期性检测盲沟。
+   - <strong>慢时间/阵元维度的镜像鬼影（Image Ghosting）</strong>：动目标回波跨脉冲呈单频旋转 <span class="math-inline">$z[n] = A e^{j2\pi f_d n T}$</span>。一旦前置实卷积混入寄生共轭项 <span class="math-inline">$\beta z^*[n] = \beta A e^{-j2\pi f_d n T}$</span>，后接慢时间相参积累便会在对称负多普勒 <span class="math-inline">$-f_d$</span> 处劈出<strong>镜像假目标</strong>，镜像抑制比仅为 <span class="math-inline">$\text{IRR} = 20\log_{10}(|\alpha|/|\beta|) = 10\log_{10}(|\alpha|^2/|\beta|^2)$</span>。哪怕只有 <span class="math-inline">$10\%$</span> 的共轭权重泄漏（<span class="math-inline">$|\beta|/|\alpha|=0.1$</span>，<span class="math-inline">$\text{IRR}=20.0\text{ dB}$</span>），面对 <span class="math-inline">$60\text{ dB}$</span> 强逼近目标时，反向远离通道上也会产生高出噪底 <strong><span class="math-inline">$40.0\text{ dB}$</span></strong> 的幽灵假目标，直接超过恒虚警门限。</li>
 </ol></div>
     </section>
     
     <section class="card ">
-      <h2>【老司机排障清单 & 30 秒思考题】</h2>
-      <div><p><strong>工程排查动作</strong>：
+      <h2><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></h2>
+      <div class="lang-en"><p><strong>Engineering Checklist</strong>:
+1. <strong><span class="math-inline">$U(1)$</span> phase-sweep test</strong>: Multiply a test frame by <span class="math-inline">$e^{j\Delta\phi}$</span> across <span class="math-inline">$\Delta\phi \in [0, 2\pi)$</span>. Magnitude or score variation exceeding <span class="math-inline">$1\text{ dB}$</span> → indicates broken rotational equivariance → switch to weight-tied complex convolutions <span class="math-inline">$(W_r X_r - W_i X_i) + j(W_r X_i + W_i X_r)$</span>.
+2. <strong>Symmetric negative-frequency / negative-angle ghost peaks</strong>: Strong targets spawn mirror peaks at fixed dB offset → indicates front-end <span class="math-inline">$\beta z^*$</span> conjugate leakage → remove unconstrained real linear layers prior to pulse compression or FFT; isolate hardware I/Q whitening to a single input calibration layer.
+3. <strong>Negative-quadrant extinction or backward <code>NaN</code></strong>: Features vanish in the third quadrant → indicates split <code>CReLU</code> or bare-magnitude origin singularity → adopt smooth modulus activation <span class="math-inline">$\operatorname{ReLU}(\tilde{r}+b)\cdot z/\tilde{r}$</span> (<span class="math-inline">$\tilde{r}=\sqrt{I^2+Q^2+\epsilon}$</span>).</p>
+<p><strong>Reflection Question</strong>:</p>
+<blockquote>
+<p>With a strictly <span class="math-inline">$U(1)$</span>-equivariant complex backbone, suppose the final head outputs a unit phasor <span class="math-inline">$z = e^{j\hat{\phi}}$</span>. To regress interferometric phase <span class="math-inline">$\phi \in [-\pi, \pi)$</span>, convert via <span class="math-inline">$\hat{\phi} = \operatorname{atan2}(Q, I)$</span> to a real scalar angle and minimize <code>MSE</code> loss <span class="math-inline">$\mathcal{L} = (\hat{\phi} - \phi)^2$</span>. If a rear target suffers thermal noise so its true label falls with <span class="math-inline">$50\%$</span> probability each at <span class="math-inline">$\phi_1 = +0.9\pi$</span> and <span class="math-inline">$\phi_2 = -0.9\pi$</span> (true physical center at <span class="math-inline">$\pm\pi$</span>), what is the expected <code>MSE</code> when predicting the true center <span class="math-inline">$\hat{\phi} = +\pi$</span>? What angle <span class="math-inline">$\hat{\phi}^*$</span> minimizes the expected <code>MSE</code> instead? (Answer in the next lecture.)</p>
+</blockquote></div>
+      <div class="lang-zh"><p><strong>工程排查动作</strong>：
 1. <strong><span class="math-inline">$U(1)$</span> 旋转扫描测试</strong>：对单帧测试输入遍历乘 <span class="math-inline">$e^{j\Delta\phi}$</span>（<span class="math-inline">$\Delta\phi \in [0, 2\pi)$</span>），输出模值或得分波动逾 <span class="math-inline">$1\text{ dB}$</span> → 命中实算子破坏旋转协变 → 换用绑定权重的复卷积 <span class="math-inline">$(W_r X_r - W_i X_i) + j(W_r X_i + W_i X_r)$</span>。
 2. <strong>对称负频/负角镜像假峰</strong>：强目标对称位置冒出固定分贝差鬼影 → 命中前置实层 <span class="math-inline">$\beta z^*$</span> 共轭泄漏 → 移除脉压/FFT 前的无约束实线性层；硬件 I/Q 失衡单独置于首层 <span class="math-inline">$2\times 2$</span> 白化校准。
 3. <strong>负象限激活腰斩或反向爆 <code>NaN</code></strong>：相位转入第三象限特征骤灭 → 命中分通道 <code>CReLU</code> 或裸模值奇点 → 改用平滑模值激活 <span class="math-inline">$\operatorname{ReLU}(\tilde{r}+b)\cdot z/\tilde{r}$</span>（<span class="math-inline">$\tilde{r}=\sqrt{I^2+Q^2+\epsilon}$</span>）。</p>
-<p><strong>本期 30 秒思考题</strong>：</p>
+<p><strong>本讲思考题</strong>：</p>
 <blockquote>
-<p>换上严格 <span class="math-inline">$U(1)$</span> 协变的复数骨干网后，末端输出单位复相量 <span class="math-inline">$z = e^{j\hat{\phi}}$</span>。为回归目标干涉相位 <span class="math-inline">$\phi \in [-\pi, \pi)$</span>，你在输出头用 <span class="math-inline">$\hat{\phi} = \operatorname{atan2}(Q, I)$</span> 转成实标量角并直接最小化 <code>MSE</code> 损失 <span class="math-inline">$\mathcal{L} = (\hat{\phi} - \phi)^2$</span>。若某正后方目标受热噪声扰动，真值标签以各 <span class="math-inline">$50\%$</span> 概率落在跨界两侧 <span class="math-inline">$\phi_1 = +0.9\pi$</span> 与 <span class="math-inline">$\phi_2 = -0.9\pi$</span>（物理真实中心恰在 <span class="math-inline">$\pm\pi$</span>）：模型输出真实边界角 <span class="math-inline">$\hat{\phi} = +\pi$</span> 时的期望 <code>MSE</code> 是多少？最终使期望 <code>MSE</code> 最小的收敛预测角 <span class="math-inline">$\hat{\phi}^*$</span> 竟会坍缩到哪个荒谬角度？（答案下期揭晓！）</p>
+<p>换上严格 <span class="math-inline">$U(1)$</span> 协变的复数骨干网后，末端输出单位复相量 <span class="math-inline">$z = e^{j\hat{\phi}}$</span>。为回归目标干涉相位 <span class="math-inline">$\phi \in [-\pi, \pi)$</span>，在输出头用 <span class="math-inline">$\hat{\phi} = \operatorname{atan2}(Q, I)$</span> 转成实标量角并直接最小化 <code>MSE</code> 损失 <span class="math-inline">$\mathcal{L} = (\hat{\phi} - \phi)^2$</span>。若某正后方目标受热噪声扰动，真值标签以各 <span class="math-inline">$50\%$</span> 概率落在跨界两侧 <span class="math-inline">$\phi_1 = +0.9\pi$</span> 与 <span class="math-inline">$\phi_2 = -0.9\pi$</span>（物理真实中心恰在 <span class="math-inline">$\pm\pi$</span>）：模型输出真实边界角 <span class="math-inline">$\hat{\phi} = +\pi$</span> 时的期望 <code>MSE</code> 是多少？最终使期望 <code>MSE</code> 最小的收敛预测角 <span class="math-inline">$\hat{\phi}^*$</span> 竟会坍缩到哪个荒谬角度？（解析见下一讲。）</p>
 </blockquote></div>
     </section>
     
@@ -279,8 +349,8 @@ $$</div>
     
 
     <div class="footer-nav">
-      <a href="../L07/mobile.html">← 上一讲</a>
-      <a href="../L09/mobile.html">下一讲 →</a>
+      <a href="../L07/mobile.html"><span class="lang-en">← Previous</span><span class="lang-zh">← 上一讲</span></a>
+      <a href="../L09/mobile.html"><span class="lang-en">Next →</span><span class="lang-zh">下一讲 →</span></a>
     </div>
   </main>
 
@@ -314,8 +384,9 @@ $$</div>
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -324,17 +395,20 @@ $$</div>
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -351,22 +425,25 @@ $$</div>
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

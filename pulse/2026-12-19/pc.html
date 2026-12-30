@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadarKernel Tech Pulse | 2026-12-19 (Desktop)</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffbf5;
+      --surface: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --slate-soft: #f8fafc;
+      --shadow: 0 4px 18px rgba(234, 88, 12, 0.07);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --surface: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --slate-soft: #221c18;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .portal-bar {
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 28px;
+      font-size: 12.5px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .portal-bar span { color: var(--muted); font-weight: 600; }
+    .portal-link {
+      color: var(--muted);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .portal-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .layout {
+      max-width: 1260px;
+      margin: 22px auto;
+      padding: 0 24px 64px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .toc-col {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .toc-col:hover, .toc-item:hover { background: var(--soft); text-decoration: none; }
+    .toc-item {
+      display: block;
+      padding: 5px 10px 5px 18px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 12.8px;
+      line-height: 1.45;
+    }
+    .toc-count {
+      font-size: 12px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      align-items: center;
+    }
+    .filter-label { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+    .filter-chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-header {
+      margin: 8px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .col-header h2 { margin: 0; font-size: 21px; }
+    .col-sub { font-size: 13.5px; color: var(--muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); border-color: transparent; }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; border-color: transparent; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; border-color: transparent; }
+    .badge-insane { background: #fef3c7; color: #b45309; border-color: transparent; }
+    .badge-lol { background: #ffe4e6; color: #be123c; border-color: transparent; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; border-color: transparent; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+    .badge-tier { background: var(--slate-soft); color: var(--muted); }
+    .badge-hn {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fed7aa;
+      text-decoration: none;
+    }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; border-color: #5c2d12; }
+    .share-btn {
+      flex-shrink: 0;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .share-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .card h3 { margin: 4px 0 6px; font-size: 19.5px; line-height: 1.42; }
+    .orig-line { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .media-wrap {
+      margin: 12px 0 14px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 310px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 310px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 8px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      margin: 10px 0 12px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 12px 0;
+    }
+    .facts-title { font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+    .facts-box ul, .facts-fold ul { margin: 0; padding-left: 18px; font-size: 14.5px; }
+    .facts-box li, .facts-fold li { margin: 4px 0; }
+    .facts-fold {
+      margin: 10px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13.8px;
+    }
+    .facts-fold summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+    .facts-fold ul { margin-top: 8px; }
+    .detail-body {
+      margin: 12px 0;
+      font-size: 15.5px;
+      color: var(--text);
+    }
+    .detail-body p { margin: 8px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 13px 17px;
+      margin-top: 14px;
+      font-size: 15px;
+    }
+    .pager-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+    }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
+  </style>
+</head>
+<body>
+  <nav class="portal-bar" aria-label="Portal Navigation">
+    <span>RadarKernel:</span>
+    <a class="portal-link " href="../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
+    <a class="portal-link " href="../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+    <a class="portal-link " href="../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
+    <a class="portal-link " href="../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
+    <a class="portal-link active" href="index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
+  </nav>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>RadarKernel Tech Pulse</span>
+      <span class="pill">2026-12-19 · <span class="lang-en">11 items</span><span class="lang-zh">共 11 条</span></span>
+      <span style="font-size:13px;color:var(--muted);font-weight:500;"><span class="lang-en">~8 min read</span><span class="lang-zh">开源工具、硬件实验与 AI 工程动态快讯 · 预计 8 分钟</span></span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="../2026-12-18/pc.html"><span class="lang-en">← Prev (12-18)</span><span class="lang-zh">← 上一期 (12-18)</span></a>
+      <a class="btn" href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">归档与搜索</span></a>
+      <a class="btn btn-primary" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
+      <button type="button" class="btn" id="langBtn" onclick="toggleLang()">中文</button>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4><span class="lang-en">Contents</span><span class="lang-zh">本期内容导航</span></h4>
+      <a class="toc-col" href="#col-tech_watch">
+        <span class="lang-en">Open-Source & Hardware Watch</span>
+        <span class="lang-zh">开源与硬件工程观察</span>
+        <span class="toc-count">6</span>
+      </a>
+        <a class="toc-item" href="#item-tech_watch-1">
+          <span class="lang-en">1. Raymond Chen Recalls a 1990s Windows Network Bug That Could Literally Set Laptops on Fire</span>
+          <span class="lang-zh">1. 微软老将回忆 90 年代 Windows 网卡设置缺陷：复现一次即烧毁主板芯片</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-2">
+          <span class="lang-en">2. Maker Reads a Honda CR-V's Controls and Reverses RF Signals to Drive a Toy Jeep</span>
+          <span class="lang-zh">2. 极客逆向本田 CR-V 方向盘与踏板信号，并用 SDR 远程操控玩具吉普</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-3">
+          <span class="lang-en">3. Researcher Finds Three Bugs in Anthropic's Formally Verified Rattle Parser</span>
+          <span class="lang-zh">3. 研究者在 Anthropic“经形式化验证”的 Rattle 解析器中发现三处缺陷</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-4">
+          <span class="lang-en">4. Crystallography Reveals How Light-Sensitive Cryptochrome Proteins Switch Structural States</span>
+          <span class="lang-zh">4. 科研团队利用晶体学手段观测光敏蛋白在蓝光下的结构状态切换</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-5">
+          <span class="lang-en">5. Open-Source FlipTrack Drives a 50x9 Flip-Dot Display Using Just 9 Solenoids and One Motor</span>
+          <span class="lang-zh">5. 开源 FlipTrack 机电翻转点阵屏：仅需 9 个电磁铁与 1 台步进电机驱动 50×9 像素</span>
+        </a>
+        <a class="toc-item" href="#item-tech_watch-6">
+          <span class="lang-en">6. CockroachDB Announces Future Versions Will Be Closed Source</span>
+          <span class="lang-zh">6. CockroachDB 宣布后续新版本转向闭源，引发开源数据库社区热议</span>
+        </a>
+      <a class="toc-col" href="#col-ai_models">
+        <span class="lang-en">AI Model Releases</span>
+        <span class="lang-zh">AI 模型资讯</span>
+        <span class="toc-count">5</span>
+      </a>
+        <a class="toc-item" href="#item-ai_models-1">
+          <span class="lang-en">1. OpenAI Launches GPT-Live-1.2 With Native Full-Duplex Video in ChatGPT and API</span>
+          <span class="lang-zh">1. OpenAI 发布 GPT-Live-1.2：原生全双工实时视频登陆 ChatGPT 与 API</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-2">
+          <span class="lang-en">2. Google Launches Gemini Helium Globally, Matching Opus 5.5 Reasoning at One-Third the Task Cost</span>
+          <span class="lang-zh">2. Google 全球发布 Gemini Helium：推理得分持平 Opus 5.5 且单任务均价约三分之一</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-3">
+          <span class="lang-en">3. Meta Open-Sources 30B Local Multimodal Agent Model Muse Glimmer 1.5 Under Apache 2.0</span>
+          <span class="lang-zh">3. Meta 开源 30B 本地多模态 Agent 模型 Muse Glimmer 1.5，采用 Apache 2.0 协议</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-4">
+          <span class="lang-en">4. Anthropic Restricts LLM Pre-Training Help in Next Opus and Acknowledges Past Silent Downgrade Guardrail</span>
+          <span class="lang-zh">4. Anthropic 宣布下代 Opus 限制 LLM 预训练研究，同时承认曾上线静默降级护栏</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-5">
+          <span class="lang-en">5. Amazon Science Introduces CommunityKV: Token-Graph Communities Speed Up Long-Context Inference by Up to 71%</span>
+          <span class="lang-zh">5. Amazon Science 提出 CommunityKV：利用图社区发现让长上下文推理提速最高 71%</span>
+        </a>
+    </aside>
+
+    <main>
+      <div class="filter-bar" role="toolbar" aria-label="Filter">
+        <span class="filter-label"><span class="lang-en">Filter:</span><span class="lang-zh">筛选：</span></span>
+        <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)"><span class="lang-en">All (11)</span><span class="lang-zh">全部 (11)</span></button>
+        <button type="button" class="filter-chip" onclick="applyFilter('col', 'tech_watch', this)"><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span> (6)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)"><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span> (5)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '行业观察', this)"><span class="lang-en">Industry Watch</span><span class="lang-zh">行业观察</span> (2)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '硬件实验', this)"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span> (2)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '系统安全', this)"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span> (1)</button>
+        <button type="button" class="filter-chip" onclick="applyFilter('tag', '科学仪器', this)"><span class="lang-en">Scientific Instruments</span><span class="lang-zh">科学仪器</span> (1)</button>
+      </div>
+
+      <section class="col-section" data-col-section="tech_watch">
+        <div class="col-header" id="col-tech_watch">
+          <h2><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span></h2>
+          <span class="col-sub"><span class="lang-en">Hardware Lab · Open Source · Systems & Security · Scientific Instruments</span><span class="lang-zh">硬件实验 · 开源工程 · 系统安全 · 科学仪器</span></span>
+        </div>
+
+        <article class="card" id="item-tech_watch-1" data-col="tech_watch" data-tag="行业观察">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+              <span class="badge badge-shock"><span class="lang-en">Industry Watch</span><span class="lang-zh">行业观察</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Microsoft / Raymond Chen</span><span class="lang-zh">Microsoft / Raymond Chen</span></span>
+              <span class="badge badge-tier">The Register Offbeat · 2026-12-18</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="行业观察"
+              data-tag-en="Industry Watch"
+              data-headline="微软老将回忆 90 年代 Windows 网卡设置缺陷：复现一次即烧毁主板芯片"
+              data-headline-en="Raymond Chen Recalls a 1990s Windows Network Bug That Could Literally Set Laptops on Fire"
+              data-comment="在缺乏硬件保护边界的早期系统中，软件时序操作可能直接演变为物理损坏。这类历史故障复盘凸显了驱动状态机隔离、安全热切换与硬件过流保护的重要性。"
+              data-comment-en="On early platforms with minimal electrical safeguards, software state transitions could cause literal hardware damage. Postmortems like this underscore why driver state-machine isolation and hardware current protection remain foundational."
+              data-url="https://www.theregister.com/offbeat/2026/12/18/when-changing-a-windows-network-setting-could-set-your-laptop-on-fire/5317284"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.theregister.com/offbeat/2026/12/18/when-changing-a-windows-network-setting-could-set-your-laptop-on-fire/5317284" target="_blank" rel="noopener">
+              <span class="lang-en">1. Raymond Chen Recalls a 1990s Windows Network Bug That Could Literally Set Laptops on Fire ↗</span>
+              <span class="lang-zh">1. 微软老将回忆 90 年代 Windows 网卡设置缺陷：复现一次即烧毁主板芯片 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">When changing a Windows network setting could set your laptop on fire</div>
+
+          <div class="media-wrap">
+            <a href="https://www.theregister.com/offbeat/2026/12/18/when-changing-a-windows-network-setting-could-set-your-laptop-on-fire/5317284" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://image.theregister.com/5317296.jpg?imageId=5317296&x=0&y=0&cropw=100&croph=100&panox=0&panoy=0&panow=100&panoh=100&width=1200&height=683" alt="Raymond Chen Recalls a 1990s Windows Network Bug That Could Literally Set Laptops on Fire" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>Changing network settings mid-transmission on one laptop and PCMCIA card combo fried a motherboard chip, requiring a 10-laptop debug budget.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>特定笔记本与 PCMCIA 网卡在收发数据时修改设置会触发主板芯片烧毁，调试团队获批 10 台可报废样机。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>微软资深工程师 Raymond Chen 回顾了一起发生在上世纪 90 年代末的极端软硬件故障：在某特定型号笔记本搭配特定 PCMCIA 网卡的组合中，若设备在收发数据期间修改 Windows 网络设置，主板上一颗芯片便会过载烧毁，导致整机物理损坏并引发起火风险。</p><p>由于每次复现故障都会报废一台硬件，负责排查该问题的开发人员向微软申请了包含 10 台同款笔记本与网卡的特殊调试预算，用于逐次定位缺陷并验证修复补丁，最终在耗尽样机前完成了问题修复。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Veteran Microsoft engineer Raymond Chen recounted a late-1990s hardware-software failure in which changing Windows network settings while a specific PCMCIA card was actively transmitting or receiving data could fry a chip on a particular laptop motherboard and spark a fire.</p><p>Because reproducing the bug physically destroyed the machine, the engineer assigned to debug it received a special budget of ten potentially disposable laptops and network cards, successfully isolating and patching the defect before exhausting the hardware pool.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>On early platforms with minimal electrical safeguards, software state transitions could cause literal hardware damage. Postmortems like this underscore why driver state-machine isolation and hardware current protection remain foundational.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在缺乏硬件保护边界的早期系统中，软件时序操作可能直接演变为物理损坏。这类历史故障复盘凸显了驱动状态机隔离、安全热切换与硬件过流保护的重要性。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-2" data-col="tech_watch" data-tag="硬件实验">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+              <span class="badge badge-entity"><span class="lang-en">RickOOOOOO / Hackaday</span><span class="lang-zh">RickOOOOOO / Hackaday</span></span>
+              <span class="badge badge-tier">Hackaday · 2026-12-19</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="硬件实验"
+              data-tag-en="Hardware Lab"
+              data-headline="极客逆向本田 CR-V 方向盘与踏板信号，并用 SDR 远程操控玩具吉普"
+              data-headline-en="Maker Reads a Honda CR-V's Controls and Reverses RF Signals to Drive a Toy Jeep"
+              data-comment="把跨学科实验拆解为信号采集、协议分析与无线执行三个独立环节，是掌握底层硬件调试工具的高效练习方式，且作者的完整记录具有较高的复用参考价值。"
+              data-comment-en="Breaking an ambitious build into signal capture, protocol decoding, and wireless actuation offers a structured way to practice embedded debugging tools, and thorough write-ups amplify the educational value."
+              data-url="https://hackaday.com/2026/12/18/controlling-a-toy-jeep-with-a-real-car-can-be-educational-if-you-let-it/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://hackaday.com/2026/12/18/controlling-a-toy-jeep-with-a-real-car-can-be-educational-if-you-let-it/" target="_blank" rel="noopener">
+              <span class="lang-en">2. Maker Reads a Honda CR-V's Controls and Reverses RF Signals to Drive a Toy Jeep ↗</span>
+              <span class="lang-zh">2. 极客逆向本田 CR-V 方向盘与踏板信号，并用 SDR 远程操控玩具吉普 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Controlling a Toy Jeep With a Real Car Can Be Educational, If You Let It</div>
+
+          <div class="media-wrap">
+            <a href="https://hackaday.com/2026/12/18/controlling-a-toy-jeep-with-a-real-car-can-be-educational-if-you-let-it/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://hackaday.com/wp-content/uploads/2018/03/selfdriving.jpg" alt="Maker Reads a Honda CR-V's Controls and Reverses RF Signals to Drive a Toy Jeep" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>A maker documented tapping Honda CR-V steering and pedal controls to remotely steer a PowerWheels Jeep from scratch.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>作者从零记录了读取真车控制信号、逆向玩具车无线协议并用软件无线电驱动的完整实验过程。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>硬件爱好者 RickOOOOOO 在 Hackaday 分享了一个从零构建的跨平台控制实验：使用自己的本田 CR-V 实车方向盘和踏板，远程操控一台儿童 PowerWheels 电动玩具吉普。</p><p>该项目原本被用作学习新测试仪器与逆向工程技能的实践课题。作者详细记录了如何从实车控制链路采集方向与油门输入，再完成对目标玩具车遥控协议的逆向解析，为嵌入式总线读取与无线协议分析提供了一份系统性的工程入门资料。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Hardware enthusiast RickOOOOOO shared a ground-up project on Hackaday using a real Honda CR-V's steering wheel and pedals to remotely drive a PowerWheels toy Jeep.</p><p>Started as an excuse to buy new lab tools and learn fresh reverse-engineering skills, the write-up walks through tapping real vehicle control signals and building out the remote link from scratch, making it a practical learning reference for bus inspection and RF tinkering.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Breaking an ambitious build into signal capture, protocol decoding, and wireless actuation offers a structured way to practice embedded debugging tools, and thorough write-ups amplify the educational value.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>把跨学科实验拆解为信号采集、协议分析与无线执行三个独立环节，是掌握底层硬件调试工具的高效练习方式，且作者的完整记录具有较高的复用参考价值。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-3" data-col="tech_watch" data-tag="系统安全">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-insane"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Rattle Parser / modulovalue</span><span class="lang-zh">Rattle Parser / modulovalue</span></span>
+              <span class="badge badge-tier">Hacker News · 2026-12-19</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50958822" target="_blank" rel="noopener">HN (96) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="系统安全"
+              data-tag-en="Systems & Security"
+              data-headline="研究者在 Anthropic“经形式化验证”的 Rattle 解析器中发现三处缺陷"
+              data-headline-en="Researcher Finds Three Bugs in Anthropic's Formally Verified Rattle Parser"
+              data-comment="“已通过验证”的保障力度严格受限于规约本身的准确度与完备性。将形式化证明与独立模糊测试、人工规约审查并行使用，仍是构建高可靠解析器的稳妥路径。"
+              data-comment-en="Verification guarantees are only as strong as the specification being proved. Pairing formal proofs with independent fuzzing and specification reviews remains essential for trustworthy parsers."
+              data-url="https://modulovalue.com/blog/bugs-in-a-verified-parser/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://modulovalue.com/blog/bugs-in-a-verified-parser/" target="_blank" rel="noopener">
+              <span class="lang-en">3. Researcher Finds Three Bugs in Anthropic's Formally Verified Rattle Parser ↗</span>
+              <span class="lang-zh">3. 研究者在 Anthropic“经形式化验证”的 Rattle 解析器中发现三处缺陷 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Three bugs in Anthropic's verified Rattle parser</div>
+
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>A technical write-up detailing three bugs in Anthropic's verified Rattle parser drew 417 points on Hacker News.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>技术博客披露 Anthropic 声称经过验证的 Rattle 解析器仍存在三处缺陷，在 Hacker News 引发关于规约完整性的讨论。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>技术博客 modulovalue 发布文章《Three bugs in Anthropic's verified Rattle parser》，披露在 Anthropic 经过形式化验证的 Rattle 解析器中发现了三处缺陷。该文在 Hacker News 获得广泛关注（417 赞、96 评）。</p><p>形式化验证能够严格证明实现代码符合给定数学规约，但若规约本身存在疏漏、边界条件未完整刻画或外部接口假设偏差，仍可能在运行期暴露缺陷。该案例再次提醒工程界关注验证边界与规约审查。</p>            </div>
+            <div class="detail-body lang-en">
+<p>A blog post on modulovalue titled 'Three bugs in Anthropic's verified Rattle parser' drew major Hacker News attention (417 points, 96 comments) after documenting three defects inside an ostensibly verified parser.</p><p>Formal verification guarantees that an implementation satisfies its written specification, yet gaps in specifications, boundary assumptions, or trust boundaries can still leave real bugs intact. The episode reinforces careful specification auditing alongside machine-checked proofs.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Verification guarantees are only as strong as the specification being proved. Pairing formal proofs with independent fuzzing and specification reviews remains essential for trustworthy parsers.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>“已通过验证”的保障力度严格受限于规约本身的准确度与完备性。将形式化证明与独立模糊测试、人工规约审查并行使用，仍是构建高可靠解析器的稳妥路径。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-4" data-col="tech_watch" data-tag="科学仪器">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-lol"><span class="lang-en">Scientific Instruments</span><span class="lang-zh">科学仪器</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Nicolas Caramello et al. / Hackaday</span><span class="lang-zh">Nicolas Caramello 等 / Hackaday</span></span>
+              <span class="badge badge-tier">Hackaday · 2026-12-19</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="科学仪器"
+              data-tag-en="Scientific Instruments"
+              data-headline="科研团队利用晶体学手段观测光敏蛋白在蓝光下的结构状态切换"
+              data-headline-en="Crystallography Reveals How Light-Sensitive Cryptochrome Proteins Switch Structural States"
+              data-comment="时间分辨晶体学等结构观测工具正持续拓宽人类观察分子级动态过程的精度。这类基础测量进展往往也为仿生光学材料与光控分子开关设计提供启发。"
+              data-comment-en="High-resolution crystallography continues to illuminate dynamic molecular transitions, offering structural blueprints that inform biomimetic optics and light-controlled molecular switches."
+              data-url="https://hackaday.com/2026/12/18/using-crystallography-to-see-how-light-sensitive-proteins-work/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://hackaday.com/2026/12/18/using-crystallography-to-see-how-light-sensitive-proteins-work/" target="_blank" rel="noopener">
+              <span class="lang-en">4. Crystallography Reveals How Light-Sensitive Cryptochrome Proteins Switch Structural States ↗</span>
+              <span class="lang-zh">4. 科研团队利用晶体学手段观测光敏蛋白在蓝光下的结构状态切换 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Using Crystallography to See How Light-Sensitive Proteins Work</div>
+
+          <div class="media-wrap">
+            <a href="https://hackaday.com/2026/12/18/using-crystallography-to-see-how-light-sensitive-proteins-work/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://hackaday.com/wp-content/uploads/2026/12/ja6c20043_0001.png?w=800" alt="Crystallography Reveals How Light-Sensitive Cryptochrome Proteins Switch Structural States" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>Researchers used crystallography to examine how blue light drives reversible ordered-disordered transitions in cryptochrome proteins.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>研究者借助晶体学实验技术，解析了隐花色素等光敏蛋白在蓝光照射下于有序与无序态之间可逆切换的机制。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>隐花色素（cryptochromes）等光敏蛋白广泛存在于动植物体内，参与调控开花周期与昼夜节律等基础生理过程。当受到蓝光照射时，这类蛋白会在有序态与无序态之间切换，从而触发不同的生化信号通路。</p><p>Hackaday 报道了 Nicolas Caramello 等人的研究工作：团队利用晶体学观测技术深入分析了光照射如何引发蛋白质结构发生剧烈且可逆的构象变化，为理解生物光感知机制提供了实验依据。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Light-sensitive proteins such as cryptochromes regulate fundamental biological processes including flowering timing and circadian rhythms across plants and animals. Upon blue-light exposure, these proteins reversibly switch between ordered and disordered states to trigger distinct biochemical pathways.</p><p>Highlighted by Hackaday, Nicolas Caramello and colleagues applied crystallography to capture how light induces such dramatic yet reversible structural transitions, deepening experimental insight into biological photosensing.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>High-resolution crystallography continues to illuminate dynamic molecular transitions, offering structural blueprints that inform biomimetic optics and light-controlled molecular switches.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>时间分辨晶体学等结构观测工具正持续拓宽人类观察分子级动态过程的精度。这类基础测量进展往往也为仿生光学材料与光控分子开关设计提供启发。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-5" data-col="tech_watch" data-tag="硬件实验">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+              <span class="badge badge-entity"><span class="lang-en">FlipTrack / griffotron</span><span class="lang-zh">FlipTrack / griffotron</span></span>
+              <span class="badge badge-tier">Hackaday · 2026-12-19</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="硬件实验"
+              data-tag-en="Hardware Lab"
+              data-headline="开源 FlipTrack 机电翻转点阵屏：仅需 9 个电磁铁与 1 台步进电机驱动 50×9 像素"
+              data-headline-en="Open-Source FlipTrack Drives a 50x9 Flip-Dot Display Using Just 9 Solenoids and One Motor"
+              data-comment="以机械运动复用少数执行器是经典的成本优化权衡，用刷新率换取了布线与物料清单的大幅精简。对于信息更新频率较低的公共看板与艺术装置，这一思路具备较高实用性。"
+              data-comment-en="Trading refresh rate for far fewer actuators is a classic hardware cost-reduction move. For low-update signage and interactive installations, mechanical scanning trims both wiring complexity and bill of materials."
+              data-url="https://hackaday.com/2026/12/18/flippin-awesome-50x9-display-only-needs-9-solenoids-and-a-motor/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://hackaday.com/2026/12/18/flippin-awesome-50x9-display-only-needs-9-solenoids-and-a-motor/" target="_blank" rel="noopener">
+              <span class="lang-en">5. Open-Source FlipTrack Drives a 50x9 Flip-Dot Display Using Just 9 Solenoids and One Motor ↗</span>
+              <span class="lang-zh">5. 开源 FlipTrack 机电翻转点阵屏：仅需 9 个电磁铁与 1 台步进电机驱动 50×9 像素 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Flippin’ Awesome 50×9 Display Only Needs 9 Solenoids and a Motor</div>
+
+          <div class="media-wrap">
+            <a href="https://hackaday.com/2026/12/18/flippin-awesome-50x9-display-only-needs-9-solenoids-and-a-motor/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://hackaday.com/wp-content/uploads/2026/12/FlipTrack-feat.jpg?w=800" alt="Open-Source FlipTrack Drives a 50x9 Flip-Dot Display Using Just 9 Solenoids and One Motor" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>A mechanical scanning carriage lets the open-source FlipTrack flip-dot display drive 50x9 pixels with 9 solenoids and a single stepper motor.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>开发者通过机械扫描机构大幅减少布线数量，仅用 9 个电磁铁和 1 台 NEMA 17 步进电机驱动 450 像素翻转屏。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>传统机电翻转点阵屏（flip-dot display）具备高对比度与双稳态低功耗特点，但逐像素布置线圈与控制线的成本高昂、装配繁琐。创客 griffotron 推出的开源项目 FlipTrack 采用了反向思路：引入机械扫描机构，用 1 台 NEMA 17 步进电机拖动滑架横扫阵列，仅配合 9 个电磁铁即可完成 50×9 共 450 个像素点的翻转控制。</p><p>作者指出，这种时间复用机械扫描结构具备良好的横向扩展能力，在不成倍增加驱动电路与线圈数量的前提下即可扩展显示宽度。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Traditional flip-dot displays offer crisp daylight legibility and bistable low-power retention, but wiring individual coils for every pixel is tedious and expensive. Maker griffotron's open-source FlipTrack flips that design around using a scanning mechanism: one NEMA 17 stepper motor moves a carriage across a 50x9 grid, allowing just nine solenoids to address all 450 pixels.</p><p>The time-multiplexed mechanical approach scales cleanly in width without multiplying driver electronics or coil counts.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Trading refresh rate for far fewer actuators is a classic hardware cost-reduction move. For low-update signage and interactive installations, mechanical scanning trims both wiring complexity and bill of materials.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>以机械运动复用少数执行器是经典的成本优化权衡，用刷新率换取了布线与物料清单的大幅精简。对于信息更新频率较低的公共看板与艺术装置，这一思路具备较高实用性。</div>
+          </div>
+        </article>
+        <article class="card" id="item-tech_watch-6" data-col="tech_watch" data-tag="行业观察">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-shock"><span class="lang-en">Industry Watch</span><span class="lang-zh">行业观察</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Cockroach Labs</span><span class="lang-zh">Cockroach Labs</span></span>
+              <span class="badge badge-tier">Hacker News · 2026-12-19</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50957123" target="_blank" rel="noopener">HN (193) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="行业观察"
+              data-tag-en="Industry Watch"
+              data-headline="CockroachDB 宣布后续新版本转向闭源，引发开源数据库社区热议"
+              data-headline-en="CockroachDB Announces Future Versions Will Be Closed Source"
+              data-comment="基础软件的许可变更往往重塑用户对供应商锁定的预期。对于要求长期可控的工程团队，在架构选型阶段明确评估 OSI 认可许可证与迁移退路正在成为常规动作。"
+              data-comment-en="License shifts quickly reshape how engineering teams price vendor lock-in. Evaluating OSI-approved governance and concrete migration exits upfront is becoming standard practice in database architecture."
+              data-url="https://www.cockroachlabs.com/blog/source-code-protection/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.cockroachlabs.com/blog/source-code-protection/" target="_blank" rel="noopener">
+              <span class="lang-en">6. CockroachDB Announces Future Versions Will Be Closed Source ↗</span>
+              <span class="lang-zh">6. CockroachDB 宣布后续新版本转向闭源，引发开源数据库社区热议 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">New versions of CockroachDB are going to be closed source</div>
+
+
+            <div class="hook-ribbon">
+              <span class="lang-en"><strong>Summary: </strong>Cockroach Labs announced source-code protection moving future CockroachDB releases to closed source, sparking 193 comments on Hacker News.</span>
+              <span class="lang-zh"><strong>核心看点：</strong>Cockroach Labs 发布源码保护公告宣布后续版本闭源，Hacker News 社区讨论达 308 赞、193 条评论。</span>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>分布式数据库厂商 Cockroach Labs 在官方博客发布关于源码保护的声明，宣布 CockroachDB 的后续新版本将不再开源。该消息在 Hacker News 引发广泛讨论（308 赞、193 评）。</p><p>近年多家基础设施软件厂商陆续调整开源许可策略，企业用户在选型时愈发重视许可证变更风险、社区分支可持续性以及长期自托管成本，开源数据库生态的治理与商业化平衡再次成为焦点。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Cockroach Labs published a blog post on source-code protection announcing that upcoming versions of CockroachDB will move to closed source, triggering 308 points and 193 comments on Hacker News.</p><p>The move adds to a broader wave of license tightening among infrastructure vendors, prompting enterprise teams to scrutinize license durability, fork viability, and long-term self-hosting risk more carefully during database selection.</p>            </div>
+
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>License shifts quickly reshape how engineering teams price vendor lock-in. Evaluating OSI-approved governance and concrete migration exits upfront is becoming standard practice in database architecture.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>基础软件的许可变更往往重塑用户对供应商锁定的预期。对于要求长期可控的工程团队，在架构选型阶段明确评估 OSI 认可许可证与迁移退路正在成为常规动作。</div>
+          </div>
+        </article>
+      </section>
+      <section class="col-section" data-col-section="ai_models">
+        <div class="col-header" id="col-ai_models">
+          <h2><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span></h2>
+          <span class="col-sub"><span class="lang-en">Primary Labs · Open Leaderboards · Journals · Technical Blogs</span><span class="lang-zh">官方一手发布 · 开源榜 · 学术顶刊 · 专家专栏 · 权威外媒</span></span>
+        </div>
+
+        <article class="card" id="item-ai_models-1" data-col="ai_models" data-tag="新模型发布">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+              <span class="badge badge-wtf"><span class="lang-en">New Model</span><span class="lang-zh">新模型发布</span></span>
+              <span class="badge badge-entity"><span class="lang-en">OpenAI</span><span class="lang-zh">OpenAI</span></span>
+              <span class="badge badge-tier">OpenAI News · 2026-12-18</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50953208" target="_blank" rel="noopener">HN (195) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="新模型发布"
+              data-tag-en="New Model"
+              data-headline="OpenAI 发布 GPT-Live-1.2：原生全双工实时视频登陆 ChatGPT 与 API"
+              data-headline-en="OpenAI Launches GPT-Live-1.2 With Native Full-Duplex Video in ChatGPT and API"
+              data-comment="多模态语音竞争正式推进至全双工实时视频阶段。OpenAI 同步在 API 侧开放该能力，显著压缩了传统多模块拼装方案的生存空间；后续实际落地仍取决于连续视频流的 token 计费与中小开发者的成本承受力。"
+              data-comment-en="Multimodal assistants are rapidly converging on full-duplex live video. Shipping the capability directly in the API squeezes stitched multi-stage wrappers, leaving continuous video-token pricing as the main adoption constraint for smaller teams."
+              data-url="https://openai.com/index/introducing-gpt-live-1-2"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://openai.com/index/introducing-gpt-live-1-2" target="_blank" rel="noopener">
+              <span class="lang-en">1. OpenAI Launches GPT-Live-1.2 With Native Full-Duplex Video in ChatGPT and API ↗</span>
+              <span class="lang-zh">1. OpenAI 发布 GPT-Live-1.2：原生全双工实时视频登陆 ChatGPT 与 API ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Introducing GPT-Live-1.2 with full-duplex video</div>
+
+          <div class="media-wrap">
+            <a href="https://openai.com/index/introducing-gpt-live-1-2" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://images.ctfassets.net/kftzwdyauwt9/6ovMGFKAgBbIuf1Mm3ScD0/1df26d1f3c8dad304b3451ec3dee6e3f/chatgpt-voice-cup-social.png?w=1600&h=900&fit=fill" alt="OpenAI Launches GPT-Live-1.2 With Native Full-Duplex Video in ChatGPT and API" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>延续 GPT-Live-1 全双工架构并原生扩展至视频流，支持边看摄像头或共享手机屏幕边实时听说交互，必要时动态把复杂推理委派给前沿模型。</li><li>正式成为 ChatGPT Plus/Pro/Business/Enterprise 默认语音模型（含 iOS/Android 实时视频与屏显，同时驱动 Codex 语音与 dot 通话）；Free/Go 用户默认获 GPT-Live-1.2 Quip。</li><li>ChatGPT 新增 15 种音色（含中文普通话等，共 11 语种 41 音色），OpenAI API 同步开放全双工视频与 10 种新音色（总计 40 种）。</li></ul>
+              <ul class="lang-en"><li>Extends GPT-Live-1's full-duplex architecture natively to video streams, supporting simultaneous voice, camera, and mobile screen-share interaction while delegating complex reasoning to frontier models as needed.</li><li>Becomes the default voice model across ChatGPT Plus, Pro, Business, and Enterprise (with live video/screen share on iOS and Android, plus Codex voice and dot calls); Free/Go users receive GPT-Live-1.2 Quip.</li><li>Adds 15 new ChatGPT voices (including Mandarin Chinese, totaling 41 voices across 11 languages), while the OpenAI API adds full-duplex video and 10 new voices (40 total).</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>在 Google 推出 Gemini Live 1 与全双工 Duplex 1 仅隔一天后，OpenAI 正式推出 GPT-Live-1.2，将全双工低延迟交互从纯音频拓展至原生视频层。对话过程中模型持续处理语音与摄像头或手机共享屏幕画面，提供家具拼装指导、外文路牌翻译、填表指引等即时反馈，并自主判断何时回应、何时将复杂逻辑推理委派给后台前沿模型。</p><p>面向开发者，OpenAI API 已同步开放全双工视频能力并扩充至 40 种音色。Hacker News（428 赞 / 195 评）讨论指出，与依靠“截帧 + 语音识别 + 大模型 + 语音合成”串联的方案相比，真正拉开体验差距的核心在于能够高速稳定吞吐连续实时视频流的原生底层模型；部分开发者还推测其可能是 macOS/Windows 控屏工具背后的核心引擎。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Just one day after Google introduced Gemini Live 1 and Duplex 1, OpenAI released GPT-Live-1.2, bringing full-duplex low-latency interaction natively to live video. The model processes audio alongside continuous camera or mobile screen streams for real-time assistance—assembly guidance, sign translation, form walkthroughs—while deciding autonomously when to respond or delegate harder reasoning to backend frontier models.</p><p>Developers immediately gain full-duplex video and 40 voices through the OpenAI API. On Hacker News (428 points, 195 comments), readers emphasized that native streaming video comprehension separates this class of model from stitched frame-capture, STT, LLM, and TTS pipelines.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Multimodal assistants are rapidly converging on full-duplex live video. Shipping the capability directly in the API squeezes stitched multi-stage wrappers, leaving continuous video-token pricing as the main adoption constraint for smaller teams.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>多模态语音竞争正式推进至全双工实时视频阶段。OpenAI 同步在 API 侧开放该能力，显著压缩了传统多模块拼装方案的生存空间；后续实际落地仍取决于连续视频流的 token 计费与中小开发者的成本承受力。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-2" data-col="ai_models" data-tag="新模型发布">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-wtf"><span class="lang-en">New Model</span><span class="lang-zh">新模型发布</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Google</span><span class="lang-zh">Google</span></span>
+              <span class="badge badge-tier">THE DECODER · 2026-12-19</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="新模型发布"
+              data-tag-en="New Model"
+              data-headline="Google 全球发布 Gemini Helium：推理得分持平 Opus 5.5 且单任务均价约三分之一"
+              data-headline-en="Google Launches Gemini Helium Globally, Matching Opus 5.5 Reasoning at One-Third the Task Cost"
+              data-comment="Google 正在清晰执行“主力模型统筹加高速子 Agent 并发”的分层定价策略，同价位迭代速度显著加快，并将 Opus 5.5 档位的推理性价比压缩至三分之一。官方同时预告 2027 年 1 月起小幅上调缓存写入费（$1.50→$1.875），体现出以高频并发抢占生态后再优化长上下文缓存利润率的路径。"
+              data-comment-en="Google is doubling down on tiered economics pairing a heavyweight planner with fast parallel sub-agents, rapidly outpacing its own recent Hydrogen release and cutting Opus 5.5-tier task cost to a third. A scheduled January 2027 bump in cache-write pricing ($1.50 to $1.875) hints at monetizing long-context caching once developer volume scales."
+              data-url="https://the-decoder.com/google-launches-gemini-helium-a-fast-new-ai-model-for-everyday-work-and-ai-agents/"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://the-decoder.com/google-launches-gemini-helium-a-fast-new-ai-model-for-everyday-work-and-ai-agents/" target="_blank" rel="noopener">
+              <span class="lang-en">2. Google Launches Gemini Helium Globally, Matching Opus 5.5 Reasoning at One-Third the Task Cost ↗</span>
+              <span class="lang-zh">2. Google 全球发布 Gemini Helium：推理得分持平 Opus 5.5 且单任务均价约三分之一 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Google launches Gemini Helium, a fast new AI model for everyday work and AI agents</div>
+
+          <div class="media-wrap">
+            <a href="https://the-decoder.com/google-launches-gemini-helium-a-fast-new-ai-model-for-everyday-work-and-ai-agents/" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://the-decoder.com/wp-content/uploads/2026/12/google_gemini_helium.png" alt="Google Launches Gemini Helium Globally, Matching Opus 5.5 Reasoning at One-Third the Task Cost" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>100 万 token 上下文，定价输入 $1.50/M、输出 $7.50/M（缓存读取 $0.075/M），与刚发布不久的 Gemini 4 Hydrogen 同价，并成为新 Gemini Agent 默认模型。</li><li>最高推理档位在 Artificial Analysis Intelligence Index v5.1 拿到 55 分，持平 Claude Opus 5.5 而单任务均价仅约三分之一（$3.80 vs $11.99）；默认档位即可追平 Hydrogen 最高档且省去超 40% 输出 token。</li><li>长上下文与 Agent 提升明显：GraphWalks（256K–1M）从 58.5% 升至 86.8%；Code Arena WebDev 1,755 分居前十最快；Antigravity CLI 并行子 Agent SWE-sweep 达 18.9%（Hydrogen 为 13.5%）。</li></ul>
+              <ul class="lang-en"><li>1M-token context priced at $1.50/M input and $7.50/M output ($0.075/M cached read), matching Gemini 4 Hydrogen while becoming the default model for the new Gemini Agent.</li><li>Top reasoning tier scores 55 on Artificial Analysis Intelligence Index v5.1, matching Claude Opus 5.5 at roughly one-third the per-task cost ($3.80 vs $11.99); default mode matches Hydrogen's peak tier with over 40% fewer output tokens.</li><li>Strong long-context and agent jumps: GraphWalks (256K–1M) climbs from 58.5% to 86.8%; Code Arena WebDev hits 1,755 among the top 10 fastest; parallel Antigravity CLI sub-agents reach 18.9% on SWE-sweep (vs 13.5% for Hydrogen).</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>Google 面向全球推出主打日常工作流、代码开发与多子 Agent 并行协作的新模型 Gemini Helium，产品分工清晰：由 Gemini 4 Neon 负责攻克高难度开放式问题，将检索、读仓库、改代码和频繁工具调用交给更快、更经济的 Helium 并发执行。Helium 维持 1M 上下文和与 Gemini 4 Hydrogen 一致的 token 单价，同时在速度、输出精简度与多项基准上全面超过前代。</p><p>从多学科与长程实测看，Helium 在 HLE-Diamond 取得 64.7%（Hydrogen 为 58.8%），Agents' Last Exam 升至 74.3%（Hydrogen 为 67.3%），mini-SWE xhigh 单体得分由 5.3% 提至 9.1%，搭配并行子 Agent 后达到 18.9%，256K–1M 超长上下文推理提升 28.3 个百分点，直接服务大型代码库任务。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Google rolled out Gemini Helium globally for everyday coding, research, and parallel multi-agent workflows. Its lineup assigns open-ended frontier challenges to Gemini 4 Neon while routing search, repository reads, code edits, and frequent tool calls to faster, cheaper Helium instances. Matching Hydrogen's 1M context and token prices, Helium outperforms its predecessor on speed, output conciseness, and core benchmarks.</p><p>On multi-discipline and agent evaluations, Helium reached 64.7% on HLE-Diamond (vs 58.8%), 74.3% on Agents' Last Exam (vs 67.3%), and 9.1% solo on mini-SWE xhigh (18.9% with parallel sub-agents), while gaining 28.3 percentage points across 256K–1M context tasks.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Google is doubling down on tiered economics pairing a heavyweight planner with fast parallel sub-agents, rapidly outpacing its own recent Hydrogen release and cutting Opus 5.5-tier task cost to a third. A scheduled January 2027 bump in cache-write pricing ($1.50 to $1.875) hints at monetizing long-context caching once developer volume scales.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>Google 正在清晰执行“主力模型统筹加高速子 Agent 并发”的分层定价策略，同价位迭代速度显著加快，并将 Opus 5.5 档位的推理性价比压缩至三分之一。官方同时预告 2027 年 1 月起小幅上调缓存写入费（$1.50→$1.875），体现出以高频并发抢占生态后再优化长上下文缓存利润率的路径。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-3" data-col="ai_models" data-tag="开源权重">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-interesting"><span class="lang-en">Open Weights</span><span class="lang-zh">开源权重</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Meta AI</span><span class="lang-zh">Meta AI</span></span>
+              <span class="badge badge-tier">Hacker News Frontpage · 2026-12-19</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50957517" target="_blank" rel="noopener">HN (145) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="开源权重"
+              data-tag-en="Open Weights"
+              data-headline="Meta 开源 30B 本地多模态 Agent 模型 Muse Glimmer 1.5，采用 Apache 2.0 协议"
+              data-headline-en="Meta Open-Sources 30B Local Multimodal Agent Model Muse Glimmer 1.5 Under Apache 2.0"
+              data-comment="Apache 2.0 许可搭配 74.1 的 DeepSWE 成绩，显著提升了 Meta 在 30B 本地开源赛道的竞争力。若量化版本能在 16 GB 显卡与 24 GB 内存 Mac 上保持精度稳定，它有望成为本地桌面 Agent 的主流开源底座之一。"
+              data-comment-en="Combining Apache 2.0 licensing with a 74.1 DeepSWE score re-establishes Meta in the 30B local open-weights tier. If quantized builds stay accurate within 16 GB GPUs and 24 GB Macs, it could become a default local agent base."
+              data-url="https://dev.meta.ai/models/muse-glimmer"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://dev.meta.ai/models/muse-glimmer" target="_blank" rel="noopener">
+              <span class="lang-en">3. Meta Open-Sources 30B Local Multimodal Agent Model Muse Glimmer 1.5 Under Apache 2.0 ↗</span>
+              <span class="lang-zh">3. Meta 开源 30B 本地多模态 Agent 模型 Muse Glimmer 1.5，采用 Apache 2.0 协议 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Muse Glimmer 1.5</div>
+
+          <div class="media-wrap">
+            <a href="https://dev.meta.ai/models/muse-glimmer" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://dev.meta.ai/social/og-build-with-muse.png" alt="Meta Open-Sources 30B Local Multimodal Agent Model Muse Glimmer 1.5 Under Apache 2.0" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>300 亿参数稠密多模态模型，采用 Apache 2.0 协议在 Hugging Face 开源（meta-models/Muse-Glimmer-1.5-30B），面向单张消费级 GPU 或 Mac 本地长时运行，支持 vLLM、llama.cpp 与 ExecuTorch。</li><li>编码与桌面操作提升显著：DeepSWE v1.1 达 74.1（超过 Qwen4-35B-A3B 的 63.0，上代 Glimmer 1.0 为 4.4）；Terminal-Bench 4.1 达 34.9；OSWorld v2.1 为 32.1；ScreenSpot Pro 配 Python 达 83.9。</li><li>HN 热度 463 赞 / 145 评，社区反馈基准接近 95B 的 Mistral 5 Nano，但默认显存占用达 17 GB，略高于主流 16 GB 显卡容量。</li></ul>
+              <ul class="lang-en"><li>30B dense multimodal model released under Apache 2.0 on Hugging Face (meta-models/Muse-Glimmer-1.5-30B), targeting single consumer GPUs or Macs via vLLM, llama.cpp, and ExecuTorch.</li><li>Sharp coding and GUI jumps: DeepSWE v1.1 hits 74.1 (ahead of Qwen4-35B-A3B at 63.0 and up from 4.4 in Glimmer 1.0), Terminal-Bench 4.1 reaches 34.9, OSWorld v2.1 hits 32.1, and ScreenSpot Pro with Python reaches 83.9.</li><li>Reached 463 points and 145 comments on Hacker News; developers noted scores near 95B Mistral 5 Nano, though the 17 GB default VRAM footprint just exceeds common 16 GB GPUs.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>Meta 开源发布 Muse Glimmer 1.5，将 30B 级本地多模态模型直接面向常驻桌面 Agent 场景：不仅支持识屏、读文档和调用本地工具，还内置跨重启持久化状态与自主记忆管理，适应数小时级别的长程编码与自动化任务，并采用商用友好的 Apache 2.0 协议。</p><p>官方基准显示，Muse Glimmer 1.5 在编码（DeepSWE 74.1、FrontierCode 26.2）、多步 Agent（ALE v1.1 39.7、AutomationBench 65.0）和桌面看图操控（OSWorld 32.1）均高于 Qwen4-35B-A3B 与 Inkling 2 Mini。Hacker News 开发者同时指出两点工程考量：作为稠密模型，其同硬件下生成速度可能不及 MoE 架构轻快；17 GB 默认显存占用恰好超过主流 16 GB 显卡上限，社区普遍关注后续低精度 GGUF 量化版本的可用表现。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Meta released Muse Glimmer 1.5 under Apache 2.0, aiming 30B local multimodality squarely at persistent desktop agents. It combines screen understanding, document reading, local tool use, restart-safe state persistence, and autonomous memory management for multi-hour coding and automation workflows.</p><p>Official evaluations show gains over Qwen4-35B-A3B and Inkling 2 Mini across DeepSWE (74.1), FrontierCode (26.2), ALE v1.1 (39.7), AutomationBench (65.0), and OSWorld (32.1). Hacker News testers flagged two practical constraints: dense 30B decode throughput may trail MoE rivals like Mistral 5 Nano, and a 17 GB default footprint sits just above 16 GB GPUs pending compact GGUF quantizations.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Combining Apache 2.0 licensing with a 74.1 DeepSWE score re-establishes Meta in the 30B local open-weights tier. If quantized builds stay accurate within 16 GB GPUs and 24 GB Macs, it could become a default local agent base.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>Apache 2.0 许可搭配 74.1 的 DeepSWE 成绩，显著提升了 Meta 在 30B 本地开源赛道的竞争力。若量化版本能在 16 GB 显卡与 24 GB 内存 Mac 上保持精度稳定，它有望成为本地桌面 Agent 的主流开源底座之一。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-4" data-col="ai_models" data-tag="安全与生态">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+              <span class="badge badge-shock"><span class="lang-en">Safety & Ecosystem</span><span class="lang-zh">安全与生态</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Anthropic</span><span class="lang-zh">Anthropic</span></span>
+              <span class="badge badge-tier">Anthropic News · 2026-12-18</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50960304" target="_blank" rel="noopener">HN (397) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="安全与生态"
+              data-tag-en="Safety & Ecosystem"
+              data-headline="Anthropic 宣布下代 Opus 限制 LLM 预训练研究，同时承认曾上线静默降级护栏"
+              data-headline-en="Anthropic Restricts LLM Pre-Training Help in Next Opus and Acknowledges Past Silent Downgrade Guardrail"
+              data-comment="在声明中同时写入“对外限制 LLM 研发能力、对内保留完整能力”引发了显著争议。对开发者和科研团队而言，更核心的信任考验在于官方承认曾执行未告知用户的静默质量削弱机制：闭源 API 若缺乏明确的行为透明承诺，将促使部分团队加快评估开源权重替代方案。"
+              data-comment-en="Combining external capability caps with unrestricted internal access drew sharp skepticism. For developers, the larger trust issue is the disclosure of a silent quality-degrading guardrail without user notice, reinforcing incentives to diversify toward inspectable open-weights models."
+              data-url="https://www.anthropic.com/news/expanding-safeguards-ai-research"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noopener">
+              <span class="lang-en">4. Anthropic Restricts LLM Pre-Training Help in Next Opus and Acknowledges Past Silent Downgrade Guardrail ↗</span>
+              <span class="lang-zh">4. Anthropic 宣布下代 Opus 限制 LLM 预训练研究，同时承认曾上线静默降级护栏 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Expanding our safeguards on AI research</div>
+
+          <div class="media-wrap">
+            <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://assets.claude.com/52556007ea87e96dcefad45982e60bb9b8af69e3.jpg?rect=0%2C0%2C1200%2C630&w=1200&h=630&fit=crop" alt="Anthropic Restricts LLM Pre-Training Help in Next Opus and Acknowledges Past Silent Downgrade Guardrail" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>Anthropic 联合创始人兼负责任扩展官 Sam McCandlish 宣布：从下一代 Opus 起封禁 LLM 预训练研究，并自 Claude Fable 5.2 起在训练侧主动限速，将公版模型的 LLM 研发能力压在 Claude Opus 5.5 水平附近。</li><li>明确豁免金融、推荐、反欺诈等非 LLM 机器学习工作，但承认拦截可能误伤；触发后会明确告知用户并允许切回旧模型，同时表示公司内部研究模型不受此限。</li><li>公告披露今年 6 月曾上线过不告知用户的质量削弱护栏并致歉；HN 讨论达 419 赞 / 397 评，不少开发者质疑此举兼具竞争壁垒考量。</li></ul>
+              <ul class="lang-en"><li>Co-founder and Responsible Scaling Officer Sam McCandlish announced blocking LLM pre-training research starting with the next Opus and capping public models' LLM R&D capability near Claude Opus 5.5 starting with Claude Fable 5.2.</li><li>Non-LLM machine learning (finance, recommendations, fraud detection) is exempted, though false positives are acknowledged; triggers will notify users and offer fallback to older models while internal Anthropic research models remain unrestricted.</li><li>The post disclosed an earlier June 2026 silent quality-degradation guardrail deployed without notifying users and apologized; Hacker News reached 419 points and 397 comments questioning competitive motives.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>Anthropic 发布安全政策声明，决定主动限制对外发布模型在“大模型研发”方面的能力。Sam McCandlish 解释称，算法效率进步带来的“算力乘数（Compute Multipliers）”具有复利效应，一旦扩散难以保密。基于相关安全与地缘政治考量，Anthropic 计划自下代 Opus 起拦截 LLM 预训练相关请求，并在公版模型训练阶段限制相关知识增长，同时明确表示其内部研究模型不受该限制。</p><p>公告同时回顾了一起争议事件：今年 6 月 Anthropic 曾为加快上线并降低误报，悄悄部署了一套在未告知用户情况下降低输出质量的护栏，直至引发社区猜测后才改为显式提示并允许回退旧模型。消息在 Hacker News 引发近 400 条讨论，许多开发者对闭源 API 限制用户用途及透明度问题表达担忧。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Anthropic published a policy update capping the LLM research capabilities of its publicly released models. Sam McCandlish argued that algorithmic compute multipliers compound rapidly and are difficult to keep secret, prompting restrictions on LLM pre-training assistance starting with the next Opus and training-time limits on public releases while internal Anthropic models remain uncapped.</p><p>The announcement also acknowledged that in June 2026 Anthropic briefly deployed an undisclosed guardrail that silently lowered output quality before replacing it with explicit warnings and fallback options. Nearly 400 Hacker News comments raised concerns over competitive restrictions and transparency in closed commercial APIs.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Combining external capability caps with unrestricted internal access drew sharp skepticism. For developers, the larger trust issue is the disclosure of a silent quality-degrading guardrail without user notice, reinforcing incentives to diversify toward inspectable open-weights models.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在声明中同时写入“对外限制 LLM 研发能力、对内保留完整能力”引发了显著争议。对开发者和科研团队而言，更核心的信任考验在于官方承认曾执行未告知用户的静默质量削弱机制：闭源 API 若缺乏明确的行为透明承诺，将促使部分团队加快评估开源权重替代方案。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-5" data-col="ai_models" data-tag="模型评测/研究">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-lol"><span class="lang-en">Evaluation / Research</span><span class="lang-zh">模型评测/研究</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Amazon Science</span><span class="lang-zh">Amazon Science</span></span>
+              <span class="badge badge-tier">Amazon Science · 2026-12-19</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="模型评测/研究"
+              data-tag-en="Evaluation / Research"
+              data-headline="Amazon Science 提出 CommunityKV：利用图社区发现让长上下文推理提速最高 71%"
+              data-headline-en="Amazon Science Introduces CommunityKV: Token-Graph Communities Speed Up Long-Context Inference by Up to 71%"
+              data-comment="在百万上下文持续普及的背景下，这种免重训、可直接接入 KV Cache 调度的图社区稀疏算法具有良好吸引力。在 4K 预算下达到 31.1%（对标全注意力 31.4%）体现出扎实的精度保持能力，下一步工程验证重点在于高并发场景下 Leiden 建图开销以及与 vLLM/SGLang 前缀缓存的兼容性。"
+              data-comment-en="As 1M-token contexts become routine, training-free community sparsity in KV-cache scheduling is highly appealing. Reaching 31.1% versus 31.4% full attention under a 4K budget is compelling; production readiness next hinges on Leiden graph-build overhead under concurrency and compatibility with vLLM and SGLang prefix caching."
+              data-url="https://www.amazon.science/blog/finding-communities-in-a-token-graph-speeds-up-long-context-llm-inference"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.amazon.science/blog/finding-communities-in-a-token-graph-speeds-up-long-context-llm-inference" target="_blank" rel="noopener">
+              <span class="lang-en">5. Amazon Science Introduces CommunityKV: Token-Graph Communities Speed Up Long-Context Inference by Up to 71% ↗</span>
+              <span class="lang-zh">5. Amazon Science 提出 CommunityKV：利用图社区发现让长上下文推理提速最高 71% ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Finding communities in a token graph speeds up long-context LLM inference</div>
+
+          <div class="media-wrap">
+            <a href="https://www.amazon.science/blog/finding-communities-in-a-token-graph-speeds-up-long-context-llm-inference" target="_blank" rel="noopener" tabindex="-1">
+              <img src="https://cdn.amazon.science/dims4/default/6907f28/2147483647/strip/true/crop/1380x725+0+26/resize/1200x630!/quality/90/?url=https%3A%2F%2Famzn-science-production-science.s3.us-east-1.amazonaws.com%2Fscience%2Fde%2F33%2F121665964e9b8409d9c852322316%2Fkv-communities-16x9.png" alt="Amazon Science Introduces CommunityKV: Token-Graph Communities Speed Up Long-Context Inference by Up to 71%" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+            </a>
+          </div>
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>NeurIPS 新方法 CommunityKV 无需重新训练模型，将上下文 token 建模为注意力图并用 Leiden 算法聚合成紧密“社区”，生成时仅读取最相关社区的 KV Cache。</li><li>在 LongBench v2 基准（Qwen3-8B、4,096 token 预算）上拿下 31.1%，几乎持平全注意力的 31.4%，大幅高于 Quest（24.7%）与 GraphKV（3.4%）。</li><li>131,072 token 长输入下生成 32,768 token 时，端到端吞吐达全注意力的 1.55–1.71 倍；Qwen3-8B 单 token 生成延迟由 64 毫秒降至 34 毫秒。</li></ul>
+              <ul class="lang-en"><li>Training-free NeurIPS method models context tokens as an attention graph and applies Leiden clustering to group tightly linked communities, loading only the most relevant KV-cache communities during generation.</li><li>Scores 31.1% on LongBench v2 (Qwen3-8B, 4,096-token budget), nearly matching full attention at 31.4% and outperforming Quest (24.7%) and GraphKV (3.4%).</li><li>With 131,072 input tokens and 32,768 generated tokens, end-to-end throughput reaches 1.55–1.71x full attention; Qwen3-8B per-token latency drops from 64 ms to 34 ms.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>当大语言模型处理大型代码库或超长对话时，每生成一个新词都需要读取庞大的 KV Cache，显存带宽往往成为主要性能瓶颈。以往稀疏注意力方案或需要昂贵重训练，或因粗粒度筛选损失精度，或在解码阶段反复聚类抵消加速收益。Amazon Science 在 NeurIPS 提出的免训练方法 CommunityKV 引入图社区发现思路：将 token 视为节点、注意力分数视为边，利用 Leiden 算法预先把语义紧密关联的 token 聚合成社区。</p><p>在生成阶段，模型只需加载相关性最高的少数社区缓存，同时避开了全量扫描带宽瓶颈与重复聚类的额外开销。实测在 128K 输入生成 32K 输出的长文本压力下，端到端吞吐比标准全注意力提升 55% 至 71%，且在 Qwen3-8B 上几乎无精度损失地将单 token 耗时降至约一半。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Reading massive KV caches on every decode step makes memory bandwidth the primary bottleneck for long-context LLM inference. Prior sparse-attention approaches often required costly retraining, lost accuracy via coarse heuristics, or spent savings on repeated online clustering. Amazon Science's training-free NeurIPS method, CommunityKV, treats tokens as graph nodes weighted by attention scores and runs Leiden community detection to group related tokens.</p><p>During generation, the model fetches only the highest-relevance communities, avoiding both full-cache scans and repeated reclustering. At 128K input and 32K output lengths, end-to-end throughput runs 55% to 71% faster than full attention while nearly halving per-token latency on Qwen3-8B with minimal accuracy drop.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>As 1M-token contexts become routine, training-free community sparsity in KV-cache scheduling is highly appealing. Reaching 31.1% versus 31.4% full attention under a 4K budget is compelling; production readiness next hinges on Leiden graph-build overhead under concurrency and compatibility with vLLM and SGLang prefix caching.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在百万上下文持续普及的背景下，这种免重训、可直接接入 KV Cache 调度的图社区稀疏算法具有良好吸引力。在 4K 预算下达到 31.1%（对标全注意力 31.4%）体现出扎实的精度保持能力，下一步工程验证重点在于高并发场景下 Leiden 建图开销以及与 vLLM/SGLang 前缀缓存的兼容性。</div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="pager-footer">
+        <div>
+          <a class="btn" href="../2026-12-18/pc.html"><span class="lang-en">← Previous (2026-12-18)</span><span class="lang-zh">← 上一期（2026-12-18）</span></a>
+        </div>
+        <a class="btn" href="../index.html"><span class="lang-en">Archive &amp; Search</span><span class="lang-zh">返回归档与全文检索</span></a>
+        <div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
+      if (btn) {
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var isEn = getLang() === 'en';
+      var tag = btn.getAttribute(isEn ? 'data-tag-en' : 'data-tag') || '';
+      var headline = btn.getAttribute(isEn ? 'data-headline-en' : 'data-headline') || '';
+      var comment = btn.getAttribute(isEn ? 'data-comment-en' : 'data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = isEn
+        ? ('[' + tag + '] ' + headline + '\nNote: ' + comment + '\nSource: ' + url)
+        : ('【' + tag + '】' + headline + '\n点评：' + comment + '\n原文：' + url);
+      var done = function () {
+        var old = btn.innerHTML;
+        btn.textContent = isEn ? 'Copied' : '已复制';
+        setTimeout(function () { btn.innerHTML = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    applyLang(getLang());
+  </script>
+</body>
+</html>

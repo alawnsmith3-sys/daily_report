@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Logit 实数轴上的 BCE 融合损失、梯度与浮点爆炸临界实验台</title>
+  <title>BCEWithLogits Loss, Gradient &amp; Floating-Point Explosion Cliff Lab</title>
   <style>
     :root {
       --bg: #fcfbf8;
@@ -253,26 +253,26 @@
   <div id="root">
     <div class="panel">
       <div class="panel-title">
-        <span>BCEWithLogits 数值悬崖与无界 Logit 实数轴实验台</span>
-        <span class="badge" id="statusBadge">IEEE 754 RNE 硬件级仿真</span>
+        <span data-i18n="main_title">BCEWithLogits Numerical Cliff &amp; Unbounded Logit Lab</span>
+        <span class="badge" id="statusBadge" data-i18n="status_badge">IEEE 754 RNE Hardware Sim</span>
       </div>
 
       <div class="controls-top">
         <div class="ctrl-box">
           <div class="ctrl-label">
-            <span>1. 真值二分类标签 y</span>
-            <span class="mono" id="labelHint">正样本：希望 z 越大越好</span>
+            <span data-i18n="lbl_y">1. True Binary Label y</span>
+            <span class="mono" id="labelHint">Positive: larger z is better</span>
           </div>
           <div class="btn-row" id="labelGroup">
-            <button class="btn active" data-y="1">正样本 y = 1</button>
-            <button class="btn" data-y="0">负样本 y = 0</button>
+            <button class="btn active" data-y="1" data-i18n="btn_y1">Positive y = 1</button>
+            <button class="btn" data-y="0" data-i18n="btn_y0">Negative y = 0</button>
           </div>
         </div>
 
         <div class="ctrl-box">
           <div class="ctrl-label">
-            <span>2. 硬件浮点精度格式</span>
-            <span class="mono" id="threshHint">p→1.0 门槛 z ≥ 7.63</span>
+            <span data-i18n="lbl_fmt">2. Hardware Floating-Point Format</span>
+            <span class="mono" id="threshHint">p→1.0 cliff z ≥ 7.63</span>
           </div>
           <div class="btn-row" id="fmtGroup">
             <button class="btn" data-fmt="BF16">BF16 (1+8+7)</button>
@@ -284,21 +284,21 @@
 
       <div class="ctrl-box" style="margin-bottom: 10px;">
         <div class="ctrl-label">
-          <span>3. 一键经典案发现场预设</span>
-          <span class="mono">点击直达关键临界点</span>
+          <span data-i18n="lbl_presets">3. Classic Diagnostic Presets</span>
+          <span class="mono" data-i18n="preset_hint">Jump to critical boundaries</span>
         </div>
         <div class="btn-row" id="presetGroup">
-          <button class="btn preset" data-preset="init_bias">初始稀疏偏置 (y=1, z=-4.5, FP32)</button>
-          <button class="btn preset active" data-preset="fp16_nan">强目标命中炸 NaN (y=1, z=+12, FP16)</button>
-          <button class="btn preset" data-preset="fp32_sat">FP32 也难逃饱和 (y=1, z=+20, FP32)</button>
-          <button class="btn preset" data-preset="false_alarm">极端误报线性拉回 (y=0, z=+20, FP16)</button>
+          <button class="btn preset" data-preset="init_bias" data-i18n="p_init">Sparse Prior Bias (y=1, z=-4.5, FP32)</button>
+          <button class="btn preset active" data-preset="fp16_nan" data-i18n="p_fp16">Strong Target NaN (y=1, z=+12, FP16)</button>
+          <button class="btn preset" data-preset="fp32_sat" data-i18n="p_fp32">FP32 Saturation (y=1, z=+20, FP32)</button>
+          <button class="btn preset" data-preset="false_alarm" data-i18n="p_fa">Extreme False Alarm (y=0, z=+20, FP16)</button>
         </div>
       </div>
 
       <div class="ctrl-box">
         <div class="ctrl-label">
-          <span>4. 拖动模型原始输出无界实数 logit (z)</span>
-          <span class="mono" id="probReadout">理想概率 σ(z) = 0.999994</span>
+          <span data-i18n="lbl_slider">4. Drag Raw Unbounded Logit (z)</span>
+          <span class="mono" id="probReadout">Ideal σ(z) = 0.999994</span>
         </div>
         <div class="slider-wrap">
           <input id="zSlider" type="range" min="-25" max="25" step="0.1" value="12.0" />
@@ -311,7 +311,7 @@
       <div class="canvas-grid">
         <div class="canvas-card">
           <div class="canvas-caption">
-            <span><strong>图 A：融合损失地形 L(z, y) = max(z,0) − zy + ln(1+e⁻|z|)</strong>（红区 = 朴素 sigmoid + BCE 饱和/下溢崩溃禁区）</span>
+            <span data-i18n="cap_loss">Plot A: Fused Loss L(z, y) = max(z,0) − zy + ln(1+e⁻|z|) (red = naive sigmoid + BCE collapse zone)</span>
             <span class="mono" id="mainGraphLegend">y=1 | FP16</span>
           </div>
           <canvas id="lossCanvas" height="235"></canvas>
@@ -319,7 +319,7 @@
 
         <div class="canvas-card">
           <div class="canvas-caption">
-            <span><strong>图 B：反向传播梯度 ∂L/∂z = σ(z) − y</strong>（无论 z 多极端，梯度恒被锁死在 [−1, +1]）</span>
+            <span data-i18n="cap_grad">Plot B: Backward Gradient ∂L/∂z = σ(z) − y (strictly bounded within [−1, +1])</span>
             <span class="mono" id="gradReadout">∂L/∂z = −0.000006</span>
           </div>
           <canvas id="gradCanvas" height="155"></canvas>
@@ -329,36 +329,36 @@
 
     <div class="panel">
       <div class="panel-title">
-        <span>底层硬件双轨计算账本对照（逐算子真实 RNE 舍入追踪）</span>
+        <span data-i18n="ledger_title">Dual-Track Hardware Ledger (Per-Operator RNE Rounding Trace)</span>
         <span class="mono" style="font-size: 12px; color: var(--muted);" id="compareSummary"></span>
       </div>
       <div class="tracks-grid">
         <div class="track-card" id="naiveCard">
           <div class="track-head">
-            <span>❌ 朴素两步法：sigmoid(z) + 手写 BCE</span>
-            <span class="badge danger" id="naiveStatus">崩溃</span>
+            <span data-i18n="naive_head">❌ Naive Two-Step: sigmoid(z) + Manual BCE</span>
+            <span class="badge danger" id="naiveStatus">Crash</span>
           </div>
           <div class="step-row"><span class="step-name">① exp(−z)</span><span class="step-val mono" id="nExp"></span></div>
-          <div class="step-row"><span class="step-name">② 1 + exp(−z)（大数吃小数口）</span><span class="step-val mono" id="nDenom"></span></div>
-          <div class="step-row"><span class="step-name">③ 概率 p = 1 / (1 + exp(−z))</span><span class="step-val mono" id="nProb"></span></div>
+          <div class="step-row"><span class="step-name" data-i18n="n_denom_lbl">② 1 + exp(−z) (absorption point)</span><span class="step-val mono" id="nDenom"></span></div>
+          <div class="step-row"><span class="step-name" data-i18n="n_prob_lbl">③ Probability p = 1 / (1 + exp(−z))</span><span class="step-val mono" id="nProb"></span></div>
           <div class="step-row"><span class="step-name">④ 1 − p</span><span class="step-val mono" id="nOneMinusP"></span></div>
           <div class="step-row"><span class="step-name">⑤ y · ln(p)</span><span class="step-val mono" id="nTerm1"></span></div>
           <div class="step-row"><span class="step-name">⑥ (1 − y) · ln(1 − p)</span><span class="step-val mono" id="nTerm2"></span></div>
-          <div class="step-row"><span class="step-name">⑦ 最终输出 Loss</span><span class="step-val mono" id="nLoss"></span></div>
+          <div class="step-row"><span class="step-name" data-i18n="n_loss_lbl">⑦ Final Output Loss</span><span class="step-val mono" id="nLoss"></span></div>
         </div>
 
         <div class="track-card ok-card" id="fusedCard">
           <div class="track-head">
-            <span>✅ 融合算子：BCEWithLogits(z, y)</span>
-            <span class="badge ok">全程稳态</span>
+            <span data-i18n="fused_head">✅ Fused Op: BCEWithLogits(z, y)</span>
+            <span class="badge ok" data-i18n="fused_badge">Stable</span>
           </div>
-          <div class="step-row"><span class="step-name">① max(z, 0)（正端线性托底）</span><span class="step-val mono" id="fMaxZ"></span></div>
-          <div class="step-row"><span class="step-name">② −z · y（标签线性项）</span><span class="step-val mono" id="fMinusZY"></span></div>
-          <div class="step-row"><span class="step-name">③ exp(−|z|)（恒落 (0, 1]，永不上溢）</span><span class="step-val mono" id="fExpAbs"></span></div>
-          <div class="step-row"><span class="step-name">④ ln(1 + exp(−|z|))（恒落 [0, ln2]）</span><span class="step-val mono" id="fLogTerm"></span></div>
-          <div class="step-row"><span class="step-name">⑤ 最终融合 Loss（与理想数学一致）</span><span class="step-val mono good" id="fLoss"></span></div>
-          <div class="step-row"><span class="step-name">⑥ 反向梯度 ∂L/∂z = σ(z) − y</span><span class="step-val mono" id="fGrad"></span></div>
-          <div class="step-row"><span class="step-name">⑦ 梯度物理方向</span><span class="step-val" id="fGradDir"></span></div>
+          <div class="step-row"><span class="step-name" data-i18n="f_maxz_lbl">① max(z, 0) (positive linear floor)</span><span class="step-val mono" id="fMaxZ"></span></div>
+          <div class="step-row"><span class="step-name" data-i18n="f_mzy_lbl">② −z · y (linear label term)</span><span class="step-val mono" id="fMinusZY"></span></div>
+          <div class="step-row"><span class="step-name" data-i18n="f_exp_lbl">③ exp(−|z|) (in (0, 1], no overflow)</span><span class="step-val mono" id="fExpAbs"></span></div>
+          <div class="step-row"><span class="step-name" data-i18n="f_log_lbl">④ ln(1 + exp(−|z|)) (in [0, ln2])</span><span class="step-val mono" id="fLogTerm"></span></div>
+          <div class="step-row"><span class="step-name" data-i18n="f_loss_lbl">⑤ Final Fused Loss (exact match)</span><span class="step-val mono good" id="fLoss"></span></div>
+          <div class="step-row"><span class="step-name" data-i18n="f_grad_lbl">⑥ Gradient ∂L/∂z = σ(z) − y</span><span class="step-val mono" id="fGrad"></span></div>
+          <div class="step-row"><span class="step-name" data-i18n="f_dir_lbl">⑦ Gradient Push Direction</span><span class="step-val" id="fGradDir"></span></div>
         </div>
       </div>
       <div class="note-bar" id="diagnosisBar"></div>
@@ -367,6 +367,89 @@
 
   <script>
     (function () {
+      const I18N = {
+        en: {
+          doc_title: "BCEWithLogits Loss, Gradient & Floating-Point Explosion Cliff Lab",
+          main_title: "BCEWithLogits Numerical Cliff & Unbounded Logit Lab",
+          status_badge: "IEEE 754 RNE Hardware Sim",
+          lbl_y: "1. True Binary Label y",
+          btn_y1: "Positive y = 1",
+          btn_y0: "Negative y = 0",
+          lbl_fmt: "2. Hardware Floating-Point Format",
+          lbl_presets: "3. Classic Diagnostic Presets",
+          preset_hint: "Jump to critical boundaries",
+          p_init: "Sparse Prior Bias (y=1, z=-4.5, FP32)",
+          p_fp16: "Strong Target NaN (y=1, z=+12, FP16)",
+          p_fp32: "FP32 Saturation (y=1, z=+20, FP32)",
+          p_fa: "Extreme False Alarm (y=0, z=+20, FP16)",
+          lbl_slider: "4. Drag Raw Unbounded Logit (z)",
+          cap_loss: "Plot A: Fused Loss L(z, y) = max(z,0) − zy + ln(1+e⁻|z|) (red = naive sigmoid + BCE collapse zone)",
+          cap_grad: "Plot B: Backward Gradient ∂L/∂z = σ(z) − y (strictly bounded within [−1, +1])",
+          ledger_title: "Dual-Track Hardware Ledger (Per-Operator RNE Rounding Trace)",
+          naive_head: "❌ Naive Two-Step: sigmoid(z) + Manual BCE",
+          n_denom_lbl: "② 1 + exp(−z) (absorption point)",
+          n_prob_lbl: "③ Probability p = 1 / (1 + exp(−z))",
+          n_loss_lbl: "⑦ Final Output Loss",
+          fused_head: "✅ Fused Op: BCEWithLogits(z, y)",
+          fused_badge: "Stable",
+          f_maxz_lbl: "① max(z, 0) (positive linear floor)",
+          f_mzy_lbl: "② −z · y (linear label term)",
+          f_exp_lbl: "③ exp(−|z|) (in (0, 1], no overflow)",
+          f_log_lbl: "④ ln(1 + exp(−|z|)) (in [0, ln2])",
+          f_loss_lbl: "⑤ Final Fused Loss (exact match)",
+          f_grad_lbl: "⑥ Gradient ∂L/∂z = σ(z) − y",
+          f_dir_lbl: "⑦ Gradient Push Direction",
+        },
+        zh: {
+          doc_title: "Logit 实数轴上的 BCE 融合损失、梯度与浮点爆炸临界实验台",
+          main_title: "BCEWithLogits 数值悬崖与无界 Logit 实数轴实验台",
+          status_badge: "IEEE 754 RNE 硬件级仿真",
+          lbl_y: "1. 真值二分类标签 y",
+          btn_y1: "正样本 y = 1",
+          btn_y0: "负样本 y = 0",
+          lbl_fmt: "2. 硬件浮点精度格式",
+          lbl_presets: "3. 经典故障临界预设",
+          preset_hint: "点击直达关键临界点",
+          p_init: "初始稀疏偏置 (y=1, z=-4.5, FP32)",
+          p_fp16: "强目标命中炸 NaN (y=1, z=+12, FP16)",
+          p_fp32: "FP32 饱和悬崖 (y=1, z=+20, FP32)",
+          p_fa: "极端误报线性拉回 (y=0, z=+20, FP16)",
+          lbl_slider: "4. 拖动模型原始输出无界实数 logit (z)",
+          cap_loss: "图 A：融合损失地形 L(z, y) = max(z,0) − zy + ln(1+e⁻|z|)（红区 = 朴素 sigmoid + BCE 饱和/下溢崩溃禁区）",
+          cap_grad: "图 B：反向传播梯度 ∂L/∂z = σ(z) − y（无论 z 多极端，梯度恒被锁死在 [−1, +1]）",
+          ledger_title: "底层硬件双轨计算账本对照（逐算子真实 RNE 舍入追踪）",
+          naive_head: "❌ 朴素两步法：sigmoid(z) + 手写 BCE",
+          n_denom_lbl: "② 1 + exp(−z)（大数吃小数口）",
+          n_prob_lbl: "③ 概率 p = 1 / (1 + exp(−z))",
+          n_loss_lbl: "⑦ 最终输出 Loss",
+          fused_head: "✅ 融合算子：BCEWithLogits(z, y)",
+          fused_badge: "全程稳态",
+          f_maxz_lbl: "① max(z, 0)（正端线性托底）",
+          f_mzy_lbl: "② −z · y（标签线性项）",
+          f_exp_lbl: "③ exp(−|z|)（恒落 (0, 1]，永不上溢）",
+          f_log_lbl: "④ ln(1 + exp(−|z|))（恒落 [0, ln2]）",
+          f_loss_lbl: "⑤ 最终融合 Loss（与理想数学一致）",
+          f_grad_lbl: "⑥ 反向梯度 ∂L/∂z = σ(z) − y",
+          f_dir_lbl: "⑦ 梯度物理方向",
+        }
+      };
+
+      let LANG = "en";
+      try {
+        const savedLang = localStorage.getItem("radarkernel_lang");
+        if (savedLang === "zh" || savedLang === "en") LANG = savedLang;
+      } catch (e) {}
+
+      function applyStaticLang() {
+        const dict = I18N[LANG] || I18N.en;
+        document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+        document.title = dict.doc_title;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+      }
+
       const FORMATS = {
         BF16: {
           name: "BF16",
@@ -609,7 +692,9 @@
           ctx.fillStyle = cDanger;
           ctx.font = "bold 11px sans-serif";
           ctx.textAlign = "left";
-          const posLabel = state.y === 1 ? "p→1.0 炸 NaN 禁区" : "p→1.0 炸 +Inf 禁区";
+          const posLabel = LANG === "zh"
+            ? (state.y === 1 ? "p→1.0 炸 NaN 禁区" : "p→1.0 炸 +Inf 禁区")
+            : (state.y === 1 ? "p→1.0 NaN Zone" : "p→1.0 +Inf Zone");
           const labelX = Math.min(rx + 6, pad.l + pw - 115);
           ctx.fillText(posLabel, labelX, pad.t + 16);
         }
@@ -630,7 +715,9 @@
           ctx.fillStyle = cDanger;
           ctx.font = "bold 11px sans-serif";
           ctx.textAlign = "left";
-          const negLabel = state.y === 0 ? "p→0 炸 NaN" : "p→0 炸 +Inf";
+          const negLabel = LANG === "zh"
+            ? (state.y === 0 ? "p→0 炸 NaN" : "p→0 炸 +Inf")
+            : (state.y === 0 ? "p→0 NaN" : "p→0 +Inf");
           ctx.fillText(negLabel, pad.l + 4, pad.t + 16);
         }
 
@@ -824,21 +911,27 @@
       }
 
       function updateReadouts() {
+        const isZh = LANG === "zh";
         const fmtCfg = FORMATS[state.fmt];
         const naive = computeNaiveHardware(state.z, state.y, state.fmt);
         const fused = computeFused(state.z, state.y);
 
-        document.getElementById("labelHint").textContent =
-          state.y === 1 ? "正样本：希望 z 越大越好" : "负样本：希望 z 越负越好";
+        document.getElementById("labelHint").textContent = isZh
+          ? (state.y === 1 ? "正样本：希望 z 越大越好" : "负样本：希望 z 越负越好")
+          : (state.y === 1 ? "Positive: larger z is better" : "Negative: smaller z is better");
         document.getElementById("threshHint").textContent =
           fmtCfg.zNegLimit > -25
-            ? `p→1 门槛 z≥${fmtCfg.zPosLimit.toFixed(2)} | p→0 门槛 z≤${fmtCfg.zNegLimit.toFixed(2)}`
-            : `p→1 门槛 z≥${fmtCfg.zPosLimit.toFixed(2)} | p→0 门槛 z≤${fmtCfg.zNegLimit.toFixed(1)}`;
+            ? (isZh
+                ? `p→1 门槛 z≥${fmtCfg.zPosLimit.toFixed(2)} | p→0 门槛 z≤${fmtCfg.zNegLimit.toFixed(2)}`
+                : `p→1 at z≥${fmtCfg.zPosLimit.toFixed(2)} | p→0 at z≤${fmtCfg.zNegLimit.toFixed(2)}`)
+            : (isZh
+                ? `p→1 门槛 z≥${fmtCfg.zPosLimit.toFixed(2)} | p→0 门槛 z≤${fmtCfg.zNegLimit.toFixed(1)}`
+                : `p→1 at z≥${fmtCfg.zPosLimit.toFixed(2)} | p→0 at z≤${fmtCfg.zNegLimit.toFixed(1)}`);
 
         document.getElementById("zValueDisplay").textContent =
           "z = " + (state.z >= 0 ? "+" : "") + state.z.toFixed(1);
         document.getElementById("probReadout").textContent =
-          "理想概率 σ(z) = " + (fused.pIdeal * 100).toFixed(4) + "%";
+          (isZh ? "理想概率 σ(z) = " : "Ideal σ(z) = ") + (fused.pIdeal * 100).toFixed(4) + "%";
         document.getElementById("mainGraphLegend").textContent =
           "y = " + state.y + " | " + state.fmt;
         document.getElementById("gradReadout").textContent =
@@ -873,19 +966,19 @@
         if (Number.isNaN(naive.loss)) {
           naiveCard.className = "track-card danger-card";
           naiveStatus.className = "badge danger";
-          naiveStatus.textContent = "触发 0×(−Inf)=NaN";
+          naiveStatus.textContent = isZh ? "触发 0×(−Inf)=NaN" : "0×(−Inf)=NaN";
         } else if (!Number.isFinite(naive.loss)) {
           naiveCard.className = "track-card danger-card";
           naiveStatus.className = "badge danger";
-          naiveStatus.textContent = "上溢爆 +Inf";
+          naiveStatus.textContent = isZh ? "上溢爆 +Inf" : "Overflow +Inf";
         } else if (naive.p === 1 || naive.p === 0) {
           naiveCard.className = "track-card danger-card";
           naiveStatus.className = "badge danger";
-          naiveStatus.textContent = "概率已饱和失真";
+          naiveStatus.textContent = isZh ? "概率已饱和失真" : "Saturated p";
         } else {
           naiveCard.className = "track-card";
           naiveStatus.className = "badge";
-          naiveStatus.textContent = "暂未崩溃";
+          naiveStatus.textContent = isZh ? "暂未崩溃" : "OK (safe zone)";
         }
 
         // Fused track
@@ -897,9 +990,11 @@
         document.getElementById("fGrad").textContent =
           (fused.grad >= 0 ? "+" : "") + fmtNum(fused.grad);
 
-        let dirText = "已达标，几乎不再推拉";
+        let dirText = isZh ? "已达标，几乎不再推拉" : "Converged (near-zero push)";
         if (Math.abs(fused.grad) > 0.01) {
-          dirText = fused.grad < 0 ? "负梯度 → 推动 z 往大涨" : "正梯度 → 推动 z 往小降";
+          dirText = isZh
+            ? (fused.grad < 0 ? "负梯度 → 推动 z 往大涨" : "正梯度 → 推动 z 往小降")
+            : (fused.grad < 0 ? "Negative grad → push z up" : "Positive grad → push z down");
         }
         document.getElementById("fGradDir").textContent = dirText;
 
@@ -907,35 +1002,56 @@
         const sumEl = document.getElementById("compareSummary");
         const diagEl = document.getElementById("diagnosisBar");
         if (Number.isNaN(naive.loss)) {
-          sumEl.textContent = "朴素法崩溃 vs 融合法稳态";
-          diagEl.innerHTML =
-            "<strong>机理诊断：</strong>在 <code>" + state.fmt + "</code> 下，" +
-            (naive.p === 1
-              ? "<code>1 + exp(−z)</code> 因大数吃小数被舍入成 <code>1.0</code>，导致 <code>1 − p = 0.0</code>，"
-              : "<code>exp(−z)</code> 溢出或 <code>p</code> 下溢归 <code>0.0</code>，") +
-            "而另一侧乘数为 <code>0</code>，撞上 IEEE 754 的 <code>0 × (−Inf) = NaN</code>。融合公式跳过中间概率 <code>p</code>，直接算出精确有限损失 <code>" +
-            fmtNum(fused.loss) + "</code>。";
+          sumEl.textContent = isZh ? "朴素法崩溃 vs 融合法稳态" : "Naive crash vs Fused stable";
+          diagEl.innerHTML = isZh
+            ? ("<strong>机理诊断：</strong>在 <code>" + state.fmt + "</code> 下，" +
+                (naive.p === 1
+                  ? "<code>1 + exp(−z)</code> 因大数吃小数被舍入成 <code>1.0</code>，导致 <code>1 − p = 0.0</code>，"
+                  : "<code>exp(−z)</code> 溢出或 <code>p</code> 下溢归 <code>0.0</code>，") +
+                "而另一侧乘数为 <code>0</code>，撞上 IEEE 754 的 <code>0 × (−Inf) = NaN</code>。融合公式跳过中间概率 <code>p</code>，直接算出精确有限损失 <code>" +
+                fmtNum(fused.loss) + "</code>。")
+            : ("<strong>Diagnosis:</strong> In <code>" + state.fmt + "</code>, " +
+                (naive.p === 1
+                  ? "<code>1 + exp(−z)</code> rounds to <code>1.0</code> via absorption so <code>1 − p = 0.0</code>, "
+                  : "<code>exp(−z)</code> overflows or <code>p</code> underflows to <code>0.0</code>, ") +
+                "multiplying by <code>0</code> and hitting IEEE 754 <code>0 × (−Inf) = NaN</code>. The fused identity bypasses <code>p</code> and returns exact finite loss <code>" +
+                fmtNum(fused.loss) + "</code>.");
         } else if (!Number.isFinite(naive.loss)) {
-          sumEl.textContent = "朴素法爆 +Inf vs 融合法线性拉回";
-          diagEl.innerHTML =
-            "<strong>机理诊断：</strong>当前处于极端判反区，朴素法由于中间概率饱和成 <code>" + fmtNum(naive.p) +
-            "</code> 触发 <code>−ln(0) = +Inf</code>；而融合算子退化为温和的线性惩罚 <code>Loss = " +
-            fmtNum(fused.loss) + "</code>，梯度有界锁定为 <code>" + (fused.grad >= 0 ? "+" : "") +
-            fmtNum(fused.grad) + "</code>，稳稳把错误分数拉回。";
+          sumEl.textContent = isZh ? "朴素法爆 +Inf vs 融合法线性拉回" : "Naive +Inf vs Fused linear slope";
+          diagEl.innerHTML = isZh
+            ? ("<strong>机理诊断：</strong>当前处于极端判反区，朴素法由于中间概率饱和成 <code>" + fmtNum(naive.p) +
+                "</code> 触发 <code>−ln(0) = +Inf</code>；而融合算子退化为温和的线性惩罚 <code>Loss = " +
+                fmtNum(fused.loss) + "</code>，梯度有界锁定为 <code>" + (fused.grad >= 0 ? "+" : "") +
+                fmtNum(fused.grad) + "</code>，稳稳把错误分数拉回。")
+            : ("<strong>Diagnosis:</strong> In the extreme misclassified tail, naive BCE hits <code>−ln(0) = +Inf</code> because <code>p</code> saturates at <code>" + fmtNum(naive.p) +
+                "</code>; the fused operator degrades cleanly to a linear penalty <code>Loss = " +
+                fmtNum(fused.loss) + "</code> with bounded gradient <code>" + (fused.grad >= 0 ? "+" : "") +
+                fmtNum(fused.grad) + "</code>.");
         } else {
-          sumEl.textContent = "双轨一致（当前位于安全窗内）";
-          diagEl.innerHTML =
-            "<strong>机理诊断：</strong>当前 <code>z = " + (state.z >= 0 ? "+" : "") + state.z.toFixed(1) +
-            "</code> 尚未越过 <code>" + state.fmt + "</code> 的饱和门槛（正端 <code>" +
-            fmtCfg.zPosLimit.toFixed(2) + "</code>），两轨算出的 Loss 同为 <code>" +
-            fmtNum(fused.loss) + "</code>。向右拖过红色虚线即可亲眼见证 <code>NaN / +Inf</code> 悬崖！";
+          sumEl.textContent = isZh ? "双轨一致（当前位于安全窗内）" : "Both tracks agree (safe zone)";
+          diagEl.innerHTML = isZh
+            ? ("<strong>机理诊断：</strong>当前 <code>z = " + (state.z >= 0 ? "+" : "") + state.z.toFixed(1) +
+                "</code> 尚未越过 <code>" + state.fmt + "</code> 的饱和门槛（正端 <code>" +
+                fmtCfg.zPosLimit.toFixed(2) + "</code>），两轨算出的 Loss 同为 <code>" +
+                fmtNum(fused.loss) + "</code>。向右拖过红色虚线即可亲眼见证 <code>NaN / +Inf</code> 悬崖！")
+            : ("<strong>Diagnosis:</strong> Current <code>z = " + (state.z >= 0 ? "+" : "") + state.z.toFixed(1) +
+                "</code> remains inside the <code>" + state.fmt + "</code> safe zone (positive cliff <code>" +
+                fmtCfg.zPosLimit.toFixed(2) + "</code>), so both paths return <code>" +
+                fmtNum(fused.loss) + "</code>. Drag past the dashed red line to trigger the <code>NaN / +Inf</code> cliff.");
         }
       }
 
       window.drawAll = function () {
+        applyStaticLang();
         updateReadouts();
         drawLossCanvas();
         drawGradCanvas();
+      };
+
+      window.setLang = function (lang) {
+        LANG = lang === "zh" ? "zh" : "en";
+        window.drawAll();
+        if (typeof postHeight === "function") postHeight();
       };
 
       function syncButtons() {
@@ -1009,8 +1125,11 @@
       document.documentElement.setAttribute("data-theme", t);
     })();
     window.addEventListener("message", function (ev) {
-      if (ev && ev.data && (ev.data.type === "dl-course-theme" || ev.data.type === "radar-digest-theme")) {
+      if (!ev || !ev.data) return;
+      if (ev.data.type === "dl-course-theme" || ev.data.type === "radar-digest-theme") {
         applyTheme(ev.data.theme);
+      } else if (ev.data.type === "radarkernel-lang" && typeof window.setLang === "function") {
+        window.setLang(ev.data.lang);
       }
     });
     function postHeight() {

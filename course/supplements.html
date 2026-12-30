@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>答疑补充子刊专栏｜深度学习第一性原理与底层机理微课</title>
+  <title>Deep-Dive Supplements | Deep Learning First-Principles & Mechanics Lab</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#0f2942" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1e2f' : '#0f2942');
     })();
@@ -152,17 +157,26 @@
       font-size: 14px;
       margin: 12px 0;
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="header">
     <div class="wrap">
-      <h1 style="margin:0 0 6px;font-size:26px;">🔍 答疑补充子刊专栏（已归档 2 期）</h1>
-      <p style="margin:0;color:#ccfbf1;">不定期按需制作：针对主刊卡点深度追问，附真实机理图解与结尾实战应用巩固题。</p>
+      <h1 style="margin:0 0 6px;font-size:26px;">
+        <span class="lang-en">Deep-Dive Supplement Notes (2)</span>
+        <span class="lang-zh">专题补充子刊专栏（已归档 2 期）</span>
+      </h1>
+      <p style="margin:0;color:#ccfbf1;">
+        <span class="lang-en">Focused quantitative follow-ups with interactive mechanism demos and applied exercises.</span>
+        <span class="lang-zh">针对主刊关键数值与机理疑点的定量延伸，配可交互实验台与工程应用练习。</span>
+      </p>
       <div class="header-actions">
-        <a href="index.html">🏫 返回课程总首页</a>
-        <a href="syllabus.html">🗺️ 全 45 讲大纲</a>
-        <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a href="index.html"><span class="lang-en">Course Hub</span><span class="lang-zh">返回课程总首页</span></a>
+        <a href="syllabus.html"><span class="lang-en">45-Lecture Syllabus</span><span class="lang-zh">全 45 讲大纲</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
   </header>
@@ -170,71 +184,81 @@
   <main>
     
     <div class="controls">
-      <input id="q" type="search" placeholder="搜索子刊关键词（如：BF16、对阶、Softmax、CFAR）..." />
+      <input id="q" type="search" placeholder="Search supplements (e.g., BF16, alignment, Softmax, CFAR)..." />
       <select id="lecFilter">
-        <option value="">全部关联主刊</option>
+        <option value="" data-en="All Related Lectures" data-zh="全部关联主刊">All Related Lectures</option>
         
-        <option value="1">关联第 1 讲</option>
+        <option value="1" data-en="Lecture 1" data-zh="关联第 1 讲">Lecture 1</option>
         
-        <option value="2">关联第 2 讲</option>
+        <option value="2" data-en="Lecture 2" data-zh="关联第 2 讲">Lecture 2</option>
         
-        <option value="3">关联第 3 讲</option>
+        <option value="3" data-en="Lecture 3" data-zh="关联第 3 讲">Lecture 3</option>
         
       </select>
     </div>
 
     <div id="list">
       
-      <article class="sup-card" data-lectures="3,2" data-text="S02 无界 Logit 如何跟 0/1 标签算损失？——从 BCEWithLogits 代数消元到浮点饱和悬崖 模型末端不挂 sigmoid、直接输出无界实数 logit 时，面对 0 和 1 的二分类标签，损失函数内部究竟是如何计算的，为什么这样能防 NaN？ 不挂 sigmoid 不是拿 z 直接减 0/1，而是代数消元融成 max(z,0)-zy+ln(1+e^-|z|)，彻底绕开 p 舍入成 1.0 触发的 0×ln(0)=NaN。">
+      <article class="sup-card" data-lectures="3,2" data-text="S02 无界 Logit 如何跟 0/1 标签算损失？从 BCEWithLogits 代数消元到浮点饱和悬崖 How Unbounded Logits Meet 0/1 Labels: From BCEWithLogits Algebraic Elimination to the Floating-Point Saturation Cliff 模型末端不挂 sigmoid、直接输出无界实数 logit 时，面对 0 和 1 的二分类标签，损失函数内部究竟是如何计算的，为什么这样能防 NaN？ When no sigmoid layer sits at the end of a model and the output is an unbounded real logit, how does the loss function compute error against 0/1 binary labels and why does this prevent NaN? 不挂 sigmoid 时通过代数消元把损失融成 max(z,0)-zy+ln(1+e^-|z|)，跳过中间概率 p，彻底绕开 p 舍入成 1.0 触发的 0×ln(0)=NaN。 Omitting sigmoid algebraically fuses it into max(z,0) - z*y + ln(1+e^-|z|), bypassing intermediate probability p rounding to 1.0 and preventing 0 * ln(0) = NaN.">
         <div class="sup-head">
           <div style="flex:1;min-width:240px;">
             <div style="margin-bottom:4px;">
               <span class="badge teal">S02 · 2026-12-09</span>
               
-              <span class="badge">关联第 3 讲</span>
+              <span class="badge"><span class="lang-en">Lecture 3</span><span class="lang-zh">关联第 3 讲</span></span>
               
-              <span class="badge">关联第 2 讲</span>
+              <span class="badge"><span class="lang-en">Lecture 2</span><span class="lang-zh">关联第 2 讲</span></span>
               
               
-              <span class="badge amber">🔬 交互机理图解</span>
+              <span class="badge amber">
+                <span class="lang-en">Interactive Lab</span><span class="lang-zh">交互机理图解</span>
+              </span>
               
-              <span class="badge">📝 3 道巩固题</span>
+              <span class="badge"><span class="lang-en">3 Exercises</span><span class="lang-zh">3 道练习题</span></span>
             </div>
-            <strong style="font-size:18px;">无界 Logit 如何跟 0/1 标签算损失？——从 BCEWithLogits 代数消元到浮点饱和悬崖</strong>
+            <strong class="lang-en" style="font-size:18px;">How Unbounded Logits Meet 0/1 Labels: From BCEWithLogits Algebraic Elimination to the Floating-Point Saturation Cliff</strong>
+            <strong class="lang-zh" style="font-size:18px;">无界 Logit 如何跟 0/1 标签算损失？从 BCEWithLogits 代数消元到浮点饱和悬崖</strong>
           </div>
           <div class="links">
-            <a href="supplements/S02/pc.html">💻 电脑版</a>
-            <a class="m" href="supplements/S02/mobile.html">📱 手机版</a>
+            <a href="supplements/S02/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+            <a class="m" href="supplements/S02/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           </div>
         </div>
-        <div style="font-size:14px;margin-top:6px;"><strong>💬 原问题：</strong>模型末端不挂 sigmoid、直接输出无界实数 logit 时，面对 0 和 1 的二分类标签，损失函数内部究竟是如何计算的，为什么这样能防 NaN？</div>
-        <div style="font-size:14px;color:var(--muted);margin-top:4px;"><strong>💡 一句话带走：</strong>不挂 sigmoid 不是拿 z 直接减 0/1，而是代数消元融成 max(z,0)-zy+ln(1+e^-|z|)，彻底绕开 p 舍入成 1.0 触发的 0×ln(0)=NaN。</div>
+        <div class="lang-en" style="font-size:14px;margin-top:6px;"><strong>Scope Question: </strong>When no sigmoid layer sits at the end of a model and the output is an unbounded real logit, how does the loss function compute error against 0/1 binary labels and why does this prevent NaN?</div>
+        <div class="lang-zh" style="font-size:14px;margin-top:6px;"><strong>核心问题：</strong>模型末端不挂 sigmoid、直接输出无界实数 logit 时，面对 0 和 1 的二分类标签，损失函数内部究竟是如何计算的，为什么这样能防 NaN？</div>
+        <div class="lang-en" style="font-size:14px;color:var(--muted);margin-top:4px;"><strong>Key Takeaway: </strong>Omitting sigmoid algebraically fuses it into max(z,0) - z*y + ln(1+e^-|z|), bypassing intermediate probability p rounding to 1.0 and preventing 0 * ln(0) = NaN.</div>
+        <div class="lang-zh" style="font-size:14px;color:var(--muted);margin-top:4px;"><strong>核心结论：</strong>不挂 sigmoid 时通过代数消元把损失融成 max(z,0)-zy+ln(1+e^-|z|)，跳过中间概率 p，彻底绕开 p 舍入成 1.0 触发的 0×ln(0)=NaN。</div>
       </article>
       
-      <article class="sup-card" data-lectures="2,1" data-text="S01 从梯度传播到 AMP 双账本——为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？ 不清楚梯度如何反向传播、与网格单元格求和及更新比有何关系；不理解 AMP 混合精度与主权重机制，以及为何 BF16 既不会下溢成 0 却连 256 旁的 0.5 都保不住。 指数管自动变焦（小梯度独享不归零），尾数管同框分辨（大数加减吃小数）；主权重能救后台更新，救不了前向入口截断。">
+      <article class="sup-card" data-lectures="2,1" data-text="S01 从梯度传播到 AMP 双账本：为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？ From Backpropagation to AMP Master Weights: Why BF16 Never Underflows Yet Freezes Weights and Swallows Weak Targets 不清楚梯度如何反向传播、与网格单元格求和及更新比有何关系；不理解 AMP 混合精度与主权重机制，以及为何 BF16 既不会下溢成 0 却连 256 旁的 0.5 都保不住。 How gradients propagate back through layers and relate to grid-cell summation and update ratios; how AMP mixed precision and FP32 master weights collaborate; and why BF16 never underflows tiny gradients to 0 yet still drops 0.5 beside 256. 指数管自动变焦（小梯度独享不归零），尾数管同框分辨（大数加减吃小数）；主权重能救后台更新，救不了前向入口截断。 The exponent controls auto-zoom (solo tiny gradients avoid underflow), while the mantissa fixes same-frame resolution (large-plus-small addition swallows small terms). Master weights rescue optimizer updates, not front-end input truncation.">
         <div class="sup-head">
           <div style="flex:1;min-width:240px;">
             <div style="margin-bottom:4px;">
               <span class="badge teal">S01 · 2026-12-08</span>
               
-              <span class="badge">关联第 2 讲</span>
+              <span class="badge"><span class="lang-en">Lecture 2</span><span class="lang-zh">关联第 2 讲</span></span>
               
-              <span class="badge">关联第 1 讲</span>
+              <span class="badge"><span class="lang-en">Lecture 1</span><span class="lang-zh">关联第 1 讲</span></span>
               
               
-              <span class="badge amber">🔬 交互机理图解</span>
+              <span class="badge amber">
+                <span class="lang-en">Interactive Lab</span><span class="lang-zh">交互机理图解</span>
+              </span>
               
-              <span class="badge">📝 3 道巩固题</span>
+              <span class="badge"><span class="lang-en">3 Exercises</span><span class="lang-zh">3 道练习题</span></span>
             </div>
-            <strong style="font-size:18px;">从梯度传播到 AMP 双账本——为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</strong>
+            <strong class="lang-en" style="font-size:18px;">From Backpropagation to AMP Master Weights: Why BF16 Never Underflows Yet Freezes Weights and Swallows Weak Targets</strong>
+            <strong class="lang-zh" style="font-size:18px;">从梯度传播到 AMP 双账本：为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</strong>
           </div>
           <div class="links">
-            <a href="supplements/S01/pc.html">💻 电脑版</a>
-            <a class="m" href="supplements/S01/mobile.html">📱 手机版</a>
+            <a href="supplements/S01/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+            <a class="m" href="supplements/S01/mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           </div>
         </div>
-        <div style="font-size:14px;margin-top:6px;"><strong>💬 原问题：</strong>不清楚梯度如何反向传播、与网格单元格求和及更新比有何关系；不理解 AMP 混合精度与主权重机制，以及为何 BF16 既不会下溢成 0 却连 256 旁的 0.5 都保不住。</div>
-        <div style="font-size:14px;color:var(--muted);margin-top:4px;"><strong>💡 一句话带走：</strong>指数管自动变焦（小梯度独享不归零），尾数管同框分辨（大数加减吃小数）；主权重能救后台更新，救不了前向入口截断。</div>
+        <div class="lang-en" style="font-size:14px;margin-top:6px;"><strong>Scope Question: </strong>How gradients propagate back through layers and relate to grid-cell summation and update ratios; how AMP mixed precision and FP32 master weights collaborate; and why BF16 never underflows tiny gradients to 0 yet still drops 0.5 beside 256.</div>
+        <div class="lang-zh" style="font-size:14px;margin-top:6px;"><strong>核心问题：</strong>不清楚梯度如何反向传播、与网格单元格求和及更新比有何关系；不理解 AMP 混合精度与主权重机制，以及为何 BF16 既不会下溢成 0 却连 256 旁的 0.5 都保不住。</div>
+        <div class="lang-en" style="font-size:14px;color:var(--muted);margin-top:4px;"><strong>Key Takeaway: </strong>The exponent controls auto-zoom (solo tiny gradients avoid underflow), while the mantissa fixes same-frame resolution (large-plus-small addition swallows small terms). Master weights rescue optimizer updates, not front-end input truncation.</div>
+        <div class="lang-zh" style="font-size:14px;color:var(--muted);margin-top:4px;"><strong>核心结论：</strong>指数管自动变焦（小梯度独享不归零），尾数管同框分辨（大数加减吃小数）；主权重能救后台更新，救不了前向入口截断。</div>
       </article>
       
     </div>
@@ -260,12 +284,14 @@
       q.addEventListener("input", filter);
       lf.addEventListener("change", filter);
     })();
-  </script>
-  <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        btn.textContent = theme === 'dark' ? '☀️ 日间模式' : '🌙 夜间模式';
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -281,8 +307,26 @@
       } catch (e) {}
       updateThemeUI(next);
     }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var q = document.getElementById('q');
+      if (q) q.placeholder = lang === 'zh' ? '搜索子刊关键词（如：BF16、对阶、Softmax、CFAR）...' : 'Search supplements (e.g., BF16, alignment, Softmax, CFAR)...';
+      document.querySelectorAll('select option[data-en]').forEach(function (opt) {
+        opt.textContent = lang === 'zh' ? opt.getAttribute('data-zh') : opt.getAttribute('data-en');
+      });
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
     window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

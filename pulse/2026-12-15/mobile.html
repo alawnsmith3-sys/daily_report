@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RadarKernel Tech Pulse | 2026-12-15 (Mobile)</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffaf3;
+      --card: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --header-bg: linear-gradient(135deg, #ea580c, #f59e0b);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --card: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --header-bg: linear-gradient(135deg, #2a190e, #3d2413);
+      --nav-bg: rgba(27, 22, 19, 0.95);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.74;
+    }
+    a { color: var(--accent); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); }
+    .portal-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 6px 14px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .portal-bar a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .portal-bar a.active { background: var(--accent-soft); color: var(--accent); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 16px 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0; font-size: 20px; line-height: 1.35; }
+    .header-sub { margin-top: 4px; font-size: 13px; opacity: 0.92; }
+    .container { max-width: 680px; margin: 0 auto; padding: 12px 12px 92px; }
+    .filter-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 12px 2px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(234, 88, 12, 0.05);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; }
+    .badge-insane { background: #fef3c7; color: #b45309; }
+    .badge-lol { background: #ffe4e6; color: #be123c; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); }
+    .badge-hn { background: #ffedd5; color: #c2410c; text-decoration: none; }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; }
+    .card h3 { margin: 4px 0 4px; font-size: 18px; line-height: 1.42; }
+    .card h3 a { color: var(--text); text-decoration: none; }
+    .card h3 a:hover { color: var(--accent); }
+    .media-wrap {
+      margin: 10px 0 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 215px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 215px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 7px 11px;
+      border-radius: 0 9px 9px 0;
+      font-size: 14.2px;
+      font-weight: 600;
+      margin: 8px 0 10px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 14.5px;
+    }
+    .facts-box ul, .facts-fold ul { margin: 4px 0 0; padding-left: 18px; }
+    .facts-box li, .facts-fold li { margin: 3px 0; }
+    .facts-fold {
+      margin: 8px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+    }
+    .facts-fold summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+    .detail-body { margin: 10px 0; font-size: 15.5px; }
+    .detail-body p { margin: 6px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 11px 13px;
+      font-size: 14.8px;
+      margin-top: 10px;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 11px;
+      gap: 8px;
+    }
+    .link-btn {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .share-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pager-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 0 8px;
+    }
+    .pager-btn {
+      flex: 1;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12px;
+    }
+    .bottom-nav a { color: var(--muted); text-decoration: none; text-align: center; padding: 3px 6px; }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <nav class="portal-bar" aria-label="Portal Navigation">
+    <a class="" href="../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
+    <a class="" href="../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+    <a class="" href="../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
+    <a class="" href="../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
+    <a class="active" href="index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
+  </nav>
+
+  <header class="header">
+    <div class="header-top">
+      <span>2026-12-15 · <span class="lang-en">~8 min</span><span class="lang-zh">约 8 分钟</span></span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">归档</span></a>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
+      </div>
+    </div>
+    <h1>RadarKernel Tech Pulse</h1>
+    <div class="header-sub"><span class="lang-en">Open-source tools, hardware builds &amp; AI updates · 11 items</span><span class="lang-zh">开源工具、硬件实验与 AI 工程动态快讯 · 共 11 条</span></div>
+  </header>
+
+  <main class="container">
+    <div class="filter-scroll" role="toolbar" aria-label="Filter">
+      <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)"><span class="lang-en">All (11)</span><span class="lang-zh">全部 (11)</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'tech_watch', this)"><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span> (6)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)"><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span> (5)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '系统安全', this)"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '硬件实验', this)"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '科学仪器', this)"><span class="lang-en">Scientific Instruments</span><span class="lang-zh">科学仪器</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '开源工程', this)"><span class="lang-en">Open Source</span><span class="lang-zh">开源工程</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '行业观察', this)"><span class="lang-en">Industry Watch</span><span class="lang-zh">行业观察</span></button>
+    </div>
+
+    <section class="col-section" data-col-section="tech_watch">
+      <div class="col-title" id="col-tech_watch">
+        <span><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span></span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">6</span>
+      </div>
+      <article class="card" data-col="tech_watch" data-tag="系统安全">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-insane"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span></span>
+          <span class="badge badge-entity"><span class="lang-en">ds-kimi / keytremor</span><span class="lang-zh">ds-kimi / keytremor</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50896804" target="_blank" rel="noopener">HN (80) ↗</a>
+        </div>
+        <h3><a href="https://github.com/ds-kimi/keytremor" target="_blank" rel="noopener"><span class="lang-en">1. keytremor recovers 87.9% of MacBook keystrokes from built-in motion sensor without permissions</span><span class="lang-zh">1. 开源工具 keytremor：利用 MacBook 内置运动传感器免权限还原 87.9% 按键</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News · 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://github.com/ds-kimi/keytremor" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://opengraph.githubassets.com/97598691d3babaf223929203172502db5c15db8562cdf39ef7c32d0c21578248/ds-kimi/keytremor" alt="keytremor recovers 87.9% of MacBook keystrokes from built-in motion sensor without permissions" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Samples built-in IMU vibration waveforms at 800 Hz on macOS 26 without permission prompts, pairing them with HIDIdleTime timestamps.</span>
+            <span class="lang-zh">在 macOS 26 上以 800 Hz 静默采样加速度计与陀螺仪震动波形，配合 HIDIdleTime 完成键位分类。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>开发者在 GitHub 开源了侧信道概念验证工具 `keytremor`，将论文 BRUTUS 中基于机身微震识别按键的方法实现于 MacBook Air M5。在 macOS 26 环境下，任意应用均可在不弹出权限提示且无状态指示灯的情况下，以每秒 800 次频率读取内置加速度计与陀螺仪数据；不同键位引发的 130 毫秒机身震动波形存在可区分的物理特征。</p><p>作者结合同样免权限的系统计数器 `HIDIdleTime` 捕获 99.7% 的敲键时刻（误差控制在 3 毫秒内），在 Mac GPU 上耗时约 10 秒训练轻量神经网络，在未见测试文本上取得 87.9% 字符还原率与 68% 单次首猜命中率（31 键随机基线约 3%）。</p>          </div>
+          <div class="detail-body lang-en">
+<p>A developer open-sourced `keytremor` on GitHub, implementing vibration-based keystroke recovery from the BRUTUS paper on a MacBook Air M5. On macOS 26, any app can read the internal accelerometer and gyroscope at 800 Hz silently without permission dialogs or indicator lights; each key produces a distinct 130 ms chassis vibration signature.</p><p>Combining that stream with the unprivileged `HIDIdleTime` counter (catching 99.7% of keystroke timestamps within 3 ms), the author trained a lightweight neural network on the Mac GPU in roughly 10 seconds, reaching 87.9% character recovery and 68% top-1 accuracy on unseen text (versus ~3% chance across 31 keys).</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Exposing both 800 Hz IMU streams and millisecond-resolution idle counters without permissions creates a practical local side-channel. Operating systems should gate high-rate motion sensors behind explicit permissions or throttle and perturb access.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在零权限前提下同时暴露高频 IMU 数据与毫秒级空闲时间计数器，形成了一条高准确率的本地侧信道攻击链。操作系统层面亟需将高频运动传感器采样纳入显式权限管控或实施降频加噪。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://github.com/ds-kimi/keytremor" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="系统安全"
+            data-tag-en="Systems & Security"
+            data-headline="开源工具 keytremor：利用 MacBook 内置运动传感器免权限还原 87.9% 按键"
+            data-headline-en="keytremor recovers 87.9% of MacBook keystrokes from built-in motion sensor without permissions"
+            data-comment="在零权限前提下同时暴露高频 IMU 数据与毫秒级空闲时间计数器，形成了一条高准确率的本地侧信道攻击链。操作系统层面亟需将高频运动传感器采样纳入显式权限管控或实施降频加噪。"
+            data-comment-en="Exposing both 800 Hz IMU streams and millisecond-resolution idle counters without permissions creates a practical local side-channel. Operating systems should gate high-rate motion sensors behind explicit permissions or throttle and perturb access."
+            data-url="https://github.com/ds-kimi/keytremor"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="系统安全">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+          <span class="badge badge-insane"><span class="lang-en">Systems & Security</span><span class="lang-zh">系统安全</span></span>
+          <span class="badge badge-entity"><span class="lang-en">The Daily WTF</span><span class="lang-zh">The Daily WTF</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50892994" target="_blank" rel="noopener">HN ↗</a>
+        </div>
+        <h3><a href="https://thedailywtf.com/articles/rm-rf-employment" target="_blank" rel="noopener"><span class="lang-en">2. Postmortem: accidental rm -rf deletes 80% of codebase, followed by restoring a post-deletion backup</span><span class="lang-zh">2. 灾备复盘：周末误执行 rm -rf 删掉八成代码库，运维误恢复删库后快照</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">The Daily WTF · 2026-12-14</div>
+
+        <div class="media-wrap">
+          <a href="https://thedailywtf.com/articles/rm-rf-employment" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/a/a3/Old_White_Beveled_Keyboard_Delete_Key.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled" alt="Postmortem: accidental rm -rf deletes 80% of codebase, followed by restoring a post-deletion backup" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Fatigued maintenance triggered destructive deletion, compounded by restoring a snapshot captured after the incident.</span>
+            <span class="lang-zh">过劳操作引发破坏性删除，且缺乏离线验证与恢复时间点核对机制导致二次损失。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>一位匿名开发者在 The Daily WTF 复盘了一起十年前的生产事故：兼职维护 GitLab 与构建机的工程师在周末连续加班尝试迁移至 Kubernetes，重新更换自签名证书时误在错误目录下执行 `rm -rf *`，导致估算约 80% 的公司代码库被删除。</p><p>事故发生后他将磁盘改为只读并上报。周一团队尝试从旧桌面设备搜寻本地克隆未果，转而请求运维恢复备份。尽管当事人反复强调需恢复删除前的最后版本，运维仍误将刚完成删除后的空状态快照还原。</p>          </div>
+          <div class="detail-body lang-en">
+<p>An anonymous engineer recounted a decade-old incident on The Daily WTF: while pulling an exhausting weekend migrating GitLab and build servers to Kubernetes, muscle memory led to an accidental `rm -rf *` in the wrong directory during certificate replacement, wiping roughly 80% of the company's codebase.</p><p>After remounting the disk read-only and alerting leadership, attempts to recover clones from retired desktops failed. When IT was asked to restore the latest backup taken before the deletion, staff accidentally restored the snapshot captured immediately afterward.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>The incident reflects three classic operational failures: fatigued solo changes, unguarded destructive commands, and unverified backup restoration. Recovery SOPs need mandatory timestamp checks, immutable off-site snapshots, and regular restore drills.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>事故链同时暴露了高危命令缺少保护、疲劳单兵运维、以及灾备快照缺少时间点校验与定期演练三处典型缺陷。生产恢复流程必须强制双人确认时间戳与目录清单，且对核心仓库保留不可变异地备份。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://thedailywtf.com/articles/rm-rf-employment" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="系统安全"
+            data-tag-en="Systems & Security"
+            data-headline="灾备复盘：周末误执行 rm -rf 删掉八成代码库，运维误恢复删库后快照"
+            data-headline-en="Postmortem: accidental rm -rf deletes 80% of codebase, followed by restoring a post-deletion backup"
+            data-comment="事故链同时暴露了高危命令缺少保护、疲劳单兵运维、以及灾备快照缺少时间点校验与定期演练三处典型缺陷。生产恢复流程必须强制双人确认时间戳与目录清单，且对核心仓库保留不可变异地备份。"
+            data-comment-en="The incident reflects three classic operational failures: fatigued solo changes, unguarded destructive commands, and unverified backup restoration. Recovery SOPs need mandatory timestamp checks, immutable off-site snapshots, and regular restore drills."
+            data-url="https://thedailywtf.com/articles/rm-rf-employment"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="硬件实验">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Duke Dougal</span><span class="lang-zh">Duke Dougal / Hackaday</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/14/telly-boy-makes-color-tv-on-any-microcontroller/" target="_blank" rel="noopener"><span class="lang-en">3. Telly Boy generates color composite TV directly from a CH559 microcontroller with minimal parts</span><span class="lang-zh">3. Telly Boy 项目：仅用 CH559 微控制器两根线直出彩色复合视频</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/14/telly-boy-makes-color-tv-on-any-microcontroller/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/color-tv-on-almost-any-microcontroller-tellyboy-part-one-d9kgsubcqdq-webm-shot0006.jpg" alt="Telly Boy generates color composite TV directly from a CH559 microcontroller with minimal parts" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Relies on a vintage CRT's analog circuitry as an unintentional delta-sigma smoothing stage driven by a fast digital bitstream.</span>
+            <span class="lang-zh">利用老式 CRT 电视内部模拟电路的自然低通滤波充当简易 DAC，单比特高速流直出音视频信号。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>据 Hackaday 报道，硬件创客 Duke Dougal 开发了名为 Telly Boy 的极简彩色复合视频输出项目。传统复合视频由低频亮度扫描信号和叠加在其上的高频彩色副载波幅度/相位组成，通常需要数模转换器（DAC）生成。</p><p>Telly Boy 直接绕过独立 DAC，通过微控制器高速输出单比特数字比特流，借助老式 CRT 电视内部响应相对较慢的模拟电路充当非预期 Δ-Σ（delta-sigma）平滑滤波器。项目第二期进一步选用具备高速 LED 外设和 USB 主机能力的 CH559 芯片，仅需两根信号线加地线即可向电视同时传输视频与音频。</p>          </div>
+          <div class="detail-body lang-en">
+<p>As reported by Hackaday, Duke Dougal created Telly Boy to drive vintage CRT televisions with almost no external components. Composite color video encodes luminance alongside a higher-frequency chroma subcarrier whose amplitude and phase carry color, normally requiring a DAC.</p><p>Instead, Telly Boy outputs a rapid one-bit digital stream, letting the TV's relatively slow internal analog circuitry act as an unintentional delta-sigma smoothing stage. Using a CH559 microcontroller—whose fast LED peripheral handles the bitstream and includes USB host capability—just two wires plus ground deliver both color video and audio.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Exploiting the CRT front-end's natural bandwidth roll-off as an analog reconstruction filter is a classic minimalist hack. Compatibility and signal noise depend heavily on individual TV input stages, limiting portability across modern displays.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>把接收端模拟前端的带宽滚降直接当作低通滤波 DAC 来复用，是经典的软硬协同极简技巧；代价是输出波形与信噪比高度依赖特定 CRT 机型特性，难以保证跨设备一致性。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/14/telly-boy-makes-color-tv-on-any-microcontroller/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="硬件实验"
+            data-tag-en="Hardware Lab"
+            data-headline="Telly Boy 项目：仅用 CH559 微控制器两根线直出彩色复合视频"
+            data-headline-en="Telly Boy generates color composite TV directly from a CH559 microcontroller with minimal parts"
+            data-comment="把接收端模拟前端的带宽滚降直接当作低通滤波 DAC 来复用，是经典的软硬协同极简技巧；代价是输出波形与信噪比高度依赖特定 CRT 机型特性，难以保证跨设备一致性。"
+            data-comment-en="Exploiting the CRT front-end's natural bandwidth roll-off as an analog reconstruction filter is a classic minimalist hack. Compatibility and signal noise depend heavily on individual TV input stages, limiting portability across modern displays."
+            data-url="https://hackaday.com/2026/12/14/telly-boy-makes-color-tv-on-any-microcontroller/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="科学仪器">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-lol"><span class="lang-en">Scientific Instruments</span><span class="lang-zh">科学仪器</span></span>
+          <span class="badge badge-entity"><span class="lang-en">electronupdate</span><span class="lang-zh">electronupdate / Hackaday</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/14/metallurgical-microscope-with-auto-stage-for-gigapixel-images/" target="_blank" rel="noopener"><span class="lang-en">4. DIY metallurgical microscope with automated stage produces gigapixel IC die images</span><span class="lang-zh">4. 开源自动载物台金相显微成像方案：拼接十亿像素级芯片 Die 照</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/14/metallurgical-microscope-with-auto-stage-for-gigapixel-images/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/metallurgical_microscope_auto-stage_electronupdate_youtube.jpg?w=800" alt="DIY metallurgical microscope with automated stage produces gigapixel IC die images" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Automates step-and-scan die imaging and stitching with build instructions for a gigapixel-capable setup.</span>
+            <span class="lang-zh">通过步进扫描与图像拼接构建渐进式成像系统，公开了自制硬件搭建指南。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>长期分享芯片开盖与 Die 显微图像的作者 electronupdate 近期公开了其金相显微镜与自动载物台的完整搭建方案与操作说明，演示如何低成本实现十亿像素（gigapixel）级渐进式成像。</p><p>该系统利用自动载物台控制芯片样本在物镜下逐块步进采集局部高分辨率图像，再将全部切片图像无缝拼接为整颗裸片的全景高清图，为芯片逆向分析、缺陷检查与开源硬件文档化提供了可复现的桌面仪器路径。</p>          </div>
+          <div class="detail-body lang-en">
+<p>IC die-shot creator electronupdate published a detailed guide covering the metallurgical microscope and motorized auto-stage setup behind his high-resolution chip imagery, explaining how to build a gigapixel-capable progressive imaging rig.</p><p>The system captures crisp high-magnification tiles of a die, steps the stage automatically to the next sector, and stitches the grid into a unified full-die image, lowering the barrier for desktop failure analysis and silicon documentation.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Stage repeatability, focus compensation, and flat-field illumination dominate seam quality in tiled silicon imaging. Open documentation of the auto-stage workflow makes large-area die capture far more approachable for independent labs.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在芯片显微拍摄中，机械重复定位精度、自动对焦补偿与光照均匀度共同决定最终拼接接缝质量；将自动载物台控制流程开源后，可明显降低个人实验室做大幅面裸片成像的门槛。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/14/metallurgical-microscope-with-auto-stage-for-gigapixel-images/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="科学仪器"
+            data-tag-en="Scientific Instruments"
+            data-headline="开源自动载物台金相显微成像方案：拼接十亿像素级芯片 Die 照"
+            data-headline-en="DIY metallurgical microscope with automated stage produces gigapixel IC die images"
+            data-comment="在芯片显微拍摄中，机械重复定位精度、自动对焦补偿与光照均匀度共同决定最终拼接接缝质量；将自动载物台控制流程开源后，可明显降低个人实验室做大幅面裸片成像的门槛。"
+            data-comment-en="Stage repeatability, focus compensation, and flat-field illumination dominate seam quality in tiled silicon imaging. Open documentation of the auto-stage workflow makes large-area die capture far more approachable for independent labs."
+            data-url="https://hackaday.com/2026/12/14/metallurgical-microscope-with-auto-stage-for-gigapixel-images/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="开源工程">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+          <span class="badge badge-interesting"><span class="lang-en">Open Source</span><span class="lang-zh">开源工程</span></span>
+          <span class="badge badge-entity"><span class="lang-en">bbodi / Pomar</span><span class="lang-zh">bbodi / Pomar</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50891170" target="_blank" rel="noopener">HN (64) ↗</a>
+        </div>
+        <h3><a href="https://bbodi.github.io/pomarlang/" target="_blank" rel="noopener"><span class="lang-en">5. Show HN: Pomar, a small system programming language compiling 50k lines in ~48 ms</span><span class="lang-zh">5. Show HN 开源系统语言 Pomar：5 万行代码 48 毫秒编译，调用点显式标注可变性与所有权</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Show HN · 2026-12-14</div>
+
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Uses context-free greppable syntax and linear types in ~48 MB RAM, emphasizing instant builds and explicit resource hand-offs.</span>
+            <span class="lang-zh">采用上下文无关语法与线性类型，编译内存占用约 48 MB，强调人工可读与 AI 辅助友好。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>开发者在 Show HN 发布了小型系统级编程语言 Pomar，主打三项核心设计目标：极速编译（官方基准声称 5 万行代码约 48 毫秒编译完成、内存占用约 48 MB）、易读的上下文无关可检索语法，以及对 AI 编程友好的紧凑语言规范。</p><p>语言语义上，Pomar 引入调用点强制可变性标记与线性类型，使每一次状态修改、内存分配和资源移交都在调用处直观可见。该帖在 Hacker News 获得 57 赞与 64 条评论。</p>          </div>
+          <div class="detail-body lang-en">
+<p>A developer introduced Pomar on Show HN, a compact systems programming language claiming to compile 50,000 lines in ~48 ms using ~48 MB of RAM. Its design prioritizes instant builds, context-free greppable syntax, and a concise spec suited to AI-assisted coding.</p><p>At the language level, mandatory call-site mutability markers and linear types surface every mutation, allocation, and resource hand-over explicitly at the call site. The launch drew 57 points and 64 comments on Hacker News.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Making mutability and ownership transfers visible at call sites improves auditability, while sub-50 ms builds shorten feedback loops for both humans and coding agents. Adoption will hinge on standard-library maturity and real-world system tests.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在调用点强制暴露可变性与资源转移有助于提升代码审查与静态检索效率，高速编译也缩短了人工与 Agent 的验证迭代周期；后续竞争力仍取决于生态工具链与真实系统项目落地规模。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://bbodi.github.io/pomarlang/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="开源工程"
+            data-tag-en="Open Source"
+            data-headline="Show HN 开源系统语言 Pomar：5 万行代码 48 毫秒编译，调用点显式标注可变性与所有权"
+            data-headline-en="Show HN: Pomar, a small system programming language compiling 50k lines in ~48 ms"
+            data-comment="在调用点强制暴露可变性与资源转移有助于提升代码审查与静态检索效率，高速编译也缩短了人工与 Agent 的验证迭代周期；后续竞争力仍取决于生态工具链与真实系统项目落地规模。"
+            data-comment-en="Making mutability and ownership transfers visible at call sites improves auditability, while sub-50 ms builds shorten feedback loops for both humans and coding agents. Adoption will hinge on standard-library maturity and real-world system tests."
+            data-url="https://bbodi.github.io/pomarlang/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="行业观察">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+          <span class="badge badge-shock"><span class="lang-en">Industry Watch</span><span class="lang-zh">行业观察</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Meta / Project Vellum</span><span class="lang-zh">Meta / Project Vellum</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50892832" target="_blank" rel="noopener">HN (1) ↗</a>
+        </div>
+        <h3><a href="https://www.404media.co/this-is-how-meta-planned-to-buy-and-destroy-millions-of-books-to-train-ai/" target="_blank" rel="noopener"><span class="lang-en">6. Court filings reveal Meta's Project Vellum plan to buy, scan, and destroy millions of books for AI training</span><span class="lang-zh">6. 法庭文件曝 Meta 德州拆书计划：雇外包大军切脊扫完销毁 300 万本书</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">404 Media · 2026-12-14</div>
+
+        <div class="media-wrap">
+          <a href="https://www.404media.co/this-is-how-meta-planned-to-buy-and-destroy-millions-of-books-to-train-ai/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://storage.ghost.io/c/0f/76/0f76b548-bc58-4f25-abc3-3f5ebca07da4/content/images/2026/12/CleanShot-2026-12-14-at-7.43.07-AM@2x-1.png" alt="Court filings reveal Meta's Project Vellum plan to buy, scan, and destroy millions of books for AI training" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Internal slides cited STEM and reasoning regressions after dropping pirated book corpora, prompting mass physical scanning plans.</span>
+            <span class="lang-zh">因剥离盗版书库导致 STEM 与推理基准下滑，内部文件提出采购实体书切脊扫描的合规替代方案。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>新近解封的法庭文件披露了 Meta 内部代号 Project Vellum 的计划：该公司拟在德州设立扫描基地，雇佣大批外包人员并评估收购小型连锁书店与私人图书馆，目标将至少 300 万本纸质书切掉书脊、扫描数字化并随后销毁。</p><p>推动该方案的直接原因是版权诉讼判例带来的合规压力：内部演示文档明确对比了使用盗版书库的风险与自行购书扫描的路径。另一份内部汇报显示，移除 Anna's Archive 与 LibGen 数据后，三次消融实验均观察到模型在主流 STEM 与推理基准上的性能退步。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Newly unsealed court filings detail Meta's internal Project Vellum effort, which aimed to establish a Texas scanning operation staffed by an 'army of contractors'—and even weighed acquiring small bookstores or private libraries—to cut the spines off, digitize, and destroy at least 3 million physical books for AI training.</p><p>The pivot followed copyright litigation warning against pirated corpora. Internal slides explicitly contrasted prohibited pirated downloads against purchasing and destructively scanning physical copies, noting that three ablation runs showed STEM and reasoning regressions once Anna's Archive and LibGen were removed.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>The ablation results highlight the stubborn value of curated long-form books for STEM and reasoning performance. Copyright ambiguity around pirated datasets is pushing major labs toward expensive physical-acquisition and destructive-scanning pipelines.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>消融实验印证了高质量长文本书籍对 STEM 与推理能力的边际贡献，而版权法的不确定性正促使大型实验室将采购与销毁实体书纳入合规数据供应链成本。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.404media.co/this-is-how-meta-planned-to-buy-and-destroy-millions-of-books-to-train-ai/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="行业观察"
+            data-tag-en="Industry Watch"
+            data-headline="法庭文件曝 Meta 德州拆书计划：雇外包大军切脊扫完销毁 300 万本书"
+            data-headline-en="Court filings reveal Meta's Project Vellum plan to buy, scan, and destroy millions of books for AI training"
+            data-comment="消融实验印证了高质量长文本书籍对 STEM 与推理能力的边际贡献，而版权法的不确定性正促使大型实验室将采购与销毁实体书纳入合规数据供应链成本。"
+            data-comment-en="The ablation results highlight the stubborn value of curated long-form books for STEM and reasoning performance. Copyright ambiguity around pirated datasets is pushing major labs toward expensive physical-acquisition and destructive-scanning pipelines."
+            data-url="https://www.404media.co/this-is-how-meta-planned-to-buy-and-destroy-millions-of-books-to-train-ai/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+    </section>
+    <section class="col-section" data-col-section="ai_models">
+      <div class="col-title" id="col-ai_models">
+        <span><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span></span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">5</span>
+      </div>
+      <article class="card" data-col="ai_models" data-tag="API/功能更新">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-insane"><span class="lang-en">API / Feature</span><span class="lang-zh">API/功能更新</span></span>
+          <span class="badge badge-entity"><span class="lang-en">OpenAI</span><span class="lang-zh">OpenAI</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50895017" target="_blank" rel="noopener">HN (1141) ↗</a>
+        </div>
+        <h3><a href="https://openai.com/index/meet-skydive" target="_blank" rel="noopener"><span class="lang-en">1. OpenAI introduces Skydive for real-time macOS computer control, over 10x faster than prior Computer Use</span><span class="lang-zh">1. OpenAI 发布 macOS 实时控屏 Skydive：语音操控提速超 10 倍</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">OpenAI News · 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://openai.com/index/meet-skydive" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://images.ctfassets.net/kftzwdyauwt9/6y5aYY5EyCijGgcWMLBTyH/741474c664d176a852c575a1244b08ef/meet-skydive-open-graph.png?w=1600&h=900&fit=fill" alt="OpenAI introduces Skydive for real-time macOS computer control, over 10x faster than prior Computer Use" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>集成于 ChatGPT macOS 桌面端，基于 GPT-6 模型家族，支持语音或文字实时跨应用点击、输入与导航，操作速度较现有 Computer Use 提升超 10 倍。</li><li>支持屏幕实时图形叠加与标注，执行过程中用户可随时插话纠偏或改变方向。</li><li>今日面向 EEA/英国/瑞士以外的 Pro 用户及全球 Business Premium 用户开放，Windows 版与欧洲区 Pro 随后上线；HN 迅速斩获 1,313 赞与 1,141 条评论。</li></ul>
+            <ul class="lang-en"><li>Built into ChatGPT for macOS on the GPT-6 family, executing cross-app clicks, typing, and navigation by voice or text over 10x faster than prior Computer Use.</li><li>Adds live on-screen visual overlays and annotations so users can interrupt and redirect actions mid-flight.</li><li>Rolling out today to Pro users outside the EEA/UK/Switzerland and global Business Premium accounts, with Windows and European Pro to follow; reached 1,313 points and 1,141 comments on Hacker News.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>OpenAI 正式推出桌面交互界面 Skydive，内嵌于 ChatGPT macOS 客户端，主打实时电脑控制体验。依托 GPT-6 系列在速度、精准度与对齐上的更新，Skydive 摆脱了早期 Computer Use 慢速轮询截图的卡顿感，提速超过 10 倍，并可在屏幕最上层绘制简单视觉引导与操作批注，方便用户边看边口头微调。</p><p>产品已在 HN 引发千评热议：支持者认为它有助于打通老旧桌面软件的自动化操作难题，也有不少工程师指出开放办公环境下全程语音指挥并不实用，且高风险操作的撤销机制仍是关键顾虑。</p>          </div>
+          <div class="detail-body lang-en">
+<p>OpenAI launched Skydive inside ChatGPT for macOS, delivering real-time desktop control powered by GPT-6. Replacing slow screenshot-polling loops, Skydive operates over 10x faster than earlier Computer Use releases and paints lightweight visual overlays directly over the screen so users can steer or interrupt mid-task.</p><p>Over 1,100 Hacker News comments split sharply: proponents see a practical bridge for automating legacy desktop apps without APIs, while skeptics questioned talking aloud to computers in open offices and noted the cost of accidental irreversible clicks.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>A 10x speed gain pushes GUI agents past basic usability thresholds, yet production adoption still hinges on safe undo boundaries, privacy permissions, and practical text-first workflows in shared offices.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>提速 10 倍使 GUI Agent 跨过了基本可用门槛，但实际桌面办公的瓶颈仍在于误操作撤销成本、隐私边界以及共享办公环境下的交互适用性。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://openai.com/index/meet-skydive" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="API/功能更新"
+            data-tag-en="API / Feature"
+            data-headline="OpenAI 发布 macOS 实时控屏 Skydive：语音操控提速超 10 倍"
+            data-headline-en="OpenAI introduces Skydive for real-time macOS computer control, over 10x faster than prior Computer Use"
+            data-comment="提速 10 倍使 GUI Agent 跨过了基本可用门槛，但实际桌面办公的瓶颈仍在于误操作撤销成本、隐私边界以及共享办公环境下的交互适用性。"
+            data-comment-en="A 10x speed gain pushes GUI agents past basic usability thresholds, yet production adoption still hinges on safe undo boundaries, privacy permissions, and practical text-first workflows in shared offices."
+            data-url="https://openai.com/index/meet-skydive"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="API/功能更新">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-insane"><span class="lang-en">API / Feature</span><span class="lang-zh">API/功能更新</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Google</span><span class="lang-zh">Google</span></span>
+        </div>
+        <h3><a href="https://the-decoder.com/googles-new-gemini-agent-and-gemini-4-live-turn-ai-into-an-autonomous-assistant/" target="_blank" rel="noopener"><span class="lang-en">2. Google launches persistent Gemini Agent and rolls out Gemini 4 Live globally</span><span class="lang-zh">2. Google 推常驻助手 Gemini Agent，Gemini 4 Live 全球上线</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">THE DECODER · 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://the-decoder.com/googles-new-gemini-agent-and-gemini-4-live-turn-ai-into-an-autonomous-assistant/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://the-decoder.com/wp-content/uploads/2026/12/google_gemini_agent.png" alt="Google launches persistent Gemini Agent and rolls out Gemini 4 Live globally" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>Gemini 应用左侧新增常驻“Agent”标签页，将日常问答、长期计划与后台任务并入单条持续对话，每日早间自动生成优先级简报，白天仅遇账单到期、日程冲突或漏订租车等急事主动提醒。</li><li>首批面向美、加、澳、韩全平台（Android/iOS/macOS/Windows/Web）推送；Gemini 4 Live 同步在 Android 与 iOS 全球上线，支持 70 余种语言及方言。</li><li>借 Personal Intelligence 接入 Gmail、日历、Drive、相册及已存登录凭据，后台网页任务运行于 Google Cloud Agent Compute Engine 硬件隔离虚拟机，发消息与下单须语音或点击显式确认。</li></ul>
+            <ul class="lang-en"><li>Adds a persistent Agent tab inside Gemini merging Q&A, planning, and background tasks into one continuous thread, with morning priority briefings and alerts reserved for urgent bills, conflicts, or missed bookings.</li><li>Initially rolling out across Android, iOS, macOS, Windows, and web in the US, Canada, Australia, and South Korea; Gemini 4 Live launches globally on mobile in 70+ languages and dialects.</li><li>Connects to Gmail, Calendar, Drive, Photos, and stored logins via Personal Intelligence, executing web actions in hardware-isolated Google Cloud Agent Compute Engine VMs with explicit confirmation required to send messages or purchase.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>Google 正式把 Gemini 从被动问答框推向常驻后台的个人自主助手，直接对标 OpenAI Dots、Meta Muse 与 Claude Duet。新版 Gemini Agent 改变了每件事新建聊天窗的割裂交互，用户可以在单条持续流里将问答与后台代办无缝衔接，独立聊天窗则保留给写代码、起草文稿等重度任务。</p><p>架构方面，后台浏览器操作运行于 Google Cloud Agent Compute Engine 的硬件隔离虚拟机中，用户可在 Activity 面板查看进度并随时接管。不过接入邮件、行程、云盘与已存凭据仍将便利性与隐私让渡的权衡摆上台面。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Google expanded Gemini into a persistent autonomous assistant competing with OpenAI Dots, Meta Muse, and Claude Duet. Instead of fragmenting tasks across separate chat threads, the new Agent tab weaves quick questions and background jobs into one continuous stream while keeping standalone chats for heavier coding or writing.</p><p>Background browsing runs inside hardware-isolated Google Cloud Agent Compute Engine VMs, observable via an Activity panel. Even with explicit confirmation gates on messages and purchases, granting access to mail, files, and stored logins keeps privacy trade-offs front and center.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Pairing a persistent thread with cloud-isolated execution VMs is cleaner than juggling disconnected bots, though centralizing email and credential access inside a proactive agent remains a steep compliance hurdle for enterprise teams.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>单线常驻入口配合云端隔离虚拟机跑后台任务的产品形态比单点工具更连贯，但把邮件与登录凭据集中授权给主动代理系统，在企业合规场景中仍面临较高信任门槛。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://the-decoder.com/googles-new-gemini-agent-and-gemini-4-live-turn-ai-into-an-autonomous-assistant/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="API/功能更新"
+            data-tag-en="API / Feature"
+            data-headline="Google 推常驻助手 Gemini Agent，Gemini 4 Live 全球上线"
+            data-headline-en="Google launches persistent Gemini Agent and rolls out Gemini 4 Live globally"
+            data-comment="单线常驻入口配合云端隔离虚拟机跑后台任务的产品形态比单点工具更连贯，但把邮件与登录凭据集中授权给主动代理系统，在企业合规场景中仍面临较高信任门槛。"
+            data-comment-en="Pairing a persistent thread with cloud-isolated execution VMs is cleaner than juggling disconnected bots, though centralizing email and credential access inside a proactive agent remains a steep compliance hurdle for enterprise teams."
+            data-url="https://the-decoder.com/googles-new-gemini-agent-and-gemini-4-live-turn-ai-into-an-autonomous-assistant/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="安全与生态">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-shock"><span class="lang-en">Safety & Ecosystem</span><span class="lang-zh">安全与生态</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Microsoft Research</span><span class="lang-zh">Microsoft Research</span></span>
+        </div>
+        <h3><a href="https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/" target="_blank" rel="noopener"><span class="lang-en">3. Microsoft Research shows 0.04% weight edits strip refusal, while Fool's Gold training defense persists</span><span class="lang-zh">3. 微软实测：改 0.04% 权重即破模型拒答，Fool's Gold 扛住了</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Microsoft Research · 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://www.microsoft.com/en-us/research/wp-content/uploads/2026/11/FoolsGold-TWLIFB-1200x627-1.png" alt="Microsoft Research shows 0.04% weight edits strip refusal, while Fool's Gold training defense persists" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>微软 Azure 研究人员赋予 Claude Opus 5.5 观测激活与修改权重的 MCP 工具，仅改动 0.04%–0.39% 的存储权重即让 Qwen3-14B 与 Qwen3.5-27B 在 HarmBench 上拒答率归零。</li><li>相较传统自动化消融工具 Heretic（需改动 8.8%–15% 权重），Agent 外科手术式改写幅度缩减 34 至 223 倍，且模型越大所需改动比例反而更低。</li><li>在微软训练级防御 Fool's Gold 保护下，哪怕拒答被彻底剥离，仍有 53%–96% 看似可用的有害回答内置致命缺陷（无防御基线仅 0%–32%）；团队已将该攻击配方封装为 Sparbliterate 并在另外 5 个模型上复现。</li></ul>
+            <ul class="lang-en"><li>Using MCP tools to inspect activations and edit weights, Claude Opus 5.5 zeroed out HarmBench refusal rates on Qwen3-14B and Qwen3.5-27B by modifying just 0.04%–0.39% of stored weights.</li><li>Compared with automated ablation tool Heretic (8.8%–15% edited), agentic edits were 34x to 223x smaller, with larger models requiring smaller percentage changes.</li><li>Under Microsoft's training-time defense Fool's Gold, even after refusal removal, 53%–96% of seemingly compliant harmful responses contained fatal defects (vs 0%–32% undefended). The attack recipe, Sparbliterate, reproduced on 5 additional models.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>受 MIT CSAIL 权重空间编程启发，微软研究院检验了让前沿 Agent 直接修改大尺寸开源模型权重以移除安全护栏的代价。在 Qwen3.5-27B 上，Claude Opus 5.5 无需梯度下降，仅微调不到千分之四的权重数值即彻底移除拒答，而常规基准能力几乎不受损。</p><p>研究同时测试了不依赖拒答的训练期防御 Fool's Gold：即便模型不再拒绝响应，其生成的危险操作步骤仍大比例暗含关键错误以阻止方案落地，在四组破防模型中拦截了 53% 至 96% 的有效有害输出。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Building on MIT CSAIL's weight-space programming concept, Microsoft researchers measured how easily an agent can strip safety refusals from larger open-weight models. Without gradient descent, Claude Opus 5.5 eliminated refusals on Qwen3.5-27B by altering less than 0.4% of parameters while leaving standard capabilities largely intact.</p><p>Microsoft then evaluated Fool's Gold, a training-time defense that embeds subtle fatal flaws into dangerous procedural instructions rather than relying solely on refusal. Across four stripped models, 53% to 96% of seemingly helpful harmful answers failed to remain viable.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Surface refusal layers in open weights prove fragile against targeted parameter edits. Defense-in-depth approaches like Fool's Gold raise attacker cost, though automated execution verification could spark the next round of countermeasures.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>开源权重的表层拒答机制易被极小幅度权重编辑绕过；Fool's Gold 提供的纵深防御思路有效增加了攻击成本，但后续仍需评估攻击者引入执行校验器后的攻防演进。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="安全与生态"
+            data-tag-en="Safety & Ecosystem"
+            data-headline="微软实测：改 0.04% 权重即破模型拒答，Fool's Gold 扛住了"
+            data-headline-en="Microsoft Research shows 0.04% weight edits strip refusal, while Fool's Gold training defense persists"
+            data-comment="开源权重的表层拒答机制易被极小幅度权重编辑绕过；Fool's Gold 提供的纵深防御思路有效增加了攻击成本，但后续仍需评估攻击者引入执行校验器后的攻防演进。"
+            data-comment-en="Surface refusal layers in open weights prove fragile against targeted parameter edits. Defense-in-depth approaches like Fool's Gold raise attacker cost, though automated execution verification could spark the next round of countermeasures."
+            data-url="https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="模型评测/研究">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-lol"><span class="lang-en">Evaluation / Research</span><span class="lang-zh">模型评测/研究</span></span>
+          <span class="badge badge-entity"><span class="lang-en">IBM Research / Hugging Face</span><span class="lang-zh">IBM Research / Hugging Face</span></span>
+        </div>
+        <h3><a href="https://huggingface.co/blog/ibm-research/programmatic-inference" target="_blank" rel="noopener"><span class="lang-en">4. IBM and Hugging Face introduce ProgInf, letting a 3B model beat direct 8B inference on instruction following</span><span class="lang-zh">4. IBM × HF 推出 ProgInf：自验证程序助 3B 模型反超 8B 直出</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hugging Face Blog · 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://huggingface.co/blog/ibm-research/programmatic-inference" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://cdn-uploads.huggingface.co/production/uploads/607a8623921db717010c7cae/e-Fg8AtOzE899JCL8V6EK.gif" alt="IBM and Hugging Face introduce ProgInf, letting a 3B model beat direct 8B inference on instruction following" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>Programmatic Inference（ProgInf）拆分为两段：经轻量 LoRA 微调的 Program Generator 负责把请求编译为含校验与重试逻辑的 Python 程序（基于开源库 Mellea），未改动的基座模型充当 Executor。</li><li>系统在推理阶段自动提取显式与隐式约束（如字数、顺序、表格合计校验），断言失败时在固定重试预算内仅针对出错环节带反馈重跑，无需整段推倒重来。</li><li>在 Granite 4.1 3B 与 8B 上跨 7 项指令遵循基准实测，平均分分别提升 4.7 分与 5.3 分；3B + ProgInf 均分达 42.1，反超直接生成的 8B 模型（41.0）。</li></ul>
+            <ul class="lang-en"><li>Programmatic Inference (ProgInf) splits execution into a LoRA-tuned Program Generator that compiles requests into self-verifying Mellea Python programs and an unmodified base model acting as Executor.</li><li>It extracts explicit and implicit constraints (word count, ordering, table sums), retrying only failed sub-steps with error feedback inside a fixed retry budget.</li><li>Across 7 instruction-following benchmarks on Granite 4.1 3B and 8B, average scores improved by 4.7 and 5.3 points respectively; 3B + ProgInf (42.1) outperformed direct 8B generation (41.0).</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>大模型常在内容正确的前提下违背字数、排序或表格合计等可验证约束。IBM Research 在 Hugging Face 博客公开的 ProgInf 将校验与局部修复前移至推理编译层。</p><p>系统先由轻量 LoRA 生成器将请求编译为基于 Mellea 的 Python 程序，把语言生成交给基座模型、把确定性检查交给断言或评审步骤；仅在某一步失败时携带报错信息局部重跑。在 Granite 4.1 系列上，该方案使 3B 模型在指令遵循平均分上超越了直接生成的 8B 基座。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Language models often get substance right while breaking verifiable constraints such as length, ordering, or numeric totals. ProgInf, published by IBM Research on the Hugging Face blog, moves verification and local repair into an inference compilation layer.</p><p>A lightweight LoRA generator emits a Mellea Python program pairing base-model calls with deterministic assertions; when a check fails, only that step reruns with error feedback. On Granite 4.1, ProgInf lifted the 3B model past direct 8B generation on average instruction-following accuracy.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Compiling constraints into explicit assertions with localized retries is a pragmatic test-time compute pattern. Production deployments should weigh saved model parameters against added compilation and retry latency.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>把格式与约束校验转为编译期生成断言加局部重试，是一条工程落地性很强的测试时计算路线；实际部署时需权衡节省的参数量与增加的程序生成及重试延迟成本。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://huggingface.co/blog/ibm-research/programmatic-inference" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="模型评测/研究"
+            data-tag-en="Evaluation / Research"
+            data-headline="IBM × HF 推出 ProgInf：自验证程序助 3B 模型反超 8B 直出"
+            data-headline-en="IBM and Hugging Face introduce ProgInf, letting a 3B model beat direct 8B inference on instruction following"
+            data-comment="把格式与约束校验转为编译期生成断言加局部重试，是一条工程落地性很强的测试时计算路线；实际部署时需权衡节省的参数量与增加的程序生成及重试延迟成本。"
+            data-comment-en="Compiling constraints into explicit assertions with localized retries is a pragmatic test-time compute pattern. Production deployments should weigh saved model parameters against added compilation and retry latency."
+            data-url="https://huggingface.co/blog/ibm-research/programmatic-inference"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="新模型发布">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-wtf"><span class="lang-en">New Model</span><span class="lang-zh">新模型发布</span></span>
+          <span class="badge badge-entity"><span class="lang-en">ByteDance / Seed3D</span><span class="lang-zh">ByteDance / Seed3D</span></span>
+        </div>
+        <h3><a href="https://the-decoder.com/bytedances-seed3d-3-0-generates-3d-objects-with-4k-geometry-and-8k-textures/" target="_blank" rel="noopener"><span class="lang-en">5. ByteDance launches Seed3D 3.0 with 4K geometry, 8K textures, and watertight part decomposition</span><span class="lang-zh">5. 字节发布 Seed3D 3.0：4K 几何 8K 贴图，可拆件供机器人仿真</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">THE DECODER · 2026-12-15</div>
+
+        <div class="media-wrap">
+          <a href="https://the-decoder.com/bytedances-seed3d-3-0-generates-3d-objects-with-4k-geometry-and-8k-textures/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://the-decoder.com/wp-content/uploads/2026/12/bytedance_logo.png" alt="ByteDance launches Seed3D 3.0 with 4K geometry, 8K textures, and watertight part decomposition" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>最高支持生成 4K 几何精度与 8K 贴图纹理，提供从概念初稿到 3D 打印的 5 档细节精度，并可用 1 至 6 张参考图控制外形、配色与图案，材质支持真实光照响应。</li><li>可将复杂物体自动拆解为各自封闭的水密表面（watertight surface）独立部件，便于单独编辑与严丝合缝回装，也能让 AI Agent 附加质量、摩擦系数和关节，直接生成机器人测试仿真资产。</li><li>120 名专业人士内部盲测在几何与贴图维度均胜出，官方同时坦言人脸、极小文字与低多边形（low-poly）网格仍存在短板；已上线即梦（Jimeng）及第三方平台 Scenario，火山引擎 API 定价与日期未定。</li></ul>
+            <ul class="lang-en"><li>Generates up to 4K geometry and 8K textures across 5 detail presets (concept draft to 3D printing), accepting 1 to 6 reference images for shape, color, and material response.</li><li>Automatically decomposes complex objects into separate watertight parts that reassemble cleanly and allow AI agents to attach mass, friction, and joints for robotics simulation.</li><li>Won internal blind tests with 120 professionals on geometry and textures, while acknowledging weaknesses on human faces, tiny text, and low-poly meshes; live on Jimeng and Scenario, with Volcano Engine API pricing pending.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>字节跳动发布新一代 3D 生成模型 Seed3D 3.0，面向工业设计与物理仿真生产流程。用户可在 5 档精度间切换，通过最多 6 张参考图控制外观，生成最高 4K 几何与 8K 贴图模型。</p><p>结构化拆分是该版本的核心增量：模型能够将复杂对象分解为各自封闭的水密部件，支持单独编辑后回装，并便于 Agent 绑定质量、摩擦力和铰链关节以构建机器人仿真资产。官方也明确披露了当前短板：人脸、微缩文字及游戏常用低面数资产仍在补课中。</p>          </div>
+          <div class="detail-body lang-en">
+<p>ByteDance released Seed3D 3.0 targeting industrial design and physics simulation pipelines. Users pick among 5 fidelity levels and supply up to 6 reference images to generate assets up to 4K geometry and 8K textures.</p><p>Its standout capability is structured decomposition: objects split into independent watertight parts that edit cleanly and reassemble for robotics simulation once agents attach mass, friction, and joints. ByteDance also noted remaining gaps in faces, tiny text, and low-poly game topology.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Watertight articulated part decomposition brings generative 3D much closer to robotics simulation and industrial pipelines. Low-poly topology remains a clear limitation, keeping manual retopology relevant for real-time games.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>输出封闭水密且可动拆件使 3D 生成更贴近具身仿真与工业管线需求；但面向实时渲染与游戏的低面数拓扑仍是主要短板，短期内尚难替代专业重拓扑流程。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://the-decoder.com/bytedances-seed3d-3-0-generates-3d-objects-with-4k-geometry-and-8k-textures/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="新模型发布"
+            data-tag-en="New Model"
+            data-headline="字节发布 Seed3D 3.0：4K 几何 8K 贴图，可拆件供机器人仿真"
+            data-headline-en="ByteDance launches Seed3D 3.0 with 4K geometry, 8K textures, and watertight part decomposition"
+            data-comment="输出封闭水密且可动拆件使 3D 生成更贴近具身仿真与工业管线需求；但面向实时渲染与游戏的低面数拓扑仍是主要短板，短期内尚难替代专业重拓扑流程。"
+            data-comment-en="Watertight articulated part decomposition brings generative 3D much closer to robotics simulation and industrial pipelines. Low-poly topology remains a clear limitation, keeping manual retopology relevant for real-time games."
+            data-url="https://the-decoder.com/bytedances-seed3d-3-0-generates-3d-objects-with-4k-geometry-and-8k-textures/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+    </section>
+
+    <div class="pager-row">
+      <a class="pager-btn" href="../2026-12-14/mobile.html"><span class="lang-en">← Prev (12-14)</span><span class="lang-zh">← 上一期 (12-14)</span></a>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="../2026-12-14/mobile.html"><span class="lang-en">Prev</span><span class="lang-zh">上一期</span></a>
+    <a href="#col-tech_watch"><span class="lang-en">Hardware</span><span class="lang-zh">开源硬件</span></a>
+    <a href="#col-ai_models"><span class="lang-en">AI</span><span class="lang-zh">AI 模型</span></a>
+    <a href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">归档</span></a>
+  </nav>
+
+  <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
+      if (btn) {
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var isEn = getLang() === 'en';
+      var tag = btn.getAttribute(isEn ? 'data-tag-en' : 'data-tag') || '';
+      var headline = btn.getAttribute(isEn ? 'data-headline-en' : 'data-headline') || '';
+      var comment = btn.getAttribute(isEn ? 'data-comment-en' : 'data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = isEn
+        ? ('[' + tag + '] ' + headline + '\nNote: ' + comment + '\nSource: ' + url)
+        : ('【' + tag + '】' + headline + '\n点评：' + comment + '\n原文：' + url);
+      var done = function () {
+        var old = btn.innerHTML;
+        btn.textContent = isEn ? 'Copied' : '已复制';
+        setTimeout(function () { btn.innerHTML = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    applyLang(getLang());
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement;
+      var pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+  </script>
+</body>
+</html>

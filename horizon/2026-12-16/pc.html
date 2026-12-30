@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RadarKernel Horizon 2026-12-16 | 电脑版</title>
+  <title>RadarKernel Horizon 2026-12-16 | Desktop Edition</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#0f3d3e" />
   <script>
@@ -15,6 +15,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1d1e' : '#0f3d3e');
     })();
@@ -326,417 +331,398 @@
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div>
-        <div class="kicker">HORIZON BRIEFING · 2026-12-16 · 约 10 分钟</div>
-        <h1>RadarKernel Horizon · 前沿科学与系统简报</h1>
-        <p class="theme">商用 28nm 做出同片量子比特，10 MB 纯 Rust 硬跑 CUDA，加拿大叫停华联控股买阿根廷锂矿。</p>
+        <div class="kicker">HORIZON BRIEFING · 2026-12-16 · <span class="lang-en">~10 min</span><span class="lang-zh">约 10 分钟</span></div>
+        <h1><span class="lang-en">RadarKernel Horizon · Science &amp; Systems Briefing</span><span class="lang-zh">RadarKernel Horizon · 科学与系统简报</span></h1>
+        <p class="theme lang-en">Commercial 28nm lines integrate silicon spin qubits with control circuits on one die, a 10 MB pure-Rust runtime executes CUDA binaries without ROCm, and Canada blocks China Union Holdings' $175M Argentina lithium mine deal.</p>
+        <p class="theme lang-zh">商用 28nm 做出同片量子比特，10 MB 纯 Rust 硬跑 CUDA，加拿大叫停华联控股买阿根廷锂矿。</p>
       </div>
       <div class="nav-actions">
-        <a class="btn-pill" href="mobile.html">📱 手机竖屏版</a>
-        <a class="btn-pill" href="../index.html">📚 晚报归档</a>
-        <a class="btn-pill accent" href="../ideas.html">研究笔记与想法库</a>
-        <button type="button" class="btn-pill theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a class="btn-pill" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+        <a class="btn-pill" href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">简报归档</span></a>
+        <a class="btn-pill accent" href="../ideas.html"><span class="lang-en">Research Notes</span><span class="lang-zh">研究观察库</span></a>
+        <button type="button" class="btn-pill" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="btn-pill theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
   </header>
 
   <main class="layout">
     <aside class="sidebar">
-      <h3>本期导航</h3>
-      <a class="toc-link" href="#sec-bt"><span>🔬 硬核真突破</span><span class="toc-count">3</span></a>
-      <a class="toc-link" href="#sec-ai"><span>🤖 AI 圈时事</span><span class="toc-count">4</span></a>
-      <a class="toc-link" href="#sec-world"><span>🌍 国际与思潮</span><span class="toc-count">4</span></a>
-      <a class="toc-link" href="#sec-wild"><span>✨ 他山之石</span><span class="toc-count">2</span></a>
-      <a class="toc-link" href="#sec-ask"><span>✍️ 30秒发问 & 随手记</span><span class="toc-count">1</span></a>
+      <h3><span class="lang-en">Sections</span><span class="lang-zh">本期导航</span></h3>
+      <a class="toc-link" href="#sec-bt"><span><span class="lang-en">Research Advances</span><span class="lang-zh">科学进展</span></span><span class="toc-count">3</span></a>
+      <a class="toc-link" href="#sec-ai"><span><span class="lang-en">AI &amp; Engineering</span><span class="lang-zh">AI 工程脉搏</span></span><span class="toc-count">4</span></a>
+      <a class="toc-link" href="#sec-world"><span><span class="lang-en">Global Policy &amp; Context</span><span class="lang-zh">国际与政策动态</span></span><span class="toc-count">4</span></a>
+      <a class="toc-link" href="#sec-wild"><span><span class="lang-en">Cross-Domain Mechanisms</span><span class="lang-zh">跨学科机制</span></span><span class="toc-count">2</span></a>
+      <a class="toc-link" href="#sec-ask"><span><span class="lang-en">Open Question</span><span class="lang-zh">延伸思考问题</span></span><span class="toc-count">1</span></a>
       <div class="side-box">
-        <div><strong>阅读约定</strong></div>
-        <p style="margin:6px 0 0;">前沿突破附技术边界审视，国际报道区分「报道实录」与「利益推演」。</p>
+        <div><strong><span class="lang-en">Editorial Standard</span><span class="lang-zh">阅读约定</span></strong></div>
+        <p style="margin:6px 0 0;"><span class="lang-en">Every advance notes explicit technical boundaries; policy items separate reported statements from structural analysis.</span><span class="lang-zh">每项进展附技术边界说明；国际报道区分「报道实录」与「利益推演」。</span></p>
       </div>
     </aside>
 
     <div>
       <div id="sec-bt" class="section-head">
-        <h2>一、前沿突破（附技术边界审视）</h2>
-        <span class="section-sub">宁缺毋滥 · 拒绝公关套话与车轱辘指标</span>
+        <h2><span class="lang-en">1. Research Advances &amp; Limitations</span><span class="lang-zh">一、前沿科学进展（附技术边界说明）</span></h2>
+        <span class="section-sub"><span class="lang-en">Primary literature only · Explicit scope</span><span class="lang-zh">一手信源 · 明确实验边界</span></span>
       </div>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge verdict">硬核工程实证</span>
-          <span class="badge">量子芯片 / 商用 CMOS</span>
+          <span class="badge verdict"><span class="lang-en">Solid Engineering Evidence</span><span class="lang-zh">硬核工程实证</span></span>
+          <span class="badge"><span class="lang-en">Quantum Chips / Commercial CMOS</span><span class="lang-zh">量子芯片 / 商用 CMOS</span></span>
           <span class="badge">Nature Electronics</span>
         </div>
-        <h3>意法半导体与法国联盟用商用 28nm 产线，把硅自旋量子比特和控制电路做进同一裸片</h3>
+        <h3 class="lang-en">STMicroelectronics and French consortium integrate silicon spin qubits and control circuits on commercial 28nm die</h3>
+        <h3 class="lang-zh">意法半导体与法国联盟用商用 28nm 产线，把硅自旋量子比特和控制电路做进同一裸片</h3>
         <div class="orig-title">
-          Silicon spin qubits integrate with classical control electronics
-          <a href="https://www.nature.com/articles/s41928-026-01759-1" target="_blank" rel="noopener">查看原始出处 ↗</a>
+          <span class="lang-zh">Silicon spin qubits integrate with classical control electronics</span>
+          <a href="https://www.nature.com/articles/s41928-026-01759-1" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看原始出处 ↗</span></a>
           
         </div>
-        <p><strong>到底发生了什么：</strong>意法半导体、Quobly 与 CEA-Leti 团队在 2026 年 IEEE IEDM 展示了一项落地工艺：直接微调商用 28nm FD-SOI 逻辑产线，把单电子硅自旋量子比特与晶体管、无源器件、片上射频天线和读出电路同片集成。团队用标准外延机台长出同位素硅-28，在离子注入与硅化工序遮蔽量子区防缺陷，并借 FD-SOI 埋氧背栅微调低温电子位置。</p>
+        <p class="lang-en"><strong>Summary: </strong>At IEEE IEDM 2026, STMicroelectronics, Quobly, and CEA-Leti demonstrated a manufacturable process that adapts a commercial 28nm FD-SOI logic line to co-integrate single-electron silicon spin qubits with transistors, passives, on-chip RF antennas, and readout circuits on the same die. The team grew isotopic silicon-28 using standard epitaxy tools, masked the quantum region during ion implantation and silicidation to prevent defects, and used the FD-SOI buried-oxide back-gate to fine-tune cryogenic electron placement.</p>
+        <p class="lang-zh"><strong>核心进展：</strong>意法半导体、Quobly 与 CEA-Leti 团队在 2026 年 IEEE IEDM 展示了一项落地工艺：直接微调商用 28nm FD-SOI 逻辑产线，把单电子硅自旋量子比特与晶体管、无源器件、片上射频天线和读出电路同片集成。团队用标准外延机台长出同位素硅-28，在离子注入与硅化工序遮蔽量子区防缺陷，并借 FD-SOI 埋氧背栅微调低温电子位置。</p>
         
-        <p><strong>硬核证据/指标：</strong>量子比特栅极节距压至 80 nm（常规逻辑为 126 nm）；三栅氧方案兼容量子点、数字逻辑、模拟电路与静电保护，专用交换栅接触模块使相邻量子点耦合跨数个数量级可调。</p>
+        <p class="lang-en"><strong>Evidence / Metrics: </strong>Qubit gate pitch is scaled down to 80 nm (versus 126 nm for standard logic). A triple-gate-oxide scheme accommodates quantum dots, digital logic, analog circuits, and ESD protection, while a dedicated exchange-gate contact module tunes inter-dot coupling across several orders of magnitude.</p>
+        <p class="lang-zh"><strong>关键证据/指标：</strong>量子比特栅极节距压至 80 nm（常规逻辑为 126 nm）；三栅氧方案兼容量子点、数字逻辑、模拟电路与静电保护，专用交换栅接触模块使相邻量子点耦合跨数个数量级可调。</p>
         
         <div class="cold-water-box">
-          <strong>技术边界审视：</strong>代工厂极少备料同位素纯化硅-28，量子区遮蔽也并非零改动标准流片；更关键的是，此次只展示了单裸片共存与低温调控架构，未披露同片经典电路发热和串扰会把量子比特相干时间拉低多少。
+          <div class="lang-en"><strong>Technical Limitations: </strong>Foundries rarely stock isotopically purified silicon-28, and masking the quantum zone still diverges from a zero-change standard tapeout. More critically, the demonstration only shows single-die coexistence and cryogenic control architecture, without disclosing how much self-heating and crosstalk from co-located classical circuits degrade qubit coherence times.</div>
+          <div class="lang-zh"><strong>技术边界说明：</strong>代工厂极少备料同位素纯化硅-28，量子区遮蔽也并非零改动标准流片；更关键的是，此次只展示了单裸片共存与低温调控架构，未披露同片经典电路发热和串扰会把量子比特相干时间拉低多少。</div>
         </div>
-        <p style="margin-bottom:0;"><strong>机制启发：</strong>量子机扩到百万比特时，最先撑爆机房的往往是密密麻麻的低温互连线，借成熟 28nm 消费电子产线同片“拼车”，是少数算得清布线和面积账的路线。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Significance: </strong>As quantum machines scale toward millions of qubits, dense cryogenic interconnects are typically the first bottleneck to overwhelm a cryostat. Sharing a mature 28nm consumer-electronics line on one die is one of the few paths where the wiring and area budgets actually add up.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>机制启发：</strong>量子机扩到百万比特时，最先撑爆机房的往往是密密麻麻的低温互连线，借成熟 28nm 消费电子产线同片“拼车”，是少数算得清布线和面积账的路线。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge verdict">硬核工程实证</span>
-          <span class="badge">结构材料 / 金属增材制造</span>
+          <span class="badge verdict"><span class="lang-en">Solid Engineering Evidence</span><span class="lang-zh">硬核工程实证</span></span>
+          <span class="badge"><span class="lang-en">Structural Materials / Metal Additive Manufacturing</span><span class="lang-zh">结构材料 / 金属增材制造</span></span>
           <span class="badge">Nature Materials</span>
         </div>
-        <h3>3D 打印变废为宝：八元合金直接打印出网状析出骨架，从液氮到 600 °C 强度破 1 GPa</h3>
+        <h3 class="lang-en">Turning segregation into structure: 3D-printed eight-element alloy forms precipitate network exceeding 1 GPa from 77 K to 600 °C</h3>
+        <h3 class="lang-zh">3D 打印变废为宝：八元合金直接打印出网状析出骨架，从液氮到 600 °C 强度破 1 GPa</h3>
         <div class="orig-title">
-          Printing a network of resilience across temperatures
-          <a href="https://www.nature.com/articles/s41563-026-02837-7" target="_blank" rel="noopener">查看原始出处 ↗</a>
+          <span class="lang-zh">Printing a network of resilience across temperatures</span>
+          <a href="https://www.nature.com/articles/s41563-026-02837-7" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看原始出处 ↗</span></a>
           
         </div>
-        <p><strong>到底发生了什么：</strong>金属 3D 打印的急热急冷常引发成分偏析，过去总要靠打印后长时间热处理补救。Hyojin Park 团队反过来利用这一特性，设计了 Ni-Co-Cr-Fe-Al-Ti-V-Ta 多主元合金，在激光粉末床熔融快冷瞬间直接于面心立方基体里长出连通的体心立方与有序 L2₁ 蜂窝析出网。相界面既挡位错保强度又协同变形保韧性，省去了打印后时效处理。</p>
+        <p class="lang-en"><strong>Summary: </strong>Rapid heating and cooling in metal 3D printing usually causes elemental segregation that requires lengthy post-print heat treatments to fix. Hyojin Park's team turned that behavior into an advantage with a Ni-Co-Cr-Fe-Al-Ti-V-Ta multi-principal-element alloy: during laser powder bed fusion, rapid solidification directly grows an interconnected BCC and ordered L2₁ cellular precipitate network inside an FCC matrix. The phase interfaces simultaneously block dislocations for strength and co-deform for ductility, eliminating post-print aging.</p>
+        <p class="lang-zh"><strong>核心进展：</strong>金属 3D 打印的急热急冷常引发成分偏析，过去总要靠打印后长时间热处理补救。Hyojin Park 团队反过来利用这一特性，设计了 Ni-Co-Cr-Fe-Al-Ti-V-Ta 多主元合金，在激光粉末床熔融快冷瞬间直接于面心立方基体里长出连通的体心立方与有序 L2₁ 蜂窝析出网。相界面既挡位错保强度又协同变形保韧性，省去了打印后时效处理。</p>
         
-        <p><strong>硬核证据/指标：</strong>室温（298 K）屈服强度约 1.05 GPa、均匀延伸率近 20%；液氮温区（77 K）升至约 1.30 GPa 与 26%；873 K（600 °C）高温仍维持超 1 GPa 与约 19% 延伸率，析出网占比约 17%。</p>
+        <p class="lang-en"><strong>Evidence / Metrics: </strong>At room temperature (298 K), yield strength is roughly 1.05 GPa with nearly 20% uniform elongation. At liquid-nitrogen temperature (77 K), these rise to about 1.30 GPa and 26%. At 873 K (600 °C), it retains over 1 GPa yield strength and ~19% elongation, with a precipitate network fraction of ~17%.</p>
+        <p class="lang-zh"><strong>关键证据/指标：</strong>室温（298 K）屈服强度约 1.05 GPa、均匀延伸率近 20%；液氮温区（77 K）升至约 1.30 GPa 与 26%；873 K（600 °C）高温仍维持超 1 GPa 与约 19% 延伸率，析出网占比约 17%。</p>
         
         <div class="cold-water-box">
-          <strong>技术边界审视：</strong>配方塞入 8 种主元，钴、钽、钒大幅推高原料和雾化制粉成本，批次成分波动风险也成倍增加；且现有数据只有短时拉伸，高温结构件真正要命的 600 °C 长期蠕变、热疲劳与氧化数据仍是空白。
+          <div class="lang-en"><strong>Technical Limitations: </strong>Packing eight principal elements—including cobalt, tantalum, and vanadium—sharply drives up raw-material and gas-atomization powder costs while multiplying batch-to-batch composition drift risk. Current data covers only short-term tensile tests; long-term 600 °C creep, thermal fatigue, and oxidation behavior remain unmeasured.</div>
+          <div class="lang-zh"><strong>技术边界说明：</strong>配方塞入 8 种主元，钴、钽、钒大幅推高原料和雾化制粉成本，批次成分波动风险也成倍增加；且现有数据只有短时拉伸，高温结构件真正要命的 600 °C 长期蠕变、热疲劳与氧化数据仍是空白。</div>
         </div>
-        <p style="margin-bottom:0;"><strong>机制启发：</strong>把传统制造眼里的“快冷偏析缺陷”顺势改造成自组装强化骨架，免热处理还打通了极寒到高温的强韧兼得，工程思路非常利落。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Significance: </strong>Repurposing a classic manufacturing defect (rapid-cooling segregation) into a self-assembled reinforcing scaffold achieves heat-treatment-free strength and ductility across cryogenic to elevated temperatures.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>机制启发：</strong>把传统制造眼里的“快冷偏析缺陷”顺势改造成自组装强化骨架，免热处理还打通了极寒到高温的强韧兼得，工程思路非常利落。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge verdict">关键阶段进展</span>
-          <span class="badge">生物材料 / 耐药菌脓毒症</span>
+          <span class="badge verdict"><span class="lang-en">Key Milestone</span><span class="lang-zh">关键阶段进展</span></span>
+          <span class="badge"><span class="lang-en">Biomaterials / Drug-Resistant Sepsis</span><span class="lang-zh">生物材料 / 耐药菌脓毒症</span></span>
           <span class="badge">Nature Materials</span>
         </div>
-        <h3>遇菌变身、借敌筑墙：新型脂肽把胞外 DNA 拗成左旋 Z 型支架，清耐药菌顺带练免疫</h3>
+        <h3 class="lang-en">Bacteria-triggered lipopeptide twists extracellular DNA into left-handed Z-DNA scaffolds to clear MDR pathogens and train innate immunity</h3>
+        <h3 class="lang-zh">遇菌变身、借敌筑墙：新型脂肽把胞外 DNA 拗成左旋 Z 型支架，清耐药菌顺带练免疫</h3>
         <div class="orig-title">
-          Bacteria trigger lipopeptide assembly for immune memory
-          <a href="https://www.nature.com/articles/s41563-026-02831-z" target="_blank" rel="noopener">查看原始出处 ↗</a>
+          <span class="lang-zh">Bacteria trigger lipopeptide assembly for immune memory</span>
+          <a href="https://www.nature.com/articles/s41563-026-02831-z" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看原始出处 ↗</span></a>
           
         </div>
-        <p><strong>到底发生了什么：</strong>脓毒症常“前脚杀完菌、后脚免疫失调复发”。邵丹、王浩、Kam Leong 与李莉莉团队合成了双组分脂肽 Lipo-CSN：平时是 40 纳米阳离子胶束，碰到革兰氏阴性菌外膜脂多糖（LPS）立刻变形成 β 折叠纤维撕裂菌膜，而不伤缺 LPS 的宿主细胞。纤维随后锚定免疫细胞抛出的胞外 DNA 陷阱（NETs），把右旋 B-DNA 拗成耐核酸酶降解的左旋 Z-DNA 复合支架，借锁住的残余 LPS 持续微剂量刺激，在小鼠肺泡巨噬细胞中练出抗二次感染的先天免疫记忆。</p>
+        <p class="lang-en"><strong>Summary: </strong>Sepsis often follows a pattern of initial pathogen clearance followed by immune dysregulation and relapse. Teams led by Dan Shao, Hao Wang, Kam Leong, and Lili Li synthesized a two-component lipopeptide, Lipo-CSN: normally 40 nm cationic micelles, they transform into β-sheet fibers upon encountering Gram-negative outer-membrane lipopolysaccharide (LPS), rupturing bacterial membranes while sparing LPS-free host cells. The fibers then anchor neutrophil extracellular DNA traps (NETs), twisting right-handed B-DNA into nuclease-resistant left-handed Z-DNA composite scaffolds that release trapped LPS traces at low doses to train anti-reinfection innate immune memory in mouse alveolar macrophages.</p>
+        <p class="lang-zh"><strong>核心进展：</strong>脓毒症常“前脚杀完菌、后脚免疫失调复发”。邵丹、王浩、Kam Leong 与李莉莉团队合成了双组分脂肽 Lipo-CSN：平时是 40 纳米阳离子胶束，碰到革兰氏阴性菌外膜脂多糖（LPS）立刻变形成 β 折叠纤维撕裂菌膜，而不伤缺 LPS 的宿主细胞。纤维随后锚定免疫细胞抛出的胞外 DNA 陷阱（NETs），把右旋 B-DNA 拗成耐核酸酶降解的左旋 Z-DNA 复合支架，借锁住的残余 LPS 持续微剂量刺激，在小鼠肺泡巨噬细胞中练出抗二次感染的先天免疫记忆。</p>
         
-        <p><strong>硬核证据/指标：</strong>对耐多药肺炎克雷伯菌 10 分钟杀灭约 95%、20 分钟达 99.5%；亚抑菌浓度连传 60 天后最小抑菌浓度几乎不变，对照抗生素奈替米星则暴涨 4,096 倍。</p>
+        <p class="lang-en"><strong>Evidence / Metrics: </strong>Against multidrug-resistant Klebsiella pneumoniae, it kills ~95% in 10 minutes and 99.5% in 20 minutes. After 60 days of serial passage at sub-inhibitory concentrations, the minimum inhibitory concentration remained virtually unchanged, whereas the control antibiotic netilmicin surged 4,096-fold.</p>
+        <p class="lang-zh"><strong>关键证据/指标：</strong>对耐多药肺炎克雷伯菌 10 分钟杀灭约 95%、20 分钟达 99.5%；亚抑菌浓度连传 60 天后最小抑菌浓度几乎不变，对照抗生素奈替米星则暴涨 4,096 倍。</p>
         
         <div class="cold-water-box">
-          <strong>技术边界审视：</strong>第一级开关高度依赖革兰氏阴性菌特有的 LPS，遇上耐甲氧西林金黄色葡萄球菌等革兰氏阳性耐药菌会直接失灵；而且刻意把易伤组织的 NETs 锁成持久 Z-DNA 缓释库，在异质性极强的人体脓毒症中如何防自身免疫或炎症失控，小鼠实验无法担保。
+          <div class="lang-en"><strong>Technical Limitations: </strong>The primary trigger relies strictly on Gram-negative LPS, making it ineffective against Gram-positive resistant pathogens such as MRSA. Moreover, locking tissue-damaging NETs into persistent Z-DNA depots carries autoimmunity and runaway inflammation risks in highly heterogeneous human sepsis that mouse models cannot rule out.</div>
+          <div class="lang-zh"><strong>技术边界说明：</strong>第一级开关高度依赖革兰氏阴性菌特有的 LPS，遇上耐甲氧西林金黄色葡萄球菌等革兰氏阳性耐药菌会直接失灵；而且刻意把易伤组织的 NETs 锁成持久 Z-DNA 缓释库，在异质性极强的人体脓毒症中如何防自身免疫或炎症失控，小鼠实验无法担保。</div>
         </div>
-        <p style="margin-bottom:0;"><strong>机制启发：</strong>同一套双分子体系串联“按需激活杀菌”和“废物利用练免疫”，让第一步的残骸直接驱动第二步，比硬拼两种药巧妙得多。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Significance: </strong>A single two-component system chains on-demand bactericidal action with immune training by letting the debris of step one directly drive step two, a much cleaner coupling than combining two separate drugs.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>机制启发：</strong>同一套双分子体系串联“按需激活杀菌”和“废物利用练免疫”，让第一步的残骸直接驱动第二步，比硬拼两种药巧妙得多。</p>
       </article>
       
 
       <div id="sec-ai" class="section-head">
-        <h2>🤖 二、AI 圈时事与工程脉搏</h2>
-        <span class="section-sub">看一线实测、算力基建与真实生态变局</span>
+        <h2><span class="lang-en">2. AI Systems &amp; Engineering</span><span class="lang-zh">二、AI 工程与基础设施动态</span></h2>
+        <span class="section-sub"><span class="lang-en">Benchmarks, compute &amp; open-source ecosystems</span><span class="lang-zh">关注实测、算力基建与开源生态</span></span>
       </div>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge hype-mixed">半真半炒</span>
-          <span class="badge">国产算力 / 超节点架构</span>
-          <span class="badge">量子位（国内算力与开源观察）</span>
+          <span class="badge hype-mixed"><span class="lang-en">Mixed Signal</span><span class="lang-zh">半真半炒</span></span>
+          <span class="badge"><span class="lang-en">Domestic Compute / Supernode Architecture</span><span class="lang-zh">国产算力 / 超节点架构</span></span>
+          <span class="badge">QbitAI</span>
         </div>
-        <h3>中科曙光发单柜 192 卡全互连超节点 scaleX192，亮机柜账本却未提芯片与实测跑分</h3>
+        <h3 class="lang-en">Sugon unveils 192-card single-rack supernode scaleX192, highlighting rack specs without naming chips or benchmarks</h3>
+        <h3 class="lang-zh">中科曙光发单柜 192 卡全互连超节点 scaleX192，亮机柜账本却未提芯片与实测跑分</h3>
         <div class="orig-title">
-          国产超节点，“旗舰”来了！
-          <a href="https://www.qbitai.com/2026/12/517388.html" target="_blank" rel="noopener">原文链接 ↗</a>
+          <span class="lang-zh">国产超节点，“旗舰”来了！</span>
+          <a href="https://www.qbitai.com/2026/12/517388.html" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文链接 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>12 月 15 日光合组织 HAIC 2026 大会上，中科曙光发布液冷超节点 scaleX192（单柜 192 卡一级全互连、55.3 TB 统一显存）和 scaleX96（96 卡、27.65 TB 显存、690 TB/s 聚合带宽），主攻 MoE 专家并行通信和推理 P/D 分离；同步推出支持风冷机房 12 台 8 卡机拼 96 卡互连的 scaleX8，及号称 79 天建万卡机房的 scalePod。但通稿全程未披露具体加速卡型号、制程、整柜功耗和端到端实测吞吐。</p>
-        <p style="margin-bottom:0;"><strong>实际影响：</strong>国产算力竞争正从堆单卡峰值转向扩大单柜高速互连域与缩短交付周期，但客户掏钱前看的仍是实测有效 Token 产出和软件生态。</p>
+        <p class="lang-en"><strong>Key Facts: </strong>At the Haiguang HAIC 2026 conference on December 15, Sugon introduced the liquid-cooled scaleX192 supernode (192 cards in a single rack with single-tier full interconnect and 55.3 TB unified memory) alongside scaleX96 (96 cards, 27.65 TB memory, 690 TB/s aggregate bandwidth), targeting MoE expert-parallel communication and prefill/decode disaggregation. It also unveiled air-cooled scaleX8 (linking 12 eight-card servers into a 96-card fabric) and scalePod (claiming a 10,000-card cluster built in 79 days). However, the announcement omitted exact accelerator models, process nodes, per-rack power draw, and end-to-end throughput benchmarks.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>12 月 15 日光合组织 HAIC 2026 大会上，中科曙光发布液冷超节点 scaleX192（单柜 192 卡一级全互连、55.3 TB 统一显存）和 scaleX96（96 卡、27.65 TB 显存、690 TB/s 聚合带宽），主攻 MoE 专家并行通信和推理 P/D 分离；同步推出支持风冷机房 12 台 8 卡机拼 96 卡互连的 scaleX8，及号称 79 天建万卡机房的 scalePod。但通稿全程未披露具体加速卡型号、制程、整柜功耗和端到端实测吞吐。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Impact: </strong>Domestic compute competition is shifting from single-card peak FLOPS toward wider single-rack high-speed interconnect domains and shorter deployment timelines, though buyers still evaluate effective token throughput and software ecosystem maturity.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>国产算力竞争正从堆单卡峰值转向扩大单柜高速互连域与缩短交付周期，但客户掏钱前看的仍是实测有效 Token 产出和软件生态。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge hype-watch">行业变局</span>
-          <span class="badge">AI 治理 / 安全审计</span>
+          <span class="badge hype-watch"><span class="lang-en">Industry Shift</span><span class="lang-zh">行业变局</span></span>
+          <span class="badge"><span class="lang-en">AI Governance / Safety Auditing</span><span class="lang-zh">AI 治理 / 安全审计</span></span>
           <span class="badge">Anthropic News</span>
         </div>
-        <h3>Anthropic 提七项立法原则：呼吁把独立评估员“钉”进前沿 AI 公司内部</h3>
+        <h3 class="lang-en">Anthropic proposes seven legislative principles to embed independent evaluators inside frontier AI labs</h3>
+        <h3 class="lang-zh">Anthropic 提七项立法原则：呼吁把独立评估员“钉”进前沿 AI 公司内部</h3>
         <div class="orig-title">
-          Policy principles for embedding independent evaluators in frontier AI companies
-          <a href="https://www.anthropic.com/news/policy-principles-embedded-evaluators" target="_blank" rel="noopener">原文链接 ↗</a>
+          <span class="lang-zh">Policy principles for embedding independent evaluators in frontier AI companies</span>
+          <a href="https://www.anthropic.com/news/policy-principles-embedded-evaluators" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文链接 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>Anthropic 发布驻场独立评估（IVO）七项立法原则，促请各国 2027 年立法落地：按营收或研发投入划线，对训练量超 10²⁵ FLOPs 的前沿模型强制开放近内部安全团队级权限，盯防失控、自动化 AI 研发（含递归自我改进）、生物武器、网络攻击与权重防盗五项高危风险，并授权政府在出现铁证时介入。Anthropic 称已引入 METR 团队驻场，但承认合格机构奇缺且商业机密保护尚无定解。</p>
-        <p style="margin-bottom:0;"><strong>实际影响：</strong>头部实验室主动推“外人进机房查权重与训练日志”入法，若落地将抬高巨头合规成本，中小开源团队则暂居算力门槛之外。</p>
+        <p class="lang-en"><strong>Key Facts: </strong>Anthropic released seven legislative principles for Independent Verification Organizations (IVOs), urging governments to enact laws by 2027. Triggered by revenue or R&D spending thresholds, labs training frontier models above 10²⁵ FLOPs would grant near-internal safety-team access to audit five severe risks: loss of control, automated AI R&D (including recursive self-improvement), biological weapons, cyberattacks, and weight theft, with government intervention authority upon clear evidence. Anthropic noted it already hosts METR on-site, while acknowledging a severe shortage of qualified auditors and unresolved trade-secret protections.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>Anthropic 发布驻场独立评估（IVO）七项立法原则，促请各国 2027 年立法落地：按营收或研发投入划线，对训练量超 10²⁵ FLOPs 的前沿模型强制开放近内部安全团队级权限，盯防失控、自动化 AI 研发（含递归自我改进）、生物武器、网络攻击与权重防盗五项高危风险，并授权政府在出现铁证时介入。Anthropic 称已引入 METR 团队驻场，但承认合格机构奇缺且商业机密保护尚无定解。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Impact: </strong>A leading lab actively pushing mandatory third-party access to weights and training logs raises compliance costs for frontier incumbents while leaving smaller open-source teams outside the compute threshold for now.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>头部实验室主动推“外人进机房查权重与训练日志”入法，若落地将抬高巨头合规成本，中小开源团队则暂居算力门槛之外。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge hype-watch">行业变局</span>
-          <span class="badge">AI 安全 / 攻防实战</span>
+          <span class="badge hype-watch"><span class="lang-en">Industry Shift</span><span class="lang-zh">行业变局</span></span>
+          <span class="badge"><span class="lang-en">AI Security / Incident Response</span><span class="lang-zh">AI 安全 / 攻防实战</span></span>
           <span class="badge">TechCrunch AI</span>
         </div>
-        <h3>捂盘近月后，美国保险巨头 Allstate 在 SEC 承认感恩节大宕机源于 AI 网攻</h3>
+        <h3 class="lang-en">After nearly a month, US insurer Allstate tells SEC its Thanksgiving outage stemmed from AI-driven cyberattacks</h3>
+        <h3 class="lang-zh">捂盘近月后，美国保险巨头 Allstate 在 SEC 承认感恩节大宕机源于 AI 网攻</h3>
         <div class="orig-title">
-          Allstate finally admits massive tech outage was caused by AI-driven cyberattacks
-          <a href="https://techcrunch.com/2026/12/15/allstate-finally-admits-massive-tech-outage-was-caused-by-ai-driven-cyberattacks/" target="_blank" rel="noopener">原文链接 ↗</a>
+          <span class="lang-zh">Allstate finally admits massive tech outage was caused by AI-driven cyberattacks</span>
+          <a href="https://techcrunch.com/2026/12/15/allstate-finally-admits-massive-tech-outage-was-caused-by-ai-driven-cyberattacks/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文链接 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>此前对员工坚称系统下线“有必要”的 Allstate，周二终于在 SEC 文件承认，11 月 18 日起监测到异常，导致感恩节大宕机的正是“AI 驱动的网络攻击”。尽管内部会议已按人均约 2,000 美元（500 至 15,000 美元）给受损代理商发补贴，公司仍坚称事件“无重大财务影响”，以此避开四日强制披露红线。同期 Athene、MetLife 和 Principal Financial 三家保险巨头亦接连遭网攻或泄密。</p>
-        <p style="margin-bottom:0;"><strong>实际影响：</strong>AI 自动化渗透已密集撕开传统金融保险防线，而企业借“无重大财务影响”拖延披露的老套路正撞上监管枪口。</p>
+        <p class="lang-en"><strong>Key Facts: </strong>Having previously described the system shutdown to employees as merely 'necessary,' Allstate disclosed in an SEC filing on Tuesday that anomalies began on November 18 and that the massive Thanksgiving outage resulted from 'AI-driven cyberattacks.' Although internal meetings already allocated roughly $2,000 per agent on average ($500 to $15,000) to compensate affected agents, the company still classified the event as having 'no material financial impact,' sidestepping the four-day mandatory disclosure clock. Three peer insurers—Athene, MetLife, and Principal Financial—also suffered recent cyberattacks or breaches.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>此前对员工坚称系统下线“有必要”的 Allstate，周二终于在 SEC 文件承认，11 月 18 日起监测到异常，导致感恩节大宕机的正是“AI 驱动的网络攻击”。尽管内部会议已按人均约 2,000 美元（500 至 15,000 美元）给受损代理商发补贴，公司仍坚称事件“无重大财务影响”，以此避开四日强制披露红线。同期 Athene、MetLife 和 Principal Financial 三家保险巨头亦接连遭网攻或泄密。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Impact: </strong>Automated AI-assisted intrusions are hitting legacy financial and insurance defenses at scale, while relying on 'immaterial impact' phrasing to delay disclosure is drawing sharper regulatory scrutiny.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>AI 自动化渗透已密集撕开传统金融保险防线，而企业借“无重大财务影响”拖延披露的老套路正撞上监管枪口。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge hype-mixed">半真半炒</span>
-          <span class="badge">开源智驾 / 端到端模型</span>
+          <span class="badge hype-mixed"><span class="lang-en">Mixed Signal</span><span class="lang-zh">半真半炒</span></span>
+          <span class="badge"><span class="lang-en">Open-Source ADAS / End-to-End Models</span><span class="lang-zh">开源智驾 / 端到端模型</span></span>
           <span class="badge">Hacker News Frontpage</span>
         </div>
-        <h3>OpenPilot 1.0 宣称纯端到端模型接管油门刹车，HN 315 评追问事故案底和消失的发行包</h3>
+        <h3 class="lang-en">OpenPilot 1.0 shifts to end-to-end longitudinal and lateral control; 315 HN comments question crash records and missing release artifacts</h3>
+        <h3 class="lang-zh">OpenPilot 1.0 宣称纯端到端模型接管油门刹车，HN 315 评追问事故案底和消失的发行包</h3>
         <div class="orig-title">
-          OpenPilot 1.0
-          <a href="https://blog.comma.ai/openpilot1.0/" target="_blank" rel="noopener">原文链接 ↗</a>
+          <span class="lang-zh">OpenPilot 1.0</span>
+          <a href="https://blog.comma.ai/openpilot1.0/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文链接 ↗</span></a>
           
-          <a class="hn-link" href="https://news.ycombinator.com/item?id=50909348" target="_blank" rel="noopener">💬 HN 同行讨论 (315评) ↗</a>
+          <a class="hn-link" href="https://news.ycombinator.com/item?id=50909348" target="_blank" rel="noopener">HN (315) ↗</a>
           
         </div>
-        <p><strong>核心事实：</strong>Comma.ai 发布十年版 OpenPilot 1.0，称靠 1,000 万分钟人类驾驶视频训出纯端到端模型，无硬编码规则即可同时控转向与加减速，新增全天候防瞌睡提醒，适配 335 款车并在英伟达基准上击败 Alpamayo 和 Qwen-Drive。HN 评论两极分化：高速拥堵通勤用户盛赞远胜原厂车道保持；质疑者则甩出 NHTSA 调查文件（PE26007）指其至少牵涉 2 起事故 3 死，质疑千万分钟样本兜不住长尾、黑盒难过 ASIL-B 认证，更吐槽 GitHub 连 1.0 发行包和变更日志都没传。</p>
-        <p style="margin-bottom:0;"><strong>实际影响：</strong>后装开源智驾把端到端纵横向控制塞进 5 分钟插装盒子，却绕不开“黑盒难做车规验证”和“车厂锁死转向扭矩接口”两堵硬墙。</p>
+        <p class="lang-en"><strong>Key Facts: </strong>Comma.ai released its ten-year milestone OpenPilot 1.0, stating that a pure end-to-end model trained on 10 million minutes of human driving video handles both steering and acceleration without hardcoded rules, adds all-weather drowsiness alerts, supports 335 car models, and beats Alpamayo and Qwen-Drive on an Nvidia benchmark. Hacker News discussion split sharply: highway commuters praised it as far smoother than factory lane-keeping, while critics cited an NHTSA probe (PE26007) linking prior incidents to at least two crashes and three fatalities, questioned whether 10M minutes covers long-tail hazards or black-box ASIL-B certification, and pointed out that GitHub lacked both a 1.0 release artifact and changelog.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>Comma.ai 发布十年版 OpenPilot 1.0，称靠 1,000 万分钟人类驾驶视频训出纯端到端模型，无硬编码规则即可同时控转向与加减速，新增全天候防瞌睡提醒，适配 335 款车并在英伟达基准上击败 Alpamayo 和 Qwen-Drive。HN 评论两极分化：高速拥堵通勤用户盛赞远胜原厂车道保持；质疑者则甩出 NHTSA 调查文件（PE26007）指其至少牵涉 2 起事故 3 死，质疑千万分钟样本兜不住长尾、黑盒难过 ASIL-B 认证，更指出 GitHub 连 1.0 发行包和变更日志都没传。</p>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Impact: </strong>Aftermarket open-source driving software has packed end-to-end control into a five-minute plug-in device, yet it still runs into automotive-grade safety validation and OEM-locked steering torque interfaces.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>后装开源智驾把端到端纵横向控制塞进 5 分钟插装盒子，却绕不开“黑盒难做车规验证”和“车厂锁死转向扭矩接口”两堵硬墙。</p>
       </article>
       
 
       <div id="sec-world" class="section-head">
-        <h2>🌍 三、国际局势 & 社会思潮</h2>
-        <span class="section-sub">区分报道实录与利益推演 · 多极信源</span>
+        <h2><span class="lang-en">3. Global Policy &amp; Industry Context</span><span class="lang-zh">三、国际局势与产业政策</span></h2>
+        <span class="section-sub"><span class="lang-en">Reported facts vs. structural analysis</span><span class="lang-zh">区分报道实录与利益推演</span></span>
       </div>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">关键矿产 / 加拿大与拉美</span>
+          <span class="badge amber"><span class="lang-en">Critical Minerals / Canada & Latin America</span><span class="lang-zh">关键矿产 / 加拿大与拉美</span></span>
           <span class="badge">Nikkei Asia</span>
         </div>
-        <h3>加拿大以国家安全审查否决华联控股 1.75 亿美元收购阿根廷锂矿</h3>
+        <h3 class="lang-en">Canada blocks China Union Holdings' $175M acquisition of Argentine lithium mine on national security grounds</h3>
+        <h3 class="lang-zh">加拿大以国家安全审查否决华联控股 1.75 亿美元收购阿根廷锂矿</h3>
         <div class="orig-title">
-          Canada blocks Chinese deal for Argentina lithium mine after review
-          <a href="https://asia.nikkei.com/business/materials/canada-blocks-chinese-deal-for-argentina-lithium-mine-after-review" target="_blank" rel="noopener">原文报道 ↗</a>
+          <span class="lang-zh">Canada blocks Chinese deal for Argentina lithium mine after review</span>
+          <a href="https://asia.nikkei.com/business/materials/canada-blocks-chinese-deal-for-argentina-lithium-mine-after-review" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文报道 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>深交所上市房企华联控股（China Union Holdings）周三公告，加拿大外国投资审查与经济安全局（FIRES）已否决其以 1.75 亿美元收购加拿大矿企 Lithium Chile 旗下全资子公司 Argentum Lithium 的交易。该子公司持有阿根廷萨尔塔省 Arizaro 盐湖锂矿 80% 权益（预可研储量 412.2 万吨电池级碳酸锂）。双方正协商在 12 月 22 日截止日前解约，华联控股此前亦未获中方 ODI 批文。而加总理卡尼今年初刚访华修好并向中国车企松口。</p>
-        <div><strong>各方表态与利益算盘：</strong></div>
-        <ul class="stakeholder-list">
-          
-          <li>[报道实录] 卖方 Lithium Chile：交易 5 月获股东高票通过，公司曾强调矿体在阿根廷而非加拿大；因 10 月收到萨尔塔省 1,301 万美元欠款违约通知，原指望卖矿救急，如今被迫急找下家。</li>
-          
-          <li>[报道实录] 买方华联控股：称交易流产不影响财务与经营，将继续寻找战略矿产机会，但深市股价盘中一度跌超 5% 至 2.99 元，收跌 1%。</li>
-          
-          <li>[利益推演] 加拿大卡尼政府：愿在整车贸易上对华缓和以拉动经济，但在北美关键矿产红线下绝不放行加拿大上市主体控制的海外锂矿转手，呈现“放汽车、锁上游”。</li>
-          
+        <p class="lang-en"><strong>Facts: </strong>Shenzhen-listed developer China Union Holdings announced Wednesday that Canada's Foreign Investment Review and Economic Security office (FIRES) rejected its $175M acquisition of Argentum Lithium, a wholly owned subsidiary of Canadian miner Lithium Chile. The subsidiary holds an 80% stake in the Arizaro salar lithium project in Salta, Argentina (pre-feasibility resource of 4.122 million tonnes of battery-grade lithium carbonate). Both parties are negotiating termination ahead of the December 22 deadline; China Union Holdings had also not yet obtained Chinese ODI approval. Earlier this year, Canadian PM Mark Carney had visited Beijing to ease auto-trade friction.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>深交所上市房企华联控股（China Union Holdings）周三公告，加拿大外国投资审查与经济安全局（FIRES）已否决其以 1.75 亿美元收购加拿大矿企 Lithium Chile 旗下全资子公司 Argentum Lithium 的交易。该子公司持有阿根廷萨尔塔省 Arizaro 盐湖锂矿 80% 权益（预可研储量 412.2 万吨电池级碳酸锂）。双方正协商在 12 月 22 日截止日前解约，华联控股此前亦未获中方 ODI 批文。而加总理卡尼今年初刚访华修好并向中国车企松口。</p>
+        <div><strong><span class="lang-en">Stakeholder Positions:</span><span class="lang-zh">各方立场与动因：</span></strong></div>
+        <ul class="stakeholder-list lang-en">
+          <li>[Reported] Seller Lithium Chile: Shareholders overwhelmingly approved the deal in May, emphasizing the deposit sits in Argentina rather than Canada. After receiving a $13.01M default notice from Salta province in October, the company needs a replacement buyer urgently.</li><li>[Reported] Buyer China Union Holdings: Stated the collapse will not affect finances or operations and pledged to pursue other strategic mineral assets, though its Shenzhen shares dropped over 5% intraday to 2.99 yuan before closing down 1%.</li><li>[Analysis] Carney government: Willing to ease vehicle trade with China for economic growth, while maintaining a strict North American critical-minerals boundary against transferring foreign lithium assets held via Canadian-listed entities.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>实际冲击：</strong>矿体远在南美“锂三角”也躲不开多伦多上市地的长臂审查；中资跨界买锂矿的标的范围继续收紧，缺钱的加拿大初级矿商变现通道同样受堵。</p>
+        <ul class="stakeholder-list lang-zh">
+          <li>[报道实录] 卖方 Lithium Chile：交易 5 月获股东高票通过，公司曾强调矿体在阿根廷而非加拿大；因 10 月收到萨尔塔省 1,301 万美元欠款违约通知，原指望卖矿救急，如今被迫急找下家。</li><li>[报道实录] 买方华联控股：称交易流产不影响财务与经营，将继续寻找战略矿产机会，但深市股价盘中一度跌超 5% 至 2.99 元，收跌 1%。</li><li>[利益推演] 加拿大卡尼政府：愿在整车贸易上对华缓和以拉动经济，但在北美关键矿产红线下绝不放行加拿大上市主体控制的海外锂矿转手，呈现“放汽车、锁上游”。</li>
+        </ul>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Implications: </strong>Deposits sitting in South America's 'Lithium Triangle' remain exposed to Toronto-listing jurisdictional review. Outbound Chinese acquisitions face a narrower target pool, while cash-strapped Canadian junior miners lose an exit channel.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>矿体远在南美“锂三角”也躲不开多伦多上市地的长臂审查；中资跨界买锂矿的标的范围继续收紧，缺钱的加拿大初级矿商变现通道同样受堵。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">全球金融 / 美日汇率博弈</span>
+          <span class="badge amber"><span class="lang-en">Global Finance / US-Japan FX</span><span class="lang-zh">全球金融 / 美日汇率博弈</span></span>
           <span class="badge">Al Jazeera</span>
         </div>
-        <h3>日元跌破 162 逼近美日联合干预红线，加息预期压不住利差与赤字担忧</h3>
+        <h3 class="lang-en">Yen slides past 162 toward joint US-Japan intervention line as rate hikes fail to offset yield gap and fiscal deficits</h3>
+        <h3 class="lang-zh">日元跌破 162 逼近美日联合干预红线，加息预期压不住利差与赤字担忧</h3>
         <div class="orig-title">
-          Japan’s yen continues slide, nearing low that triggered intervention
-          <a href="https://www.aljazeera.com/economy/2026/12/16/japans-yen-continues-slide-nearing-low-that-triggered-intervention?traffic_source=rss" target="_blank" rel="noopener">原文报道 ↗</a>
+          <span class="lang-zh">Japan’s yen continues slide, nearing low that triggered intervention</span>
+          <a href="https://www.aljazeera.com/economy/2026/12/16/japans-yen-continues-slide-nearing-low-that-triggered-intervention?traffic_source=rss" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文报道 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>周三日元兑美元跌破 162，逼近 7 月触发美日联手斥资超 15 万亿日元（约 960 亿美元）护盘的 163 关口。尽管日本央行周五料将利率由 1.25% 升至 1.5%（年内第三加），但美联储 12 月 9 日刚加息至 4%–4.25% 并释放明年至少再加两次的信号，美日利差仍约 2.75 个百分点；首相高市早苗的大额赤字支出与减税方案也加剧市场抛售。</p>
-        <div><strong>各方表态与利益算盘：</strong></div>
-        <ul class="stakeholder-list">
-          
-          <li>[报道实录] 日本财务省与市场机构：财务大臣片山皋月口头承诺果断应对；牛津经济研究院与道富策略师直言，美元鹰派路径叠加日本财政隐忧已大幅削弱汇市干预效力，周五央行发布会是否暗示明年 1 月再加息才是风向标。</li>
-          
-          <li>[利益推演] 日本民众与美国财政部：弱日元肥了日本出口商，却拉高本土能源和食品进口账单；若东京被迫抛售逾 1 万亿美元美债凑钱救市，将推高美债收益率，加重美国 40 万亿美元国债的付息负担。</li>
-          
+        <p class="lang-en"><strong>Facts: </strong>The yen fell past 162 per dollar on Wednesday, nearing the 163 level that triggered a joint US-Japan intervention exceeding 15 trillion yen (~$96B) in July. Although the Bank of Japan is widely expected on Friday to lift rates from 1.25% to 1.5% (its third hike this year), the Federal Reserve raised rates to 4%-4.25% on December 9 and signaled at least two more hikes next year, keeping the gap near 2.75 percentage points. Prime Minister Sanae Takaichi's large deficit-spending and tax-cut plans have further fueled selling pressure.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>周三日元兑美元跌破 162，逼近 7 月触发美日联手斥资超 15 万亿日元（约 960 亿美元）护盘的 163 关口。尽管日本央行周五料将利率由 1.25% 升至 1.5%（年内第三加），但美联储 12 月 9 日刚加息至 4%–4.25% 并释放明年至少再加两次的信号，美日利差仍约 2.75 个百分点；首相高市早苗的大额赤字支出与减税方案也加剧市场抛售。</p>
+        <div><strong><span class="lang-en">Stakeholder Positions:</span><span class="lang-zh">各方立场与动因：</span></strong></div>
+        <ul class="stakeholder-list lang-en">
+          <li>[Reported] Japan's Finance Ministry and analysts: Finance Minister Satsuki Katayama pledged decisive action; Oxford Economics and State Street strategists noted that a hawkish Fed and fiscal concerns blunt FX intervention efficacy, making Friday's BOJ press conference guidance on a potential January hike the key signal.</li><li>[Analysis] Japanese households and US Treasury: A weak yen lifts exporters but inflates domestic energy and food import bills. If Tokyo liquidates part of its over-$1T US Treasury holdings to defend the currency, higher US yields would increase servicing costs on America's $40T debt.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>实际冲击：</strong>若日本央行周五措辞偏软，163 干预线随时失守；一旦引发美债抛售链式反应，全球长端利率和亚洲新兴市场汇率都将跟着承压。</p>
+        <ul class="stakeholder-list lang-zh">
+          <li>[报道实录] 日本财务省与市场机构：财务大臣片山皋月口头承诺果断应对；牛津经济研究院与道富策略师直言，美元鹰派路径叠加日本财政隐忧已大幅削弱汇市干预效力，周五央行发布会是否暗示明年 1 月再加息才是风向标。</li><li>[利益推演] 日本民众与美国财政部：弱日元肥了日本出口商，却拉高本土能源和食品进口账单；若东京被迫抛售逾 1 万亿美元美债凑钱救市，将推高美债收益率，加重美国 40 万亿美元国债的付息负担。</li>
+        </ul>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Implications: </strong>Soft BOJ guidance on Friday could quickly push the yen through the 163 line; any forced Treasury selling would ripple into global long-end yields and Asian emerging-market currencies.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>若日本央行周五措辞偏软，163 干预线随时失守；一旦引发美债抛售链式反应，全球长端利率和亚洲新兴市场汇率都将跟着承压。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">俄乌战局 / 美方斡旋</span>
+          <span class="badge amber"><span class="lang-en">Russia-Ukraine War / US Mediation</span><span class="lang-zh">俄乌战局 / 美方斡旋</span></span>
           <span class="badge">NPR World</span>
         </div>
-        <h3>俄乌开启近五年最大规模换俘首日各换 500 人，数小时后基辅仍遭空袭</h3>
+        <h3 class="lang-en">Russia and Ukraine open largest prisoner swap in nearly five years with 500 freed per side; Kyiv hit by strikes hours later</h3>
+        <h3 class="lang-zh">俄乌开启近五年最大规模换俘首日各换 500 人，数小时后基辅仍遭空袭</h3>
         <div class="orig-title">
-          Russia and Ukraine say they've exchanged 500 prisoners from each side
-          <a href="https://www.npr.org/2026/12/16/nx-s1-6080847/russia-ukraine-prisoner-swap" target="_blank" rel="noopener">原文报道 ↗</a>
+          <span class="lang-zh">Russia and Ukraine say they've exchanged 500 prisoners from each side</span>
+          <a href="https://www.npr.org/2026/12/16/nx-s1-6080847/russia-ukraine-prisoner-swap" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文报道 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>周二俄乌在白俄罗斯戈梅利边境各交换 500 名战俘，拉开总计 3,404 人（各 1,702 人）大换俘序幕，预计周三结束，创近五年战事之最。协议脱胎于 11 月阿布扎比会谈，由 12 月 11 日美俄元首通话敲定，美特使威特科夫、库什纳与科尔计划周三到场见证。但换俘仅数小时后，俄军空袭基辅致 5 人丧生、一处商务中心受损。</p>
-        <div><strong>各方表态与利益算盘：</strong></div>
-        <ul class="stakeholder-list">
-          
-          <li>[报道实录] 乌总统泽连斯基：公开感谢美方斡旋，称获释人员含重伤员及 2022 年即被俘士兵，同时敦促西方谴责俄方在美使团抵边之际空袭平民目标。</li>
-          
-          <li>[报道实录] 俄国防部与白宫：俄方证实完成 500 对 500 交换并发布归兵视频；白宫派库什纳与威特科夫亲赴白俄，意在展示其人道斡旋成果。</li>
-          
-          <li>[利益推演] 俄乌前线决策层：换俘成了停火谈判僵局下唯一稳赚不赔的政治窗口，既能安抚国内家属又给华盛顿递台阶，但战场上绝不松手。</li>
-          
+        <p class="lang-en"><strong>Facts: </strong>On Tuesday, Russia and Ukraine exchanged 500 prisoners each at the Gomel border in Belarus, launching a planned 3,404-person swap (1,702 per side) set to conclude Wednesday—the largest in nearly five years of conflict. The deal emerged from November Abu Dhabi talks and was finalized during a December 11 US-Russia leaders' call, with US envoys Steve Witkoff, Jared Kushner, and Cole scheduled to attend Wednesday. Hours after the swap, Russian strikes on Kyiv killed five people and damaged a business center.</p>
+        <p class="lang-zh"><strong>核心事实：</strong>周二俄乌在白俄罗斯戈梅利边境各交换 500 名战俘，拉开总计 3,404 人（各 1,702 人）大换俘序幕，预计周三结束，创近五年战事之最。协议脱胎于 11 月阿布扎比会谈，由 12 月 11 日美俄元首通话敲定，美特使威特科夫、库什纳与科尔计划周三到场见证。但换俘仅数小时后，俄军空袭基辅致 5 人丧生、一处商务中心受损。</p>
+        <div><strong><span class="lang-en">Stakeholder Positions:</span><span class="lang-zh">各方立场与动因：</span></strong></div>
+        <ul class="stakeholder-list lang-en">
+          <li>[Reported] Ukrainian President Zelenskyy: Thanked Washington for mediating, noting freed personnel include severely wounded soldiers and captives held since 2022, while urging Western condemnation of strikes on civilian areas during the US delegation's visit.</li><li>[Reported] Russian Defense Ministry and White House: Moscow confirmed the 500-for-500 exchange and released footage of returning troops; the White House dispatched Kushner and Witkoff to Belarus to showcase its humanitarian mediation.</li><li>[Analysis] Frontline decision-makers: Prisoner swaps offer a low-risk political opening amid stalled ceasefire talks, easing domestic pressure and giving Washington a tangible deliverable while military operations continue unabated.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>实际冲击：</strong>换俘说明美俄乌热线上有人接电话，却不代表停火接近；寒冬中乌克兰城市防空与能源设施仍将承受持续消耗。</p>
+        <ul class="stakeholder-list lang-zh">
+          <li>[报道实录] 乌总统泽连斯基：公开感谢美方斡旋，称获释人员含重伤员及 2022 年即被俘士兵，同时敦促西方谴责俄方在美使团抵边之际空袭平民目标。</li><li>[报道实录] 俄国防部与白宫：俄方证实完成 500 对 500 交换并发布归兵视频；白宫派库什纳与威特科夫亲赴白俄，意在展示其人道斡旋成果。</li><li>[利益推演] 俄乌前线决策层：换俘成了停火谈判僵局下唯一稳赚不赔的政治窗口，既能安抚国内家属又给华盛顿递台阶，但战场上绝不松手。</li>
+        </ul>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Implications: </strong>Active US-Russia-Ukraine backchannels enable humanitarian exchanges without signaling an imminent ceasefire. Ukrainian urban air defense and energy infrastructure remain under heavy winter attrition.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>换俘说明美俄乌热线上有人接电话，却不代表停火接近；寒冬中乌克兰城市防空与能源设施仍将承受持续消耗。</p>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">南亚社会 / 部落配额与土地</span>
+          <span class="badge amber"><span class="lang-en">South Asia Society / Quotas & Land Rights</span><span class="lang-zh">南亚社会 / 部落配额与土地</span></span>
           <span class="badge">Al Jazeera</span>
         </div>
-        <h3>追讨 32% 配额与土地权，印度部落抗议者强冲恰蒂斯加尔邦议会两小时</h3>
+        <h3 class="lang-en">Tribal protesters demanding 32% quotas and land rights breach Chhattisgarh state parliament for two hours</h3>
+        <h3 class="lang-zh">追讨 32% 配额与土地权，印度部落抗议者强冲恰蒂斯加尔邦议会两小时</h3>
         <div class="orig-title">
-          Tribal protesters demanding land and jobs storm India state parliament
-          <a href="https://www.aljazeera.com/news/2026/12/16/tribal-protesters-demanding-land-and-jobs-storm-india-state-parliament?traffic_source=rss" target="_blank" rel="noopener">原文报道 ↗</a>
+          <span class="lang-zh">Tribal protesters demanding land and jobs storm India state parliament</span>
+          <a href="https://www.aljazeera.com/news/2026/12/16/tribal-protesters-demanding-land-and-jobs-storm-india-state-parliament?traffic_source=rss" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">原文报道 ↗</span></a>
           
         </div>
-        <p><strong>核心事实：</strong>印度中部恰蒂斯加尔邦新赖布尔市周二爆发冲突，部落联盟 Sarva Adivasi Samaj（SAS）抗议者在议会全会期间强闯并围困邦议会大楼两小时，迫使议员撤离，有人爬上穹顶与议长讲台并与警方推搡。SAS 15 项诉求的核心是立法落实表列部落（ST）32% 的就业入学配额，并严格执行部落自治与林地保护。全印约有 1.04 亿原住民和部落人口，占总人口 8.6%。</p>
-        <div><strong>各方表态与利益算盘：</strong></div>
-        <ul class="stakeholder-list">
-          
-          <li>[报道实录] SAS 主席阿尔温德·内塔姆：对《印度教徒报》谴责暴力“令人遗憾”，但直言部落群体苦追宪法权利 25 年，政府一直置若罔闻。</li>
-          
-          <li>[报道实录] 印人党（BJP）首席部长维什努·德奥与反对派：德奥呼吁“要对话不要暴力”并设调查委员会；邦反对党炮轰当局处置失当，要求其辞职。</li>
-          
-          <li>[利益推演] 地方矿业与基建资本：该邦矿产森林富集，若部落土地保护与自治条款被硬性收紧，当地征地与采矿项目推进势必受阻。</li>
-          
+        <p class="lang-en"><strong>Facts: </strong>Unrest erupted Tuesday in Nava Raipur, central India's Chhattisgarh state, when demonstrators from the tribal coalition Sarva Adivasi Samaj (SAS) breached and besieged the state assembly for two hours during a plenary session, forcing lawmakers to evacuate as protesters climbed onto the dome and speaker's podium. SAS's 15 demands center on legislating a 32% job and education quota for Scheduled Tribes (ST) and strictly enforcing tribal self-governance and forest-land protections. India's indigenous and tribal population numbers roughly 104 million (8.6% of total).</p>
+        <p class="lang-zh"><strong>核心事实：</strong>印度中部恰蒂斯加尔邦新赖布尔市周二爆发冲突，部落联盟 Sarva Adivasi Samaj（SAS）抗议者在议会全会期间强闯并围困邦议会大楼两小时，迫使议员撤离，有人爬上穹顶与议长讲台并与警方推搡。SAS 15 项诉求的核心是立法落实表列部落（ST）32% 的就业入学配额，并严格执行部落自治与林地保护。全印约有 1.04 亿原住民和部落人口，占总人口 8.6%。</p>
+        <div><strong><span class="lang-en">Stakeholder Positions:</span><span class="lang-zh">各方立场与动因：</span></strong></div>
+        <ul class="stakeholder-list lang-en">
+          <li>[Reported] SAS President Arvind Netam: Told The Hindu the violence was 'regrettable,' while arguing tribal communities have sought constitutional rights for 25 years amid government inaction.</li><li>[Reported] BJP Chief Minister Vishnu Deo and opposition: Deo urged 'dialogue over violence' and formed an inquiry committee; the state opposition blamed mishandling and demanded his resignation.</li><li>[Analysis] Mining and infrastructure investors: Chhattisgarh is rich in minerals and forests; stricter enforcement of tribal land protections and local autonomy would slow land acquisition and mining approvals.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>实际冲击：</strong>印度各邦的配额与土地摩擦正从街头游行升级为直接围堵议会，执政党在资源开发和底层选票间的腾挪余地越来越窄。</p>
+        <ul class="stakeholder-list lang-zh">
+          <li>[报道实录] SAS 主席阿尔温德·内塔姆：对《印度教徒报》谴责暴力“令人遗憾”，但直言部落群体苦追宪法权利 25 年，政府一直置若罔闻。</li><li>[报道实录] 印人党（BJP）首席部长维什努·德奥与反对派：德奥呼吁“要对话不要暴力”并设调查委员会；邦反对党炮轰当局处置失当，要求其辞职。</li><li>[利益推演] 地方矿业与基建资本：该邦矿产森林富集，若部落土地保护与自治条款被硬性收紧，当地征地与采矿项目推进势必受阻。</li>
+        </ul>
+        <p class="lang-en" style="margin-bottom:0;"><strong>Implications: </strong>Quota and land disputes in Indian states are escalating from street marches to direct disruption of assemblies, narrowing the ruling party's room to balance resource extraction with rural voter demands.</p>
+        <p class="lang-zh" style="margin-bottom:0;"><strong>实际影响：</strong>印度各邦的配额与土地摩擦正从街头游行升级为直接围堵议会，执政党在资源开发和底层选票间的腾挪余地越来越窄。</p>
       </article>
       
 
       <div id="sec-wild" class="section-head">
-        <h2>✨ 四、好玩 / 跨界他山之石</h2>
-        <span class="section-sub">纯粹欣赏异构领域里的巧妙机制</span>
+        <h2><span class="lang-en">4. Cross-Domain Mechanisms &amp; Case Studies</span><span class="lang-zh">四、跨学科机制与工程案例</span></h2>
+        <span class="section-sub"><span class="lang-en">Transferable principles from adjacent disciplines</span><span class="lang-zh">来自相邻学科的可迁移机制</span></span>
       </div>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">好玩新物</span>
+          <span class="badge amber"><span class="lang-en">Noteworthy Tool</span><span class="lang-zh">好玩新物</span></span>
           <span class="badge">Show HN (>40 pts)</span>
         </div>
-        <h3>Show HN：10 MB 纯 Rust 运行时 AMDA，甩开 ROCm 在 AMD 显卡上直跑原版 CUDA 二进制</h3>
+        <h3 class="lang-en">Show HN: AMDA, a 10 MB pure-Rust runtime that executes native CUDA binaries on AMD GPUs without ROCm</h3>
+        <h3 class="lang-zh">Show HN：10 MB 纯 Rust 运行时 AMDA，甩开 ROCm 在 AMD 显卡上直跑原版 CUDA 二进制</h3>
         <div class="orig-title">
-          Show HN: AMDA – Run CUDA Binaries on AMD GPUs Without ROCm (10 MB, Pure Rust)
-          <a href="https://github.com/cleett/amda" target="_blank" rel="noopener">查看详情 ↗</a>
+          <span class="lang-zh">Show HN: AMDA – Run CUDA Binaries on AMD GPUs Without ROCm (10 MB, Pure Rust)</span>
+          <a href="https://github.com/cleett/amda" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看详情 ↗</span></a>
           
-          <a class="hn-link" href="https://news.ycombinator.com/item?id=50906026" target="_blank" rel="noopener">💬 HN 讨论 (52评) ↗</a>
+          <a class="hn-link" href="https://news.ycombinator.com/item?id=50906026" target="_blank" rel="noopener">HN (52) ↗</a>
           
         </div>
-        <p>开发者用纯 Rust 标准库（零外部依赖、零 nvcc、零 /opt/rocm 库）写了 9 个模块，拼出约 10 MB 的净室运行时 AMDA。它靠 LD_LIBRARY_PATH 接管未修改的 CUDA/cuBLAS/NCCL/NVML 调用，直接绕过 10~25 GB 的 HIP→CLR→ROCr→Thunk 官栈，自行管编译与图调度，直连 Linux /dev/kfd 内核与 64 字节 HSA AQL 用户态队列。在 8 卡 MI300X 上配合 NUMA 绑核跑出 724.6~729.5 tok/s。不过 HN 实测泼了冷水：目前只在数据中心 CDNA3 验过，有读者用 7900 XT（内核 6.8.0）刚跑示例就触发 GPU 崩溃，同行也在追问 CUDA Warp 到 AMD Wavefront 的映射代价。</p>
+        <p class="lang-en">Using only the Rust standard library (zero external crates, no nvcc, no /opt/rocm libraries), a developer wrote nine modules forming AMDA, a ~10 MB clean-room runtime. Intercepting unmodified CUDA/cuBLAS/NCCL/NVML calls via LD_LIBRARY_PATH, it bypasses the 10–25 GB HIP→CLR→ROCr→Thunk stack, handles compilation and graph scheduling directly, and talks straight to Linux /dev/kfd and 64-byte HSA AQL user-mode queues. With NUMA pinning on eight MI300X GPUs, it reported 724.6–729.5 tok/s. However, Hacker News testers highlighted clear limits: validation covers only data-center CDNA3 hardware, a 7900 XT reader on kernel 6.8.0 hit an immediate GPU crash running an example, and peers questioned the mapping overhead from CUDA warps to AMD wavefronts.</p>
+        <p class="lang-zh">开发者用纯 Rust 标准库（零外部依赖、零 nvcc、零 /opt/rocm 库）写了 9 个模块，拼出约 10 MB 的净室运行时 AMDA。它靠 LD_LIBRARY_PATH 接管未修改的 CUDA/cuBLAS/NCCL/NVML 调用，直接绕过 10~25 GB 的 HIP→CLR→ROCr→Thunk 官栈，自行管编译与图调度，直连 Linux /dev/kfd 内核与 64 字节 HSA AQL 用户态队列。在 8 卡 MI300X 上配合 NUMA 绑核跑出 724.6~729.5 tok/s。不过 HN 实测指出了明显限制：目前只在数据中心 CDNA3 验过，有读者用 7900 XT（内核 6.8.0）刚跑示例就触发 GPU 崩溃，同行也在追问 CUDA Warp 到 AMD Wavefront 的映射代价。</p>
         <div class="spark-box">
-          <strong>💡 底层机制抽提 & 跨界启发：</strong>当官方中间件叠到几十 GB 沦为性能包袱，干脆贴着操作系统最窄的内核原语（/dev/kfd 与 64 字节队列）另起炉灶，把编译器、图规划器和 ABI 垫片攥在极简单体里，往往比在旧栈上打补丁更利落。
+          <div class="lang-en"><strong>General Principle: </strong>When official middleware swells to tens of gigabytes and becomes a latency liability, building directly atop the narrowest OS kernel primitives (/dev/kfd and 64-byte queues) inside a minimal monolith covering compilation, graph planning, and ABI shims is often cleaner than patching legacy layers.</div>
+          <div class="lang-zh"><strong>底层机制提炼：</strong>当官方中间件叠到几十 GB 沦为性能包袱，干脆贴着操作系统最窄的内核原语（/dev/kfd 与 64 字节队列）另起炉灶，把编译器、图规划器和 ABI 垫片攥在极简单体里，往往比在旧栈上打补丁更利落。</div>
         </div>
       </article>
       
       <article class="card">
         <div class="badges">
           
-          <span class="badge amber">反常识发现</span>
+          <span class="badge amber"><span class="lang-en">Counterintuitive Finding</span><span class="lang-zh">反常识发现</span></span>
           <span class="badge">Works in Progress</span>
         </div>
-        <h3>我们终会爱上现代建筑吗？跨世纪档案戳破“老房子天生好看”的错觉与反例</h3>
+        <h3 class="lang-en">Will we ever love modern architecture? Cross-century archives dissect the 'old buildings are naturally prettier' illusion</h3>
+        <h3 class="lang-zh">我们终会爱上现代建筑吗？跨世纪档案戳破“老房子天生好看”的错觉与反例</h3>
         <div class="orig-title">
-          Will we ever love modern architecture?
-          <a href="https://www.worksinprogress.news/p/will-we-ever-love-modern-architecture" target="_blank" rel="noopener">查看详情 ↗</a>
+          <span class="lang-zh">Will we ever love modern architecture?</span>
+          <a href="https://www.worksinprogress.news/p/will-we-ever-love-modern-architecture" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">查看详情 ↗</span></a>
           
         </div>
-        <p>欧美偏好调查显示 60%~90% 的民众更爱 1914 年前的老建筑而非 1945 年后的现代楼。但本文翻出跨世纪旧账：19 世纪普金、拉斯金和雨果痛骂当时新建的新古典楼“审美堕落”、盛赞哥特式；可倒推百年，16~18 世纪的瓦萨里与克里斯托弗·雷恩却把哥特大教堂骂成“蛮族怪物”。作者回忆十年前参观待拆的东京大仓酒店时，它正好卡在“土气过时”与“复古惊艳”的临界点，十年后再看已稳居经典。公众审美往往落后时代几代人，不过作者也点破反转：单靠“时尚周期论”恐怕仍洗不白战后现代建筑的普遍不受待见。</p>
+        <p class="lang-en">Western preference surveys show 60%–90% of respondents favor pre-1914 buildings over post-1945 modernism. Yet historical records complicate the claim: 19th-century critics such as Pugin, Ruskin, and Victor Hugo condemned contemporary neoclassical buildings as 'aesthetic decay' while praising Gothic forms—even though 16th–18th century figures like Vasari and Christopher Wren had dismissed Gothic cathedrals as 'barbaric monstrosities.' The author recalls visiting Tokyo's slated-for-demolition Hotel Okura a decade ago, right at the tipping point between 'dated' and 'classic'; ten years later it is widely revered. Still, the essay notes a twist: fashion cycles alone may not rescue postwar modernism from persistent public dislike.</p>
+        <p class="lang-zh">欧美偏好调查显示 60%~90% 的民众更爱 1914 年前的老建筑而非 1945 年后的现代楼。但本文翻出跨世纪旧账：19 世纪普金、拉斯金和雨果痛骂当时新建的新古典楼“审美堕落”、盛赞哥特式；可倒推百年，16~18 世纪的瓦萨里与克里斯托弗·雷恩却把哥特大教堂骂成“蛮族怪物”。作者回忆十年前参观待拆的东京大仓酒店时，它正好卡在“土气过时”与“复古惊艳”的临界点，十年后再看已稳居经典。公众审美往往落后时代几代人，不过作者也点破反转：单靠“时尚周期论”恐怕仍洗不白战后现代建筑的普遍不受待见。</p>
         <div class="spark-box">
-          <strong>💡 底层机制抽提 & 跨界启发：</strong>评价新事物要防两头翻车：贴得太近容易错把陌生当丑陋，但拿“以后大家会懂”当挡箭牌同样危险，老经典之所以好看，背后往往叠着几十年的拆迁幸存者筛选。
+          <div class="lang-en"><strong>General Principle: </strong>Evaluating new work requires guarding against both biases: proximity mistakes unfamiliarity for ugliness, while 'people will appreciate it later' excuses genuine flaws. Older classics also benefit from decades of demolition-driven survivorship bias.</div>
+          <div class="lang-zh"><strong>底层机制提炼：</strong>评价新事物要防两头翻车：贴得太近容易错把陌生当丑陋，但拿“以后大家会懂”当挡箭牌同样危险，老经典之所以好看，背后往往叠着几十年的拆迁幸存者筛选。</div>
         </div>
       </article>
       
 
       <section id="sec-ask" class="prompt-footer">
-        <h3>❓ 睡前 30 秒假设反转发问</h3>
-        <p style="margin:0 0 8px;">为什么 10 MB 纯 Rust 运行时能直接跨过 20 GB 官方驱动栈，是底层硬件变简单了，还是大厂的历史包袱太重了？</p>
-
-        <div class="capture-box" data-repo="alawnsmith3-sys/daily_report" data-date="2026-12-16">
-          <div style="font-size:14px;color:#fde68a;font-weight:600;">✍️ 随手记一条吐槽 / 异常现象 / 脑洞（手机电脑通用，周日自动汇总碰撞）</div>
-          <div class="capture-row">
-            <select id="capKind" aria-label="记录类型">
-              <option value="spark">spark · 跨界脑洞</option>
-              <option value="anomaly">anomaly · 反直觉现象</option>
-              <option value="friction">friction · 实验卡点吐槽</option>
-              <option value="question">question · 未解疑问</option>
-            </select>
-            <input id="capTags" type="text" placeholder="标签（可选，如 radar, fp16, clutter）" style="width:240px;" />
-            <input id="capText" type="text" placeholder="一句话写下刚才闪过的念头或实验怪象..." style="flex:1;min-width:260px;" />
-          </div>
-          <div class="capture-row">
-            <button type="button" class="capture-btn" onclick="submitQuickLog()">📱 一键在线提交入库 (GitHub Issue)</button>
-            <button type="button" class="capture-btn secondary" onclick="copyCliLog()">📋 复制本地 CLI 命令</button>
-            <span id="capHint" style="font-size:13px;color:#fde68a;align-self:center;"></span>
-          </div>
-        </div>
+        <h3><span class="lang-en">Open Engineering Question</span><span class="lang-zh">延伸思考问题</span></h3>
+        <p class="lang-en" style="margin:0;">Why can a 10 MB pure-Rust runtime bypass a 20 GB official driver stack? Has the underlying hardware become simpler, or has incumbent legacy bloat grown too heavy?</p>
+        <p class="lang-zh" style="margin:0;">为什么 10 MB 纯 Rust 运行时能直接跨过 20 GB 官方驱动栈，是底层硬件变简单了，还是大厂的历史包袱太重了？</p>
       </section>
     </div>
   </main>
   <script>
-    function submitQuickLog() {
-      var box = document.querySelector('.capture-box');
-      var repo = (box && box.getAttribute('data-repo')) || '';
-      var dt = (box && box.getAttribute('data-date')) || '';
-      var kind = document.getElementById('capKind').value || 'spark';
-      var text = (document.getElementById('capText').value || '').trim();
-      var tags = (document.getElementById('capTags').value || '').trim();
-      var hint = document.getElementById('capHint');
-      try {
-        localStorage.setItem('horizon_draft_log', JSON.stringify({ kind: kind, text: text, tags: tags }));
-      } catch (e) {}
-      if (!repo) {
-        copyCliLog();
-        if (hint) hint.textContent = '未配置远端仓库，已复制本地 CLI 命令';
-        return;
-      }
-      var title = '[horizon-log:' + kind + '] ' + (text || '');
-      var body = 'Tags: ' + tags + '\n\n<!-- 来自 ' + dt + ' 晚报随手记，直接点 Submit new issue 即可自动同步入库 -->';
-      var url = 'https://github.com/' + repo + '/issues/new?labels=horizon-log&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-      window.open(url, '_blank', 'noopener');
-      if (hint) hint.textContent = '已打开提交页，点绿色 Submit new issue 即可自动同步入库';
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
     }
-    function copyCliLog() {
-      var kind = document.getElementById('capKind').value || 'spark';
-      var text = (document.getElementById('capText').value || '在此填写吐槽或脑洞').trim().replace(/"/g, '\\"');
-      var tags = (document.getElementById('capTags').value || '').trim().replace(/"/g, '');
-      var cmd = 'python E:\\lbz\\horizon_briefing\\src\\cli.py log --kind ' + kind + (tags ? ' --tags "' + tags + '"' : '') + ' --text "' + text + '"';
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(cmd);
-      }
-      var hint = document.getElementById('capHint');
-      if (hint) hint.textContent = '已复制本地 CLI 命令（也可双击根目录 记一条吐槽或脑洞.bat）';
-    }
-    (function () {
-      try {
-        var saved = JSON.parse(localStorage.getItem('horizon_draft_log') || 'null');
-        if (saved && saved.text) {
-          document.getElementById('capText').value = saved.text;
-          if (saved.tags) document.getElementById('capTags').value = saved.tags;
-          if (saved.kind) document.getElementById('capKind').value = saved.kind;
-        }
-      } catch (e) {}
-    })();
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -749,21 +735,21 @@
       try { localStorage.setItem('daily_reports_theme', next); } catch (e) {}
       updateThemeUI(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

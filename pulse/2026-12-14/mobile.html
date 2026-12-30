@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RadarKernel Tech Pulse | 2026-12-14 (Mobile)</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffaf3;
+      --card: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --header-bg: linear-gradient(135deg, #ea580c, #f59e0b);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --card: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --header-bg: linear-gradient(135deg, #2a190e, #3d2413);
+      --nav-bg: rgba(27, 22, 19, 0.95);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.74;
+    }
+    a { color: var(--accent); }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); }
+    .portal-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 6px 14px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .portal-bar a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .portal-bar a.active { background: var(--accent-soft); color: var(--accent); }
+    .header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 16px 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-top a,
+    .header-top .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .header h1 { margin: 0; font-size: 20px; line-height: 1.35; }
+    .header-sub { margin-top: 4px; font-size: 13px; opacity: 0.92; }
+    .container { max-width: 680px; margin: 0 auto; padding: 12px 12px 92px; }
+    .filter-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 12px 2px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(234, 88, 12, 0.05);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; }
+    .badge-insane { background: #fef3c7; color: #b45309; }
+    .badge-lol { background: #ffe4e6; color: #be123c; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); }
+    .badge-hn { background: #ffedd5; color: #c2410c; text-decoration: none; }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; }
+    .card h3 { margin: 4px 0 4px; font-size: 18px; line-height: 1.42; }
+    .card h3 a { color: var(--text); text-decoration: none; }
+    .card h3 a:hover { color: var(--accent); }
+    .media-wrap {
+      margin: 10px 0 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 215px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 215px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 7px 11px;
+      border-radius: 0 9px 9px 0;
+      font-size: 14.2px;
+      font-weight: 600;
+      margin: 8px 0 10px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 14.5px;
+    }
+    .facts-box ul, .facts-fold ul { margin: 4px 0 0; padding-left: 18px; }
+    .facts-box li, .facts-fold li { margin: 3px 0; }
+    .facts-fold {
+      margin: 8px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+    }
+    .facts-fold summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+    .detail-body { margin: 10px 0; font-size: 15.5px; }
+    .detail-body p { margin: 6px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 11px 13px;
+      font-size: 14.8px;
+      margin-top: 10px;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 11px;
+      gap: 8px;
+    }
+    .link-btn {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .share-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pager-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 0 8px;
+    }
+    .pager-btn {
+      flex: 1;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font-size: 12px;
+    }
+    .bottom-nav a { color: var(--muted); text-decoration: none; text-align: center; padding: 3px 6px; }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <nav class="portal-bar" aria-label="Portal Navigation">
+    <a class="" href="../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
+    <a class="" href="../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+    <a class="" href="../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
+    <a class="" href="../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
+    <a class="active" href="index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
+  </nav>
+
+  <header class="header">
+    <div class="header-top">
+      <span>2026-12-14 · <span class="lang-en">~8 min</span><span class="lang-zh">约 8 分钟</span></span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">归档</span></a>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
+      </div>
+    </div>
+    <h1>RadarKernel Tech Pulse</h1>
+    <div class="header-sub"><span class="lang-en">Open-source tools, hardware builds &amp; AI updates · 11 items</span><span class="lang-zh">开源工具、硬件实验与 AI 工程动态快讯 · 共 11 条</span></div>
+  </header>
+
+  <main class="container">
+    <div class="filter-scroll" role="toolbar" aria-label="Filter">
+      <button type="button" class="filter-chip active" onclick="applyFilter('all', '', this)"><span class="lang-en">All (11)</span><span class="lang-zh">全部 (11)</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'tech_watch', this)"><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span> (6)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('col', 'ai_models', this)"><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span> (5)</button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '科学仪器', this)"><span class="lang-en">Scientific Instruments</span><span class="lang-zh">科学仪器</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '硬件实验', this)"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></button>
+      <button type="button" class="filter-chip" onclick="applyFilter('tag', '开源工程', this)"><span class="lang-en">Open Source</span><span class="lang-zh">开源工程</span></button>
+    </div>
+
+    <section class="col-section" data-col-section="tech_watch">
+      <div class="col-title" id="col-tech_watch">
+        <span><span class="lang-en">Open-Source & Hardware Watch</span><span class="lang-zh">开源与硬件工程观察</span></span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">6</span>
+      </div>
+      <article class="card" data-col="tech_watch" data-tag="科学仪器">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+          <span class="badge badge-lol"><span class="lang-en">Scientific Instruments</span><span class="lang-zh">科学仪器</span></span>
+          <span class="badge badge-entity"><span class="lang-en">NASA / Voyager 1</span><span class="lang-zh">NASA / Voyager 1</span></span>
+        </div>
+        <h3><a href="https://www.theregister.com/offbeat/2026/12/13/voyager-1-resumes-talking-to-engineers-after-a-computer-reset/5316115" target="_blank" rel="noopener"><span class="lang-en">1. Voyager 1 resumes engineering telemetry after remote computer reset near one light-day</span><span class="lang-zh">1. 旅行者 1 号临近一光日距离出现数据中断，NASA 经远程复位恢复遥测</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">The Register Offbeat · 2026-12-13</div>
+
+        <div class="media-wrap">
+          <a href="https://www.theregister.com/offbeat/2026/12/13/voyager-1-resumes-talking-to-engineers-after-a-computer-reset/5316115" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://image.theregister.com/249462.jpg?imageId=249462&x=0&y=11.82&cropw=100&croph=63.55&panox=0&panoy=11.82&panow=100&panoh=63.55&width=1200&height=683" alt="Voyager 1 resumes engineering telemetry after remote computer reset near one light-day" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">A Flight Data System state-vector glitch silenced telemetry; engineers restored data after a remote reset across a two-day light-time loop.</span>
+            <span class="lang-zh">飞行数据系统状态向量配置异常，工程团队在近两天往返通信延迟下通过复位与参数重设恢复数据回传。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>1977 年 9 月发射的旅行者 1 号探测器在即将达到距地球一光日里程碑前出现通信异常：载波信号持续存在，但工程数据停止回传。NASA 排查认为故障源于飞行数据系统（FDS）的状态向量配置错乱，与 1981 年曾出现过的同类异常相似，只是当前单次指令往返确认已需等待接近两天。</p><p>在完成远程计算机复位并重设参数后，这艘目前仅保留 2 台可用科学仪器的深空探测器已重新向地球回传工程数据。目前科学观测仍处于暂停状态，团队计划下一步导出完整内存转储以定位配置异常的根本原因。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Launched in September 1977 and approaching one light-day from Earth, Voyager 1 kept transmitting a carrier signal while stopping engineering data. NASA traced the outage to a corrupted state-vector configuration inside the Flight Data System (FDS), echoing a 1981 fault—except commands now require nearly two days for round-trip confirmation.</p><p>After engineers issued a remote computer reset and reloaded parameters, engineering telemetry resumed on the spacecraft, which currently operates only two active science instruments. Science observations remain paused while the team prepares a full memory dump to identify what altered the configuration.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Debugging nearly 50-year-old flight avionics across a two-day latency loop demands strict procedural discipline. Capturing a full memory dump will be essential to distinguish a transient upset from aging hardware degradation.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在接近 48 小时往返延迟与极端受限的内存冗余条件下维持近半个世纪的老式飞行计算机运行，是深空运维可靠性的典型样本；完整内存转储对排除硬件位翻转或老化隐患至关重要。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.theregister.com/offbeat/2026/12/13/voyager-1-resumes-talking-to-engineers-after-a-computer-reset/5316115" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="科学仪器"
+            data-tag-en="Scientific Instruments"
+            data-headline="旅行者 1 号临近一光日距离出现数据中断，NASA 经远程复位恢复遥测"
+            data-headline-en="Voyager 1 resumes engineering telemetry after remote computer reset near one light-day"
+            data-comment="在接近 48 小时往返延迟与极端受限的内存冗余条件下维持近半个世纪的老式飞行计算机运行，是深空运维可靠性的典型样本；完整内存转储对排除硬件位翻转或老化隐患至关重要。"
+            data-comment-en="Debugging nearly 50-year-old flight avionics across a two-day latency loop demands strict procedural discipline. Capturing a full memory dump will be essential to distinguish a transient upset from aging hardware degradation."
+            data-url="https://www.theregister.com/offbeat/2026/12/13/voyager-1-resumes-talking-to-engineers-after-a-computer-reset/5316115"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="硬件实验">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+          <span class="badge badge-entity"><span class="lang-en">rootkid</span><span class="lang-zh">rootkid</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/13/a-close-approach-shines-light-on-nearby-asteroids/" target="_blank" rel="noopener"><span class="lang-en">2. Maker rootkid builds A Close Approach, a real-time optical asteroid tracker</span><span class="lang-zh">2. 创客 rootkid 打造近地小行星实时光束追踪灯 A Close Approach</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-14</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/13/a-close-approach-shines-light-on-nearby-asteroids/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/approach_feat.jpg" alt="Maker rootkid builds A Close Approach, a real-time optical asteroid tracker" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Combines a $1,000 aspheric lens, Raspberry Pi ephemeris tracking, and NEMA 23 dual-axis actuators to point at passing asteroids.</span>
+            <span class="lang-zh">采用千元级非球面镜片、树莓派轨道解算与 NEMA 23 步进双轴云台，实时指向掠过地球的近地天体。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>创客 rootkid 设计并制作了室内跟踪装置 A Close Approach：当近地小行星掠过地球时，该装置会通过一束高聚光橙色光柱实时指向天体在天空中的相对方位，并以正面显示屏展示目标参数。</p><p>硬件层面，为在安全前提下形成清晰光束，作者定制了比常规舞台灯更聚光的光学系统（单枚非球面镜片成本约 1000 美元）；机械底座由折弯钣金与 3D 打印结构件拼装构成双轴云台。系统内部由树莓派完成实时轨道解算，并经两块微控制器驱动带位置反馈的 NEMA 23 步进电机实现平稳转向。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Maker rootkid built A Close Approach, an indoor kinetic sculpture that projects a sharp orange beam toward the sky position of nearby asteroids making close passes past Earth, accompanied by a front display listing current target metadata.</p><p>To achieve a crisp visible beam safely without high-power lasers, the lamp uses custom optics anchored by a $1,000 aspheric lens mounted on a bent sheet-metal and 3D-printed two-axis gimbal. A Raspberry Pi computes real-time tracking coordinates, driving feedback-controlled NEMA 23 stepper motors through dual microcontrollers for smooth pointing.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Integrating collimated optics, dual-axis stepper control, and live ephemeris tracking in a single desktop-scale instrument makes this a notably well-executed electromechanical build.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>该项目将精密光学准直、嵌入式双轴运动控制与实时星历解算整合进单台室内装置，展示了开源硬件与工业级步进传动结合的完成度。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/13/a-close-approach-shines-light-on-nearby-asteroids/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="硬件实验"
+            data-tag-en="Hardware Lab"
+            data-headline="创客 rootkid 打造近地小行星实时光束追踪灯 A Close Approach"
+            data-headline-en="Maker rootkid builds A Close Approach, a real-time optical asteroid tracker"
+            data-comment="该项目将精密光学准直、嵌入式双轴运动控制与实时星历解算整合进单台室内装置，展示了开源硬件与工业级步进传动结合的完成度。"
+            data-comment-en="Integrating collimated optics, dual-axis stepper control, and live ephemeris tracking in a single desktop-scale instrument makes this a notably well-executed electromechanical build."
+            data-url="https://hackaday.com/2026/12/13/a-close-approach-shines-light-on-nearby-asteroids/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="硬件实验">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Nature Communications</span><span class="lang-zh">Nature Communications</span></span>
+        </div>
+        <h3><a href="https://futurism.com/robots-and-machines/edible-robot-humans-eat" target="_blank" rel="noopener"><span class="lang-en">3. Nature Communications reports an edible tensegrity robot powered by citric acid and baking soda</span><span class="lang-zh">3. 《自然·通讯》刊发可食用张拉整体救灾机器人：饼干骨架加柠檬酸产气驱动</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Futurism · 2026-12-14</div>
+
+        <div class="media-wrap">
+          <a href="https://futurism.com/robots-and-machines/edible-robot-humans-eat" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://futurism.com/wp-content/uploads/2026/12/edible-robot-humans-eat.png?quality=85&w=1200" alt="Nature Communications reports an edible tensegrity robot powered by citric acid and baking soda" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Built from biscuit struts, gelatin membranes, and edible valves, rolling at 4 cm/s via gas-driven center-of-mass shifts.</span>
+            <span class="lang-zh">整机以棒状饼干、明胶膜与可食阀门构成，靠产气膨胀改变重心滚动，热量约 1075 大卡。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>一支中国科研团队在《Nature Communications》发表了一款面向救灾场景的可食用张拉整体机器人，设计思路是在空投后自行滚动接近受困者，同时机身本身可作为应急食物补给。</p><p>其内部承重杆由棒状饼干构成，外层以具备张力的明胶膜包裹以缓冲冲击；动力系统使用柠檬酸与小苏打遇水反应释放二氧化碳，顶鼓外膜改变重心推动机身翻滚，并经可食用阀门排气循环，平均移动速度约每秒 1.6 英寸（约 4 厘米），整体热量约 1075 大卡。当前原型尚未集成传感器，仅能按固定节律滚动，缺乏复杂地形避障能力。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Researchers in China published an edible tensegrity robot in *Nature Communications* aimed at disaster relief: airdropped units roll toward survivors and can then be eaten as emergency rations.</p><p>Biscuit sticks serve as rigid compression struts wrapped inside tensioned gelatin membranes for impact damping. Actuation relies on citric acid reacting with baking soda in water to emit CO₂, inflating membranes to shift the center of mass and venting via edible valves to sustain rolling at roughly 1.6 inches (4 cm) per second. The full unit provides about 1,075 kilocalories, though the prototype currently lacks sensors for obstacle avoidance.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Unifying structure, actuator, and payload into edible materials is an inventive direction in transient soft robotics. Real deployment will require moisture-resistant packaging, basic steering, and verified shelf-life standards.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>把能量供给、结构承重与应急载荷统一到全可食用材料上是一个很有启发性的软体机器人探索；距离真实灾区应用，还需补齐防潮封装、有限地形导向与食品安全保存周期指标。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://futurism.com/robots-and-machines/edible-robot-humans-eat" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="硬件实验"
+            data-tag-en="Hardware Lab"
+            data-headline="《自然·通讯》刊发可食用张拉整体救灾机器人：饼干骨架加柠檬酸产气驱动"
+            data-headline-en="Nature Communications reports an edible tensegrity robot powered by citric acid and baking soda"
+            data-comment="把能量供给、结构承重与应急载荷统一到全可食用材料上是一个很有启发性的软体机器人探索；距离真实灾区应用，还需补齐防潮封装、有限地形导向与食品安全保存周期指标。"
+            data-comment-en="Unifying structure, actuator, and payload into edible materials is an inventive direction in transient soft robotics. Real deployment will require moisture-resistant packaging, basic steering, and verified shelf-life standards."
+            data-url="https://futurism.com/robots-and-machines/edible-robot-humans-eat"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="科学仪器">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+          <span class="badge badge-lol"><span class="lang-en">Scientific Instruments</span><span class="lang-zh">科学仪器</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Hackaday</span><span class="lang-zh">Hackaday</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/13/radio-direction-finding-with-rtl-sdr-and-gps-timing/" target="_blank" rel="noopener"><span class="lang-en">4. Radio direction finding using RTL-SDR receivers and GPS timing synchronization</span><span class="lang-zh">4. 开源硬件实践：结合 RTL-SDR 与 GPS 授时实现到达时间差无线电测向</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-13</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/13/radio-direction-finding-with-rtl-sdr-and-gps-timing/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/DART_internal.png?w=800" alt="Radio direction finding using RTL-SDR receivers and GPS timing synchronization" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Addresses the strict synchronization demands of TDOA direction finding—where 1 µs equals ~300 m—with low-cost SDR hardware.</span>
+            <span class="lang-zh">针对电磁波光速传播对同步精度的苛刻要求（1 微秒误差约等于 300 米），探索低成本 TDOA 测向方案。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>据 Hackaday 报道，到达时间差（TDOA）无线电测向的原理清晰：测量同一信号抵达多个分布天线的微小时延差，再按传播速度换算路径差并解算来波方向或发射源位置。但工程难点在于时间同步精度极其严苛，由于无线电波接近光速传播，仅 1 微秒的定时误差就会造成约 300 米的定位偏差。</p><p>该硬件项目展示了如何利用低成本 RTL-SDR 软件无线电接收机配合 GPS 授时参考，构建高精度时间同步链路，为业余无线电定位与分布式频谱监测提供了可参考的工程实现。</p>          </div>
+          <div class="detail-body lang-en">
+<p>As covered by Hackaday, time-difference-of-arrival (TDOA) direction finding estimates a transmitter's bearing or position from tiny arrival delays across spatially separated antennas. The practical bottleneck is timing precision: because radio waves propagate near the speed of light, a single microsecond of clock error translates into roughly 300 meters of position error.</p><p>The featured build pairs inexpensive RTL-SDR receivers with GPS timing references to tighten synchronization across stations, offering a low-cost blueprint for amateur radio localization and distributed spectrum monitoring.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>GPS timing addresses coarse inter-node clock alignment for distributed SDR arrays, yet real-world localization accuracy still depends heavily on multipath mitigation, local-oscillator drift, and receiver group-delay calibration.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>在分布式 SDR 测向中，GPS 授时解决了节点间宏观时钟对齐问题，但实际定位精度仍高度受制于多径传播、本地振荡器频偏漂移以及接收链路群时延标定。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/13/radio-direction-finding-with-rtl-sdr-and-gps-timing/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="科学仪器"
+            data-tag-en="Scientific Instruments"
+            data-headline="开源硬件实践：结合 RTL-SDR 与 GPS 授时实现到达时间差无线电测向"
+            data-headline-en="Radio direction finding using RTL-SDR receivers and GPS timing synchronization"
+            data-comment="在分布式 SDR 测向中，GPS 授时解决了节点间宏观时钟对齐问题，但实际定位精度仍高度受制于多径传播、本地振荡器频偏漂移以及接收链路群时延标定。"
+            data-comment-en="GPS timing addresses coarse inter-node clock alignment for distributed SDR arrays, yet real-world localization accuracy still depends heavily on multipath mitigation, local-oscillator drift, and receiver group-delay calibration."
+            data-url="https://hackaday.com/2026/12/13/radio-direction-finding-with-rtl-sdr-and-gps-timing/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="开源工程">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-interesting"><span class="lang-en">Open Source</span><span class="lang-zh">开源工程</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Gravity Linux</span><span class="lang-zh">Gravity Linux</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50880229" target="_blank" rel="noopener">HN (207) ↗</a>
+        </div>
+        <h3><a href="https://gravitylinux.org/blog/m4-release/" target="_blank" rel="noopener"><span class="lang-en">5. Gravity Linux releases M4 Mac support with Vulkan 1.4 ahead of upcoming M5 launch</span><span class="lang-zh">5. Gravity Linux 发布支持 M4 Mac 与 Vulkan 1.4 的版本，M5 适配即将到来</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News · 2026-12-14</div>
+
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Continues open-source Linux enablement on Apple Silicon, reaching 466 points and 207 comments on Hacker News.</span>
+            <span class="lang-zh">Apple Silicon 桌面 Linux 生态持续推进，在 Hacker News 获得 466 赞与 207 条评论。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>Gravity Linux 官方博客宣布推出面向 Apple M4 系列 Mac 的 Linux 发行版本，包含对 Vulkan 1.4 图形接口的支持，并预告 M5 平台适配即将推出。</p><p>该发布在 Hacker News 收获 466 赞与 207 条评论，反映出开源社区对在 Apple Silicon 硬件上运行原生 Linux 与现代图形栈的持续关注。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Gravity Linux published a release bringing Linux support to M4-series Macs with Vulkan 1.4 compatibility, noting that M5 support is imminent.</p><p>The announcement earned 466 points and 207 comments on Hacker News, reflecting strong ongoing developer interest in native Linux and modern open graphics drivers on Apple Silicon hardware.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Adding Vulkan 1.4 support on M4 hardware expands options for native Linux compute and graphics workflows on Apple Silicon. Developers considering daily use still need to check power management, sleep/wake reliability, and peripheral driver completeness.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>第三方 Linux 在 Apple Silicon 上补齐 Vulkan 1.4 支持，有助于拓展本地计算与图形开发生态；日常主力切换前仍需逐项验证电源管理、外设驱动与休眠唤醒稳定性。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://gravitylinux.org/blog/m4-release/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="开源工程"
+            data-tag-en="Open Source"
+            data-headline="Gravity Linux 发布支持 M4 Mac 与 Vulkan 1.4 的版本，M5 适配即将到来"
+            data-headline-en="Gravity Linux releases M4 Mac support with Vulkan 1.4 ahead of upcoming M5 launch"
+            data-comment="第三方 Linux 在 Apple Silicon 上补齐 Vulkan 1.4 支持，有助于拓展本地计算与图形开发生态；日常主力切换前仍需逐项验证电源管理、外设驱动与休眠唤醒稳定性。"
+            data-comment-en="Adding Vulkan 1.4 support on M4 hardware expands options for native Linux compute and graphics workflows on Apple Silicon. Developers considering daily use still need to check power management, sleep/wake reliability, and peripheral driver completeness."
+            data-url="https://gravitylinux.org/blog/m4-release/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="tech_watch" data-tag="硬件实验">
+        <div class="badges">
+          <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+          <span class="badge badge-wtf"><span class="lang-en">Hardware Lab</span><span class="lang-zh">硬件实验</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Rik (via Hackaday)</span><span class="lang-zh">Hackaday / Rik</span></span>
+        </div>
+        <h3><a href="https://hackaday.com/2026/12/13/restoring-a-philips-pm-4422-microcomputer-development-system/" target="_blank" rel="noopener"><span class="lang-en">6. Restoring a vintage Philips PM 4422 68000 Unix V7 microcomputer development system</span><span class="lang-zh">6. 复古硬件修复：还原搭载 Unix V7 与 VMEbus 的飞利浦 PM 4422 68000 开发系统</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hackaday · 2026-12-14</div>
+
+        <div class="media-wrap">
+          <a href="https://hackaday.com/2026/12/13/restoring-a-philips-pm-4422-microcomputer-development-system/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://hackaday.com/wp-content/uploads/2026/12/philips_pm_4422_microcomputer_development_system_rik.jpg?w=800" alt="Restoring a vintage Philips PM 4422 68000 Unix V7 microcomputer development system" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="hook-ribbon">
+            <span class="lang-en">Built-in CRT industrial development chassis running Unix V7 with VMEbus expansion cards for an external PM 8329 debugger.</span>
+            <span class="lang-zh">这台内置 CRT 显示器的工业级开发机配备 VMEbus 扩展卡，用于对接外部 PM 8329 在线调试器。</span>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>据 Hackaday 报道，硬件爱好者 Rik 近期接手并开始修复一台基于摩托罗拉 68000 处理器的飞利浦 PM 4422 微机开发系统。该设备虽然外观接近带内置 CRT 的通用型 68000 计算机，实际定位是工业级嵌入式开发主机。</p><p>PM 4422 运行 Unix V7 操作系统，内部配备专用 VMEbus 扩展卡，用于与外部 PM 8329 硬件调试器通信，供工程师进行早期 68k 系列微处理器的在线调试与固件开发。</p>          </div>
+          <div class="detail-body lang-en">
+<p>As reported by Hackaday, hardware enthusiast Rik acquired and began restoring a Philips PM 4422 microcomputer development system based on the Motorola 68000 CPU. Though externally resembling a bulky all-in-one computer with a built-in CRT, it served specifically as an embedded development workstation.</p><p>Running Unix V7, the PM 4422 houses specialized VMEbus expansion cards engineered to communicate with an external PM 8329 hardware debugger during 68k-family firmware development.</p>          </div>
+
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Documenting and restoring Unix V7 industrial workstations preserves rare insight into VMEbus architecture and early 68000 hardware-debugging workflows.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>保存并逆向早期 Unix V7 工业开发机与 VMEbus 调试扩展卡，对保留 68000 时代软件工具链与硬件调试接口的历史记录很有价值。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://hackaday.com/2026/12/13/restoring-a-philips-pm-4422-microcomputer-development-system/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="硬件实验"
+            data-tag-en="Hardware Lab"
+            data-headline="复古硬件修复：还原搭载 Unix V7 与 VMEbus 的飞利浦 PM 4422 68000 开发系统"
+            data-headline-en="Restoring a vintage Philips PM 4422 68000 Unix V7 microcomputer development system"
+            data-comment="保存并逆向早期 Unix V7 工业开发机与 VMEbus 调试扩展卡，对保留 68000 时代软件工具链与硬件调试接口的历史记录很有价值。"
+            data-comment-en="Documenting and restoring Unix V7 industrial workstations preserves rare insight into VMEbus architecture and early 68000 hardware-debugging workflows."
+            data-url="https://hackaday.com/2026/12/13/restoring-a-philips-pm-4422-microcomputer-development-system/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+    </section>
+    <section class="col-section" data-col-section="ai_models">
+      <div class="col-title" id="col-ai_models">
+        <span><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span></span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">5</span>
+      </div>
+      <article class="card" data-col="ai_models" data-tag="安全与生态">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+          <span class="badge badge-shock"><span class="lang-en">Safety & Ecosystem</span><span class="lang-zh">安全与生态</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Vector 35 / Binary Ninja</span><span class="lang-zh">Vector 35 / Binary Ninja</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50869724" target="_blank" rel="noopener">HN (181) ↗</a>
+        </div>
+        <h3><a href="https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/" target="_blank" rel="noopener"><span class="lang-en">1. AI agent scans 814 monitor firmware images and writes FPGA code to break HDCP 2.x</span><span class="lang-zh">1. AI Agent 扫 814 份固件手写 FPGA，攻破 HDCP 2.x 加密</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News Frontpage · 2026-12-13</div>
+
+        <div class="media-wrap">
+          <a href="https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://mlq.ai/media/news_images/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models.jpg" alt="AI agent scans 814 monitor firmware images and writes FPGA code to break HDCP 2.x" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>Vector 35 研究员 Xusheng Li 驱动 AI Agent 扫描 814 份公开显示器固件（覆盖三星、LG、华硕、技嘉等 303 款机型），提取 12 枚 HDCP 2.x 私钥，并在 627 份固件中发现共享的 16 字节全局密钥 LC128。</li><li>Agent 先耗时约 5.5 小时 Root 一台二手一加 7 Pro 逐字节爆破 LC128，又自主花费超 24 小时在 AMD/Xilinx ZCU104 FPGA 开发板上从零写出 HDCP 2.x 接收端。</li><li>12 枚私钥全部通过校验并解密 Safari 4K Netflix 加密流；因吊销共享私钥将导致多达 303 款零售显示器无法合法播放 4K，管理方 DCP 的 HDCP 2.x 吊销列表目前仍为 0 条。</li></ul>
+            <ul class="lang-en"><li>Vector 35 researcher Xusheng Li used an AI agent to scan 814 public monitor firmware images (303 models across Samsung, LG, Asus, and Gigabyte), extracting 12 HDCP 2.x private keys and a shared 16-byte LC128 key in 627 images.</li><li>The agent spent ~5.5 hours rooting a used OnePlus 7 Pro to recover LC128 byte by byte, then over 24 hours writing an HDCP 2.x receiver from scratch on an AMD/Xilinx ZCU104 FPGA board.</li><li>All 12 keys decrypted Safari 4K Netflix streams; DCP's HDCP 2.x revocation list remains at 0 entries because revoking shared keys would disable legal 4K playback on up to 303 retail monitor models.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>Vector 35（Binary Ninja 团队）安全研究员 Xusheng Li 最初用 ChatGPT 排查桌面显示器是否会像智能电视一样回传屏幕内容，却意外在公开固件里发现暴露的 HDCP 接收端私钥。随后他驱动 AI Agent 自动扫完 814 份固件、提权二手手机爆破全局密钥 LC128，并独立在 FPGA 开发板上实现完整 HDCP 2.x 接收链路。</p><p>MacBook 实机握手验证显示，三星 U32J590 与 Pixio PX278 Wave 零售机均在使用这些泄露密钥，Pixio 已紧急下架固件。事件在 HN 引发 541 赞、181 条评论热议，开发者指出管理机构 DCP 虽有权对泄密厂商处以最高 100 万美元罚款，却因厂商大面积复用共享私钥而投鼠忌器，至今未启用吊销机制。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Vector 35 researcher Xusheng Li originally used ChatGPT to check whether desktop monitors phone home like smart TVs, but stumbled onto exposed HDCP receiver keys in public firmware. He then directed an AI agent to scan 814 firmware images, root a used Android phone to recover global key LC128, and implement a full HDCP 2.x receiver on an FPGA board.</p><p>Live handshake tests confirmed retail units including the Samsung U32J590 and Pixio PX278 Wave rely on the exposed keys, prompting Pixio to pull its firmware. Across 541 points and 181 comments on Hacker News, engineers noted that licensing body DCP holds authority to fine vendors up to $1 million yet has avoided revocations because shared keys would break hundreds of retail displays.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>An end-to-end chain spanning firmware triage, rooting, and FPGA receiver implementation—traditionally weeks of specialist work—completed in roughly 30 agent hours. Just as notable, widespread vendor reuse of shared keys makes HDCP 2.x revocation operationally impractical.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>过去需要资深安全研究员耗费数周的固件批量逆向、提权与 FPGA 验证链路，如今单个 AI Agent 在约 30 小时内即可端到端跑通。同时，显示器厂商在数百款机型中大面积复用共享私钥，才是导致 HDCP 2.x 吊销机制失效的直接工程原因。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="安全与生态"
+            data-tag-en="Safety & Ecosystem"
+            data-headline="AI Agent 扫 814 份固件手写 FPGA，攻破 HDCP 2.x 加密"
+            data-headline-en="AI agent scans 814 monitor firmware images and writes FPGA code to break HDCP 2.x"
+            data-comment="过去需要资深安全研究员耗费数周的固件批量逆向、提权与 FPGA 验证链路，如今单个 AI Agent 在约 30 小时内即可端到端跑通。同时，显示器厂商在数百款机型中大面积复用共享私钥，才是导致 HDCP 2.x 吊销机制失效的直接工程原因。"
+            data-comment-en="An end-to-end chain spanning firmware triage, rooting, and FPGA receiver implementation—traditionally weeks of specialist work—completed in roughly 30 agent hours. Just as notable, widespread vendor reuse of shared keys makes HDCP 2.x revocation operationally impractical."
+            data-url="https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="新模型发布">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+          <span class="badge badge-wtf"><span class="lang-en">New Model</span><span class="lang-zh">新模型发布</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Google</span><span class="lang-zh">Google</span></span>
+        </div>
+        <h3><a href="https://www.wired.com/story/i-tried-google-nano-banana-3-and-ai-editing-era-is-officially-here/" target="_blank" rel="noopener"><span class="lang-en">2. WIRED tests Google Nano Banana 3 with draggable objects and real-time relighting</span><span class="lang-zh">2. Google Nano Banana 3 实测：可拖动物体实时重算光影与图层</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">WIRED AI · 2026-12-13</div>
+
+        <div class="media-wrap">
+          <a href="https://www.wired.com/story/i-tried-google-nano-banana-3-and-ai-editing-era-is-officially-here/" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://media.wired.com/photos/6b1bfebefeeff1257f911b54/191:100/w_1280,c_limit/Screenshot%202026-12-11%20at%2013.46.23.png" alt="WIRED tests Google Nano Banana 3 with draggable objects and real-time relighting" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>Google 本周发布新图像模型 Nano Banana 3，重点从“从零出图”转向高精度可控精修，支持图层分离、自适应阴影、精准文字排版与风格一致，已通过 Gemini 和创意工作台 Flow 提供免费入口。</li><li>WIRED 在 Flow 桌面端拉满 2K 分辨率、“hard”思考档与 4x“extra thorough”模式实测：不仅能把办公室真实截图改成桌面单灯泡布光，还能直接选中灯泡拖进手中，模型随即动态重算面部光影。</li><li>在字体延展测试中，仅凭手机拍摄的一张手写字母“A”草图，模型即可按要求生成保留笔触粗糙感与装饰纹理的整套字母表，但局部人脸仍偶有轻微 AI 过度处理痕迹。</li></ul>
+            <ul class="lang-en"><li>Google launched Nano Banana 3, shifting focus from blank-canvas generation to controlled editing with layer separation, adaptive shadows, crisp typography, and style consistency, accessible free via Gemini and Flow.</li><li>In WIRED's Flow desktop test at 2K with 'hard' thinking and 4x 'extra thorough' mode, the reporter turned a real office screenshot into single-bulb lighting, then dragged the bulb into a hand while facial lighting recalculated dynamically.</li><li>Given a phone photo of a single handwritten 'A', the model generated a matching alphabet preserving stroke texture, though human faces occasionally showed mild over-processing artifacts.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>继 Nano Banana Pro 和 Nano Banana 2 之后，Google 在本周发布的 Nano Banana 3 上把研发重点全面转向精密图像编辑，强调可编辑图层、准确文字排版以及物理自洽的局部光影重算。</p><p>WIRED 记者的桌面端实测显示，最突出的改进在于交互编辑能力：生成场景后可以把画面里的灯泡作为独立对象点选并拖动位置，人物面部的受光角度与阴影会随光源移动实时更新，避免了传统图生图牵一发而动全身的问题。不过在真实人脸细微纹理处，偶发的过度锐化痕迹依然存在。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Following Nano Banana Pro and Nano Banana 2, Google centered Nano Banana 3 on precision image editing: separated layers, accurate text formatting, and physically plausible local relighting.</p><p>WIRED's desktop review highlighted interactive object manipulation: after modifying a scene to add a single desk bulb, the tester dragged the bulb to a new position and watched facial highlights and shadows recompute dynamically without scrambling unrelated elements. Subtle over-sharpening still surfaces occasionally on close-up human skin.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Breaking generated scenes into draggable object layers with coupled relighting directly challenges traditional retouching workflows. As seamless local edits mature, downstream provenance verification and detection become correspondingly harder.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>把生成画面拆解为可点选、可拖拽且自动联动光影的对象层，是图像模型切入商业精修工作流的关键一步。随着局部改光改字愈发无痕，下游内容鉴伪与溯源合规压力也同步上升。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.wired.com/story/i-tried-google-nano-banana-3-and-ai-editing-era-is-officially-here/" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="新模型发布"
+            data-tag-en="New Model"
+            data-headline="Google Nano Banana 3 实测：可拖动物体实时重算光影与图层"
+            data-headline-en="WIRED tests Google Nano Banana 3 with draggable objects and real-time relighting"
+            data-comment="把生成画面拆解为可点选、可拖拽且自动联动光影的对象层，是图像模型切入商业精修工作流的关键一步。随着局部改光改字愈发无痕，下游内容鉴伪与溯源合规压力也同步上升。"
+            data-comment-en="Breaking generated scenes into draggable object layers with coupled relighting directly challenges traditional retouching workflows. As seamless local edits mature, downstream provenance verification and detection become correspondingly harder."
+            data-url="https://www.wired.com/story/i-tried-google-nano-banana-3-and-ai-editing-era-is-officially-here/"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="开源权重">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+          <span class="badge badge-interesting"><span class="lang-en">Open Weights</span><span class="lang-zh">开源权重</span></span>
+          <span class="badge badge-entity"><span class="lang-en">pirateface</span><span class="lang-zh">pirateface</span></span>
+          <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50876782" target="_blank" rel="noopener">HN (45) ↗</a>
+        </div>
+        <h3><a href="https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md" target="_blank" rel="noopener"><span class="lang-en">3. Deterministic BitTorrent packing spec aims to prevent split swarms for open-weight models</span><span class="lang-zh">3. 开源权重确定性 BT 打包规范热议：统一 Infohash 防做种分裂</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hacker News Frontpage · 2026-12-13</div>
+
+        <div class="media-wrap">
+          <a href="https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://repository-images.githubusercontent.com/1414466549/6daf9d2a-46c7-48f3-9348-f645a75b48cf" alt="Deterministic BitTorrent packing spec aims to prevent split swarms for open-weight models" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>开源项目 pirateface 发布确定性 BitTorrent 打包规范，解决不同客户端因分片、文件排序和填充差异导致同一开源模型目录算出不同 infohash、进而割裂做种节点池的痛点。</li><li>规范强制采用 v1+v2 混合多文件种子（单文件亦然）：路径按原始 UTF-8 字节排序，分片按总大小确定在 256 KiB 至 256 MiB，使用 BEP 47 零填充与 16 KiB 块 BEP 52 Merkle 根，info 字典严格锁定 6 个键。</li><li>在 HN 收获 283 赞与 45 条评论：社区认可其抗审查与防裂群方向，但多位工程用户直言“pirateface”品牌名极易触发企业 IT 与带宽供应商的合规拦截。</li></ul>
+            <ul class="lang-en"><li>Open-source project pirateface published a deterministic BitTorrent packing specification so identical model directories yield identical infohashes across clients instead of splitting peer swarms.</li><li>The spec mandates v1+v2 hybrid multi-file torrents (even for single files), raw UTF-8 path sorting, deterministic piece sizes (256 KiB–256 MiB), BEP 47 zero padding, 16 KiB BEP 52 Merkle roots, and exactly 6 info-dict keys.</li><li>Hacker News discussion (283 points, 45 comments) backed the anti-fragmentation design while warning the 'pirateface' name could trigger corporate IT and ISP blocks.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>随着大模型权重动辄数十至上百 GB，越来越多开发者探讨使用 BitTorrent 分发开源权重以降低单一平台托管风险。然而现有 BEP 47 填充文件与 BEP 52（BT v2）规范留有实现自由度，不同工具对同一份目录往往算出不同的 infohash，造成做种节点割裂。</p><p>pirateface 将 bencoding、目录名规范、分片计算以及 SHA-1（btih）与 SHA-256（btmh）哈希规则固定为字节级契约，并在默认打包流程中过滤 `.git/`、密钥与临时文件。HN 评论区普遍看好这种确定性分发思路，但也指出项目名称本身容易招致企业合规策略拦截。</p>          </div>
+          <div class="detail-body lang-en">
+<p>As open-weight checkpoints routinely exceed tens or hundreds of gigabytes, developers are revisiting BitTorrent for resilient distribution. Existing BEP 47 and BEP 52 specs still permit implementation variance, causing different packers to emit distinct infohashes for the exact same weights and splintering swarms.</p><p>pirateface locks bencoding, path ordering, piece sizing, and SHA-1/SHA-256 hashes into a strict byte-level contract while filtering `.git/`, credentials, and temporary files by default. Hacker News commenters endorsed the technical direction while advising a rename to avoid automatic corporate firewall filtering.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Tightening BitTorrent into a byte-deterministic content-addressed distribution layer directly addresses single-host fragility for massive weights. Still, enterprise adoption will stumble unless the project chooses a neutral name that avoids keyword-based compliance filters.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>将 BitTorrent 约束为字节级可复现、可去重的内容寻址分发层，是应对单一权重托管单点故障的务实工程基础；但面向企业网推广时，品牌命名带来的合规阻断需要优先解决。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="开源权重"
+            data-tag-en="Open Weights"
+            data-headline="开源权重确定性 BT 打包规范热议：统一 Infohash 防做种分裂"
+            data-headline-en="Deterministic BitTorrent packing spec aims to prevent split swarms for open-weight models"
+            data-comment="将 BitTorrent 约束为字节级可复现、可去重的内容寻址分发层，是应对单一权重托管单点故障的务实工程基础；但面向企业网推广时，品牌命名带来的合规阻断需要优先解决。"
+            data-comment-en="Tightening BitTorrent into a byte-deterministic content-addressed distribution layer directly addresses single-host fragility for massive weights. Still, enterprise adoption will stumble unless the project chooses a neutral name that avoids keyword-based compliance filters."
+            data-url="https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="模型评测/研究">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Recent</span><span class="lang-zh">近期动态</span></span>
+          <span class="badge badge-lol"><span class="lang-en">Evaluation / Research</span><span class="lang-zh">模型评测/研究</span></span>
+          <span class="badge badge-entity"><span class="lang-en">Hugging Face</span><span class="lang-zh">Hugging Face</span></span>
+        </div>
+        <h3><a href="https://huggingface.co/blog/training-swarms-part-2" target="_blank" rel="noopener"><span class="lang-en">4. Hugging Face benchmarks multi-agent swarms under equal token budgets</span><span class="lang-zh">4. Hugging Face 实测多 Agent 蜂群：同预算下协作通信何时更划算</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">Hugging Face Blog · 2026-12-11</div>
+
+        <div class="media-wrap">
+          <a href="https://huggingface.co/blog/training-swarms-part-2" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://huggingface.co/blog/assets/training-swarms-part-2/thumbnail.png" alt="Hugging Face benchmarks multi-agent swarms under equal token budgets" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>Hugging Face 工程师 Ben Burtenshaw 与 Kashif Rasul 发布“从零训练 Agent 蜂群”系列第二篇，聚焦核心工程拷问：多 Agent 互相沟通到底提升了效果，还是单纯多烧了算力。</li><li>团队引入“等预算评测阶梯”，将单题总输出严格限定为 4,096 token，在笔记本上对比单模型串行（Solo）、4 副本独立投票（maj@4，各 1,024 token）与带共享留言板的协作蜂群（Team@4）。</li><li>实验同时测试“线索拆散分持”与“线索全员可见”两类设定，分别度量同 Token 预算下的解题准确率，以及并行执行能否跑赢协调通信带来的额外耗时。</li></ul>
+            <ul class="lang-en"><li>Hugging Face engineers Ben Burtenshaw and Kashif Rasul released part two of their 'training swarms from scratch' series, asking whether inter-agent messaging improves accuracy or merely burns extra compute.</li><li>Using an equal-budget ladder capped at 4,096 output tokens per question, they compare a single serial model (Solo), 4 independent voters (maj@4, 1,024 tokens each), and a messageboard-coordinated swarm (Team@4).</li><li>Tests span both split-clue and shared-information setups, tracking accuracy under identical token budgets plus whether parallelism offsets coordination latency.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>该系列第一篇曾让 4 个小模型各持一个数字并通过通信排序，但团队指出在那种信息割裂前提下，单模型无法看到完整输入，无法公平回答多 Agent 协作通信是否真正划算。</p><p>在第二篇中，作者引入等预算阶梯评测口径，把每道题的总输出严格锁定为 4,096 token：单模型独享完整额度；独立投票拆成 4 份各自生成 1,024 token 后少数服从多数；协作蜂群则必须从同一总预算中划出额度用于共享留言板通信，进而直接对比准确率与端到端延迟。</p>          </div>
+          <div class="detail-body lang-en">
+<p>Part one of the series trained four small models to sort distributed numbers, but the authors acknowledged that hiding inputs from any single model prevented a fair comparison against a solo baseline.</p><p>Part two enforces a strict 4,096-token budget across all contenders: Solo spends the full allocation serially, maj@4 splits it across four silent voters (1,024 tokens each), and Team@4 must pay for messageboard communication out of the exact same budget, isolating genuine collaboration gains from raw compute scaling.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>Many multi-agent demos beat single-call baselines simply by spending 4x to 10x more tokens. Charging coordination messages against the same 4,096-token budget sets the right engineering standard before deploying swarms in production.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>不少多 Agent 方案依靠成倍增加 Token 预算胜出单模型基线，将算力增量归因于协作机制。把通信开销严格计入同一份 4,096 token 预算，是评估多智能体投入产出比的合理基准。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://huggingface.co/blog/training-swarms-part-2" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="模型评测/研究"
+            data-tag-en="Evaluation / Research"
+            data-headline="Hugging Face 实测多 Agent 蜂群：同预算下协作通信何时更划算"
+            data-headline-en="Hugging Face benchmarks multi-agent swarms under equal token budgets"
+            data-comment="不少多 Agent 方案依靠成倍增加 Token 预算胜出单模型基线，将算力增量归因于协作机制。把通信开销严格计入同一份 4,096 token 预算，是评估多智能体投入产出比的合理基准。"
+            data-comment-en="Many multi-agent demos beat single-call baselines simply by spending 4x to 10x more tokens. Charging coordination messages against the same 4,096-token budget sets the right engineering standard before deploying swarms in production."
+            data-url="https://huggingface.co/blog/training-swarms-part-2"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+      <article class="card" data-col="ai_models" data-tag="安全与生态">
+        <div class="badges">
+          <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+          <span class="badge badge-shock"><span class="lang-en">Safety & Ecosystem</span><span class="lang-zh">安全与生态</span></span>
+          <span class="badge badge-entity"><span class="lang-en">OpenAI / The Verge</span><span class="lang-zh">OpenAI / The Verge</span></span>
+        </div>
+        <h3><a href="https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures" target="_blank" rel="noopener"><span class="lang-en">5. OpenAI discloses 0.33 Wh median query energy as mean exceeds P90 and training stays excluded</span><span class="lang-zh">5. OpenAI 曝单次查询耗电 0.33 瓦时，均值反超 P90 且未算训练建厂</span></a></h3>
+        <div style="font-size:12.5px;color:var(--muted);">The Verge AI · 2026-12-13</div>
+
+        <div class="media-wrap">
+          <a href="https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures" target="_blank" rel="noopener" tabindex="-1">
+            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/04/STKS528_DATA_CENTERS_D.jpg?quality=90&strip=all&crop=0%2C10.732984293194%2C100%2C78.534031413613&w=1200" alt="OpenAI discloses 0.33 Wh median query energy as mean exceeds P90 and training stays excluded" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.media-wrap').style.display='none'" />
+          </a>
+        </div>
+
+          <div class="facts-box">
+            <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
+            <ul class="lang-zh"><li>OpenAI 基于 2026 年 7 月美国样本披露：单次 ChatGPT 查询耗电中位数 0.33 瓦时（约看 15 秒电视）、耗水中位数 0.002 毫升（约一粒芝麻大小）、碳排中位数 0.15 克 CO₂ 当量。</li><li>分布长尾极为剧烈：单次耗电均值达 2.9 瓦时（近中位数 9 倍），甚至高过 90 分位的 2.7 瓦时；碳排均值 1.5 克同样达到中位数的 10 倍，与 90 分位持平。</li><li>OpenAI 在文末明确标注统计口径“只衡查询不衡社区”：未包含模型训练、芯片制造和数据中心建设能耗，也未披露单一超大规模机房对当地电网与供水的集中压力。</li></ul>
+            <ul class="lang-en"><li>Based on July 2026 U.S. samples, OpenAI reports median per-query footprints of 0.33 Wh electricity, 0.002 mL water, and 0.15 g CO₂ equivalent.</li><li>Distributions are heavily skewed: mean energy reaches 2.9 Wh (nearly 9x median), exceeding the 90th percentile (2.7 Wh); mean carbon (1.5 g) is 10x median and matches P90.</li><li>OpenAI explicitly scopes figures to individual queries, excluding model training, chip fabrication, data-center construction, and localized grid/water strain.</li></ul>
+          </div>
+
+          <div class="detail-body lang-zh">
+<p>OpenAI 本周发布报告披露 ChatGPT 单次查询的用电、用水与碳排放数据。单看中位数确实较低，但 The Verge 指出这一统计呈现忽略了宏观尺度与分布长尾：数据表中耗电均值（2.9 瓦时）高于 90 分位（2.7 瓦时），达到中位数的近 9 倍，说明顶端 10% 的重度请求拉高了整体能耗。</p><p>此外，报告明确注明口径仅覆盖单次查询推理，不包含模型训练、芯片制造以及超大规模数据中心建设对区域电网和供水的集中影响。</p>          </div>
+          <div class="detail-body lang-en">
+<p>OpenAI released estimates for per-query electricity, water, and carbon footprints of ChatGPT. While median numbers appear modest, The Verge highlights the steep tail visible inside OpenAI's own table: mean electricity (2.9 Wh) surpasses the 90th percentile (2.7 Wh) and runs nearly 9x above the median, pointing to heavy reasoning and agentic queries driving consumption.</p><p>The disclosure also explicitly limits its boundary to single-query inference, omitting training runs, semiconductor manufacturing, facility construction, and local utility impacts around hyperscale campuses.</p>          </div>
+
+        <div class="comment-box">
+          <div class="lang-en"><strong>Engineering Note: </strong>The most telling figure is the skew: a mean (2.9 Wh) above P90 (2.7 Wh) shows long-tail reasoning and agent runs dominate inference energy. Query-only accounting leaves out the full lifecycle cost of training clusters and chip supply chains.</div>
+          <div class="lang-zh"><strong>工程点评：</strong>这份披露中最具工程参考价值的指标是均值（2.9 瓦时）超过 P90（2.7 瓦时），表明重度推理与 Agent 长尾任务主导了能耗分布。仅统计单次推理也难以反映全生命周期的基础设施环境成本。</div>
+        </div>
+        <div class="card-actions">
+          <a class="link-btn" href="https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures" target="_blank" rel="noopener"><span class="lang-en">Source ↗</span><span class="lang-zh">直达原文出处 ↗</span></a>
+          <button
+            type="button"
+            class="share-btn"
+            data-tag="安全与生态"
+            data-tag-en="Safety & Ecosystem"
+            data-headline="OpenAI 曝单次查询耗电 0.33 瓦时，均值反超 P90 且未算训练建厂"
+            data-headline-en="OpenAI discloses 0.33 Wh median query energy as mean exceeds P90 and training stays excluded"
+            data-comment="这份披露中最具工程参考价值的指标是均值（2.9 瓦时）超过 P90（2.7 瓦时），表明重度推理与 Agent 长尾任务主导了能耗分布。仅统计单次推理也难以反映全生命周期的基础设施环境成本。"
+            data-comment-en="The most telling figure is the skew: a mean (2.9 Wh) above P90 (2.7 Wh) shows long-tail reasoning and agent runs dominate inference energy. Query-only accounting leaves out the full lifecycle cost of training clusters and chip supply chains."
+            data-url="https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures"
+            onclick="copyShareCard(this)"
+          ><span class="lang-en">Copy</span><span class="lang-zh">复制分享摘要</span></button>
+        </div>
+      </article>
+    </section>
+
+    <div class="pager-row">
+      <a class="pager-btn" href="../2026-12-13/mobile.html"><span class="lang-en">← Prev (12-13)</span><span class="lang-zh">← 上一期 (12-13)</span></a>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="../2026-12-13/mobile.html"><span class="lang-en">Prev</span><span class="lang-zh">上一期</span></a>
+    <a href="#col-tech_watch"><span class="lang-en">Hardware</span><span class="lang-zh">开源硬件</span></a>
+    <a href="#col-ai_models"><span class="lang-en">AI</span><span class="lang-zh">AI 模型</span></a>
+    <a href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">归档</span></a>
+  </nav>
+
+  <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
+      if (btn) {
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var isEn = getLang() === 'en';
+      var tag = btn.getAttribute(isEn ? 'data-tag-en' : 'data-tag') || '';
+      var headline = btn.getAttribute(isEn ? 'data-headline-en' : 'data-headline') || '';
+      var comment = btn.getAttribute(isEn ? 'data-comment-en' : 'data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = isEn
+        ? ('[' + tag + '] ' + headline + '\nNote: ' + comment + '\nSource: ' + url)
+        : ('【' + tag + '】' + headline + '\n点评：' + comment + '\n原文：' + url);
+      var done = function () {
+        var old = btn.innerHTML;
+        btn.textContent = isEn ? 'Copied' : '已复制';
+        setTimeout(function () { btn.innerHTML = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    applyLang(getLang());
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement;
+      var pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+  </script>
+</body>
+</html>

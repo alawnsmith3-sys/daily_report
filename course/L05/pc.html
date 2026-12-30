@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>L05｜方差与范数的数值炸弹——两遍扫描、Welford 递推与 sqrt(0) 的无穷大梯度 - 深度学习第一性原理与底层机理微课</title>
+  <title>L05 | Numerical Hazards of Variance and Norm: Two-Pass Scans, Welford Recurrence, and the Infinite Gradient of sqrt(0) - Deep Learning First-Principles & Mechanics Lab</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
     })();
@@ -231,50 +236,63 @@
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div>
-        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块一：硅片上的有限算术——浮点表示、舍入误差与混合精度暗礁</div>
-        <h1>第 5 讲：方差与范数的数值炸弹——两遍扫描、Welford 递推与 sqrt(0) 的无穷大梯度</h1>
+        <div class="kicker">
+          <span class="lang-en">Deep Learning First-Principles & Mechanics Lab · Module 1: Finite Arithmetic on Silicon (Floating-Point Representation, Rounding Error, and Mixed-Precision Pitfalls)</span>
+          <span class="lang-zh">深度学习第一性原理与底层机理微课 · 模块一：硅片上的有限算术（浮点表示、舍入误差与混合精度暗礁）</span>
+        </div>
+        <h1 class="lang-en">Lecture 5: Numerical Hazards of Variance and Norm — Two-Pass Scans, Welford Recurrence, and the Infinite Gradient of sqrt(0)</h1>
+        <h1 class="lang-zh">第 5 讲：方差与范数的数值炸弹，两遍扫描、Welford 递推与 sqrt(0) 的无穷大梯度</h1>
         <div style="font-size:13.5px;color:#e0e7ff;">
-          第 5 / 45 讲 · 发布日期 2026-12-09 · 约 12 分钟（5984 字）
+          <span class="lang-en">Lecture 5 / 45 · Published 2026-12-09 · ~12 min</span>
+          <span class="lang-zh">第 5 / 45 讲 · 发布日期 2026-12-09 · 约 12 分钟（6772 字）</span>
         </div>
       </div>
       <div class="nav-pills">
-        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
-        <a class="pill" href="../index.html">🏫 课程总首页</a>
-        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
-        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
-        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a class="pill" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+        <a class="pill" href="../index.html"><span class="lang-en">Course Hub</span><span class="lang-zh">课程总首页</span></a>
+        <a class="pill" href="../syllabus.html"><span class="lang-en">Syllabus</span><span class="lang-zh">45讲大纲</span></a>
+        <a class="pill" href="../supplements.html"><span class="lang-en">Supplements</span><span class="lang-zh">补充子刊</span></a>
+        <button class="pill" type="button" id="langBtn" onclick="toggleLang()" style="font-family:inherit;">中文</button>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme" style="font-family:inherit;">Dark</button>
       </div>
     </div>
   </header>
 
   <main class="layout">
     <aside class="sidebar">
-      <h3>本讲六大板块</h3>
+      <h3><span class="lang-en">Lecture Sections</span><span class="lang-zh">本讲六大板块</span></h3>
       
-      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      <a class="toc-item" href="#sec-1"><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></a>
       
-      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      <a class="toc-item" href="#sec-2"><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></a>
       
-      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      <a class="toc-item" href="#sec-3"><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></a>
       
-      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      <a class="toc-item" href="#sec-4"><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></a>
       
-      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      <a class="toc-item" href="#sec-5"><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></a>
       
-      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      <a class="toc-item" href="#sec-6"><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></a>
       
 
       <div class="meta-card">
-        <div><strong>一句话带走</strong></div>
-        <p style="margin:6px 0 10px;">平方差求方差易相消出负值，须用Welford或中心化；模值须写sqrt(x^2+eps)消零点奇点。</p>
-        <div><strong>前置依赖讲次</strong></div>
-        <p style="margin:4px 0 0;">第 1 讲</p>
+        <div><strong><span class="lang-en">Key Takeaway</span><span class="lang-zh">核心结论</span></strong></div>
+        <p class="lang-en" style="margin:6px 0 10px;">Difference-of-squares variance cancels into negative values and requires Welford or centered passes; magnitudes must place eps inside sqrt(x^2+eps) to remove the origin singularity.</p>
+        <p class="lang-zh" style="margin:6px 0 10px;">平方差求方差易相消出负值，须用 Welford 或中心化；模值须写 sqrt(x^2+eps) 消零点奇点。</p>
+        <div><strong><span class="lang-en">Prerequisites</span><span class="lang-zh">前置依赖讲次</span></strong></div>
+        <p style="margin:4px 0 0;">
+          
+          <span class="lang-en">Lectures 1</span><span class="lang-zh">第 1 讲</span>
+          
+        </p>
         
       </div>
     </aside>
@@ -282,82 +300,138 @@
     <div>
       
       <section id="sec-1" class="section-card ">
-        <h2>【上期回扣 · 30 秒揭秘】</h2>
-        <div class="section-body"><p>根号外的常数 <span class="math-inline">$+\epsilon$</span> 求导后直接消失，使偏导数 <span class="math-inline">$\frac{\partial r}{\partial I} = \frac{I}{\sqrt{I^2 + Q^2}}$</span> 在雷达盲区零切片 <span class="math-inline">$(I=0, Q=0)$</span> 处撞上 <code>0.0 / 0.0 = NaN</code> 的奇异导数炸弹。由于任何有限倍数乘以 <code>NaN</code> 仍是 <code>NaN</code>，<code>GradScaler</code> 每步都误判为梯度溢出而连续退档直至失灵。将平滑项挪入根号内改为 <span class="math-inline">$\sqrt{I^2 + Q^2 + \epsilon}$</span> 后，原点分母铆死在 <span class="math-inline">$\sqrt{\epsilon} = 10^{-3} &gt; 0$</span>，偏导平滑归零为 <code>0.0</code>，正引出今天要拆解的方差与范数双生炸弹。</p></div>
+        <h2><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></h2>
+        <div class="section-body lang-en"><p>The constant <span class="math-inline">$+\epsilon$</span> outside the square root vanishes under differentiation, leaving <span class="math-inline">$\frac{\partial r}{\partial I} = \frac{I}{\sqrt{I^2 + Q^2}}$</span> to hit <code>0.0 / 0.0 = NaN</code> inside radar blind-zone zero slices <span class="math-inline">$(I=0, Q=0)$</span>. Because any finite scale times <code>NaN</code> stays <code>NaN</code>, <code>GradScaler</code> repeatedly misreads it as overflow and backs off until unusable. Moving <span class="math-inline">$\epsilon$</span> inside the radical as <span class="math-inline">$\sqrt{I^2 + Q^2 + \epsilon}$</span> anchors the origin denominator at <span class="math-inline">$\sqrt{\epsilon} = 10^{-3} &gt; 0$</span>, making the derivative smoothly <code>0.0</code> and introducing today's dual hazards in variance and norm.</p></div>
+        <div class="section-body lang-zh"><p>根号外的常数 <span class="math-inline">$+\epsilon$</span> 求导后直接消失，使偏导数 <span class="math-inline">$\frac{\partial r}{\partial I} = \frac{I}{\sqrt{I^2 + Q^2}}$</span> 在雷达盲区零切片 <span class="math-inline">$(I=0, Q=0)$</span> 处撞上 <code>0.0 / 0.0 = NaN</code> 的奇异导数陷阱。由于任何有限倍数乘以 <code>NaN</code> 仍是 <code>NaN</code>，<code>GradScaler</code> 每步都误判为梯度溢出而连续退档直至失灵。将平滑项挪入根号内改为 <span class="math-inline">$\sqrt{I^2 + Q^2 + \epsilon}$</span> 后，原点分母锚定在 <span class="math-inline">$\sqrt{\epsilon} = 10^{-3} &gt; 0$</span>，偏导平滑归零为 <code>0.0</code>，正引出本讲的方差与范数两类数值风险。</p></div>
       </section>
       
       <section id="sec-2" class="section-card ">
-        <h2>【案发现场 · 诡异现象】</h2>
-        <div class="section-body"><p>为了给多通道雷达复数特征提取提速，你手写了一个融合算子：先按教科书单遍公式 <span class="math-inline">$\text{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$</span> 算通道方差做归一化，再用 <span class="math-inline">$r = \sqrt{I^2 + Q^2}$</span> 提取复包络模值。诡异的连环爆雷随之发生：强静止杂波通道刚跑前向就在开方处蹦出 <code>NaN</code>；你赶紧给方差套上非负截断并在根号外加上 <span class="math-inline">$+10^{-6}$</span> 防除零，这下前向 Loss 终于稳如泰山，可一调 <code>loss.backward()</code>，静默盲区通道的梯度瞬间炸出 <code>NaN</code> 并瞬间传染全网！许多人忙着调小学习率或套梯度裁剪 <code>clip_grad_norm_</code>，却不知裁剪算子对含 <code>NaN</code> 张量求范数只会全盘皆墨。<strong>真凶不在优化器超参，而在“平方差公式的灾难性相消”与“开方函数在零点的无穷大导数奇点”。</strong></p></div>
+        <h2><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></h2>
+        <div class="section-body lang-en"><p>A hand-written fused radar feature extractor that computes channel variance via the textbook one-pass formula <span class="math-inline">$\text{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$</span> and complex envelope magnitude via <span class="math-inline">$r = \sqrt{I^2 + Q^2}$</span> often fails in sequence: strong stationary clutter triggers <code>NaN</code> inside the forward square root; clamping variance nonnegative and placing <span class="math-inline">$+10^{-6}$</span> outside the radical stabilizes the forward loss, only for <code>loss.backward()</code> to emit <code>NaN</code> on silent blind-zone channels and poison the entire network. Lowering the learning rate or adding <code>clip_grad_norm_</code> cannot help because taking a norm over <code>NaN</code> turns every gradient to <code>NaN</code>. <strong>The causes are catastrophic cancellation in difference-of-squares variance and the infinite derivative of <code>sqrt</code> at zero.</strong></p></div>
+        <div class="section-body lang-zh"><p>为多通道雷达复数特征提取加速时，若手写融合算子，先按教科书单遍公式 <span class="math-inline">$\text{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$</span> 计算通道方差做归一化，再用 <span class="math-inline">$r = \sqrt{I^2 + Q^2}$</span> 提取复包络模值，往往会触发连环故障：强静止杂波通道前向即在开方处报 <code>NaN</code>；给方差套上非负截断并在根号外加上 <span class="math-inline">$+10^{-6}$</span> 防除零后，前向 Loss 虽趋稳定，但调用 <code>loss.backward()</code> 时静默盲区通道的梯度仍会炸出 <code>NaN</code> 并污染全网。此时调小学习率或套用 <code>clip_grad_norm_</code> 均无效，因为裁剪算子对含 <code>NaN</code> 张量求范数只会输出全 <code>NaN</code>。<strong>真凶在于“平方差公式的灾难性相消”与“开方函数在零点的无穷大导数奇点”。</strong></p></div>
       </section>
       
       <section id="sec-3" class="section-card ">
-        <h2>【白板拆解 · 第一性原理】</h2>
-        <div class="section-body"><p>方差与欧氏范数是深度学习里最基础的二阶统计构件，却在硅片有限精度与微积分边界上埋着两颗截然不同的物理地雷：</p>
+        <h2><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></h2>
+        <div class="section-body lang-en"><p>Variance and Euclidean norm are fundamental second-order primitives, yet they carry two distinct hazards across finite hardware precision and calculus boundaries:</p>
 <ol>
 <li>
-<p><strong>第一颗雷：【严格数学恒等式 vs 硬件浮点破产】教科书方差的灾难性相消与负方差幽灵</strong>
-   实数域上 <span class="math-inline">$\sigma^2 = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$</span> 与中心化定义 <span class="math-inline">$\mathbb{E}[(X-\mu)^2]$</span> 恒等。但在有效尾数 <span class="math-inline">$p$</span> 位的浮点硬件上（回扣第 1 讲对阶吃数），若信号呈“强直流均值 + 微弱起伏”（<span class="math-inline">$|\mu| \gg \sigma$</span>），二阶矩 <span class="math-inline">$\mathbb{E}[X^2] = \mu^2 + \sigma^2$</span> 会强迫微弱方差 <span class="math-inline">$\sigma^2$</span> 与平方膨胀后的巨数 <span class="math-inline">$\mu^2$</span> 同框对阶！一旦 <span class="math-inline">$\mu^2 / \sigma^2 \ge 2^p$</span>，即均值标准差之比跨过红线 <span class="math-inline">$|\mu|/\sigma \ge 2^{p/2}$</span>（<code>FP16</code> <span class="math-inline">$p=11$</span> 仅需 <strong><span class="math-inline">$45.3$</span> 倍</strong>，<code>FP32</code> <span class="math-inline">$p=24$</span> 仅需 <strong><span class="math-inline">$4096$</span> 倍</strong>），<span class="math-inline">$\sigma^2$</span> 的有效比特便在对阶右移中灰飞烟灭。更致命的是，<span class="math-inline">$\widehat{\mathbb{E}[X^2]}$</span> 与 <span class="math-inline">$\hat{\mu}^2$</span> 经历不同舍入路径，两巨数相减后高位有效数字同归于尽（灾难性相消），低位舍入误差直接裸露——一旦前者向下舍入、后者向上舍入，就会算出<strong>严格负方差 <span class="math-inline">$\hat{\sigma}^2 &lt; 0$</span></strong>，哪怕根号内加了微小 <span class="math-inline">$\epsilon$</span> 也会在前向开方时直接炸出 <code>NaN</code>！
-   - <strong>【严格数学恒等变形】破局双法</strong>：铁律是<strong>绝不让大均值在平方前参与累加</strong>。显存充裕时用<strong>两遍扫描</strong>，先求 <span class="math-inline">$\mu$</span> 再累加同量级残差平方 <span class="math-inline">$\frac{1}{N}\sum_{i=1}^N (x_i - \mu)^2 \ge 0$</span>；流式或寄存器受限时用 <strong>Welford 单遍在线递推</strong>，同步维护运行均值 <span class="math-inline">$M_k$</span> 与离差平方和 <span class="math-inline">$S_k$</span>：
+<p><strong>Hazard 1: [Strict Identity vs. Floating-Point Failure] catastrophic cancellation and negative variance</strong>
+   Over the reals, <span class="math-inline">$\sigma^2 = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$</span> equals centered <span class="math-inline">$\mathbb{E}[(X-\mu)^2]$</span>. On <span class="math-inline">$p$</span>-bit floating-point hardware (recalling Lecture 1 alignment absorption), when a signal combines strong DC bias with tiny fluctuation (<span class="math-inline">$|\mu| \gg \sigma$</span>), <span class="math-inline">$\mathbb{E}[X^2] = \mu^2 + \sigma^2$</span> forces <span class="math-inline">$\sigma^2$</span> to align against <span class="math-inline">$\mu^2$</span>. Once <span class="math-inline">$\mu^2 / \sigma^2 \ge 2^p$</span>, i.e. <span class="math-inline">$|\mu|/\sigma \ge 2^{p/2}$</span> (only <strong><span class="math-inline">$45.3$</span>x</strong> in <code>FP16</code> with <span class="math-inline">$p=11$</span>, and <strong><span class="math-inline">$4096$</span>x</strong> in <code>FP32</code> with <span class="math-inline">$p=24$</span>), the significant bits of <span class="math-inline">$\sigma^2$</span> shift out. Worse, <span class="math-inline">$\widehat{\mathbb{E}[X^2]}$</span> and <span class="math-inline">$\hat{\mu}^2$</span> round along different paths; subtracting them cancels leading digits (catastrophic cancellation) and exposes rounding noise. Whenever the first rounds down and the second rounds up, hardware yields <strong>strictly negative variance <span class="math-inline">$\hat{\sigma}^2 &lt; 0$</span></strong>, producing <code>NaN</code> inside <code>sqrt</code> even with a small <span class="math-inline">$+\epsilon$</span>.
+   - <strong>[Strict Algebraic Fix] two reliable methods</strong>: never let a large mean participate before squaring. With sufficient memory, run a <strong>two-pass scan</strong> (compute <span class="math-inline">$\mu$</span> first, then sum <span class="math-inline">$\frac{1}{N}\sum_{i=1}^N (x_i - \mu)^2 \ge 0$</span>). Under streaming or register limits, run <strong>Welford's single-pass recurrence</strong>, tracking running mean <span class="math-inline">$M_k$</span> and sum of squared deviations <span class="math-inline">$S_k$</span>:
    <div class="math-block">$$
 M_k = M_{k-1} + \frac{x_k - M_{k-1}}{k}, \qquad S_k = S_{k-1} + (x_k - M_{k-1})(x_k - M_k)
 $$</div>
-   因新均值更新后恒有 <span class="math-inline">$x_k - M_k = \frac{k-1}{k}(x_k - M_{k-1})$</span>，增量乘积严格等于 <span class="math-inline">$\frac{k-1}{k}(x_k - M_{k-1})^2 \ge 0$</span>，全程锁死在 <span class="math-inline">$\mathcal{O}(\sigma)$</span> 残差量级运算，彻底根除大数相消与负方差。</p>
+   Because <span class="math-inline">$x_k - M_k = \frac{k-1}{k}(x_k - M_{k-1})$</span>, each increment equals <span class="math-inline">$\frac{k-1}{k}(x_k - M_{k-1})^2 \ge 0$</span>, staying strictly at <span class="math-inline">$\mathcal{O}(\sigma)$</span> residual scale and eliminating cancellation and negative variance.</p>
 </li>
 <li>
-<p><strong>第二颗雷：【严格微积分性质】<span class="math-inline">$\sqrt{z}$</span> 零点垂直切线与圆锥尖顶不可微奇点</strong>
-   开方函数 <span class="math-inline">$f(z) = \sqrt{z}$</span> 在 <span class="math-inline">$z \to 0^+$</span> 时右导数 <span class="math-inline">$\frac{1}{2\sqrt{z}} \to +\infty$</span>。复合到欧氏范数或复包络模值 <span class="math-inline">$r(\mathbf{x}) = \sqrt{\sum_j x_j^2}$</span> 时，其几何曲面是以原点为尖顶的<strong>圆锥面（Cone）</strong>——锥顶 <span class="math-inline">$\mathbf{x}=\mathbf{0}$</span> 处各方向斜率尖锐冲突、不可微。自动微分在 <code>z = 0.0</code> 处回传时，<code>sqrt</code> 节点先产出 <code>1.0 / 0.0 = +Inf</code>，再乘内层平方导数 <code>2 * 0.0</code>，当场触发 <strong>【硬件规范】IEEE 754 不定式 <code>(+Inf) × 0.0 = NaN</code></strong>！
-   - <strong>平滑位置的几何生死线</strong>：根号外加常数 <span class="math-inline">$\sqrt{\|\mathbf{x}\|_2^2} + \epsilon$</span> 仅将圆锥整体上移 <span class="math-inline">$+\epsilon$</span>，锥顶尖角分毫未改，反向照爆 <code>NaN</code>；唯有将 <span class="math-inline">$\epsilon$</span> 写入<strong>根号内部</strong>构成双曲平滑（Charbonnier 范数）：
+<p><strong>Hazard 2: [Strict Calculus Property] vertical tangent of <span class="math-inline">$\sqrt{z}$</span> and conical non-differentiability</strong>
+   For <span class="math-inline">$f(z) = \sqrt{z}$</span>, the right derivative <span class="math-inline">$\frac{1}{2\sqrt{z}} \to +\infty$</span> as <span class="math-inline">$z \to 0^+$</span>. Composed into the Euclidean norm or complex envelope <span class="math-inline">$r(\mathbf{x}) = \sqrt{\sum_j x_j^2}$</span>, the surface forms a <strong>cone</strong> whose apex <span class="math-inline">$\mathbf{x}=\mathbf{0}$</span> is non-differentiable. During backprop at <code>z = 0.0</code>, <code>sqrt</code> emits <code>1.0 / 0.0 = +Inf</code>, multiplied by the inner derivative <code>2 * 0.0</code>, triggering <strong>[Hardware Spec] IEEE 754 indeterminate <code>(+Inf) x 0.0 = NaN</code></strong>.
+   - <strong>Placement of <span class="math-inline">$\epsilon$</span></strong>: adding <span class="math-inline">$+\epsilon$</span> outside the radical merely shifts the cone upward without rounding its tip, so backward still returns <code>NaN</code>. Moving <span class="math-inline">$\epsilon$</span> <strong>inside</strong> creates hyperbolic smoothing (Charbonnier norm):
    <div class="math-block">$$
 \tilde{r}(\mathbf{x}) = \sqrt{\|\mathbf{x}\|_2^2 + \epsilon} \implies \nabla_{\mathbf{x}} \tilde{r}(\mathbf{x}) = \frac{\mathbf{x}}{\sqrt{\|\mathbf{x}\|_2^2 + \epsilon}}
 $$</div>
-   几何上这把尖锐锥顶打磨成了处处光滑的<strong>旋转双曲面</strong>：当 <span class="math-inline">$\|\mathbf{x}\|_2 \gg \sqrt{\epsilon}$</span> 时梯度渐近退化为单位方向向量；当 <span class="math-inline">$\mathbf{x} \to \mathbf{0}$</span> 时分母锚定在 <span class="math-inline">$\sqrt{\epsilon} &gt; 0$</span>，梯度平滑归零为 <span class="math-inline">$\mathbf{0}$</span>。</p>
+   Geometrically, the sharp apex becomes a smooth <strong>hyperboloid</strong>: gradients approach the unit vector for <span class="math-inline">$\|\mathbf{x}\|_2 \gg \sqrt{\epsilon}$</span> and converge smoothly to <span class="math-inline">$\mathbf{0}$</span> as <span class="math-inline">$\mathbf{x} \to \mathbf{0}$</span> because the denominator stays anchored at <span class="math-inline">$\sqrt{\epsilon} &gt; 0$</span>.</p>
+</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>方差与欧氏范数是深度学习里最基础的二阶统计构件，却在硅片有限精度与微积分边界上埋着两颗截然不同的物理地雷：</p>
+<ol>
+<li>
+<p><strong>第一颗雷：【严格数学恒等式 vs 硬件浮点失效】教科书方差的灾难性相消与负方差</strong>
+   实数域上 <span class="math-inline">$\sigma^2 = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$</span> 与中心化定义 <span class="math-inline">$\mathbb{E}[(X-\mu)^2]$</span> 恒等。但在有效尾数 <span class="math-inline">$p$</span> 位的浮点硬件上（回顾第 1 讲对阶吃数），若信号呈“强直流均值 + 微弱起伏”（<span class="math-inline">$|\mu| \gg \sigma$</span>），二阶矩 <span class="math-inline">$\mathbb{E}[X^2] = \mu^2 + \sigma^2$</span> 会强迫微弱方差 <span class="math-inline">$\sigma^2$</span> 与平方膨胀后的巨数 <span class="math-inline">$\mu^2$</span> 同框对阶。一旦 <span class="math-inline">$\mu^2 / \sigma^2 \ge 2^p$</span>，即均值标准差之比跨过红线 <span class="math-inline">$|\mu|/\sigma \ge 2^{p/2}$</span>（<code>FP16</code> <span class="math-inline">$p=11$</span> 仅需 <strong><span class="math-inline">$45.3$</span> 倍</strong>，<code>FP32</code> <span class="math-inline">$p=24$</span> 仅需 <strong><span class="math-inline">$4096$</span> 倍</strong>），<span class="math-inline">$\sigma^2$</span> 的有效比特便在对阶右移中丢失。更严重的是，<span class="math-inline">$\widehat{\mathbb{E}[X^2]}$</span> 与 <span class="math-inline">$\hat{\mu}^2$</span> 经历不同舍入路径，两巨数相减后高位有效数字互相抵消（灾难性相消），低位舍入误差直接裸露；一旦前者向下舍入、后者向上舍入，就会算出<strong>严格负方差 <span class="math-inline">$\hat{\sigma}^2 &lt; 0$</span></strong>，哪怕根号内加了微小 <span class="math-inline">$\epsilon$</span> 也会在前向开方时直接产生 <code>NaN</code>。
+   - <strong>【严格数学恒等变形】两种可靠算法</strong>：铁律是<strong>绝不让大均值在平方前参与累加</strong>。显存充裕时用<strong>两遍扫描</strong>，先求 <span class="math-inline">$\mu$</span> 再累加同量级残差平方 <span class="math-inline">$\frac{1}{N}\sum_{i=1}^N (x_i - \mu)^2 \ge 0$</span>；流式或寄存器受限时用 <strong>Welford 单遍在线递推</strong>，同步维护运行均值 <span class="math-inline">$M_k$</span> 与离差平方和 <span class="math-inline">$S_k$</span>：
+   <div class="math-block">$$
+M_k = M_{k-1} + \frac{x_k - M_{k-1}}{k}, \qquad S_k = S_{k-1} + (x_k - M_{k-1})(x_k - M_k)
+$$</div>
+   因新均值更新后恒有 <span class="math-inline">$x_k - M_k = \frac{k-1}{k}(x_k - M_{k-1})$</span>，增量乘积严格等于 <span class="math-inline">$\frac{k-1}{k}(x_k - M_{k-1})^2 \ge 0$</span>，全程锁死在 <span class="math-inline">$\mathcal{O}(\sigma)$</span> 残差量级运算，根除大数相消与负方差。</p>
+</li>
+<li>
+<p><strong>第二颗雷：【严格微积分性质】<span class="math-inline">$\sqrt{z}$</span> 零点垂直切线与圆锥尖顶不可微奇点</strong>
+   开方函数 <span class="math-inline">$f(z) = \sqrt{z}$</span> 在 <span class="math-inline">$z \to 0^+$</span> 时右导数 <span class="math-inline">$\frac{1}{2\sqrt{z}} \to +\infty$</span>。复合到欧氏范数或复包络模值 <span class="math-inline">$r(\mathbf{x}) = \sqrt{\sum_j x_j^2}$</span> 时，其几何曲面是以原点为尖顶的<strong>圆锥面（Cone）</strong>，锥顶 <span class="math-inline">$\mathbf{x}=\mathbf{0}$</span> 处各方向斜率冲突、不可微。自动微分在 <code>z = 0.0</code> 处回传时，<code>sqrt</code> 节点先产出 <code>1.0 / 0.0 = +Inf</code>，再乘内层平方导数 <code>2 * 0.0</code>，触发 <strong>【硬件规范】IEEE 754 不定式 <code>(+Inf) × 0.0 = NaN</code></strong>。
+   - <strong>平滑位置的几何分界</strong>：根号外加常数 <span class="math-inline">$\sqrt{\|\mathbf{x}\|_2^2} + \epsilon$</span> 仅将圆锥整体上移 <span class="math-inline">$+\epsilon$</span>，锥顶尖角毫无改变，反向仍报 <code>NaN</code>；唯有将 <span class="math-inline">$\epsilon$</span> 写入<strong>根号内部</strong>构成双曲平滑（Charbonnier 范数）：
+   <div class="math-block">$$
+\tilde{r}(\mathbf{x}) = \sqrt{\|\mathbf{x}\|_2^2 + \epsilon} \implies \nabla_{\mathbf{x}} \tilde{r}(\mathbf{x}) = \frac{\mathbf{x}}{\sqrt{\|\mathbf{x}\|_2^2 + \epsilon}}
+$$</div>
+   几何上这把尖锐锥顶磨圆成处处光滑的<strong>旋转双曲面</strong>：当 <span class="math-inline">$\|\mathbf{x}\|_2 \gg \sqrt{\epsilon}$</span> 时梯度渐近为单位方向向量；当 <span class="math-inline">$\mathbf{x} \to \mathbf{0}$</span> 时分母锚定在 <span class="math-inline">$\sqrt{\epsilon} &gt; 0$</span>，梯度平滑归零为 <span class="math-inline">$\mathbf{0}$</span>。</p>
 </li>
 </ol></div>
       </section>
       
       <section id="sec-4" class="section-card sec-sandpit">
-        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
-        <div class="section-body"><p>用两组手算即可正向反向完全闭合的极简数字，逐比特拆解两颗数值炸弹的引爆与拆弹全过程：</p>
+        <h2><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></h2>
+        <div class="section-body lang-en"><p>Two hand-verifiable examples trace both hazards bit by bit:</p>
 <ol>
-<li><strong>沙盘一（<code>FP16</code> 下两整数 <code>[65.0, 66.0]</code> 算出 <code>-4.0</code> 负方差 vs Welford 零误差）</strong>：
+<li><strong>Example 1 (<code>FP16</code> <code>[65.0, 66.0]</code> yielding <code>-4.0</code> variance vs. exact Welford)</strong>:
+   Take <span class="math-inline">$x_1 = 65.0,\; x_2 = 66.0$</span>, true mean <span class="math-inline">$\mu = 65.5$</span>, true variance <span class="math-inline">$\sigma^2 = \frac{(-0.5)^2 + 0.5^2}{2} = \mathbf{0.25}$</span> (<span class="math-inline">$\mu/\sigma = 131 &gt; 45.3$</span>). In <code>FP16</code> (<span class="math-inline">$p=11$</span>), <span class="math-inline">$[4096, 8192)$</span> has <span class="math-inline">$\text{ULP} = 4.0$</span> and <span class="math-inline">$[8192, 16384)$</span> has <span class="math-inline">$\text{ULP} = 8.0$</span>:
+   - <strong>Textbook formula</strong>: <span class="math-inline">$65^2 = 4225 \xrightarrow{\text{RNE}} 4224.0$</span>, <span class="math-inline">$66^2 = 4356.0$</span> (exact); their sum <span class="math-inline">$4224 + 4356 = 8580$</span> ties midway between even <code>8576</code> and odd <code>8584</code>, rounding to <code>8576.0</code>, so <span class="math-inline">$\widehat{\mathbb{E}[X^2]} = 8576/2 = \mathbf{4288.0}$</span>. Meanwhile <span class="math-inline">$\hat{\mu} = 65.5$</span> (exact), and <span class="math-inline">$65.5^2 = 4290.25$</span> exceeds <code>4290.0</code>, rounding up to <span class="math-inline">$\hat{\mu}^2 = \mathbf{4292.0}$</span>. Subtraction gives <span class="math-inline">$\hat{\sigma}^2 = 4288.0 - 4292.0 = \mathbf{-4.0}$</span>, so even <span class="math-inline">$\sqrt{\hat{\sigma}^2 + 10^{-5}}$</span> returns <strong><code>NaN</code></strong> (<code>FP32</code> <code>[8194.0, 8195.0]</code> yields <strong><code>-8.0</code></strong> analogously).
+   - <strong>Welford recurrence</strong>: initialize <span class="math-inline">$M_1 = 65.0, S_1 = 0$</span>; step 2 computes <span class="math-inline">$x_2 - M_1 = 1.0$</span>, <span class="math-inline">$M_2 = 65.5$</span>, <span class="math-inline">$x_2 - M_2 = 0.5$</span>, <span class="math-inline">$S_2 = 0 + 1.0 \times 0.5 = 0.5$</span>, yielding <span class="math-inline">$S_2 / 2 = \mathbf{0.25}$</span> with <strong>exact zero error</strong>.</li>
+<li><strong>Example 2 (zero slice <code>(0.0, 0.0)</code> and weak target <code>(3e-3, 4e-3)</code> with <span class="math-inline">$\epsilon = 10^{-6}$</span> outside vs. inside)</strong>:
+   - <strong>Origin blind zone <span class="math-inline">$(I, Q) = (0.0, 0.0)$</span></strong>: <span class="math-inline">$r_{\text{out}} = \sqrt{I^2+Q^2} + 10^{-6}$</span> outputs <span class="math-inline">$10^{-6}$</span> forward, yet backward multiplies <span class="math-inline">$\frac{1}{2\sqrt{0.0}} = +\text{Inf}$</span> by <span class="math-inline">$2I = 0.0$</span> to trigger <code>(+Inf) x 0.0 = NaN</code>. With <span class="math-inline">$r_{\text{in}} = \sqrt{I^2+Q^2+10^{-6}}$</span>, forward outputs <span class="math-inline">$\sqrt{10^{-6}} = 10^{-3}$</span> and backward yields <span class="math-inline">$\frac{0.0}{10^{-3}} = \mathbf{0.0}$</span> cleanly.
+   - <strong>Weak target <span class="math-inline">$(I, Q) = (3\times 10^{-3}, 4\times 10^{-3})$</span></strong> (true magnitude <span class="math-inline">$5\times 10^{-3}$</span>): <span class="math-inline">$r_{\text{in}} = \sqrt{(9 + 16 + 1)\times 10^{-6}} = \sqrt{26}\times 10^{-3} \approx 5.099\times 10^{-3}$</span>, backward partials <span class="math-inline">$\left(\frac{3}{\sqrt{26}}, \frac{4}{\sqrt{26}}\right) \approx (0.5883, 0.7845)$</span>, norm squared <span class="math-inline">$\approx 0.9615$</span>, closely tracking the true unit phasor <span class="math-inline">$(0.6, 0.8)$</span> smoothly.</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">[Hazard 1: FP16 [65.0, 66.0] cancellation to negative variance vs. Welford]
+  Textbook: E[X^2] -&gt; (4224+4356)/2 = 8576/2 = 4288.0 \
+            (E[X])^2 -&gt; 65.5^2 = 4290.25 -RNE-&gt; 4292.0  --&gt; diff = -4.0 &lt; 0 (sqrt returns NaN)
+  Welford : M1=65.0 -&gt; d=1.0, M2=65.5, d&#x27;=0.5 -&gt; S2 = 1.0x0.5 = 0.5 -&gt; var = 0.25 (zero error)
+
+[Hazard 2: cone apex at (0,0) vs. hyperboloid smoothing]
+  r_out = sqrt(I^2+Q^2) + eps  ==&gt; shifted cone:   dz-&gt;(+Inf) x 2I(0.0) = NaN  (backward fault)
+  r_in  = sqrt(I^2+Q^2 + eps)  ==&gt; smooth apex:    I / sqrt(0 + 1e-6)   = 0.0  (differentiable)</code></pre></p></div>
+        <div class="section-body lang-zh"><p>用两组手算可正向反向完全核对的极简数字，逐比特剖析两类数值风险的成因与规避过程：</p>
+<ol>
+<li><strong>算例一（<code>FP16</code> 下两整数 <code>[65.0, 66.0]</code> 算出 <code>-4.0</code> 负方差 vs Welford 零误差）</strong>：
    设样本 <span class="math-inline">$x_1 = 65.0,\; x_2 = 66.0$</span>，真值均值 <span class="math-inline">$\mu = 65.5$</span>，真值方差 <span class="math-inline">$\sigma^2 = \frac{(-0.5)^2 + 0.5^2}{2} = \mathbf{0.25}$</span>（均值起伏比 <span class="math-inline">$\mu/\sigma = 131 &gt; 45.3$</span>）。在 <code>FP16</code>（<span class="math-inline">$p=11$</span>）下，<span class="math-inline">$[4096, 8192)$</span> 步长 <span class="math-inline">$\text{ULP} = 4.0$</span>，<span class="math-inline">$[8192, 16384)$</span> 步长 <span class="math-inline">$\text{ULP} = 8.0$</span>：
-   - <strong>教科书公式</strong>：<span class="math-inline">$65^2 = 4225 \xrightarrow{\text{RNE}} 4224.0$</span>，<span class="math-inline">$66^2 = 4356.0$</span>（精确）；求和 <span class="math-inline">$4224 + 4356 = 8580$</span>，恰压在偶数格 <code>8576</code> 与奇数格 <code>8584</code> 中点，RNE 取偶得 <code>8576.0</code>，除 <code>2</code> 得 <span class="math-inline">$\widehat{\mathbb{E}[X^2]} = \mathbf{4288.0}$</span>。另一路 <span class="math-inline">$\hat{\mu} = 65.5$</span>（精确），平方 <span class="math-inline">$65.5^2 = 4290.25$</span> 超半步中点 <code>4290.0</code>，向上舍入为 <span class="math-inline">$\hat{\mu}^2 = \mathbf{4292.0}$</span>。两数相减得 <span class="math-inline">$\hat{\sigma}^2 = 4288.0 - 4292.0 = \mathbf{-4.0}$</span>！哪怕根号内加 <span class="math-inline">$\epsilon = 10^{-5}$</span>，前向 <span class="math-inline">$\sqrt{-3.99999}$</span> 仍当场爆 <strong><code>NaN</code></strong>（<code>FP32</code> 下取 <code>[8194.0, 8195.0]</code> 同理算出 <strong><code>-8.0</code></strong>）。
-   - <strong>Welford 递推</strong>：初值 <span class="math-inline">$M_1 = 65.0, S_1 = 0$</span>；第 2 步残差 <span class="math-inline">$x_2 - M_1 = 1.0$</span>，更新 <span class="math-inline">$M_2 = 65.5$</span>，新残差 <span class="math-inline">$x_2 - M_2 = 0.5$</span>，累加 <span class="math-inline">$S_2 = 0 + 1.0 \times 0.5 = 0.5$</span>，输出方差 <span class="math-inline">$S_2 / 2 = \mathbf{0.25}$</span>，<strong>误差严格为 <code>0</code></strong>！</li>
-<li><strong>沙盘二（零切片 <code>(0.0, 0.0)</code> 与弱目标 <code>(3e-3, 4e-3)</code> 的根号内外 <span class="math-inline">$\epsilon = 10^{-6}$</span> 双向验算）</strong>：
+   - <strong>教科书公式</strong>：<span class="math-inline">$65^2 = 4225 \xrightarrow{\text{RNE}} 4224.0$</span>，<span class="math-inline">$66^2 = 4356.0$</span>（精确）；求和 <span class="math-inline">$4224 + 4356 = 8580$</span>，恰压在偶数格 <code>8576</code> 与奇数格 <code>8584</code> 中点，RNE 取偶得 <code>8576.0</code>，除 <code>2</code> 得 <span class="math-inline">$\widehat{\mathbb{E}[X^2]} = \mathbf{4288.0}$</span>。另一路 <span class="math-inline">$\hat{\mu} = 65.5$</span>（精确），平方 <span class="math-inline">$65.5^2 = 4290.25$</span> 超半步中点 <code>4290.0</code>，向上舍入为 <span class="math-inline">$\hat{\mu}^2 = \mathbf{4292.0}$</span>。两数相减得 <span class="math-inline">$\hat{\sigma}^2 = 4288.0 - 4292.0 = \mathbf{-4.0}$</span>；哪怕根号内加 <span class="math-inline">$\epsilon = 10^{-5}$</span>，前向 <span class="math-inline">$\sqrt{-3.99999}$</span> 仍报 <strong><code>NaN</code></strong>（<code>FP32</code> 下取 <code>[8194.0, 8195.0]</code> 同理算出 <strong><code>-8.0</code></strong>）。
+   - <strong>Welford 递推</strong>：初值 <span class="math-inline">$M_1 = 65.0, S_1 = 0$</span>；第 2 步残差 <span class="math-inline">$x_2 - M_1 = 1.0$</span>，更新 <span class="math-inline">$M_2 = 65.5$</span>，新残差 <span class="math-inline">$x_2 - M_2 = 0.5$</span>，累加 <span class="math-inline">$S_2 = 0 + 1.0 \times 0.5 = 0.5$</span>，输出方差 <span class="math-inline">$S_2 / 2 = \mathbf{0.25}$</span>，<strong>误差严格为 <code>0</code></strong>。</li>
+<li><strong>算例二（零切片 <code>(0.0, 0.0)</code> 与弱目标 <code>(3e-3, 4e-3)</code> 的根号内外 <span class="math-inline">$\epsilon = 10^{-6}$</span> 双向验算）</strong>：
    - <strong>原点盲区 <span class="math-inline">$(I, Q) = (0.0, 0.0)$</span></strong>：根号外平滑 <span class="math-inline">$r_{\text{out}} = \sqrt{I^2+Q^2} + 10^{-6}$</span> 前向输出 <span class="math-inline">$10^{-6}$</span> 看似正常，但反向传播先在开方节点算出 <span class="math-inline">$\frac{1}{2\sqrt{0.0}} = +\text{Inf}$</span>，再乘内层平方导数 <span class="math-inline">$2I = 0.0$</span>，直接触发 <code>(+Inf) × 0.0 = NaN</code>；改用根号内平滑 <span class="math-inline">$r_{\text{in}} = \sqrt{I^2+Q^2+10^{-6}}$</span> 后，前向输出 <span class="math-inline">$\sqrt{10^{-6}} = 10^{-3}$</span>，反向偏导为 <span class="math-inline">$\frac{0.0}{10^{-3}} = \mathbf{0.0}$</span>，安全静默。
    - <strong>微弱目标 <span class="math-inline">$(I, Q) = (3\times 10^{-3}, 4\times 10^{-3})$</span></strong>（真实模值 <span class="math-inline">$5\times 10^{-3}$</span>）：代入根号内平滑得 <span class="math-inline">$r_{\text{in}} = \sqrt{(9 + 16 + 1)\times 10^{-6}} = \sqrt{26}\times 10^{-3} \approx 5.099\times 10^{-3}$</span>，反向偏导 <span class="math-inline">$\left(\frac{3}{\sqrt{26}}, \frac{4}{\sqrt{26}}\right) \approx (0.5883, 0.7845)$</span>，平方和 <span class="math-inline">$0.5883^2 + 0.7845^2 \approx 0.9615$</span>，紧贴真实单位相量 <span class="math-inline">$(0.6, 0.8)$</span> 且全程光滑无跳变。</li>
 </ol>
-<p><pre class="code-sandpit"><code class="language-text">【炸弹一：FP16 下 [65.0, 66.0] 平方差相消出负值 vs Welford 残差保真】
+<p><pre class="code-sandpit"><code class="language-text">【问题一：FP16 下 [65.0, 66.0] 平方差相消出负值 vs Welford 残差保真】
   教科书路径: E[X^2] -&gt; (4224+4356)/2 = 8576/2 = 4288.0 ┐
-              (E[X])^2 -&gt; 65.5^2 = 4290.25 ─RNE─&gt; 4292.0 ┴─&gt; 相减 = -4.0 &lt; 0 (sqrt 前向即爆 NaN!)
-  Welford路径: M1=65.0 ─&gt; Δ=1.0, M2=65.5, Δ&#x27;=0.5 ─&gt; S2 = 1.0×0.5 = 0.5 ─&gt; σ^2 = 0.25 (零误差!)
+              (E[X])^2 -&gt; 65.5^2 = 4290.25 ─RNE─&gt; 4292.0 ┴─&gt; 相减 = -4.0 &lt; 0 (sqrt 前向即报 NaN)
+  Welford路径: M1=65.0 ─&gt; Δ=1.0, M2=65.5, Δ&#x27;=0.5 ─&gt; S2 = 1.0×0.5 = 0.5 ─&gt; σ^2 = 0.25 (零误差)
 
-【炸弹二：原点 (0,0) 处圆锥尖顶 vs 双曲平滑导数】
-  r_out = sqrt(I^2+Q^2) + eps  ==&gt; 尖顶圆锥平移:  dz-&gt;(+Inf) × 2I(0.0) = NaN  (反向引爆!)
-  r_in  = sqrt(I^2+Q^2 + eps)  ==&gt; 双曲面磨圆顶:  I / sqrt(0 + 1e-6)   = 0.0  (处处可微!)</code></pre></p></div>
+【问题二：原点 (0,0) 处圆锥尖顶 vs 双曲平滑导数】
+  r_out = sqrt(I^2+Q^2) + eps  ==&gt; 尖顶圆锥平移:  dz-&gt;(+Inf) × 2I(0.0) = NaN  (反向异常)
+  r_in  = sqrt(I^2+Q^2 + eps)  ==&gt; 双曲面磨圆顶:  I / sqrt(0 + 1e-6)   = 0.0  (处处可微)</code></pre></p></div>
       </section>
       
       <section id="sec-5" class="section-card sec-radar">
-        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
-        <div class="section-body"><p>为什么视觉代码随手写单遍方差与裸开方很少出事，一搬进雷达回波网络就步步惊心？</p>
+        <h2><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></h2>
+        <div class="section-body lang-en"><p>Why do one-pass variance and bare square roots rarely fail in vision code yet break repeatedly on radar echoes?</p>
+<ol>
+<li><strong>Dark-current noise and low DC ratio in cameras</strong>: CMOS sensors carry thermal dark current and readout noise, so exact all-zero regions are rare; natural pixels in <span class="math-inline">$[0, 1]$</span> have comparable mean and standard deviation (<span class="math-inline">$|\mu|/\sigma$</span> typically <span class="math-inline">$1 - 5$</span>), leaving ample margin below the <span class="math-inline">$45.3$</span>x (<code>FP16</code>) and <span class="math-inline">$4096$</span>x (<code>FP32</code>) cancellation thresholds.</li>
+<li><strong>Strong stationary clutter and hard-zero blind zones in radar</strong>:
+   - <strong>High DC clutter breaks <code>FP32</code> one-pass variance</strong>: before moving-target indication (MTI) clutter suppression, zero-Doppler ground clutter relative to thermal noise often reaches <strong><code>75 - 85 dB</code></strong> in linear amplitude (at <span class="math-inline">$\Delta\text{dB} = 20\log_{10}(|\mu|/\sigma) = 80\text{ dB}$</span>, <span class="math-inline">$|\mu|/\sigma = 10^4 &gt; 4096$</span>; linear power ratio <span class="math-inline">$10\log_{10}(\mu^2/\sigma^2) = 80\text{ dB}$</span>, or <span class="math-inline">$\mu^2/\sigma^2 = 10^8 &gt; 2^{24}$</span>). A custom space-time norm using <span class="math-inline">$\mathbb{E}[X^2]-\mu^2$</span> produces <code>0.0</code> or negative variance even in pure <code>FP32</code>.
+   - <strong>Range-gated zero slices trigger magnitude/phase singularities</strong>: pulsed radar TR switching applies range gating to cut near-range leakage; combined with beam masks and pulse zero-padding, tensors contain wide slices of <strong>exact bitwise zeros (<span class="math-inline">$I = 0.0,\; Q = 0.0$</span>)</strong>. Bare <span class="math-inline">$\sqrt{I^2+Q^2}$</span> yields <code>0/0 = NaN</code>; even subtler, phase <span class="math-inline">$\theta = \operatorname{atan2}(Q, I)$</span> has gradient norm <span class="math-inline">$\|\nabla\theta\|_2 = \frac{1}{\sqrt{I^2+Q^2}} \to \infty$</span> as <span class="math-inline">$1/r$</span>. For tiny residuals <span class="math-inline">$0 &lt; |I| \le 10^{-20}$</span>, <span class="math-inline">$I^2+Q^2$</span> underflows to zero in <code>FP32</code>, exploding gradients to <code>Inf/NaN</code>.</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>为什么视觉代码手写单遍方差与裸开方很少出事，移入雷达回波网络却问题频发？</p>
 <ol>
 <li><strong>自然图像的“暗电流底噪 + 低直流比”天然护栏</strong>：CMOS 传感器自带热暗电流与读出底噪，自然图像极少出现成片严格全零像素；且实数像素在 <span class="math-inline">$[0, 1]$</span> 内均值与标准差同量级（<span class="math-inline">$|\mu|/\sigma$</span> 通常仅 <span class="math-inline">$1 \sim 5$</span>），离 <code>FP16</code> 的 <span class="math-inline">$45.3$</span> 倍和 <code>FP32</code> 的 <span class="math-inline">$4096$</span> 倍方差相消红线有充足余量。</li>
 <li><strong>雷达回波的“强静止杂波基底”与“人工硬零盲区”双重夹击</strong>：
-   - <strong>高直流杂波击穿 <code>FP32</code> 单遍方差</strong>：机载或地基雷达未做动目标显示（MTI）杂波抑制前，零多普勒强地物基底与热噪声起伏的<strong>线性幅度比</strong>常达 <code>75 ~ 85 dB</code>（按幅度分贝 <span class="math-inline">$\Delta\text{dB} = 20\log_{10}(|\mu|/\sigma) = 80\text{ dB}$</span> 计，<span class="math-inline">$|\mu|/\sigma = 10^4 &gt; 4096$</span>；对应<strong>线性功率比</strong> <span class="math-inline">$10\log_{10}(\mu^2/\sigma^2) = 80\text{ dB}$</span>，即 <span class="math-inline">$\mu^2/\sigma^2 = 10^8 &gt; 2^{24}$</span>）！在自定义空时归一化层中若误用 <span class="math-inline">$\mathbb{E}[X^2]-\mu^2$</span>，即便纯 <code>FP32</code> 也会瞬间算出 <code>0.0</code> 或负方差。
-   - <strong>距离选通硬零区引爆复数模相奇点</strong>：脉冲雷达收发切换必须加距离选通门（Range Gating）硬切近距泄漏，叠加波束掩码与脉冲补零，张量内普遍存在成片<strong>严格比特零切片（<span class="math-inline">$I = 0.0,\; Q = 0.0$</span>）</strong>。手写裸模值 <span class="math-inline">$\sqrt{I^2+Q^2}$</span> 在此必爆 <code>0/0 = NaN</code>；更隐蔽的是相位角 <span class="math-inline">$\theta = \operatorname{atan2}(Q, I)$</span>，其解析梯度范数 <span class="math-inline">$\|\nabla\theta\|_2 = \frac{1}{\sqrt{I^2+Q^2}}$</span> 随幅度趋零按 <span class="math-inline">$1/r \to \infty$</span> 奇异发散——一旦残差落入 <span class="math-inline">$0 &lt; |I| \le 10^{-20}$</span>，<code>FP32</code> 下分母 <span class="math-inline">$I^2+Q^2$</span> 先一步下溢归零，反向传播当场炸出 <code>Inf/NaN</code>！</li>
+   - <strong>高直流杂波击穿 <code>FP32</code> 单遍方差</strong>：机载或地基雷达未做动目标显示（MTI）杂波抑制前，零多普勒强地物基底与热噪声起伏的<strong>线性幅度比</strong>常达 <code>75 ~ 85 dB</code>（按幅度分贝 <span class="math-inline">$\Delta\text{dB} = 20\log_{10}(|\mu|/\sigma) = 80\text{ dB}$</span> 计，<span class="math-inline">$|\mu|/\sigma = 10^4 &gt; 4096$</span>；对应<strong>线性功率比</strong> <span class="math-inline">$10\log_{10}(\mu^2/\sigma^2) = 80\text{ dB}$</span>，即 <span class="math-inline">$\mu^2/\sigma^2 = 10^8 &gt; 2^{24}$</span>）。在自定义空时归一化层中若误用 <span class="math-inline">$\mathbb{E}[X^2]-\mu^2$</span>，即便纯 <code>FP32</code> 也会瞬间算出 <code>0.0</code> 或负方差。
+   - <strong>距离选通硬零区引爆复数模相奇点</strong>：脉冲雷达收发切换必须加距离选通门（Range Gating）硬切近距泄漏，叠加波束掩码与脉冲补零，张量内普遍存在成片<strong>严格比特零切片（<span class="math-inline">$I = 0.0,\; Q = 0.0$</span>）</strong>。手写裸模值 <span class="math-inline">$\sqrt{I^2+Q^2}$</span> 在此必报 <code>0/0 = NaN</code>；更隐蔽的是相位角 <span class="math-inline">$\theta = \operatorname{atan2}(Q, I)$</span>，其解析梯度范数 <span class="math-inline">$\|\nabla\theta\|_2 = \frac{1}{\sqrt{I^2+Q^2}}$</span> 随幅度趋零按 <span class="math-inline">$1/r \to \infty$</span> 奇异发散。一旦残差落入 <span class="math-inline">$0 &lt; |I| \le 10^{-20}$</span>，<code>FP32</code> 下分母 <span class="math-inline">$I^2+Q^2$</span> 先一步下溢归零，反向传播即报 <code>Inf/NaN</code>。</li>
 </ol></div>
       </section>
       
       <section id="sec-6" class="section-card sec-question">
-        <h2>【老司机排障清单 & 30 秒思考题】</h2>
-        <div class="section-body"><p><strong>工程排查动作</strong>：
-1. <strong>查方差算子</strong>：前向开方报 <code>NaN</code> 或方差 <code>&lt;= 0</code> → 命中平方差相消 → 升 <code>FP32</code> 用两遍中心化或内置 Welford 的原生 <code>var / layer_norm</code>。
-2. <strong>查模值与距离</strong>：前向正常但 <code>backward()</code> 首步在 <code>SqrtBackward</code> 爆 <code>NaN</code> → 命中 <span class="math-inline">$\sqrt{0}$</span> 奇点 → 改写为根号内 <span class="math-inline">$\sqrt{\|\mathbf{x}\|_2^2 + \epsilon}$</span> 或用 <code>linalg.vector_norm</code>。
-3. <strong>查相位分支</strong>：掩码区梯度爆 <code>Inf/NaN</code> → 命中 <code>atan2</code> 近零 <span class="math-inline">$1/r$</span> 发散 → 改用单位相量 <span class="math-inline">$(\frac{I}{\tilde{r}}, \frac{Q}{\tilde{r}})$</span> 余弦损失并门控硬零区。</p>
-<p><strong>本期 30 秒思考题</strong>：</p>
+        <h2><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></h2>
+        <div class="section-body lang-en"><p><strong>Engineering Diagnostic Checklist</strong>:
+1. <strong>Check variance ops</strong>: forward <code>sqrt</code> returning <code>NaN</code> or variance <code>&lt;= 0</code> indicates difference-of-squares cancellation; compute in <code>FP32</code> with two-pass centered reduction or native Welford-based <code>var / layer_norm</code>.
+2. <strong>Check magnitudes and distances</strong>: healthy forward pass followed by <code>NaN</code> at <code>SqrtBackward</code> indicates the <span class="math-inline">$\sqrt{0}$</span> singularity; rewrite with <span class="math-inline">$\sqrt{\|\mathbf{x}\|_2^2 + \epsilon}$</span> or use <code>linalg.vector_norm</code>.
+3. <strong>Check phase branches</strong>: <code>Inf/NaN</code> gradients on masked cells indicate <code>atan2</code> <span class="math-inline">$1/r$</span> divergence near zero; switch to unit-phasor <span class="math-inline">$(\frac{I}{\tilde{r}}, \frac{Q}{\tilde{r}})$</span> cosine loss and mask out hard-zero zones.</p>
+<p><strong>Closing Question</strong>:</p>
 <blockquote>
-<p>在纯 <code>FP32</code>（<span class="math-inline">$p = 24\text{ bits}$</span>）下，你改用两遍中心化求一帧超大雷达图（<span class="math-inline">$N = 2^{25} = 33,554,432$</span> 个单元）的方差，设每点残差平方恒为 <span class="math-inline">$\delta_i^2 = 1.0$</span>（真值方差 <span class="math-inline">$\sigma^2 = 1.0$</span>）。若单线程顺序循环 <code>acc += 1.0</code> 累加总和，算出的方差 <span class="math-inline">$\text{acc}/N$</span> 会冻结在多少？若换 GPU 分块归约配 <code>atomicAdd</code> 汇总，锁死全部随机种子后连跑两次为何仍有 <span class="math-inline">$10^{-5}$</span> 随机抖动？（答案下期揭晓！）</p>
+<p>In pure <code>FP32</code> (<span class="math-inline">$p = 24\text{ bits}$</span>), a two-pass centered variance runs over a large radar map (<span class="math-inline">$N = 2^{25} = 33,554,432$</span> cells) where every squared residual is <span class="math-inline">$\delta_i^2 = 1.0$</span> (true variance <span class="math-inline">$\sigma^2 = 1.0$</span>). If a single thread loops <code>acc += 1.0</code> sequentially, at what value does <span class="math-inline">$\text{acc}/N$</span> freeze? If a GPU block reduction merges partial sums with <code>atomicAdd</code>, why do two consecutive runs with identical random seeds still jitter by roughly <span class="math-inline">$10^{-5}$</span>? (Solution appears at the start of Lecture 6.)</p>
+</blockquote></div>
+        <div class="section-body lang-zh"><p><strong>工程排查动作</strong>：
+1. <strong>查方差算子</strong>：前向开方报 <code>NaN</code> 或方差 <code>&lt;= 0</code>，说明命中平方差相消，需升 <code>FP32</code> 用两遍中心化或内置 Welford 的原生 <code>var / layer_norm</code>。
+2. <strong>查模值与距离</strong>：前向正常但 <code>backward()</code> 首步在 <code>SqrtBackward</code> 报 <code>NaN</code>，说明命中 <span class="math-inline">$\sqrt{0}$</span> 奇点，需改写为根号内 <span class="math-inline">$\sqrt{\|\mathbf{x}\|_2^2 + \epsilon}$</span> 或使用 <code>linalg.vector_norm</code>。
+3. <strong>查相位分支</strong>：掩码区梯度报 <code>Inf/NaN</code>，说明命中 <code>atan2</code> 近零 <span class="math-inline">$1/r$</span> 发散，改用单位相量 <span class="math-inline">$(\frac{I}{\tilde{r}}, \frac{Q}{\tilde{r}})$</span> 余弦损失并门控硬零区。</p>
+<p><strong>本讲思考题</strong>：</p>
+<blockquote>
+<p>在纯 <code>FP32</code>（<span class="math-inline">$p = 24\text{ bits}$</span>）下，改用两遍中心化求一帧超大雷达图（<span class="math-inline">$N = 2^{25} = 33,554,432$</span> 个单元）的方差，设每点残差平方恒为 <span class="math-inline">$\delta_i^2 = 1.0$</span>（真值方差 <span class="math-inline">$\sigma^2 = 1.0$</span>）。若单线程顺序循环 <code>acc += 1.0</code> 累加总和，算出的方差 <span class="math-inline">$\text{acc}/N$</span> 会冻结在多少？若换 GPU 分块归约配 <code>atomicAdd</code> 汇总，锁死全部随机种子后连跑两次为何仍有 <span class="math-inline">$10^{-5}$</span> 随机抖动？（参考解析见第 6 讲开头。）</p>
 </blockquote></div>
       </section>
       
@@ -366,10 +440,10 @@ $$</div>
 
       <div class="pager">
         <div>
-          <a href="../L04/pc.html">← 上一讲 (L04)</a>
+          <a href="../L04/pc.html"><span class="lang-en">← Previous (L04)</span><span class="lang-zh">← 上一讲 (L04)</span></a>
         </div>
         <div>
-          <a href="../L06/pc.html">下一讲 (L06) →</a>
+          <a href="../L06/pc.html"><span class="lang-en">Next (L06) →</span><span class="lang-zh">下一讲 (L06) →</span></a>
         </div>
       </div>
     </div>
@@ -399,8 +473,9 @@ $$</div>
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -409,17 +484,20 @@ $$</div>
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -436,22 +514,25 @@ $$</div>
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

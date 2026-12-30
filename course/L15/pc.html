@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>L15｜数据增强的物理合法性：为什么 Mixup、随机缩放与亮度抖动在雷达上是毒药？ - 深度学习第一性原理与底层机理微课</title>
+  <title>L15 | Physical Validity of Data Augmentation: Why Mixup, Random Scaling, and Brightness Jitter Are Poison in Radar - Deep Learning First-Principles & Mechanics Lab</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
     })();
@@ -231,50 +236,63 @@
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div>
-        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块二：物理世界与张量表征：电磁信号统计、复数相位与流形错配</div>
-        <h1>第 15 讲：数据增强的物理合法性：为什么 Mixup、随机缩放与亮度抖动在雷达上是毒药？</h1>
+        <div class="kicker">
+          <span class="lang-en">Deep Learning First-Principles & Mechanics Lab · Module 2: Physical World & Tensor Representation: EM Signal Statistics, Complex Phase & Manifold Mismatch</span>
+          <span class="lang-zh">深度学习第一性原理与底层机理微课 · 模块二：物理世界与张量表征：电磁信号统计、复数相位与流形错配</span>
+        </div>
+        <h1 class="lang-en">Lecture 15: Physical Validity of Data Augmentation: Why Mixup, Random Scaling, and Brightness Jitter Are Poison in Radar</h1>
+        <h1 class="lang-zh">第 15 讲：数据增强的物理合法性：为什么 Mixup、随机缩放与亮度抖动在雷达上是毒药？</h1>
         <div style="font-size:13.5px;color:#e0e7ff;">
-          第 15 / 45 讲 · 发布日期 2026-12-20 · 约 12 分钟（6730 字）
+          <span class="lang-en">Lecture 15 / 45 · Published 2026-12-20 · ~12 min</span>
+          <span class="lang-zh">第 15 / 45 讲 · 发布日期 2026-12-20 · 约 12 分钟（6730 字）</span>
         </div>
       </div>
       <div class="nav-pills">
-        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
-        <a class="pill" href="../index.html">🏫 课程总首页</a>
-        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
-        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
-        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a class="pill" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+        <a class="pill" href="../index.html"><span class="lang-en">Course Hub</span><span class="lang-zh">课程总首页</span></a>
+        <a class="pill" href="../syllabus.html"><span class="lang-en">Syllabus</span><span class="lang-zh">45讲大纲</span></a>
+        <a class="pill" href="../supplements.html"><span class="lang-en">Supplements</span><span class="lang-zh">补充子刊</span></a>
+        <button class="pill" type="button" id="langBtn" onclick="toggleLang()" style="font-family:inherit;">中文</button>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme" style="font-family:inherit;">Dark</button>
       </div>
     </div>
   </header>
 
   <main class="layout">
     <aside class="sidebar">
-      <h3>本讲六大板块</h3>
+      <h3><span class="lang-en">Lecture Sections</span><span class="lang-zh">本讲六大板块</span></h3>
       
-      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      <a class="toc-item" href="#sec-1"><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></a>
       
-      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      <a class="toc-item" href="#sec-2"><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></a>
       
-      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      <a class="toc-item" href="#sec-3"><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></a>
       
-      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      <a class="toc-item" href="#sec-4"><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></a>
       
-      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      <a class="toc-item" href="#sec-5"><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></a>
       
-      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      <a class="toc-item" href="#sec-6"><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></a>
       
 
       <div class="meta-card">
-        <div><strong>一句话带走</strong></div>
-        <p style="margin:6px 0 10px;">增强须保复基带流形自洽；禁dB域Mixup、对比度缩放与Resize，改用I/Q旋相与相干注入。</p>
-        <div><strong>前置依赖讲次</strong></div>
-        <p style="margin:4px 0 0;">第 7、8、13 讲</p>
+        <div><strong><span class="lang-en">Key Takeaway</span><span class="lang-zh">核心结论</span></strong></div>
+        <p class="lang-en" style="margin:6px 0 10px;">Augmentation must preserve complex-baseband manifold consistency; ban dB-domain Mixup, contrast scaling, and Resize in favor of I/Q phase rotation and coherent injection.</p>
+        <p class="lang-zh" style="margin:6px 0 10px;">增强须保复基带流形自洽；禁dB域Mixup、对比度缩放与Resize，改用I/Q旋相与相干注入。</p>
+        <div><strong><span class="lang-en">Prerequisites</span><span class="lang-zh">前置依赖讲次</span></strong></div>
+        <p style="margin:4px 0 0;">
+          
+          <span class="lang-en">Lectures 7, 8, 13</span><span class="lang-zh">第 7、8、13 讲</span>
+          
+        </p>
         
       </div>
     </aside>
@@ -282,18 +300,47 @@
     <div>
       
       <section id="sec-1" class="section-card ">
-        <h2>【上期回扣 · 30 秒揭秘】</h2>
-        <div class="section-body"><p>复回波相干叠加 <span class="math-inline">$z_{\text{phys}} = 0.5(10) + 0.5(-1) = \mathbf{4.5}$</span>，真实功率 <span class="math-inline">$4.5^2 = \mathbf{20.25}$</span>（<span class="math-inline">$\mathbf{+13.06\text{ dB}}$</span>，稳超 <span class="math-inline">$+11.40\text{ dB}$</span> 门限）；<code>dB</code> 图 <code>0.5:0.5</code> <code>Mixup</code> 退化为几何平均功率 <span class="math-inline">$\sqrt{100\times 1} = \mathbf{10}$</span>（<span class="math-inline">$\mathbf{+10.00\text{ dB}}$</span>），凭空偏小 <strong><code>3.06 dB</code></strong> 反致真目标漏检！点目标由 <code>100 km</code> 移至 <code>50 km</code> 仅按 <span class="math-inline">$R^{-4}$</span> 提功率 <span class="math-inline">$+12.04\text{ dB}$</span>，<code>sinc</code> 主瓣宽度 <span class="math-inline">$\Delta R = \frac{c}{2B} = \mathbf{1.0\text{ m}}$</span> 由硬件带宽锁死绝不随距离缩放。空间插值放大 <code>2</code> 倍将主瓣拉宽至 <span class="math-inline">$2.0\text{ m}$</span>，等于伪造出带宽腰斩为 <span class="math-inline">$B_{\text{fake}} = \frac{c}{2\times 2.0} = \mathbf{75\text{ MHz}}$</span> 的假雷达，直击本讲要害。</p></div>
+        <h2><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></h2>
+        <div class="section-body lang-en"><p>Coherent complex superposition yields <span class="math-inline">$z_{\text{phys}} = 0.5(10) + 0.5(-1) = \mathbf{4.5}$</span>, giving true power <span class="math-inline">$4.5^2 = \mathbf{20.25}$</span> (<span class="math-inline">$\mathbf{+13.06\text{ dB}}$</span>, safely above the <span class="math-inline">$+11.40\text{ dB}$</span> threshold). Linear <code>0.5:0.5</code> <code>Mixup</code> on <code>dB</code> maps computes the geometric mean power <span class="math-inline">$\sqrt{100\times 1} = \mathbf{10}$</span> (<span class="math-inline">$\mathbf{+10.00\text{ dB}}$</span>), understating true power by <strong><code>3.06 dB</code></strong> and dropping the target below threshold. Moving a point target from <code>100 km</code> to <code>50 km</code> raises power by <span class="math-inline">$+12.04\text{ dB}$</span> via <span class="math-inline">$R^{-4}$</span>, while its <code>sinc</code> mainlobe width <span class="math-inline">$\Delta R = \frac{c}{2B} = \mathbf{1.0\text{ m}}$</span> remains locked by bandwidth. Upsampling <code>2×</code> widens the mainlobe to <span class="math-inline">$2.0\text{ m}$</span>, fabricating a radar with half the bandwidth, <span class="math-inline">$B_{\text{fake}} = \frac{c}{2\times 2.0} = \mathbf{75\text{ MHz}}$</span>.</p></div>
+        <div class="section-body lang-zh"><p>复回波相干叠加 <span class="math-inline">$z_{\text{phys}} = 0.5(10) + 0.5(-1) = \mathbf{4.5}$</span>，真实功率 <span class="math-inline">$4.5^2 = \mathbf{20.25}$</span>（<span class="math-inline">$\mathbf{+13.06\text{ dB}}$</span>，稳超 <span class="math-inline">$+11.40\text{ dB}$</span> 门限）；<code>dB</code> 图 <code>0.5:0.5</code> <code>Mixup</code> 退化为几何平均功率 <span class="math-inline">$\sqrt{100\times 1} = \mathbf{10}$</span>（<span class="math-inline">$\mathbf{+10.00\text{ dB}}$</span>），凭空偏小 <strong><code>3.06 dB</code></strong> 反致真目标漏检！点目标由 <code>100 km</code> 移至 <code>50 km</code> 仅按 <span class="math-inline">$R^{-4}$</span> 提功率 <span class="math-inline">$+12.04\text{ dB}$</span>，<code>sinc</code> 主瓣宽度 <span class="math-inline">$\Delta R = \frac{c}{2B} = \mathbf{1.0\text{ m}}$</span> 由硬件带宽锁死绝不随距离缩放。空间插值放大 <code>2</code> 倍将主瓣拉宽至 <span class="math-inline">$2.0\text{ m}$</span>，等于伪造出带宽腰斩为 <span class="math-inline">$B_{\text{fake}} = \frac{c}{2\times 2.0} = \mathbf{75\text{ MHz}}$</span> 的假雷达，直击本讲要害。</p></div>
       </section>
       
       <section id="sec-2" class="section-card ">
-        <h2>【案发现场 · 诡异现象】</h2>
-        <div class="section-body"><p>外场距离-多普勒（<code>RD</code>）实测样本稀缺，小样本检测网易过拟合。有人直接照搬视觉检测标配的“增强三件套”：① <strong><code>0.5× ~ 2.0×</code> 随机多尺度 <code>Resize</code></strong>；② <strong>亮度/对比度抖动</strong>（对 <code>dB</code> 图做随机斜率乘缩与偏置平移）；③ <strong><code>dB</code> 图线性 <code>Mixup</code></strong>。原以为损失曲线更平滑、泛化必涨，不料在锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 的真实外场测试集上，虚警率暴涨十余倍，中弱目标召回率反比“零增强基线”<strong>血崩 <code>15~25</code> 个百分点</strong>！反复微调缩放比例与 <code>Beta</code> 超参却越调越差。<strong>病根不在增强幅度，而在物理越界：这三项视觉增强全部撕裂了电磁回波生成流形，往训练集批量投喂自然界绝不存在的“假雷达毒样本”。</strong></p></div>
+        <h2><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></h2>
+        <div class="section-body lang-en"><p>Real field range-Doppler (<code>RD</code>) datasets are scarce, so small detectors overfit easily. A common instinct borrows the standard vision augmentation trio: (1) <strong><code>0.5× ~ 2.0×</code> random multi-scale <code>Resize</code></strong>; (2) <strong>brightness/contrast jitter</strong> (random multiplicative slope and offset on <code>dB</code> maps); and (3) <strong>linear <code>Mixup</code> on <code>dB</code> maps</strong>. Instead of smoothing generalization, testing on real field data at fixed <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> sends false alarms surging over tenfold while mid/weak-target recall <strong>drops <code>15–25</code> percentage points</strong> below the unaugmented baseline. <strong>The root cause is physical invalidity: all three vision augmentations tear the electromagnetic echo manifold, injecting synthetic samples that cannot exist in real radar physics.</strong></p></div>
+        <div class="section-body lang-zh"><p>外场距离-多普勒（<code>RD</code>）实测样本稀缺，小样本检测网易过拟合。有人直接照搬视觉检测标配的“增强三件套”：① <strong><code>0.5× ~ 2.0×</code> 随机多尺度 <code>Resize</code></strong>；② <strong>亮度/对比度抖动</strong>（对 <code>dB</code> 图做随机斜率乘缩与偏置平移）；③ <strong><code>dB</code> 图线性 <code>Mixup</code></strong>。原以为损失曲线更平滑、泛化必涨，不料在锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 的真实外场测试集上，虚警率暴涨十余倍，中弱目标召回率反比“零增强基线”<strong>血崩 <code>15~25</code> 个百分点</strong>！反复微调缩放比例与 <code>Beta</code> 超参却越调越差。<strong>病根不在增强幅度，而在物理越界：这三项视觉增强全部撕裂了电磁回波生成流形，往训练集批量投喂自然界绝不存在的“假雷达毒样本”。</strong></p></div>
       </section>
       
       <section id="sec-3" class="section-card ">
-        <h2>【白板拆解 · 第一性原理】</h2>
-        <div class="section-body"><p>先钉死分贝量纲：复基带回波 <span class="math-inline">$z \in \mathbb{C}$</span> 幅度 <span class="math-inline">$A = |z|$</span>、功率 <span class="math-inline">$P = |z|^2$</span>，相对参考噪底 <span class="math-inline">$P_0 = A_0^2$</span> 的分贝值按<strong>线性功率比</strong>计为 <span class="math-inline">$X_{\text{dB}} = 10\log_{10}(P/P_0)$</span>，严格等价于<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}(A/A_0)$</span>。视觉增强在雷达上沦为毒药，由四条底层物理与群论边界锁死：</p>
+        <h2><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></h2>
+        <div class="section-body lang-en"><p>Fix the decibel convention: for complex baseband echo <span class="math-inline">$z \in \mathbb{C}$</span>, <span class="math-inline">$A = |z|$</span> and <span class="math-inline">$P = |z|^2$</span>; relative to reference noise floor <span class="math-inline">$P_0 = A_0^2$</span>, <span class="math-inline">$X_{\text{dB}} = 10\log_{10}(P/P_0) = 20\log_{10}(A/A_0)$</span>. Four physical and group-theoretic laws explain why visual augmentations poison radar training:</p>
+<ol>
+<li>
+<p><strong>Symmetry-Group Closure Condition ([Strict Theorem] Equivariant/Invariant Risk Consistency)</strong>
+   Let hardware parameters <span class="math-inline">$\Theta = \{B, f_c, T_{\text{cpi}}, D\}$</span> define the forward operator <span class="math-inline">$\mathcal{F}_{\Theta}$</span> and valid data manifold <span class="math-inline">$\mathcal{M}_{\Theta} \subset \mathbb{C}^{M\times N}$</span>. <strong>An augmentation <span class="math-inline">$(g_X, g_Y)$</span> is physically valid if and only if it preserves manifold closure and commutes with the true Bayes posterior <span class="math-inline">$\eta^*$</span></strong>:
+   <div class="math-block">$$
+g_X(\mathbf{Z}) \in \mathcal{M}_{\Theta}, \qquad \eta^*\!\big(g_X(\mathbf{Z})\big) = g_Y\!\big(\eta^*(\mathbf{Z})\big)
+$$</div>
+   If <span class="math-inline">$g_X(\mathbf{Z}) \notin \mathcal{M}_{\Theta}$</span>, augmented risk bends the decision boundary toward impossible off-manifold artifacts, corrupting the Neyman-Pearson likelihood-ratio surface on <span class="math-inline">$\mathcal{M}_{\Theta}$</span>.</p>
+</li>
+<li>
+<p><strong>Poison 1: <code>dB</code>/Magnitude <code>Mixup</code> Violates Coherent Superposition ([Strict Theorem] Maxwell Linearity and Log Homomorphism, Recalling Lectures 7 &amp; 8)</strong>
+   Electromagnetic waves superpose <strong>linearly in complex baseband (<code>I/Q</code>)</strong>, <span class="math-inline">$z = \alpha z_1 + \beta z_2$</span>, with power <span class="math-inline">$|z|^2 = \alpha^2 P_1 + \beta^2 P_2 + 2\alpha\beta\sqrt{P_1 P_2}\cos\Delta\varphi$</span>. Forming a convex combination in <code>dB</code>, <span class="math-inline">$\tilde{X}_{\text{dB}} = \lambda X_{1,\text{dB}} + (1-\lambda)X_{2,\text{dB}}$</span> (<span class="math-inline">$\lambda\in(0,1)$</span>), produces a <strong>non-physical geometric power product</strong>:
+   <div class="math-block">$$
+\tilde{P}_{\text{dB-mix}} = P_0\cdot 10^{\tilde{X}_{\text{dB}}/10} = P_1^{\lambda}\,P_2^{1-\lambda} \le \lambda P_1 + (1-\lambda)P_2
+$$</div>
+   Strict concavity causes strong peaks mixed with <code>0 dB</code> noise to collapse exponentially. Even linear <code>Mixup</code> in magnitude <span class="math-inline">$|z|$</span> implicitly forces zero phase difference <span class="math-inline">$\Delta\varphi \equiv 0$</span> and shrinks independent Rayleigh noise variance to <span class="math-inline">$1 - 2\lambda(1-\lambda)(1-\frac{\pi}{4}) &lt; 1$</span>, distorting the noise floor.</p>
+</li>
+<li>
+<p><strong>Poison 2: <code>dB</code> Contrast Scaling Distorts Weibull Tails and Sidelobe Ratios ([Strict Theorem] Power-Law Transform of Exponentials)</strong>
+   Applying <span class="math-inline">$\tilde{X}_{\text{dB}} = \gamma_{\text{c}} X_{\text{dB}} + \beta_{\text{b}}$</span> separates cleanly: additive offset <span class="math-inline">$\beta_{\text{b}}$</span> represents valid linear receiver gain drift (SNR unchanged), whereas multiplicative slope <span class="math-inline">$\gamma_{\text{c}} \neq 1$</span> induces a <strong>nonlinear power transform</strong> <span class="math-inline">$\tilde{P} = P_0(P/P_0)^{\gamma_{\text{c}}}$</span>. This turns the standard exponential noise tail <span class="math-inline">$\mathbb{P}(P&gt;t)=e^{-t}$</span> into a Weibull tail <span class="math-inline">$\mathbb{P}(\tilde{P}&gt;t)=\exp(-t^{1/\gamma_{\text{c}}})$</span> with shape <span class="math-inline">$1/\gamma_{\text{c}}$</span>, shattering CFAR calibration and warping the <code>-13.26 dB</code> first sinc sidelobe ratio (Lecture 13) to <span class="math-inline">$-13.26\gamma_{\text{c}}\text{ dB}$</span>.</p>
+</li>
+<li>
+<p><strong>Poison 3: Spatial <code>Resize</code> Fabricates Hardware Bandwidth + Valid Augmentation Group ([Approximation Under Ideal Flat Passband] + [Engineering Heuristic])</strong>
+   Range and Doppler resolutions <span class="math-inline">$\Delta R = \frac{c}{2B}$</span> and <span class="math-inline">$\Delta v = \frac{\lambda}{2T_{\text{cpi}}}$</span> are fixed by hardware; point targets occupy the same <code>sinc</code> mainlobe width regardless of range. Scaling by <span class="math-inline">$s$</span> fabricates fake bandwidth <span class="math-inline">$B/s$</span> and distorts clutter correlation length. Valid radar augmentations operate in complex baseband <code>I/Q</code>: (1) <strong><span class="math-inline">$U(1)$</span> global random phase rotation</strong> <span class="math-inline">$\mathbf{Z}\mapsto e^{j\theta}\mathbf{Z}$</span> (<span class="math-inline">$\theta\sim\mathcal{U}[0,2\pi)$</span>); (2) <strong>interpolation-free integer shifts</strong> (or exact <code>sinc</code> sub-pixel shifts via linear frequency-domain phase ramps); and (3) <strong>coherent <code>I/Q</code> target injection (<code>Complex Copy-Paste</code>)</strong>, adding a complex system <code>PSF</code> with random initial phase onto real clutter frames and labeling dynamically by instantaneous local <code>SCNR</code> (Lecture 14).</p>
+</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>先钉死分贝量纲：复基带回波 <span class="math-inline">$z \in \mathbb{C}$</span> 幅度 <span class="math-inline">$A = |z|$</span>、功率 <span class="math-inline">$P = |z|^2$</span>，相对参考噪底 <span class="math-inline">$P_0 = A_0^2$</span> 的分贝值按<strong>线性功率比</strong>计为 <span class="math-inline">$X_{\text{dB}} = 10\log_{10}(P/P_0)$</span>，严格等价于<strong>线性幅度比</strong> <span class="math-inline">$20\log_{10}(A/A_0)$</span>。视觉增强在雷达上沦为毒药，由四条底层物理与群论边界锁死：</p>
 <ol>
 <li>
 <p><strong>增强的对称变换群铁律（【严格数学定理】群不变/等变风险自洽条件）</strong>
@@ -323,8 +370,23 @@ $$</div>
       </section>
       
       <section id="sec-4" class="section-card sec-sandpit">
-        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
-        <div class="section-body"><p>锚定热噪底方差 <span class="math-inline">$\sigma_n^2 = 1$</span>（<span class="math-inline">$0\text{ dB}$</span>），锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 的功率判决门限 <span class="math-inline">$\gamma_{\text{NP}} = 6\ln 10 \approx \mathbf{13.82}$</span>（<span class="math-inline">$\mathbf{+11.40\text{ dB}}$</span>），硬件带宽 <span class="math-inline">$B = 150\text{ MHz}$</span>（<span class="math-inline">$\Delta R = \frac{c}{2B} = \mathbf{1.0\text{ m}}$</span>，<code>0.5 m</code> 网格下点目标主瓣零点全宽恒占 <strong><code>4</code> 格</strong>）。对同一目标复回波格 <span class="math-inline">$z_1 = +8$</span>（幅度 <span class="math-inline">$8$</span>、功率 <span class="math-inline">$P_1 = 64$</span>，<span class="math-inline">$20\log_{10}8 = 10\log_{10}64 \approx \mathbf{+18.06\text{ dB}}$</span>）与独立正交噪底格 <span class="math-inline">$z_2 = +j\,1$</span>（功率 <span class="math-inline">$P_2 = 1$</span>、<span class="math-inline">$\mathbf{0\text{ dB}}$</span>）做双向闭合验算：</p>
+        <h2><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></h2>
+        <div class="section-body lang-en"><p>Fix noise variance <span class="math-inline">$\sigma_n^2 = 1$</span> (<span class="math-inline">$0\text{ dB}$</span>), <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> threshold <span class="math-inline">$\gamma_{\text{NP}} = 6\ln 10 \approx \mathbf{13.82}$</span> (<span class="math-inline">$\mathbf{+11.40\text{ dB}}$</span>), and bandwidth <span class="math-inline">$B = 150\text{ MHz}$</span> (<span class="math-inline">$\Delta R = \frac{c}{2B} = \mathbf{1.0\text{ m}}$</span>; on a <code>0.5 m</code> grid, null-to-null mainlobe width spans <strong><code>4</code> bins</strong>). Compare target echo <span class="math-inline">$z_1 = +8$</span> (<span class="math-inline">$P_1 = 64$</span>, <span class="math-inline">$\mathbf{+18.06\text{ dB}}$</span>) against independent quadrature noise <span class="math-inline">$z_2 = +j\,1$</span> (<span class="math-inline">$P_2 = 1$</span>, <span class="math-inline">$\mathbf{0\text{ dB}}$</span>):</p>
+<ol>
+<li><strong>Variance-preserving <code>I/Q</code> mixing vs <code>dB</code>-map <code>0.5:0.5</code> <code>Mixup</code> (strong target drops into missed detection)</strong>:
+   - <strong>Valid <code>I/Q</code> mixing</strong> <span class="math-inline">$\tilde{z}_{\text{IQ}} = \frac{1}{\sqrt{2}}z_1 + \frac{1}{\sqrt{2}}z_2 = \frac{8+j}{\sqrt{2}}$</span> (noise variance <span class="math-inline">$\frac{1}{2}+\frac{1}{2}=\mathbf{1}$</span> strictly preserved): target power <span class="math-inline">$P_{\text{IQ}} = \frac{8^2+1^2}{2} = \mathbf{32.50}$</span> (<span class="math-inline">$\mathbf{+15.12\text{ dB}} &gt; +11.40\text{ dB}$</span>, clean hit; check <span class="math-inline">$32.50\times 2 - 1 = 64 = 8^2$</span>).
+   - <strong>Invalid <code>dB</code> <code>Mixup</code></strong>: <span class="math-inline">$\tilde{X}_{\text{dB}} = 0.5\times 18.06 + 0.5\times 0 = \mathbf{+9.03\text{ dB}}$</span>, linear power <span class="math-inline">$\tilde{P} = \sqrt{64\times 1} = \mathbf{8.00} &lt; 13.82$</span> (check <span class="math-inline">$8.00^2 = 64$</span>), <strong>dropping power by <span class="math-inline">$4.06\times$</span> (<code>-6.09 dB</code>) and dragging an <code>+18 dB</code> target into missed detection</strong>.</li>
+<li><strong>Invalid <code>dB</code> contrast stretch <span class="math-inline">$\gamma_{\text{c}} = 1.25$</span> (false alarms surge <code>283×</code>)</strong>:
+   Multiplying <code>dB</code> values by <span class="math-inline">$1.25$</span> lets pure noise exceed <span class="math-inline">$+11.40\text{ dB}$</span> as soon as raw power hits <span class="math-inline">$11.40 / 1.25 = \mathbf{+9.12\text{ dB}}$</span> (linear power <span class="math-inline">$13.82^{0.8} \approx \mathbf{8.17}$</span>; check <span class="math-inline">$8.17^{1.25} \approx 13.82$</span>). Pure-noise <span class="math-inline">$P_{\text{fa}}$</span> jumps from <span class="math-inline">$e^{-13.82} = \mathbf{10^{-6}}$</span> to <span class="math-inline">$e^{-8.17} \approx \mathbf{2.83\times 10^{-4}}$</span> (<strong><code>283×</code> surge</strong>), while the <code>-13.26 dB</code> first sinc sidelobe is warped to <span class="math-inline">$-13.26\times 1.25 = \mathbf{-16.58\text{ dB}}$</span>. To restore training <span class="math-inline">$P_{\text{fa}}$</span>, the network raises its internal threshold to <span class="math-inline">$+14.25\text{ dB}$</span>, dropping real test targets between <code>+11.4</code> and <code>+14.2 dB</code>.</li>
+<li><strong>Invalid spatial <code>0.5×</code> <code>Resize</code> (<code>-3.01 dB</code> mismatch loss)</strong>:
+   The true <code>4</code>-bin mainlobe template is <span class="math-inline">$\mathbf{w}_4 = \frac{1}{2}[1,1,1,1]^T$</span>. Scaling by <code>0.5×</code> fabricates a <code>2</code>-bin pulse <span class="math-inline">$\mathbf{s}_2 = \frac{1}{\sqrt{2}}[1,1,0,0]^T$</span> (<span class="math-inline">$300\text{ MHz}$</span> fake bandwidth). Inner-product power is <span class="math-inline">$|\mathbf{w}_4^H\mathbf{s}_2|^2 = (\frac{2}{2\sqrt{2}})^2 = \mathbf{0.50}$</span> (check <span class="math-inline">$0.50\times 2 = 1$</span>): <strong>a <code>2×</code> scale mismatch instantly costs <code>-3.01 dB</code> of coherent gain</strong>.</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">[Target z1=+8 (+18.06 dB, P=64) vs Noise z2=+j1 (0 dB, P=1) | CFAR gamma_NP=13.82 (+11.40 dB)]
+  OK  I/Q mix (z1+z2)/sqrt(2)       : P_IQ   = (64+1)/2 = 32.50 (+15.12 dB) &gt; 13.82 (variance preserved, HIT)
+  BAD dB 0.5:0.5 Mixup              : P_fake = sqrt(64) =  8.00 ( +9.03 dB) &lt; 13.82 (-6.09 dB loss, MISS)
+  BAD dB contrast gamma_c = 1.25    : H0 crosses at 8.17 -&gt; Pfa=2.83e-4 (283x surge, threshold shifts to +14.25 dB)
+  BAD spatial 0.5x~2x Resize        : 4-bin lobe (150 MHz) warped to 2 bins (300 MHz) / 8 bins (75 MHz) (mismatch)</code></pre></p></div>
+        <div class="section-body lang-zh"><p>锚定热噪底方差 <span class="math-inline">$\sigma_n^2 = 1$</span>（<span class="math-inline">$0\text{ dB}$</span>），锁死 <span class="math-inline">$P_{\text{fa}} = 10^{-6}$</span> 的功率判决门限 <span class="math-inline">$\gamma_{\text{NP}} = 6\ln 10 \approx \mathbf{13.82}$</span>（<span class="math-inline">$\mathbf{+11.40\text{ dB}}$</span>），硬件带宽 <span class="math-inline">$B = 150\text{ MHz}$</span>（<span class="math-inline">$\Delta R = \frac{c}{2B} = \mathbf{1.0\text{ m}}$</span>，<code>0.5 m</code> 网格下点目标主瓣零点全宽恒占 <strong><code>4</code> 格</strong>）。对同一目标复回波格 <span class="math-inline">$z_1 = +8$</span>（幅度 <span class="math-inline">$8$</span>、功率 <span class="math-inline">$P_1 = 64$</span>，<span class="math-inline">$20\log_{10}8 = 10\log_{10}64 \approx \mathbf{+18.06\text{ dB}}$</span>）与独立正交噪底格 <span class="math-inline">$z_2 = +j\,1$</span>（功率 <span class="math-inline">$P_2 = 1$</span>、<span class="math-inline">$\mathbf{0\text{ dB}}$</span>）做双向闭合验算：</p>
 <ol>
 <li><strong>复基带保方差混叠 vs <code>dB</code> 图 <code>0.5:0.5</code> <code>Mixup</code>（真目标当场被砍漏检）</strong>：
    - <strong>合法 <code>I/Q</code> 保噪底叠加</strong> <span class="math-inline">$\tilde{z}_{\text{IQ}} = \frac{1}{\sqrt{2}}z_1 + \frac{1}{\sqrt{2}}z_2 = \frac{8+j}{\sqrt{2}}$</span>（纯噪声区方差 <span class="math-inline">$\frac{1}{2}+\frac{1}{2}=\mathbf{1}$</span> 严格守恒）：目标功率 <span class="math-inline">$P_{\text{IQ}} = \frac{8^2+1^2}{2} = \mathbf{32.50}$</span>（<span class="math-inline">$10\log_{10}32.50 \approx \mathbf{+15.12\text{ dB}} &gt; +11.40\text{ dB}$</span>，稳检；反向核验 <span class="math-inline">$32.50\times 2 - 1 = 64 = 8^2$</span>）。
@@ -342,8 +404,17 @@ $$</div>
       </section>
       
       <section id="sec-5" class="section-card sec-radar">
-        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
-        <div class="section-body"><p>为何这套增强三件套在 <code>COCO / ImageNet</code> 百试百灵，搬到雷达却步步踩雷？</p>
+        <h2><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></h2>
+        <div class="section-body lang-en"><p>Why does this augmentation trio thrive on <code>COCO / ImageNet</code> yet break radar detection?</p>
+<ol>
+<li><strong>Natural Images: Perspective Scaling, Illumination Decoupling, and High-SNR Semantics</strong>
+   - <strong><span class="math-inline">$1/Z$</span> pinhole perspective</strong>: A camera of focal length <span class="math-inline">$f_{\text{cam}}$</span> projects an object of size <span class="math-inline">$L$</span> at depth <span class="math-inline">$Z$</span> across <span class="math-inline">$N_{\text{pix}} \propto f_{\text{cam}} L / Z$</span> pixels; moving from <code>100 m</code> to <code>10 m</code> enlarges the object <strong><code>10×</code></strong>, so <code>Resize</code> reproduces camera depth motion.
+   - <strong>Lambertian decoupling and no <code>CFAR</code> constraint</strong>: With <span class="math-inline">$I(x)=E_{\text{illum}}\rho(x)$</span>, contrast jitter mimics ambient light and <code>ISP</code> shifts without altering contours. At <span class="math-inline">$&gt;30\text{ dB}$</span> SNR, <code>Mixup</code> smooths semantic boundaries with no <span class="math-inline">$10^{-6}$</span> tail constraint.</li>
+<li><strong>Radar Echoes: Bandwidth-Locked Scale, Coherent Complex Fields, and Rigid <code>CFAR</code> Calibration</strong>
+   - <strong>Resolution decoupled from range</strong>: Two-way delay <span class="math-inline">$\tau = 2R/c$</span> locks range-bin width <span class="math-inline">$\Delta R = \frac{c}{2B}$</span> strictly to transmit bandwidth. A point target at <strong><code>10 km</code> or <code>100 km</code></strong> spans the identical <code>sinc</code> mainlobe width (only power differs by <span class="math-inline">$40\log_{10}10 = \mathbf{40\text{ dB}}$</span> via <span class="math-inline">$R^{-4}$</span>); spatial <code>Resize</code> fabricates bandwidth and clutter correlation length.
+   - <strong>Coherent interference and absolute tail measure</strong>: Spanning <span class="math-inline">$60\sim 100\text{ dB}$</span> (Lecture 10), radar relies on <code>I/Q</code> phase to cancel sidelobes (Lecture 13) and anchors <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> to exact clutter tail density. Nonlinear off-baseband augmentations destroy that statistical yardstick.</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>为何这套增强三件套在 <code>COCO / ImageNet</code> 百试百灵，搬到雷达却步步踩雷？</p>
 <ol>
 <li><strong>自然图像的“透视缩放 + 光照解耦 + 高信噪比语义流形”三大公理</strong>：
    - <strong><span class="math-inline">$1/Z$</span> 针孔透视投影律</strong>：焦距 <span class="math-inline">$f_{\text{cam}}$</span> 相机将距离 <span class="math-inline">$Z$</span> 处尺寸 <span class="math-inline">$L$</span> 的面源投射为 <span class="math-inline">$N_{\text{pix}} \propto f_{\text{cam}} L / Z$</span> 个像素：汽车从 <code>100 m</code> 驶至 <code>10 m</code>，像素跨度连续放大 <strong><code>10</code> 倍</strong>，<code>Resize</code> 完美复现相机远近移动群！
@@ -355,14 +426,22 @@ $$</div>
       </section>
       
       <section id="sec-6" class="section-card sec-question">
-        <h2>【老司机排障清单 & 30 秒思考题】</h2>
-        <div class="section-body"><p><strong>工程排查动作</strong>：
+        <h2><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></h2>
+        <div class="section-body lang-en"><p><strong>Engineering Troubleshooting Checklist</strong>:
+1. <strong>Recall drops at <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> after enabling augmentations</strong>: Noise floor departs from exponential -&gt; <code>dB</code> contrast jitter or <code>Mixup</code> warped tails -&gt; disable <code>dB</code> nonlinear augmentations and apply <span class="math-inline">$U(1)$</span> phase rotation <span class="math-inline">$e^{j\theta}$</span> in <code>I/Q</code>.
+2. <strong>Point-target dropouts after <code>Resize</code></strong>: First-layer kernel width diverges from <span class="math-inline">$\frac{c}{2B}$</span> mainlobe -&gt; interpolation fabricated bandwidth and broke phase -&gt; disable resizing and use integer shifts or frequency-domain linear phase ramps.
+3. <strong>False alarms along pasted target edges</strong>: Phase cliff around box perimeter -&gt; magnitude pasting broke coherence -&gt; coherently inject complex <code>PSF</code> in <code>I/Q</code> and label dynamically by <code>SCNR</code>.</p>
+<p><strong>Review Exercise</strong>:</p>
+<blockquote>
+<p>After moving back to <code>I/Q</code> (input <span class="math-inline">$\mathbb{E}[|z_0|^2] = 1$</span>), consider a <strong>BN-free <code>20</code>-layer complex CNN</strong> with fan-in <span class="math-inline">$n_{\text{in}} = 100$</span>: compute <span class="math-inline">$s_l = \sum_{i=1}^{100} w_{l,i} z_{l-1,i}$</span> followed by split <code>ReLU</code> (<span class="math-inline">$z_l = \operatorname{ReLU}(\Re s_l) + j\operatorname{ReLU}(\Im s_l)$</span>), with weights <span class="math-inline">$w_{l,i} = u_{l,i} + j v_{l,i}$</span> drawn independently from <span class="math-inline">$u_{l,i}, v_{l,i} \sim \mathcal{N}(0, 0.01^2)$</span> (variance <span class="math-inline">$\sigma^2 = 10^{-4}$</span>). Compute: (1) What does <span class="math-inline">$\mathbb{E}[|z_{20}|^2]$</span> collapse to after layer <code>20</code> (in <code>dB</code>, and what does this imply relative to the <code>FP32</code> smallest normal <span class="math-inline">$1.18\times 10^{-38}$</span>)? (2) To maintain <span class="math-inline">$\mathbb{E}[|z_l|^2] = \mathbb{E}[|z_{l-1}|^2]$</span> at every layer, what must <span class="math-inline">$\sigma^2$</span> be? (Answer in the next lecture.)</p>
+</blockquote></div>
+        <div class="section-body lang-zh"><p><strong>工程排查动作</strong>：
 1. <strong>开增强后锁 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 掉点</strong>：噪底偏离指数分布 → <code>dB</code> 对比度或 <code>Mixup</code> 扭曲尾部 → 禁 <code>dB</code> 非线性增强，回 <code>I/Q</code> 域做 <span class="math-inline">$U(1)$</span> 旋相 <span class="math-inline">$e^{j\theta}$</span>。
 2. <strong><code>Resize</code> 后点目标漏检</strong>：首层核宽偏离 <span class="math-inline">$\frac{c}{2B}$</span> 主瓣 → 插值伪造带宽撕裂相位 → 禁插值缩放，改整格平移或频域线性相移。
 3. <strong>贴目标边缘爆虚警</strong>：框周现相位断崖 → 模值硬贴毁相干性 → 改 <code>I/Q</code> 域相干叠加复 <code>PSF</code> 并按 <code>SCNR</code> 赋签。</p>
-<p><strong>本期 30 秒思考题</strong>：</p>
+<p><strong>课后思考题</strong>：</p>
 <blockquote>
-<p>迁回 <code>I/Q</code> 域（输入 <span class="math-inline">$\mathbb{E}[|z_0|^2] = 1$</span>）后，手写<strong>无 <code>BN</code> 的 <code>20</code> 层复卷积网</strong>：每层扇入 <span class="math-inline">$n_{\text{in}} = 100$</span>，复内积 <span class="math-inline">$s_l = \sum_{i=1}^{100} w_{l,i} z_{l-1,i}$</span> 后实虚部分别过 <code>ReLU</code>（<span class="math-inline">$z_l = \operatorname{ReLU}(\Re s_l) + j\operatorname{ReLU}(\Im s_l)$</span>），权重 <span class="math-inline">$w_{l,i} = u_{l,i} + j v_{l,i}$</span> 独立取 <span class="math-inline">$u_{l,i}, v_{l,i} \sim \mathcal{N}(0, 0.01^2)$</span>（方差 <span class="math-inline">$\sigma^2 = 10^{-4}$</span>）。试算：① 第 <code>20</code> 层复均方功率 <span class="math-inline">$\mathbb{E}[|z_{20}|^2]$</span> 跌至多少（合多少 <code>dB</code>，对比 <code>FP32</code> 最小正规数 <span class="math-inline">$1.18\times 10^{-38}$</span> 意味着什么）？② 要令每层 <span class="math-inline">$\mathbb{E}[|z_l|^2] = \mathbb{E}[|z_{l-1}|^2]$</span> 守恒，<span class="math-inline">$\sigma^2$</span> 应取多少？（答案下期揭晓！）</p>
+<p>迁回 <code>I/Q</code> 域（输入 <span class="math-inline">$\mathbb{E}[|z_0|^2] = 1$</span>）后，构造<strong>无 <code>BN</code> 的 <code>20</code> 层复卷积网</strong>：每层扇入 <span class="math-inline">$n_{\text{in}} = 100$</span>，复内积 <span class="math-inline">$s_l = \sum_{i=1}^{100} w_{l,i} z_{l-1,i}$</span> 后实虚部分别过 <code>ReLU</code>（<span class="math-inline">$z_l = \operatorname{ReLU}(\Re s_l) + j\operatorname{ReLU}(\Im s_l)$</span>），权重 <span class="math-inline">$w_{l,i} = u_{l,i} + j v_{l,i}$</span> 独立取 <span class="math-inline">$u_{l,i}, v_{l,i} \sim \mathcal{N}(0, 0.01^2)$</span>（方差 <span class="math-inline">$\sigma^2 = 10^{-4}$</span>）。试算：① 第 <code>20</code> 层复均方功率 <span class="math-inline">$\mathbb{E}[|z_{20}|^2]$</span> 跌至多少（合多少 <code>dB</code>，对比 <code>FP32</code> 最小正规数 <span class="math-inline">$1.18\times 10^{-38}$</span> 意味着什么）？② 要令每层 <span class="math-inline">$\mathbb{E}[|z_l|^2] = \mathbb{E}[|z_{l-1}|^2]$</span> 守恒，<span class="math-inline">$\sigma^2$</span> 应取多少？（答案下讲解析。）</p>
 </blockquote></div>
       </section>
       
@@ -371,10 +450,10 @@ $$</div>
 
       <div class="pager">
         <div>
-          <a href="../L14/pc.html">← 上一讲 (L14)</a>
+          <a href="../L14/pc.html"><span class="lang-en">← Previous (L14)</span><span class="lang-zh">← 上一讲 (L14)</span></a>
         </div>
         <div>
-          <a href="../index.html">返回课程首页 →</a>
+          <a href="../index.html"><span class="lang-en">Back to Course Hub →</span><span class="lang-zh">返回课程首页 →</span></a>
         </div>
       </div>
     </div>
@@ -404,8 +483,9 @@ $$</div>
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -414,17 +494,20 @@ $$</div>
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -441,22 +524,25 @@ $$</div>
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

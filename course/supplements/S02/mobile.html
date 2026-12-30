@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>S02｜无界 Logit 如何跟 0/1 标签算损失？——从 BCEWithLogits 代数消元到浮点饱和悬崖 - 手机精读版</title>
+  <title>S02 | How Unbounded Logits Meet 0/1 Labels: From BCEWithLogits Algebraic Elimination to the Floating-Point Saturation Cliff - Mobile Edition</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#0f2942" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1e2f' : '#0f2942');
     })();
@@ -266,6 +271,8 @@
       padding: 8px 14px;
       border-radius: 10px;
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
@@ -273,40 +280,52 @@
 
   <header class="header">
     <div class="header-top">
-      <span>答疑子刊 S02 · 15 分钟</span>
+      <span><span class="lang-en">Note S02 · 15 min</span><span class="lang-zh">补充子刊 S02 · 15 分钟</span></span>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <a href="pc.html">💻 电脑版</a>
-        <a href="../../supplements.html">🗂️ 子刊</a>
-        <a href="../../index.html">🏫 首页</a>
-        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间</button>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <a href="../../supplements.html"><span class="lang-en">Notes</span><span class="lang-zh">子刊</span></a>
+        <a href="../../index.html"><span class="lang-en">Hub</span><span class="lang-zh">首页</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
-    <h1>S02：无界 Logit 如何跟 0/1 标签算损失？——从 BCEWithLogits 代数消元到浮点饱和悬崖</h1>
-    <div style="font-size:12.5px;color:#ccfbf1;">2026-12-09 · 含 3 道实战巩固题与解析</div>
+    <h1 class="lang-en">S02: How Unbounded Logits Meet 0/1 Labels: From BCEWithLogits Algebraic Elimination to the Floating-Point Saturation Cliff</h1>
+    <h1 class="lang-zh">S02：无界 Logit 如何跟 0/1 标签算损失？从 BCEWithLogits 代数消元到浮点饱和悬崖</h1>
+    <div style="font-size:12.5px;color:#ccfbf1;"><span class="lang-en">2026-12-09 · 3 Exercises</span><span class="lang-zh">2026-12-09 · 含 3 道练习题与解析</span></div>
     <div class="rel-pills">
       
-      <a class="rel-pill" href="../../L03/mobile.html">📖 第 3 讲</a>
+      <a class="rel-pill" href="../../L03/mobile.html"><span class="lang-en">Lecture 3</span><span class="lang-zh">第 3 讲</span></a>
       
-      <a class="rel-pill" href="../../L02/mobile.html">📖 第 2 讲</a>
+      <a class="rel-pill" href="../../L02/mobile.html"><span class="lang-en">Lecture 2</span><span class="lang-zh">第 2 讲</span></a>
       
     </div>
   </header>
 
   <main class="container">
     <div class="question-banner">
-      <div style="font-weight:700;color:var(--amber);margin-bottom:4px;">💬 本期解决的核心疑问</div>
-      <div>模型末端不挂 sigmoid、直接输出无界实数 logit 时，面对 0 和 1 的二分类标签，损失函数内部究竟是如何计算的，为什么这样能防 NaN？</div>
+      <div style="font-weight:700;color:var(--amber);margin-bottom:4px;"><span class="lang-en">Core Question</span><span class="lang-zh">本期核心问题</span></div>
+      <div class="lang-en">When no sigmoid layer sits at the end of a model and the output is an unbounded real logit, how does the loss function compute error against 0/1 binary labels and why does this prevent NaN?</div>
+      <div class="lang-zh">模型末端不挂 sigmoid、直接输出无界实数 logit 时，面对 0 和 1 的二分类标签，损失函数内部究竟是如何计算的，为什么这样能防 NaN？</div>
     </div>
 
     
     <section class="card ">
-      <h2>【追问溯源 · 卡点定位】</h2>
+      <h2><span class="lang-en">Problem Scope & Core Question</span><span class="lang-zh">【问题界定 · 核心疑点】</span></h2>
       
-      <div><p>在研读 <a href="../../L03/pc.html">第 3 讲：Log-Sum-Exp 与 Softmax 的数值悬崖</a> 与 <a href="../../L02/pc.html">第 2 讲：FP16、BF16 与 TF32 的三角博弈</a> 时，许多同学对“训练和推理都不需要在模型末端挂 <code>sigmoid</code> 层”产生了一个极其自然的卡点疑问：</p>
+      <div class="lang-en"><p>When reading <a href="../../L03/pc.html">Lecture 3: Log-Sum-Exp and Softmax</a> and <a href="../../L02/pc.html">Lecture 2: FP16, BF16, and TF32</a>, omitting a trailing <code>sigmoid</code> layer often raises a natural question:</p>
+<blockquote>
+<p><strong>Labels <span class="math-inline">$y$</span> take only <code>0</code> and <code>1</code>, whereas an un-activated <code>logit</code> <span class="math-inline">$z$</span> is an unbounded real number (such as <code>-4.5</code> or <code>+20</code>). With mismatched scales, how does <code>F.binary_cross_entropy_with_logits</code> compute the loss directly?</strong></p>
+</blockquote>
+<p><strong>Core Conclusions</strong>:
+1. <strong>Omitting a trailing <code>sigmoid</code> layer keeps the exact mathematical definition <span class="math-inline">$p = \sigma(z)$</span></strong>; it simply <strong>algebraically eliminates</strong> <code>sigmoid</code> from an explicit layer into the loss formula.
+2. Simplifying yields PyTorch's fused identity <span class="math-inline">$L(z, y) = \max(z, 0) - z \cdot y + \ln(1 + e^{-|z|})$</span>, skipping intermediate <span class="math-inline">$p$</span>, clamping the exponential input to <span class="math-inline">$(-\infty, 0]$</span>, and locking the logarithm input into <span class="math-inline">$[1, 2]$</span>.
+3. Computing explicit <code>sigmoid(z)</code> before cross-entropy causes <code>1 + e^{-z}</code> to round to <code>1.0</code> once <span class="math-inline">$z \approx 16.64$</span> even in <code>FP32</code>, triggering <strong><code>0 × (-Inf) = NaN</code></strong> inside <code>(1 - y) · ln(1 - p)</code>.</p>
+<hr></div>
+      <div class="lang-zh"><p>在研读 <a href="../../L03/pc.html">第 3 讲：Log-Sum-Exp 与 Softmax 的数值悬崖</a> 与 <a href="../../L02/pc.html">第 2 讲：FP16、BF16 与 TF32 的三角博弈</a> 时，工程实践中对“训练和推理都不需要在模型末端挂 <code>sigmoid</code> 层”产生了一个极其自然的卡点疑问：</p>
 <blockquote>
 <p><strong>标签 <span class="math-inline">$y$</span> 明明只有 <code>0</code> 和 <code>1</code>，可不挂 <code>sigmoid</code> 时模型吐出的 <code>logit</code> <span class="math-inline">$z$</span> 却是无界实数（比如 <code>-4.5</code>、<code>+20</code>），量纲完全不同，损失函数 <code>F.binary_cross_entropy_with_logits</code> 到底是怎么直接拿它们算 Loss 的？</strong></p>
 </blockquote>
-<p><strong>三句话直球结论</strong>：
+<p><strong>核心结论</strong>：
 1. <strong>“不在模型末端挂 <code>sigmoid</code>”绝不是拿无界实数 <span class="math-inline">$z$</span> 直接去减 <code>0</code> 或 <code>1</code></strong>；数学定义上依然按 <span class="math-inline">$p = \sigma(z)$</span> 算二元交叉熵，只是把 <code>sigmoid</code> 从“显式计算层”<strong>代数消元</strong>进了损失函数公式内部。
 2. 消元并化简后，PyTorch 底层实际执行的是融合恒等式 <span class="math-inline">$L(z, y) = \max(z, 0) - z \cdot y + \ln(1 + e^{-|z|})$</span>：跳过中间概率 <span class="math-inline">$p$</span>，一举把指数输入锁进 <span class="math-inline">$(-\infty, 0]$</span>、把对数输入托进 <span class="math-inline">$[1, 2]$</span>。
 3. 如果先算独立 <code>sigmoid(z)</code> 再算交叉熵，哪怕在纯 <code>FP32</code> 下只要正样本得分刚过 <span class="math-inline">$z \approx 16.64$</span>，<span class="math-inline">$1 + e^{-z}$</span> 就会因“大数吃小数”舍入成 <code>1.0</code>，让 <code>(1 - y) · ln(1 - p)</code> 撞上 <strong><code>0 × (-Inf) = NaN</code></strong> 炸毁全网。</p>
@@ -315,9 +334,143 @@
     </section>
     
     <section class="card ">
-      <h2>【层层剥笋 · 机理深潜】</h2>
+      <h2><span class="lang-en">Quantitative Mechanism Analysis</span><span class="lang-zh">【机理推演 · 定量分析】</span></h2>
       
-      <div><h4>一、破除直觉误区：把 <code>sigmoid</code> 从“物理层”消元进“代数公式”</h4>
+      <div class="lang-en"><h4>1. Eliminating <code>sigmoid</code> from a Physical Layer into Algebra</h4>
+<p>Two-step binary cross-entropy (BCE) takes an unbounded real <code>logit</code> <span class="math-inline">$z \in (-\infty, +\infty)$</span>:
+1. Explicitly compute <span class="math-inline">$p$</span> and <span class="math-inline">$1 - p$</span>:
+   <div class="math-block">$$
+p = \sigma(z) = \frac{1}{1 + e^{-z}}, \qquad 1 - p = 1 - \frac{1}{1 + e^{-z}} = \frac{1}{1 + e^{z}}
+$$</div>
+2. Substitute into BCE for <span class="math-inline">$y \in \{0, 1\}$</span>:
+   <div class="math-block">$$
+L = -\Big[ y \ln p + (1 - y) \ln(1 - p) \Big]
+$$</div></p>
+<p>Removing step 1 from memory and substituting the analytic expressions with <span class="math-inline">$\ln(1/a) = -\ln a$</span> gives:
+- <strong>For <span class="math-inline">$y = 1$</span> (target, prefers <span class="math-inline">$z \to +\infty$</span>)</strong>:
+  <div class="math-block">$$
+L_{y=1}(z) = -\ln\!\left(\frac{1}{1 + e^{-z}}\right) = \ln\!\left(1 + e^{-z}\right)
+$$</div>
+- <strong>For <span class="math-inline">$y = 0$</span> (background, prefers <span class="math-inline">$z \to -\infty$</span>)</strong>:
+  <div class="math-block">$$
+L_{y=0}(z) = -\ln\!\left(\frac{1}{1 + e^{z}}\right) = \ln\!\left(1 + e^{z}\right)
+$$</div></p>
+<p>Combining both branches produces the probability-free form:
+<div class="math-block">$$
+L(z, y) = y \ln\!\left(1 + e^{-z}\right) + (1 - y) \ln\!\left(1 + e^{z}\right)
+$$</div></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Output <code>logit</code> <span class="math-inline">$z$</span></th>
+<th style="text-align: left;">Implied <span class="math-inline">$p = \sigma(z)$</span></th>
+<th style="text-align: left;"><span class="math-inline">$L(z, y=1)$</span></th>
+<th style="text-align: left;"><span class="math-inline">$L(z, y=0)$</span></th>
+<th style="text-align: left;">Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>-10.0</code></strong></td>
+<td style="text-align: left;"><code>0.000045</code></td>
+<td style="text-align: left;"><strong><code>10.000045</code></strong></td>
+<td style="text-align: left;"><code>0.000045</code></td>
+<td style="text-align: left;">Strongly predicts background: heavy penalty if positive, near-zero if negative</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>-4.5</code></strong> (sparse prior)</td>
+<td style="text-align: left;"><strong><code>1.099%</code></strong></td>
+<td style="text-align: left;"><strong><code>4.51105</code></strong></td>
+<td style="text-align: left;"><code>0.01105</code></td>
+<td style="text-align: left;">Matches <span class="math-inline">$-\ln(0.01099) \approx 4.511$</span> exactly</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>+10.0</code></strong></td>
+<td style="text-align: left;"><code>0.999955</code></td>
+<td style="text-align: left;"><code>0.000045</code></td>
+<td style="text-align: left;"><strong><code>10.000045</code></strong></td>
+<td style="text-align: left;">Strongly predicts target: near-zero if positive, linear penalty <code>10</code> if false alarm</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>+20.0</code></strong></td>
+<td style="text-align: left;"><code>0.999999998</code></td>
+<td style="text-align: left;"><code>2.061e-9</code></td>
+<td style="text-align: left;"><strong><code>20.000000</code></strong></td>
+<td style="text-align: left;">High confidence; true math remains smooth and finite</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4>2. PyTorch's Overflow-Proof Identity: <span class="math-inline">$\max(z,0) - zy + \ln(1+e^{-|z|})$</span></h4>
+<p>Directly evaluating <span class="math-inline">$\ln(1 + e^{-z})$</span> and <span class="math-inline">$\ln(1 + e^z)$</span> still overflows at <span class="math-inline">$|z| = 100$</span> since <span class="math-inline">$e^{100} \approx 2.69 \times 10^{43}$</span> exceeds <code>FP32</code>'s upper bound (<span class="math-inline">$3.40 \times 10^{38}$</span>).</p>
+<p><strong>[Strict Identity]</strong> Using <span class="math-inline">$\ln(1 + e^{z}) = \ln\!\big(e^{z}(e^{-z} + 1)\big) = z + \ln(1 + e^{-z})$</span>, factor out every positive exponent:
+- For <span class="math-inline">$z \ge 0$</span> (<span class="math-inline">$|z| = z$</span>):
+  <div class="math-block">$$
+L(z, y) = y\ln(1+e^{-z}) + (1-y)\big(z + \ln(1+e^{-z})\big) = z - z y + \ln(1 + e^{-z})
+$$</div>
+- For <span class="math-inline">$z &lt; 0$</span> (<span class="math-inline">$|z| = -z$</span>):
+  <div class="math-block">$$
+L(z, y) = y\big(-z + \ln(1+e^{z})\big) + (1-y)\ln(1+e^{z}) = -z y + \ln(1 + e^{z})
+$$</div></p>
+<p>Joining both branches with <span class="math-inline">$\max(z, 0)$</span> yields the exact identity executed by <code>F.binary_cross_entropy_with_logits</code> (matching binary <code>Log-Sum-Exp</code> from <a href="../../L03/pc.html">Lecture 3</a>):</p>
+<p><div class="math-block">$$
+L(z, y) = \max(z, 0) - z \cdot y + \ln\!\left(1 + e^{-|z|}\right)
+$$</div></p>
+<p>This locks down both failure modes:
+1. <strong>No exponential overflow</strong>: <span class="math-inline">$-|z| \le 0 \implies e^{-|z|} \in (0, 1]$</span>; even underflow to <code>0.0</code> harmlessly yields <span class="math-inline">$\ln(1+0)=0$</span>.
+2. <strong>No <code>ln(0)</code></strong>: adding <code>1</code> keeps the log argument in <span class="math-inline">$[1, 2]$</span>, so <span class="math-inline">$\ln(1 + e^{-|z|}) \in [0, \ln 2]$</span>.</p>
+<p>Compare <strong><code>FP16</code> at <span class="math-inline">$z = +20.0$</span></strong> before and after fusion:
+- <strong>Before (explicit <code>sigmoid</code> + manual BCE)</strong>: <span class="math-inline">$e^{-20} \approx 2.06 \times 10^{-9} \to \mathbf{0.0}$</span>, so <span class="math-inline">$p = 1.0$</span>, <span class="math-inline">$1 - p = \mathbf{0.0}$</span>. At <span class="math-inline">$y = 1$</span>, <span class="math-inline">$(1-1)\ln(0)$</span> triggers IEEE 754 <strong><code>0.0 × (-Inf) = NaN</code></strong>; at <span class="math-inline">$y = 0$</span>, <span class="math-inline">$-1\cdot\ln(0) = \mathbf{+\infty}$</span>.
+- <strong>After (<code>BCEWithLogits</code>)</strong>: At <span class="math-inline">$y = 1$</span>, <span class="math-inline">$20 - 20 + 0 = \mathbf{0.0}$</span>; at <span class="math-inline">$y = 0$</span>, <span class="math-inline">$20 - 0 + 0 = \mathbf{20.0}$</span> with clean unit slope.</p>
+<hr>
+<h4>3. Asymmetric Saturation Cliffs: Why Even <code>FP32</code> Breaks Past <span class="math-inline">$z = +16.64$</span></h4>
+<p><strong>[Hardware Spec]</strong> For <span class="math-inline">$k$</span> exponent bits and <span class="math-inline">$m$</span> explicit mantissa bits (<span class="math-inline">$p = m + 1$</span>):
+1. <strong>Negative tail (<span class="math-inline">$z \ll 0$</span>, <span class="math-inline">$p \to 0$</span>) benefits from auto-zoom</strong>: solo <span class="math-inline">$e^z$</span> shrinks its exponent down to subnormal half-step <span class="math-inline">$2^{e_{\min} - m - 1}$</span> (<code>FP32</code> survives until <span class="math-inline">$-103.97$</span>, <code>BF16</code> until <span class="math-inline">$-92.88$</span>, <code>FP16</code> until <span class="math-inline">$-17.33$</span>).
+2. <strong>Positive tail (<span class="math-inline">$z \gg 0$</span>, <span class="math-inline">$p \to 1$</span>) hits absorption against <code>1.0</code></strong>: <code>1 + e^{-z}</code> anchors magnification at <code>[1, 2)</code> with fixed step <span class="math-inline">$\text{ULP}(1.0) = 2^{-m}$</span>. Once <span class="math-inline">$e^{-z} \le 2^{-(m+1)}$</span>, RNE rounds <code>1 + e^{-z}</code> flat to <strong><code>1.0</code></strong>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Format (<code>1+k+m</code>)</th>
+<th style="text-align: left;"><code>1 + exp(-z) → 1.0</code> Threshold <span class="math-inline">$z \ge (m+1)\ln 2$</span></th>
+<th style="text-align: left;">Ideal <code>sigmoid(z) → 1.0</code></th>
+<th style="text-align: left;">Negative <code>p → 0</code> Cliff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>BF16</code> (<code>1+8+7</code>)</strong></td>
+<td style="text-align: left;"><strong><span class="math-inline">$z \ge 8\ln 2 \approx \mathbf{5.55}$</span></strong></td>
+<td style="text-align: left;"><span class="math-inline">$z \ge \ln 511 \approx 6.24$</span></td>
+<td style="text-align: left;"><span class="math-inline">$z \le -134\ln 2 \approx -92.88$</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>FP16</code> (<code>1+5+10</code>)</strong></td>
+<td style="text-align: left;"><strong><span class="math-inline">$z \ge 11\ln 2 \approx \mathbf{7.63}$</span></strong></td>
+<td style="text-align: left;"><span class="math-inline">$z \ge \ln 4095 \approx 8.32$</span></td>
+<td style="text-align: left;"><span class="math-inline">$z \le -25\ln 2 \approx -17.33$</span></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>FP32</code> (<code>1+8+23</code>)</strong></td>
+<td style="text-align: left;"><strong><span class="math-inline">$z \ge 24\ln 2 \approx \mathbf{16.64}$</span></strong></td>
+<td style="text-align: left;"><span class="math-inline">$z \ge \ln(2^{25}-1) \approx 17.33$</span></td>
+<td style="text-align: left;"><span class="math-inline">$z \le -150\ln 2 \approx -103.97$</span></td>
+</tr>
+</tbody>
+</table>
+<p>In <code>BF16</code>, a score just past <code>5.55</code> (<code>99.61%</code> probability)—and even in pure <code>FP32</code>, past <code>16.64</code>—makes naive <code>sigmoid + BCE</code> explode with <code>0 × (-Inf) = NaN</code>.</p>
+<hr>
+<h4>4. Bounded Backward Gradient and Radar Low-<span class="math-inline">$P_{\text{fa}}$</span> Realities</h4>
+<p>Differentiating <span class="math-inline">$L(z, y)$</span> with respect to <span class="math-inline">$z$</span> collapses both branches to:
+<div class="math-block">$$
+\frac{\partial L}{\partial z} = \frac{1}{1 + e^{-z}} - y = \sigma(z) - y \in [-1, +1]
+$$</div>
+Forward avoids <span class="math-inline">$p$</span> for numerical safety, while backward delivers a bounded gradient in <span class="math-inline">$[-1, +1]$</span>.</p>
+<p>In radar weak-target detection:
+1. <strong>Low <span class="math-inline">$P_{\text{fa}} \le 10^{-6}$</span> and <code>60–100 dB</code> dynamic range widen logits</strong>: suppressing nearly a million clutter cells while detecting strong vessels (<code>+60 dB</code>, <span class="math-inline">$10^3\times$</span> amplitude) naturally drives logits across <span class="math-inline">$[-18, +25]$</span>, crossing the <code>BF16 (5.55)</code>, <code>FP16 (7.63)</code>, and <code>FP32 (16.64)</code> saturation cliffs.
+2. <strong>Inference omits <code>sigmoid</code> to preserve Top-K / NMS ranking</strong>: although <span class="math-inline">$\sigma(z)$</span> is strictly monotonic on <span class="math-inline">$\mathbb{R}$</span>, finite-precision <code>sigmoid</code> flattens strong targets like <span class="math-inline">$z_A = +8.0$</span> and <span class="math-inline">$z_B = +15.0$</span> to identical <code>1.0</code> in <code>BF16/FP16</code>, forcing arbitrary tie-breaking in NMS.
+3. <strong>[Engineering Heuristic] Prior negative bias</strong>: for sparse target occupancy <span class="math-inline">$\pi = 10^{-5} \sim 10^{-6}$</span>, initialize the final classification bias to <span class="math-inline">$b_0 = -\ln\!\big((1-\pi)/\pi\big)$</span> (<code>-4.5</code> for <span class="math-inline">$\pi \approx 1.1\%$</span>, <code>-11.5</code> for <span class="math-inline">$\pi = 10^{-5}$</span>) so step 0 absorbs massive background counts smoothly.</p>
+<hr></div>
+      <div class="lang-zh"><h4>一、破除直觉误区：把 <code>sigmoid</code> 从“物理层”消元进“代数公式”</h4>
 <p>传统两步法二元交叉熵（BCE）先由神经网络末端吐出无界实数 <span class="math-inline">$z \in (-\infty, +\infty)$</span>，再分两步计算：
 1. 显式计算概率 <span class="math-inline">$p$</span> 与补概率 <span class="math-inline">$1 - p$</span>：
    <div class="math-block">$$
@@ -386,7 +539,7 @@ $$</div></p>
 </table>
 <hr>
 <h4>二、PyTorch 源码级防炸恒等式：为什么 <span class="math-inline">$\max(z,0) - zy + \ln(1+e^{-|z|})$</span> 永不爆？</h4>
-<p>直接算 <span class="math-inline">$\ln(1 + e^{-z})$</span> 与 <span class="math-inline">$\ln(1 + e^z)$</span> 仍然藏着一颗雷：当 <span class="math-inline">$z = +100$</span> 时，<span class="math-inline">$e^{+100} \approx 2.69 \times 10^{43}$</span> 会直接击穿 <code>FP32</code> 天花板（<span class="math-inline">$3.40 \times 10^{38}$</span>）爆出 <code>+Inf</code>；当 <span class="math-inline">$z = -100$</span> 时，<span class="math-inline">$e^{-(-100)} = e^{+100}$</span> 同样爆 <code>+Inf</code>。</p>
+<p>直接算 <span class="math-inline">$\ln(1 + e^{-z})$</span> 与 <span class="math-inline">$\ln(1 + e^z)$</span> 仍然藏着一颗雷：当 <span class="math-inline">$z = +100$</span> 时，<span class="math-inline">$e^{+100} \approx 2.69 \times 10^{43}$</span> 会直接击穿 <code>FP32</code> 上限（<span class="math-inline">$3.40 \times 10^{38}$</span>）爆出 <code>+Inf</code>；当 <span class="math-inline">$z = -100$</span> 时，<span class="math-inline">$e^{-(-100)} = e^{+100}$</span> 同样爆 <code>+Inf</code>。</p>
 <p><strong>【严格数学恒等式】</strong> 借助单条对数变换 <span class="math-inline">$\ln(1 + e^{z}) = \ln\!\big(e^{z}(e^{-z} + 1)\big) = z + \ln(1 + e^{-z})$</span>，按 <span class="math-inline">$z$</span> 的正负号把所有正指数统统“抽”到对数外部化为线性减法：</p>
 <ul>
 <li>当 <span class="math-inline">$z \ge 0$</span> 时（此时 <span class="math-inline">$|z| = z$</span>）：
@@ -451,47 +604,74 @@ $$</div></p>
 </table>
 <p>惊人的结论就摆在眼前：<strong>在 <code>BF16</code> 下只要模型得分刚超过 <code>5.55</code>（对应概率才 <code>99.61%</code>），甚至在纯 <code>FP32</code> 下只要得分刚超过 <code>16.64</code>，朴素 <code>sigmoid + BCE</code> 就会因为 <code>1 + exp(-z) → 1.0</code> 当场引爆 <code>0 × (-Inf) = NaN</code>！</strong></p>
 <hr>
-<h4>四、反向梯度闭环与雷达极低虚警现实</h4>
+<h4>四、反向梯度推导与雷达极低虚警现实</h4>
 <p>再看反向传播：对融合损失 <span class="math-inline">$L(z, y)$</span> 关于 <span class="math-inline">$z$</span> 直接求偏导，无论是 <span class="math-inline">$z \ge 0$</span> 还是 <span class="math-inline">$z &lt; 0$</span> 分支，对数与指数求导后都会神奇地统一折叠成同一行极简形式：
 <div class="math-block">$$
 \frac{\partial L}{\partial z} = \frac{1}{1 + e^{-z}} - y = \sigma(z) - y \in [-1, +1]
 $$</div>
 这意味着：<strong>前向用融合对数恒等式彻底绕开中间 <span class="math-inline">$p$</span>，反向用“隐含概率减去 <code>0/1</code> 标签”直接提供恒有界且永不爆炸的推力</strong>（正样本且得分低时梯度趋近 <code>-1</code> 拉高 <span class="math-inline">$z$</span>；负样本且误报高时梯度趋近 <code>+1</code> 压低 <span class="math-inline">$z$</span>）。</p>
 <p>落回<strong>雷达信号处理与微弱目标检测</strong>的物理现实，这层机理直接决定成败：
-1. <strong>极低虚警率（<span class="math-inline">$P_{\text{fa}} \le 10^{-6}$</span>）与高动态目标（<code>60 ~ 100 dB</code>）要求更大的 <code>logit</code> 跨度</strong>：自然图像像素温和，普通分类头 <code>logits</code> 常停在 <span class="math-inline">$[-10, +10]$</span>；而一帧 <span class="math-inline">$1000 \times 1000$</span> 雷达距离-多普勒（RD）图要压住近百万纯杂波网格的虚警，同时面对<strong>线性幅度高出底噪 <code>60 dB</code>（<span class="math-inline">$10^3$</span> 倍）</strong>的舰船或角反射器强散射点，网络天然会打出 <span class="math-inline">$z \in [-18, +25]$</span> 甚至更宽的得分——恰好精准踩中 <code>BF16 (5.55)</code>、<code>FP16 (7.63)</code> 与 <code>FP32 (16.64)</code> 的正端饱和爆炸区。
+1. <strong>极低虚警率（<span class="math-inline">$P_{\text{fa}} \le 10^{-6}$</span>）与高动态目标（<code>60 ~ 100 dB</code>）要求更大的 <code>logit</code> 跨度</strong>：自然图像像素温和，普通分类头 <code>logits</code> 常停在 <span class="math-inline">$[-10, +10]$</span>；而一帧 <span class="math-inline">$1000 \times 1000$</span> 雷达距离-多普勒（RD）图要压住近百万纯杂波网格的虚警，同时面对<strong>线性幅度高出底噪 <code>60 dB</code>（<span class="math-inline">$10^3$</span> 倍）</strong>的舰船或角反射器强散射点，网络天然会打出 <span class="math-inline">$z \in [-18, +25]$</span> 甚至更宽的得分，恰好精准踩中 <code>BF16 (5.55)</code>、<code>FP16 (7.63)</code> 与 <code>FP32 (16.64)</code> 的正端饱和爆炸区。
 2. <strong>推理阶段为何也不挂 <code>sigmoid</code>？不只是省计算，更是为了保住 Top-K / CFAR 排序分辨力</strong>：
    <strong>【严格数学推论】</strong> <span class="math-inline">$\sigma(z)$</span> 严格单调递增，理想实数域上按 <code>logit</code> 排序与按概率排序 100% 等价；但在有限浮点硬件上，一旦挂上 <code>sigmoid</code>，所有强散射目标（例如 <span class="math-inline">$z_A = +8.0$</span> 与 <span class="math-inline">$z_B = +15.0$</span>）在 <code>BF16/FP16</code> 下全会被拍扁成<strong>完全相等的 <code>1.0</code></strong>，导致后端非极大值抑制（NMS）或候选排序只能按像素扫描索引硬切，甚至吞掉主瓣峰值定位精度。
-3. <strong>【工程经验启发律】</strong> 对占空比极低（如 <span class="math-inline">$\pi = 10^{-5} \sim 10^{-6}$</span>）的雷达稀疏检测头，训练初始化必须在末层偏置注入先验负偏置 <span class="math-inline">$b_0 = -\ln\!\big((1-\pi)/\pi\big)$</span>（如截图中的 <code>-4.5</code> 对应 <span class="math-inline">$\pi \approx 1.1\%$</span>，或 <code>-11.5</code> 对应 <span class="math-inline">$\pi = 10^{-5}$</span>），让无界 <code>logit</code> 的初始中心贴合真实稀缺度，再由 <code>BCEWithLogits</code> 稳定吸收首步百万负样本冲击。</p>
+3. <strong>【工程经验启发律】</strong> 对占空比极低（如 <span class="math-inline">$\pi = 10^{-5} \sim 10^{-6}$</span>）的雷达稀疏检测头，训练初始化必须在末层偏置注入先验负偏置 <span class="math-inline">$b_0 = -\ln\!\big((1-\pi)/\pi\big)$</span>（如示例中的 <code>-4.5</code> 对应 <span class="math-inline">$\pi \approx 1.1\%$</span>，或 <code>-11.5</code> 对应 <span class="math-inline">$\pi = 10^{-5}$</span>），让无界 <code>logit</code> 的初始中心贴合真实稀缺度，再由 <code>BCEWithLogits</code> 稳定吸收首步百万负样本冲击。</p>
 <hr></div>
       
     </section>
     
     <section class="card visual">
-      <h2>【直观图解 · 机理透视】</h2>
+      <h2><span class="lang-en">Interactive Mechanism Verification</span><span class="lang-zh">【交互图解 · 机理验证】</span></h2>
       
-      <div><p>下方交互式实验台内置了 <strong>IEEE 754 最近偶数舍入（RNE）硬件仿真引擎</strong>（严格对齐 <code>BF16</code>、<code>FP16</code> 与 <code>FP32</code> 的正负饱和及下溢边界），把“无界实数 <code>logit</code> 与 <code>0/1</code> 标签如何计算”与“朴素两步法何时爆 <code>NaN</code>”摊开在同一个坐标系里：
+      <div class="lang-en"><p>The interactive workbench below implements an <strong>IEEE 754 RNE hardware simulator</strong> for <code>BF16</code>, <code>FP16</code>, and <code>FP32</code>:
+- <strong>Plot A (Loss Landscape &amp; Cliff Zones)</strong>: solid curve plots smooth <code>BCEWithLogits</code>, while red shading marks where naive <code>sigmoid + BCE</code> collapses at <code>p → 1.0</code> or <code>p → 0.0</code>.
+- <strong>Plot B (Bounded Gradient)</strong>: verifies that <span class="math-inline">$\sigma(z) - y$</span> stays inside <span class="math-inline">$[-1, +1]$</span> at extreme logits.
+- <strong>Dual-Track Ledger</strong>: traces every operator from <code>1 + exp(-z) → 1.0</code> to <code>0 × (-Inf) = NaN</code>.</p>
+<h2><div class="interactive-lab-box"><div class="interactive-lab-head"><span class="interactive-lab-badge"><span class="lang-zh">可交互机理图解</span><span class="lang-en">Interactive Mechanism Lab</span></span><strong class="interactive-lab-title"><span class="lang-zh">BCEWithLogits Loss, Gradient &amp; Floating-Point Explosion Cliff Lab</span><span class="lang-en">BCEWithLogits Loss, Gradient &amp; Floating-Point Explosion Cliff Lab</span></strong><a class="interactive-lab-open" href="demos/bce_with_logits_cliff.html" target="_blank" rel="noopener"><span class="lang-zh">新窗口打开 ↗</span><span class="lang-en">Open Standalone ↗</span></a></div><p class="interactive-lab-caption">Switch labels, BF16/FP16/FP32 formats, or click the four presets while dragging unbounded logit z to inspect the linear ramp, bounded gradient, and exact NaN/+Inf collapse thresholds of naive sigmoid+BCE.</p><iframe class="mechanism-demo-frame" data-demo-src="demos/bce_with_logits_cliff.html" src="demos/bce_with_logits_cliff.html" title="BCEWithLogits Loss, Gradient &amp; Floating-Point Explosion Cliff Lab" loading="lazy"></iframe></div></h2></div>
+      <div class="lang-zh"><p>下方交互式实验台内置了 <strong>IEEE 754 最近偶数舍入（RNE）硬件仿真引擎</strong>（严格对齐 <code>BF16</code>、<code>FP16</code> 与 <code>FP32</code> 的正负饱和及下溢边界），把“无界实数 <code>logit</code> 与 <code>0/1</code> 标签如何计算”与“朴素两步法何时爆 <code>NaN</code>”摊开在同一个坐标系里：
 - <strong>图 A（Loss 地形与红区悬崖）</strong>：实线绘出 <code>BCEWithLogits</code> 在全实数轴上光滑无爆点的损失地形（一侧指数归零、一侧斜率恒为 <span class="math-inline">$\pm 1$</span>），红色阴影标出当前精度下朴素 <code>sigmoid + BCE</code> 触发 <code>p → 1.0</code> 或 <code>p → 0.0</code> 的崩溃禁区；
 - <strong>图 B（有界反向梯度）</strong>：直观展示无论 <code>z</code> 拉到多大负数或正数，反向梯度 <span class="math-inline">$\sigma(z) - y$</span> 始终被锁死在 <span class="math-inline">$[-1, +1]$</span>；
 - <strong>底部双轨账本</strong>：逐算子实时拆解 <code>1 + exp(-z)</code> 吃数成 <code>1.0</code> 到 <code>0 × (-Inf) = NaN</code> 的完整案发链路。</p>
-<h2><div class="interactive-lab-box"><div class="interactive-lab-head"><span class="interactive-lab-badge">🔬 可交互机理图解</span><strong class="interactive-lab-title">Logit 实数轴上的 BCE 融合损失、梯度与浮点爆炸临界实验台</strong><a class="interactive-lab-open" href="demos/bce_with_logits_cliff.html" target="_blank" rel="noopener">↗ 独立窗口打开</a></div><p class="interactive-lab-caption">切换正负样本标签、BF16/FP16/FP32 精度或点击 4 组经典案发现场预设，拖动无界 logit 滑块 z，观察融合公式的线性斜坡、有界梯度及朴素 sigmoid+BCE 在各精度红线处的 NaN/+Inf 崩塌过程。</p><iframe class="mechanism-demo-frame" data-demo-src="demos/bce_with_logits_cliff.html" src="demos/bce_with_logits_cliff.html" title="Logit 实数轴上的 BCE 融合损失、梯度与浮点爆炸临界实验台" loading="lazy"></iframe></div></h2></div>
+<h2><div class="interactive-lab-box"><div class="interactive-lab-head"><span class="interactive-lab-badge"><span class="lang-zh">可交互机理图解</span><span class="lang-en">Interactive Mechanism Lab</span></span><strong class="interactive-lab-title"><span class="lang-zh">Logit 实数轴上的 BCE 融合损失、梯度与浮点爆炸临界实验台</span><span class="lang-en">BCEWithLogits Loss, Gradient &amp; Floating-Point Explosion Cliff Lab</span></strong><a class="interactive-lab-open" href="demos/bce_with_logits_cliff.html" target="_blank" rel="noopener"><span class="lang-zh">新窗口打开 ↗</span><span class="lang-en">Open Standalone ↗</span></a></div><p class="interactive-lab-caption">切换正负样本标签、BF16/FP16/FP32 精度或点击 4 组经典典型故障预设，拖动无界 logit 滑块 z，观察融合公式的线性斜坡、有界梯度及朴素 sigmoid+BCE 在各精度红线处的 NaN/+Inf 崩塌过程。</p><iframe class="mechanism-demo-frame" data-demo-src="demos/bce_with_logits_cliff.html" src="demos/bce_with_logits_cliff.html" title="BCEWithLogits Loss, Gradient &amp; Floating-Point Explosion Cliff Lab" loading="lazy"></iframe></div></h2></div>
       
     </section>
     
     <section class="card quiz">
-      <h2>【实战应用巩固题】</h2>
+      <h2><span class="lang-en">Applied Engineering Exercises</span><span class="lang-zh">【工程应用练习】</span></h2>
       
-      <div><h4>实战题 1：FP32 与 FP16 下的“正负非对称爆炸”定量核算</h4>
+      <div class="lang-en"><h4>Exercise 1: Asymmetric Explosion Check in FP32 vs FP16</h4>
+<p>A radar binary detector outputs unbounded logit <span class="math-inline">$z$</span> for two extreme cells:
+- <strong>Sample A (strong true target)</strong>: <span class="math-inline">$z_A = +18.0$</span>, <span class="math-inline">$y_A = 1$</span>;
+- <strong>Sample B (clean background)</strong>: <span class="math-inline">$z_B = -20.0$</span>, <span class="math-inline">$y_B = 0$</span>.</p>
+<p>Given <span class="math-inline">$e^{-18} \approx 1.523 \times 10^{-8}$</span> and <span class="math-inline">$e^{20} \approx 4.852 \times 10^{8}$</span>, compare pure <strong><code>FP32</code></strong> (<code>1+8+23</code>) and pure <strong><code>FP16</code></strong> (<code>1+5+10</code>, max finite <code>65,504</code>):
+1. What do naive <code>sigmoid(z)</code> + BCE produce for A and B, and where do <code>NaN</code> or distortion occur?
+2. What forward loss and backward gradient <span class="math-inline">$\partial L / \partial z$</span> does <code>F.binary_cross_entropy_with_logits</code> produce?</p>
+<h4>Exercise 2: Sparse Prior Bias <span class="math-inline">$b_0$</span> and Step-0 Loss Balance on a <span class="math-inline">$10^6$</span>-Cell RD Map</h4>
+<p>A radar RD detector outputs a <span class="math-inline">$1000 \times 1000$</span> (<span class="math-inline">$N = 10^6$</span>) logit map with an average of <span class="math-inline">$10$</span> target cells per frame (<span class="math-inline">$\pi = 10^{-5}$</span>) and <span class="math-inline">$999,990$</span> background cells, summed via <span class="math-inline">$\mathcal{L}_{\text{sum}} = \sum_{i=1}^{N} L(z_i, y_i)$</span>. At step 0, output everywhere equals final bias <span class="math-inline">$b_0$</span>:
+1. Derive <span class="math-inline">$b_0$</span> (to 4 decimal places) such that <span class="math-inline">$\sigma(b_0) = \pi = 10^{-5}$</span>.
+2. Compare <strong><span class="math-inline">$b_0 = 0$</span></strong> vs <strong><span class="math-inline">$b_0 = -\ln((1-\pi)/\pi)$</span></strong> in total positive loss, total negative loss, and gradient magnitude ratio <span class="math-inline">$|\sum_{\text{neg}} g_i| / |\sum_{\text{pos}} g_i|$</span>, explaining why <span class="math-inline">$b_0 = 0$</span> destabilizes step 0.</p>
+<h4>Exercise 3: Debugging Custom Radar Focal Loss Under <code>BF16-AMP</code></h4>
+<p>Under <code>torch.amp.autocast(&#x27;cuda&#x27;, dtype=torch.bfloat16)</code>, a custom Focal Loss is written manually:
+<pre class="code-sandpit"><code class="language-python">p = torch.sigmoid(z)
+loss = (
+    -alpha * (1.0 - p) ** gamma * y * torch.log(p)
+    - (1.0 - alpha) * (p ** gamma) * (1.0 - y) * torch.log(1.0 - p)
+)</code></pre>
+Training crashes with <code>NaN</code> as soon as a strong ship (<span class="math-inline">$y = 1$</span>) hits <span class="math-inline">$z = +7.0$</span>, yet the same code survives temporarily in <code>FP16</code>. Given <span class="math-inline">$e^{-7} \approx 9.119 \times 10^{-4}$</span>:
+1. Using <code>ULP(1.0)</code> and half-ULP thresholds for <code>BF16</code> and <code>FP16</code>, prove why <span class="math-inline">$z = +7.0$</span> triggers <code>NaN</code> in <code>BF16</code> but survives in <code>FP16</code>.
+2. Rewrite the Focal Loss safely using <code>F.binary_cross_entropy_with_logits(..., reduction=&quot;none&quot;)</code> and explain why it avoids saturation and <code>ln(0)</code>.</p>
+<hr></div>
+      <div class="lang-zh"><h4>练习 1：FP32 与 FP16 下的“正负非对称爆炸”定量核算</h4>
 <p>某雷达目标二分类检测头直接输出未归一化的无界 <code>logit</code> <span class="math-inline">$z$</span>，观测到两个极端样本：
 - <strong>样本 A（强散射真实目标）</strong>：输出 <span class="math-inline">$z_A = +18.0$</span>，真值标签 <span class="math-inline">$y_A = 1$</span>；
 - <strong>样本 B（干净底噪背景单元）</strong>：输出 <span class="math-inline">$z_B = -20.0$</span>，真值标签 <span class="math-inline">$y_B = 0$</span>。</p>
 <p>已知 <span class="math-inline">$e^{-18} \approx 1.523 \times 10^{-8}$</span>，<span class="math-inline">$e^{20} \approx 4.852 \times 10^{8}$</span>。请分别在纯 <strong><code>FP32</code></strong>（<code>1+8+23</code>）与纯 <strong><code>FP16</code></strong>（<code>1+5+10</code>，最大有限数 <code>65,504</code>）两种硬件精度下，定量核算并对比：
 1. 若采用“先算 <span class="math-inline">$p = \text{sigmoid}(z)$</span> 再代入 <span class="math-inline">$-[y\ln p + (1-y)\ln(1-p)]$</span>”的朴素两步法，样本 A 与样本 B 分别算出什么结果？各自是否会触发 <code>NaN</code> 或失真？
 2. 若改用 <code>F.binary_cross_entropy_with_logits</code> 融合算子，样本 A 与样本 B 的前向损失与反向梯度 <span class="math-inline">$\partial L / \partial z$</span> 分别是多少？</p>
-<h4>实战题 2：雷达百万网格 RD 图的稀疏初始化偏置 <span class="math-inline">$b_0$</span> 推导与首步损失核算</h4>
+<h4>练习 2：雷达百万网格 RD 图的稀疏初始化偏置 <span class="math-inline">$b_0$</span> 推导与首步损失核算</h4>
 <p>某机载雷达距离-多普勒（RD）点目标检测网络输出 <span class="math-inline">$1000 \times 1000$</span>（<span class="math-inline">$N = 10^6$</span> 单元格）的无界 <code>logit</code> 图，平均每帧仅含 <span class="math-inline">$10$</span> 个目标单元格（先验正样本占空比 <span class="math-inline">$\pi = 10^{-5}$</span>），其余 <span class="math-inline">$999,990$</span> 个均为背景负样本，训练采用不加平均的逐格累加 <code>BCEWithLogits</code> 总损失 <span class="math-inline">$\mathcal{L}_{\text{sum}} = \sum_{i=1}^{N} L(z_i, y_i)$</span>。假设第 0 步初始化时全图特征激活几乎归零，输出张量处处等于末层偏置常数 <span class="math-inline">$b_0$</span>：
 1. 不在模型末端挂 <code>sigmoid</code>，请推导使模型初始隐含预测概率 <span class="math-inline">$\sigma(b_0)$</span> 精确等于先验正样本率 <span class="math-inline">$\pi = 10^{-5}$</span> 的偏置初值 <span class="math-inline">$b_0$</span>（保留 4 位小数）；
 2. 请分别定量计算<strong>未设负偏置（<span class="math-inline">$b_0 = 0$</span>）</strong>与<strong>注入上述先验负偏置 <span class="math-inline">$b_0$</span></strong>两种情况下，首步前向的正样本总损失、负样本总损失，以及正/负样本总梯度幅值之比 <span class="math-inline">$|\sum_{\text{neg}} g_i| / |\sum_{\text{pos}} g_i|$</span>，并说明为什么不设负偏置会导致首步训练剧烈震荡。</p>
-<h4>实战题 3：自定义雷达 Focal Loss 在 <code>BF16-AMP</code> 下逢强目标爆 <code>NaN</code> 排障</h4>
+<h4>练习 3：自定义雷达 Focal Loss 在 <code>BF16-AMP</code> 下逢强目标爆 <code>NaN</code> 排障</h4>
 <p>同事在基于 <code>torch.amp.autocast(&#x27;cuda&#x27;, dtype=torch.bfloat16)</code> 训练雷达多目标检测网络时，为了压制海杂波简单负样本，手写了如下自定义 Focal Loss：
 <pre class="code-sandpit"><code class="language-python">p = torch.sigmoid(z)
 loss = (
@@ -506,14 +686,64 @@ loss = (
     </section>
     
     <section class="card answer">
-      <h2>【参考答案与深度解析】</h2>
+      <h2><span class="lang-en">Reference Solutions</span><span class="lang-zh">【参考解析】</span></h2>
       
       <details class="solution-drawer">
-        <summary>🔑 点击展开 / 收起结尾详细解析（建议先独立思考上方 3 道实战巩固题）</summary>
-        <div style="margin-top:8px;"><h4>实战题 1 解析</h4>
+        <summary><span class="lang-en">Expand / Collapse Solutions (3 Exercises)</span><span class="lang-zh">点击展开 / 收起参考解析（3 道练习题）</span></summary>
+        <div class="lang-en" style="margin-top:8px;"><h4>Exercise 1 Solution</h4>
 <ol>
-<li><strong>破题切入点</strong>：看到“正负极大相反 <code>logit</code> + <code>FP32</code> vs <code>FP16</code> 对照”，立即定位<strong>正端看 <code>1.0</code> 处的加法吃数红线（<span class="math-inline">$24\ln 2 \approx 16.64$</span> vs <span class="math-inline">$11\ln 2 \approx 7.63$</span>），负端看 <code>exp(-z)</code> 是否击穿动态范围上限（<code>3.4e38</code> vs <code>65,504</code>）</strong>。</li>
-<li><strong>定量/机理推演</strong>：
+<li><strong>Key Insight</strong>: Compare the positive tail against the <code>1 + exp(-z)</code> absorption cliff (<span class="math-inline">$24\ln 2 \approx 16.64$</span> in <code>FP32</code> vs <span class="math-inline">$11\ln 2 \approx 7.63$</span> in <code>FP16</code>), and the negative tail against <code>exp(-z)</code> overflow (<code>3.4e38</code> vs <code>65,504</code>).</li>
+<li><strong>Quantitative Derivation</strong>:
+   - <strong>Naive two-step</strong>:<ul>
+<li><strong>Sample A (<span class="math-inline">$z_A = +18.0, y_A = 1$</span>)</strong>: <span class="math-inline">$e^{-18} \approx 1.523 \times 10^{-8}$</span>. In <strong><code>FP32</code></strong>, half-ULP at <code>1.0</code> is <span class="math-inline">$2^{-24} \approx 5.960 \times 10^{-8}$</span>; since <span class="math-inline">$1.523 \times 10^{-8} &lt; 5.960 \times 10^{-8}$</span>, <code>1 + exp(-18)</code> rounds to <code>1.0</code>, giving <span class="math-inline">$p = 1.0, 1 - p = 0.0$</span> and triggering <strong><code>0.0 × (-Inf) = NaN</code></strong>. In <strong><code>FP16</code></strong> (half-ULP <span class="math-inline">$2^{-11} \approx 4.88 \times 10^{-4}$</span>), it likewise yields <strong><code>NaN</code></strong>.</li>
+<li><strong>Sample B (<span class="math-inline">$z_B = -20.0, y_B = 0$</span>)</strong>: <span class="math-inline">$e^{20} \approx 4.852 \times 10^8$</span>. In <strong><code>FP16</code></strong>, this overflows <code>65,504</code> to <code>+Inf</code>, giving <span class="math-inline">$p = 0.0$</span> and triggering <strong><code>0.0 × (-Inf) = NaN</code></strong>. In <strong><code>FP32</code></strong>, <span class="math-inline">$p \approx 2.061 \times 10^{-9} &gt; 0$</span> avoids <code>NaN</code> (though <code>1 - p</code> still rounds to <code>1.0</code>, reporting loss <code>0.0</code> instead of <code>2.061e-9</code>).</li>
+<li><strong>Fused <code>BCEWithLogits</code></strong>:</li>
+<li><strong>Sample A</strong>: <span class="math-inline">$L = \ln(1 + 1.523 \times 10^{-8}) \approx \mathbf{1.523 \times 10^{-8}}$</span>; gradient <span class="math-inline">$\mathbf{-1.523 \times 10^{-8}}$</span>.</li>
+<li><strong>Sample B</strong>: <span class="math-inline">$L = \ln(1 + 2.061 \times 10^{-9}) \approx \mathbf{2.061 \times 10^{-9}}$</span>; gradient <span class="math-inline">$\mathbf{+2.061 \times 10^{-9}}$</span>.</li>
+</ul>
+</li>
+<li><strong>Engineering Note</strong>: Even in <code>FP32</code>, naive <code>sigmoid + log</code> fails past <code>z = 16.64</code>. Always use <code>F.binary_cross_entropy_with_logits</code>.</li>
+</ol>
+<h4>Exercise 2 Solution</h4>
+<ol>
+<li><strong>Key Insight</strong>: Invert <span class="math-inline">$\sigma(b_0) = \pi$</span> for the initial bias, then sum losses and gradients over all <span class="math-inline">$10^6$</span> cells.</li>
+<li><strong>Quantitative Derivation</strong>:
+   - <strong>Prior bias</strong>: solving <span class="math-inline">$\sigma(b_0) = \pi$</span> gives:
+     <div class="math-block">$$
+b_0 = -\ln\!\left(\frac{1 - \pi}{\pi}\right) = -\ln\!\left(\frac{1 - 10^{-5}}{10^{-5}}\right) = -\ln(99,999) \approx \mathbf{-11.5129}
+$$</div>
+   - <strong>With <span class="math-inline">$b_0 = 0$</span></strong>: <span class="math-inline">$\sigma(0) = 0.5$</span>, single-cell loss <span class="math-inline">$\ln 2 \approx 0.69315$</span>. Positive loss <span class="math-inline">$\approx \mathbf{6.93}$</span>, negative loss <span class="math-inline">$\approx \mathbf{693,140.25}$</span>; positive gradient sum <span class="math-inline">$\mathbf{5.0}$</span>, negative gradient sum <span class="math-inline">$\mathbf{499,995.0}$</span>; <strong>negative/positive ratio <span class="math-inline">$= \mathbf{99,999 : 1}$</span></strong>, slamming shallow weights wildly downward on step 0.
+   - <strong>With <span class="math-inline">$b_0 = -11.5129$</span></strong>: positive loss <span class="math-inline">$\approx \mathbf{115.13}$</span>, negative loss <span class="math-inline">$\approx \mathbf{10.00}$</span> (total drops from ~<code>700k</code> to ~<code>125.13</code>); positive gradient sum <span class="math-inline">$\mathbf{9.9999}$</span>, negative gradient sum <span class="math-inline">$\mathbf{9.9999}$</span>; <strong>ratio <span class="math-inline">$= \mathbf{1.0000 : 1}$</span></strong>.</li>
+<li><strong>Engineering Note</strong>: Initialize sparse detection head bias with <code>bias.data.fill_(-math.log((1 - pi) / pi))</code> and upcast <code>.float()</code> before summing losses over <span class="math-inline">$10^6$</span> cells.</li>
+</ol>
+<h4>Exercise 3 Solution</h4>
+<ol>
+<li><strong>Key Insight</strong>: Compare <code>exp(-7)</code> directly against <code>ULP(1.0)/2</code> in <code>BF16</code> vs <code>FP16</code>.</li>
+<li><strong>Quantitative Derivation</strong>:
+   - <span class="math-inline">$e^{-7} \approx 9.119 \times 10^{-4}$</span> (quantizes near <span class="math-inline">$9.117 \times 10^{-4}$</span>).
+   - <strong><code>BF16</code> (<span class="math-inline">$m = 7$</span>)</strong>: half-ULP at <code>1.0</code> is <span class="math-inline">$2^{-8} \approx \mathbf{3.906 \times 10^{-3}}$</span>. Since <span class="math-inline">$9.117 \times 10^{-4} &lt; 3.906 \times 10^{-3}$</span>, <code>1 + exp(-7)</code> rounds to <code>1.0</code>, giving <span class="math-inline">$1 - p = 0.0$</span> and <strong><code>0.0 × (-Inf) = NaN</code></strong>.
+   - <strong><code>FP16</code> (<span class="math-inline">$m = 10$</span>)</strong>: half-ULP at <code>1.0</code> is <span class="math-inline">$2^{-11} \approx \mathbf{4.883 \times 10^{-4}}$</span>. Since <span class="math-inline">$9.117 \times 10^{-4} &gt; 4.883 \times 10^{-4}$</span>, <code>1 + exp(-7) = 1.0009766</code> avoids <code>ln(0)</code> temporarily (until <span class="math-inline">$z &gt; 7.63$</span>).
+   - <strong>Stable PyTorch Focal Loss</strong>:
+     <pre class="code-sandpit"><code class="language-python">     def stable_focal_loss_with_logits(
+         logits: torch.Tensor,
+         targets: torch.Tensor,
+         alpha: float = 0.25,
+         gamma: float = 2.0,
+     ) -&gt; torch.Tensor:
+         z = logits.float()
+         y = targets.float()
+         ce_loss = F.binary_cross_entropy_with_logits(z, y, reduction=&quot;none&quot;)
+         p_t = torch.exp(-ce_loss)
+         alpha_t = alpha * y + (1.0 - alpha) * (1.0 - y)
+         loss = alpha_t * ((1.0 - p_t) ** gamma) * ce_loss
+         return loss
+     </code></pre></li>
+<li><strong>Engineering Note</strong>: Upcast inputs with <code>.float()</code> at the top of every custom loss inside <code>autocast</code>, and replace all <code>log(sigmoid(z))</code> calls with <code>binary_cross_entropy_with_logits(..., reduction=&quot;none&quot;)</code> or <code>F.logsigmoid</code>.</li>
+</ol></div>
+        <div class="lang-zh" style="margin-top:8px;"><h4>练习 1 解析</h4>
+<ol>
+<li><strong>切入点</strong>：看到“正负极大相反 <code>logit</code> + <code>FP32</code> vs <code>FP16</code> 对照”，立即定位<strong>正端看 <code>1.0</code> 处的加法吃数红线（<span class="math-inline">$24\ln 2 \approx 16.64$</span> vs <span class="math-inline">$11\ln 2 \approx 7.63$</span>），负端看 <code>exp(-z)</code> 是否击穿动态范围上限（<code>3.4e38</code> vs <code>65,504</code>）</strong>。</li>
+<li><strong>定量推导</strong>：
    - <strong>朴素两步法</strong>：<ul>
 <li><strong>样本 A（<span class="math-inline">$z_A = +18.0, y_A = 1$</span>）</strong>：<span class="math-inline">$e^{-18} \approx 1.523 \times 10^{-8}$</span>。在 <strong><code>FP32</code></strong> 下，<span class="math-inline">$1.0$</span> 处的 <span class="math-inline">$\text{ULP} = 2^{-23} \approx 1.192 \times 10^{-7}$</span>，半格门槛为 <span class="math-inline">$2^{-24} \approx 5.960 \times 10^{-8}$</span>；因为 <span class="math-inline">$1.523 \times 10^{-8} &lt; 5.960 \times 10^{-8}$</span>，硬件算出 <code>1 + exp(-18) = 1.0</code>，进而 <span class="math-inline">$p = 1.0$</span>、<span class="math-inline">$1 - p = 0.0$</span>。代入 <span class="math-inline">$(1 - y_A)\ln(1 - p)$</span> 直接触发 <strong><code>0.0 × (-Inf) = NaN</code></strong>！在 <strong><code>FP16</code></strong> 下半格门槛更粗（<span class="math-inline">$2^{-11} \approx 4.88 \times 10^{-4}$</span>），甚至 <span class="math-inline">$e^{-18}$</span> 本身已小于 <span class="math-inline">$2^{-25}$</span> 提前归零，同样炸出 <strong><code>NaN</code></strong>。</li>
 <li><strong>样本 B（<span class="math-inline">$z_B = -20.0, y_B = 0$</span>）</strong>：需要计算 <span class="math-inline">$e^{-(-20)} = e^{20} \approx 4.852 \times 10^{8}$</span>。在 <strong><code>FP16</code></strong> 下直接击穿上限 <code>65,504</code> 爆出 <code>+Inf</code>，导致分母为 <code>+Inf</code>、<span class="math-inline">$p = 1/(+\infty) = \mathbf{0.0}$</span>，代入 <span class="math-inline">$y_B \ln(p)$</span> 当场触发 <strong><code>0.0 × (-Inf) = NaN</code></strong>！而在 <strong><code>FP32</code></strong> 下 <span class="math-inline">$4.852 \times 10^8$</span> 远小于 <span class="math-inline">$3.40 \times 10^{38}$</span>，能算出 <span class="math-inline">$p \approx 2.061 \times 10^{-9} &gt; 0$</span>，避开了 <code>NaN</code>（不过计算 <span class="math-inline">$1 - p$</span> 时因 <span class="math-inline">$2.061 \times 10^{-9} &lt; 2^{-24}$</span> 再次被 <code>1.0</code> 吃光舍入为 <code>1.0</code>，导致前向损失虚报为 <code>0.0</code> 而丢失了 <code>2.061e-9</code> 的微小残差）。</li>
@@ -522,12 +752,12 @@ loss = (
 <li><strong>样本 B（<span class="math-inline">$z_B = -20.0, y_B = 0$</span>）</strong>：<span class="math-inline">$L = \max(-20, 0) - (-20) \times 0 + \ln(1 + e^{-20}) = \ln(1 + 2.061 \times 10^{-9}) \approx \mathbf{2.061 \times 10^{-9}}$</span>；梯度 <span class="math-inline">$g = \sigma(-20) - 0 \approx \mathbf{+2.061 \times 10^{-9}}$</span>。</li>
 </ul>
 </li>
-<li><strong>工程落地与避坑提示</strong>：切勿认为“我都转成 <code>FP32</code> 了，手写 <code>sigmoid + log</code> 就不会出事”——正样本 <code>logit</code> 只要过 <code>16.64</code>，连 <code>FP32</code> 都会因 <code>1 + e^{-z}</code> 吃数引爆 <code>NaN</code>。任何二分类或多标签损失必须无条件使用 <code>F.binary_cross_entropy_with_logits</code>。</li>
+<li><strong>工程提示</strong>：切勿认为“我都转成 <code>FP32</code> 了，手写 <code>sigmoid + log</code> 就不会出事”：正样本 <code>logit</code> 只要过 <code>16.64</code>，连 <code>FP32</code> 都会因 <code>1 + e^{-z}</code> 吃数引爆 <code>NaN</code>。任何二分类或多标签损失必须无条件使用 <code>F.binary_cross_entropy_with_logits</code>。</li>
 </ol>
-<h4>实战题 2 解析</h4>
+<h4>练习 2 解析</h4>
 <ol>
-<li><strong>破题切入点</strong>：紧扣“先验概率映射 <span class="math-inline">$p = \sigma(b_0) = \pi$</span>”反求 <code>logit</code>，再用 <span class="math-inline">$L(z, 1)$</span>、<span class="math-inline">$L(z, 0)$</span> 与梯度 <span class="math-inline">$\sigma(z) - y$</span> 做全图加和核算。</li>
-<li><strong>定量/机理推演</strong>：
+<li><strong>切入点</strong>：紧扣“先验概率映射 <span class="math-inline">$p = \sigma(b_0) = \pi$</span>”反求 <code>logit</code>，再用 <span class="math-inline">$L(z, 1)$</span>、<span class="math-inline">$L(z, 0)$</span> 与梯度 <span class="math-inline">$\sigma(z) - y$</span> 做全图加和核算。</li>
+<li><strong>定量推导</strong>：
    - <strong>先验负偏置推导</strong>：令 <span class="math-inline">$\sigma(b_0) = \frac{1}{1 + e^{-b_0}} = \pi$</span>，取倒数得 <span class="math-inline">$1 + e^{-b_0} = \frac{1}{\pi}$</span>，移项求对数：
      <div class="math-block">$$
 b_0 = -\ln\!\left(\frac{1 - \pi}{\pi}\right) = -\ln\!\left(\frac{1 - 10^{-5}}{10^{-5}}\right) = -\ln(99,999) \approx \mathbf{-11.5129}
@@ -544,12 +774,12 @@ $$</div>
 <li><strong>负/正总梯度幅值比</strong> <span class="math-inline">$= \mathbf{1.0000 : 1}$</span>！正负两类在首步的拉锯推力完美实现 <strong>1 : 1 对等平衡</strong>。</li>
 </ul>
 </li>
-<li><strong>工程落地与避坑提示</strong>：在 RetinaNet / 雷达稀疏检测头中，初始化最后一层分类卷积偏置为 <code>bias.data.fill_(-math.log((1 - pi) / pi))</code> 是让 <code>BCEWithLogits</code> 或 Focal Loss 首步平稳起飞的关键技巧。若使用 <code>FP16</code> 累加全图损失，务必先 <code>.float()</code> 升维再求和，避免大量单格 <code>1e-5</code> 在 <code>FP16</code> 下累加后发生吞噬（参见第 4 讲与第 6 讲）。</li>
+<li><strong>工程提示</strong>：在 RetinaNet / 雷达稀疏检测头中，初始化最后一层分类卷积偏置为 <code>bias.data.fill_(-math.log((1 - pi) / pi))</code> 是让 <code>BCEWithLogits</code> 或 Focal Loss 首步平稳起飞的关键技巧。若使用 <code>FP16</code> 累加全图损失，务必先 <code>.float()</code> 升维再求和，避免大量单格 <code>1e-5</code> 在 <code>FP16</code> 下累加后发生吞噬（参见第 4 讲与第 6 讲）。</li>
 </ol>
-<h4>实战题 3 解析</h4>
+<h4>练习 3 解析</h4>
 <ol>
-<li><strong>破题切入点</strong>：看见 <code>BF16-AMP</code> 下 <code>z = +7.0</code> 爆 <code>NaN</code> 而 <code>FP16</code> 未爆，直接比对两者在 <code>1.0</code> 处的尾数分辨极限 <code>ULP(1.0)</code> 与 <code>exp(-7)</code> 的大小关系，再用 <code>BCEWithLogits</code> 输出逐元素对数交叉熵来替换手写 <code>log(p)</code>。</li>
-<li><strong>定量/机理推演</strong>：
+<li><strong>切入点</strong>：看见 <code>BF16-AMP</code> 下 <code>z = +7.0</code> 爆 <code>NaN</code> 而 <code>FP16</code> 未爆，直接比对两者在 <code>1.0</code> 处的尾数分辨极限 <code>ULP(1.0)</code> 与 <code>exp(-7)</code> 的大小关系，再用 <code>BCEWithLogits</code> 输出逐元素对数交叉熵来替换手写 <code>log(p)</code>。</li>
+<li><strong>定量推导</strong>：
    - 在 <span class="math-inline">$z = +7.0$</span> 时，待加小数为 <span class="math-inline">$e^{-7} \approx 9.119 \times 10^{-4}$</span>（在 <code>BF16</code> / <code>FP16</code> 下量化后约为 <span class="math-inline">$9.117 \times 10^{-4}$</span>）。
    - <strong><code>BF16</code>（<span class="math-inline">$m = 7$</span> 位显式尾数）</strong>：在区间 <span class="math-inline">$[1, 2)$</span> 内 <span class="math-inline">$\text{ULP} = 2^{-7} = 7.8125 \times 10^{-3}$</span>，半步吃数门槛为 <span class="math-inline">$\text{ULP}/2 = 2^{-8} \approx \mathbf{3.906 \times 10^{-3}}$</span>。由于 <span class="math-inline">$9.117 \times 10^{-4} &lt; 3.906 \times 10^{-3}$</span>，执行 <code>1.0 + exp(-7)</code> 时直接四舍五入退回 <strong><code>1.0</code></strong>！随后 <span class="math-inline">$p = 1.0 \implies 1 - p = \mathbf{0.0} \implies \ln(1 - p) = -\infty$</span>；虽然代码是 <span class="math-inline">$(1 - p)^\gamma \cdot y$</span> 在前，但后半项 <span class="math-inline">$(1 - y) \cdot \ln(1 - p)$</span> 中 <span class="math-inline">$(1 - y) = 0$</span> 乘以 <span class="math-inline">$\ln(0) = -\infty$</span>，当场触发 <strong><code>0.0 × (-Inf) = NaN</code></strong>！（并且前向张量若含 <code>NaN</code>，整张图反向传播立即全盘报废。）
    - <strong><code>FP16</code>（<span class="math-inline">$m = 10$</span> 位显式尾数）</strong>：在区间 <span class="math-inline">$[1, 2)$</span> 内 <span class="math-inline">$\text{ULP} = 2^{-10} \approx 9.766 \times 10^{-4}$</span>，半步吃数门槛为 <span class="math-inline">$2^{-11} \approx \mathbf{4.883 \times 10^{-4}}$</span>。由于 <span class="math-inline">$9.117 \times 10^{-4} &gt; 4.883 \times 10^{-4}$</span>，成功跨过半步线！硬件算出 <code>1.0 + exp(-7) = 1.0009766</code>，进而 <span class="math-inline">$p \approx 0.9990234 &lt; 1.0$</span>、<span class="math-inline">$1 - p \approx 9.766 \times 10^{-4} &gt; 0$</span>，从而暂时避开了 <span class="math-inline">$\ln(0)$</span>（当然只要 <span class="math-inline">$z$</span> 涨过 <code>7.63</code>，<code>FP16</code> 也会重蹈覆辙）。
@@ -570,7 +800,7 @@ $$</div>
          loss = alpha_t * ((1.0 - p_t) ** gamma) * ce_loss
          return loss
      </code></pre></li>
-<li><strong>工程落地与避坑提示</strong>：切记在 <code>torch.amp.autocast</code> 上下文中，所有自定义 Loss 入口第一行都应先 <code>.float()</code> 升回 <code>FP32</code> 计算（<code>binary_cross_entropy</code> 在 <code>autocast</code> 下甚至会被直接禁用报错），并把一切 <code>log(sigmoid(z))</code> 替换为 <code>binary_cross_entropy_with_logits(..., reduction=&quot;none&quot;)</code> 或 <code>F.logsigmoid</code>。</li>
+<li><strong>工程提示</strong>：切记在 <code>torch.amp.autocast</code> 上下文中，所有自定义 Loss 入口第一行都应先 <code>.float()</code> 升回 <code>FP32</code> 计算（<code>binary_cross_entropy</code> 在 <code>autocast</code> 下甚至会被直接禁用报错），并把一切 <code>log(sigmoid(z))</code> 替换为 <code>binary_cross_entropy_with_logits(..., reduction=&quot;none&quot;)</code> 或 <code>F.logsigmoid</code>。</li>
 </ol></div>
       </details>
       
@@ -578,8 +808,8 @@ $$</div>
     
 
     <div class="footer-nav">
-      <a href="../S01/mobile.html">← 上期子刊</a>
-      <a href="../../L03/mobile.html">📖 主刊第 3 讲</a>
+      <a href="../S01/mobile.html"><span class="lang-en">← Previous</span><span class="lang-zh">← 上期子刊</span></a>
+      <a href="../../L03/mobile.html"><span class="lang-en">Lecture 3</span><span class="lang-zh">主刊第 3 讲</span></a>
     </div>
   </main>
 
@@ -598,7 +828,7 @@ $$</div>
           throwOnError: false
         });
       }
-      syncAllDemosTheme(document.documentElement.getAttribute('data-theme') || 'light');
+      syncAllDemosState(document.documentElement.getAttribute('data-theme') || 'light', getLang());
     });
     window.addEventListener("scroll", function () {
       var doc = document.documentElement;
@@ -614,8 +844,9 @@ $$</div>
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -624,18 +855,22 @@ $$</div>
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
-    function syncAllDemosTheme(theme) {
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function syncAllDemosState(theme, lang) {
       var frames = document.querySelectorAll('.mechanism-demo-frame');
       frames.forEach(function (fr) {
         if (fr.contentWindow) {
           fr.contentWindow.postMessage({ type: 'dl-course-theme', theme: theme }, '*');
           fr.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+          if (lang) fr.contentWindow.postMessage({ type: 'radarkernel-lang', lang: lang }, '*');
         }
       });
     }
@@ -655,14 +890,14 @@ $$</div>
     });
     document.querySelectorAll('.mechanism-demo-frame').forEach(function (fr) {
       fr.addEventListener('load', function () {
-        syncAllDemosTheme(document.documentElement.getAttribute('data-theme') || 'light');
+        syncAllDemosState(document.documentElement.getAttribute('data-theme') || 'light', getLang());
       });
     });
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -677,11 +912,29 @@ $$</div>
         localStorage.setItem('dl_course_theme', next);
       } catch (e) {}
       updateThemeUI(next);
-      syncAllDemosTheme(next);
+      syncAllDemosState(next, getLang());
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      syncAllDemosState(theme, lang);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
     window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

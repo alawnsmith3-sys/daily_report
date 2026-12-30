@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>浮点自动变焦卡尺与 FP32 主权重双账本实验台</title>
+  <title>Floating-Point Auto-Zoom Caliper &amp; FP32 Master-Weight Dual-Ledger Lab</title>
   <style>
     :root {
       --bg: #fcfbf8;
@@ -206,8 +206,8 @@
     <!-- 模块 A：自动变焦显微镜 vs 大象细菌同框卡尺 -->
     <div class="panel">
       <div class="panel-title">
-        <span>🔬 实验一：自动变焦显微镜（独享特写 vs 大象细菌同框死区）</span>
-        <span class="badge" id="fmtSpecBadge">BF16 · 1+8+7 (p=8, 分辨 ≈ 1/128)</span>
+        <span data-i18n="p1_title">🔬 Experiment 1: Auto-Zoom Microscope (Solo Zoom vs Same-Frame Dead Zone)</span>
+        <span class="badge" id="fmtSpecBadge">BF16 · 1+8+7 (p=8, res ≈ 48.2 dB)</span>
       </div>
 
       <div class="btn-row" id="fmtGroup">
@@ -218,20 +218,20 @@
       </div>
 
       <div class="btn-row" id="presetGroup">
-        <button class="btn preset active" data-preset="radar_fwd" type="button">预设1：雷达前向同框 (256.0 + 0.5)</button>
-        <button class="btn preset" data-preset="weight_freeze" type="button">预设2：反向权重冻结 (1.5 − 0.002)</button>
-        <button class="btn preset" data-preset="solo_grad" type="button">预设3：小梯度独享镜头 (0 + 1e-6)</button>
-        <button class="btn preset" data-preset="tf32_trap" type="button">预设4：TF32 入口截断 (256.0 + 0.0625)</button>
+        <button class="btn preset active" data-preset="radar_fwd" data-i18n="preset1" type="button">Preset 1: Radar Forward (256.0 + 0.5)</button>
+        <button class="btn preset" data-preset="weight_freeze" data-i18n="preset2" type="button">Preset 2: Frozen Weight (1.5 − 0.002)</button>
+        <button class="btn preset" data-preset="solo_grad" data-i18n="preset3" type="button">Preset 3: Solo Tiny Grad (0 + 1e-6)</button>
+        <button class="btn preset" data-preset="tf32_trap" data-i18n="preset4" type="button">Preset 4: TF32 Entry Cut (256.0 + 0.0625)</button>
       </div>
 
       <div class="controls-grid">
         <div class="ctrl-box">
           <div class="ctrl-head">
-            <span>基数模式 A（大象）</span>
+            <span data-i18n="base_mode_lbl">Base A (Large Value)</span>
             <span class="ctrl-val" id="baseLabel">A = 256.0</span>
           </div>
           <div class="btn-row" style="margin-bottom:4px;">
-            <button class="btn" id="modeToggleBtn" type="button">当前：同框加减 A ⊕ δ</button>
+            <button class="btn" id="modeToggleBtn" type="button">Mode: Same-frame A ⊕ δ</button>
           </div>
           <input id="baseExpSlider" type="range" min="-2" max="10" step="1" value="8" />
           <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
@@ -241,7 +241,7 @@
 
         <div class="ctrl-box">
           <div class="ctrl-head">
-            <span>微调 / 弱目标增量 δ（细菌）</span>
+            <span data-i18n="delta_lbl">Step / Weak Target δ</span>
             <span class="ctrl-val" id="deltaLabel">δ = +0.5</span>
           </div>
           <input id="deltaLogSlider" type="range" min="-8" max="2" step="0.05" value="-0.301" />
@@ -249,68 +249,68 @@
             <span>10⁻⁸</span><span>10⁻⁵</span><span>10⁻³</span><span>10⁻¹</span><span>10²</span>
           </div>
           <div class="btn-row" style="margin-top:6px;margin-bottom:0;">
-            <button class="btn active" id="signPosBtn" type="button">+δ（加法）</button>
-            <button class="btn" id="signNegBtn" type="button">−δ（减法更新）</button>
+            <button class="btn active" id="signPosBtn" data-i18n="sign_pos" type="button">+δ (Add)</button>
+            <button class="btn" id="signNegBtn" data-i18n="sign_neg" type="button">−δ (Subtract)</button>
           </div>
         </div>
       </div>
 
-      <div id="caliperBanner" class="status-banner status-bad">正在初始化…</div>
+      <div id="caliperBanner" class="status-banner status-bad">Initializing...</div>
 
       <div class="metrics">
         <div class="metric">
-          <div class="metric-label">有效档位 e ([2ᵉ, 2ᵉ⁺¹))</div>
+          <div class="metric-label" data-i18n="m_exp_lbl">Exponent Binade e ([2ᵉ, 2ᵉ⁺¹))</div>
           <div class="metric-val" id="mExp">e = 8</div>
         </div>
         <div class="metric">
-          <div class="metric-label">硬件刻度间距 ULP</div>
+          <div class="metric-label" data-i18n="m_ulp_lbl">Grid Spacing ULP</div>
           <div class="metric-val" id="mUlp">2.0</div>
         </div>
         <div class="metric">
-          <div class="metric-label">半格死区门槛 ULP/2</div>
+          <div class="metric-label" data-i18n="m_half_lbl">Half-ULP Dead Zone ULP/2</div>
           <div class="metric-val" id="mHalf">1.0</div>
         </div>
         <div class="metric">
-          <div class="metric-label">同框比例 |δ|/|A| (dB)</div>
+          <div class="metric-label" data-i18n="m_ratio_lbl">Ratio |δ|/|A| (dB)</div>
           <div class="metric-val" id="mRatio">1:512 (-54.2 dB)</div>
         </div>
         <div class="metric">
-          <div class="metric-label">硬件输出 fl(A + δ)</div>
+          <div class="metric-label" data-i18n="m_out_lbl">Hardware Output fl(A + δ)</div>
           <div class="metric-val" id="mOut">256.0</div>
         </div>
       </div>
 
       <canvas id="caliperCanvas" height="215"></canvas>
       <div class="legend">
-        <span class="legend-item"><span class="swatch" style="background:#dc2626;opacity:0.45;"></span>半格舍入死区 [A−ULP/2, A+ULP/2]（落入即被吃回 A）</span>
-        <span class="legend-item"><span class="swatch" style="background:#0f766e;"></span>数学真值 A + δ</span>
-        <span class="legend-item"><span class="swatch" style="background:#d97706;"></span>硬件实际落地刻度 fl(A + δ)</span>
+        <span class="legend-item"><span class="swatch" style="background:#dc2626;opacity:0.45;"></span><span data-i18n="leg1_dz">Half-ULP dead zone [A−ULP/2, A+ULP/2] (snaps back to A)</span></span>
+        <span class="legend-item"><span class="swatch" style="background:#0f766e;"></span><span data-i18n="leg1_true">Exact sum A + δ</span></span>
+        <span class="legend-item"><span class="swatch" style="background:#d97706;"></span><span data-i18n="leg1_hw">Hardware rounded tick fl(A + δ)</span></span>
       </div>
     </div>
 
     <!-- 模块 B：纯 16 位冻结 vs FP32 主权重双账本 20 步轨迹 -->
     <div class="panel">
       <div class="panel-title">
-        <span>📒 实验二：更新比与 FP32 主权重“攒零破整” 20 步演化</span>
-        <span class="badge" id="trajSummaryBadge">首跳步数：第 2 步</span>
+        <span data-i18n="p2_title">📒 Experiment 2: Update Ratio &amp; FP32 Master-Weight 20-Step Trajectory</span>
+        <span class="badge" id="trajSummaryBadge">First jump: Step 2</span>
       </div>
 
       <div class="controls-grid">
         <div class="ctrl-box">
           <div class="ctrl-head">
-            <span>初始权重 w₀</span>
+            <span data-i18n="w0_lbl">Initial Weight w₀</span>
             <span class="ctrl-val" id="w0Label">1.5</span>
           </div>
           <div class="btn-row" style="margin-bottom:0;">
-            <button class="btn active" data-w0="1.5" type="button">w₀ = 1.5（第2讲沙盘）</button>
-            <button class="btn" data-w0="6.0" type="button">w₀ = 6.0（更粗档位）</button>
+            <button class="btn active" data-w0="1.5" data-i18n="w0_btn1" type="button">w₀ = 1.5 (L02 Case)</button>
+            <button class="btn" data-w0="6.0" data-i18n="w0_btn2" type="button">w₀ = 6.0 (Coarser)</button>
             <button class="btn" data-w0="12.0" type="button">w₀ = 12.0</button>
           </div>
         </div>
 
         <div class="ctrl-box">
           <div class="ctrl-head">
-            <span>单步微调量 η·g</span>
+            <span data-i18n="step_lbl">Per-Step Update η·g</span>
             <span class="ctrl-val" id="stepLabel">0.0020</span>
           </div>
           <input id="stepSlider" type="range" min="0.0005" max="0.012" step="0.0005" value="0.002" />
@@ -322,10 +322,10 @@
 
       <canvas id="trajCanvas" height="230"></canvas>
       <div class="legend">
-        <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span>实数理想线 w₀ − t·(ηg)</span>
-        <span class="legend-item"><span class="swatch" style="background:#dc2626;"></span>无主权重纯 BF16 更新（未过半格即横盘冻结）</span>
-        <span class="legend-item"><span class="swatch" style="background:#0f766e;"></span>AMP 后台 FP32 主权重（逐拍攒零钱）</span>
-        <span class="legend-item"><span class="swatch" style="background:#d97706;"></span>AMP 前台 BF16 工作权重（攒满半格咔哒跳格）</span>
+        <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span><span data-i18n="leg2_ideal">Exact real line w₀ − t·(ηg)</span></span>
+        <span class="legend-item"><span class="swatch" style="background:#dc2626;"></span><span data-i18n="leg2_pure">Pure BF16 (freezes below half-ULP)</span></span>
+        <span class="legend-item"><span class="swatch" style="background:#0f766e;"></span><span data-i18n="leg2_master">AMP FP32 master weight</span></span>
+        <span class="legend-item"><span class="swatch" style="background:#d97706;"></span><span data-i18n="leg2_work">AMP BF16 working copy (steps on midpoint)</span></span>
       </div>
     </div>
   </div>
@@ -400,6 +400,83 @@
           main += 1;
         }
         return sign * main * Math.pow(2, -24);
+      }
+
+      const I18N = {
+        en: {
+          doc_title: "Floating-Point Auto-Zoom Caliper & FP32 Master-Weight Dual-Ledger Lab",
+          p1_title: "🔬 Experiment 1: Auto-Zoom Microscope (Solo Zoom vs Same-Frame Dead Zone)",
+          preset1: "Preset 1: Radar Forward (256.0 + 0.5)",
+          preset2: "Preset 2: Frozen Weight (1.5 − 0.002)",
+          preset3: "Preset 3: Solo Tiny Grad (0 + 1e-6)",
+          preset4: "Preset 4: TF32 Entry Cut (256.0 + 0.0625)",
+          base_mode_lbl: "Base A (Large Value)",
+          delta_lbl: "Step / Weak Target δ",
+          sign_pos: "+δ (Add)",
+          sign_neg: "−δ (Subtract)",
+          m_exp_lbl: "Exponent Binade e ([2ᵉ, 2ᵉ⁺¹))",
+          m_ulp_lbl: "Grid Spacing ULP",
+          m_half_lbl: "Half-ULP Dead Zone ULP/2",
+          m_ratio_lbl: "Ratio |δ|/|A| (dB)",
+          m_out_lbl: "Hardware Output fl(A + δ)",
+          leg1_dz: "Half-ULP dead zone [A−ULP/2, A+ULP/2] (snaps back to A)",
+          leg1_true: "Exact sum A + δ",
+          leg1_hw: "Hardware rounded tick fl(A + δ)",
+          p2_title: "📒 Experiment 2: Update Ratio & FP32 Master-Weight 20-Step Trajectory",
+          w0_lbl: "Initial Weight w₀",
+          w0_btn1: "w₀ = 1.5 (L02 Case)",
+          w0_btn2: "w₀ = 6.0 (Coarser)",
+          step_lbl: "Per-Step Update η·g",
+          leg2_ideal: "Exact real line w₀ − t·(ηg)",
+          leg2_pure: "Pure BF16 (freezes below half-ULP)",
+          leg2_master: "AMP FP32 master weight",
+          leg2_work: "AMP BF16 working copy (steps on midpoint)",
+        },
+        zh: {
+          doc_title: "浮点自动变焦卡尺与 FP32 主权重双账本实验台",
+          p1_title: "🔬 实验一：自动变焦显微镜（独享特写 vs 大象细菌同框死区）",
+          preset1: "预设1：雷达前向同框 (256.0 + 0.5)",
+          preset2: "预设2：反向权重冻结 (1.5 − 0.002)",
+          preset3: "预设3：小梯度独享镜头 (0 + 1e-6)",
+          preset4: "预设4：TF32 入口截断 (256.0 + 0.0625)",
+          base_mode_lbl: "基数模式 A（大象）",
+          delta_lbl: "微调 / 弱目标增量 δ（细菌）",
+          sign_pos: "+δ（加法）",
+          sign_neg: "−δ（减法更新）",
+          m_exp_lbl: "有效档位 e ([2ᵉ, 2ᵉ⁺¹))",
+          m_ulp_lbl: "硬件刻度间距 ULP",
+          m_half_lbl: "半格死区门槛 ULP/2",
+          m_ratio_lbl: "同框比例 |δ|/|A| (dB)",
+          m_out_lbl: "硬件输出 fl(A + δ)",
+          leg1_dz: "半格舍入死区 [A−ULP/2, A+ULP/2]（落入即被吃回 A）",
+          leg1_true: "数学真值 A + δ",
+          leg1_hw: "硬件实际落地刻度 fl(A + δ)",
+          p2_title: "📒 实验二：更新比与 FP32 主权重“攒零破整” 20 步演化",
+          w0_lbl: "初始权重 w₀",
+          w0_btn1: "w₀ = 1.5（第2讲沙盘）",
+          w0_btn2: "w₀ = 6.0（更粗档位）",
+          step_lbl: "单步微调量 η·g",
+          leg2_ideal: "实数理想线 w₀ − t·(ηg)",
+          leg2_pure: "无主权重纯 BF16 更新（未过半格即横盘冻结）",
+          leg2_master: "AMP 后台 FP32 主权重（逐拍攒零钱）",
+          leg2_work: "AMP 前台 BF16 工作权重（攒满半格咔哒跳格）",
+        }
+      };
+
+      let LANG = "en";
+      try {
+        const savedLang = localStorage.getItem("radarkernel_lang");
+        if (savedLang === "zh" || savedLang === "en") LANG = savedLang;
+      } catch (e) {}
+
+      function applyStaticLang() {
+        const dict = I18N[LANG] || I18N.en;
+        document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+        document.title = dict.doc_title;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
       }
 
       const FORMATS = {
@@ -481,18 +558,23 @@
         const halfUlp = ulp / 2;
 
         // 更新顶部文本
+        const isZh = LANG === "zh";
         const resDb = (20 * Math.log10(2) * fmtObj.p).toFixed(1);
         document.getElementById("fmtSpecBadge").textContent =
-          fmtObj.name + " · " + fmtObj.bits + " (p=" + fmtObj.p + ", 同阶分辨 ≈ " + resDb + " dB)";
-        document.getElementById("baseLabel").textContent = state.soloMode ? "A = 0 (独享特写)" : ("A = " + fmtNum(A));
+          fmtObj.name + " · " + fmtObj.bits + (isZh ? " (p=" + fmtObj.p + ", 同阶分辨 ≈ " + resDb + " dB)" : " (p=" + fmtObj.p + ", res ≈ " + resDb + " dB)");
+        document.getElementById("baseLabel").textContent = state.soloMode
+          ? (isZh ? "A = 0 (独享特写)" : "A = 0 (Solo Zoom)")
+          : ("A = " + fmtNum(A));
         document.getElementById("deltaLabel").textContent = "δ = " + (state.deltaSign > 0 ? "+" : "−") + fmtNum(state.deltaMag);
-        document.getElementById("modeToggleBtn").textContent = state.soloMode ? "当前：独享镜头 0 ⊕ δ（点击切回同框）" : "当前：同框加减 A ⊕ δ（点击切独享）";
+        document.getElementById("modeToggleBtn").textContent = state.soloMode
+          ? (isZh ? "当前：独享镜头 0 ⊕ δ（点击切回同框）" : "Mode: Solo 0 ⊕ δ (switch to same-frame)")
+          : (isZh ? "当前：同框加减 A ⊕ δ（点击切独享）" : "Mode: Same-frame A ⊕ δ (switch to solo)");
 
-        document.getElementById("mExp").textContent = "e = " + e + (Math.abs(anchor) > 0 && Math.floor(Math.log2(Math.abs(anchor))) < fmtObj.minNormalExp ? " (非规格化)" : "");
+        document.getElementById("mExp").textContent = "e = " + e + (Math.abs(anchor) > 0 && Math.floor(Math.log2(Math.abs(anchor))) < fmtObj.minNormalExp ? (isZh ? " (非规格化)" : " (subnormal)") : "");
         document.getElementById("mUlp").textContent = fmtNum(ulp);
         document.getElementById("mHalf").textContent = fmtNum(halfUlp);
         if (state.soloMode || A === 0) {
-          document.getElementById("mRatio").textContent = "独享特写 (无大数)";
+          document.getElementById("mRatio").textContent = isZh ? "独享特写 (无大数)" : "Solo zoom (no A)";
         } else {
           const ratio = Math.abs(delta) / Math.abs(A);
           const db = 20 * Math.log10(Math.max(ratio, 1e-18));
@@ -503,23 +585,33 @@
         const banner = document.getElementById("caliperBanner");
         if (!Number.isFinite(hwOut)) {
           banner.className = "status-banner status-bad";
-          banner.textContent = "💥 上溢 Inf：超出 " + fmtObj.name + " 最大上限 (" + fmtNum(fmtObj.maxVal) + ")！";
+          banner.textContent = isZh
+            ? "💥 上溢 Inf：超出 " + fmtObj.name + " 最大上限 (" + fmtNum(fmtObj.maxVal) + ")！"
+            : "💥 Overflow Inf: exceeds " + fmtObj.name + " max (" + fmtNum(fmtObj.maxVal) + ")!";
         } else if (state.soloMode) {
           if (hwOut === 0 && delta !== 0) {
             banner.className = "status-banner status-bad";
-            banner.textContent = "🕳️ 独享镜头也下溢归零：" + fmtObj.name + " 指数档位拧不到 e=" + Math.floor(Math.log2(Math.abs(delta))) + "，小信号跌出下界！";
+            banner.textContent = isZh
+              ? "🕳️ 独享镜头也下溢归零：" + fmtObj.name + " 指数档位拧不到 e=" + Math.floor(Math.log2(Math.abs(delta))) + "，小信号跌出下界！"
+              : "🕳️ Underflow to 0 even in solo mode: " + fmtObj.name + " exponent cannot reach e=" + Math.floor(Math.log2(Math.abs(delta))) + "!";
           } else {
             const relErr = Math.abs(hwOut - delta) / Math.abs(delta) * 100;
             banner.className = "status-banner status-ok";
-            banner.textContent = "✅ 自动变焦成功（细菌独享镜头）：显微镜已推近至 e=" + e + " 档，ULP 缩细到 " + fmtNum(ulp) + "，相对误差仅 " + relErr.toFixed(3) + "%！";
+            banner.textContent = isZh
+              ? "✅ 自动变焦成功（细菌独享镜头）：显微镜已推近至 e=" + e + " 档，ULP 缩细到 " + fmtNum(ulp) + "，相对误差仅 " + relErr.toFixed(3) + "%！"
+              : "✅ Auto-zoom OK (solo mode): zoomed to e=" + e + ", ULP shrinks to " + fmtNum(ulp) + ", rel error only " + relErr.toFixed(3) + "%!";
           }
         } else {
           if (hwOut === hwA && delta !== 0) {
             banner.className = "status-banner status-bad";
-            banner.textContent = "❌ 跌入半格死区被大数吞噬：|δ|=" + fmtNum(Math.abs(delta)) + " ≤ ULP/2 (" + fmtNum(halfUlp) + ")，显微镜迁就 A=" + fmtNum(A) + "，硬件输出退回 " + fmtNum(hwA) + "！";
+            banner.textContent = isZh
+              ? "❌ 跌入半格死区被大数吞噬：|δ|=" + fmtNum(Math.abs(delta)) + " ≤ ULP/2 (" + fmtNum(halfUlp) + ")，显微镜迁就 A=" + fmtNum(A) + "，硬件输出退回 " + fmtNum(hwA) + "！"
+              : "❌ Swallowed by half-ULP dead zone: |δ|=" + fmtNum(Math.abs(delta)) + " ≤ ULP/2 (" + fmtNum(halfUlp) + "), output snaps back to " + fmtNum(hwA) + "!";
           } else {
             banner.className = "status-banner status-ok";
-            banner.textContent = "✅ 跨越半格门槛存活：|δ| 跨出 A±ULP/2，硬件从 " + fmtNum(hwA) + " 成功跳至 " + fmtNum(hwOut) + "！";
+            banner.textContent = isZh
+              ? "✅ 跨越半格门槛存活：|δ| 跨出 A±ULP/2，硬件从 " + fmtNum(hwA) + " 成功跳至 " + fmtNum(hwOut) + "！"
+              : "✅ Survived past half-ULP: |δ| crosses A±ULP/2, output moves from " + fmtNum(hwA) + " to " + fmtNum(hwOut) + "!";
           }
         }
 
@@ -571,7 +663,7 @@
             ctx.fillStyle = colDanger;
             ctx.font = "600 11px sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText("半格舍入死区 (±ULP/2)", (dzL + dzR) / 2, axisY - 52);
+            ctx.fillText(isZh ? "半格舍入死区 (±ULP/2)" : "Half-ULP Dead Zone (±ULP/2)", (dzL + dzR) / 2, axisY - 52);
           }
         }
 
@@ -609,7 +701,12 @@
           ctx.fillStyle = colAccent;
           ctx.font = "11.5px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("刻度密度极高（约 " + Math.round(approxTicks) + " 条 ULP 格线，每格宽 " + fmtNum(ulp) + "）", w / 2, axisY + 24);
+          ctx.fillText(
+            isZh
+              ? ("刻度密度极高（约 " + Math.round(approxTicks) + " 条 ULP 格线，每格宽 " + fmtNum(ulp) + "）")
+              : ("Dense grid (~" + Math.round(approxTicks) + " ULP ticks, spacing " + fmtNum(ulp) + ")"),
+            w / 2, axisY + 24
+          );
         }
 
         // 标注基数 A
@@ -621,12 +718,17 @@
           ctx.fill();
           ctx.font = "700 12px Consolas, monospace";
           ctx.textAlign = "center";
-          ctx.fillText("基数 A=" + fmtNum(hwA), ax, axisY + 46);
+          ctx.fillText((isZh ? "基数 A=" : "Base A=") + fmtNum(hwA), ax, axisY + 46);
         } else {
           ctx.fillStyle = colMuted;
           ctx.font = "600 11.5px sans-serif";
           ctx.textAlign = "left";
-          ctx.fillText("独享模式：显微镜自动缩放至 e=" + e + " 特写档（1 ULP = " + fmtNum(ulp) + "）", padL, 24);
+          ctx.fillText(
+            isZh
+              ? ("独享模式：显微镜自动缩放至 e=" + e + " 特写档（1 ULP = " + fmtNum(ulp) + "）")
+              : ("Solo zoom: binade e=" + e + " (1 ULP = " + fmtNum(ulp) + ")"),
+            padL, 24
+          );
         }
 
         // 标注数学真值 A + delta
@@ -645,7 +747,7 @@
         ctx.fill();
         ctx.font = "700 11.5px Consolas, monospace";
         ctx.textAlign = txTrue > w * 0.72 ? "right" : (txTrue < w * 0.28 ? "left" : "center");
-        ctx.fillText("数学真值: " + fmtNum(trueSum), txTrue, axisY - 43);
+        ctx.fillText((isZh ? "数学真值: " : "Exact: ") + fmtNum(trueSum), txTrue, axisY - 43);
 
         // 标注硬件实际落地值 fl(A + delta)
         if (Number.isFinite(hwOut)) {
@@ -668,7 +770,7 @@
           ctx.fillStyle = colWarm;
           ctx.font = "700 12px Consolas, monospace";
           ctx.textAlign = txHw > w * 0.72 ? "right" : (txHw < w * 0.28 ? "left" : "center");
-          ctx.fillText("硬件落地: " + fmtNum(hwOut), txHw, axisY + 66);
+          ctx.fillText((isZh ? "硬件落地: " : "Hardware: ") + fmtNum(hwOut), txHw, axisY + 66);
         }
       }
 
@@ -695,16 +797,24 @@
           }
         }
 
+        const isZh = LANG === "zh";
         document.getElementById("w0Label").textContent = w0.toFixed(1);
         document.getElementById("stepLabel").textContent = etaG.toFixed(4);
         const pureMoved = pureBF16[steps] !== pureBF16[0];
         const badge = document.getElementById("trajSummaryBadge");
         if (!pureMoved && firstJumpStep > 0) {
-          badge.textContent = "纯 BF16 全程冻死 · AMP 主权重第 " + firstJumpStep + " 步首次跳格！";
+          badge.textContent = isZh
+            ? ("纯 BF16 全程冻死 · AMP 主权重第 " + firstJumpStep + " 步首次跳格！")
+            : ("Pure BF16 frozen · AMP master jumps at Step " + firstJumpStep + "!");
         } else if (pureMoved) {
-          badge.textContent = "步长已跨过半格门槛（纯 BF16 也能单步跳变）";
+          badge.textContent = isZh
+            ? "步长已跨过半格门槛（纯 BF16 也能单步跳变）"
+            : "Step exceeds half-ULP (pure BF16 also moves)";
         } else {
-          badge.textContent = "更新量过小：20 步内仍未攒满半格 (需 " + Math.ceil((computeUlp(w0, FORMATS.bf16) / 2) / etaG) + " 步)";
+          const need = Math.ceil((computeUlp(w0, FORMATS.bf16) / 2) / etaG);
+          badge.textContent = isZh
+            ? ("更新量过小：20 步内仍未攒满半格 (需 " + need + " 步)")
+            : ("Step too small: < half-ULP within 20 steps (needs " + need + ")");
         }
 
         const canvas = document.getElementById("trajCanvas");
@@ -766,7 +876,10 @@
           ctx.fillStyle = colDanger;
           ctx.font = "600 10.5px sans-serif";
           ctx.textAlign = "left";
-          ctx.fillText("半格跳变分界线 (" + halfLine.toFixed(5) + ")", padL + 6, hy - 5);
+          ctx.fillText(
+            (isZh ? "半格跳变分界线 (" : "Half-ULP jump line (") + halfLine.toFixed(5) + ")",
+            padL + 6, hy - 5
+          );
         }
 
         // X 轴刻度
@@ -834,13 +947,25 @@
           ctx.fill();
           ctx.font = "700 11px sans-serif";
           ctx.textAlign = firstJumpStep > 14 ? "right" : "left";
-          ctx.fillText("第 " + firstJumpStep + " 步跳格→" + ampWorkBF16[firstJumpStep].toFixed(5), jx + (firstJumpStep > 14 ? -6 : 6), jy + 14);
+          ctx.fillText(
+            isZh
+              ? ("第 " + firstJumpStep + " 步跳格→" + ampWorkBF16[firstJumpStep].toFixed(5))
+              : ("Step " + firstJumpStep + " jump→" + ampWorkBF16[firstJumpStep].toFixed(5)),
+            jx + (firstJumpStep > 14 ? -6 : 6), jy + 14
+          );
         }
       }
 
       window.drawAll = function () {
+        applyStaticLang();
         drawCaliper();
         drawTrajectory();
+      };
+
+      window.setLang = function (lang) {
+        LANG = lang === "zh" ? "zh" : "en";
+        window.drawAll();
+        if (typeof postHeight === "function") postHeight();
       };
 
       // 绑定格式切换
@@ -950,8 +1075,11 @@
       document.documentElement.setAttribute("data-theme", t);
     })();
     window.addEventListener("message", function (ev) {
-      if (ev && ev.data && (ev.data.type === "dl-course-theme" || ev.data.type === "radar-digest-theme")) {
+      if (!ev || !ev.data) return;
+      if (ev.data.type === "dl-course-theme" || ev.data.type === "radar-digest-theme") {
         applyTheme(ev.data.theme);
+      } else if (ev.data.type === "radarkernel-lang" && typeof window.setLang === "function") {
+        window.setLang(ev.data.lang);
       }
     });
     function postHeight() {

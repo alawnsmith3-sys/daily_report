@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadarKernel Tech Pulse | 2026-12-08 (Desktop)</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#ea580c" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+         (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fffbf5;
+      --surface: #ffffff;
+      --soft: #fff4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e4d2;
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --slate-soft: #f8fafc;
+      --shadow: 0 4px 18px rgba(234, 88, 12, 0.07);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #120f0d;
+      --surface: #1b1613;
+      --soft: #261f1a;
+      --text: #e6ddd3;
+      --muted: #a6998c;
+      --border: #352b23;
+      --accent: #eb9352;
+      --accent-soft: #312014;
+      --teal: #4ac4b5;
+      --teal-soft: #132b29;
+      --fresh: #58c987;
+      --fresh-soft: #14281d;
+      --slate-soft: #221c18;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .portal-bar {
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 28px;
+      font-size: 12.5px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .portal-bar span { color: var(--muted); font-weight: 600; }
+    .portal-link {
+      color: var(--muted);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .portal-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .layout {
+      max-width: 1260px;
+      margin: 22px auto;
+      padding: 0 24px 64px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .toc-col {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .toc-col:hover, .toc-item:hover { background: var(--soft); text-decoration: none; }
+    .toc-item {
+      display: block;
+      padding: 5px 10px 5px 18px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 12.8px;
+      line-height: 1.45;
+    }
+    .toc-count {
+      font-size: 12px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      align-items: center;
+    }
+    .filter-label { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+    .filter-chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .col-header {
+      margin: 8px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .col-header h2 { margin: 0; font-size: 21px; }
+    .col-sub { font-size: 13.5px; color: var(--muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .badge-fresh { background: var(--fresh-soft); color: var(--fresh); border-color: transparent; }
+    .badge-tag { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .badge-wtf { background: #f3e8ff; color: #7e22ce; border-color: transparent; }
+    .badge-interesting { background: #ccfbf1; color: #0f766e; border-color: transparent; }
+    .badge-insane { background: #fef3c7; color: #b45309; border-color: transparent; }
+    .badge-lol { background: #ffe4e6; color: #be123c; border-color: transparent; }
+    .badge-shock { background: #e0e7ff; color: #4338ca; border-color: transparent; }
+    [data-theme="dark"] .badge-wtf { background: #2d1b3d; color: #d8b4fe; }
+    [data-theme="dark"] .badge-interesting { background: #132b29; color: #4ac4b5; }
+    [data-theme="dark"] .badge-insane { background: #35260e; color: #fbbf24; }
+    [data-theme="dark"] .badge-lol { background: #3b1620; color: #fda4af; }
+    [data-theme="dark"] .badge-shock { background: #1e2242; color: #a5b4fc; }
+    .badge-entity { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+    .badge-tier { background: var(--slate-soft); color: var(--muted); }
+    .badge-hn {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fed7aa;
+      text-decoration: none;
+    }
+    [data-theme="dark"] .badge-hn { background: #381e0e; color: #fdba74; border-color: #5c2d12; }
+    .share-btn {
+      flex-shrink: 0;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .share-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .card h3 { margin: 4px 0 6px; font-size: 19.5px; line-height: 1.42; }
+    .orig-line { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .media-wrap {
+      margin: 12px 0 14px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      max-height: 310px;
+    }
+    .media-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 310px;
+      object-fit: cover;
+    }
+    .hook-ribbon {
+      background: var(--soft);
+      border-left: 3px solid var(--teal);
+      padding: 8px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      margin: 10px 0 12px;
+    }
+    .facts-box {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 12px 0;
+    }
+    .facts-title { font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+    .facts-box ul, .facts-fold ul { margin: 0; padding-left: 18px; font-size: 14.5px; }
+    .facts-box li, .facts-fold li { margin: 4px 0; }
+    .facts-fold {
+      margin: 10px 0;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13.8px;
+    }
+    .facts-fold summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+    .facts-fold ul { margin-top: 8px; }
+    .detail-body {
+      margin: 12px 0;
+      font-size: 15.5px;
+      color: var(--text);
+    }
+    .detail-body p { margin: 8px 0; }
+    .comment-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 13px 17px;
+      margin-top: 14px;
+      font-size: 15px;
+    }
+    .pager-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+    }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
+  </style>
+</head>
+<body>
+  <nav class="portal-bar" aria-label="Portal Navigation">
+    <span>RadarKernel:</span>
+    <a class="portal-link " href="../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
+    <a class="portal-link " href="../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+    <a class="portal-link " href="../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
+    <a class="portal-link " href="../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
+    <a class="portal-link active" href="index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
+  </nav>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>RadarKernel Tech Pulse</span>
+      <span class="pill">2026-12-08 · <span class="lang-en">6 items</span><span class="lang-zh">共 6 条</span></span>
+      <span style="font-size:13px;color:var(--muted);font-weight:500;"><span class="lang-en">~6 min read</span><span class="lang-zh">开源工具、硬件实验与 AI 工程动态快讯 · 预计 6 分钟</span></span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="../2026-12-07/pc.html"><span class="lang-en">← Prev (12-07)</span><span class="lang-zh">← 上一期 (12-07)</span></a>
+      <a class="btn" href="../index.html"><span class="lang-en">Archive</span><span class="lang-zh">归档与搜索</span></a>
+      <a class="btn btn-primary" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
+      <button type="button" class="btn" id="langBtn" onclick="toggleLang()">中文</button>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4><span class="lang-en">Contents</span><span class="lang-zh">本期内容导航</span></h4>
+      <a class="toc-col" href="#col-ai_models">
+        <span class="lang-en">AI Model Releases</span>
+        <span class="lang-zh">AI 模型资讯</span>
+        <span class="toc-count">6</span>
+      </a>
+        <a class="toc-item" href="#item-ai_models-1">
+          <span class="lang-en">1. Cohere Open-Sources Transcribe 2 and 450M Nano, Topping Open ASR Leaderboards</span>
+          <span class="lang-zh">1. Cohere 开源 Transcribe 2 及 Nano 版，登顶开源 ASR 榜</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-2">
+          <span class="lang-en">2. Anthropic and OpenAI Issue Joint Statement on Cryptographic Weaknesses Found by Unreleased Models</span>
+          <span class="lang-zh">2. Anthropic 与 OpenAI 联合声明：未发布模型查出加密弱点</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-3">
+          <span class="lang-en">3. NVIDIA, Microsoft, OpenAI, and Notion Launch Interoperable Context Standard for AI Agents</span>
+          <span class="lang-zh">3. 英伟达微软 OpenAI 等联手推 Agent 互操作上下文标准</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-4">
+          <span class="lang-en">4. Anthropic 400-Researcher RCT: Coding Agents Lift New Projects 14%, Paper Output Unchanged</span>
+          <span class="lang-zh">4. Anthropic 400 人实测：编程 Agent 让开题增 14%，论文产出未见显著增长</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-5">
+          <span class="lang-en">5. Interconnects: Organization and Human Factors Bottleneck Recursive Self-Improvement</span>
+          <span class="lang-zh">5. Interconnects 长文：AI 递归自改进的主要瓶颈在于组织架构与人类动机</span>
+        </a>
+        <a class="toc-item" href="#item-ai_models-6">
+          <span class="lang-en">6. Claude Tag Adds Read-Only GitHub Access for Safer Code Q&A in Slack</span>
+          <span class="lang-zh">6. Claude Tag 上线 GitHub 只读权限，支持 Slack 安全问代码</span>
+        </a>
+    </aside>
+
+    <main>
+
+      <section class="col-section" data-col-section="ai_models">
+        <div class="col-header" id="col-ai_models">
+          <h2><span class="lang-en">AI Model Releases</span><span class="lang-zh">AI 模型资讯</span></h2>
+          <span class="col-sub"><span class="lang-en">Primary Labs · Open Leaderboards · Journals · Technical Blogs</span><span class="lang-zh">官方一手发布 · 开源榜 · 学术顶刊 · 专家专栏 · 权威外媒</span></span>
+        </div>
+
+        <article class="card" id="item-ai_models-1" data-col="ai_models" data-tag="开源权重">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-interesting"><span class="lang-en">Open Weights</span><span class="lang-zh">开源权重</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Cohere</span><span class="lang-zh">Cohere</span></span>
+              <span class="badge badge-tier">Hacker News Frontpage · 2026-12-08</span>
+              <a class="badge badge-hn" href="https://news.ycombinator.com/item?id=50799662" target="_blank" rel="noopener">HN (100) ↗</a>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="开源权重"
+              data-tag-en="Open Weights"
+              data-headline="Cohere 开源 Transcribe 2 及 Nano 版，登顶开源 ASR 榜"
+              data-headline-en="Cohere Open-Sources Transcribe 2 and 450M Nano, Topping Open ASR Leaderboards"
+              data-comment="在本地语音转写长期依赖 Whisper large-v3 的背景下，450M 参数且采用 Apache 2.0 协议的 Nano 版提供了更轻量的替代选择。原生词级时间戳、文本润色与 vLLM 推理支持降低了本地听写与会议纪要工具的 API 成本。不过正如 HN 评论所提醒，对比表中部分竞品版本偏旧，开源模型的口碑也仍需考验其向企业平台 North 转化付费客户的能力。"
+              data-comment-en="With Whisper large-v3 long serving as the default local ASR option, the 450M Apache 2.0 Nano model directly lowers the barrier for on-device dictation and meeting tools. Still, citing older competitor versions leaves room for independent verification, and translating open-model adoption into paid enterprise revenue on North remains Cohere's harder challenge."
+              data-url="https://cohere.com/blog/transcribe-2"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://cohere.com/blog/transcribe-2" target="_blank" rel="noopener">
+              <span class="lang-en">1. Cohere Open-Sources Transcribe 2 and 450M Nano, Topping Open ASR Leaderboards ↗</span>
+              <span class="lang-zh">1. Cohere 开源 Transcribe 2 及 Nano 版，登顶开源 ASR 榜 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Cohere Transcribe 2: Open-Weight Speech Recognition</div>
+
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>双版本均以 Apache 2.0 协议开源：标准版登顶 Hugging Face Open ASR 榜，7 个英文公开数据集平均 WER 为 4.39%（较 Whisper large-v3 降低 3.45 个百分点），6 种欧洲语言平均 WER 2.55%。</li><li>轻量版 Transcribe 2 Nano 仅 450M 参数（体积约为初代 1/4），英文 WER 5.22%，据官方评测超过 ElevenLabs Scribe v3 与 Mistral Voxtral Mini Transcribe 3；FLEURS 14 语种标准版平均 WER 2.99%。</li><li>远场嘈杂场景表现突出：CHiME-6 多人远场对话 WER 13.26%（较 Whisper large-v3 错词少 35%）；原生补齐词级时间戳、自动语种检测、逐字/润色双模式及 vLLM 高吞吐推理，首日接入 Superwhisper 等本地听写工具。</li><li>HN 当日收获 334 赞与 100 条评论：开发者肯定高质量开源 ASR 的实用价值，但也有评论指出其对比微软 MAI-Transcribe 时使用了较旧版本，且质疑 Cohere 整体商业战略清晰度。</li></ul>
+              <ul class="lang-en"><li>Both released under Apache 2.0: the standard model tops the Hugging Face Open ASR leaderboard with 4.39% average English WER across 7 public datasets (3.45 points below Whisper large-v3) and 2.55% WER across 6 European languages.</li><li>Transcribe 2 Nano packs 450M parameters (~1/4 the size of v1) at 5.22% English WER, reportedly ahead of ElevenLabs Scribe v3 and Mistral Voxtral Mini Transcribe 3; the standard model averages 2.99% WER across 14 FLEURS languages.</li><li>Far-field noisy audio stands out: CHiME-6 reaches 13.26% WER (35% fewer errors than Whisper large-v3), with native word timestamps, auto language ID, verbatim/polished modes, vLLM support, and day-one Superwhisper integration.</li><li>HN drew 334 upvotes and 100 comments praising open ASR quality while noting the chart compared against an older Microsoft MAI-Transcribe version and questioning Cohere's broader commercial strategy.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>Cohere 发布新一代开源权重语音识别家族 Transcribe 2 与 450M 参数的 Transcribe 2 Nano，均采用 Apache 2.0 协议并登陆 Hugging Face、Cohere API 及 Model Vault。两款模型原生新增词级时间戳、自动语种识别，以及面向听写场景的“逐字稿/清洁润色稿”可切换模式，并针对 vLLM 服务吞吐与离线批处理做了优化，覆盖英、法、德、中（普通话）、日、韩及阿拉伯语等多语种。</p><p>在基准表现上，Transcribe 2 以 4.39% 英文 WER 与 2.99% 的 FLEURS 14 语种均值领跑开源 ASR 榜单，在远场（CHiME-6 13.26% WER）、长音频（7.77% WER）与阿拉伯语方言评测上同样大幅刷新前代成绩；450M 的 Nano 版可将高精度转写压到端侧运行。HN 评论区同时指出，官方对比表所采用的商业竞品基线并非全部为最新版本，跨场景实际效果仍待独立复测。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Cohere released open-weight speech recognition models Transcribe 2 and 450M-parameter Transcribe 2 Nano under Apache 2.0 across Hugging Face, the Cohere API, and Model Vault. Responding to community requests, both natively include word-level timestamps, automatic language detection, switchable verbatim or cleaned dictation modes, and vLLM throughput optimizations spanning English, French, German, Mandarin, Japanese, Korean, and Arabic.</p><p>Transcribe 2 leads open ASR leaderboards with 4.39% English WER and 2.99% average WER across 14 FLEURS languages, plus strong results on far-field CHiME-6 (13.26%), long-form audio (7.77%), and Arabic dialects. Hacker News commenters cautioned that several commercial baselines in the comparison table were older versions, warranting independent testing.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>With Whisper large-v3 long serving as the default local ASR option, the 450M Apache 2.0 Nano model directly lowers the barrier for on-device dictation and meeting tools. Still, citing older competitor versions leaves room for independent verification, and translating open-model adoption into paid enterprise revenue on North remains Cohere's harder challenge.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>在本地语音转写长期依赖 Whisper large-v3 的背景下，450M 参数且采用 Apache 2.0 协议的 Nano 版提供了更轻量的替代选择。原生词级时间戳、文本润色与 vLLM 推理支持降低了本地听写与会议纪要工具的 API 成本。不过正如 HN 评论所提醒，对比表中部分竞品版本偏旧，开源模型的口碑也仍需考验其向企业平台 North 转化付费客户的能力。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-2" data-col="ai_models" data-tag="安全与生态">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge "><span class="lang-en">Recent</span><span class="lang-zh">近期动态</span></span>
+              <span class="badge badge-shock"><span class="lang-en">Safety & Ecosystem</span><span class="lang-zh">安全与生态</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Anthropic / OpenAI</span><span class="lang-zh">Anthropic / OpenAI</span></span>
+              <span class="badge badge-tier">Anthropic News · 2026-12-05</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="安全与生态"
+              data-tag-en="Safety & Ecosystem"
+              data-headline="Anthropic 与 OpenAI 联合声明：未发布模型查出加密弱点"
+              data-headline-en="Anthropic and OpenAI Issue Joint Statement on Cryptographic Weaknesses Found by Unreleased Models"
+              data-comment="两家主要竞争实验室联合发声，反映出模型辅助发现经典密码弱点已成为需要跨机构应对的实际议题，同时也传递出反对过度限制前沿密码学研究的政策立场。对基础架构团队而言，更现实的启示是传统公钥体系的缓冲期正在缩短，原本排在远期规划中的后量子 TLS 改造应提前纳入 2027 年路线图。"
+              data-comment-en="A joint statement from direct rivals signals that AI-assisted cryptanalysis warrants serious planning, while also arguing against restrictive caps on defensive cryptography research. For infrastructure teams, the practical takeaway is clear: legacy public-key safety margins are compressing, and post-quantum TLS transitions belong on 2027 engineering roadmaps."
+              data-url="https://www.anthropic.com/news/joint-statement-cryptography"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">
+              <span class="lang-en">2. Anthropic and OpenAI Issue Joint Statement on Cryptographic Weaknesses Found by Unreleased Models ↗</span>
+              <span class="lang-zh">2. Anthropic 与 OpenAI 联合声明：未发布模型查出加密弱点 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Joint statement from Anthropic and OpenAI on recent advances in cryptography</div>
+
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>Anthropic 与 OpenAI 确认，两家研究人员近月在测试各自未发布的前沿模型时，分别独立发现了现行部分互联网加密算法底层数学中原本就存在的弱点。</li><li>声明明确两点边界：相关发现不影响 NIST 后量子密码（PQC）标准、对公众不构成迫在眉睫的直接威胁，且与 Anthropic 近期发表的格密码论文无关。</li><li>两家实验室已第一时间向美国政府通报（即 12 月 2 日 NSA 加速 PQC 迁移公告所指发现），并宣布将自身系统的后量子迁移时间表大幅提前至 2027 年上半年，关键系统会更早完成。</li><li>双方限制了内部访问权限、强化模型防攻击护栏且不公开具体方法与时间线，同时引用图灵奖得主 Shafi Goldwasser 观点，强调拖慢合法研究无法阻止对手取得同等突破。</li></ul>
+              <ul class="lang-en"><li>Both labs confirmed researchers independently discovered preexisting mathematical weaknesses in parts of current internet encryption while testing unreleased frontier models.</li><li>The statement clarifies two boundaries: NIST post-quantum cryptography (PQC) standards are unaffected, there is no immediate threat to the public, and the findings are unrelated to Anthropic's recent lattice cryptography paper.</li><li>Both labs briefed the U.S. government promptly (linked to the NSA's December 2 PQC advisory) and accelerated their internal PQC migrations to the first half of 2027, earlier for critical systems.</li><li>They restricted internal access, hardened guardrails, withheld technical methods, and cited Turing laureate Shafi Goldwasser arguing that slowing legitimate research will not stop adversaries.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>竞争激烈的 Anthropic 与 OpenAI 罕见发布联合声明，回应围绕 AI 密码学风险的政策讨论。两家公司披露，在内部安全评估未发布模型期间，双方研究团队各自利用模型发现了现行部分互联网加密体系底层数学中潜藏的弱点，并随即与美国政府协作评估披露节奏，对应 12 月 2 日美国国安局（NSA）呼吁加快向后量子密码迁移的声明。</p><p>两家厂商强调弱点不波及采用不同数学原理的 NIST 后量子标准，也不存在即刻的公众断网风险；同时宣布将自身基础设施的 PQC 迁移从数年后提前到 2027 年上半年，并收紧商用与内部模型的密码学攻击护栏。声明还引用图灵奖得主 Shafi Goldwasser 的观点，指出限制合规研究无法阻止其他力量取得同类发现，提前开展红队测试与加快全网迁移才是应对之道。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Competing labs Anthropic and OpenAI released a rare joint statement addressing policy debate around AI-assisted cryptanalysis. During internal evaluations of unreleased models, both teams independently identified preexisting weaknesses in underlying math used by parts of current internet cryptography and coordinated disclosure timing with U.S. authorities, leading to the NSA's December 2 PQC migration notice.</p><p>The labs emphasized that NIST post-quantum standards remain unaffected and pose no immediate disruption to the public, while accelerating their own PQC transition to the first half of 2027. Citing Shafi Goldwasser, the statement also pushed back against proposals to curtail legitimate cryptography research, advocating proactive red-teaming and faster network-wide migration instead.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>A joint statement from direct rivals signals that AI-assisted cryptanalysis warrants serious planning, while also arguing against restrictive caps on defensive cryptography research. For infrastructure teams, the practical takeaway is clear: legacy public-key safety margins are compressing, and post-quantum TLS transitions belong on 2027 engineering roadmaps.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>两家主要竞争实验室联合发声，反映出模型辅助发现经典密码弱点已成为需要跨机构应对的实际议题，同时也传递出反对过度限制前沿密码学研究的政策立场。对基础架构团队而言，更现实的启示是传统公钥体系的缓冲期正在缩短，原本排在远期规划中的后量子 TLS 改造应提前纳入 2027 年路线图。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-3" data-col="ai_models" data-tag="安全与生态">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-shock"><span class="lang-en">Safety & Ecosystem</span><span class="lang-zh">安全与生态</span></span>
+              <span class="badge badge-entity"><span class="lang-en">NVIDIA / Microsoft / OpenAI / Notion</span><span class="lang-zh">NVIDIA / Microsoft / OpenAI / Notion</span></span>
+              <span class="badge badge-tier">The Verge AI · 2026-12-08</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="安全与生态"
+              data-tag-en="Safety & Ecosystem"
+              data-headline="英伟达微软 OpenAI 等联手推 Agent 互操作上下文标准"
+              data-headline-en="NVIDIA, Microsoft, OpenAI, and Notion Launch Interoperable Context Standard for AI Agents"
+              data-comment="发起名单包含英伟达、微软、OpenAI 与 Notion，但未涵盖早期推动 MCP 与 Skills 生态的 Anthropic 及 Google。大厂推动上下文互操作，往往意在降低用户对竞品工作流的迁移壁垒。对于工程团队而言，现阶段继续采用 AGENTS.md 和 MCP 等已落地的轻量声明式契约最为稳妥，后续新规范需等开源参考实现与一致性测试完善后再行评估。"
+              data-comment-en="Notice who is absent from the founding list: Anthropic and Google, early drivers of MCP and Skills. Industry interoperability pledges also help dissolve switching costs built around rival workflows. Engineering teams are best served sticking with proven lightweight contracts like AGENTS.md and MCP until any new proposals ship open reference implementations and conformance suites."
+              data-url="https://www.theverge.com/ai-artificial-intelligence/1051371/nvidia-microsoft-openai-ai-agents-connect"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.theverge.com/ai-artificial-intelligence/1051371/nvidia-microsoft-openai-ai-agents-connect" target="_blank" rel="noopener">
+              <span class="lang-en">3. NVIDIA, Microsoft, OpenAI, and Notion Launch Interoperable Context Standard for AI Agents ↗</span>
+              <span class="lang-zh">3. 英伟达微软 OpenAI 等联手推 Agent 互操作上下文标准 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Nvidia, Microsoft, and OpenAI team up to connect AI agents</div>
+
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>OpenAI、NVIDIA、Microsoft 与 Notion 联合宣布支持名为“Interoperable Context（互操作上下文）”的新倡议，目标是打通跨平台 AI Agent 的协作壁垒。</li><li>参与方承诺共同采纳、扩展现有开放标准，并在空白领域联合制定新规范，让不同 Agent 之间可以直接共享技能（skills）、插件（plugins）与工作指令（instructions）。</li><li>联盟声明明确点名认可了 Model Context Protocol（MCP）、AGENTS.md、Agent Skills 与 Agent Plugins 等既有社区/行业实践，但称它们“仅仅只是开始”。</li></ul>
+              <ul class="lang-en"><li>OpenAI, NVIDIA, Microsoft, and Notion announced the Interoperable Context initiative to improve cross-platform AI agent collaboration.</li><li>Members pledged to adopt and extend existing open standards and co-author new specifications so agents can share skills, plugins, and instructions.</li><li>The announcement explicitly recognizes Model Context Protocol (MCP), AGENTS.md, Agent Skills, and Agent Plugins as starting points.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>据 The Verge 援引彭博及官方周一公告报道，OpenAI、英伟达、微软与 Notion 联合发起“互操作上下文（Interoperable Context）”计划，以解决 AI Agent 生态各自为政、记忆与工具配置难以跨平台迁移的问题。联盟表示将扩大支持并延伸现有标准，并在缺乏规范的环节共同起草新标准，使用户切换不同 Agent 产品时无需从零重新配置。</p><p>声明认可并列举了 MCP、AGENTS.md、Agent Skills 与 Agent Plugins 作为起点。随着企业内部同时部署多套编码助手与办公 Agent，上下文格式、工具权限与技能封装正逐步成为影响平台生态话语权的底层协议。</p>            </div>
+            <div class="detail-body lang-en">
+<p>The Verge reports that OpenAI, NVIDIA, Microsoft, and Notion launched the Interoperable Context initiative to reduce fragmentation across AI agent ecosystems and make memories, tool configurations, and instructions portable between platforms. Participants committed to extending existing standards and developing new ones where gaps remain.</p><p>The declaration cites MCP, AGENTS.md, Agent Skills, and Agent Plugins as its foundation. As enterprises deploy multiple coding and workplace agents in parallel, context schemas, tool permissions, and skill packaging are becoming core protocol battlegrounds.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Notice who is absent from the founding list: Anthropic and Google, early drivers of MCP and Skills. Industry interoperability pledges also help dissolve switching costs built around rival workflows. Engineering teams are best served sticking with proven lightweight contracts like AGENTS.md and MCP until any new proposals ship open reference implementations and conformance suites.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>发起名单包含英伟达、微软、OpenAI 与 Notion，但未涵盖早期推动 MCP 与 Skills 生态的 Anthropic 及 Google。大厂推动上下文互操作，往往意在降低用户对竞品工作流的迁移壁垒。对于工程团队而言，现阶段继续采用 AGENTS.md 和 MCP 等已落地的轻量声明式契约最为稳妥，后续新规范需等开源参考实现与一致性测试完善后再行评估。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-4" data-col="ai_models" data-tag="模型评测/研究">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+              <span class="badge badge-lol"><span class="lang-en">Evaluation / Research</span><span class="lang-zh">模型评测/研究</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Anthropic Research</span><span class="lang-zh">Anthropic Research</span></span>
+              <span class="badge badge-tier">Anthropic Research · 2026-12-07</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="模型评测/研究"
+              data-tag-en="Evaluation / Research"
+              data-headline="Anthropic 400 人实测：编程 Agent 让开题增 14%，论文产出未见显著增长"
+              data-headline-en="Anthropic 400-Researcher RCT: Coding Agents Lift New Projects 14%, Paper Output Unchanged"
+              data-comment="Anthropic 主动公布自家产品未能显著提升半年论文产出的随机对照结果，相比常见的幸存者偏差案例更具参考价值。这一结果印证了阿姆达尔定律：编程智能体确实降低了数据清洗和回归分析的门槛，让研究者能够多启动 14% 的课题，但如果核心耗时集中在数据审批、田野采集、严谨论证和审稿周期，局部编码提速很难直接转化成最终成稿增长。"
+              data-comment-en="Publishing an RCT showing null six-month gains in paper output for its own flagship product is refreshingly rigorous. The data demonstrates Amdahl's law in research: lowering coding friction encourages 14% more started projects, yet if 80% of total cycle time sits in data access, fieldwork, argumentation, and peer review, faster scripting simply queues up more unfinished drafts."
+              data-url="https://www.anthropic.com/research/social-science-rct"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.anthropic.com/research/social-science-rct" target="_blank" rel="noopener">
+              <span class="lang-en">4. Anthropic 400-Researcher RCT: Coding Agents Lift New Projects 14%, Paper Output Unchanged ↗</span>
+              <span class="lang-zh">4. Anthropic 400 人实测：编程 Agent 让开题增 14%，论文产出未见显著增长 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Can coding agents accelerate social science?</div>
+
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>Anthropic 经济学团队自 2026 年 3 月起开展随机对照实验（RCT）：随机向 400 名尚未用过编程 Agent 的量化社科研究者免费提供 2 个月 Claude Code，并随访 6 个月，另同步追踪约 250 名早期自发采用者。</li><li>受访量化社科群体中常态化使用编程 Agent 的比例半年内翻倍，从 2026 年 3 月的 20% 升至 10 月的 40%；免费期结束后，实验组有 31% 自费订阅 Claude Max（对照组为 14%）。</li><li>实验组在数据清洗（34% vs 25%）、数据分析（42% vs 35%）与稳健性检验（39% vs 28%）中显著更多使用 AI，且新启动的实证研究项目比对照组多 14%。</li><li>但 6 个月后实验组的论文投稿/发布数量与 LLM 自动评分质量均与对照组无显著差异；受试者反馈称真正卡脖子的环节是“数据获取”与“论文写作”，而非写代码和数据管理。</li></ul>
+              <ul class="lang-en"><li>Starting March 2026, Anthropic's economics team ran a randomized controlled trial giving 400 quantitative social scientists 2 months of free Claude Code with 6-month follow-up, alongside ~250 early adopters.</li><li>Regular coding-agent adoption among surveyed peers doubled from 20% in March to 40% in October; after the trial, 31% of the treatment group paid for Claude Max versus 14% of controls.</li><li>Treatment researchers used AI significantly more in cleaning (34% vs 25%), analysis (42% vs 35%), and robustness checks (39% vs 28%), starting 14% more new empirical projects.</li><li>After 6 months, submission counts and LLM-graded paper quality showed no statistically significant gain; participants cited data acquisition and writing as the primary bottlenecks.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>关于 AI 能否加速科研产出，业内长期缺少因果层面的实证数据。Anthropic 研究团队公布了一项历时半年的随机对照实验：招募尚未接触编程 Agent 的量化社科研究者，随机为其中 400 人发放两个月 Claude Code 权限，并与对照组及约 250 名早期自发采用者进行追踪比对。</p><p>结果显示，早期自发采用者论文更多且评分更高，但这包含较强的人群自选择偏差；在随机分配的实验组中，虽然 Claude Code 提高了数据清洗、统计分析与稳健性检验环节的 AI 使用率，并促使研究者多启动 14% 的实证新项目（超三成到期后愿自费订阅 Claude Max），但半年内尚未转化为更多的投稿数量或更高的论文质量评分。受试者普遍反映，一手数据获取与论文写作仍是主要耗时环节。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Causal evidence on whether AI accelerates scientific output remains scarce. Anthropic published a six-month randomized controlled trial giving 400 quantitative social scientists without prior coding-agent experience two months of Claude Code, comparing them against controls and roughly 250 voluntary early adopters.</p><p>Early adopters produced more and higher-rated papers, reflecting strong self-selection bias. In the randomized group, Claude Code raised AI adoption for cleaning, analysis, and robustness checks and spurred 14% more new empirical projects (with 31% converting to paid Claude Max), yet yielded no significant increase in submissions or quality scores within six months. Researchers consistently pointed to acquiring primary data and writing as the slow steps.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Publishing an RCT showing null six-month gains in paper output for its own flagship product is refreshingly rigorous. The data demonstrates Amdahl's law in research: lowering coding friction encourages 14% more started projects, yet if 80% of total cycle time sits in data access, fieldwork, argumentation, and peer review, faster scripting simply queues up more unfinished drafts.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>Anthropic 主动公布自家产品未能显著提升半年论文产出的随机对照结果，相比常见的幸存者偏差案例更具参考价值。这一结果印证了阿姆达尔定律：编程智能体确实降低了数据清洗和回归分析的门槛，让研究者能够多启动 14% 的课题，但如果核心耗时集中在数据审批、田野采集、严谨论证和审稿周期，局部编码提速很难直接转化成最终成稿增长。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-5" data-col="ai_models" data-tag="模型评测/研究">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge badge-fresh"><span class="lang-en">Today</span><span class="lang-zh">今日新鲜</span></span>
+              <span class="badge badge-lol"><span class="lang-en">Evaluation / Research</span><span class="lang-zh">模型评测/研究</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Interconnects (Nathan Lambert)</span><span class="lang-zh">Interconnects (Nathan Lambert)</span></span>
+              <span class="badge badge-tier">Interconnects · 2026-12-08</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="模型评测/研究"
+              data-tag-en="Evaluation / Research"
+              data-headline="Interconnects 长文：AI 递归自改进的主要瓶颈在于组织架构与人类动机"
+              data-headline-en="Interconnects: Organization and Human Factors Bottleneck Recursive Self-Improvement"
+              data-comment="这篇评论直指工程现实：自动迭代自优化只在具备清晰数值判据的环节（例如算子优化、推理降本与预训练消融）效率突出；一旦涉及问题定义、研究判断与跨团队验收，人类决策带宽与组织协同成本很快成为主要制约。评论区提及的团队级提速远低于个体级提速的数据，正好提供了直观旁证。"
+              data-comment-en="Automated self-improvement shines on tasks with sharp numeric verifiers such as kernel optimization, inference cost reduction, and pretraining ablations. Once work shifts to problem framing, research taste, and cross-team acceptance, human judgment and organizational friction quickly limit throughput, echoing reports where team-level speedups lag individual gains."
+              data-url="https://www.interconnects.ai/p/rsis-human-factors"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://www.interconnects.ai/p/rsis-human-factors" target="_blank" rel="noopener">
+              <span class="lang-en">5. Interconnects: Organization and Human Factors Bottleneck Recursive Self-Improvement ↗</span>
+              <span class="lang-zh">5. Interconnects 长文：AI 递归自改进的主要瓶颈在于组织架构与人类动机 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">RSI's human factors</div>
+
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>专栏作者 Nathan Lambert 指出，AI 行业预测前沿实验室胜负时过度迷信算力、明星研究员与模型递归自改进（RSI），却系统性忽视了“组织架构”与“人类动机”这两大决定性变量。</li><li>文章对比多家大厂案例：Meta 果断拆掉内耗严重的旧 Llama 组织、转向 Muse 路线方获转机；xAI 则因缺乏规划的连续人才流失而受掣肘；头部中国实验室在算力明显劣势下仍能紧咬前沿，高效组织执行是关键假说。</li><li>作者警告，大规模引入自主 Agent 跑 RSI 的组织难度可能超过管理人类团队，极易陷入“token 账单暴涨但模型增益线性/递减”的陷阱，仅在预训练微创新与推理降本这类高度可验证任务上能快速见效。</li><li>在安全维度，作者直言顶级实验室掌门人与核心团队强烈的争胜欲与封闭信念（点名 Anthropic 的“超级英雄情结”）正在压倒理性校准，使业内口头呼吁的“协调降速”在激烈竞争下极难落地。</li></ul>
+              <ul class="lang-en"><li>Nathan Lambert argues that forecasts of frontier-lab winners overweight compute, star researchers, and recursive self-improvement (RSI) while underweighting organizational structure and human incentives.</li><li>Case comparisons span Meta reorganizing legacy Llama teams toward Muse, xAI losing momentum from unplanned attrition, and leading Chinese labs staying competitive despite compute constraints.</li><li>Scaling autonomous agents for RSI may be harder to coordinate than human teams, risking surging token spend with diminishing gains outside verifiable tasks like pretraining tweaks and inference optimization.</li><li>On safety, Lambert contends competitive ambition and insular lab cultures undermine calls for coordinated slowdowns.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>后训练研究者 Nathan Lambert 在 Interconnects 发表长文，理性评估了关于递归自改进（RSI）和纯软件奇点的乐观预期。他梳理近年前沿实验室的兴衰后指出，决定代际领先的核心因素往往涵盖组织协同能力，单靠个别研究员或某次抢跑很难持续：Google 在核心成员离职后仍依托成熟组织完成反击，Meta 重组旧 Llama 团队转向 Muse 才重回正轨，Anthropic 当前的领先也得益于稳定的工程执行力。</p><p>Lambert 进一步分析，当下前沿模型依然高度依赖资深工程师确定方向、划定边界并纠偏，这解释了为何开发团队的工作强度并未因 Agent 而降低。当竞争野心超越经济回报成为主要驱动力时，实验室内部共识与外部军备竞赛会让协调降速的承诺难以落实。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Post-training researcher Nathan Lambert published a skeptical analysis of recursive self-improvement (RSI) and near-term software singularity narratives on Interconnects. Reviewing frontier lab trajectories, he argues sustained leadership hinges heavily on stable organizational execution rather than lone breakthroughs: Google recovered from key departures through institutional depth, Meta regained traction after restructuring legacy Llama teams into Muse, and Anthropic's momentum reflects cohesive execution.</p><p>Lambert notes that current models still rely heavily on experienced practitioners to set direction and catch errors, explaining why team workloads remain intense despite agents. Intense competitive drive across labs also makes coordinated safety slowdowns difficult to sustain.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>Automated self-improvement shines on tasks with sharp numeric verifiers such as kernel optimization, inference cost reduction, and pretraining ablations. Once work shifts to problem framing, research taste, and cross-team acceptance, human judgment and organizational friction quickly limit throughput, echoing reports where team-level speedups lag individual gains.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>这篇评论直指工程现实：自动迭代自优化只在具备清晰数值判据的环节（例如算子优化、推理降本与预训练消融）效率突出；一旦涉及问题定义、研究判断与跨团队验收，人类决策带宽与组织协同成本很快成为主要制约。评论区提及的团队级提速远低于个体级提速的数据，正好提供了直观旁证。</div>
+          </div>
+        </article>
+        <article class="card" id="item-ai_models-6" data-col="ai_models" data-tag="API/功能更新">
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge "><span class="lang-en">Yesterday</span><span class="lang-zh">昨日热议</span></span>
+              <span class="badge badge-insane"><span class="lang-en">API / Feature</span><span class="lang-zh">API/功能更新</span></span>
+              <span class="badge badge-entity"><span class="lang-en">Anthropic (Claude)</span><span class="lang-zh">Anthropic (Claude)</span></span>
+              <span class="badge badge-tier">Claude Changelog · 2026-12-07</span>
+            </div>
+            <button
+              type="button"
+              class="share-btn"
+              data-tag="API/功能更新"
+              data-tag-en="API / Feature"
+              data-headline="Claude Tag 上线 GitHub 只读权限，支持 Slack 安全问代码"
+              data-headline-en="Claude Tag Adds Read-Only GitHub Access for Safer Code Q&A in Slack"
+              data-comment="只读开关精准缓解了研发与非研发协作的常见摩擦：售前和客服常需核查边缘规则的实现逻辑，而安全团队又不愿向大群机器人发放写入级 GitHub Token。串联近期 Terraform 与 Purview 更新可以看出，企业级权限审计与合规集成正成为模型产品提高客户留存的关键手段；管理员仍需做好频道隔离，避免内部业务逻辑在公开客服频道中被过度暴露。"
+              data-comment-en="A read-only toggle solves a common cross-team friction point: sales and support often need answers about edge-case logic without security teams handing write-capable GitHub tokens to Slack bots. Pairing this with Terraform and Purview controls strengthens enterprise stickiness, though admins still need channel isolation to avoid exposing proprietary logic in public-facing channels."
+              data-url="https://claude.com/changelog/claude-tag-read-only-github-access"
+              onclick="copyShareCard(this)"
+            ><span class="lang-en">Copy Summary</span><span class="lang-zh">复制分享摘要</span></button>
+          </div>
+
+          <h3>
+            <a href="https://claude.com/changelog/claude-tag-read-only-github-access" target="_blank" rel="noopener">
+              <span class="lang-en">6. Claude Tag Adds Read-Only GitHub Access for Safer Code Q&A in Slack ↗</span>
+              <span class="lang-zh">6. Claude Tag 上线 GitHub 只读权限，支持 Slack 安全问代码 ↗</span>
+            </a>
+          </h3>
+          <div class="orig-line lang-zh">Claude Tag now supports read-only GitHub access</div>
+
+
+            <div class="facts-box">
+              <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
+              <ul class="lang-zh"><li>Anthropic 更新 Claude Tag 管理控制能力，Team 与 Enterprise 套餐管理员现可为 Slack 中的 Claude 配置指定 GitHub 仓库的“只读（Read-only）”访问权限。</li><li>管理员只需在 Organization settings > Claude Tag > Claude's access 中将仓库设为 Read-only 即可生效，无需授予代码写入权限。</li><li>开启后，客服、销售等非研发团队可直接在 Slack 频道里 @Claude 查询代码实现逻辑，而 Claude 在无额外授权的情况下无法推送代码或发起 PR。</li><li>该更新延续了 Anthropic 12 月初密集的 B 端治理节奏：此前 4 天内已陆续推出推理钩子文件检查（Beta）、Terraform Provider（Beta）、移动端访问管控及微软 Purview 敏感标签拦截。</li></ul>
+              <ul class="lang-en"><li>Team and Enterprise administrators can now grant Claude in Slack read-only access to selected GitHub repositories via Claude Tag controls.</li><li>Configured under Organization settings > Claude Tag > Claude's access without granting write permissions.</li><li>Support, sales, and other non-engineering teams can @Claude about implementation details in Slack while blocking code pushes or PR creation without further approval.</li><li>Continues a dense early-December enterprise governance push following inference-hook file checks (Beta), a Terraform Provider (Beta), mobile access controls, and Microsoft Purview sensitivity-label blocking.</li></ul>
+            </div>
+
+            <div class="detail-body lang-zh">
+<p>Anthropic 在官方更新日志中宣布，面向 Team 和 Enterprise 客户的 Claude Tag 正式支持 GitHub 仓库只读权限。企业管理员可在组织设置中按仓库粒度将 Claude 的权限锁定为 Read-only，使客服支持、解决方案或销售成员直接在 Slack 中询问业务逻辑与代码细节，同时在权限层阻止 Claude 推送代码或创建 Pull Request。</p><p>结合过去一周的密集更新来看，这项细粒度权限控制是 Anthropic 完善企业 IT 治理能力的组成部分：从 12 月 2 日的微软 Purview 敏感标签拦截与移动端管控，到 12 月 3 日的 Terraform 资源管理，再到 12 月 4 日的上传文件推理前检查钩子，Claude 正持续强化面向企业采购合规与权限审计的差异化优势。</p>            </div>
+            <div class="detail-body lang-en">
+<p>Anthropic's changelog announced read-only GitHub repository access for Claude Tag on Team and Enterprise plans. Administrators can lock Claude to Read-only per repository so support, solutions, and sales teams can ask code and business-logic questions directly in Slack while technically preventing unauthorized commits or pull requests.</p><p>Taken alongside recent releases, including Microsoft Purview sensitivity-label enforcement, mobile access controls, Terraform infrastructure management, and pre-inference file-inspection hooks, the update reflects sustained investment in enterprise IT governance and compliance workflows.</p>            </div>
+
+          <div class="comment-box">
+            <div class="lang-en"><strong>Engineering Note: </strong>A read-only toggle solves a common cross-team friction point: sales and support often need answers about edge-case logic without security teams handing write-capable GitHub tokens to Slack bots. Pairing this with Terraform and Purview controls strengthens enterprise stickiness, though admins still need channel isolation to avoid exposing proprietary logic in public-facing channels.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>只读开关精准缓解了研发与非研发协作的常见摩擦：售前和客服常需核查边缘规则的实现逻辑，而安全团队又不愿向大群机器人发放写入级 GitHub Token。串联近期 Terraform 与 Purview 更新可以看出，企业级权限审计与合规集成正成为模型产品提高客户留存的关键手段；管理员仍需做好频道隔离，避免内部业务逻辑在公开客服频道中被过度暴露。</div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="pager-footer">
+        <div>
+          <a class="btn" href="../2026-12-07/pc.html"><span class="lang-en">← Previous (2026-12-07)</span><span class="lang-zh">← 上一期（2026-12-07）</span></a>
+        </div>
+        <a class="btn" href="../index.html"><span class="lang-en">Archive &amp; Search</span><span class="lang-zh">返回归档与全文检索</span></a>
+        <div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
+      if (btn) {
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#2a190e' : '#ea580c');
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('moyu_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+    }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    function applyFilter(kind, value, btnEl) {
+      var chips = document.querySelectorAll('.filter-chip');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      var sections = document.querySelectorAll('.col-section');
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSec = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var show = true;
+          if (kind === 'col') show = card.getAttribute('data-col') === value;
+          else if (kind === 'tag') show = card.getAttribute('data-tag') === value;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleInSec++;
+        }
+        sec.style.display = visibleInSec > 0 ? '' : 'none';
+      }
+    }
+    function copyShareCard(btn) {
+      var isEn = getLang() === 'en';
+      var tag = btn.getAttribute(isEn ? 'data-tag-en' : 'data-tag') || '';
+      var headline = btn.getAttribute(isEn ? 'data-headline-en' : 'data-headline') || '';
+      var comment = btn.getAttribute(isEn ? 'data-comment-en' : 'data-comment') || '';
+      var url = btn.getAttribute('data-url') || '';
+      var text = isEn
+        ? ('[' + tag + '] ' + headline + '\nNote: ' + comment + '\nSource: ' + url)
+        : ('【' + tag + '】' + headline + '\n点评：' + comment + '\n原文：' + url);
+      var done = function () {
+        var old = btn.innerHTML;
+        btn.textContent = isEn ? 'Copied' : '已复制';
+        setTimeout(function () { btn.innerHTML = old; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    window.applyFilter = applyFilter;
+    window.copyShareCard = copyShareCard;
+    applyLang(getLang());
+  </script>
+</body>
+</html>

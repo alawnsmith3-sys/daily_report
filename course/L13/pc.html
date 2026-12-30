@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>L13｜点扩散函数（PSF）与辛格副瓣：为什么稀疏点目标从来不是孤立单像素？ - 深度学习第一性原理与底层机理微课</title>
+  <title>L13 | Point Spread Function (PSF) and Sinc Sidelobes: Why Sparse Point Targets Are Never Isolated Single Pixels - Deep Learning First-Principles & Mechanics Lab</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
     })();
@@ -231,50 +236,63 @@
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div>
-        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块二：物理世界与张量表征：电磁信号统计、复数相位与流形错配</div>
-        <h1>第 13 讲：点扩散函数（PSF）与辛格副瓣：为什么稀疏点目标从来不是孤立单像素？</h1>
+        <div class="kicker">
+          <span class="lang-en">Deep Learning First-Principles & Mechanics Lab · Module 2: Physical World & Tensor Representation: EM Signal Statistics, Complex Phase & Manifold Mismatch</span>
+          <span class="lang-zh">深度学习第一性原理与底层机理微课 · 模块二：物理世界与张量表征：电磁信号统计、复数相位与流形错配</span>
+        </div>
+        <h1 class="lang-en">Lecture 13: Point Spread Function (PSF) and Sinc Sidelobes: Why Sparse Point Targets Are Never Isolated Single Pixels</h1>
+        <h1 class="lang-zh">第 13 讲：点扩散函数（PSF）与辛格副瓣：为什么稀疏点目标从来不是孤立单像素？</h1>
         <div style="font-size:13.5px;color:#e0e7ff;">
-          第 13 / 45 讲 · 发布日期 2026-12-18 · 约 12 分钟（5709 字）
+          <span class="lang-en">Lecture 13 / 45 · Published 2026-12-18 · ~12 min</span>
+          <span class="lang-zh">第 13 / 45 讲 · 发布日期 2026-12-18 · 约 12 分钟（5709 字）</span>
         </div>
       </div>
       <div class="nav-pills">
-        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
-        <a class="pill" href="../index.html">🏫 课程总首页</a>
-        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
-        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
-        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a class="pill" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+        <a class="pill" href="../index.html"><span class="lang-en">Course Hub</span><span class="lang-zh">课程总首页</span></a>
+        <a class="pill" href="../syllabus.html"><span class="lang-en">Syllabus</span><span class="lang-zh">45讲大纲</span></a>
+        <a class="pill" href="../supplements.html"><span class="lang-en">Supplements</span><span class="lang-zh">补充子刊</span></a>
+        <button class="pill" type="button" id="langBtn" onclick="toggleLang()" style="font-family:inherit;">中文</button>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme" style="font-family:inherit;">Dark</button>
       </div>
     </div>
   </header>
 
   <main class="layout">
     <aside class="sidebar">
-      <h3>本讲六大板块</h3>
+      <h3><span class="lang-en">Lecture Sections</span><span class="lang-zh">本讲六大板块</span></h3>
       
-      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      <a class="toc-item" href="#sec-1"><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></a>
       
-      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      <a class="toc-item" href="#sec-2"><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></a>
       
-      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      <a class="toc-item" href="#sec-3"><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></a>
       
-      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      <a class="toc-item" href="#sec-4"><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></a>
       
-      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      <a class="toc-item" href="#sec-5"><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></a>
       
-      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      <a class="toc-item" href="#sec-6"><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></a>
       
 
       <div class="meta-card">
-        <div><strong>一句话带走</strong></div>
-        <p style="margin:6px 0 10px;">有限带宽孔径令点目标呈sinc波包且主副瓣复幅相锁死，须保I/Q相位用大核或字典展开消去副瓣。</p>
-        <div><strong>前置依赖讲次</strong></div>
-        <p style="margin:4px 0 0;">第 8、12 讲</p>
+        <div><strong><span class="lang-en">Key Takeaway</span><span class="lang-zh">核心结论</span></strong></div>
+        <p class="lang-en" style="margin:6px 0 10px;">Finite bandwidth and aperture spread point targets into sinc wavepackets with locked complex mainlobe-sidelobe amplitude and phase; preserve I/Q phase and use large kernels or dictionary unfolding to cancel sidelobes.</p>
+        <p class="lang-zh" style="margin:6px 0 10px;">有限带宽孔径令点目标呈sinc波包且主副瓣复幅相锁死，须保I/Q相位用大核或字典展开消去副瓣。</p>
+        <div><strong><span class="lang-en">Prerequisites</span><span class="lang-zh">前置依赖讲次</span></strong></div>
+        <p style="margin:4px 0 0;">
+          
+          <span class="lang-en">Lectures 8, 12</span><span class="lang-zh">第 8、12 讲</span>
+          
+        </p>
         
       </div>
     </aside>
@@ -282,18 +300,41 @@
     <div>
       
       <section id="sec-1" class="section-card ">
-        <h2>【上期回扣 · 30 秒揭秘】</h2>
-        <div class="section-body"><p>矩形频谱脉压响应为无限延伸的 <code>sinc</code> 函数，第一零点落在 <span class="math-inline">$k=\pm 2$</span>，而左右各 <code>3</code> 格（<span class="math-inline">$\tau=\pm\frac{3}{2B}$</span>）恰为第一副瓣格点，幅度衰减 <span class="math-inline">$\frac{2}{3\pi}\approx 0.2122$</span>，按线性幅度比计为 <span class="math-inline">$20\log_{10}\!\left(\frac{2}{3\pi}\right)\approx \mathbf{-13.46\text{ dB}}$</span>（连续真极值 <span class="math-inline">$-13.26\text{ dB}$</span>）。主瓣 <span class="math-inline">$+35\text{ dB}$</span> 强船在此留下 <span class="math-inline">$35 - 13.46 = \mathbf{+21.54\text{ dB}}$</span> 孤立尖峰，超出 <span class="math-inline">$+12\text{ dB}$</span> 门限达 <strong><span class="math-inline">$9.54\text{ dB}$</span></strong>！因 <span class="math-inline">$k=\pm 2$</span> 零陷隔断且 <code>1×3</code> 核半径仅 <code>1</code> 格（看不见 <code>3</code> 格外主瓣），加之训练时外围像素硬标 <code>0</code>，网络遂将其误报为两枚伴随假目标。</p></div>
+        <h2><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></h2>
+        <div class="section-body lang-en"><p>Rectangular-spectrum pulse compression yields an infinitely extending <code>sinc</code> response whose first nulls lie at <span class="math-inline">$k=\pm 2$</span>. Bins <strong><code>3</code></strong> cells left and right (<span class="math-inline">$\tau=\pm\frac{3}{2B}$</span>) sit directly on the first-sidelobe samples with amplitude attenuation <span class="math-inline">$\frac{2}{3\pi}\approx 0.2122$</span>, or <span class="math-inline">$20\log_{10}\!\left(\frac{2}{3\pi}\right)\approx \mathbf{-13.46\text{ dB}}$</span> (continuous peak <span class="math-inline">$-13.26\text{ dB}$</span>). A <span class="math-inline">$+35\text{ dB}$</span> ship leaves two isolated peaks at <span class="math-inline">$35 - 13.46 = \mathbf{+21.54\text{ dB}}$</span>, exceeding the <span class="math-inline">$+12\text{ dB}$</span> threshold by <strong><span class="math-inline">$9.54\text{ dB}$</span></strong>. Isolated by the nulls at <span class="math-inline">$k=\pm 2$</span> and beyond the 1-bin radius of a <code>1×3</code> kernel while outer bins were hard-labeled <code>0</code>, the network fires two false companion targets.</p></div>
+        <div class="section-body lang-zh"><p>矩形频谱脉压响应为无限延伸的 <code>sinc</code> 函数，第一零点落在 <span class="math-inline">$k=\pm 2$</span>，而左右各 <code>3</code> 格（<span class="math-inline">$\tau=\pm\frac{3}{2B}$</span>）恰为第一副瓣格点，幅度衰减 <span class="math-inline">$\frac{2}{3\pi}\approx 0.2122$</span>，按线性幅度比计为 <span class="math-inline">$20\log_{10}\!\left(\frac{2}{3\pi}\right)\approx \mathbf{-13.46\text{ dB}}$</span>（连续真极值 <span class="math-inline">$-13.26\text{ dB}$</span>）。主瓣 <span class="math-inline">$+35\text{ dB}$</span> 强船在此留下 <span class="math-inline">$35 - 13.46 = \mathbf{+21.54\text{ dB}}$</span> 孤立尖峰，超出 <span class="math-inline">$+12\text{ dB}$</span> 门限达 <strong><span class="math-inline">$9.54\text{ dB}$</span></strong>！因 <span class="math-inline">$k=\pm 2$</span> 零陷隔断且 <code>1×3</code> 核半径仅 <code>1</code> 格（看不见 <code>3</code> 格外主瓣），加之训练时外围像素硬标 <code>0</code>，网络遂将其误报为两枚伴随假目标。</p></div>
       </section>
       
       <section id="sec-2" class="section-card ">
-        <h2>【案发现场 · 诡异现象】</h2>
-        <div class="section-body"><p>训练距离-多普勒（<code>RD</code>）或距离-正弦（<code>R-u</code>）稀疏点目标检测网时，常见做法是把仿真真值四舍五入到最近格点标 <code>1</code>，主瓣外围一律硬标 <code>0</code> 当纯背景负样本喂给 <code>UNet / CenterNet</code>。离线测 <span class="math-inline">$13\sim 20\text{ dB}$</span> 单目标集时 <code>F1</code> 高达 <span class="math-inline">$0.97$</span>；可一上外场遇 <span class="math-inline">$+50\text{ dB}$</span> 货轮或角反射器，强峰十字轴两侧每隔几格就成串炸出高置信度“伴随小艇”虚警！团队猛调 <code>Focal Loss</code>、难例挖掘或拉大 <code>NMS</code> 抑制半径，结果要么强目标副瓣照爆，要么真跟在大船旁的弱护航艇被一刀切杀。<strong>病根不在分类损失权重，而在把有限带宽孔径投射的无限延伸相参波包，当成了几何孤立的单像素点。</strong></p></div>
+        <h2><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></h2>
+        <div class="section-body lang-en"><p>When training range-Doppler (<code>RD</code>) or range-sine (<code>R-u</code>) sparse point-target detectors, a common shortcut rounds simulated ground truth to the nearest grid cell as <code>1</code> and hard-labels every surrounding pixel <code>0</code> for <code>UNet / CenterNet</code>. Offline <code>F1</code> on <span class="math-inline">$13\sim 20\text{ dB}$</span> single targets hits <span class="math-inline">$0.97$</span>; yet in field tests containing <span class="math-inline">$+50\text{ dB}$</span> cargo ships or corner reflectors, chains of high-confidence false small-boat alarms erupt periodically along the cross axes of the strong peak. Tuning <code>Focal Loss</code>, hard-negative mining, or larger <code>NMS</code> radii either leaves sidelobes firing or suppresses real weak escort boats nearby. <strong>The defect lies not in loss weighting, but in treating a band-limited, infinitely extending coherent wavepacket as a geometrically isolated single pixel.</strong></p></div>
+        <div class="section-body lang-zh"><p>训练距离-多普勒（<code>RD</code>）或距离-正弦（<code>R-u</code>）稀疏点目标检测网时，常见做法是把仿真真值四舍五入到最近格点标 <code>1</code>，主瓣外围一律硬标 <code>0</code> 当纯背景负样本喂给 <code>UNet / CenterNet</code>。离线测 <span class="math-inline">$13\sim 20\text{ dB}$</span> 单目标集时 <code>F1</code> 高达 <span class="math-inline">$0.97$</span>；可一上外场遇 <span class="math-inline">$+50\text{ dB}$</span> 货轮或角反射器，强峰十字轴两侧每隔几格就成串炸出高置信度“伴随小艇”虚警！团队猛调 <code>Focal Loss</code>、难例挖掘或拉大 <code>NMS</code> 抑制半径，结果要么强目标副瓣照爆，要么真跟在大船旁的弱护航艇被一刀切杀。<strong>病根不在分类损失权重，而在把有限带宽孔径投射的无限延伸相参波包，当成了几何孤立的单像素点。</strong></p></div>
       </section>
       
       <section id="sec-3" class="section-card ">
-        <h2>【白板拆解 · 第一性原理】</h2>
-        <div class="section-body"><p>先锚定分贝量纲：复回波幅度 <span class="math-inline">$A = |z|$</span>、功率 <span class="math-inline">$P = |z|^2 = A^2$</span>，副瓣相对主瓣峰值 <span class="math-inline">$A_0$</span> 的衰减按<strong>线性幅度比</strong>计为 <span class="math-inline">$20\log_{10}(A/A_0)$</span>，严格等价于<strong>线性功率比</strong> <span class="math-inline">$10\log_{10}(P/P_0)$</span>。远场小艇几何尺寸远小于分辨单元，在物理空间确属狄拉克点源 <span class="math-inline">$\delta(\tau-\tau_0, u-u_0)$</span>；但雷达接收机只能在<strong>有限带宽 <span class="math-inline">$B$</span>、有限驻留时间 <span class="math-inline">$T_{\text{cpi}}$</span>、有限阵列孔径 <span class="math-inline">$D$</span></strong> 内截断采样电磁波：</p>
+        <h2><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></h2>
+        <div class="section-body lang-en"><p>Fix the decibel convention: for complex echo amplitude <span class="math-inline">$A = |z|$</span> and power <span class="math-inline">$P = |z|^2 = A^2$</span>, sidelobe attenuation relative to mainlobe peak <span class="math-inline">$A_0$</span> is <span class="math-inline">$20\log_{10}(A/A_0)$</span>, identically equal to the power ratio <span class="math-inline">$10\log_{10}(P/P_0)$</span>. A distant small boat is physically much smaller than a resolution cell and behaves like a Dirac point source <span class="math-inline">$\delta(\tau-\tau_0, u-u_0)$</span>, yet the radar observes waves only through <strong>finite bandwidth <span class="math-inline">$B$</span>, finite dwell time <span class="math-inline">$T_{\text{cpi}}$</span>, and finite array aperture <span class="math-inline">$D$</span></strong>:</p>
+<ol>
+<li>
+<p><strong>Finite Spectral Truncation Forces Infinite Space-Time Support ([Strict Theorem] Fourier Compact-Support Duality / Paley-Wiener Corollary)</strong>
+   No non-zero function and its Fourier transform can both have compact support. Multiplying the spectrum (or aperture wavenumber domain) by a finite rectangular window <span class="math-inline">$\operatorname{rect}(\cdot)$</span> forces the inverse-transformed space-time point spread function (<code>PSF</code>) to extend infinitely along the entire axis. <strong>Finite hardware bandwidth and aperture mathematically rule out isolated single-pixel point targets.</strong></p>
+</li>
+<li>
+<p><strong>Sinc-Family Responses of Pulse Compression and Beamforming ([Approximation Under Ideal Flat Passband and Far-Field Narrowband Point Source])</strong>
+   Matched filtering a rectangular range spectrum <span class="math-inline">$H(f) = \operatorname{rect}(f/B)$</span> and uniform-weight beamforming of an <span class="math-inline">$N$</span>-element linear array (aperture <span class="math-inline">$D=Nd$</span>) in sine space <span class="math-inline">$u=\sin\theta$</span> share isomorphic complex <code>PSF</code>s:
+   <div class="math-block">$$
+h_{\text{range}}(\Delta\tau) = B\,\operatorname{sinc}(B\,\Delta\tau)\,e^{-j2\pi f_c \Delta\tau}, \qquad h_{\text{array}}(\Delta u) = \frac{\sin(\pi D\Delta u/\lambda)}{N\sin(\pi d\Delta u/\lambda)} \approx \operatorname{sinc}\!\left(\frac{D\,\Delta u}{\lambda}\right)
+$$</div>
+   where <span class="math-inline">$\operatorname{sinc}(x) \triangleq \frac{\sin(\pi x)}{\pi x}$</span>. This locks down two hard hardware limits:
+   - <strong>Oversampling never narrows the mainlobe</strong>: Rayleigh first-null half-width <span class="math-inline">$\Delta\tau_0 = 1/B$</span> (or <span class="math-inline">$\Delta u_0 = \lambda/D$</span>) depends solely on <span class="math-inline">$B$</span> and <span class="math-inline">$D$</span>; <code>ADC</code> oversampling or <code>FFT</code> zero-padding merely adds more pixels inside the same lobe.
+   - <strong><code>-13.26 dB</code> intrinsic sidelobe floor</strong>: The envelope decays algebraically as <span class="math-inline">$(\pi|x|)^{-1}$</span>, and the first sidelobe peak satisfies <span class="math-inline">$\tan(\pi x_1)=\pi x_1$</span> (<span class="math-inline">$x_1\approx 1.4303$</span>), yielding <span class="math-inline">$|\operatorname{sinc}(x_1)| = |\cos(\pi x_1)| \approx 0.2172$</span> (<span class="math-inline">$-13.26\text{ dB}$</span>, power ratio <span class="math-inline">$0.0472$</span>). Even under an <strong>[Engineering Heuristic]</strong> <code>Hamming</code> window pushing sidelobes to <span class="math-inline">$-42.7\text{ dB}$</span> (widening the mainlobe <span class="math-inline">$\sim 1.47\times$</span> with <span class="math-inline">$-1.34\text{ dB}$</span> mismatch SNR loss), a <span class="math-inline">$+70\text{ dB}$</span> scatterer still casts <span class="math-inline">$+27.3\text{ dB}$</span> sidelobes above a <span class="math-inline">$0\text{ dB}$</span> noise floor.</p>
+</li>
+<li>
+<p><strong>The Unique Separating Signature: Deterministic Complex Coupling (Recalling Lecture 8)</strong>
+   Two genuinely independent targets carry uncorrelated random initial phases, whereas mainlobe and sidelobes of one target share the <strong>same complex scattering coefficient <span class="math-inline">$\alpha = |\alpha|e^{j\varphi_0}$</span></strong>: the first sidelobe lobe where <span class="math-inline">$\operatorname{sinc}(x) &lt; 0$</span> carries an exact <strong><span class="math-inline">$e^{j\pi} = -1$</span> (<span class="math-inline">$180^\circ$</span> phase flip)</strong>, and sub-pixel offsets deterministically lock adjacent amplitude ratios and phase slopes. Dropping phase via <span class="math-inline">$|z|$</span> and using small kernels with hard <code>0</code> labels outside the peak leaves weak-target sidelobes buried during training, only for <span class="math-inline">$+20\text{ dB}$</span> sidelobe peaks of strong targets to mimic independent weak targets at test time.</p>
+</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>先锚定分贝量纲：复回波幅度 <span class="math-inline">$A = |z|$</span>、功率 <span class="math-inline">$P = |z|^2 = A^2$</span>，副瓣相对主瓣峰值 <span class="math-inline">$A_0$</span> 的衰减按<strong>线性幅度比</strong>计为 <span class="math-inline">$20\log_{10}(A/A_0)$</span>，严格等价于<strong>线性功率比</strong> <span class="math-inline">$10\log_{10}(P/P_0)$</span>。远场小艇几何尺寸远小于分辨单元，在物理空间确属狄拉克点源 <span class="math-inline">$\delta(\tau-\tau_0, u-u_0)$</span>；但雷达接收机只能在<strong>有限带宽 <span class="math-inline">$B$</span>、有限驻留时间 <span class="math-inline">$T_{\text{cpi}}$</span>、有限阵列孔径 <span class="math-inline">$D$</span></strong> 内截断采样电磁波：</p>
 <ol>
 <li>
 <p><strong>有限频域截断与无限空时延展（【严格数学定理】傅里叶紧支集对偶原理 / Paley-Wiener 推论）</strong>
@@ -307,7 +348,7 @@ h_{\text{range}}(\Delta\tau) = B\,\operatorname{sinc}(B\,\Delta\tau)\,e^{-j2\pi 
 $$</div>
    其中 <span class="math-inline">$\operatorname{sinc}(x) \triangleq \frac{\sin(\pi x)}{\pi x}$</span>。公式锁死三条硬件边界：
    - <strong>过采样缩不窄主瓣</strong>：瑞利主瓣零点半宽 <span class="math-inline">$\Delta\tau_0 = 1/B$</span>（或 <span class="math-inline">$\Delta u_0 = \lambda/D$</span>）唯由 <span class="math-inline">$B, D$</span> 决定；<code>ADC</code> 过采样或 <code>FFT</code> 补零仅加密单瓣内像素数，绝不会把波包缩成单像素。
-   - <strong><code>-13.26 dB</code> 副瓣死穴</strong>：包络按 <span class="math-inline">$(\pi|x|)^{-1}$</span> 缓慢代数衰减，第一副瓣极值点满足 <span class="math-inline">$\tan(\pi x_1)=\pi x_1$</span>（<span class="math-inline">$x_1\approx 1.4303$</span>），幅度比 <span class="math-inline">$|\operatorname{sinc}(x_1)| = |\cos(\pi x_1)| \approx 0.2172$</span>（<span class="math-inline">$-13.26\text{ dB}$</span>），功率比 <span class="math-inline">$0.2172^2 \approx 0.0472$</span>（同为 <span class="math-inline">$-13.26\text{ dB}$</span>）。即便按 <strong>【工程经验启发律】</strong> 加 <code>Hamming</code> 窗将副瓣压至 <span class="math-inline">$-42.7\text{ dB}$</span>（代价为主瓣展宽约 <span class="math-inline">$1.47$</span> 倍、相参信噪比失配损耗 <span class="math-inline">$-1.34\text{ dB}$</span>），遇 <span class="math-inline">$+70\text{ dB}$</span> 强散射体时副瓣仍高出 <span class="math-inline">$0\text{ dB}$</span> 噪底 <span class="math-inline">$+27.3\text{ dB}$</span>！</p>
+   - <strong><code>-13.26 dB</code> 副瓣固有局限</strong>：包络按 <span class="math-inline">$(\pi|x|)^{-1}$</span> 缓慢代数衰减，第一副瓣极值点满足 <span class="math-inline">$\tan(\pi x_1)=\pi x_1$</span>（<span class="math-inline">$x_1\approx 1.4303$</span>），幅度比 <span class="math-inline">$|\operatorname{sinc}(x_1)| = |\cos(\pi x_1)| \approx 0.2172$</span>（<span class="math-inline">$-13.26\text{ dB}$</span>），功率比 <span class="math-inline">$0.2172^2 \approx 0.0472$</span>（同为 <span class="math-inline">$-13.26\text{ dB}$</span>）。即便按 <strong>【工程经验启发律】</strong> 加 <code>Hamming</code> 窗将副瓣压至 <span class="math-inline">$-42.7\text{ dB}$</span>（代价为主瓣展宽约 <span class="math-inline">$1.47$</span> 倍、相参信噪比失配损耗 <span class="math-inline">$-1.34\text{ dB}$</span>），遇 <span class="math-inline">$+70\text{ dB}$</span> 强散射体时副瓣仍高出 <span class="math-inline">$0\text{ dB}$</span> 噪底 <span class="math-inline">$+27.3\text{ dB}$</span>！</p>
 </li>
 <li>
 <p><strong>破局唯一指纹：确定性复幅相耦合（回扣第 8 讲）</strong>
@@ -317,8 +358,23 @@ $$</div>
       </section>
       
       <section id="sec-4" class="section-card sec-sandpit">
-        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
-        <div class="section-body"><p>在两倍过采样网格 <span class="math-inline">$\Delta\tau = \frac{1}{2B}$</span>（离散基带核 <span class="math-inline">$h[k]=\operatorname{sinc}(k/2)$</span>，背景噪声标准差 <span class="math-inline">$\sigma=1$</span> 即 <span class="math-inline">$0\text{ dB}$</span>，检测幅度门限 <span class="math-inline">$\gamma_A = 4$</span> 即 <span class="math-inline">$+12.04\text{ dB}$</span>）上，做两组正向反向双向闭合的心算验算：</p>
+        <h2><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></h2>
+        <div class="section-body lang-en"><p>On a <span class="math-inline">$2\times$</span>-oversampled grid <span class="math-inline">$\Delta\tau = \frac{1}{2B}$</span> (discrete baseband kernel <span class="math-inline">$h[k]=\operatorname{sinc}(k/2)$</span>, noise std <span class="math-inline">$\sigma=1$</span> i.e. <span class="math-inline">$0\text{ dB}$</span>, amplitude threshold <span class="math-inline">$\gamma_A = 4$</span> i.e. <span class="math-inline">$+12.04\text{ dB}$</span>), verify both effects bidirectionally:</p>
+<ol>
+<li><strong>Example 1 (Self-defeating gradients on mainlobe shoulders and straddling targets)</strong>:
+   - On-grid (<span class="math-inline">$\delta=0$</span>): peak <span class="math-inline">$h[0]=1$</span>, mainlobe shoulders <span class="math-inline">$h[\pm 1] = \operatorname{sinc}(0.5) = \frac{2}{\pi} \approx \mathbf{0.6366}$</span> (<span class="math-inline">$-3.92\text{ dB}$</span>, retaining <span class="math-inline">$(2/\pi)^2 \approx 40.5\%$</span> of peak power), first nulls <span class="math-inline">$h[\pm 2]=0$</span>, first sidelobes <span class="math-inline">$h[\pm 3]=-\frac{2}{3\pi}\approx \mathbf{-0.2122}$</span> (<span class="math-inline">$-13.46\text{ dB}$</span>, strictly anti-phase). Hard-labeling <span class="math-inline">$k=\pm 1$</span> as negative <code>0</code> forces kernels to fight four-tenths of the target's own energy.
+   - Straddling (<span class="math-inline">$\delta=+0.5$</span> bin): adjacent bins <span class="math-inline">$k=0, 1$</span> both lie <span class="math-inline">$\frac{1}{4B}$</span> from truth and split symmetrically into <span class="math-inline">$\operatorname{sinc}(0.25) = \frac{2\sqrt{2}}{\pi} \approx \mathbf{0.9003}$</span> (<span class="math-inline">$-0.91\text{ dB}$</span> each; reverse check <span class="math-inline">$\frac{\pi}{2\sqrt{2}}\times 0.9003 = 1.000$</span>). Rounding to assign opposite hard labels <code>(1, 0)</code> injects directly conflicting gradients on identical features.</li>
+<li><strong>Example 2 (Strong ship <span class="math-inline">$\alpha_1=50$</span> beside quadrature weak boat <span class="math-inline">$\alpha_2=+j\,6$</span>: phase loss vs complex cancellation)</strong>:
+   A strong ship <span class="math-inline">$\alpha_1=50$</span> (<span class="math-inline">$+33.98\text{ dB}$</span>) at <span class="math-inline">$k=0$</span> casts a deterministic complex sidelobe <span class="math-inline">$s_3 = 50\times(-\frac{2}{3\pi}) \approx \mathbf{-10.61}$</span> (<span class="math-inline">$+20.51\text{ dB}$</span>; check <span class="math-inline">$33.98 - 13.46 = 20.52\text{ dB}$</span>) at <span class="math-inline">$k=3$</span>.
+   - <strong>Strong ship alone (<span class="math-inline">$z_3 = -10.61$</span>)</strong>: A narrow magnitude kernel sees <span class="math-inline">$|z_3|=10.61 &gt; 4$</span> and <strong>fires a false alarm</strong>; complex <code>PSF</code> cancellation computes <span class="math-inline">$r_3 = z_3 - z_0(-\frac{2}{3\pi}) = \mathbf{0} &lt; 4$</span>, <strong>eliminating the sidelobe completely</strong>.
+   - <strong>With a real weak escort boat <span class="math-inline">$\alpha_2 = +j\,6$</span> (<span class="math-inline">$+15.56\text{ dB}$</span>) at <span class="math-inline">$k=3$</span></strong>: Composite observation is <span class="math-inline">$z_3 = -10.61 + j\,6$</span> (magnitude <span class="math-inline">$\sqrt{10.61^2+6^2}\approx \mathbf{12.19}$</span>). Real magnitude subtraction yields <span class="math-inline">$|z_3|-|s_3| = 12.19 - 10.61 = \mathbf{1.58} &lt; 4$</span>, <strong>dropping the real weak boat</strong>. Coherent complex cancellation yields <span class="math-inline">$r_3 = (-10.61+j\,6)-(-10.61) = \mathbf{+j\,6}$</span> with <span class="math-inline">$|r_3|=\mathbf{6} &gt; 4$</span> (reverse check <span class="math-inline">$+j\,6 + (-10.61) = z_3$</span>), <strong>zeroing the sidelobe while preserving the weak boat losslessly</strong>.</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">[Example 1: 2x-Oversampled sinc Packet &amp; Straddling]        [Example 2: k=3 Composite z3 = -10.61 (sidelobe) + j6 (weak boat)]
+ delta=0: k=-3    -2   -1     0    +1   +2    +3            Path A Narrow magnitude kernel |z3|=12.19&gt;4 (10.61&gt;4 also false-alarms)
+          -0.212   0  +0.637  1.0 +0.637  0  -0.212         Path B Noncoherent |z3|-|s3| = 12.19-10.61 = 1.58 &lt; 4 (misses weak boat)
+            ^flip      ^40.5% power labeled 0               Path C Complex PSF cancel z3 - z0*h[3] = +j6 -&gt; |r3|=6 &gt; 4 (clean hit)
+ delta=+0.5: k=0 and k=1 both = 0.9003 (-0.91 dB) -&gt; hard (1,0) clashes gradients</code></pre></p></div>
+        <div class="section-body lang-zh"><p>在两倍过采样网格 <span class="math-inline">$\Delta\tau = \frac{1}{2B}$</span>（离散基带核 <span class="math-inline">$h[k]=\operatorname{sinc}(k/2)$</span>，背景噪声标准差 <span class="math-inline">$\sigma=1$</span> 即 <span class="math-inline">$0\text{ dB}$</span>，检测幅度门限 <span class="math-inline">$\gamma_A = 4$</span> 即 <span class="math-inline">$+12.04\text{ dB}$</span>）上，做两组正向反向双向闭合的心算验算：</p>
 <ol>
 <li><strong>沙盘一（硬标签在主瓣肩部与跨格处的梯度自残）</strong>：
    - 格点对齐（<span class="math-inline">$\delta=0$</span>）：中心峰值 <span class="math-inline">$h[0]=1$</span>，紧邻主瓣肩部 <span class="math-inline">$h[\pm 1] = \operatorname{sinc}(0.5) = \frac{2}{\pi} \approx \mathbf{0.6366}$</span>（<span class="math-inline">$-3.92\text{ dB}$</span>，功率仍占主瓣峰值的 <span class="math-inline">$(2/\pi)^2 \approx 40.5\%$</span>），第一零点 <span class="math-inline">$h[\pm 2]=0$</span>，第一副瓣 <span class="math-inline">$h[\pm 3]=-\frac{2}{3\pi}\approx \mathbf{-0.2122}$</span>（<span class="math-inline">$-13.46\text{ dB}$</span> 且严格反相）。把仍携四成主瓣能量的肩部像素 <span class="math-inline">$k=\pm 1$</span> 硬标为负样本 <code>0</code>，直接逼迫卷积核在主瓣陡坡自相残杀。
@@ -336,8 +392,15 @@ $$</div>
       </section>
       
       <section id="sec-5" class="section-card sec-radar">
-        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
-        <div class="section-body"><p>为何视觉检测标孤立中心点或边界框天经地义，照搬到雷达点目标却成灾？</p>
+        <h2><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></h2>
+        <div class="section-body lang-en"><p>Why do isolated center labels and tight bounding boxes work naturally in vision yet fail on radar point targets?</p>
+<ol>
+<li><strong>Natural Images: Sub-Pixel Airy Disk, Incoherent Occluding Surfaces, and <code>48 dB</code> Quantization</strong>
+   At visible wavelength <span class="math-inline">$\lambda\approx 0.55\,\mu\text{m}$</span> with an <span class="math-inline">$F/2.8$</span> lens, the Airy disk radius is <span class="math-inline">$1.22\lambda F_\# \approx \mathbf{1.88\,\mu\text{m}}$</span>, roughly matching <code>CMOS</code> pixel pitch. Everyday objects are multi-pixel <strong>incoherent diffuse surfaces</strong> that occlude rather than interfere, and <code>8-bit</code> dynamic range caps at <span class="math-inline">$20\log_{10}(255)\approx \mathbf{48.13\text{ dB}}$</span>, burying lens sidelobes below <span class="math-inline">$-40\text{ dB}$</span> inside <code>1 LSB</code>. Bright blob edges genuinely match physical object borders.</li>
+<li><strong>Radar Imagery: <span class="math-inline">$55,000\times$</span> Longer Wavelength, Transfer-Function Projection, and <code>80 dB</code> Dynamic Range</strong>
+   X-band wavelength (<span class="math-inline">$\sim 3\text{ cm}$</span>) exceeds visible light by <strong><span class="math-inline">$5.5\times 10^4\times$</span></strong>, making distant targets sub-pixel point sources. Cross-shaped flares spanning dozens of bins on <code>RD / R-u</code> maps <strong>are projections of the system transfer function <span class="math-inline">$H(f, u)$</span>, not physical target geometry</strong>. Across <span class="math-inline">$60\sim 100\text{ dB}$</span> dynamic range (Lecture 10), even <span class="math-inline">$-35\text{ dB}$</span> windowing leaves a <span class="math-inline">$+65\text{ dB}$</span> ship casting <strong><span class="math-inline">$+30\text{ dB}$</span></strong> sidelobes. Robust radar pipelines therefore adapt both ends: <strong>label side</strong> uses window-matched soft mainlobe kernels, shoulder <code>Ignore</code> bands, and sub-pixel offset regression <span class="math-inline">$(\Delta\tau, \Delta u)$</span>; <strong>network side</strong> keeps complex <code>I/Q</code> (Lecture 8), applies axial separable large kernels (<code>1×K</code>, <code>K×1</code>) spanning multiple sidelobes, or embeds known physical dictionary <span class="math-inline">$\mathbf{H}$</span> in unfolded layers (<code>Unfolded ISTA / CLEAN</code>) for coherent cancellation.</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>为何视觉检测标孤立中心点或边界框天经地义，照搬到雷达点目标却成灾？</p>
 <ol>
 <li><strong>自然图像的“亚像素艾里斑 + 非相参面源遮挡 + <code>48 dB</code> 量化截断”三重壁垒</strong>：
    可见光 <span class="math-inline">$\lambda\approx 0.55\,\mu\text{m}$</span> 配 <span class="math-inline">$F/2.8$</span> 镜头时，光学衍射艾里斑半径 <span class="math-inline">$1.22\lambda F_\# \approx \mathbf{1.88\,\mu\text{m}}$</span>，与 <code>CMOS</code> 像素尺寸相当；且日常物体是横跨数十至数百像素的<strong>非相参漫反射连续面源</strong>（前物物理遮挡后物，光强非负相加无相位干涉）。加之 <code>8-bit</code> 图像动态范围上限仅 <span class="math-inline">$20\log_{10}(255)\approx \mathbf{48.13\text{ dB}}$</span>，镜头残余旁瓣跌破 <span class="math-inline">$-40\text{ dB}$</span> 即落入 <code>1 LSB</code> 量化死区，图像亮斑边缘<strong>就是</strong>物体真实几何边界。</li>
@@ -347,14 +410,22 @@ $$</div>
       </section>
       
       <section id="sec-6" class="section-card sec-question">
-        <h2>【老司机排障清单 & 30 秒思考题】</h2>
-        <div class="section-body"><p><strong>工程排查动作</strong>：
+        <h2><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></h2>
+        <div class="section-body lang-en"><p><strong>Engineering Troubleshooting Checklist</strong>:
+1. <strong>Periodic axial false alarms beside strong targets</strong>: Spacing locked at <span class="math-inline">$\pm\frac{1.43}{B}$</span> or <span class="math-inline">$\pm\frac{1.43\lambda}{D}$</span> with <span class="math-inline">$180^\circ$</span> baseband phase flip -&gt; <code>sinc</code> sidelobe false positives -&gt; preserve <code>I/Q</code> phase and use axial large kernels or known-<code>PSF</code> unfolded cancellation.
+2. <strong>Confidence flicker across bin edges</strong>: Recall drops when sub-pixel offset <span class="math-inline">$|\delta|\approx 0.5$</span> -&gt; symmetric dual-peak hard-label conflict -&gt; adopt mainlobe soft targets, shoulder <code>Ignore</code> bands, and sub-pixel offset regression.
+3. <strong>Weak-target loss under heavy windowing</strong>: Detection limit worsens by <span class="math-inline">$1.5\sim 2.5\text{ dB}$</span> -&gt; tapering mismatch loss -&gt; retain lighter windows in complex form front-end and cancel strong-peak sidelobes coherently downstream.</p>
+<p><strong>Review Exercise</strong>:</p>
+<blockquote>
+<p>After removing sidelobes, a single cell of pure noise obeys <span class="math-inline">$z\mid H_0 \sim \mathcal{CN}(0, 1)$</span> (power <span class="math-inline">$P=|z|^2$</span> density <span class="math-inline">$p_0(P)=e^{-P}$</span>). Suppose <strong><code>0 dB</code> Rayleigh-fluctuating point targets</strong> (<span class="math-inline">$z\mid H_1 \sim \mathcal{CN}(0, 2)$</span>, <span class="math-inline">$p_1(P)=\frac{1}{2}e^{-P/2}$</span>) are forced into training with hard label <code>1</code> using oracle coordinates. Compute: (1) Under a <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> threshold, what fraction of <code>0 dB</code> true targets fall below threshold? (2) Under the likelihood-ratio split <span class="math-inline">$\Lambda(P)=p_1(P)/p_0(P)=1$</span>, what fraction of <code>0 dB</code> true targets fall in <span class="math-inline">$\Lambda(P)&lt;1$</span>, and what is the equal-prior Bayes minimum error rate? (Answer in the next lecture.)</p>
+</blockquote></div>
+        <div class="section-body lang-zh"><p><strong>工程排查动作</strong>：
 1. <strong>强目标轴向等距成串虚警</strong>：间距锁死在 <span class="math-inline">$\pm\frac{1.43}{B}$</span> 或 <span class="math-inline">$\pm\frac{1.43\lambda}{D}$</span> 且基带反相 → <code>sinc</code> 副瓣误报 → 保 <code>I/Q</code> 相位，换十字大核或已知 <code>PSF</code> 展开消去层。
 2. <strong>跨格移动置信度闪烁</strong>：亚像素偏移 <span class="math-inline">$|\delta|\approx 0.5$</span> 时召回跳水 → 跨格双峰分裂冲突 → 改主瓣软标签 + 肩部 <code>Ignore</code> 带 + 亚像素偏移回归。
 3. <strong>重度加窗后弱目标掉点</strong>：检出限恶化 <span class="math-inline">$1.5\sim 2.5\text{ dB}$</span> → 加窗失配损耗 → 前端保轻窗复输出，后端相参剥离强峰副瓣。</p>
-<p><strong>本期 30 秒思考题</strong>：</p>
+<p><strong>课后思考题</strong>：</p>
 <blockquote>
-<p>剥离副瓣后，单格纯噪声服从 <span class="math-inline">$z\mid H_0 \sim \mathcal{CN}(0, 1)$</span>（功率 <span class="math-inline">$P=|z|^2$</span> 密度 <span class="math-inline">$p_0(P)=e^{-P}$</span>）。同事按上帝坐标往训练集强塞 <strong><code>0 dB</code> 瑞利起伏点目标</strong>（<span class="math-inline">$z\mid H_1 \sim \mathcal{CN}(0, 2)$</span>，<span class="math-inline">$p_1(P)=\frac{1}{2}e^{-P/2}$</span>）并硬标 <code>1</code>。试算：① 在 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 门限下，多少比例的 <code>0 dB</code> 真目标落入门限以下？② 按似然比 <span class="math-inline">$\Lambda(P)=p_1(P)/p_0(P)=1$</span> 划分，多少比例的 <code>0 dB</code> 真目标落入 <span class="math-inline">$\Lambda(P)&lt;1$</span> 区，等先验贝叶斯最小错误率是多少？（答案下期揭晓！）</p>
+<p>剥离副瓣后，单格纯噪声服从 <span class="math-inline">$z\mid H_0 \sim \mathcal{CN}(0, 1)$</span>（功率 <span class="math-inline">$P=|z|^2$</span> 密度 <span class="math-inline">$p_0(P)=e^{-P}$</span>）。若按上帝坐标往训练集强塞 <strong><code>0 dB</code> 瑞利起伏点目标</strong>（<span class="math-inline">$z\mid H_1 \sim \mathcal{CN}(0, 2)$</span>，<span class="math-inline">$p_1(P)=\frac{1}{2}e^{-P/2}$</span>）并硬标 <code>1</code>。试算：① 在 <span class="math-inline">$P_{\text{fa}}=10^{-6}$</span> 门限下，多少比例的 <code>0 dB</code> 真目标落入门限以下？② 按似然比 <span class="math-inline">$\Lambda(P)=p_1(P)/p_0(P)=1$</span> 划分，多少比例的 <code>0 dB</code> 真目标落入 <span class="math-inline">$\Lambda(P)&lt;1$</span> 区，等先验贝叶斯最小错误率是多少？（答案下讲解析。）</p>
 </blockquote></div>
       </section>
       
@@ -363,10 +434,10 @@ $$</div>
 
       <div class="pager">
         <div>
-          <a href="../L12/pc.html">← 上一讲 (L12)</a>
+          <a href="../L12/pc.html"><span class="lang-en">← Previous (L12)</span><span class="lang-zh">← 上一讲 (L12)</span></a>
         </div>
         <div>
-          <a href="../L14/pc.html">下一讲 (L14) →</a>
+          <a href="../L14/pc.html"><span class="lang-en">Next (L14) →</span><span class="lang-zh">下一讲 (L14) →</span></a>
         </div>
       </div>
     </div>
@@ -396,8 +467,9 @@ $$</div>
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -406,17 +478,20 @@ $$</div>
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -433,22 +508,25 @@ $$</div>
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>L12｜平移等变性的几何撒谎：极坐标（R-theta）与正弦空间（u-v）上的度规畸变 - 深度学习第一性原理与底层机理微课</title>
+  <title>L12 | The Geometric Lie of Translation Equivariance: Metric Distortion in Polar (R-theta) and Sine (u-v) Spaces - Deep Learning First-Principles & Mechanics Lab</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
     })();
@@ -231,50 +236,63 @@
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div>
-        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块二：物理世界与张量表征：电磁信号统计、复数相位与流形错配</div>
-        <h1>第 12 讲：平移等变性的几何撒谎：极坐标（R-theta）与正弦空间（u-v）上的度规畸变</h1>
+        <div class="kicker">
+          <span class="lang-en">Deep Learning First-Principles & Mechanics Lab · Module 2: Physical World & Tensor Representation: EM Signal Statistics, Complex Phase & Manifold Mismatch</span>
+          <span class="lang-zh">深度学习第一性原理与底层机理微课 · 模块二：物理世界与张量表征：电磁信号统计、复数相位与流形错配</span>
+        </div>
+        <h1 class="lang-en">Lecture 12: The Geometric Lie of Translation Equivariance: Metric Distortion in Polar (R-theta) and Sine (u-v) Spaces</h1>
+        <h1 class="lang-zh">第 12 讲：平移等变性的几何撒谎：极坐标（R-theta）与正弦空间（u-v）上的度规畸变</h1>
         <div style="font-size:13.5px;color:#e0e7ff;">
-          第 12 / 45 讲 · 发布日期 2026-12-10 · 约 12 分钟（5415 字）
+          <span class="lang-en">Lecture 12 / 45 · Published 2026-12-10 · ~12 min</span>
+          <span class="lang-zh">第 12 / 45 讲 · 发布日期 2026-12-10 · 约 12 分钟（5415 字）</span>
         </div>
       </div>
       <div class="nav-pills">
-        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
-        <a class="pill" href="../index.html">🏫 课程总首页</a>
-        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
-        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
-        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a class="pill" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+        <a class="pill" href="../index.html"><span class="lang-en">Course Hub</span><span class="lang-zh">课程总首页</span></a>
+        <a class="pill" href="../syllabus.html"><span class="lang-en">Syllabus</span><span class="lang-zh">45讲大纲</span></a>
+        <a class="pill" href="../supplements.html"><span class="lang-en">Supplements</span><span class="lang-zh">补充子刊</span></a>
+        <button class="pill" type="button" id="langBtn" onclick="toggleLang()" style="font-family:inherit;">中文</button>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme" style="font-family:inherit;">Dark</button>
       </div>
     </div>
   </header>
 
   <main class="layout">
     <aside class="sidebar">
-      <h3>本讲六大板块</h3>
+      <h3><span class="lang-en">Lecture Sections</span><span class="lang-zh">本讲六大板块</span></h3>
       
-      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      <a class="toc-item" href="#sec-1"><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></a>
       
-      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      <a class="toc-item" href="#sec-2"><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></a>
       
-      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      <a class="toc-item" href="#sec-3"><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></a>
       
-      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      <a class="toc-item" href="#sec-4"><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></a>
       
-      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      <a class="toc-item" href="#sec-5"><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></a>
       
-      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      <a class="toc-item" href="#sec-6"><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></a>
       
 
       <div class="meta-card">
-        <div><strong>一句话带走</strong></div>
-        <p style="margin:6px 0 10px;">极坐标切向按RΔθ扇形膨胀；相控阵波束仅在正弦(u,v)空间平移不变，(θ,φ)卷积会遭雅可比剪切与外漂。</p>
-        <div><strong>前置依赖讲次</strong></div>
-        <p style="margin:4px 0 0;">无（开篇起点）</p>
+        <div><strong><span class="lang-en">Key Takeaway</span><span class="lang-zh">核心结论</span></strong></div>
+        <p class="lang-en" style="margin:6px 0 10px;">Polar cross-range step fans out as R*Delta_theta; phased-array beams are shift-invariant only in sine (u, v) space, so (theta, phi) convolution suffers Jacobian shear and outward drift.</p>
+        <p class="lang-zh" style="margin:6px 0 10px;">极坐标切向按RΔθ扇形膨胀；相控阵波束仅在正弦(u,v)空间平移不变，(θ,φ)卷积会遭雅可比剪切与外漂。</p>
+        <div><strong><span class="lang-en">Prerequisites</span><span class="lang-zh">前置依赖讲次</span></strong></div>
+        <p style="margin:4px 0 0;">
+          
+          <span class="lang-en">None (starting lecture)</span><span class="lang-zh">无（开篇起点）</span>
+          
+        </p>
         
       </div>
     </aside>
@@ -282,18 +300,48 @@
     <div>
       
       <section id="sec-1" class="section-card ">
-        <h2>【上期回扣 · 30 秒揭秘】</h2>
-        <div class="section-body"><p>本讲为零前置依赖（<code>dependencies: []</code>）插播专题；第 5 讲留下的方差冻结与归约抖动谜题仍由主线游标保留，将在第 6 讲揭晓。前五讲拆解了有限比特算术，今起进入模块二：把雷达回波装进二维矩阵 <code>X[i, j]</code> 喂给 <code>Conv2d</code> 时，代码已默认格点服从平直欧氏几何：这在 <code>(R, theta)</code> 与 <code>(theta, phi)</code> 网格上是个谎言。</p></div>
+        <h2><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></h2>
+        <div class="section-body lang-en"><p>This lecture is a zero-prerequisite (<code>dependencies: []</code>) standalone module; the variance-freezing and reduction-jitter puzzle from Lecture 5 remains tracked by the main-line cursor and is resolved in Lecture 6. The first five lectures dissected finite-bit arithmetic; Module 2 examines what happens when radar echoes are placed into a 2D matrix <code>X[i, j]</code> and fed to <code>Conv2d</code>. Doing so silently assumes the grid obeys flat Euclidean geometry, which fails on <code>(R, theta)</code> and <code>(theta, phi)</code> coordinates.</p></div>
+        <div class="section-body lang-zh"><p>本讲为零前置依赖（<code>dependencies: []</code>）插播专题；第 5 讲留下的方差冻结与归约抖动谜题仍由主线游标保留，将在第 6 讲揭晓。前五讲拆解了有限比特算术，今起进入模块二：把雷达回波装进二维矩阵 <code>X[i, j]</code> 喂给 <code>Conv2d</code> 时，代码已默认格点服从平直欧氏几何：这在 <code>(R, theta)</code> 与 <code>(theta, phi)</code> 网格上是个谎言。</p></div>
       </section>
       
       <section id="sec-2" class="section-card ">
-        <h2>【案发现场 · 诡异现象】</h2>
-        <div class="section-body"><p>你训练了一个相控阵卷积检测与测角网络：在法线 <span class="math-inline">$\theta = 0^\circ$</span> 附近检出极稳、测角达亚度级；波束电扫到 <span class="math-inline">$\theta = 60^\circ$</span> 边缘，漏检率却翻倍且测角系统性外漂 <span class="math-inline">$+2^\circ \sim +3^\circ$</span>。另一边，极坐标 B 显（<span class="math-inline">$R\text{-}\theta$</span> 矩阵）上近距占数百像素的舰船到远距缩成单列；你干脆把原始回波双线性插值成笛卡尔 <code>(x, y)</code> 图像喂网，结果远距单波束点目标全被糊成弯曲“香蕉弧”，虚警暴涨！盲目堆空洞卷积或数据增强收效甚微：<strong>当张量坐标系的物理度规本身在弯曲拉伸时，标准卷积的“平移等变性”早已从根上坍塌。</strong></p></div>
+        <h2><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></h2>
+        <div class="section-body lang-en"><p>Consider a phased-array convolutional detection and angle-estimation network: near boresight (<span class="math-inline">$\theta = 0^\circ$</span>) detection is rock solid with sub-degree angular accuracy, yet when the beam steers electronically to <span class="math-inline">$\theta = 60^\circ$</span>, missed detections double and estimated angles drift systematically outward by <span class="math-inline">$+2^\circ \sim +3^\circ$</span>. Meanwhile, on polar B-scopes (<span class="math-inline">$R\text{-}\theta$</span> matrices), a vessel spanning hundreds of azimuth pixels at short range collapses to a single column at long range. Bilinearly interpolating raw echoes into Cartesian <code>(x, y)</code> images smears distant single-beam point targets into curved banana-shaped arcs and spikes false alarms. Stacking dilated convolutions or data augmentations barely helps: <strong>when the physical metric of the tensor coordinate system itself curves and stretches, standard convolutional translation equivariance breaks down fundamentally.</strong></p></div>
+        <div class="section-body lang-zh"><p>某相控阵卷积检测与测角网络在法线 <span class="math-inline">$\theta = 0^\circ$</span> 附近检出稳定、测角达亚度级；波束电扫到 <span class="math-inline">$\theta = 60^\circ$</span> 边缘，漏检率翻倍且测角系统性外漂 <span class="math-inline">$+2^\circ \sim +3^\circ$</span>。另一边，极坐标 B 显（<span class="math-inline">$R\text{-}\theta$</span> 矩阵）上近距占数百像素的舰船到远距缩成单列；若直接把原始回波双线性插值成笛卡尔 <code>(x, y)</code> 图像喂网，远距单波束点目标全被糊成弯曲“香蕉弧”，虚警暴涨！盲目堆空洞卷积或数据增强收效甚微：<strong>当张量坐标系的物理度规本身在弯曲拉伸时，标准卷积的“平移等变性”早已从根上坍塌。</strong></p></div>
       </section>
       
       <section id="sec-3" class="section-card ">
-        <h2>【白板拆解 · 第一性原理】</h2>
-        <div class="section-body"><p>标准二维离散卷积在全图共享权重模板：<span class="math-inline">$(f * k)[i, j] = \sum_{m, n} f[i - m,\; j - n]\, k[m, n]$</span>。
+        <h2><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></h2>
+        <div class="section-body lang-en"><p>Standard 2D discrete convolution shares a single weight template across the entire grid: <span class="math-inline">$(f * k)[i, j] = \sum_{m, n} f[i - m,\; j - n]\, k[m, n]$</span>.
+<strong>[Strict Theorem]</strong> Weight sharing requires the operator to commute with the Euclidean translation group <span class="math-inline">$(\mathbb{R}^2, +)$</span>: wherever a target moves, its local physical shape and grid spacing must remain identical, meaning the metric tensor is everywhere flat, <span class="math-inline">$G = I_2$</span> (<span class="math-inline">$ds^2 = dx^2 + dy^2$</span>, area element <span class="math-inline">$dA = dx\,dy$</span>). On curved or non-uniform grids, a fixed kernel measures physically different lengths with the same ruler:</p>
+<ol>
+<li>
+<p><strong>Polar <span class="math-inline">$(R, \theta)$</span> Fan-Shaped Metric Expansion ([Strict Differential Geometry])</strong>
+   Differentiating <span class="math-inline">$(x, y) = (R\cos\theta,\; R\sin\theta)$</span> gives the polar arc-length and area elements:
+   <div class="math-block">$$
+ds^2 = dR^2 + R^2\, d\theta^2, \qquad G(R) = \operatorname{diag}(1,\; R^2), \qquad dA = R\, dR\, d\theta
+$$</div>
+   For uniform sampling <span class="math-inline">$(\Delta R, \Delta\theta)$</span>, radial step <span class="math-inline">$\Delta R = \frac{c}{2f_s}$</span> is constant, whereas cross-range step <span class="math-inline">$\Delta s_\theta(R) = R\,\Delta\theta$</span> and cell area grow linearly with <span class="math-inline">$R$</span>. A rigid target of lateral size <span class="math-inline">$L$</span> occupies <span class="math-inline">$N_\theta(R) = \frac{L}{R\,\Delta\theta} \propto R^{-1}$</span> azimuth pixels, and a straight Cartesian trajectory curves into <span class="math-inline">$R(\theta) = \frac{R_{\min}}{\cos(\theta - \theta_0)}$</span>. Rigid motion across range is simply not an index translation.</p>
+</li>
+<li>
+<p><strong>Phased Array <span class="math-inline">$(\theta, \phi)$</span> vs Sine Space <span class="math-inline">$(u, v)$</span> ([Strict Array-EM Corollary with Explicit Coordinate Convention])</strong>
+   Place the planar array in the <span class="math-inline">$x\text{-}y$</span> plane (normal <span class="math-inline">$+z$</span>), define elevation <span class="math-inline">$\phi$</span> from the horizontal <span class="math-inline">$x\text{-}z$</span> plane and azimuth <span class="math-inline">$\theta$</span> from <span class="math-inline">$+z$</span> in the horizontal projection. The wavevector direction cosines (sine space) are:
+   <div class="math-block">$$
+u = \sin\theta\cos\phi, \qquad v = \sin\phi \qquad (u^2 + v^2 \le 1\text{ is visible space})
+$$</div>
+   The plane-wave phase at element <span class="math-inline">$(m d_x, n d_y)$</span>, <span class="math-inline">$\exp\!\big(j\frac{2\pi}{\lambda}(m d_x u + n d_y v)\big)$</span>, is <strong>strictly bilinear only in <span class="math-inline">$(u, v)$</span></strong>. Steering toward <span class="math-inline">$(u_0, v_0)$</span> yields a shift-invariant array factor:
+   <div class="math-block">$$
+\text{AF}(u, v;\, u_0, v_0) = \sum_{m, n} w_{m, n}\, e^{j\frac{2\pi}{\lambda}[m d_x (u - u_0) + n d_y (v - v_0)]} = H(u - u_0,\; v - v_0)
+$$</div>
+   Mainlobe and sidelobe shapes remain globally invariant solely in <span class="math-inline">$(u, v)$</span>. Convolving directly on a uniform <span class="math-inline">$(\theta, \phi)$</span> grid introduces the Jacobian:
+   <div class="math-block">$$
+J(\theta, \phi) = \frac{\partial(u, v)}{\partial(\theta, \phi)} = \begin{bmatrix} \cos\theta\cos\phi &amp; -\sin\theta\sin\phi \\ 0 &amp; \cos\phi \end{bmatrix}, \qquad \det J = \cos\theta\cos^2\phi
+$$</div>
+   At wide scan angles, beam area inflates by <span class="math-inline">$1/\det J = \sec\theta\sec^2\phi$</span>, the off-diagonal term <span class="math-inline">$-\sin\theta\sin\phi$</span> introduces diagonal shear, and because <span class="math-inline">$\frac{d^2\theta}{du^2} = \frac{u}{(1 - u^2)^{3/2}} &gt; 0$</span>, a symmetric <span class="math-inline">$u$</span>-domain mainlobe stretches into a <strong>steep inner edge and long outer tail</strong>, inducing outward bias in symmetric kernels. Under the <strong>[Ideal Cosine Element Projection Approximation]</strong>, effective aperture <span class="math-inline">$A_{\text{eff}} = A_0\cos\psi$</span> (<span class="math-inline">$\cos\psi = \sqrt{1 - u^2 - v^2}$</span>) also attenuates two-way echo power by <span class="math-inline">$20\log_{10}(\cos\psi)\text{ dB}$</span>.</p>
+</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>标准二维离散卷积在全图共享权重模板：<span class="math-inline">$(f * k)[i, j] = \sum_{m, n} f[i - m,\; j - n]\, k[m, n]$</span>。
 <strong>【严格数学定理】</strong> 权重共享等价于要求算子与欧氏平移群 <span class="math-inline">$(\mathbb{R}^2, +)$</span> 交换：无论目标移到何处，局部物理形态与格点跨度必须恒等，即空间度规张量处处平直 <span class="math-inline">$G = I_2$</span>（<span class="math-inline">$ds^2 = dx^2 + dy^2$</span>，面积微元 <span class="math-inline">$dA = dx\,dy$</span>）。一旦映射到弯曲非均匀坐标，卷积核便在拿同一把尺子量两段物理长度截然不同的格子：</p>
 <ol>
 <li>
@@ -324,8 +372,25 @@ $$</div>
       </section>
       
       <section id="sec-4" class="section-card sec-sandpit">
-        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
-        <div class="section-body"><p>用两套可双向闭合验算的数字，直接量出“度规畸变”到底歪了多少：</p>
+        <h2><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></h2>
+        <div class="section-body lang-en"><p>Two bidirectionally verified numerical examples measure the exact distortion:</p>
+<ol>
+<li><strong>Example 1 (<span class="math-inline">$10\times$</span> collapse in polar <span class="math-inline">$R\text{-}\theta$</span>)</strong>: Take <span class="math-inline">$\Delta R = 10\text{ m}$</span> and <span class="math-inline">$\Delta\theta = 0.01\text{ rad}$</span> observing a <span class="math-inline">$20\text{ m} \times 100\text{ m}$</span> vessel. At near range <span class="math-inline">$R_1 = 1000\text{ m}$</span>, <span class="math-inline">$\Delta s_\theta = 10\text{ m}$</span> (cell area <span class="math-inline">$100\text{ m}^2$</span>), so the ship spans <strong><code>2 × 10</code> pixels</strong>. At far range <span class="math-inline">$R_2 = 10000\text{ m}$</span>, <span class="math-inline">$\Delta s_\theta = 100\text{ m}$</span> (cell area <span class="math-inline">$1000\text{ m}^2$</span>), shrinking the same ship to <strong><code>2 × 1</code> column</strong> (check: <span class="math-inline">$1 \times 100\text{ m} = 100\text{ m}$</span>). A near-range <code>3 × 9</code> hull kernel swallows <code>8/9</code> pure sea clutter at far range.</li>
+<li><strong>Example 2 (Shear at <code>(60°, 30°)</code> and <code>+2.5°</code> outward drift at <code>60°</code> scan)</strong>:
+   - <strong>2D Jacobian inverse</strong>: Substituting <span class="math-inline">$(\theta, \phi) = (60^\circ, 30^\circ)$</span> gives:
+     <div class="math-block">$$
+J = \begin{bmatrix} \frac{\sqrt{3}}{4} &amp; -\frac{\sqrt{3}}{4} \\ 0 &amp; \frac{\sqrt{3}}{2} \end{bmatrix}, \quad \det J = \frac{3}{8} = 0.375 \implies J^{-1} = \begin{bmatrix} \frac{4}{\sqrt{3}} &amp; \frac{2}{\sqrt{3}} \\ 0 &amp; \frac{2}{\sqrt{3}} \end{bmatrix} \approx \begin{bmatrix} 2.31 &amp; 1.15 \\ 0 &amp; 1.15 \end{bmatrix}
+$$</div>
+     Bidirectional check: <span class="math-inline">$J \cdot J^{-1} = I_2$</span>. A symmetric circle in <span class="math-inline">$(u, v)$</span> expands in area by <span class="math-inline">$1/0.375 = \mathbf{2.67\times}$</span> on <span class="math-inline">$(\theta, \phi)$</span>, stretches <strong><code>2.31×</code></strong> in azimuth, and acquires <strong><code>+1.15×</code></strong> diagonal shear.
+   - <strong>1D horizontal plane (<span class="math-inline">$\phi = 0^\circ$</span>) outward drift</strong>: Take beam half-width <span class="math-inline">$\delta_u = 0.10$</span>. At boresight, edges fall symmetrically at <span class="math-inline">$\theta = \pm\arcsin(0.10) \approx \pm 5.74^\circ$</span> (width <span class="math-inline">$11.48^\circ$</span>). Steering to <span class="math-inline">$\theta_0 = 60^\circ$</span> (<span class="math-inline">$u_0 = 0.8660$</span>), symmetric edges <span class="math-inline">$u_\mp = [0.7660,\; 0.9660]$</span> map to <strong><span class="math-inline">$[50.0^\circ,\; 75.0^\circ]$</span></strong> (check: <span class="math-inline">$\sin 50^\circ \approx 0.7660$</span>, <span class="math-inline">$\sin 75^\circ \approx 0.9659$</span>). Total width expands to <strong><code>25.0°</code></strong> with <strong><code>10.0°</code></strong> inner half-width vs <strong><code>15.0°</code></strong> outer half-width. A symmetric kernel midpoint <span class="math-inline">$(50.0^\circ + 75.0^\circ)/2 = \mathbf{62.5^\circ}$</span> creates <strong><code>+2.5°</code> bias at zero noise</strong>, while two-way power drops <span class="math-inline">$20\log_{10}(\cos 60^\circ) = \mathbf{-6.02\text{ dB}}$</span> (half amplitude, quarter power).</li>
+</ol>
+<p><pre class="code-sandpit"><code class="language-text">[Example 1: R-theta 10x Collapse vs Banana-Arc Interpolation]     [Example 2: Symmetric u-v Circle -&gt; Skewed theta-phi +2.5 deg Drift]
+  Near R=1km  (ds_theta=10m) : [##########] (2x10 bins)            u-domain (du=+-0.10): 0.766 &lt;--- 0.866 ---&gt; 0.966 (symmetric)
+  Far  R=10km (ds_theta=100m): [#]          (2x1  column)            │ arcsin(u) stretch (sec(theta) + d^2theta/du^2 &gt; 0)
+  Front-end raw interp to (x,y) smears far point target:             ▼
+      ╭───╮ 1-bin point -&gt; 10+ bin curved arc + colored noise     theta-domain: 50.0 deg &lt;--10.0-- 60 deg(true) ---15.0--&gt; 75.0 deg
+                                                                   Symmetric midpoint = 62.5 deg (+2.5 deg drift, area x2.67, shear +1.15)</code></pre></p></div>
+        <div class="section-body lang-zh"><p>用两套可双向闭合验算的数字，直接量出“度规畸变”到底歪了多少：</p>
 <ol>
 <li><strong>沙盘一（极坐标 <span class="math-inline">$R\text{-}\theta$</span> 的 <code>10 倍</code> 坍缩）</strong>：取 <span class="math-inline">$\Delta R = 10\text{ m}$</span>、<span class="math-inline">$\Delta\theta = 0.01\text{ rad}$</span>，看一艘 <span class="math-inline">$20\text{ m} \times 100\text{ m}$</span> 舰船。近距 <span class="math-inline">$R_1 = 1000\text{ m}$</span> 时 <span class="math-inline">$\Delta s_\theta = 10\text{ m}$</span>（单元面积 <span class="math-inline">$100\text{ m}^2$</span>），船占 <strong><code>2 × 10</code> 像素</strong>；远距 <span class="math-inline">$R_2 = 10000\text{ m}$</span> 时 <span class="math-inline">$\Delta s_\theta = 100\text{ m}$</span>（单元面积 <span class="math-inline">$1000\text{ m}^2$</span>），同艘船骤缩为 <strong><code>2 × 1</code> 单列</strong>（反向核验：<span class="math-inline">$1 \times 100\text{ m} = 100\text{ m}$</span>）。近距 <code>3 × 9</code> 船体核到远距 <code>8/9</code> 权重吞入纯海杂波。</li>
 <li><strong>沙盘二（相控阵 <code>(60°, 30°)</code> 剪切与 <code>60°</code> 扫描 <code>+2.5°</code> 外漂）</strong>：
@@ -345,8 +410,16 @@ $$</div>
       </section>
       
       <section id="sec-5" class="section-card sec-radar">
-        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
-        <div class="section-body"><p>为什么通用视觉里 <code>Conv2d</code> 的平移等变性几乎无感失效，照搬进雷达却在坐标几何上处处碰壁？</p>
+        <h2><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></h2>
+        <div class="section-body lang-en"><p>Why does translation equivariance of <code>Conv2d</code> rarely visibly break in general computer vision, yet repeatedly fail in radar geometry?</p>
+<ol>
+<li><strong>Flat-Plane Approximation of Narrow-FOV Pinhole Cameras</strong>
+   For a standard camera with half-FOV <span class="math-inline">$\alpha \le 20^\circ$</span>, perspective projection <span class="math-inline">$x_p = f\tan\alpha$</span> has differential stretch <span class="math-inline">$\sec^2 20^\circ \approx 1.13$</span> (only <code>13%</code> tangential distortion). Rigid motion at similar depth closely approximates planar translation, and scale variation over hundreds of pixels is easily absorbed by multi-scale pyramids.</li>
+<li><strong>Two-Stage Coordinate Rule for Radar</strong>
+   - <strong>Perform phased-array spatial convolution in <span class="math-inline">$(u, v)$</span> sine space</strong>: Electronic scanning over <span class="math-inline">$\pm 60^\circ$</span> subjects <span class="math-inline">$(\theta, \phi)$</span> grids to <code>2–2.67×</code> area inflation, shear, and multi-degree drift. Building beam grids, convolutions, and regression heads on uniform <span class="math-inline">$(u, v)$</span> restores exact shift invariance <span class="math-inline">$H(u - u_0, v - v_0)$</span>; convert back to angles via <span class="math-inline">$\arcsin$</span> only at the output.
+   - <strong>Avoid both front-end Cartesian interpolation and back-end metric blindness in polar <span class="math-inline">$R\text{-}\theta$</span></strong>: Radar ranges span <code>1–100 km</code> (<strong>100×</strong> cross-range metric variation). <strong>Single-frame point-target responses and independent thermal noise stay constant-width and i.i.d. natively on <span class="math-inline">$(R, u)$</span> sensor grids.</strong> Interpolating raw echoes onto Cartesian <code>(x, y)</code> smears distant points into curved arcs and converts white noise into spatially correlated colored noise, breaking CFAR assumptions. Conversely, <strong>multi-frame straight trajectories and extended vessel hulls</strong> obey <code>(x, y)</code> rigid symmetry, so extract point features in <span class="math-inline">$(R, u)$</span> first before projecting to <code>(x, y)</code> BEV (or explicitly encode <span class="math-inline">$R\,\Delta\theta$</span>).</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>为什么通用视觉里 <code>Conv2d</code> 的平移等变性几乎无感失效，照搬进雷达却在坐标几何上处处碰壁？</p>
 <ol>
 <li><strong>窄视场针孔相机的平直近似</strong>：常规相机视场半角 <span class="math-inline">$\alpha \le 20^\circ$</span>，透视投影 <span class="math-inline">$x_p = f\tan\alpha$</span> 的微分展宽 <span class="math-inline">$\sec^2 20^\circ \approx 1.13$</span> 倍，切向误差仅 <code>13%</code>；同深度刚体移动近似满足平面平移等变，几百像素级目标的尺度变化也可由多尺度金字塔吸收。</li>
 <li><strong>雷达的双坐标分层铁律</strong>：
@@ -356,14 +429,22 @@ $$</div>
       </section>
       
       <section id="sec-6" class="section-card sec-question">
-        <h2>【老司机排障清单 & 30 秒思考题】</h2>
-        <div class="section-body"><p><strong>工程排查动作</strong>：
+        <h2><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></h2>
+        <div class="section-body lang-en"><p><strong>Engineering Troubleshooting Checklist</strong>:
+1. <strong>Bucket <span class="math-inline">$P_d$</span> and angle residual mean by off-boresight <span class="math-inline">$|\theta|$</span></strong>: Sharp <span class="math-inline">$P_d$</span> drop and outward angle drift beyond <span class="math-inline">$|\theta| &gt; 45^\circ$</span> -&gt; <span class="math-inline">$(\theta, \phi)$</span> metric distortion -&gt; move beamforming and convolution to uniform <span class="math-inline">$(u, v)$</span> grid (mask <span class="math-inline">$u^2+v^2 \le 1$</span>, apply <code>arcsin</code> at readout).
+2. <strong>Audit where coordinate conversion sits</strong>: Curved far-range false-alarm arcs on Cartesian maps, or broken straight tracks / range-dependent dropouts on polar maps -&gt; stage-manifold mismatch -&gt; extract features in <span class="math-inline">$(R, u)$</span> first, project to <code>(x, y)</code> BEV mid/back-end or inject explicit <span class="math-inline">$R\,\Delta\theta$</span> encoding.
+3. <strong>Audit spatial reduction measures</strong>: Global energy or probability normalization drifts with angle/range -&gt; missing Jacobian weights <span class="math-inline">$R\,dR\,d\theta$</span> or <span class="math-inline">$\frac{du\,dv}{\sqrt{1 - u^2 - v^2}}$</span>.</p>
+<p><strong>Review Exercise</strong>:</p>
+<blockquote>
+<p>After moving to shift-invariant sine space <span class="math-inline">$u = \sin\theta$</span>, a 1D unwindowed uniform linear array (aperture <span class="math-inline">$D$</span>) is sampled at <span class="math-inline">$\Delta u_{\text{grid}} = \frac{\lambda}{4D}$</span>, yielding point-target envelope <span class="math-inline">$|H(\Delta u)| = \left|\frac{\sin(\pi D \Delta u / \lambda)}{\pi D \Delta u / \lambda}\right|$</span>. A <span class="math-inline">$3\times 3$</span> convolutional detection head is trained on <code>12–15 dB</code> targets with only center <span class="math-inline">$u_0$</span> labeled <code>1</code> and bins outside the first null (<span class="math-inline">$|\Delta u| \ge \frac{\lambda}{D}$</span>) hard-labeled <code>0</code>. When a <strong><code>40 dB</code> strong ship</strong> enters, why are two high-confidence false targets reported <strong><code>6</code> pixels</strong> left and right of center (<span class="math-inline">$\Delta u = \pm \frac{3\lambda}{2D}$</span>), and roughly how many <code>dB</code> above the noise floor are they? (Answer in the next lecture.)</p>
+</blockquote></div>
+        <div class="section-body lang-zh"><p><strong>工程排查动作</strong>：
 1. <strong>按倾角 <span class="math-inline">$|\theta|$</span> 分桶查 <span class="math-inline">$P_d$</span> 与测角残差均值</strong>：<span class="math-inline">$|\theta| &gt; 45^\circ$</span> 后 <span class="math-inline">$P_d$</span> 陡降且测角外漂 → 命中 <span class="math-inline">$(\theta, \phi)$</span> 度规畸变 → 波束形成与卷积迁至均匀 <span class="math-inline">$(u, v)$</span> 网格（加 <span class="math-inline">$u^2+v^2 \le 1$</span> 掩码，末端 <code>arcsin</code> 读出）。
 2. <strong>查坐标变换插入节点</strong>：笛卡尔图远距弧形虚警扎堆，或极坐标图直线航迹/远近舰船掉点 → 命中流形阶段错配 → 前端 <span class="math-inline">$(R, u)$</span> 抽特征，中后端投影至 <code>(x, y)</code> BEV 或显式注入 <span class="math-inline">$R\,\Delta\theta$</span>。
 3. <strong>查空间求和积分测度</strong>：全局能量或概率归一随角度/距离失真 → 漏乘雅可比权重 <span class="math-inline">$R\,dR\,d\theta$</span> 或 <span class="math-inline">$\frac{du\,dv}{\sqrt{1 - u^2 - v^2}}$</span>。</p>
-<p><strong>本期 30 秒思考题</strong>：</p>
+<p><strong>课后思考题</strong>：</p>
 <blockquote>
-<p>迁到平移不变正弦空间 <span class="math-inline">$u = \sin\theta$</span> 后，一维无加窗均匀线阵（孔径 <span class="math-inline">$D$</span>）按 <span class="math-inline">$\Delta u_{\text{grid}} = \frac{\lambda}{4D}$</span> 采样，点目标幅度包络为 <span class="math-inline">$|H(\Delta u)| = \left|\frac{\sin(\pi D \Delta u / \lambda)}{\pi D \Delta u / \lambda}\right|$</span>。你用 <span class="math-inline">$3\times 3$</span> 卷积在 <code>12 ~ 15 dB</code> 目标上训练检测头，仅中心 <span class="math-inline">$u_0$</span> 标 <code>1</code>、第一零点外（<span class="math-inline">$|\Delta u| \ge \frac{\lambda}{D}$</span>）硬标 <code>0</code>。实测闯入一艘<strong><code>40 dB</code> 强舰船</strong>时，为何模型会在距中心左右各 <strong><code>6</code> 像素</strong>（<span class="math-inline">$\Delta u = \pm \frac{3\lambda}{2D}$</span>）处报出两个高置信度“伴随假目标”，且比底噪高约多少 <code>dB</code>？（答案下期揭晓！）</p>
+<p>迁到平移不变正弦空间 <span class="math-inline">$u = \sin\theta$</span> 后，一维无加窗均匀线阵（孔径 <span class="math-inline">$D$</span>）按 <span class="math-inline">$\Delta u_{\text{grid}} = \frac{\lambda}{4D}$</span> 采样，点目标幅度包络为 <span class="math-inline">$|H(\Delta u)| = \left|\frac{\sin(\pi D \Delta u / \lambda)}{\pi D \Delta u / \lambda}\right|$</span>。若用 <span class="math-inline">$3\times 3$</span> 卷积在 <code>12 ~ 15 dB</code> 目标上训练检测头，仅中心 <span class="math-inline">$u_0$</span> 标 <code>1</code>、第一零点外（<span class="math-inline">$|\Delta u| \ge \frac{\lambda}{D}$</span>）硬标 <code>0</code>。实测闯入一艘<strong><code>40 dB</code> 强舰船</strong>时，为何模型会在距中心左右各 <strong><code>6</code> 像素</strong>（<span class="math-inline">$\Delta u = \pm \frac{3\lambda}{2D}$</span>）处报出两个高置信度“伴随假目标”，且比底噪高约多少 <code>dB</code>？（答案下讲解析。）</p>
 </blockquote></div>
       </section>
       
@@ -372,10 +453,10 @@ $$</div>
 
       <div class="pager">
         <div>
-          <a href="../L11/pc.html">← 上一讲 (L11)</a>
+          <a href="../L11/pc.html"><span class="lang-en">← Previous (L11)</span><span class="lang-zh">← 上一讲 (L11)</span></a>
         </div>
         <div>
-          <a href="../L13/pc.html">下一讲 (L13) →</a>
+          <a href="../L13/pc.html"><span class="lang-en">Next (L13) →</span><span class="lang-zh">下一讲 (L13) →</span></a>
         </div>
       </div>
     </div>
@@ -405,8 +486,9 @@ $$</div>
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -415,17 +497,20 @@ $$</div>
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -442,22 +527,25 @@ $$</div>
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

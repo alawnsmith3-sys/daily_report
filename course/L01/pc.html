@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>L01｜大数吃小数——为什么浮点加法的结合律失效比乘法危险百倍？ - 深度学习第一性原理与底层机理微课</title>
+  <title>L01 | Swallowing Small Numbers: Why Breaking Associativity in Floating-Point Addition Is Far More Dangerous Than Multiplication - Deep Learning First-Principles & Mechanics Lab</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" id="themeColorMeta" content="#1e1b4b" />
   <script>
@@ -17,6 +17,11 @@
          (new Date().getHours() >= 21 || new Date().getHours() < 7)) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
     })();
@@ -231,55 +236,68 @@
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div>
-        <div class="kicker">深度学习第一性原理与底层机理微课 · 模块一：硅片上的有限算术——浮点表示、舍入误差与混合精度暗礁</div>
-        <h1>第 1 讲：大数吃小数——为什么浮点加法的结合律失效比乘法危险百倍？</h1>
+        <div class="kicker">
+          <span class="lang-en">Deep Learning First-Principles & Mechanics Lab · Module 1: Finite Arithmetic on Silicon (Floating-Point Representation, Rounding Error, and Mixed-Precision Pitfalls)</span>
+          <span class="lang-zh">深度学习第一性原理与底层机理微课 · 模块一：硅片上的有限算术（浮点表示、舍入误差与混合精度暗礁）</span>
+        </div>
+        <h1 class="lang-en">Lecture 1: Swallowing Small Numbers — Why Breaking Associativity in Floating-Point Addition Is Far More Dangerous Than Multiplication</h1>
+        <h1 class="lang-zh">第 1 讲：大数吃小数，为什么浮点加法的结合律失效比乘法危险百倍？</h1>
         <div style="font-size:13.5px;color:#e0e7ff;">
-          第 1 / 45 讲 · 发布日期 2026-12-06 · 约 12 分钟（3372 字）
+          <span class="lang-en">Lecture 1 / 45 · Published 2026-12-06 · ~12 min</span>
+          <span class="lang-zh">第 1 / 45 讲 · 发布日期 2026-12-06 · 约 12 分钟（3826 字）</span>
         </div>
       </div>
       <div class="nav-pills">
-        <a class="pill" href="mobile.html">📱 手机竖屏版</a>
-        <a class="pill" href="../index.html">🏫 课程总首页</a>
-        <a class="pill" href="../syllabus.html">🗺️ 45讲大纲</a>
-        <a class="pill" href="../supplements.html">🔍 答疑子刊</a>
-        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="切换夜间模式">🌙 夜间模式</button>
+        <a class="pill" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+        <a class="pill" href="../index.html"><span class="lang-en">Course Hub</span><span class="lang-zh">课程总首页</span></a>
+        <a class="pill" href="../syllabus.html"><span class="lang-en">Syllabus</span><span class="lang-zh">45讲大纲</span></a>
+        <a class="pill" href="../supplements.html"><span class="lang-en">Supplements</span><span class="lang-zh">补充子刊</span></a>
+        <button class="pill" type="button" id="langBtn" onclick="toggleLang()" style="font-family:inherit;">中文</button>
+        <button class="pill accent theme-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme" style="font-family:inherit;">Dark</button>
       </div>
     </div>
   </header>
 
   <main class="layout">
     <aside class="sidebar">
-      <h3>本讲六大板块</h3>
+      <h3><span class="lang-en">Lecture Sections</span><span class="lang-zh">本讲六大板块</span></h3>
       
-      <a class="toc-item" href="#sec-1">【上期回扣 · 30 秒揭秘】</a>
+      <a class="toc-item" href="#sec-1"><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></a>
       
-      <a class="toc-item" href="#sec-2">【案发现场 · 诡异现象】</a>
+      <a class="toc-item" href="#sec-2"><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></a>
       
-      <a class="toc-item" href="#sec-3">【白板拆解 · 第一性原理】</a>
+      <a class="toc-item" href="#sec-3"><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></a>
       
-      <a class="toc-item" href="#sec-4">【纸笔验算 · 极简微缩沙盘】</a>
+      <a class="toc-item" href="#sec-4"><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></a>
       
-      <a class="toc-item" href="#sec-5">【跨界分水岭 · 图像公理 vs 雷达现实】</a>
+      <a class="toc-item" href="#sec-5"><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></a>
       
-      <a class="toc-item" href="#sec-6">【老司机排障清单 & 30 秒思考题】</a>
+      <a class="toc-item" href="#sec-6"><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></a>
       
 
       <div class="meta-card">
-        <div><strong>一句话带走</strong></div>
-        <p style="margin:6px 0 10px;">浮点乘法相对误差恒有界，而加法需小指数右移对阶，量级差超 2^p 倍时弱信号增量直接清零。</p>
-        <div><strong>前置依赖讲次</strong></div>
-        <p style="margin:4px 0 0;">无（开篇起点）</p>
+        <div><strong><span class="lang-en">Key Takeaway</span><span class="lang-zh">核心结论</span></strong></div>
+        <p class="lang-en" style="margin:6px 0 10px;">Floating-point multiplication always keeps relative error bounded, while addition aligns exponents by right-shifting the smaller operand and drops weak increments to zero once the ratio exceeds 2^p.</p>
+        <p class="lang-zh" style="margin:6px 0 10px;">浮点乘法相对误差恒有界，而加法需小指数右移对阶，量级差超 2^p 倍时弱信号增量直接清零。</p>
+        <div><strong><span class="lang-en">Prerequisites</span><span class="lang-zh">前置依赖讲次</span></strong></div>
+        <p style="margin:4px 0 0;">
+          
+          <span class="lang-en">None (starting lecture)</span><span class="lang-zh">无（开篇起点）</span>
+          
+        </p>
         
-        <div style="margin-top:12px;"><strong>🔍 本讲答疑子刊</strong></div>
+        <div style="margin-top:12px;"><strong><span class="lang-en">Related Supplements</span><span class="lang-zh">本讲补充子刊</span></strong></div>
         
         <div style="margin-top:4px;">
-          <a href="../supplements/S01/pc.html">S01｜从梯度传播到 AMP 双账本——为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</a>
+          <a href="../supplements/S01/pc.html"><span class="lang-en">S01 | From Backpropagation to AMP Master Weights: Why BF16 Never Underflows Yet Freezes Weights and Swallows Weak Targets</span><span class="lang-zh">S01｜从梯度传播到 AMP 双账本：为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</span></a>
         </div>
         
         
@@ -289,85 +307,130 @@
     <div>
       
       <section id="sec-1" class="section-card ">
-        <h2>【上期回扣 · 30 秒揭秘】</h2>
-        <div class="section-body"><p>开刊首期，本栏轮空。从明天第 2 讲起，这里将用 3 句话准时揭晓本期文末留下的 30 秒硬核心算题。</p></div>
+        <h2><span class="lang-en">Prior Question Review</span><span class="lang-zh">【前序回顾 · 上讲问题解析】</span></h2>
+        <div class="section-body lang-en"><p>This is the opening lecture of the course, so there is no prior question to review. Starting with Lecture 2, this section briefly solves the previous lecture's closing question.</p></div>
+        <div class="section-body lang-zh"><p>本讲为课程开篇，暂无前序题目。从第 2 讲起，本栏将简要解析上一讲文末留下的课后思考题。</p></div>
       </section>
       
       <section id="sec-2" class="section-card ">
-        <h2>【案发现场 · 诡异现象】</h2>
-        <div class="section-body"><p>你在调试一个雷达距离-多普勒（RD）图弱目标检测网络：单卡显存不够，于是把原本 <code>BatchSize = 32</code> 的一步更新，改成 <code>BatchSize = 1</code> 连续做 32 次 <code>loss.backward()</code> 梯度累加；或者仅仅把全局特征求和的维度顺序换了一下。按实数数学，加法满足交换律与结合律，两者的数学表达式一字不差。但跑起来却发现：几百步后两条 Loss 曲线彻底分道扬镳，小目标通道的梯度甚至悄无声息地变成了纯 <code>0</code>。很多人的第一反应是去调学习率或怀疑梯度消失，却没意识到：<strong>真凶根本不在微积分链式法则里，而在硅片加法器的移位寄存器里。</strong></p></div>
+        <h2><span class="lang-en">Motivating Numerical Phenomenon</span><span class="lang-zh">【问题引入 · 反常数值现象】</span></h2>
+        <div class="section-body lang-en"><p>Consider debugging a radar Range-Doppler (RD) weak-target detection network under tight single-GPU memory: a single <code>BatchSize = 32</code> update is split into 32 sequential <code>BatchSize = 1</code> gradient accumulation steps via <code>loss.backward()</code>, or the reduction order of a global feature sum is simply swapped. Under real arithmetic, addition is commutative and associative, so both expressions are mathematically identical. Yet after a few hundred iterations, the two loss curves diverge sharply, and gradients on the small-target channel silently collapse to exact <code>0</code>. The usual instinct is to retune the learning rate or suspect vanishing gradients, when the actual culprit sits inside the silicon adder's shift register rather than the calculus chain rule.</p></div>
+        <div class="section-body lang-zh"><p>在调试一个雷达距离-多普勒（RD）图弱目标检测网络时，单卡显存受限，于是把原本 <code>BatchSize = 32</code> 的单步更新改成 <code>BatchSize = 1</code> 连续做 32 次 <code>loss.backward()</code> 梯度累加，或者仅仅交换了全局特征求和的维度顺序。按实数代数规则，加法满足交换律与结合律，两种写法的数学表达式完全一致。实际运行几百步后，两条 Loss 曲线却明显分叉，小目标通道的梯度甚至悄无声息地变成纯 <code>0</code>。常见第一反应是调整学习率或排查梯度消失，但真正的病根藏在硅片加法器的移位寄存器里，而非微积分链式法则中。</p></div>
       </section>
       
       <section id="sec-3" class="section-card ">
-        <h2>【白板拆解 · 第一性原理】</h2>
-        <div class="section-body"><p>实数轴是连续稠密的，但计算机里的浮点数是在实数轴上打出的<strong>非均匀对数格点</strong>。根据 <strong>【硬件规范】IEEE 754 标准</strong>，单精度浮点数 <code>FP32</code> 由 <code>1</code> 位符号位 <span class="math-inline">$s$</span>、<code>8</code> 位偏置指数位 <span class="math-inline">$E$</span>（真实指数 <span class="math-inline">$e = E - 127$</span>）和 <code>23</code> 位显式尾数位 <span class="math-inline">$M$</span> 组成，规格化数自带一个隐含前导 <code>1</code>，实际有效尾数精度为 <strong><span class="math-inline">$p = 24\text{ bits}$</span></strong>：</p>
+        <h2><span class="lang-en">First-Principles Derivation</span><span class="lang-zh">【机理推导 · 第一性原理】</span></h2>
+        <div class="section-body lang-en"><p>The real number line is continuous and dense, whereas computer floating-point numbers lie on a <strong>non-uniform logarithmic grid</strong>. Under the <strong>[Hardware Spec] IEEE 754 standard</strong>, a single-precision float (<code>FP32</code>) consists of <code>1</code> sign bit <span class="math-inline">$s$</span>, <code>8</code> biased exponent bits <span class="math-inline">$E$</span> (true exponent <span class="math-inline">$e = E - 127$</span>), and <code>23</code> explicit mantissa bits <span class="math-inline">$M$</span>. Normalized numbers carry an implicit leading <code>1</code>, giving an effective significand precision of <strong><span class="math-inline">$p = 24\text{ bits}$</span></strong>:</p>
 <p><div class="math-block">$$
 x = (-1)^s \times (1.M)_2 \times 2^{e}
 $$</div></p>
-<p>这组结构决定了相邻两个可表示浮点数的间距（<code>1 ULP</code>，最低有效位步长）不是常数，而是随数值本身水涨船高：<span class="math-inline">$\text{ULP}(2^e) = 2^{e - 23}$</span>。数值越大，格点越稀疏！由此引出浮点算术最反直觉的分水岭——<strong>乘法天生安全，加法暗藏杀机</strong>：</p>
+<p>This layout means the spacing between adjacent representable floats (<code>1 ULP</code>, unit in the last place) scales proportionally with magnitude: <span class="math-inline">$\text{ULP}(2^e) = 2^{e - 23}$</span>. Larger values live on a coarser grid. This produces the most counterintuitive divide in floating-point arithmetic: <strong>multiplication is intrinsically safe, while addition harbors hidden failure modes</strong>.</p>
+<ol>
+<li><strong>Why is multiplication insensitive to large scale gaps?</strong>
+   When computing <span class="math-inline">$x_1 \times x_2$</span>, the hardware <strong>adds the exponents directly</strong> (<span class="math-inline">$e_1 + e_2$</span>), multiplies the two <code>24-bit</code> significands into a <code>48-bit</code> intermediate product, and rounds back to <code>24 bits</code>. As long as the resulting exponent stays in range (neither overflowing to <code>Inf</code> nor underflowing to <code>0</code>), the two operands can differ by <span class="math-inline">$10^8$</span> or <span class="math-inline">$10^{12}$</span> with <strong>no decimal-point alignment required</strong>. Single-multiplication relative error stays strictly bounded by the unit roundoff <span class="math-inline">$u = 2^{-24} \approx 5.96 \times 10^{-8}$</span>.</li>
+<li><strong>Why does addition drop small values under large scale gaps?</strong>
+   Hardware cannot add the mantissas of <span class="math-inline">$1.0_2 \times 2^{24}$</span> and <span class="math-inline">$1.0_2 \times 2^0$</span> directly, just as raw numerals in kilometers and millimeters cannot be summed before unit conversion. Every adder executes three mandatory steps: <strong>compute exponent gap <span class="math-inline">$\Delta e = e_{\text{large}} - e_{\text{small}}$</span> -&gt; right-shift the smaller significand by <span class="math-inline">$\Delta e$</span> bits (alignment) -&gt; add aligned significands and round</strong>.
+   The critical trap sits in step two: <strong>[Strict Mathematical Consequence]</strong> once the magnitude ratio exceeds <span class="math-inline">$2^p$</span> (<span class="math-inline">$2^{24} = 16,777,216$</span> in <code>FP32</code>, and only <span class="math-inline">$2^{11} = 2048$</span> in <code>FP16</code>), every significant bit of the smaller operand shifts completely past the <code>24-bit</code> significand window and rounding guard bits, so hardware addition returns the larger operand unchanged: <span class="math-inline">$A \oplus b = A$</span>. This is <strong>absorption truncation</strong> (large number swallowing small number), and it is the physical cause of broken associativity <span class="math-inline">$(A \oplus b) \oplus b \neq A \oplus (b \oplus b)$</span>.</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>实数轴是连续稠密的，计算机中的浮点数则是在实数轴上打出的<strong>非均匀对数格点</strong>。根据 <strong>【硬件规范】IEEE 754 标准</strong>，单精度浮点数 <code>FP32</code> 由 <code>1</code> 位符号位 <span class="math-inline">$s$</span>、<code>8</code> 位偏置指数位 <span class="math-inline">$E$</span>（真实指数 <span class="math-inline">$e = E - 127$</span>）和 <code>23</code> 位显式尾数位 <span class="math-inline">$M$</span> 组成，规格化数自带一个隐含前导 <code>1</code>，实际有效尾数精度为 <strong><span class="math-inline">$p = 24\text{ bits}$</span></strong>：</p>
+<p><div class="math-block">$$
+x = (-1)^s \times (1.M)_2 \times 2^{e}
+$$</div></p>
+<p>这一结构决定了相邻两个可表示浮点数的间距（<code>1 ULP</code>，最低有效位步长）随数值本身同步放大：<span class="math-inline">$\text{ULP}(2^e) = 2^{e - 23}$</span>。数值越大，格点越稀疏。由此引出浮点算术最反直觉的分野：<strong>乘法天生安全，加法暗藏风险</strong>。</p>
 <ol>
 <li><strong>为什么乘法不怕量级悬殊？</strong>
-   计算 <span class="math-inline">$x_1 \times x_2$</span> 时，硬件将<strong>指数直接相加</strong>（<span class="math-inline">$e_1 + e_2$</span>），将两个 <code>24 bits</code> 有效尾数直接相乘得到 <code>48 bits</code> 中间积，再舍入回 <code>24 bits</code>。只要结果指数不越界（不上溢为 <code>Inf</code>、不下溢为 <code>0</code>），无论两个数相差一亿倍还是一万亿倍，<strong>完全不需要对齐小数点</strong>！单次乘法的相对误差严格锁死在机器半精度上限 <span class="math-inline">$u = 2^{-24} \approx 5.96 \times 10^{-8}$</span> 以内。</li>
+   计算 <span class="math-inline">$x_1 \times x_2$</span> 时，硬件将<strong>指数直接相加</strong>（<span class="math-inline">$e_1 + e_2$</span>），将两个 <code>24 bits</code> 有效尾数相乘得到 <code>48 bits</code> 中间积，再舍入回 <code>24 bits</code>。只要结果指数不越界（不上溢为 <code>Inf</code>、不下溢为 <code>0</code>），即使两个数相差一亿倍甚至一万亿倍，也<strong>完全不需要对齐小数点</strong>。单次乘法的相对误差严格限制在机器半精度上限 <span class="math-inline">$u = 2^{-24} \approx 5.96 \times 10^{-8}$</span> 以内。</li>
 <li><strong>为什么加法一遇量级差就“吃数”？</strong>
-   硬件无法直接把 <span class="math-inline">$1.0_2 \times 2^{24}$</span> 和 <span class="math-inline">$1.0_2 \times 2^0$</span> 的尾数相加——就像不能把“千米”和“毫米”的字面数字直接相加一样。加法器必须执行三步铁律：<strong>求阶差 <span class="math-inline">$\Delta e = e_{\text{大}} - e_{\text{小}}$</span> → 将小数的有效尾数向右移位 <span class="math-inline">$\Delta e$</span> 格（对阶） → 同阶尾数相加并舍入</strong>。
-   致命暗礁就在第二步：<strong>【严格数学推论】</strong> 一旦大小两数的量级比超过 <span class="math-inline">$2^p$</span>（在 <code>FP32</code> 中为 <span class="math-inline">$2^{24} = 16,777,216$</span> 倍，在 <code>FP16</code> 中仅为 <span class="math-inline">$2^{11} = 2048$</span> 倍！），小数的全部有效比特在右移对阶过程中被整体推出 <code>24 bits</code> 尾数窗与舍入保护位之外，硬件相加结果严格退回大数本身：<span class="math-inline">$A \oplus b = A$</span>。这就是<strong>对阶截断（Absorption / 大数吃小数）</strong>，也是浮点加法结合律 <span class="math-inline">$(A \oplus b) \oplus b \neq A \oplus (b \oplus b)$</span> 彻底破产的物理根源。</li>
+   硬件无法直接把 <span class="math-inline">$1.0_2 \times 2^{24}$</span> 和 <span class="math-inline">$1.0_2 \times 2^0$</span> 的尾数相加，正如“千米”和“毫米”的字面数字不能直接相加。加法器必须执行三步铁律：<strong>求阶差 <span class="math-inline">$\Delta e = e_{\text{大}} - e_{\text{小}}$</span> → 将小数的有效尾数向右移位 <span class="math-inline">$\Delta e$</span> 格（对阶） → 同阶尾数相加并舍入</strong>。
+   关键风险出现在第二步：<strong>【严格数学推论】</strong> 一旦大小两数的量级比超过 <span class="math-inline">$2^p$</span>（在 <code>FP32</code> 中为 <span class="math-inline">$2^{24} = 16,777,216$</span> 倍，在 <code>FP16</code> 中仅为 <span class="math-inline">$2^{11} = 2048$</span> 倍），小数的全部有效比特在右移对阶过程中被整体推出 <code>24 bits</code> 尾数窗与舍入保护位之外，硬件相加结果严格退回大数本身：<span class="math-inline">$A \oplus b = A$</span>。这就是<strong>对阶截断（Absorption，俗称大数吃小数）</strong>，也是浮点加法结合律 <span class="math-inline">$(A \oplus b) \oplus b \neq A \oplus (b \oplus b)$</span> 失效的物理根源。</li>
 </ol></div>
       </section>
       
       <section id="sec-4" class="section-card sec-sandpit">
-        <h2>【纸笔验算 · 极简微缩沙盘】</h2>
-        <div class="section-body"><p>拿出一张草稿纸，我们用 <code>FP32</code> 算两个极简数：设大数 <span class="math-inline">$A = 16,777,216.0 = 2^{24}$</span>，再取 8 个完全相同的小数 <span class="math-inline">$b_i = 0.5 = 2^{-1}$</span>。真值总和显然是 <span class="math-inline">$16,777,216 + 8 \times 0.5 = 16,777,220$</span>。</p>
+        <h2><span class="lang-en">Minimal Worked Example</span><span class="lang-zh">【定量推演 · 极简数值算例】</span></h2>
+        <div class="section-body lang-en"><p>Verify this by hand using two simple <code>FP32</code> values: let the large number be <span class="math-inline">$A = 16,777,216.0 = 2^{24}$</span>, and take 8 identical small numbers <span class="math-inline">$b_i = 0.5 = 2^{-1}$</span>. The exact mathematical sum is clearly <span class="math-inline">$16,777,216 + 8 \times 0.5 = 16,777,220$</span>.</p>
+<p>First compute the floating-point step size at <span class="math-inline">$A = 2^{24}$</span>: <span class="math-inline">$\text{ULP}(2^{24}) = 2^{24 - 23} = 2.0$</span>. Near <code>16,777,216</code>, hardware can only represent even integers <code>...16.0</code>, <code>...18.0</code>, <code>...20.0</code>, so the half-ULP rounding threshold is <code>1.0</code>. Now compare two parenthesizations:</p>
+<p><pre class="code-sandpit"><code class="language-text">[Order 1: Accumulate one by one onto the large value] ((((A + 0.5) + 0.5) + ...) + 0.5)
+  A = 1.00000000000000000000000 x 2^24   [24-bit significand window]
++ b = 0.00000000000000000000000 | 01 x 2^24  &lt;-- exponent gap de = 24-(-1) = 25
+                                ^ truncation edge; &#x27;1&#x27; shifted 25 bits right, below half-ULP
+----------------------------------------------------------------------
+Rounded result = 16,777,216.0 (increment 0.5 is 100% absorbed; even 10^8 loops stay unchanged)
+
+[Order 2: Group small numbers first, then merge into A] A + ((0.5 + 0.5) + ... + 0.5)
+Step 1: Sum eight 0.5 values -&gt; 4.0 = 1.000...0 x 2^2 (exponent gap 0, zero loss)
+Step 2: 2^24 + 2^2 -&gt; gap de = 22 &lt;= 23; &#x27;1&#x27; shifts 22 bits right and stays inside the window
+Final result = 16,777,220.0 (exact, error = 0)
+
+[Contrast with multiplication] A x 0.5 = (1.0 x 1.0) x 2^(24 + (-1)) = 2^23 = 8,388,608.0 (no shift, zero loss)</code></pre></p>
+<p>The exact same 9 floats yield zero error under one parenthesization and lose <code>100%</code> of the signal increment under the other.</p></div>
+        <div class="section-body lang-zh"><p>取 <code>FP32</code> 下的两组极简数做手算验证：设大数 <span class="math-inline">$A = 16,777,216.0 = 2^{24}$</span>，再取 8 个完全相同的小数 <span class="math-inline">$b_i = 0.5 = 2^{-1}$</span>。精确总和显然是 <span class="math-inline">$16,777,216 + 8 \times 0.5 = 16,777,220$</span>。</p>
 <p>先心算 <span class="math-inline">$A = 2^{24}$</span> 处的浮点刻度台阶：<span class="math-inline">$\text{ULP}(2^{24}) = 2^{24 - 23} = 2.0$</span>。这意味着在 <code>16,777,216</code> 附近，硬件只能表示偶数 <code>...16.0</code>、<code>...18.0</code>、<code>...20.0</code>，半个台阶的舍入门槛是 <code>1.0</code>。现在对比两种求和结合顺序：</p>
 <p><pre class="code-sandpit"><code class="language-text">【顺序一：逐个往大数上累加】 ((((A + 0.5) + 0.5) + ...) + 0.5)
   A = 1.00000000000000000000000 × 2^24   [24 bits 有效窗]
-+ b = 0.00000000000000000000000 | 01 × 2^24  &lt;-- 阶差 Δe = 24-(-1) = 25！
-                                ^ 悬崖边界      有效位 &#x27;1&#x27; 右移 25 格跌出窗外且不足半台阶
++ b = 0.00000000000000000000000 | 01 × 2^24  &lt;-- 阶差 Δe = 24-(-1) = 25
+                                ^ 截断边界      有效位 &#x27;1&#x27; 右移 25 格跌出窗外且不足半台阶
 ----------------------------------------------------------------------
-单步舍入结果 = 16,777,216.0 （增量 0.5 被 100% 吞噬！循环加 8 次、甚至加 1 亿次结果仍不变）
+单步舍入结果 = 16,777,216.0 （增量 0.5 被 100% 吞噬；循环加 8 次甚至 1 亿次结果仍不变）
 
 【顺序二：先同阶聚拢小数，最后合入大数】 A + ((0.5 + 0.5) + ... + 0.5)
 第 1 步：8 个 0.5 同阶相加 -&gt; 4.0 = 1.000...0 × 2^2 （阶差为 0，零精度损失）
-第 2 步：2^24 + 2^2 -&gt; 阶差 Δe = 22 &lt;= 23，小数 &#x27;1&#x27; 右移 22 格稳稳落在尾数倒数第 2 位！
-最终结果 = 16,777,220.0 （误差严格为 0！）
+第 2 步：2^24 + 2^2 -&gt; 阶差 Δe = 22 &lt;= 23，小数 &#x27;1&#x27; 右移 22 格稳稳落在尾数倒数第 2 位
+最终结果 = 16,777,220.0 （误差严格为 0）
 
-【对比乘法】 A × 0.5 = (1.0 × 1.0) × 2^(24 + (-1)) = 2^23 = 8,388,608.0 （无需移位，零损失！）</code></pre></p>
-<p>完全相同的 9 个浮点数，仅仅改变括号位置，一个精确命中真值，另一个丢失了 <code>100%</code> 的增量信号。</p></div>
+【对比乘法】 A × 0.5 = (1.0 × 1.0) × 2^(24 + (-1)) = 2^23 = 8,388,608.0 （无需移位，零损失）</code></pre></p>
+<p>完全相同的 9 个浮点数，仅仅改变括号位置，后者精确命中真值，前者丢失了 <code>100%</code> 的增量信号。</p></div>
       </section>
       
       <section id="sec-5" class="section-card sec-radar">
-        <h2>【跨界分水岭 · 图像公理 vs 雷达现实】</h2>
-        <div class="section-body"><p>为什么这套机制在自然图像 CV 实验里极少爆雷，一到雷达信号处理就频频翻车？我们算一笔硬账：</p>
+        <h2><span class="lang-en">Domain Gap: Vision Priors vs. Radar Physics</span><span class="lang-zh">【领域差异 · 视觉假设与雷达物理约束】</span></h2>
+        <div class="section-body lang-en"><p>Why does this mechanism rarely surface in natural-image computer vision yet repeatedly break radar signal processing pipelines? The arithmetic is straightforward:</p>
 <ol>
-<li><strong>自然图像的天然安全垫</strong>：8-bit RGB 图像像素取值 <code>0 ~ 255</code>，归一化后非零最小值为 <span class="math-inline">$1/255 \approx 3.92 \times 10^{-3}$</span>，最大值为 <code>1.0</code>。全图最大与最小非零幅值之比至多 <strong>255 倍</strong>（约 <span class="math-inline">$2^8$</span>），平方能量比至多 <span class="math-inline">$6.5 \times 10^4$</span> 倍（约 <span class="math-inline">$2^{16}$</span>），远低于 <code>FP32</code> 的 <span class="math-inline">$2^{24}$</span> 截断红线，连 <code>FP16</code> 都能轻松兜住。</li>
-<li><strong>雷达回波的量级鸿沟</strong>：雷达回波动态范围普遍横跨 <strong><code>60 ~ 100 dB</code></strong>。注意分贝量纲：若在线性功率/能量域（如平方检波 <span class="math-inline">$|z|^2$</span>、空时协方差矩阵累加或能量损失求和）存在 <code>75 dB</code> 强地物/海杂波主瓣，其单点功率就是微弱点目标的 <span class="math-inline">$10^{75/10} \approx 3.16 \times 10^7 &gt; 2^{24}$</span> 倍！哪怕在线性幅度域做全局池化或百万网格背景负样本梯度累加（<span class="math-inline">$10^6$</span> 个负样本梯度之和对比单个稀疏目标梯度），大数与小数的量级差也会轻易击穿尾数位宽，使弱目标的前向能量贡献或反向梯度在对阶移位时被直接抹零。</li>
+<li><strong>Natural images carry a built-in safety margin</strong>: 8-bit RGB pixels range over <code>0 - 255</code>. After normalization, the smallest nonzero value is <span class="math-inline">$1/255 \approx 3.92 \times 10^{-3}$</span> and the maximum is <code>1.0</code>. The max-to-min nonzero amplitude ratio is at most <strong>255x</strong> (roughly <span class="math-inline">$2^8$</span>), and the squared energy ratio is at most <span class="math-inline">$6.5 \times 10^4$</span>x (roughly <span class="math-inline">$2^{16}$</span>), far below the <code>FP32</code> <span class="math-inline">$2^{24}$</span> absorption threshold and comfortably covered even by <code>FP16</code>.</li>
+<li><strong>Radar echoes span an extreme magnitude gap</strong>: radar dynamic range routinely covers <strong><code>60 - 100 dB</code></strong>. Watch the decibel convention: in the linear power or energy domain (such as square-law detection <span class="math-inline">$|z|^2$</span>, space-time covariance accumulation, or energy-loss summation), a <code>75 dB</code> ground or sea clutter mainlobe carries single-cell power equal to <span class="math-inline">$10^{75/10} \approx 3.16 \times 10^7 &gt; 2^{24}$</span> times a weak point target. Even in the linear amplitude domain, global pooling or summing negative-sample gradients across a million background cells (<span class="math-inline">$10^6$</span> background gradients vs. one sparse target gradient) easily exceeds mantissa width, zeroing out weak-target energy contributions or gradients during exponent alignment.</li>
+</ol></div>
+        <div class="section-body lang-zh"><p>为什么这套机制在自然图像视觉实验里很少暴露问题，一到雷达信号处理就频频出错？可以从量级跨度直接定量核算：</p>
+<ol>
+<li><strong>自然图像的天然安全垫</strong>：8-bit RGB 图像像素取值 <code>0 ~ 255</code>，归一化后非零最小值为 <span class="math-inline">$1/255 \approx 3.92 \times 10^{-3}$</span>，最大值为 <code>1.0</code>。全图最大与最小非零幅值之比至多 <strong>255 倍</strong>（约 <span class="math-inline">$2^8$</span>），平方能量比至多 <span class="math-inline">$6.5 \times 10^4$</span> 倍（约 <span class="math-inline">$2^{16}$</span>），远低于 <code>FP32</code> 的 <span class="math-inline">$2^{24}$</span> 截断红线，连 <code>FP16</code> 都能稳妥容纳。</li>
+<li><strong>雷达回波的量级鸿沟</strong>：雷达回波动态范围普遍横跨 <strong><code>60 ~ 100 dB</code></strong>。需要注意分贝量纲：若在线性功率/能量域（如平方检波 <span class="math-inline">$|z|^2$</span>、空时协方差矩阵累加或能量损失求和）存在 <code>75 dB</code> 强地物/海杂波主瓣，其单点功率就是微弱点目标的 <span class="math-inline">$10^{75/10} \approx 3.16 \times 10^7 &gt; 2^{24}$</span> 倍。即便在线性幅度域做全局池化或百万网格背景负样本梯度累加（<span class="math-inline">$10^6$</span> 个负样本梯度之和对比单个稀疏目标梯度），大数与小数的量级差也会轻易击穿尾数位宽，使弱目标的前向能量贡献或反向梯度在对阶移位时被直接抹零。</li>
 </ol></div>
       </section>
       
       <section id="sec-6" class="section-card sec-question">
-        <h2>【老司机排障清单 & 30 秒思考题】</h2>
-        <div class="section-body"><p><strong>工程排查动作</strong>：
-1. <strong>查归约算子精度</strong>：凡涉及跨整帧距离-多普勒网格的 <code>sum / mean / norm</code>、协方差估计或全局 Loss 汇总，检查输入是否已被强制升维至 <code>float32/float64</code> 归约（严禁在 <code>float16/bfloat16</code> 下直接对百万级网格做顺序累加）。
-2. <strong>查正负梯度分桶求和</strong>：在极度稀疏点目标检测中，观测正样本与负样本各自梯度范数之比；若负样本总梯度超正样本 <span class="math-inline">$10^4$</span> 倍以上，先对正、负样本子集<strong>分别独立求和归一化</strong>，最后再做同量级合并（人工复刻沙盘中的“顺序二”）。
-3. <strong>查幅度/功率预处理域</strong>：避免未做杂波抑制或非线性压缩前，直接将跨 <code>70 dB</code> 的线性功率张量送入大感受野空间求和池化层。</p>
-<p><strong>本期 30 秒思考题</strong>：</p>
+        <h2><span class="lang-en">Diagnostic Checklist & Review Question</span><span class="lang-zh">【工程排查清单与课后思考】</span></h2>
+        <div class="section-body lang-en"><p><strong>Engineering Diagnostic Checklist</strong>:
+1. <strong>Check reduction precision</strong>: Whenever running <code>sum / mean / norm</code>, covariance estimation, or global loss aggregation over full Range-Doppler grids, verify inputs are cast up to <code>float32/float64</code> prior to reduction (never accumulate million-cell grids sequentially in <code>float16/bfloat16</code>).
+2. <strong>Check bucketed positive/negative gradient sums</strong>: In ultra-sparse point-target detection, inspect the ratio of negative- to positive-sample gradient norms; if the negative sum exceeds the positive sum by more than <span class="math-inline">$10^4$</span>x, <strong>sum and normalize positive and negative subsets separately</strong> before combining at matched scale (replicating Order 2 from the worked example).
+3. <strong>Check amplitude/power preprocessing domain</strong>: Avoid feeding raw linear power tensors spanning <code>70 dB</code> into large-receptive-field sum-pooling layers before clutter suppression or nonlinear dynamic-range compression.</p>
+<p><strong>Closing Question</strong>:</p>
 <blockquote>
-<p>假设你在 GPU 上跑一个雷达前端实数卷积层（输入已缩放至 <code>1000</code> 以内，完全没有 <code>Inf</code> 上溢风险）。你把混合精度从 <code>FP16</code>（1 位符号 + 5 位指数 + 10 位显式尾数）切换成号称“动态范围与 FP32 一致、训练更稳”的 <code>BF16</code>（1 位符号 + 8 位指数 + 7 位显式尾数）后，强杂波旁一个<strong>线性幅度比杂波低 <code>54 dB</code></strong>（幅度比约 <span class="math-inline">$1:501$</span>）的弱目标在卷积求和后突然彻底消失了，而在 <code>FP16</code> 下却能存活。请不用查表，心算解释为什么“不溢出的 BF16”反而杀死了这个目标？（答案下期开头 3 句话揭晓！）</p>
+<p>Suppose a real-valued radar front-end convolution layer runs on a GPU with inputs scaled below <code>1000</code> (eliminating any <code>Inf</code> overflow risk). After switching mixed precision from <code>FP16</code> (1 sign + 5 exponent + 10 explicit mantissa bits) to <code>BF16</code> (1 sign + 8 exponent + 7 explicit mantissa bits), which shares <code>FP32</code>'s exponent range, a weak target whose <strong>linear amplitude is <code>54 dB</code> below adjacent clutter</strong> (amplitude ratio roughly <span class="math-inline">$1:501$</span>) vanishes after convolution summation, whereas it survives in <code>FP16</code>. Without consulting a table, explain mentally why overflow-proof <code>BF16</code> swallows this target. (Solution appears at the start of Lecture 2.)</p>
+</blockquote></div>
+        <div class="section-body lang-zh"><p><strong>工程排查动作</strong>：
+1. <strong>查归约算子精度</strong>：凡涉及跨整帧距离-多普勒网格的 <code>sum / mean / norm</code>、协方差估计或全局 Loss 汇总，检查输入是否已强制升维至 <code>float32/float64</code> 归约（严禁在 <code>float16/bfloat16</code> 下直接对百万级网格做顺序累加）。
+2. <strong>查正负梯度分桶求和</strong>：在极度稀疏点目标检测中，观测正样本与负样本各自梯度范数之比；若负样本总梯度超正样本 <span class="math-inline">$10^4$</span> 倍以上，先对正、负样本子集<strong>分别独立求和归一化</strong>，最后再做同量级合并（人工复刻算例中的“顺序二”）。
+3. <strong>查幅度/功率预处理域</strong>：避免未做杂波抑制或非线性压缩前，直接将跨 <code>70 dB</code> 的线性功率张量送入大感受野空间求和池化层。</p>
+<p><strong>本讲思考题</strong>：</p>
+<blockquote>
+<p>假设在 GPU 上运行一个雷达前端实数卷积层（输入已缩放至 <code>1000</code> 以内，不存在 <code>Inf</code> 上溢风险）。将混合精度从 <code>FP16</code>（1 位符号 + 5 位指数 + 10 位显式尾数）切换成动态范围与 <code>FP32</code> 一致的 <code>BF16</code>（1 位符号 + 8 位指数 + 7 位显式尾数）后，强杂波旁一个<strong>线性幅度比杂波低 <code>54 dB</code></strong>（幅度比约 <span class="math-inline">$1:501$</span>）的弱目标在卷积求和后突然彻底消失，而在 <code>FP16</code> 下却能存活。请不用查表，心算解释为什么不会溢出的 <code>BF16</code> 反而吞没了这个目标？（参考解析见第 2 讲开头。）</p>
 </blockquote></div>
       </section>
       
 
       
       <section class="section-card" style="border-left:5px solid #0f766e;">
-        <h2 style="color:#0f766e;">🔍 本讲关联答疑补充子刊</h2>
+        <h2 style="color:#0f766e;"><span class="lang-en">Related Deep-Dive Supplements</span><span class="lang-zh">本讲关联补充子刊</span></h2>
         
         <div style="margin:10px 0;padding:10px 12px;background:var(--soft);border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div style="flex:1;min-width:220px;">
-            <strong>S01｜从梯度传播到 AMP 双账本——为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</strong>
-            <div style="font-size:13.5px;color:var(--muted);">💬 不清楚梯度如何反向传播、与网格单元格求和及更新比有何关系；不理解 AMP 混合精度与主权重机制，以及为何 BF16 既不会下溢成 0 却连 256 旁的 0.5 都保不住。</div>
+            <strong class="lang-en">S01 | From Backpropagation to AMP Master Weights: Why BF16 Never Underflows Yet Freezes Weights and Swallows Weak Targets</strong>
+            <strong class="lang-zh">S01｜从梯度传播到 AMP 双账本：为什么 BF16 既“永不下溢”又会“冻死权重、吞掉弱目标”？</strong>
+            <div class="lang-en" style="font-size:13.5px;color:var(--muted);">How gradients propagate back through layers and relate to grid-cell summation and update ratios; how AMP mixed precision and FP32 master weights collaborate; and why BF16 never underflows tiny gradients to 0 yet still drops 0.5 beside 256.</div>
+            <div class="lang-zh" style="font-size:13.5px;color:var(--muted);">不清楚梯度如何反向传播、与网格单元格求和及更新比有何关系；不理解 AMP 混合精度与主权重机制，以及为何 BF16 既不会下溢成 0 却连 256 旁的 0.5 都保不住。</div>
           </div>
           <div style="display:flex;gap:8px;font-size:13.5px;font-weight:600;">
-            <a href="../supplements/S01/pc.html">💻 电脑版</a>
-            <a href="../supplements/S01/mobile.html" style="color:var(--terra);">📱 手机版</a>
+            <a href="../supplements/S01/pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+            <a href="../supplements/S01/mobile.html" style="color:var(--terra);"><span class="lang-en">Mobile</span><span class="lang-zh">手机版</span></a>
           </div>
         </div>
         
@@ -379,7 +442,7 @@ $$</div></p>
           
         </div>
         <div>
-          <a href="../L02/pc.html">下一讲 (L02) →</a>
+          <a href="../L02/pc.html"><span class="lang-en">Next (L02) →</span><span class="lang-zh">下一讲 (L02) →</span></a>
         </div>
       </div>
     </div>
@@ -409,8 +472,9 @@ $$</div></p>
       el.dataset.mermaidSrc = el.textContent;
     });
     async function renderMermaidForTheme(theme) {
-      if (!mermaidEls.length) return;
-      mermaidEls.forEach(function (el) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
         el.removeAttribute('data-processed');
         el.textContent = el.dataset.mermaidSrc || '';
       });
@@ -419,17 +483,20 @@ $$</div></p>
         theme: theme === 'dark' ? 'dark' : 'default',
         securityLevel: 'loose'
       });
-      await mermaid.run({ nodes: mermaidEls });
+      await mermaid.run({ nodes: visibleEls });
     }
     window.__rerenderMermaid = renderMermaidForTheme;
     renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
   <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
     function updateThemeUI(theme) {
       var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
       if (btn) {
-        var compact = btn.getAttribute('data-compact') === '1';
-        btn.textContent = theme === 'dark' ? (compact ? '☀️ 日间' : '☀️ 日间模式') : (compact ? '🌙 夜间' : '🌙 夜间模式');
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
         btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
       var meta = document.getElementById('themeColorMeta');
@@ -446,22 +513,25 @@ $$</div></p>
       updateThemeUI(next);
       if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
     }
-    window.toggleTheme = toggleTheme;
-    updateThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onMediaChange = function (e) {
-        var hasSaved = false;
-        try { hasSaved = !!localStorage.getItem('daily_reports_theme'); } catch (err) {}
-        if (hasSaved) return;
-        var next = e.matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        updateThemeUI(next);
-        if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-      else if (mq.addListener) mq.addListener(onMediaChange);
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
     }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
   </script>
 </body>
 </html>

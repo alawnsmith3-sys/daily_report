@@ -17,6 +17,11 @@
         (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
       );
       document.documentElement.setAttribute('data-theme', theme);
+      var savedLang = 'en';
+      try { savedLang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (savedLang !== 'zh' && savedLang !== 'en') savedLang = 'en';
+      document.documentElement.setAttribute('data-lang', savedLang);
+      document.documentElement.setAttribute('lang', savedLang === 'zh' ? 'zh-CN' : 'en');
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#090f1a' : '#0f172a');
     })();
@@ -284,18 +289,15 @@
       color: var(--muted);
     }
     .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
-    .lang-zh { display: none; }
-    body[data-lang="zh"] .lang-en { display: none; }
-    body[data-lang="zh"] .lang-zh { display: inline; }
-    body[data-lang="zh"] p.lang-zh, body[data-lang="zh"] div.lang-zh, body[data-lang="zh"] h1.lang-zh, body[data-lang="zh"] h2.lang-zh, body[data-lang="zh"] h3.lang-zh { display: block; }
-    body[data-lang="en"] p.lang-en, body[data-lang="en"] div.lang-en, body[data-lang="en"] h1.lang-en, body[data-lang="en"] h2.lang-en, body[data-lang="en"] h3.lang-en { display: block; }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
     @media (max-width: 900px) {
       .stats-strip, .grid-2, .grid-3, .roadmap-grid { grid-template-columns: 1fr; }
       .hero { padding: 32px 22px; }
     }
   </style>
 </head>
-<body data-lang="en">
+<body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="index.html">
@@ -307,8 +309,8 @@
         <a href="radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
         <a href="kb.html"><span class="lang-en">Knowledge Base</span><span class="lang-zh">文献库</span></a>
         <a href="course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
-        <a href="horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">前沿简报</span></a>
-        <a href="moyu/index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">科技快讯</span></a>
+        <a href="horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">科学简报</span></a>
+        <a href="pulse/index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">科技快讯</span></a>
         <a href="#pricing"><span class="lang-en">Pricing</span><span class="lang-zh">方案</span></a>
         <a href="#roadmap"><span class="lang-en">Roadmap</span><span class="lang-zh">路线图</span></a>
       </nav>
@@ -361,7 +363,7 @@
         <div class="stat-label"><span class="lang-en">Deep-Dive Simulation Issues</span><span class="lang-zh">交互仿真精讲篇数</span></div>
       </div>
       <div class="stat-box">
-        <div class="stat-num">235</div>
+        <div class="stat-num">232</div>
         <div class="stat-label"><span class="lang-en">Bilingual Technical Terms</span><span class="lang-zh">中英专业术语</span></div>
       </div>
       <div class="stat-box">
@@ -421,7 +423,7 @@
           <p class="lang-en">Curated hardware experiments, developer tools, open-source releases, and practical AI engineering notes filtered from primary technical sources.</p>
           <p class="lang-zh">从一手技术社区筛选硬件实验、开源发布、开发工具与工程应用动态。</p>
           <div class="module-links">
-            <a href="moyu/index.html"><span class="lang-en">Open Tech Pulse →</span><span class="lang-zh">浏览科技快讯 →</span></a>
+            <a href="pulse/index.html"><span class="lang-en">Open Tech Pulse →</span><span class="lang-zh">浏览科技快讯 →</span></a>
           </div>
         </article>
       </div>
@@ -438,7 +440,7 @@
         
         <div class="sample-row">
           <div style="flex: 1; min-width: 260px;">
-            <div class="sample-title">傅里叶神经算子（FNO）：参数化偏微分方程的频域积分核学习与跨分辨率算子基石</div>
+            <div class="sample-title"><span class="lang-en">Fourier Neural Operator for Parametric Partial Differential Equations</span><span class="lang-zh">傅里叶神经算子（FNO）：参数化偏微分方程的频域积分核学习与跨分辨率算子基石</span></div>
             <div class="sample-meta">2026-12-30 · ICLR 2021 (Foundational Spectral/FFT Operator) · 15 min read</div>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -449,7 +451,7 @@
         
         <div class="sample-row">
           <div style="flex: 1; min-width: 260px;">
-            <div class="sample-title">基于正则化斜子空间投影的星载 SAR 地形散射互扰（MRFI）抑制方法</div>
+            <div class="sample-title"><span class="lang-en">Oblique Subspace Projection-Based Mitigation of Terrain-Scattered Mutual RFI Between Spaceborne SARs</span><span class="lang-zh">基于正则化斜子空间投影的星载 SAR 地形散射互扰（MRFI）抑制方法</span></div>
             <div class="sample-meta">2026-12-28 · IEEE Transactions on Geoscience and Remote Sensing · 13 min read</div>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -460,7 +462,7 @@
         
         <div class="sample-row">
           <div style="flex: 1; min-width: 260px;">
-            <div class="sample-title">STARS：面向重杂波多目标联合检测与跟踪的结构化跨维 Rao-Blackwell 化吉布斯采样器</div>
+            <div class="sample-title"><span class="lang-en">Scalable Multi-object Tracking with STARS: A Structured Trans-dimensional Rao-Blackwellised Gibbs Sampler</span><span class="lang-zh">STARS：面向重杂波多目标联合检测与跟踪的结构化跨维 Rao-Blackwell 化吉布斯采样器</span></div>
             <div class="sample-meta">2026-12-27 · arXiv Preprint (19 pages, submitted to IEEE Transactions on Signal Processing) · 14 min read</div>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -471,7 +473,7 @@
         
         <div class="sample-row">
           <div style="flex: 1; min-width: 260px;">
-            <div class="sample-title">基于去噪得分匹配的目标检测：以平滑尺度调谐单侧 Rao 检验的统计理论与盲点网络 DARTS</div>
+            <div class="sample-title"><span class="lang-en">Target Detection using Denoising Score Matching</span><span class="lang-zh">基于去噪得分匹配的目标检测：以平滑尺度调谐单侧 Rao 检验的统计理论与盲点网络 DARTS</span></div>
             <div class="sample-meta">2026-12-26 · arXiv Preprint (IEEE TSP template, 20 pages) · 14 min read</div>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -482,7 +484,7 @@
         
         <div class="sample-row">
           <div style="flex: 1; min-width: 260px;">
-            <div class="sample-title">TopoRadar：面向多视图雷达语义分割的持久拓扑结构学习</div>
+            <div class="sample-title"><span class="lang-en">TopoRadar: Learning Persistent Topological Structure for Multi-View Radar Semantic Segmentation</span><span class="lang-zh">TopoRadar：面向多视图雷达语义分割的持久拓扑结构学习</span></div>
             <div class="sample-meta">2026-12-25 · ICLR 2027 · 14 min read</div>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -601,12 +603,12 @@
   </main>
 
   <footer>
-    <div>© 2026 RadarKernel (radarkernel.com). All rights reserved.</div>
+    <div>© 2026 RadarKernel (radarkernel.com). <span class="lang-en">All rights reserved.</span><span class="lang-zh">保留所有权利。</span></div>
     <div class="footer-links">
-      <a href="radar.html">Interactive Lab</a>
-      <a href="kb.html">Knowledge Base</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="terms.html">Terms of Service</a>
+      <a href="radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+      <a href="kb.html"><span class="lang-en">Knowledge Base</span><span class="lang-zh">文献库</span></a>
+      <a href="privacy.html"><span class="lang-en">Privacy Policy</span><span class="lang-zh">隐私政策</span></a>
+      <a href="terms.html"><span class="lang-en">Terms of Service</span><span class="lang-zh">服务条款</span></a>
       <a href="mailto:founder@radarkernel.com">founder@radarkernel.com</a>
     </div>
   </footer>
@@ -617,7 +619,8 @@
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#090f1a' : '#0f172a');
       var btn = document.getElementById('themeBtn');
-      if (btn) btn.textContent = theme === 'dark' ? 'Light' : 'Dark';
+      var lang = document.documentElement.getAttribute('data-lang') || 'en';
+      if (btn) btn.textContent = theme === 'dark' ? (lang === 'zh' ? '日间' : 'Light') : (lang === 'zh' ? '夜间' : 'Dark');
     }
     function toggleTheme() {
       var cur = document.documentElement.getAttribute('data-theme') || 'light';
@@ -629,22 +632,20 @@
       } catch (e) {}
     }
     function applyLang(lang) {
-      document.body.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('data-lang', lang);
       document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
       var btn = document.getElementById('langBtn');
       if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
     }
     function toggleLang() {
-      var cur = document.body.getAttribute('data-lang') || 'en';
+      var cur = document.documentElement.getAttribute('data-lang') || 'en';
       var next = cur === 'en' ? 'zh' : 'en';
       applyLang(next);
       try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
     }
     document.addEventListener('DOMContentLoaded', function () {
-      applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
-      var savedLang = 'en';
-      try { savedLang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
-      if (savedLang !== 'zh' && savedLang !== 'en') savedLang = 'en';
+      var savedLang = document.documentElement.getAttribute('data-lang') || 'en';
       applyLang(savedLang);
     });
   </script>
