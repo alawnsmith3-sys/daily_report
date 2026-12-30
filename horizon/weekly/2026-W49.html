@@ -69,6 +69,14 @@
       line-height: 1.75;
     }
     a { color: var(--primary); }
+    code {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
     .header {
       background: var(--header-bg);
       color: #fff;
@@ -128,9 +136,10 @@
     <div class="wrap">
       <div style="font-size:13px;color:#fde68a;">2026-W49 · 2026-11-30 ~ 2026-12-06 · <span class="lang-en">2 observations · 1 briefings</span><span class="lang-zh">2 条观察记录 · 1 期简报</span></div>
       <h1><span class="lang-en">Weekly Cross-Domain Synthesis</span><span class="lang-zh">周度交叉技术综述</span></h1>
-      <p class="lang-en" style="margin:0;color:#e7e5e4;">This week's engineering logs focus on weak targets in high-dynamic-range signals being suppressed by strong clutter and shallow normalization, plus the lack of durable value in blindly transplanting CV blocks. Combining insights from extreme asymmetric architectures and GPU bit-packed state enumeration yields two mechanistic directions ready for 30-minute synthetic falsification tests.</p>
+      <p class="lang-en" style="margin:0;color:#e7e5e4;">This week&#39;s engineering logs focus on weak targets in high-dynamic-range signals being suppressed by strong clutter and shallow normalization, plus the lack of durable value in blindly transplanting CV blocks. Combining insights from extreme asymmetric architectures and GPU bit-packed state enumeration yields two mechanistic directions ready for 30-minute synthetic falsification tests.</p>
       <p class="lang-zh" style="margin:0;color:#e7e5e4;">本周工程观察记录聚焦“高动态范围弱目标被强杂波与浅层归一化吞没”及“CV 模块硬搬无壁垒”，结合同期简报的极端非对称架构与 GPU 位打包穷举机制，提出 2 个可直接用 30 分钟合成数据证伪的机理方向。</p>
       <div class="header-nav">
+        <a href="../../index.html">RadarKernel</a>
         <a href="../ideas.html"><span class="lang-en">Research Notes</span><span class="lang-zh">返回研究观察库</span></a>
         <a href="../index.html"><span class="lang-en">Horizon Archive</span><span class="lang-zh">返回简报首页</span></a>
         <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
@@ -169,7 +178,7 @@
       
       <div class="card">
         <h3 style="margin:0 0 10px;color:var(--amber);">1. 非对称双尺度前段：强杂波孤立通道保护 + 局部线性残差输入</h3>
-        <p style="margin:6px 0;"><strong>借鉴的跨学科机制：</strong>借鉴今日晚报里量化领域对极少数 Outlier 通道单独保留高精度通道、不跟普通通道一起压扁的思想，以及 misa77 放弃对称设计而极端偏斜优化高频瓶颈的取舍。</p>
+        <p style="margin:6px 0;"><strong>借鉴的跨学科机制：</strong>借鉴近期简报里量化领域对极少数 Outlier 通道单独保留高精度通道、不跟普通通道一起压扁的思想，以及 misa77 放弃对称设计而极端偏斜优化高频瓶颈的取舍。</p>
         <p style="margin:6px 0;"><strong>目标工程问题：</strong>单通道 dB 图像喂给通用 CNN/BN 时，强杂波峰值拉高整个特征图尺度或导致 FP16 对阶吃掉弱目标梯度。</p>
         <p style="margin:6px 0;"><strong>非显而易见之处：</strong>主流做法总想用一种“万能归一化（LN/BN/InstanceNorm）”或者全局 log1p 把输入压进 [0,1]，结果无论怎么调都在“保留强杂波几何”与“保住弱目标对比度”之间两头受气。</p>
         <div class="exp-box">
@@ -192,7 +201,7 @@
       
       <div class="card">
         <h3 style="margin:0 0 10px;color:var(--amber);">1. Asymmetric dual-scale front end: isolated clutter-channel protection plus local linear residual input</h3>
-        <p style="margin:6px 0;"><strong>Source Mechanism: </strong>Adapts quantization's practice of preserving separate high-precision paths for rare outlier channels alongside misa77's asymmetric trade-off favoring read-path bottlenecks over balanced design.</p>
+        <p style="margin:6px 0;"><strong>Source Mechanism: </strong>Adapts quantization&#39;s practice of preserving separate high-precision paths for rare outlier channels alongside misa77&#39;s asymmetric trade-off favoring read-path bottlenecks over balanced design.</p>
         <p style="margin:6px 0;"><strong>Target Problem: </strong>Feeding single-channel dB maps into standard CNN/BN layers lets strong clutter peaks rescale the entire feature map or forces FP16 exponent alignment to wash out weak-target gradients.</p>
         <p style="margin:6px 0;"><strong>Non-Obvious Aspect: </strong>Mainstream pipelines search for one universal normalization (LN/BN/InstanceNorm) or global log1p scaling into [0,1], trading off strong-clutter geometry against weak-target contrast.</p>
         <div class="exp-box">

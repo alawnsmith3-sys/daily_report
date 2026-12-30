@@ -71,6 +71,14 @@
       line-height: 1.72;
     }
     a { color: var(--accent); text-decoration: none; }
+    code {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
     html[data-lang="en"] .lang-zh { display: none !important; }
     html[data-lang="zh"] .lang-en { display: none !important; }
     .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; background: transparent; }
@@ -222,7 +230,7 @@
       <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Bottleneck</span><span class="lang-zh">现有瓶颈</span></span><div class="lang-en">Under heavy-tailed impulsive spikes, classical squared-envelope detection amplifies a single outlier dozens of times, swamping the noise floor and burying weak periodic targets.</div><div class="lang-zh">传统平方包络检测遇到重尾脉冲尖峰时，单点离群值被平方放大几十倍，瞬间冲垮底噪、淹没微弱周期目标。</div></div>
       <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Core Mechanism</span><span class="lang-zh">核心机制</span></span><div class="lang-en">After AR prewhitening, a hyperbolic-tangent score limiter caps spikes and subtracts an observed Fisher information penalty to form a zero-mean generalized envelope, then projects onto a non-negative periodic pulse subspace.</div><div class="lang-zh">预白化后用双曲正切限幅器压平尖峰，并减去观测费雪信息惩罚项构造广义包络，再投向非负周期脉冲子空间联合搜索。</div></div>
       <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Downstream Use</span><span class="lang-zh">下游用途</span></span><div class="lang-en">Requires zero labeled training data, outputs normalized statistics across all candidate bands, automatically locks onto unknown carrier/bandwidth parameters, and sharply cuts spike false alarms for heavy-tailed micro-motion radar detection.</div><div class="lang-zh">无需标注训练数据，直接输出全频带归一化检测统计量，同步自动锁定未知载频带宽、大幅压低强尖峰虚警，可迁移至重尾杂波微动雷达检测。</div></div>
-      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Gains &amp; Boundaries</span><span class="lang-zh">收益与边界</span></span><div class="lang-en">Shows ~9-10 dB gain over squared-envelope detection in strong heavy-tailed simulation; on real data, all methods fail on 52 s transition windows (PD <= 8%), while extending to 105 s lifts early PD to 50% (vs 35% LCgram), narrowing under high-amplitude impulses.</div><div class="lang-zh">强重尾仿真较平方包络具约 9~10 dB 优势；实测 52 s 过渡期全员失效（PD≤8%），拉长至 105 s 后早期检出率达 50%（对数基线 35%），高冲击下优势收窄。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Gains &amp; Boundaries</span><span class="lang-zh">收益与边界</span></span><div class="lang-en">Shows ~9-10 dB gain over squared-envelope detection in strong heavy-tailed simulation; on real data, all methods fail on 52 s transition windows (PD &lt;= 8%), while extending to 105 s lifts early PD to 50% (vs 35% LCgram), narrowing under high-amplitude impulses.</div><div class="lang-zh">强重尾仿真较平方包络具约 9~10 dB 优势；实测 52 s 过渡期全员失效（PD≤8%），拉长至 105 s 后早期检出率达 50%（对数基线 35%），高冲击下优势收窄。</div></div>
       
     </section>
 
@@ -239,7 +247,7 @@
           <strong class="lang-en">Suggested Observations:</strong>
           <strong class="lang-zh">建议观察步骤：</strong>
           <ol class="lang-en" style="margin: 4px 0 0; padding-left: 20px;">
-            <li>Step 1 (Default Student-t nu=3 at -18 dB): Compare the spike-disrupted red squared envelope (top left) with the blue generalized envelope + green non-negative pulse fit (bottom left), and notice the cyclic harmonic gap (GLO-PT PD=99.4%, GLO-MH 95.0%, strong baseline LCgram 52.8%, ICS2 7.2%).</li><li>Step 2 (Physical spike test): Click 'Inject Extra Strong Spike (+18 sigma)' (recomputed in Python rather than scaled in JS) and observe the squared envelope blow past the plot while the green GLO pulse fit stays nearly unchanged.</li><li>Step 3 (Fairness and failure boundary): Switch back to 'Gaussian (ideal baseline)' at -21 dB to verify classical ICS2 (73.9%) beats GLO-MH (63.3%) and closely trails GLO-PT (79.4%); then open View 2 and drag to -24 dB to watch even GLO-PT sink toward the PFA floor.</li>
+            <li>Step 1 (Default Student-t nu=3 at -18 dB): Compare the spike-disrupted red squared envelope (top left) with the blue generalized envelope + green non-negative pulse fit (bottom left), and notice the cyclic harmonic gap (GLO-PT PD=99.4%, GLO-MH 95.0%, strong baseline LCgram 52.8%, ICS2 7.2%).</li><li>Step 2 (Physical spike test): Click &#39;Inject Extra Strong Spike (+18 sigma)&#39; (recomputed in Python rather than scaled in JS) and observe the squared envelope blow past the plot while the green GLO pulse fit stays nearly unchanged.</li><li>Step 3 (Fairness and failure boundary): Switch back to &#39;Gaussian (ideal baseline)&#39; at -21 dB to verify classical ICS2 (73.9%) beats GLO-MH (63.3%) and closely trails GLO-PT (79.4%); then open View 2 and drag to -24 dB to watch even GLO-PT sink toward the PFA floor.</li>
           </ol>
           <ol class="lang-zh" style="margin: 4px 0 0; padding-left: 20px;">
             <li>第 1 步（默认 Student-t ν=3 @ -18 dB）：对比左图上层红色传统平方包络（被尖峰打乱）与下层蓝色广义包络+绿色非负脉冲拟合，再看右图循环谱 1~5 次谐波峰的悬殊差距（GLO-PT PD=99.4%、GLO-MH 95.0%、强基线 LCgram 52.8%，而 ICS2 仅 7.2%）。</li><li>第 2 步（真实物理尖峰测试）：点击“注入额外强杂波尖峰 (+18σ)”按钮（后台为 Python 完整重算，非前端缩放），观察传统平方包络瞬间炸穿画布而 GLO 绿色周期脉冲几乎纹丝不动。</li><li>第 3 步（物理诚实检验与失效边界）：先切回“高斯（理想基准）”并把 SNR 拖到 -21 dB，验证经典 ICS2（73.9%）在理想高斯下公平胜过 GLO-MH（63.3%）且紧咬 GLO-PT（79.4%）；再切视角②并向左拖到 -24 dB，观察连 GLO-PT 也会在极低信噪比下逼近虚警下界的真实边界。</li>
@@ -263,11 +271,11 @@
         <img class="lang-en" src="figures/sim_envelope_anatomy.png" alt="Python Numerical Simulation: 4-Step Anatomy of the GLO Generalized Envelope in Student-t (nu=3) Colored Noise at -15 dB" />
         <div class="fig-cap lang-zh">
           <span class="sim-badge">数值仿真</span>
-          <strong>图 1｜Python 数值仿真：Student-t (ν=3) 重尾色噪声 @ -15 dB 下 GLO 广义包络四步机理拆解：</strong>左上 (a) 对比了高斯线性得分（对尖峰无限放大）、Student-t (ν=3) 精确得分 4z/(3+z²)（高幅值折返归零导致高 SNR 失敏）与本文单调饱和 Logistic 得分 φ(z)=tanh(z/2) 及观测费雪惩罚 φ'(z)。右上 (b) 展示预白化后出现的 |z|=13.1 强尖峰彻底盖过微弱周期信号；左下 (c) 与右下 (d) 清楚展示传统平方包络被尖峰淹没，而 GLO 广义包络配合非负脉冲子空间精准锁定全部周期脉冲并点亮 1~5 次谐波峰。
+          <strong>图 1｜Python 数值仿真：Student-t (ν=3) 重尾色噪声 @ -15 dB 下 GLO 广义包络四步机理拆解：</strong>左上 (a) 对比了高斯线性得分（对尖峰无限放大）、Student-t (ν=3) 精确得分 4z/(3+z²)（高幅值折返归零导致高 SNR 失敏）与本文单调饱和 Logistic 得分 φ(z)=tanh(z/2) 及观测费雪惩罚 φ&#39;(z)。右上 (b) 展示预白化后出现的 |z|=13.1 强尖峰彻底盖过微弱周期信号；左下 (c) 与右下 (d) 清楚展示传统平方包络被尖峰淹没，而 GLO 广义包络配合非负脉冲子空间精准锁定全部周期脉冲并点亮 1~5 次谐波峰。
         </div>
         <div class="fig-cap lang-en">
           <span class="sim-badge">Simulation</span>
-          <strong>Fig 1 | Python Numerical Simulation: 4-Step Anatomy of the GLO Generalized Envelope in Student-t (nu=3) Colored Noise at -15 dB: </strong>Top-left (a) compares linear Gaussian score (unbounded on spikes), exact Student-t (nu=3) score 4z/(3+z^2) (redescends to zero at large amplitude), and monotonic saturating Logistic score phi(z)=tanh(z/2) plus Fisher penalty phi'(z). Top-right (b) shows a |z|=13.1 prewhitened spike burying weak periodic bursts. Bottom panels (c)-(d) show the squared envelope overwhelmed by the spike while GLO plus the non-negative pulse subspace cleanly locks onto harmonics 1-5.
+          <strong>Fig 1 | Python Numerical Simulation: 4-Step Anatomy of the GLO Generalized Envelope in Student-t (nu=3) Colored Noise at -15 dB: </strong>Top-left (a) compares linear Gaussian score (unbounded on spikes), exact Student-t (nu=3) score 4z/(3+z^2) (redescends to zero at large amplitude), and monotonic saturating Logistic score phi(z)=tanh(z/2) plus Fisher penalty phi&#39;(z). Top-right (b) shows a |z|=13.1 prewhitened spike burying weak periodic bursts. Bottom panels (c)-(d) show the squared envelope overwhelmed by the spike while GLO plus the non-negative pulse subspace cleanly locks onto harmonics 1-5.
         </div>
       </div>
       
@@ -293,7 +301,7 @@
         </div>
         <div class="fig-cap lang-en">
           
-          <strong>Fig 3 | Original Paper Real Data (Table III): Early Weak Crane-Bearing Fault Detection Rate PD (Days 60-91, PFA=0.01): </strong>Plotted directly from Table III on real industrial crane-bearing early weak faults (days 60-91, 26 records of 105 s, PFA=0.01): classical squared-envelope methods RCC (0%) and ICS2 (4%) are nearly blind, strong outlier-resistant baseline LCgram hits 35%, while GLO-MH (46%) and GLO-PT (50%) lead and trigger earliest alarms (day 70/71 vs day 75). Note two honest boundaries from Table III and Fig. 4: (1) on the earlier transition window (days 35-59, 5 kHz, shortened to T=52 s), every method fails (PD <= 8%, AUC 0.52-0.64), and 26 s records are completely unresolvable; (2) occasional strong impulses violate the weak-signal approximation, narrowing GLO's margin over LCgram (both tie at 95% in late stage).
+          <strong>Fig 3 | Original Paper Real Data (Table III): Early Weak Crane-Bearing Fault Detection Rate PD (Days 60-91, PFA=0.01): </strong>Plotted directly from Table III on real industrial crane-bearing early weak faults (days 60-91, 26 records of 105 s, PFA=0.01): classical squared-envelope methods RCC (0%) and ICS2 (4%) are nearly blind, strong outlier-resistant baseline LCgram hits 35%, while GLO-MH (46%) and GLO-PT (50%) lead and trigger earliest alarms (day 70/71 vs day 75). Note two honest boundaries from Table III and Fig. 4: (1) on the earlier transition window (days 35-59, 5 kHz, shortened to T=52 s), every method fails (PD &lt;= 8%, AUC 0.52-0.64), and 26 s records are completely unresolvable; (2) occasional strong impulses violate the weak-signal approximation, narrowing GLO&#39;s margin over LCgram (both tie at 95% in late stage).
         </div>
       </div>
       
@@ -322,7 +330,7 @@
         </div>
         
         <div class="m-glossary-card">
-          <div style="font-weight: 700;">观测费雪信息惩罚 (Observed FI Penalty φ'(z))</div>
+          <div style="font-weight: 700;">观测费雪信息惩罚 (Observed FI Penalty φ&#39;(z))</div>
           <div>随采样点局部幅值自适应变化的减法基准项，在纯噪声下把广义包络精准拉回零均值，并把孤立单点毛刺压到零线以下。</div>
           <div class="m-glossary-cue">对应画面：对应下方实验台视角②右图的绿色实线，以及视角①左图下层蓝色广义包络 y[n] 围绕零线平稳起伏而不向上漂移的效果。</div>
         </div>
@@ -339,7 +347,7 @@
         <div class="m-glossary-card">
           <div style="font-weight: 700;">Colored Heavy-Tailed Noise</div>
           <div>Harsh background noise combining uneven spectral power (colored) with frequent extreme isolated spikes (heavy-tailed), common in industrial vibration and rough sea clutter.</div>
-          <div class="m-glossary-cue">Visual cue: Corresponds to the 'Student-t nu=3 (strong spikes)' noise toggle at the top of the lab and the tall isolated spikes on the red trace in the upper-left canvas.</div>
+          <div class="m-glossary-cue">Visual cue: Corresponds to the &#39;Student-t nu=3 (strong spikes)&#39; noise toggle at the top of the lab and the tall isolated spikes on the red trace in the upper-left canvas.</div>
         </div>
         
         <div class="m-glossary-card">
@@ -349,27 +357,27 @@
         </div>
         
         <div class="m-glossary-card">
-          <div style="font-weight: 700;">Observed Fisher Information Penalty phi'(z)</div>
+          <div style="font-weight: 700;">Observed Fisher Information Penalty phi&#39;(z)</div>
           <div>An adaptive subtraction term determined by local sample amplitude that centers the generalized envelope at zero under pure noise and pushes isolated single-sample spikes below zero.</div>
           <div class="m-glossary-cue">Visual cue: Corresponds to the solid green curve in View 2 right panel and the centered blue generalized envelope y[n] in View 1 lower-left panel.</div>
         </div>
         
         <div class="m-glossary-card">
-          <div style="font-weight: 700;">Non-Negative Pulse Subspace (d = Phi alpha >= 0)</div>
+          <div style="font-weight: 700;">Non-Negative Pulse Subspace (d = Phi alpha &gt;= 0)</div>
           <div>Because instantaneous impulse power cannot be negative, shifted periodic Gaussian pulse templates fit the envelope with non-negative weights, locking harmonic energy into crisp periodic peaks.</div>
-          <div class="m-glossary-cue">Visual cue: Corresponds to the bold green fitted pulse curve d = Phi alpha >= 0 hugging periodic impacts in View 1 lower-left panel.</div>
+          <div class="m-glossary-cue">Visual cue: Corresponds to the bold green fitted pulse curve d = Phi alpha &gt;= 0 hugging periodic impacts in View 1 lower-left panel.</div>
         </div>
         
       </div>
       
 
-      <p class="lang-zh" style="margin: 10px 0;">为什么以前大家做微弱循环平稳信号（比如早期轴承故障、或强杂波里的周期闪烁弱目标）检测，总是靠经验发明各种“××gram”指标，却很少直接套用雷达里最经典的广义似然比检验（GLRT）？根本卡点在于“双层不确定性”：第一，故障冲击本身不是确定波形，每次撞击的幅度随机、到来时刻还有微滑抖动（数学上是零均值随机过程 $\mathbb{E}[s]=0$，信息全藏在时变方差包络 $d[n] \ge 0$ 里）；第二，背景噪声带有相关性、爱爆尖峰的重尾色噪声。这两件事叠在一起，似然函数的闭式最大似然估计根本解不出来。</p><p class="lang-zh" style="margin: 10px 0;">这篇论文最漂亮的地方，是用统计检测理论里的两把经典手术刀把死结干净地切开了：第一刀是**似然边缘化 + 二阶局部最优展开（Locally Optimum Test）**：在极低信噪比下信号幅值 $\theta \to 0$，就把边缘化后的似然比在 $\theta=0$ 处做泰勒展开。因为信号零均值，一阶导数（对应传统匹配滤波）自动为零，二阶导数立刻吐出一个只依赖信号协方差矩阵 $C_s = H D H^\top$ 的精妙二次型 $\operatorname{tr}\{(g g^\top - F) C_s\}$！这里 $g = -\nabla_x \log p_w$ 是噪声得分向量，$F = -\nabla_x^2 \log p_w$ 是观测费雪信息矩阵。</p><p class="lang-zh" style="margin: 10px 0;">第二刀是**AR 色噪声链式法则 + Logistic 单调限幅**：作者把色噪声建模为 AR 滤波器驱动的独立重尾序列 $z = A w$，发现只要 $z$ 选为重尾的 Logistic 分布，其得分函数 $\phi(z)=\tanh(z/2)$ 天生就是一个光滑单调的软限幅器：既能把重尾毛刺死死按在 $\pm 1$ 以内，又不像 Student-$t$ 得分那样在大信号时“折返归零”（redescending），从而保住了中高信噪比下的响应能力；更妙的是，减去观测费雪信息项 $\phi'(z) = \tfrac{1}{2}\operatorname{sech}^2(z/2)$ 与平方滤波器的卷积后，原本巨大的 $N \times N$ 矩阵迹直接退化成两条一维卷积相减（公式 36），在纯噪声下严格零均值，还顺手把单点毛刺压成了负值！</p><p class="lang-zh" style="margin: 10px 0;">最后，作者把“寻找未知载频/带宽/周期”纳入 Davies 广义局部最优（GLO）框架：用解析算出的纯噪声包络协方差 $C_y$ 做白化归一化，让所有候选频带站在同一把尺子上比拼；并进一步指出，传统谐波求和其实等价于扔掉了功率包络 $d \ge 0$ 的非负约束，于是构造了一组移位周期高斯脉冲基，把最大化统计量等价转化为可借 FFT 循环卷积加速的 FISTA 非负最小二乘问题（以及面向内圈载荷区调制的双线性交替 FISTA），将“抗重尾预处理 → 频带盲选 → 周期检测”统一为完整的统计检测流程。</p>
-      <p class="lang-en" style="margin: 10px 0;">Why do cyclostationary weak-signal detectors historically rely on heuristic 'XX-gram' scores rather than textbook GLRT? Two coupled uncertainties block closed-form MLE: first, the fault impulse train is stochastic with random amplitudes and arrival jitter (zero-mean process $\mathbb{E}[s]=0$, carrying all information in its time-varying variance envelope $d[n] \ge 0$); second, the background noise is correlated and heavy-tailed rather than white Gaussian.</p><p class="lang-en" style="margin: 10px 0;">This paper unlocks the problem using two classical statistical tools. First, likelihood marginalization plus second-order locally optimum expansion around $\theta=0$: because the signal is zero-mean, the first derivative (classical matched filter) vanishes, and the second derivative produces a quadratic form $\operatorname{tr}\{(g g^\top - F) C_s\}$ involving only the noise score vector $g = -\nabla_x \log p_w$, observed Fisher matrix $F = -\nabla_x^2 \log p_w$, and signal covariance $C_s = H D H^\top$.</p><p class="lang-en" style="margin: 10px 0;">Second, the AR chain rule with monotonic Logistic limiting: modeling colored noise as an AR-filtered i.i.d. Logistic sequence $z = A w$ gives the score $\phi(z)=\tanh(z/2)$, a smooth soft limiter bounded in $(-1, 1)$ that caps heavy-tailed outliers without the redescending collapse of Student-$t$ scores at high SNR. Subtracting the observed Fisher term $\phi'(z) = \tfrac{1}{2}\operatorname{sech}^2(z/2)$ convolved with $u^2[-n]$ collapses the huge $N \times N$ matrix trace into two simple 1D convolutions (Eq. 36), guaranteeing exact zero mean under pure noise while pushing single-sample spikes negative.</p><p class="lang-en" style="margin: 10px 0;">Finally, Davies GLO standardization whitens candidates by the analytical pure-noise envelope covariance $C_y$ so all bands compete fairly. Recognizing that harmonic summing ignores $d \ge 0$, the authors fit shifted periodic Gaussian pulse bases via FFT-accelerated FISTA (and bilinear alternating FISTA for inner-race load-zone modulation), unifying outlier suppression, blind band selection, and periodic detection.</p>
+      <p class="lang-zh" style="margin: 10px 0;">为什么以前大家做微弱循环平稳信号（比如早期轴承故障、或强杂波里的周期闪烁弱目标）检测，总是靠经验发明各种“××gram”指标，却很少直接套用雷达里最经典的广义似然比检验（GLRT）？根本卡点在于“双层不确定性”：第一，故障冲击本身不是确定波形，每次撞击的幅度随机、到来时刻还有微滑抖动（数学上是零均值随机过程 $\mathbb{E}[s]=0$，信息全藏在时变方差包络 $d[n] \ge 0$ 里）；第二，背景噪声带有相关性、爱爆尖峰的重尾色噪声。这两件事叠在一起，似然函数的闭式最大似然估计根本解不出来。</p><p class="lang-zh" style="margin: 10px 0;">这篇论文最漂亮的地方，是用统计检测理论里的两把经典手术刀把死结干净地切开了：第一刀是<strong>似然边缘化 + 二阶局部最优展开（Locally Optimum Test）</strong>：在极低信噪比下信号幅值 $\theta \to 0$，就把边缘化后的似然比在 $\theta=0$ 处做泰勒展开。因为信号零均值，一阶导数（对应传统匹配滤波）自动为零，二阶导数立刻吐出一个只依赖信号协方差矩阵 $C_s = H D H^\top$ 的精妙二次型 $\operatorname{tr}\{(g g^\top - F) C_s\}$！这里 $g = -\nabla_x \log p_w$ 是噪声得分向量，$F = -\nabla_x^2 \log p_w$ 是观测费雪信息矩阵。</p><p class="lang-zh" style="margin: 10px 0;">第二刀是<strong>AR 色噪声链式法则 + Logistic 单调限幅</strong>：作者把色噪声建模为 AR 滤波器驱动的独立重尾序列 $z = A w$，发现只要 $z$ 选为重尾的 Logistic 分布，其得分函数 $\phi(z)=\tanh(z/2)$ 天生就是一个光滑单调的软限幅器：既能把重尾毛刺死死按在 $\pm 1$ 以内，又不像 Student-$t$ 得分那样在大信号时“折返归零”（redescending），从而保住了中高信噪比下的响应能力；更妙的是，减去观测费雪信息项 $\phi&#39;(z) = \tfrac{1}{2}\operatorname{sech}^2(z/2)$ 与平方滤波器的卷积后，原本巨大的 $N \times N$ 矩阵迹直接退化成两条一维卷积相减（公式 36），在纯噪声下严格零均值，还顺手把单点毛刺压成了负值！</p><p class="lang-zh" style="margin: 10px 0;">最后，作者把“寻找未知载频/带宽/周期”纳入 Davies 广义局部最优（GLO）框架：用解析算出的纯噪声包络协方差 $C_y$ 做白化归一化，让所有候选频带站在同一把尺子上比拼；并进一步指出，传统谐波求和其实等价于扔掉了功率包络 $d \ge 0$ 的非负约束，于是构造了一组移位周期高斯脉冲基，把最大化统计量等价转化为可借 FFT 循环卷积加速的 FISTA 非负最小二乘问题（以及面向内圈载荷区调制的双线性交替 FISTA），将“抗重尾预处理 → 频带盲选 → 周期检测”统一为完整的统计检测流程。</p>
+      <p class="lang-en" style="margin: 10px 0;">Why do cyclostationary weak-signal detectors historically rely on heuristic &#39;XX-gram&#39; scores rather than textbook GLRT? Two coupled uncertainties block closed-form MLE: first, the fault impulse train is stochastic with random amplitudes and arrival jitter (zero-mean process $\mathbb{E}[s]=0$, carrying all information in its time-varying variance envelope $d[n] \ge 0$); second, the background noise is correlated and heavy-tailed rather than white Gaussian.</p><p class="lang-en" style="margin: 10px 0;">This paper unlocks the problem using two classical statistical tools. First, likelihood marginalization plus second-order locally optimum expansion around $\theta=0$: because the signal is zero-mean, the first derivative (classical matched filter) vanishes, and the second derivative produces a quadratic form $\operatorname{tr}\{(g g^\top - F) C_s\}$ involving only the noise score vector $g = -\nabla_x \log p_w$, observed Fisher matrix $F = -\nabla_x^2 \log p_w$, and signal covariance $C_s = H D H^\top$.</p><p class="lang-en" style="margin: 10px 0;">Second, the AR chain rule with monotonic Logistic limiting: modeling colored noise as an AR-filtered i.i.d. Logistic sequence $z = A w$ gives the score $\phi(z)=\tanh(z/2)$, a smooth soft limiter bounded in $(-1, 1)$ that caps heavy-tailed outliers without the redescending collapse of Student-$t$ scores at high SNR. Subtracting the observed Fisher term $\phi&#39;(z) = \tfrac{1}{2}\operatorname{sech}^2(z/2)$ convolved with $u^2[-n]$ collapses the huge $N \times N$ matrix trace into two simple 1D convolutions (Eq. 36), guaranteeing exact zero mean under pure noise while pushing single-sample spikes negative.</p><p class="lang-en" style="margin: 10px 0;">Finally, Davies GLO standardization whitens candidates by the analytical pure-noise envelope covariance $C_y$ so all bands compete fairly. Recognizing that harmonic summing ignores $d \ge 0$, the authors fit shifted periodic Gaussian pulse bases via FFT-accelerated FISTA (and bilinear alternating FISTA for inner-race load-zone modulation), unifying outlier suppression, blind band selection, and periodic detection.</p>
       <ul class="lang-zh" style="padding-left: 20px; margin: 8px 0;">
-        <li style="margin: 5px 0;">【两阶段第一性原理统一】将随机幅度/抖动故障建模为零均值对角协方差 $C_s = H D H^\top$，经似然边缘化与二阶局部最优展开，自然导出“广义包络提取 + 子空间参数优化”两阶段架构，并揭示传统平方包络谱正是其高斯无约束特例。</li><li style="margin: 5px 0;">【抗尖峰且不折返的广义包络算子】基于 AR 色噪声与 Logistic 驱动假设导出 $y[n]=(\phi(z)*u[-n])^2 - (\phi'(z)*u^2[-n])$，兼顾 $\tanh(z/2)$ 对重尾尖峰的强限幅、单调不折返的高 SNR 保真，以及观测费雪信息项的逐样本局部零均值校准。</li><li style="margin: 5px 0;">【非负周期脉冲子空间与 FFT-FISTA 加速】用非负移位脉冲基 $d=\Phi\alpha\ge 0$（调制故障推广至双线性分解 $d=(\Phi_f\alpha_f)\odot(\Phi_m\alpha_m)$）保留脉冲相位与非负物理约束，并利用 Toeplitz 协方差与循环基结构将迭代压缩至低维参数空间的 FFT 循环卷积，GPU 单条 105 s 记录仅需 0.066 s（GLO-MH 仅 0.014 s）。</li>
+        <li style="margin: 5px 0;">【两阶段第一性原理统一】将随机幅度/抖动故障建模为零均值对角协方差 $C_s = H D H^\top$，经似然边缘化与二阶局部最优展开，自然导出“广义包络提取 + 子空间参数优化”两阶段架构，并揭示传统平方包络谱正是其高斯无约束特例。</li><li style="margin: 5px 0;">【抗尖峰且不折返的广义包络算子】基于 AR 色噪声与 Logistic 驱动假设导出 $y[n]=(\phi(z)*u[-n])^2 - (\phi&#39;(z)*u^2[-n])$，兼顾 $\tanh(z/2)$ 对重尾尖峰的强限幅、单调不折返的高 SNR 保真，以及观测费雪信息项的逐样本局部零均值校准。</li><li style="margin: 5px 0;">【非负周期脉冲子空间与 FFT-FISTA 加速】用非负移位脉冲基 $d=\Phi\alpha\ge 0$（调制故障推广至双线性分解 $d=(\Phi_f\alpha_f)\odot(\Phi_m\alpha_m)$）保留脉冲相位与非负物理约束，并利用 Toeplitz 协方差与循环基结构将迭代压缩至低维参数空间的 FFT 循环卷积，GPU 单条 105 s 记录仅需 0.066 s（GLO-MH 仅 0.014 s）。</li>
       </ul>
       <ul class="lang-en" style="padding-left: 20px; margin: 8px 0;">
-        <li style="margin: 5px 0;">First-principles two-stage unification: models random jittering bursts via zero-mean covariance $C_s = H D H^\top$; marginalization and second-order LO expansion yield generalized envelope extraction plus subspace optimization, recovering squared-envelope spectrum as the unconstrained Gaussian special case.</li><li style="margin: 5px 0;">Non-redescending spike-resistant envelope operator: derives $y[n]=(\phi(z)*u[-n])^2 - (\phi'(z)*u^2[-n])$ from AR-colored Logistic noise, uniting bounded $\tanh(z/2)$ limiting, monotonic high-SNR sensitivity, and local Fisher zero-mean calibration.</li><li style="margin: 5px 0;">Non-negative pulse subspace with FFT-FISTA: constrains $d=\Phi\alpha\ge 0$ (and bilinear $d=(\Phi_f\alpha_f)\odot(\Phi_m\alpha_m)$ for modulation) to preserve pulse phase, accelerating iterations via circular FFT convolutions (0.066 s GPU for 105 s record; GLO-MH 0.014 s).</li>
+        <li style="margin: 5px 0;">First-principles two-stage unification: models random jittering bursts via zero-mean covariance $C_s = H D H^\top$; marginalization and second-order LO expansion yield generalized envelope extraction plus subspace optimization, recovering squared-envelope spectrum as the unconstrained Gaussian special case.</li><li style="margin: 5px 0;">Non-redescending spike-resistant envelope operator: derives $y[n]=(\phi(z)*u[-n])^2 - (\phi&#39;(z)*u^2[-n])$ from AR-colored Logistic noise, uniting bounded $\tanh(z/2)$ limiting, monotonic high-SNR sensitivity, and local Fisher zero-mean calibration.</li><li style="margin: 5px 0;">Non-negative pulse subspace with FFT-FISTA: constrains $d=\Phi\alpha\ge 0$ (and bilinear $d=(\Phi_f\alpha_f)\odot(\Phi_m\alpha_m)$ for modulation) to preserve pulse phase, accelerating iterations via circular FFT convolutions (0.066 s GPU for 105 s record; GLO-MH 0.014 s).</li>
       </ul>
 
       
@@ -377,7 +385,7 @@
         
         <div class="m-vc-card">
           <div style="font-weight: 700; margin-bottom: 4px;">动作一：用“得分限幅 + 观测费雪惩罚”替换裸平方检波，清洗重尾脉冲尖峰</div>
-          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>从原始预白化序列 $z[n]$ 得到兼具抗尖峰限幅与局部零均值校准的广义数据包络 $y[n] = (\phi(z) * u[-n])^2 - (\phi'(z) * u^2[-n])$。</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>从原始预白化序列 $z[n]$ 得到兼具抗尖峰限幅与局部零均值校准的广义数据包络 $y[n] = (\phi(z) * u[-n])^2 - (\phi&#39;(z) * u^2[-n])$。</div>
           <div class="m-vc-bad"><strong>缺乏该模块时：</strong>老系统直接对带通输出做平方检波 $x_{\mathrm{bp}}[n]^2$，哪怕整个观测窗里只撞进 1 个强重尾尖峰（工业撞击或海杂波大毛刺），平方后能量暴涨上百倍，直接把后续所有谐波谱或积累门限顶爆。</div>
           <div class="m-vc-good"><strong>下游使用方式：</strong>在 AR 预白化与稳健尺度归一后，仅增加两次逐样本标量非线性 $\tanh(z/2)$、$\tfrac{1}{2}\operatorname{sech}^2(z/2)$ 与一次额外卷积即可直接替代传统平方包络，下游无需改动任何 FFT 或检测门限接口。</div>
           <div class="m-vc-gain"><strong>预期收益：</strong>在我们的整周期零栅栏损失 Student-$t$ ($\nu=3$) 重尾色噪声仿真中，$-18\text{ dB}$ 处的检测率从经典平方包络 ICS2 的 $7.2\%$ 一举拉升至 GLO-MH 的 $95.0\%$、GLO-PT 的 $99.4\%$（同期抗尖峰强基线 LCgram 为 $52.8\%$）。</div>
@@ -404,8 +412,8 @@
         
         <div class="m-vc-card">
           <div style="font-weight: 700; margin-bottom: 4px;">Action 1: Replace Bare Squared Detection with Score Limiting + Observed Fisher Penalty to Suppress Heavy-Tailed Spikes</div>
-          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>A zero-mean, spike-resistant generalized envelope $y[n] = (\phi(z) * u[-n])^2 - (\phi'(z) * u^2[-n])$ directly from prewhitened input $z[n]$.</div>
-          <div class="m-vc-bad"><strong>Without It: </strong>Conventional bandpass squaring $x_{\mathrm{bp}}[n]^2$ lets even one strong heavy-tailed outlier (industrial impact or sea spike) blow up energy by >100x, saturating harmonic spectra and detection thresholds.</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>A zero-mean, spike-resistant generalized envelope $y[n] = (\phi(z) * u[-n])^2 - (\phi&#39;(z) * u^2[-n])$ directly from prewhitened input $z[n]$.</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Conventional bandpass squaring $x_{\mathrm{bp}}[n]^2$ lets even one strong heavy-tailed outlier (industrial impact or sea spike) blow up energy by &gt;100x, saturating harmonic spectra and detection thresholds.</div>
           <div class="m-vc-good"><strong>Downstream Use: </strong>After AR prewhitening and robust scaling, add just two scalar nonlinearities $\tanh(z/2)$ and $\tfrac{1}{2}\operatorname{sech}^2(z/2)$ plus one extra convolution; downstream FFT and thresholding interfaces stay unchanged.</div>
           <div class="m-vc-gain"><strong>Expected Gain: </strong>In our zero-scalloping Student-$t$ ($\nu=3$) colored-noise simulation at $-18\text{ dB}$, PD climbs from $7.2\%$ (ICS2) to $95.0\%$ (GLO-MH) and $99.4\%$ (GLO-PT), well ahead of strong baseline LCgram ($52.8\%$).</div>
         </div>
@@ -460,13 +468,13 @@
         
         <div class="m-step-card"><span class="m-step-tag">步骤 1</span>第 1 步（老方法 · 传统平方包络 $x_{\mathrm{bp}}^2 = (\sum u[k]z[k])^2$ 直接失效）：对微弱真目标片段 A，$x_{\mathrm{bp},A} = 0.5\times(1.2+1.2+1.2+1.2) = 2.40$，平方包络为 $2.40^2 = 5.76$；而对单点毛刺片段 B，$x_{\mathrm{bp},B} = 0.5\times 10.0 = 5.00$，平方包络暴涨至 $5.00^2 = 25.00$！单点假毛刺的能量反超真目标 $25.00 / 5.76 = 4.34$ 倍，纯噪声片段 C 为 $0.00^2 = 0.00$。</div>
         
-        <div class="m-step-card"><span class="m-step-tag">步骤 2</span>第 2 步（新方法 · 先算 Logistic 得分限幅 $\phi(z)=\tanh(z/2)$ 与观测费雪信息 $\phi'(z)=\tfrac{1}{2}(1-\phi(z)^2)$）：对片段 A 每个样本 $z=1.2$，有 $\phi(1.2)=\tanh(0.6)=0.5370$、$\phi'(1.2)=0.3558$；对片段 B，三个零样本 $\phi(0)=0,\;\phi'(0)=0.5000$，而 $+10.0$ 巨型毛刺被限幅至 $\phi(10.0)=\tanh(5.0)=0.9999$、$\phi'(10.0)=0.0001$；对片段 C，$\phi(\pm 0.2)=\pm 0.0997$、$\phi'(\pm 0.2)=0.4950$。</div>
+        <div class="m-step-card"><span class="m-step-tag">步骤 2</span>第 2 步（新方法 · 先算 Logistic 得分限幅 $\phi(z)=\tanh(z/2)$ 与观测费雪信息 $\phi&#39;(z)=\tfrac{1}{2}(1-\phi(z)^2)$）：对片段 A 每个样本 $z=1.2$，有 $\phi(1.2)=\tanh(0.6)=0.5370$、$\phi&#39;(1.2)=0.3558$；对片段 B，三个零样本 $\phi(0)=0,\;\phi&#39;(0)=0.5000$，而 $+10.0$ 巨型毛刺被限幅至 $\phi(10.0)=\tanh(5.0)=0.9999$、$\phi&#39;(10.0)=0.0001$；对片段 C，$\phi(\pm 0.2)=\pm 0.0997$、$\phi&#39;(\pm 0.2)=0.4950$。</div>
         
-        <div class="m-step-card"><span class="m-step-tag">步骤 3</span>第 3 步（新方法 · 代入公式 36 $y = (\sum u[k]\phi(z[k]))^2 - \sum u[k]^2\phi'(z[k])$）：微弱真目标片段 A 在 4 个抽头相干积累，第一项为 $(0.5\times 4\times 0.5370)^2 = 1.0741^2 = 1.1537$，减去费雪惩罚 $4\times 0.25\times 0.3558 = 0.3558$，得 $y_A = +0.7979$；而单点毛刺片段 B 第一项被死死压到 $(0.5\times 0.9999)^2 = 0.24995$，减去周围 3 个静默样本与毛刺本身贡献的费雪惩罚 $3\times 0.25\times 0.5000 + 0.25\times 0.00009 = 0.37502$，最终得 $y_B = 0.24995 - 0.37502 = -0.12507 \approx -0.1251$（直接压成负数！）；纯噪声片段 C 为 $0.0000 - 0.4950 = -0.4950$。</div>
+        <div class="m-step-card"><span class="m-step-tag">步骤 3</span>第 3 步（新方法 · 代入公式 36 $y = (\sum u[k]\phi(z[k]))^2 - \sum u[k]^2\phi&#39;(z[k])$）：微弱真目标片段 A 在 4 个抽头相干积累，第一项为 $(0.5\times 4\times 0.5370)^2 = 1.0741^2 = 1.1537$，减去费雪惩罚 $4\times 0.25\times 0.3558 = 0.3558$，得 $y_A = +0.7979$；而单点毛刺片段 B 第一项被死死压到 $(0.5\times 0.9999)^2 = 0.24995$，减去周围 3 个静默样本与毛刺本身贡献的费雪惩罚 $3\times 0.25\times 0.5000 + 0.25\times 0.00009 = 0.37502$，最终得 $y_B = 0.24995 - 0.37502 = -0.12507 \approx -0.1251$（直接压成负数！）；纯噪声片段 C 为 $0.0000 - 0.4950 = -0.4950$。</div>
         
-        <div class="m-step-card"><span class="m-step-tag">步骤 4</span>第 4 步（Before vs After 胜负对照）：传统平方包络判出“假毛刺 $25.00 \gg$ 真目标 $5.76$”彻底误判；本文 GLO 广义包络输出“真目标 $+0.7979 > 0 >$ 假毛刺 $-0.1251 >$ 底噪 $-0.4950$”，把 4.34 倍的虚警怪物直接摁回零线以下。</div>
+        <div class="m-step-card"><span class="m-step-tag">步骤 4</span>第 4 步（Before vs After 胜负对照）：传统平方包络判出“假毛刺 $25.00 \gg$ 真目标 $5.76$”彻底误判；本文 GLO 广义包络输出“真目标 $+0.7979 &gt; 0 &gt;$ 假毛刺 $-0.1251 &gt;$ 底噪 $-0.4950$”，把 4.34 倍的虚警怪物直接摁回零线以下。</div>
         
-        <p style="margin: 8px 0 0;"><strong>算例结论：</strong>得分限幅 $\tanh(z/2)$ 封死了单点毛刺的幅度上限，而观测费雪惩罚 $\phi'(z)*u^2$ 奖励多拍连贯共振、惩罚孤立单点突刺，二者联手让微弱相干目标在强重尾毛刺堆里反客为主。</p>
+        <p style="margin: 8px 0 0;"><strong>算例结论：</strong>得分限幅 $\tanh(z/2)$ 封死了单点毛刺的幅度上限，而观测费雪惩罚 $\phi&#39;(z)*u^2$ 奖励多拍连贯共振、惩罚孤立单点突刺，二者联手让微弱相干目标在强重尾毛刺堆里反客为主。</p>
       </div>
       
       <div class="box-warm lang-en" style="margin-top: 14px;">
@@ -475,13 +483,13 @@
         
         <div class="m-step-card"><span class="m-step-tag">Step 1</span>Step 1 (Classical squared envelope $x_{\mathrm{bp}}^2 = (\sum u[k]z[k])^2$ fails): Target A gives $x_{\mathrm{bp},A} = 2.40 \Rightarrow 5.76$; single spike B gives $x_{\mathrm{bp},B} = 5.00 \Rightarrow 25.00$ (4.34x stronger than the true target!); noise C gives $0.00$.</div>
         
-        <div class="m-step-card"><span class="m-step-tag">Step 2</span>Step 2 (Logistic score $\phi(z)=\tanh(z/2)$ and Fisher info $\phi'(z)=\tfrac{1}{2}(1-\phi(z)^2)$): Segment A has $\phi(1.2)=0.5370$, $\phi'(1.2)=0.3558$. Segment B has three zeros with $\phi(0)=0,\;\phi'(0)=0.5000$, while the $+10.0$ spike clips to $\phi(10.0)=0.9999,\;\phi'(10.0)=0.0001$. Segment C has $\phi(\pm 0.2)=\pm 0.0997,\;\phi'(\pm 0.2)=0.4950$.</div>
+        <div class="m-step-card"><span class="m-step-tag">Step 2</span>Step 2 (Logistic score $\phi(z)=\tanh(z/2)$ and Fisher info $\phi&#39;(z)=\tfrac{1}{2}(1-\phi(z)^2)$): Segment A has $\phi(1.2)=0.5370$, $\phi&#39;(1.2)=0.3558$. Segment B has three zeros with $\phi(0)=0,\;\phi&#39;(0)=0.5000$, while the $+10.0$ spike clips to $\phi(10.0)=0.9999,\;\phi&#39;(10.0)=0.0001$. Segment C has $\phi(\pm 0.2)=\pm 0.0997,\;\phi&#39;(\pm 0.2)=0.4950$.</div>
         
-        <div class="m-step-card"><span class="m-step-tag">Step 3</span>Step 3 (Eq. 36 $y = (\sum u[k]\phi(z[k]))^2 - \sum u[k]^2\phi'(z[k])$): Target A integrates coherently to $1.0741^2 - 0.3558 = +0.7979$. Spike B collapses to $(0.5\times 0.9999)^2 - (3\times 0.25\times 0.5000 + 0.25\times 0.00009) = 0.24995 - 0.37502 = -0.1251$ (negative!). Noise C yields $-0.4950$.</div>
+        <div class="m-step-card"><span class="m-step-tag">Step 3</span>Step 3 (Eq. 36 $y = (\sum u[k]\phi(z[k]))^2 - \sum u[k]^2\phi&#39;(z[k])$): Target A integrates coherently to $1.0741^2 - 0.3558 = +0.7979$. Spike B collapses to $(0.5\times 0.9999)^2 - (3\times 0.25\times 0.5000 + 0.25\times 0.00009) = 0.24995 - 0.37502 = -0.1251$ (negative!). Noise C yields $-0.4950$.</div>
         
-        <div class="m-step-card"><span class="m-step-tag">Step 4</span>Step 4 (Before vs After): Squared envelope ranks false spike $25.00 \gg$ target $5.76$. GLO ranks true target $+0.7979 > 0 >$ false spike $-0.1251 >$ noise $-0.4950$, pushing the 4.34x false alarm below zero.</div>
+        <div class="m-step-card"><span class="m-step-tag">Step 4</span>Step 4 (Before vs After): Squared envelope ranks false spike $25.00 \gg$ target $5.76$. GLO ranks true target $+0.7979 &gt; 0 &gt;$ false spike $-0.1251 &gt;$ noise $-0.4950$, pushing the 4.34x false alarm below zero.</div>
         
-        <p style="margin: 8px 0 0;"><strong>Takeaway: </strong>Score limiting $\tanh(z/2)$ caps single-sample amplitude, while the Fisher penalty $\phi'(z)*u^2$ rewards multi-tap coherence and penalizes isolated impulses.</p>
+        <p style="margin: 8px 0 0;"><strong>Takeaway: </strong>Score limiting $\tanh(z/2)$ caps single-sample amplitude, while the Fisher penalty $\phi&#39;(z)*u^2$ rewards multi-tap coherence and penalizes isolated impulses.</p>
       </div>
       
 
@@ -489,7 +497,7 @@
       <div class="lang-zh">
         
         <div class="formula-item">
-          <div style="font-weight: 700; font-size: 15.5px;">二阶局部最优检测统计量与广义数据包络定义（Eq. 18 & 21）</div>
+          <div style="font-weight: 700; font-size: 15.5px;">二阶局部最优检测统计量与广义数据包络定义（Eq. 18 &amp; 21）</div>
           <div class="formula-meaning"><strong>含义：</strong>对零均值随机弱信号在 $\theta=0$ 处做二阶似然展开后，检验统计量优雅地化为“从数据提取的广义包络 $\mathbf{y}$”与“待匹配的周期能量模板 $\mathbf{d}$”的内积，且减去观测费雪信息 $\mathbf{F}$ 自动保证纯噪声期望为零。</div>
           <div class="math-scroll">$$ \begin{aligned} T_{\mathrm{LO}} &= \operatorname{tr}\!\left\{\left(\mathbf{g}\mathbf{g}^\top - \mathbf{F}\right)\mathbf{C}_s\right\} = \mathbf{y}^\top \mathbf{d} \\ \mathbf{y} &= \operatorname{diag}\!\left\{\mathbf{H}^\top(\mathbf{g}\mathbf{g}^\top - \mathbf{F})\mathbf{H}\right\} \end{aligned} $$</div>
           <div class="scroll-hint">左右滑动查看完整公式</div>
@@ -517,7 +525,7 @@
         </div>
         
         <div class="formula-item">
-          <div style="font-weight: 700; font-size: 15.5px;">AR 重尾色噪声的 Logistic 得分限幅器与费雪非线性（Eq. 32 & 33）</div>
+          <div style="font-weight: 700; font-size: 15.5px;">AR 重尾色噪声的 Logistic 得分限幅器与费雪非线性（Eq. 32 &amp; 33）</div>
           <div class="formula-meaning"><strong>含义：</strong>选择重尾 Logistic 驱动噪声后，所有重尾抗尖峰非线性都化为极简标量函数：小信号走线性区保真，大尖峰走饱和区削峰，同时高 SNR 强信号不会像 Student-$t$ 得分那样被错误压回零。</div>
           <div class="math-scroll">$$ \begin{aligned} \phi(z[n]) &= \tanh\!\left(\frac{z[n]}{2}\right) \\ \phi'(z[n]) &= \frac{1}{2}\operatorname{sech}^2\!\left(\frac{z[n]}{2}\right) \end{aligned} $$</div>
           <div class="scroll-hint">左右滑动查看完整公式</div>
@@ -563,7 +571,7 @@
         </div>
         
         <div class="formula-item">
-          <div style="font-weight: 700; font-size: 15.5px;">Davies 标准化广义局部最优统计量与非负最小二乘等价（Eq. 24 & 47）</div>
+          <div style="font-weight: 700; font-size: 15.5px;">Davies 标准化广义局部最优统计量与非负最小二乘等价（Eq. 24 &amp; 47）</div>
           <div class="formula-meaning"><strong>含义：</strong>把不同频带的候选统计量除以各自的纯噪声标准差拉平起跑线，并证明“最大化非负脉冲投影”严格等价于带非负约束的加权最小二乘，可用 FFT 加速的 FISTA 快速求解。</div>
           <div class="math-scroll">$$ \begin{aligned} T_{\mathrm{GLO}} &= \max_{\boldsymbol{\eta}} \frac{\tilde{\mathbf{y}}^\top \tilde{\mathbf{d}}}{\|\tilde{\mathbf{d}}\|_2} \quad \text{s.t. } \mathbf{d} = \mathbf{\Phi}\boldsymbol{\alpha} \ge \mathbf{0} \\ \hat{\boldsymbol{\alpha}} &= \arg\min_{\boldsymbol{\alpha} \ge \mathbf{0}} \left\|\mathbf{C}_y^{-1/2}\mathbf{y} - \mathbf{C}_y^{1/2}\mathbf{\Phi}\boldsymbol{\alpha}\right\|_2^2 \end{aligned} $$</div>
           <div class="scroll-hint">左右滑动查看完整公式</div>
@@ -575,7 +583,7 @@
           
           <div class="sym-item">
             <div class="sym-badge">$\mathbf{\Phi}$</div>
-            <div class="sym-desc">移位周期高斯脉冲基矩阵（维度 $N \times K'$），所有元素非负</div>
+            <div class="sym-desc">移位周期高斯脉冲基矩阵（维度 $N \times K&#39;$），所有元素非负</div>
           </div>
           
           <div class="sym-item">
@@ -589,7 +597,7 @@
       <div class="lang-en">
         
         <div class="formula-item">
-          <div style="font-weight: 700; font-size: 15.5px;">Second-Order LO Statistic and Generalized Data Envelope (Eq. 18 & 21)</div>
+          <div style="font-weight: 700; font-size: 15.5px;">Second-Order LO Statistic and Generalized Data Envelope (Eq. 18 &amp; 21)</div>
           <div class="formula-meaning"><strong>Meaning: </strong>Second-order Taylor expansion around $\theta=0$ turns the test statistic into an inner product between the data-derived generalized envelope $\mathbf{y}$ and candidate power template $\mathbf{d}$, centered automatically under $H_0$ by subtracting $\mathbf{F}$.</div>
           <div class="math-scroll">$$ \begin{aligned} T_{\mathrm{LO}} &= \operatorname{tr}\!\left\{\left(\mathbf{g}\mathbf{g}^\top - \mathbf{F}\right)\mathbf{C}_s\right\} = \mathbf{y}^\top \mathbf{d} \\ \mathbf{y} &= \operatorname{diag}\!\left\{\mathbf{H}^\top(\mathbf{g}\mathbf{g}^\top - \mathbf{F})\mathbf{H}\right\} \end{aligned} $$</div>
           <div class="scroll-hint">Swipe horizontally to view full equation</div>
@@ -617,7 +625,7 @@
         </div>
         
         <div class="formula-item">
-          <div style="font-weight: 700; font-size: 15.5px;">Logistic Score Limiter and Fisher Nonlinearity for AR Heavy-Tailed Noise (Eq. 32 & 33)</div>
+          <div style="font-weight: 700; font-size: 15.5px;">Logistic Score Limiter and Fisher Nonlinearity for AR Heavy-Tailed Noise (Eq. 32 &amp; 33)</div>
           <div class="formula-meaning"><strong>Meaning: </strong>Choosing heavy-tailed Logistic driving noise reduces outlier handling to two scalar curves: linear for weak signals, smoothly saturated for spikes, without redescending collapse at high SNR.</div>
           <div class="math-scroll">$$ \begin{aligned} \phi(z[n]) &= \tanh\!\left(\frac{z[n]}{2}\right) \\ \phi'(z[n]) &= \frac{1}{2}\operatorname{sech}^2\!\left(\frac{z[n]}{2}\right) \end{aligned} $$</div>
           <div class="scroll-hint">Swipe horizontally to view full equation</div>
@@ -663,7 +671,7 @@
         </div>
         
         <div class="formula-item">
-          <div style="font-weight: 700; font-size: 15.5px;">Davies Standardized GLO Statistic & Non-Negative Least Squares Equivalence (Eq. 24 & 47)</div>
+          <div style="font-weight: 700; font-size: 15.5px;">Davies Standardized GLO Statistic &amp; Non-Negative Least Squares Equivalence (Eq. 24 &amp; 47)</div>
           <div class="formula-meaning"><strong>Meaning: </strong>Normalizing every candidate band by its noise standard deviation ensures fair comparison, and maximizing the non-negative pulse projection reduces directly to weighted NNLS solved by FFT-accelerated FISTA.</div>
           <div class="math-scroll">$$ \begin{aligned} T_{\mathrm{GLO}} &= \max_{\boldsymbol{\eta}} \frac{\tilde{\mathbf{y}}^\top \tilde{\mathbf{d}}}{\|\tilde{\mathbf{d}}\|_2} \quad \text{s.t. } \mathbf{d} = \mathbf{\Phi}\boldsymbol{\alpha} \ge \mathbf{0} \\ \hat{\boldsymbol{\alpha}} &= \arg\min_{\boldsymbol{\alpha} \ge \mathbf{0}} \left\|\mathbf{C}_y^{-1/2}\mathbf{y} - \mathbf{C}_y^{1/2}\mathbf{\Phi}\boldsymbol{\alpha}\right\|_2^2 \end{aligned} $$</div>
           <div class="scroll-hint">Swipe horizontally to view full equation</div>
@@ -675,7 +683,7 @@
           
           <div class="sym-item">
             <div class="sym-badge">$\mathbf{\Phi}$</div>
-            <div class="sym-desc">Non-negative shifted periodic Gaussian pulse basis matrix, shape $N \times K'$</div>
+            <div class="sym-desc">Non-negative shifted periodic Gaussian pulse basis matrix, shape $N \times K&#39;$</div>
           </div>
           
           <div class="sym-item">
@@ -699,8 +707,8 @@
         <ul style="padding-left: 18px; margin: 6px 0 8px;">
           <li style="margin: 4px 0;">局限 1（实数包络丢弃复数 IQ 相位，无法直接做雷达相干积累）：全套公式基于一维实数振动波形推导，Stage 1 直接对得分滤波输出取实数平方 (φ(z)*u[-n])²，属于非相干能量检波；若直接套用于脉冲多普勒雷达基带 IQ 数据或先取模再输入，会彻底损失慢时间多普勒相干积累增益，落地前必须在复数域重写圆对称重尾分布的 Wirtinger 复得分限幅器。</li><li style="margin: 4px 0;">局限 2（百秒级超长稳态窗与毫秒级雷达 CPI 严重错配，短窗实测即失效）：论文极低 SNR 优势强依赖 104.9 s（N=2^18、约 414 个冲击周期）的超长平稳记录；哪怕在作者自己的实测轴承数据（Table III）中，窗口缩半至 52 s（过渡期第 35–59 天）时全员检出率立刻跌至 PD ≤ 8%（AUC 仅 0.64），26 s 记录更是完全失明。搜索雷达单次波束驻留仅数毫秒至数十毫秒且动目标存在距离徙动与多普勒漂移，无法直接套用百秒级周期积累。</li><li style="margin: 4px 0;">局限 3（单通道“信号-噪声同路径 AR 着色”假设脆弱，且实测验证单薄）：Eq. (35) 得以将信道着色与预白化抵消的核心前提是目标信号与噪声共享同一 AR 传播路径，遇到不共路径的窄带射频干扰、海/地强杂波或近距地物泄漏时，单通道 AR 白化反而会误伤弱目标；同时，论文对内圈调制提出的双线性交替 FISTA（Algorithm 2）仅具双凸性、不保证全局最优，且实测仅包含 1 台吊机的单起未调制外圈故障，双线性分支在真实数据上尚未得到检验。</li><li style="margin: 4px 0;">局限 4（30×5×200 网格盲搜难扛雷达实时板卡吞吐，且高幅冲击实测优势明显收窄）：三维网格含 30,000 个候选点，即使使用 FFT-FISTA 在 RTX A6000 GPU 上单条记录仍耗 66 ms（非调制）至 260 ms（调制），28 核 CPU 达 0.43 s~2.9 s，难以满足雷达 FPGA/DSP 毫秒级多距离门实时处理预算；此外仿真仅在宽松的 PFA=0.1 下评估，实测收紧到 PFA=0.01（仍远松于雷达常见的 10^-6~10^-4）并遇到超出局部弱信号假设的重尾强冲击后，GLO 相对廉价对数包络基线 LCgram 的领先幅度明显收窄（早期 AUC 0.92 vs 0.87，晚期均 0.95 持平）。</li>
         </ul>
-        <div class="m-audit-sub"><strong>仿真假设说明：</strong>本期 sim.py 已采用严格整周期 N=16000（6.40 s、精确 100.0 个故障周期，1~5 次谐波零栅栏损失落于整数 FFT bin [100..500]）、共享同阶 AR(10) 预白化与独立 H0 门限标定确保基线公平，但相对原论文仍做了四项理想化简化：(1) 将载频 fc、带宽 B 与循环频率 ff 固定为已知真值，省略了原论文 30×5×200 全网格盲搜及由此引入的多重假设检验损失；(2) 记录长度由原论文 N=2^18（104.9 s、f_f=3.95 Hz）缩短至 N=16000（6.40 s）并将循环频率提至 15.625 Hz，使横轴 SNR 整体右移并改变了脉冲占空比；(3) 仅仿真凸优化的未调制外圈故障（脉冲基数 K'=32、FISTA 80 步），未验证非凸双线性交替 FISTA 内圈调制故障；(4) 严格假定信号与噪声共路径 AR(6) 着色、采用宽松虚警 PFA=0.1 且未注入独立窄带射频干扰或超底噪重尾强目标冲击，一旦遇到这些真实工况，GLO 的相对优势会明显收窄。</div>
-        <div class="m-audit-sub"><strong>可借鉴设计与规避事项：</strong>读这篇只需借鉴它【用单调有界得分限幅 φ(z)=tanh(z/2) 减去观测费雪信息惩罚 φ'(z) 构造零均值抗重尾广义包络、并用解析 H0 协方差拉平多通道比较尺度】的第一性统计设计，千万别照搬它【丢弃复数 IQ 相位的实数非相干检波与百秒级平稳同路径着色假设】，也别在毫秒级雷达实时板卡上直接硬跑它的【30×5×200 三维网格双线性迭代盲搜】。</div>
+        <div class="m-audit-sub"><strong>仿真假设说明：</strong>本期数值仿真采用严格整周期 N=16000（6.40 s、精确 100.0 个故障周期，1~5 次谐波零栅栏损失落于整数 FFT bin [100..500]）、共享同阶 AR(10) 预白化与独立 H0 门限标定确保基线公平，但相对原论文仍做了四项理想化简化：(1) 将载频 fc、带宽 B 与循环频率 ff 固定为已知真值，省略了原论文 30×5×200 全网格盲搜及由此引入的多重假设检验损失；(2) 记录长度由原论文 N=2^18（104.9 s、f_f=3.95 Hz）缩短至 N=16000（6.40 s）并将循环频率提至 15.625 Hz，使横轴 SNR 整体右移并改变了脉冲占空比；(3) 仅仿真凸优化的未调制外圈故障（脉冲基数 K&#39;=32、FISTA 80 步），未验证非凸双线性交替 FISTA 内圈调制故障；(4) 严格假定信号与噪声共路径 AR(6) 着色、采用宽松虚警 PFA=0.1 且未注入独立窄带射频干扰或超底噪重尾强目标冲击，一旦遇到这些真实工况，GLO 的相对优势会明显收窄。</div>
+        <div class="m-audit-sub"><strong>可借鉴设计与规避事项：</strong>读这篇只需借鉴它【用单调有界得分限幅 φ(z)=tanh(z/2) 减去观测费雪信息惩罚 φ&#39;(z) 构造零均值抗重尾广义包络、并用解析 H0 协方差拉平多通道比较尺度】的第一性统计设计，千万别照搬它【丢弃复数 IQ 相位的实数非相干检波与百秒级平稳同路径着色假设】，也别在毫秒级雷达实时板卡上直接硬跑它的【30×5×200 三维网格双线性迭代盲搜】。</div>
       </div>
       
       <div class="m-audit-box lang-en">
@@ -708,10 +716,10 @@
         <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">Origin: arXiv preprint (13 pages, submitted to IEEE TSP, pending peer review), mechanical bearing diagnostics, open-source code and single-machine field dataset</div>
         <div style="font-weight: 700;">Technical Limitations &amp; Simulation Assumptions:</div>
         <ul style="padding-left: 18px; margin: 6px 0 8px;">
-          <li style="margin: 4px 0;">Limitation 1 (Real-valued envelope drops complex IQ phase and prevents coherent radar integration): All formulas target 1D real vibration waveforms. Stage 1 squares the real score-filtered output (phi(z)*u[-n])^2, which is non-coherent energy detection. Feeding pulse-Doppler radar IQ magnitudes directly loses slow-time coherent Doppler integration gain; radar adoption requires rewriting a circularly symmetric complex Wirtinger score limiter.</li><li style="margin: 4px 0;">Limitation 2 (100-second stationary window mismatches millisecond radar CPIs, and short windows fail in real tests): Ultra-low-SNR gains rely heavily on 104.9 s records (N=2^18, ~414 impulse cycles). Even in the authors' own crane-bearing data (Table III), halving the window to 52 s (transition days 35-59) drops every method to PD <= 8% (AUC 0.64), and 26 s records fail completely. Surveillance radar dwells span milliseconds to tens of milliseconds with range migration and Doppler drift.</li><li style="margin: 4px 0;">Limitation 3 (Fragile single-channel co-path AR coloration assumption and limited real validation): Canceling coloration via prewhitening in Eq. (35) requires signal and noise to share the same AR propagation path. Independent narrowband RF interference, strong clutter, or near-range leakage can cause AR whitening to attenuate weak targets. Meanwhile, bilinear alternating FISTA (Algorithm 2) for inner-race modulation is only biconvex without global optimality guarantees, and real data covers only one unmodulated outer-race fault on a single crane.</li><li style="margin: 4px 0;">Limitation 4 (30x5x200 blind grid search strains real-time radar boards, and real high-impulse gains narrow): Searching 30,000 candidates takes 66 ms (unmodulated) to 260 ms (modulated) per record on an RTX A6000 GPU and 0.43-2.9 s on a 28-core CPU, exceeding millisecond FPGA/DSP radar budgets. Simulations evaluate a loose PFA=0.1, and on real data at PFA=0.01 (still looser than typical 1e-6 to 1e-4 radar specs), strong impulses violating weak-signal assumptions narrow the gap over cheap LCgram (early AUC 0.92 vs 0.87; late 0.95 tied).</li>
+          <li style="margin: 4px 0;">Limitation 1 (Real-valued envelope drops complex IQ phase and prevents coherent radar integration): All formulas target 1D real vibration waveforms. Stage 1 squares the real score-filtered output (phi(z)*u[-n])^2, which is non-coherent energy detection. Feeding pulse-Doppler radar IQ magnitudes directly loses slow-time coherent Doppler integration gain; radar adoption requires rewriting a circularly symmetric complex Wirtinger score limiter.</li><li style="margin: 4px 0;">Limitation 2 (100-second stationary window mismatches millisecond radar CPIs, and short windows fail in real tests): Ultra-low-SNR gains rely heavily on 104.9 s records (N=2^18, ~414 impulse cycles). Even in the authors&#39; own crane-bearing data (Table III), halving the window to 52 s (transition days 35-59) drops every method to PD &lt;= 8% (AUC 0.64), and 26 s records fail completely. Surveillance radar dwells span milliseconds to tens of milliseconds with range migration and Doppler drift.</li><li style="margin: 4px 0;">Limitation 3 (Fragile single-channel co-path AR coloration assumption and limited real validation): Canceling coloration via prewhitening in Eq. (35) requires signal and noise to share the same AR propagation path. Independent narrowband RF interference, strong clutter, or near-range leakage can cause AR whitening to attenuate weak targets. Meanwhile, bilinear alternating FISTA (Algorithm 2) for inner-race modulation is only biconvex without global optimality guarantees, and real data covers only one unmodulated outer-race fault on a single crane.</li><li style="margin: 4px 0;">Limitation 4 (30x5x200 blind grid search strains real-time radar boards, and real high-impulse gains narrow): Searching 30,000 candidates takes 66 ms (unmodulated) to 260 ms (modulated) per record on an RTX A6000 GPU and 0.43-2.9 s on a 28-core CPU, exceeding millisecond FPGA/DSP radar budgets. Simulations evaluate a loose PFA=0.1, and on real data at PFA=0.01 (still looser than typical 1e-6 to 1e-4 radar specs), strong impulses violating weak-signal assumptions narrow the gap over cheap LCgram (early AUC 0.92 vs 0.87; late 0.95 tied).</li>
         </ul>
-        <div class="m-audit-sub"><strong>Simulation Assumptions: </strong>sim.py uses exact whole-period length N=16000 (6.40 s, 100.0 fault cycles so harmonics 1-5 land cleanly on integer FFT bins [100..500] with zero scalloping loss), shared AR(10) prewhitening, and independent H0 threshold calibration, with four idealizations relative to the paper: (1) fc, B, and ff are fixed to ground truth, omitting the 30x5x200 blind grid search and its multiple-testing penalty; (2) record length shrinks from N=2^18 (104.9 s, f_f=3.95 Hz) to N=16000 (6.40 s, f_f=15.625 Hz), shifting the SNR axis right and altering duty cycle; (3) only convex unmodulated outer-race faults (K'=32, FISTA 80 steps) are simulated, omitting non-convex bilinear inner-race modulation; (4) co-path AR(6) coloration and loose PFA=0.1 are assumed without independent narrowband RFI or above-noise impulsive target spikes, under which GLO gains would narrow.</div>
-        <div class="m-audit-sub"><strong>Transferable Design &amp; Pitfalls: </strong>Adopt its first-principles design of subtracting the observed Fisher penalty phi'(z) from the monotonic bounded score limiter phi(z)=tanh(z/2) to build a zero-mean outlier-resistant generalized envelope, plus analytical H0 covariance scaling across bands. Do not copy real-valued non-coherent detection that discards IQ phase, 100-second stationary co-path coloration assumptions, or the 30x5x200 3D bilinear grid search onto millisecond radar boards.</div>
+        <div class="m-audit-sub"><strong>Simulation Assumptions: </strong>This numerical simulation uses exact whole-period length N=16000 (6.40 s, 100.0 fault cycles so harmonics 1-5 land cleanly on integer FFT bins [100..500] with zero scalloping loss), shared AR(10) prewhitening, and independent H0 threshold calibration, with four idealizations relative to the paper: (1) fc, B, and ff are fixed to ground truth, omitting the 30x5x200 blind grid search and its multiple-testing penalty; (2) record length shrinks from N=2^18 (104.9 s, f_f=3.95 Hz) to N=16000 (6.40 s, f_f=15.625 Hz), shifting the SNR axis right and altering duty cycle; (3) only convex unmodulated outer-race faults (K&#39;=32, FISTA 80 steps) are simulated, omitting non-convex bilinear inner-race modulation; (4) co-path AR(6) coloration and loose PFA=0.1 are assumed without independent narrowband RFI or above-noise impulsive target spikes, under which GLO gains would narrow.</div>
+        <div class="m-audit-sub"><strong>Transferable Design &amp; Pitfalls: </strong>Adopt its first-principles design of subtracting the observed Fisher penalty phi&#39;(z) from the monotonic bounded score limiter phi(z)=tanh(z/2) to build a zero-mean outlier-resistant generalized envelope, plus analytical H0 covariance scaling across bands. Do not copy real-valued non-coherent detection that discards IQ phase, 100-second stationary co-path coloration assumptions, or the 30x5x200 3D bilinear grid search onto millisecond radar boards.</div>
       </div>
       
       
@@ -721,14 +729,14 @@
         <p style="margin: 4px 0 8px;"><strong>适用场景：</strong>与“重尾海/地杂波低信杂比弱小目标检测”和“统计检测器与深度学习融合”高度契合：雷达面对慢速无人机旋翼/直升机叶片微多普勒周期闪烁、或强海尖峰杂波下的随机起伏（Swerling）弱目标时，核心数学模型都是“随机幅相微弱目标 + 相关重尾杂波”，公式 (36) 的得分限幅 + 费雪惩罚算子是极具迁移价值的无参统计前端。</p>
         <p style="margin: 6px 0 4px;"><strong>模块迁移思路：</strong></p>
         <ul style="padding-left: 20px; margin: 4px 0 8px;">
-          <li style="margin: 4px 0;">复数 IQ 雷达迁移（Complex GLO-CFAR / 微动检测）：保留复数基带相位，将实数 Logistic 得分 $\tanh(z/2)$ 推广为复数圆对称重尾分布（如复 Student-$t$ / 复 K 分布或复广义高斯）的径向复得分限幅器 $\phi(z) = \psi(|z|)\frac{z}{|z|}$，在脉冲压缩/多普勒相干积累前压平海杂波尖峰且不破坏相位线性度。</li><li style="margin: 4px 0;">模型-数据双驱动深度检测器（Learnable GLO Layer）：把公式 (36) 中的 $(\phi(\cdot), \phi'(\cdot), u[n])$ 改造成可微的轻量物理前置层嵌入 RD 谱或时频检测网络前端：固定单调有界限幅结构并仅微调尺度与等效带通核，既防止神经网络在强杂波尖峰下梯度爆炸，又避免纯黑箱 CNN 死记特定杂波背景。</li><li style="margin: 4px 0;">多帧慢时间周期/微动检测（取代朴素非相干积累）：在低 SNR 无人机旋翼或海面漂浮小目标慢时间序列中，用 GLO 广义包络 + 非负脉冲子空间取代常规平方律非相干积累，可在重尾海尖峰背景下自动联合搜索最优多普勒频带与微动重复周期。</li>
+          <li style="margin: 4px 0;">复数 IQ 雷达迁移（Complex GLO-CFAR / 微动检测）：保留复数基带相位，将实数 Logistic 得分 $\tanh(z/2)$ 推广为复数圆对称重尾分布（如复 Student-$t$ / 复 K 分布或复广义高斯）的径向复得分限幅器 $\phi(z) = \psi(|z|)\frac{z}{|z|}$，在脉冲压缩/多普勒相干积累前压平海杂波尖峰且不破坏相位线性度。</li><li style="margin: 4px 0;">模型-数据双驱动深度检测器（Learnable GLO Layer）：把公式 (36) 中的 $(\phi(\cdot), \phi&#39;(\cdot), u[n])$ 改造成可微的轻量物理前置层嵌入 RD 谱或时频检测网络前端：固定单调有界限幅结构并仅微调尺度与等效带通核，既防止神经网络在强杂波尖峰下梯度爆炸，又避免纯黑箱 CNN 死记特定杂波背景。</li><li style="margin: 4px 0;">多帧慢时间周期/微动检测（取代朴素非相干积累）：在低 SNR 无人机旋翼或海面漂浮小目标慢时间序列中，用 GLO 广义包络 + 非负脉冲子空间取代常规平方律非相干积累，可在重尾海尖峰背景下自动联合搜索最优多普勒频带与微动重复周期。</li>
         </ul>
         <p style="margin: 6px 0;"><strong>对比基线与陷阱：</strong>直接搬进雷达系统有 3 个关键风险需要注意：(1) 本文针对实数 1D 振动信号推导，若对雷达复数 IQ 先取模再套用会直接损失相干多普勒相位增益，必须先改写为复数 Wirtinger 得分形式；(2) 论文依赖 104.9 s 超长记录（$2^{18}$ 采样点、数百个周期）实现极低 SNR 积累，而搜索雷达单次驻留 CPI 往往只有几毫秒到几十毫秒（数十个脉冲），跨帧积累前必须先处理距离徙动与多普勒漂移；(3) 论文假设信号与噪声经过同一 AR 通道着色，若雷达面临独立于目标回波路径的窄带射频干扰或近距强杂波泄漏，白化滤波会顺带削弱目标能量，需改为多通道空时白化（STAP/收缩协方差）。</p>
         <p style="margin: 6px 0 0;"><strong>最小验证实验：</strong>用 Python 生成一组 64 脉冲 × 256 距离门的模拟相干雷达数据：背景叠加 AR 相关 + K 分布（低形状参数 $\nu=0.5\sim 1.5$）重尾海杂波，在第 128 距离门植入一个带随机起伏和周期微多普勒闪烁的 $-12\text{ dB}$ 弱目标；对比 (a) 标准 CA/OS-CFAR、(b) 经典匹配滤波平方律非相干积累、(c) 复径向软限幅 $\tanh(|z|/2)\frac{z}{|z|}$ + 费雪零均值广义包络积累，在 100 次蒙特卡洛下绘制 $P_{FA}=10^{-3}$ 时的 $P_D$ 曲线，1 小时即可验证该算子在雷达重尾海杂波中的真实增益与失效边界。</p>
       </div>
       
       <div class="box-green lang-en">
-        <p style="margin: 4px 0 8px;"><strong>Applicable Scenarios: </strong>Closely aligned with low-SCR weak-target detection in heavy-tailed sea/ground clutter and hybrid model-data detection: slow rotorcraft micro-Doppler scintillation and fluctuating Swerling targets in spiky sea clutter share the exact structure of 'random weak target + correlated heavy-tailed clutter'. Eq. (36) provides a principled parameterless front end.</p>
+        <p style="margin: 4px 0 8px;"><strong>Applicable Scenarios: </strong>Closely aligned with low-SCR weak-target detection in heavy-tailed sea/ground clutter and hybrid model-data detection: slow rotorcraft micro-Doppler scintillation and fluctuating Swerling targets in spiky sea clutter share the exact structure of &#39;random weak target + correlated heavy-tailed clutter&#39;. Eq. (36) provides a principled parameterless front end.</p>
         <p style="margin: 6px 0 4px;"><strong>Transfer Ideas:</strong></p>
         <ul style="padding-left: 20px; margin: 4px 0 8px;">
           <li style="margin: 4px 0;">Complex IQ radar transfer (Complex GLO-CFAR / micro-motion): preserve baseband phase by generalizing real Logistic tanh(z/2) to circularly symmetric complex heavy-tailed radial score limiters $\phi(z) = \psi(|z|)\frac{z}{|z|}$ prior to pulse compression or Doppler integration.</li><li style="margin: 4px 0;">Learnable GLO layer: embed Eq. (36) as a lightweight differentiable physical layer ahead of RD-spectrum or time-frequency CNNs, fixing the bounded monotonic structure while fine-tuning scale and bandpass kernels to prevent gradient blow-up on spikes.</li><li style="margin: 4px 0;">Slow-time periodic/micro-motion integration: replace naive squared non-coherent integration on rotorcraft or floating sea-target slow-time series with generalized envelope + non-negative pulse subspace to search Doppler band and blade-flash rate jointly.</li>
@@ -812,8 +820,8 @@
         </div>
         <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">Accurate speed and range estimation from dual hyperbolic frequency modulated signals</div>
         <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">基于双曲调频（DHFM）上下扫频波形的高精度距离-速度解耦估计</div>
-        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">Addressing range-Doppler coupling and matched-filter peak loss of linear frequency modulation (LFM) for high-speed broadband targets, this paper derives closed-form matched-filter responses for dual hyperbolic frequency modulation (DHFM) up/down sweeps under wideband Doppler scaling, using the dual-peak delay difference to decouple range and velocity. In air-sonar simulations with chirp rate k > 5000, velocity error stays below 0.05 m/s up to 100 m/s and range error remains under 0.2 m down to -15 dB SNR.</p>
-        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">针对传统线性调频（LFM）在高速目标大带宽/大时间带宽积下存在距离-多普勒耦合及匹配滤波峰值衰减的问题，本文推导了上下双曲调频（DHFM）波形在宽带多普勒缩放下的闭式匹配滤波响应，利用双峰时延差直接解耦出目标速度与距离；在空气声呐仿真中，扫描速率 k>5000 时测速误差低于 0.05 m/s（速度至 100 m/s），SNR 低至 -15 dB 时测距误差仍优于 0.2 m。</p>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">Addressing range-Doppler coupling and matched-filter peak loss of linear frequency modulation (LFM) for high-speed broadband targets, this paper derives closed-form matched-filter responses for dual hyperbolic frequency modulation (DHFM) up/down sweeps under wideband Doppler scaling, using the dual-peak delay difference to decouple range and velocity. In air-sonar simulations with chirp rate k &gt; 5000, velocity error stays below 0.05 m/s up to 100 m/s and range error remains under 0.2 m down to -15 dB SNR.</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">针对传统线性调频（LFM）在高速目标大带宽/大时间带宽积下存在距离-多普勒耦合及匹配滤波峰值衰减的问题，本文推导了上下双曲调频（DHFM）波形在宽带多普勒缩放下的闭式匹配滤波响应，利用双峰时延差直接解耦出目标速度与距离；在空气声呐仿真中，扫描速率 k&gt;5000 时测速误差低于 0.05 m/s（速度至 100 m/s），SNR 低至 -15 dB 时测距误差仍优于 0.2 m。</p>
         <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Hyperbolic frequency modulation (HFM) is inherently Doppler-invariant; pairing up/down HFM sweeps to decouple range and velocity avoids LFM range-Doppler ridge coupling in broadband THz or hypersonic radar pulse compression (note: experiments use air sonar, so microwave radar transfer requires verifying time-bandwidth product and wideband scaling ratios).</div>
         <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>双曲调频（HFM）天然具有多普勒不变性，在宽带太赫兹/高速高机动目标雷达脉冲压缩中，利用上下 HFM 对解耦距离-速度是绕开 LFM 距离-多普勒斜脊耦合的经典强武器（注：本文实验基于空气声呐仿真，向高速微波雷达迁移时需核查时间带宽积与宽带缩放比）。</div>
         <div style="margin-top: 6px; font-size: 13px;"><a href="https://doi.org/10.1016/j.sigpro.2026.110791" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (doi:10.1016/j.sigpro.2026.110791)</a></div>

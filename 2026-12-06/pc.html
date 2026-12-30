@@ -72,6 +72,14 @@
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    code {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
     html[data-lang="en"] .lang-zh { display: none !important; }
     html[data-lang="zh"] .lang-en { display: none !important; }
     .topbar {
@@ -615,7 +623,7 @@
         
 
         <p class="lang-zh">在理解方差的作用与用法之后，原论文的工程设计便一目了然：传统方法若想让深度网络输出方差，要么改写为贝叶斯神经网络从头重训，要么在推理阶段用 MC Dropout 重复运行 20 次估计样本方差，难以满足实时雷达系统的时延约束。</p><p class="lang-zh">ProbFormer 借用了误差传递公式（一阶 Delta 法）：完全冻结预训练好的 Transformer 权重，仅在最浅层用 K=4 个微扰样本估计初始方差，随后让方差沿着线性层（权重平方）、激活函数（斜率平方）、自注意力层（值方差与权重抖动方差）一路前向解析推演。</p><p class="lang-zh">这一做法既确保主干确定性输出完全不被改动，又在单次前向中获得经多层交互放大的局部不确定度。论文在图像与视频精细修正及多样性生成上的实验表明，逐层解析传播显著优于仅在末层近似方差的经验方法。</p>
-        <p class="lang-en">Once the utility of variance is clear, the paper's engineering choice is straightforward: obtaining variance from deep networks typically requires either retraining as a Bayesian neural network or running 20 MC Dropout forward passes, neither of which meets real-time radar latency constraints.</p><p class="lang-en">ProbFormer adapts the classical first-order delta method for error propagation: pretrained Transformer weights stay completely frozen, only K=4 perturbed samples pass through the shallowest layers to initialize input variance, and variance then propagates analytically through linear layers (squared weights), activations (squared derivatives), and self-attention (value variance plus attention-weight jitter variance).</p><p class="lang-en">This preserves the exact deterministic backbone output while delivering multi-layer propagated local uncertainty in a single forward pass. Across image/video refinement and diversification benchmarks, layer-by-layer analytical propagation consistently outperforms last-layer empirical heuristics.</p>
+        <p class="lang-en">Once the utility of variance is clear, the paper&#39;s engineering choice is straightforward: obtaining variance from deep networks typically requires either retraining as a Bayesian neural network or running 20 MC Dropout forward passes, neither of which meets real-time radar latency constraints.</p><p class="lang-en">ProbFormer adapts the classical first-order delta method for error propagation: pretrained Transformer weights stay completely frozen, only K=4 perturbed samples pass through the shallowest layers to initialize input variance, and variance then propagates analytically through linear layers (squared weights), activations (squared derivatives), and self-attention (value variance plus attention-weight jitter variance).</p><p class="lang-en">This preserves the exact deterministic backbone output while delivering multi-layer propagated local uncertainty in a single forward pass. Across image/video refinement and diversification benchmarks, layer-by-layer analytical propagation consistently outperforms last-layer empirical heuristics.</p>
         <ul class="lang-zh">
           <li>【免重训概率 Token 表征】将每个确定性 Token $h_i$ 扩展为高斯分布 $\tilde{h}_i \sim \mathcal{N}(h_i, \mathrm{Diag}(u_i))$，方差向量 $u_i$ 作为伴随状态并行前向推演，完全冻结原模型权重且不改变原始确定性预测结果。</li><li>【无雅可比显式构造的逐算子解析传播】基于一阶 Delta 法与对角协方差闭合近似，推导了线性层、逐元素激活、LayerNorm/RMSNorm、多头自注意力与残差连接的闭式方差传播规则，无需构建完整雅可比矩阵或反向传播。</li><li>【轻量边界层方差初始化】仅用 $K=4$ 个微扰候选跑完前 $b=\lfloor \beta L \rfloor$ 个浅层模块拿到初始方差，省去全网络多次前向开销。</li><li>【精细修正与多样性生成双任务验证】利用传播后的 Token 不确定性挑选 Top-$k$ 最不稳定区域做掩码修正，或在深层重采样增强多样性，在 SD3（OAO-AttackBench、WHOOPS!）、Wan2.2 与 FLUX.1-dev 上全面领先。</li>
         </ul>
@@ -716,12 +724,12 @@
         
         <div class="callout callout-warm lang-zh">
           <h3 style="margin-top: 0; font-size: 16px;">对照小算例：同一个真目标和强杂波，老模型为什么看走眼、加了方差怎么翻盘？</h3>
-          <p><strong>算例设定：</strong>取 `sim.py` 仿真里真实的 2 个位置：位置 A 是真弱目标，特征向量在经过线性+注意力层后给出确定性得分 $h_A = 1.28$，传播后标准差为 $\sigma_A = 0.13$；位置 B 是闪烁海杂波尖峰，确定性得分 $h_B = 1.30$（甚至比真目标还高！），但由于它内部在线性层（$W^{\odot 2}$）和注意力权重抖动（$u^A(h^V)^2$）上剧烈放大，传播后标准差飙到 $\sigma_B = 0.47$。</p>
+          <p><strong>算例设定：</strong>取本期数值仿真中的 2 个典型位置：位置 A 是真弱目标，特征向量在经过线性+注意力层后给出确定性得分 $h_A = 1.28$，传播后标准差为 $\sigma_A = 0.13$；位置 B 是闪烁海杂波尖峰，确定性得分 $h_B = 1.30$（甚至比真目标还高！），但由于它内部在线性层（$W^{\odot 2}$）和注意力权重抖动（$u^A(h^V)^2$）上剧烈放大，传播后标准差飙到 $\sigma_B = 0.47$。</p>
           <div class="step-list">
             
             <div class="step-card">
               <span class="step-badge">步骤 1</span>
-              <div style="flex: 1;">第 1 步（老模型只看确定性得分 $h$）：老模型手里只有 $h_A = 1.28$ 和 $h_B = 1.30$。因为 $1.30 > 1.28$，无论门限设在 $1.20$（把 B 误报成假目标）还是 $1.29$（假目标报出来、真目标 A 反而漏掉！），老模型都必然翻车。</div>
+              <div style="flex: 1;">第 1 步（老模型只看确定性得分 $h$）：老模型手里只有 $h_A = 1.28$ 和 $h_B = 1.30$。因为 $1.30 &gt; 1.28$，无论门限设在 $1.20$（把 B 误报成假目标）还是 $1.29$（假目标报出来、真目标 A 反而漏掉！），老模型都必然翻车。</div>
             </div>
             
             <div class="step-card">
@@ -740,12 +748,12 @@
         
         <div class="callout callout-warm lang-en">
           <h3 style="margin-top: 0; font-size: 16px;">Side-by-Side Calculation: Why Raw Scoring Fails and Variance Calibration Recovers</h3>
-          <p><strong>Setup: </strong>Take two actual positions from the `sim.py` run: position A is a true weak target with deterministic score $h_A = 1.28$ and propagated std $\sigma_A = 0.13$; position B is a flickering sea-clutter spike with slightly higher score $h_B = 1.30$ yet amplified variance through $W^{\odot 2}$ and attention jitter $u^A(h^V)^2$, giving $\sigma_B = 0.47$.</p>
+          <p><strong>Setup: </strong>Take two representative positions from this numerical simulation: position A is a true weak target with deterministic score $h_A = 1.28$ and propagated std $\sigma_A = 0.13$; position B is a flickering sea-clutter spike with slightly higher score $h_B = 1.30$ yet amplified variance through $W^{\odot 2}$ and attention jitter $u^A(h^V)^2$, giving $\sigma_B = 0.47$.</p>
           <div class="step-list">
             
             <div class="step-card">
               <span class="step-badge">Step 1</span>
-              <div style="flex: 1;">Step 1 (raw score $h$ only): because $1.30 > 1.28$, any threshold fails; $1.20$ triggers a false alarm on B, while $1.29$ keeps B and drops true target A.</div>
+              <div style="flex: 1;">Step 1 (raw score $h$ only): because $1.30 &gt; 1.28$, any threshold fails; $1.20$ triggers a false alarm on B, while $1.29$ keeps B and drops true target A.</div>
             </div>
             
             <div class="step-card">
@@ -927,7 +935,7 @@
                 
                 <tr><td><span class="sym-chip">$a_{ij}$</span></td><td>Deterministic Softmax attention weight from token $i$ to token $j$ (scalar)</td></tr>
                 
-                <tr><td><span class="sym-chip">$u_{j,r}^{V,\mathrm{in}}$</span></td><td>Propagated variance of token $j$'s Value vector at channel $r$</td></tr>
+                <tr><td><span class="sym-chip">$u_{j,r}^{V,\mathrm{in}}$</span></td><td>Propagated variance of token $j$&#39;s Value vector at channel $r$</td></tr>
                 
                 <tr><td><span class="sym-chip">$u_{ij}^{A}$</span></td><td>Attention-weight variance induced by Query/Key uncertainty via the Softmax Jacobian</td></tr>
                 
@@ -979,18 +987,18 @@
             <li>【CFAR 背景功率直接初始化输入方差】不用原论文的扩散重加噪，直接用 CA/OS-CFAR 参考滑窗算出的局部杂波功率 $\hat{\sigma}_c^2$ 作为输入 Patch Token 初始方差 $u^{\mathrm{in}}$，天然打通传统统计雷达先验与深度网络传播。</li><li>【校准统计量与二次驻留聚焦】后端同时做两件事：先用 $h/(\sigma+\varepsilon)$ 压低杂波虚警；再对边缘低把握的高 $\sigma$ 候选单元触发第二帧长相参积累或认知雷达确认波束，把昂贵资源只花在疑点上。</li><li>【多帧 TBD 反方差加权融合】在多帧 RD 航迹积累中按 $w \propto 1/\sigma^2$ 加权，防止单帧突发强杂波污染整条航迹。</li>
           </ul>
           <p><strong>对比基线与常见陷阱：</strong>（1）对角协方差假设忽略了 RD 邻域像素间的空间相关性，更适合做相对排序或校准而非严格物理概率；（2）若底层雷达骨干本身在极低 SNR 下完全没提取出目标特征，方差只能提示“这里不稳”而不能无中生有；（3）复数基带 I/Q 输入若用复数网络，需按实虚部 $2\times 2$ 雅可比块扩展传播公式。</p>
-          <p style="margin-bottom: 0;"><strong>最小验证实验：</strong>1~2 小时最小验证实验：在同目录 `sim.py` 中将 `clutter_scale` 调至 `1.5` 并调整 `cal_score` 的平滑项 `0.14`，量化极恶劣杂波下不确定度校准相对原始确定性打分的虚警压制增益上限。</p>
+          <p style="margin-bottom: 0;"><strong>最小验证实验：</strong>1~2 小时最小验证实验：搭建轻量合成仿真，将杂波尺度系数 <code>clutter_scale</code> 调至 <code>1.5</code> 并扫描校准平滑项 <code>0.14</code> 附近取值，量化极恶劣杂波下不确定度校准相对原始确定性打分的虚警压制增益上限。</p>
         </div>
         
         <div class="callout callout-green lang-en">
           <h3 style="margin-top: 0; font-size: 16px;">Engineering Transfer &amp; Minimal Verification</h3>
-          <p><strong>Applicable Scenarios: </strong>When ViT, Swin, or DETR backbones detect targets on low-SCR radar RD maps, unseen strong sea-clutter spikes frequently trigger overconfident false alarms. ProbFormer's training-free single-pass analytical variance wrapper converts an existing detector backbone into a dual mean-plus-variance detector.</p>
+          <p><strong>Applicable Scenarios: </strong>When ViT, Swin, or DETR backbones detect targets on low-SCR radar RD maps, unseen strong sea-clutter spikes frequently trigger overconfident false alarms. ProbFormer&#39;s training-free single-pass analytical variance wrapper converts an existing detector backbone into a dual mean-plus-variance detector.</p>
           <p style="margin-bottom: 4px;"><strong>Transfer Ideas:</strong></p>
           <ul style="margin-top: 4px;">
             <li>[Initialize Input Variance with CFAR Background Power] Replace diffusion re-noising with local clutter variance $\hat{\sigma}_c^2$ estimated by CA/OS-CFAR reference windows to seed patch-token input variance $u^{\mathrm{in}}$.</li><li>[Calibrated Statistic and Secondary Dwell Focus] Use $h/(\sigma+\varepsilon)$ to suppress clutter false alarms while dispatching longer coherent integration or confirmatory beams solely to marginal high-$\sigma$ suspects.</li><li>[Inverse-Variance Multi-Frame TBD Weighting] Weight consecutive RD frames by $w \propto 1/\sigma^2$ during energy accumulation so single-frame clutter bursts do not corrupt tracks.</li>
           </ul>
           <p><strong>Baselines &amp; Pitfalls: </strong>(1) Diagonal covariance ignores spatial correlation across neighboring RD cells, making outputs better suited for relative ranking and calibration than exact physical probabilities; (2) if the backbone extracts no target feature at extreme low SNR, variance flags instability rather than recovering absent signal; (3) complex-valued I/Q backbones require extending scalar derivatives to $2\times 2$ real-imaginary Jacobian blocks.</p>
-          <p style="margin-bottom: 0;"><strong>Minimal Verification Experiment: </strong>1-2 hour minimal check: set `clutter_scale` to `1.5` in local `sim.py` and vary the smoothing term `0.14` in `cal_score` to quantify the upper bound of false-alarm suppression gained from variance calibration under severe clutter.</p>
+          <p style="margin-bottom: 0;"><strong>Minimal Verification Experiment: </strong>1-2 hour minimal check: in a lightweight synthetic setup, set <code>clutter_scale</code> to <code>1.5</code> and sweep the smoothing term around <code>0.14</code> in <code>cal_score</code> to quantify the upper bound of false-alarm suppression gained from variance calibration under severe clutter.</p>
         </div>
         
 
@@ -1035,7 +1043,7 @@
             <div style="margin-top: 16px;">
               <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 2：3.2 Training-free uncertainty propagation（核心方法：一阶 Delta 法解析传播）</div>
               <div class="bilingual-grid">
-                <div class="lang-pane">Here, we use the first-order delta method to effectively approximate nonlinear transformations around the deterministic token. Combined with approximations, ProbFormer analytically propagates the uncertainty without constructing full Jacobian matrices or performing backward passes during inference. Note that uncertainty propagation itself does not introduce explicit uncertainty-dependent corrections to the deterministic token, thereby preserving the pretrained model's output while effectively providing an auxiliary signal.</div>
+                <div class="lang-pane">Here, we use the first-order delta method to effectively approximate nonlinear transformations around the deterministic token. Combined with approximations, ProbFormer analytically propagates the uncertainty without constructing full Jacobian matrices or performing backward passes during inference. Note that uncertainty propagation itself does not introduce explicit uncertainty-dependent corrections to the deterministic token, thereby preserving the pretrained model&#39;s output while effectively providing an auxiliary signal.</div>
                 <div class="lang-pane">在此，我们利用一阶 Delta 法（first-order delta method）在确定性 Token 附近高效近似非线性变换。结合相应近似，ProbFormer 能够在推理阶段既不构建完整雅可比矩阵也不执行反向传播，即可解析地传播不确定性。同时，传播过程本身不对确定性 Token 引入修改，从而完整保留了预训练模型的原始输出，同时高效提供了一个辅助信号。</div>
               </div>
               
@@ -1073,7 +1081,7 @@
             
             <div style="margin-top: 16px;">
               <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Excerpt 2: 3.2 Training-free uncertainty propagation (First-Order Delta Method)</div>
-              <div class="lang-pane">Here, we use the first-order delta method to effectively approximate nonlinear transformations around the deterministic token. Combined with approximations, ProbFormer analytically propagates the uncertainty without constructing full Jacobian matrices or performing backward passes during inference. Note that uncertainty propagation itself does not introduce explicit uncertainty-dependent corrections to the deterministic token, thereby preserving the pretrained model's output while effectively providing an auxiliary signal.</div>
+              <div class="lang-pane">Here, we use the first-order delta method to effectively approximate nonlinear transformations around the deterministic token. Combined with approximations, ProbFormer analytically propagates the uncertainty without constructing full Jacobian matrices or performing backward passes during inference. Note that uncertainty propagation itself does not introduce explicit uncertainty-dependent corrections to the deterministic token, thereby preserving the pretrained model&#39;s output while effectively providing an auxiliary signal.</div>
               
               <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
                 <strong>Key Terms: </strong>First-order delta method: variance approximation using first-order Taylor expansion around the deterministic point | Auxiliary state: sidecar uncertainty stream carried forward without modifying backbone predictions

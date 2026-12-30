@@ -71,6 +71,14 @@
       line-height: 1.72;
     }
     a { color: var(--accent); text-decoration: none; }
+    code {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
     html[data-lang="en"] .lang-zh { display: none !important; }
     html[data-lang="zh"] .lang-en { display: none !important; }
     .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; background: transparent; }
@@ -267,7 +275,7 @@
         </div>
         <div class="fig-cap lang-en">
           <span class="sim-badge">Simulation</span>
-          <strong>Fig 1 | Python Physical Simulation: Surviving Tracks, Hit Rate, and Wasted Edge Dwells Over 60 Frames: </strong>Generated using the paper's element scan-loss pattern, 8x8 array factor, and Swerling I square-law detection model over 60 interactive frames: urgency-only scheduling wastes 13 dwells in edge zones (61.7% hit rate, 3 deletions), whereas detection-aware scheduling concentrates dwells on recoverable tracks (83.3% hit rate, 0 deletions).
+          <strong>Fig 1 | Python Physical Simulation: Surviving Tracks, Hit Rate, and Wasted Edge Dwells Over 60 Frames: </strong>Generated using the paper&#39;s element scan-loss pattern, 8x8 array factor, and Swerling I square-law detection model over 60 interactive frames: urgency-only scheduling wastes 13 dwells in edge zones (61.7% hit rate, 3 deletions), whereas detection-aware scheduling concentrates dwells on recoverable tracks (83.3% hit rate, 0 deletions).
         </div>
       </div>
       
@@ -336,7 +344,7 @@
         </div>
         
         <div class="m-glossary-card">
-          <div style="font-weight: 700;">Consecutive Misses & Deletion (m / M=3)</div>
+          <div style="font-weight: 700;">Consecutive Misses &amp; Deletion (m / M=3)</div>
           <div>Counter of successive failed dwells; m=1 or 2 signals danger, and m=3 deletes the track.</div>
           <div class="m-glossary-cue">Visual cue: Red m=1/m=2 labels and gray X deletion markers next to lost targets</div>
         </div>
@@ -351,12 +359,12 @@
       
 
       <p class="lang-zh" style="margin: 10px 0;">在物理层和调度层之间搭一座桥，是这篇论文最聪明的地方。传统资源管理论文往往把“跟踪器”和“物理检测器”拆成两半：调度算法只管看卡尔曼滤波器的协方差有多大，觉得越大就越急。</p><p class="lang-zh" style="margin: 10px 0;">作者用接收机级仿真指出，这在电子扫描相控阵里是致命错觉：协方差大恰恰意味着波束指向误差 δ 变大，在 8×8 平面阵的 sinc² 主瓣下，偏一点点接收功率就猛掉；如果目标还飞在 59° 视场边缘承受 -10 dB 阵元损耗，单次驻留的 Swerling I 检测概率可能掉到 16% 甚至 7%。</p><p class="lang-zh" style="margin: 10px 0;">因此，论文先构建“物理前向期望检测概率 ρ(τ)”并算进 RMAB 的 Bellman 方程得到强物理基线（检测感知 Whittle 指数），接着再用置换等变的集合自注意力（Set-Attention）让任意数量的存活航迹两两交互，用模仿学习热启动 + PPO 微调吃下“多航迹协同抢救”的额外红利。</p>
-      <p class="lang-en" style="margin: 10px 0;">Bridging the physical receiver and the scheduling layer is the paper's key insight. Classical resource-management papers split tracking from detection: the scheduler merely inspects Kalman covariance and assumes the largest circle deserves the next dwell.</p><p class="lang-en" style="margin: 10px 0;">Receiver-level simulation exposes why this fails in phased arrays: large covariance directly induces beam-pointing error delta, sharply attenuating gain along the 8x8 planar array sinc^2 mainlobe. Combined with -10 dB element scan loss at 59 deg, single-dwell Swerling I Pd can drop to 16% or even 7%.</p><p class="lang-en" style="margin: 10px 0;">The authors therefore build a forward expected detection probability rho(tau) into an RMAB Bellman equation (detection-aware Whittle index), then train a permutation-equivariant set-attention scheduler initialized via index imitation and refined with PPO to capture cross-track coordination gains.</p>
+      <p class="lang-en" style="margin: 10px 0;">Bridging the physical receiver and the scheduling layer is the paper&#39;s key insight. Classical resource-management papers split tracking from detection: the scheduler merely inspects Kalman covariance and assumes the largest circle deserves the next dwell.</p><p class="lang-en" style="margin: 10px 0;">Receiver-level simulation exposes why this fails in phased arrays: large covariance directly induces beam-pointing error delta, sharply attenuating gain along the 8x8 planar array sinc^2 mainlobe. Combined with -10 dB element scan loss at 59 deg, single-dwell Swerling I Pd can drop to 16% or even 7%.</p><p class="lang-en" style="margin: 10px 0;">The authors therefore build a forward expected detection probability rho(tau) into an RMAB Bellman equation (detection-aware Whittle index), then train a permutation-equivariant set-attention scheduler initialized via index imitation and refined with PPO to capture cross-track coordination gains.</p>
       <ul class="lang-zh" style="padding-left: 20px; margin: 8px 0;">
         <li style="margin: 5px 0;">【物理级接收机与检测概率耦合】在 8×8 均匀平面阵（fc=10 GHz, λ/2 间距）上完整建模半波偶极子单元方向图扫描损耗 Ge(u)、I/Q 和差单脉冲精确反演与测角方差，以及平方律检测（Marcum Q 与 Swerling I 闭式 Pd），将航迹协方差映射到指向误差平均检测概率 ρ(τ)。</li><li style="margin: 5px 0;">【检测感知 Whittle 指数与数值可索引性验证】将每条航迹建模为状态 (τ, m) 加吸收删批态 D（M=3 连漏删批）的 RMAB 单臂，以瑞利尾概率建模脱锁代价 c(τ)，在 -6 dB 到 44 dB 工作网格上验证可索引性无违例。</li><li style="margin: 5px 0;">【置换等变集合注意力 + 指数模仿初始化 + PPO 精调】用共享 MLP 编码各航迹信念特征（含预测增益、预测检测概率、连漏比、存活掩码），经掩码多头自注意力交互后输出调度概率；先模仿检测感知指数热启动，再以 PPO 联合优化锁定率与新丢批惩罚。</li><li style="margin: 5px 0;">【可归因的跨航迹交互增益】在 16 目标单脉冲场景下，集合注意力调度器比检测感知 Whittle 指数少丢失 20% 航迹；在引入 RD 处理、杂波、PDA 关联、Swerling I 与 -12 dB 互耦的复杂场景下仍多维持 0.25 条有效航迹。</li>
       </ul>
       <ul class="lang-en" style="padding-left: 20px; margin: 8px 0;">
-        <li style="margin: 5px 0;">[Physics-Coupled Receiver and Detection Model] Models an 8x8 uniform planar array (fc=10 GHz, lambda/2 spacing) with half-wave dipole scan loss Ge(u), exact I/Q monopulse sum-difference inversion, and square-law detection (Marcum Q and Swerling I closed-form Pd), mapping track covariance to pointing-averaged rho(tau).</li><li style="margin: 5px 0;">[Detection-Aware Whittle Index & Numerical Indexability] Formulates each track as a single RMAB arm over state (tau, m) plus absorbing deletion state D (M=3 consecutive misses), with Rayleigh tail lock-loss cost c(tau), verifying indexability numerically across -6 dB to 44 dB.</li><li style="margin: 5px 0;">[Permutation-Equivariant Set Attention + Imitation Init + PPO] Encodes per-track belief features (predicted gain, detection probability, miss ratio, live mask) with a shared MLP followed by masked multi-head self-attention; warm-started by index imitation and refined with PPO.</li><li style="margin: 5px 0;">[Attributable Cross-Track Gain] With 16 targets, set attention loses 20% fewer tracks than the detection-aware Whittle index; in a second scenario adding RD processing, clutter, PDA association, Swerling I fading, and -12 dB mutual coupling, it still holds 0.25 more live tracks.</li>
+        <li style="margin: 5px 0;">[Physics-Coupled Receiver and Detection Model] Models an 8x8 uniform planar array (fc=10 GHz, lambda/2 spacing) with half-wave dipole scan loss Ge(u), exact I/Q monopulse sum-difference inversion, and square-law detection (Marcum Q and Swerling I closed-form Pd), mapping track covariance to pointing-averaged rho(tau).</li><li style="margin: 5px 0;">[Detection-Aware Whittle Index &amp; Numerical Indexability] Formulates each track as a single RMAB arm over state (tau, m) plus absorbing deletion state D (M=3 consecutive misses), with Rayleigh tail lock-loss cost c(tau), verifying indexability numerically across -6 dB to 44 dB.</li><li style="margin: 5px 0;">[Permutation-Equivariant Set Attention + Imitation Init + PPO] Encodes per-track belief features (predicted gain, detection probability, miss ratio, live mask) with a shared MLP followed by masked multi-head self-attention; warm-started by index imitation and refined with PPO.</li><li style="margin: 5px 0;">[Attributable Cross-Track Gain] With 16 targets, set attention loses 20% fewer tracks than the detection-aware Whittle index; in a second scenario adding RD processing, clutter, PDA association, Swerling I fading, and -12 dB mutual coupling, it still holds 0.25 more live tracks.</li>
       </ul>
 
       
@@ -431,7 +439,7 @@
         <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：3 条航迹抢 1 次波束，老调度为什么选错、新调度怎么救回？</div>
         <p style="margin: 4px 0 8px;"><strong>算例设定：</strong>按论文 $8\times 8$ 平面阵（$P_{\mathrm{fa}}=10^{-4}$、Swerling I、$\mathrm{SNR}_0=100$ 即 $20\text{ dB}$）设定，当前 3 条航迹争抢本帧唯一波束：航迹 A 在视轴区（$G_e=1.0$，指偏 $\delta_u=0.05$，脱锁风险 $c_A=0.22$，$m_A=0$）；航迹 B 在 $59^\circ$ 边缘（$G_e=0.1$ 即 $-10\text{ dB}$，$\delta_u=0.125$，$c_B=0.68$，$m_B=1$）；航迹 C 在中角区且已连漏 2 次即将删批（$G_e=0.5$，$\delta_u=0.08$，$c_C=0.55$，$m_C=2$）。</p>
         
-        <div class="m-step-card"><span class="m-step-tag">步骤 1</span>第 1 步（老调度只看紧迫度 $c$）：老算法不看检测概率，直接比紧迫度 $c_B=0.68 > c_C=0.55 > c_A=0.22$，于是派波束去照航迹 B！但航迹 B 遭受 $-10\text{ dB}$ 扫描损耗和指偏衰减，有效信噪比仅 $\mathrm{SNR}_B=100\times 0.1\times 0.4105=4.11$，Swerling I 成功率只有 $P_{d,B}=10^{-4/5.11}=16.5\%$，有 $83.5\%$ 概率白白打空，同时濒危的航迹 C 继续饿着。</div>
+        <div class="m-step-card"><span class="m-step-tag">步骤 1</span>第 1 步（老调度只看紧迫度 $c$）：老算法不看检测概率，直接比紧迫度 $c_B=0.68 &gt; c_C=0.55 &gt; c_A=0.22$，于是派波束去照航迹 B！但航迹 B 遭受 $-10\text{ dB}$ 扫描损耗和指偏衰减，有效信噪比仅 $\mathrm{SNR}_B=100\times 0.1\times 0.4105=4.11$，Swerling I 成功率只有 $P_{d,B}=10^{-4/5.11}=16.5\%$，有 $83.5\%$ 概率白白打空，同时濒危的航迹 C 继续饿着。</div>
         
         <div class="m-step-card"><span class="m-step-tag">步骤 2</span>第 2 步（新调度先算各航迹物理成功率 $P_d$）：按同样雷达方程与阵列因子算得，$P_{d,A}=90.1\%$，$P_{d,B}=16.5\%$，$P_{d,C}=77.7\%$（有效信噪比 $\mathrm{SNR}_C=35.46$）。</div>
         
@@ -442,9 +450,9 @@
       
       <div class="box-warm lang-en" style="margin-top: 14px;">
         <div style="font-weight: 700; margin-bottom: 6px;">Side-by-Side Calculation: 3 Tracks Competing for 1 Dwell</div>
-        <p style="margin: 4px 0 8px;"><strong>Setup: </strong>Using the paper's $8\times 8$ array ($P_{\mathrm{fa}}=10^{-4}$, Swerling I, $\mathrm{SNR}_0=100$ or $20\text{ dB}$): Track A is near boresight ($G_e=1.0$, $\delta_u=0.05$, lock-loss risk $c_A=0.22$, $m_A=0$); Track B is at the $59^\circ$ edge ($G_e=0.1$ or $-10\text{ dB}$, $\delta_u=0.125$, $c_B=0.68$, $m_B=1$); Track C is mid-angle with two consecutive misses ($G_e=0.5$, $\delta_u=0.08$, $c_C=0.55$, $m_C=2$).</p>
+        <p style="margin: 4px 0 8px;"><strong>Setup: </strong>Using the paper&#39;s $8\times 8$ array ($P_{\mathrm{fa}}=10^{-4}$, Swerling I, $\mathrm{SNR}_0=100$ or $20\text{ dB}$): Track A is near boresight ($G_e=1.0$, $\delta_u=0.05$, lock-loss risk $c_A=0.22$, $m_A=0$); Track B is at the $59^\circ$ edge ($G_e=0.1$ or $-10\text{ dB}$, $\delta_u=0.125$, $c_B=0.68$, $m_B=1$); Track C is mid-angle with two consecutive misses ($G_e=0.5$, $\delta_u=0.08$, $c_C=0.55$, $m_C=2$).</p>
         
-        <div class="m-step-card"><span class="m-step-tag">Step 1</span>Step 1 (legacy urgency-only $c$): since $c_B=0.68 > c_C=0.55 > c_A=0.22$, it illuminates Track B. Suffering $-10\text{ dB}$ scan loss and pointing roll-off, effective SNR is only $\mathrm{SNR}_B=100\times 0.1\times 0.4105=4.11$, giving $P_{d,B}=10^{-4/5.11}=16.5\%$, an $83.5\%$ chance of wasting the dwell while endangered Track C starves.</div>
+        <div class="m-step-card"><span class="m-step-tag">Step 1</span>Step 1 (legacy urgency-only $c$): since $c_B=0.68 &gt; c_C=0.55 &gt; c_A=0.22$, it illuminates Track B. Suffering $-10\text{ dB}$ scan loss and pointing roll-off, effective SNR is only $\mathrm{SNR}_B=100\times 0.1\times 0.4105=4.11$, giving $P_{d,B}=10^{-4/5.11}=16.5\%$, an $83.5\%$ chance of wasting the dwell while endangered Track C starves.</div>
         
         <div class="m-step-card"><span class="m-step-tag">Step 2</span>Step 2 (detection-aware physical $P_d$): evaluating the same radar equation gives $P_{d,A}=90.1\%$, $P_{d,B}=16.5\%$, and $P_{d,C}=77.7\%$ ($\mathrm{SNR}_C=35.46$).</div>
         
@@ -661,7 +669,7 @@ E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\m
         
         <div class="formula-item">
           <div style="font-weight: 700; font-size: 15.5px;">Permutation-Equivariant Masked Multi-Head Set Attention (Eq. 15-16)</div>
-          <div class="formula-meaning"><strong>Meaning: </strong>Allows every active track to inspect all other active tracks' urgency and detectability before choosing the next beam allocation.</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Allows every active track to inspect all other active tracks&#39; urgency and detectability before choosing the next beam allocation.</div>
           <div class="math-scroll">$$ \begin{aligned}
 E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\mathbf{H}\mathbf{W}_k^k)^\top + \mathbf{1}_N \boldsymbol{\omega}(\mathbf{m})^\top \\
 [A^k]_{ij} &= \frac{\exp([E^k]_{ij})}{\sum_{l=1}^{N} \exp([E^k]_{il})}
@@ -705,7 +713,7 @@ E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\m
           <li style="margin: 4px 0;">【检测后端接认知调度】在低 SNR 下的 RD 谱深度学习检测流程中，可将检测器输出的逐单元置信度或估计局部信杂比（SCR）替换本文解析的 $\hat{\rho}_i$，把单帧检测增益直接转化为多目标长期航迹保持率提升的系统级指标。</li><li style="margin: 4px 0;">【置换等变集合注意力用于多帧/多候选点迹关联】本文用带存活掩码的 Set-Attention 处理不定长目标集合的架构，几乎可以零改动迁移到 RD 图弱目标候选峰值的多帧时空关联与虚警剔除（TBD）模块中。</li><li style="margin: 4px 0;">【理论指数模仿学习热启动范式】在做雷达深度模型（如自适应 CFAR 门限或联合检测-调度）时，先模仿经典物理最优/次优解析解做预训练，再用真实任务奖励或难例损失微调，能显著降低冷启动发散和样本需求。</li>
         </ul>
         <p style="margin: 6px 0;"><strong>对比基线与陷阱：</strong>若用作对比基线或二次改进，有三个关键坑要注意：（1）滤波器一致性失配：论文第 III.A 节坦承，当固定过程噪声 $q=0.003$ 且空滑超过 9 帧时卡尔曼滤波器会变得过度自信，导致模型低估指向误差 $\sigma(\tau)$；（2）训练依赖仿真真值奖励：PPO 奖励函数用了目标真实角误差 $\epsilon_i$，真机部署需谨慎处理 Sim-to-Real 差距；（3）实测强杂波区还会引起局部虚警骤增，仅靠标量 $\beta_0$ 可能不足以刻画空间非均匀杂波。</p>
-        <p style="margin: 6px 0 0;"><strong>最小验证实验：</strong>1~2 小时最小验证实验：在同目录 `sim.py` 中将 `M=3` 改为 `M=2` 或将 `T6/T7` 的信噪比调高 3 dB 重新运行，观察放弃策略的临界角度与航迹保持数随参数的变化。</p>
+        <p style="margin: 6px 0 0;"><strong>最小验证实验：</strong>1~2 小时最小验证实验：在相控阵波束调度仿真中将连漏删批门限由 <code>M=3</code> 改为 <code>M=2</code>，或将边缘航迹 <code>T6/T7</code> 的信噪比调高 3 dB，观察放弃策略的临界角度与航迹保持数随参数的变化。</p>
       </div>
       
       <div class="box-green lang-en">
@@ -715,7 +723,7 @@ E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\m
           <li style="margin: 4px 0;">[Connect Detector Confidence to Cognitive Scheduling] In low-SNR RD deep detectors, substitute estimated per-cell confidence or local SCR for analytical $\hat{\rho}_i$ to translate single-frame gains into long-horizon track retention.</li><li style="margin: 4px 0;">[Set Attention for Multi-Frame Candidate Association] Masked permutation-equivariant Set-Attention handles variable-length candidate sets cleanly and transfers directly to RD weak-target track-before-detect (TBD) association and false-alarm pruning.</li><li style="margin: 4px 0;">[Imitation Warm-Start from Analytical Policies] Pretraining neural radar controllers (e.g., adaptive CFAR or joint detection-scheduling) on classical analytical baselines before task-level RL reduces cold-start variance.</li>
         </ul>
         <p style="margin: 6px 0;"><strong>Baselines &amp; Pitfalls: </strong>Three caveats apply when benchmarking or extending: (1) filter consistency mismatch: with fixed $q=0.003$ and gaps over 9 frames, the Kalman filter grows overconfident and underestimates pointing error $\sigma(\tau)$; (2) PPO training relies on ground-truth angular error $\epsilon_i$ in simulation, requiring sim-to-real care; (3) spatially non-uniform real clutter may need more than scalar $\beta_0$.</p>
-        <p style="margin: 6px 0 0;"><strong>Minimal Verification Experiment: </strong>1-2 hour minimal check: run local `sim.py` after changing `M=3` to `M=2` or raising `T6/T7` SNR by 3 dB to observe how the abandonment threshold angle and surviving track count shift.</p>
+        <p style="margin: 6px 0 0;"><strong>Minimal Verification Experiment: </strong>1-2 hour minimal check: run the beam-scheduling simulation with track-deletion threshold changed from <code>M=3</code> to <code>M=2</code>, or raise <code>T6/T7</code> SNR by 3 dB to observe how the abandonment threshold angle and surviving track count shift.</p>
       </div>
       
     </section>
@@ -735,7 +743,7 @@ E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\m
         
         <div style="margin-top: 12px;">
           <strong>片段 2（Section II.C · Detection / 物理检测建模）</strong>
-          <div class="en-quote">A dwell yields a detection when the square-law statistic of the noisy sum channel exceeds a threshold set for false-alarm probability Pfa: SNR0|s|^2 >= eta, eta = -ln Pfa. For a non-fluctuating target this gives Pd = Q1(sqrt(2 SNR), sqrt(2 eta)) with Q1 the Marcum Q-function; in the range-Doppler-angle scenario the target amplitude is drawn alpha ~ CN(0,1) independently per dwell (Swerling I), giving Pd = Pfa^(1/(1+SNR)).</div>
+          <div class="en-quote">A dwell yields a detection when the square-law statistic of the noisy sum channel exceeds a threshold set for false-alarm probability Pfa: SNR0|s|^2 &gt;= eta, eta = -ln Pfa. For a non-fluctuating target this gives Pd = Q1(sqrt(2 SNR), sqrt(2 eta)) with Q1 the Marcum Q-function; in the range-Doppler-angle scenario the target amplitude is drawn alpha ~ CN(0,1) independently per dwell (Swerling I), giving Pd = Pfa^(1/(1+SNR)).</div>
           <p style="margin: 6px 0;">当含噪和通道的平方律统计量超过按虚警概率 $P_{\mathrm{fa}}$ 设定的门限（即 $\mathrm{SNR}_0|s|^2 \ge \eta,\; \eta=-\ln P_{\mathrm{fa}}$）时，该次驻留产生一次检测。对于非起伏目标，检测概率由 Marcum $Q$ 函数给出 $P_d=Q_1(\sqrt{2\,\mathrm{SNR}},\sqrt{2\eta})$；在距离-多普勒-角度场景下，目标复幅度每次驻留独立服从 $\alpha\sim\mathcal{CN}(0,1)$（Swerling I 起伏），此时检测概率退化为闭式 $P_d=P_{\mathrm{fa}}^{1/(1+\mathrm{SNR})}$。</p>
           <div style="font-size: 13px; color: var(--muted);">术语：Square-law statistic（平方律检测统计量）：对复基带和通道回波取模平方的经典包络检波统计量 ｜ Swerling I（斯威林 I 型起伏模型）：目标 RCS 在单次驻留内恒定、不同驻留间服从指数分布的慢起伏模型</div>
         </div>
@@ -763,7 +771,7 @@ E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\m
         
         <div style="margin-top: 12px;">
           <strong>Excerpt 2 (Section II.C - Detection / Physics Modeling)</strong>
-          <div class="en-quote">A dwell yields a detection when the square-law statistic of the noisy sum channel exceeds a threshold set for false-alarm probability Pfa: SNR0|s|^2 >= eta, eta = -ln Pfa. For a non-fluctuating target this gives Pd = Q1(sqrt(2 SNR), sqrt(2 eta)) with Q1 the Marcum Q-function; in the range-Doppler-angle scenario the target amplitude is drawn alpha ~ CN(0,1) independently per dwell (Swerling I), giving Pd = Pfa^(1/(1+SNR)).</div>
+          <div class="en-quote">A dwell yields a detection when the square-law statistic of the noisy sum channel exceeds a threshold set for false-alarm probability Pfa: SNR0|s|^2 &gt;= eta, eta = -ln Pfa. For a non-fluctuating target this gives Pd = Q1(sqrt(2 SNR), sqrt(2 eta)) with Q1 the Marcum Q-function; in the range-Doppler-angle scenario the target amplitude is drawn alpha ~ CN(0,1) independently per dwell (Swerling I), giving Pd = Pfa^(1/(1+SNR)).</div>
           <div style="font-size: 13px; color: var(--muted);">Terms: Square-law statistic: squared magnitude of complex baseband sum-channel echo | Swerling I: slow target fluctuation model with constant RCS per dwell and exponential distribution across dwells</div>
         </div>
         
@@ -823,7 +831,7 @@ E^k(\mathbf{H}, \mathbf{m}) &= \frac{1}{\sqrt{d_a}}(\mathbf{H}\mathbf{W}_q^k)(\m
         </div>
         <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">Inverse Quickest Change Detection</div>
         <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">逆向最快变化检测：智能目标如何反推认知雷达的贝叶斯检测时刻与门限</div>
-        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">Taking an adversarial inverse-cognition view of radar detection, this work studies an intelligent target observing partial actions of a cognitive radar running Bayesian Quickest Change Detection (QCD) under a false-alarm constraint. A particle filter (PF) approximates the radar's internal posterior to infer when detection occurred, while an online PF threshold estimator handles unknown radar thresholds, comparing posterior-mean statistics against direct likelihood-ratio tests.</p>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">Taking an adversarial inverse-cognition view of radar detection, this work studies an intelligent target observing partial actions of a cognitive radar running Bayesian Quickest Change Detection (QCD) under a false-alarm constraint. A particle filter (PF) approximates the radar&#39;s internal posterior to infer when detection occurred, while an online PF threshold estimator handles unknown radar thresholds, comparing posterior-mean statistics against direct likelihood-ratio tests.</p>
         <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">从攻防博弈的“逆认知（Inverse Cognition）”视角研究雷达目标检测：当认知雷达在虚警率约束下采用贝叶斯最快变化检测（QCD），一旦目标进入覆盖区的后验概率超过预设门限即宣告检出；本文建模一个能观测雷达部分动作的智能目标，利用粒子滤波（PF）近似雷达内部后验分布来反推“雷达何时发现了我”，并针对雷达门限未知场景设计了在线 PF 门限估计器，系统对比了后验均值统计量与直接似然比检验在检测延迟与虚警率上的权衡。</p>
         <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Examining sequential detection (QCD) from how an adversary infers detection thresholds highlights the predictability risk of static thresholds and motivates anti-reconnaissance adaptive threshold designs.</div>
         <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>从对手如何逆推检测门限与虚警策略的反向视角审视序列检测（QCD），有助于识别固定或静态检测门限的可预测性风险，启发抗侦察自适应门限设计。</div>

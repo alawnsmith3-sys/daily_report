@@ -10,7 +10,7 @@
     (function () {
       var saved = null;
       try {
-        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('pulse_digest_theme');
       } catch (e) {}
       var theme = (saved === 'dark' || saved === 'light') ? saved : (
         ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
@@ -70,6 +70,14 @@
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    code {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
     .portal-bar {
       background: var(--soft);
       border-bottom: 1px solid var(--border);
@@ -361,11 +369,11 @@
 <body>
   <nav class="portal-bar" aria-label="Portal Navigation">
     <span>RadarKernel:</span>
-    <a class="portal-link " href="../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
-    <a class="portal-link " href="../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
-    <a class="portal-link " href="../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
-    <a class="portal-link " href="../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
-    <a class="portal-link active" href="index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
+    <a class="portal-link " href="../../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
+    <a class="portal-link " href="../../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+    <a class="portal-link " href="../../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
+    <a class="portal-link " href="../../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
+    <a class="portal-link active" href="../index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
   </nav>
 
   <header class="topbar">
@@ -504,9 +512,9 @@
             </div>
 
             <div class="detail-body lang-zh">
-<p>开发者在 GitHub 开源了侧信道概念验证工具 `keytremor`，将论文 BRUTUS 中基于机身微震识别按键的方法实现于 MacBook Air M5。在 macOS 26 环境下，任意应用均可在不弹出权限提示且无状态指示灯的情况下，以每秒 800 次频率读取内置加速度计与陀螺仪数据；不同键位引发的 130 毫秒机身震动波形存在可区分的物理特征。</p><p>作者结合同样免权限的系统计数器 `HIDIdleTime` 捕获 99.7% 的敲键时刻（误差控制在 3 毫秒内），在 Mac GPU 上耗时约 10 秒训练轻量神经网络，在未见测试文本上取得 87.9% 字符还原率与 68% 单次首猜命中率（31 键随机基线约 3%）。</p>            </div>
+<p>开发者在 GitHub 开源了侧信道概念验证工具 <code>keytremor</code>，将论文 BRUTUS 中基于机身微震识别按键的方法实现于 MacBook Air M5。在 macOS 26 环境下，任意应用均可在不弹出权限提示且无状态指示灯的情况下，以每秒 800 次频率读取内置加速度计与陀螺仪数据；不同键位引发的 130 毫秒机身震动波形存在可区分的物理特征。</p><p>作者结合同样免权限的系统计数器 <code>HIDIdleTime</code> 捕获 99.7% 的敲键时刻（误差控制在 3 毫秒内），在 Mac GPU 上耗时约 10 秒训练轻量神经网络，在未见测试文本上取得 87.9% 字符还原率与 68% 单次首猜命中率（31 键随机基线约 3%）。</p>            </div>
             <div class="detail-body lang-en">
-<p>A developer open-sourced `keytremor` on GitHub, implementing vibration-based keystroke recovery from the BRUTUS paper on a MacBook Air M5. On macOS 26, any app can read the internal accelerometer and gyroscope at 800 Hz silently without permission dialogs or indicator lights; each key produces a distinct 130 ms chassis vibration signature.</p><p>Combining that stream with the unprivileged `HIDIdleTime` counter (catching 99.7% of keystroke timestamps within 3 ms), the author trained a lightweight neural network on the Mac GPU in roughly 10 seconds, reaching 87.9% character recovery and 68% top-1 accuracy on unseen text (versus ~3% chance across 31 keys).</p>            </div>
+<p>A developer open-sourced <code>keytremor</code> on GitHub, implementing vibration-based keystroke recovery from the BRUTUS paper on a MacBook Air M5. On macOS 26, any app can read the internal accelerometer and gyroscope at 800 Hz silently without permission dialogs or indicator lights; each key produces a distinct 130 ms chassis vibration signature.</p><p>Combining that stream with the unprivileged <code>HIDIdleTime</code> counter (catching 99.7% of keystroke timestamps within 3 ms), the author trained a lightweight neural network on the Mac GPU in roughly 10 seconds, reaching 87.9% character recovery and 68% top-1 accuracy on unseen text (versus ~3% chance across 31 keys).</p>            </div>
 
 
           <div class="comment-box">
@@ -557,9 +565,9 @@
             </div>
 
             <div class="detail-body lang-zh">
-<p>一位匿名开发者在 The Daily WTF 复盘了一起十年前的生产事故：兼职维护 GitLab 与构建机的工程师在周末连续加班尝试迁移至 Kubernetes，重新更换自签名证书时误在错误目录下执行 `rm -rf *`，导致估算约 80% 的公司代码库被删除。</p><p>事故发生后他将磁盘改为只读并上报。周一团队尝试从旧桌面设备搜寻本地克隆未果，转而请求运维恢复备份。尽管当事人反复强调需恢复删除前的最后版本，运维仍误将刚完成删除后的空状态快照还原。</p>            </div>
+<p>一位匿名开发者在 The Daily WTF 复盘了一起十年前的生产事故：兼职维护 GitLab 与构建机的工程师在周末连续加班尝试迁移至 Kubernetes，重新更换自签名证书时误在错误目录下执行 <code>rm -rf *</code>，导致估算约 80% 的公司代码库被删除。</p><p>事故发生后他将磁盘改为只读并上报。周一团队尝试从旧桌面设备搜寻本地克隆未果，转而请求运维恢复备份。尽管当事人反复强调需恢复删除前的最后版本，运维仍误将刚完成删除后的空状态快照还原。</p>            </div>
             <div class="detail-body lang-en">
-<p>An anonymous engineer recounted a decade-old incident on The Daily WTF: while pulling an exhausting weekend migrating GitLab and build servers to Kubernetes, muscle memory led to an accidental `rm -rf *` in the wrong directory during certificate replacement, wiping roughly 80% of the company's codebase.</p><p>After remounting the disk read-only and alerting leadership, attempts to recover clones from retired desktops failed. When IT was asked to restore the latest backup taken before the deletion, staff accidentally restored the snapshot captured immediately afterward.</p>            </div>
+<p>An anonymous engineer recounted a decade-old incident on The Daily WTF: while pulling an exhausting weekend migrating GitLab and build servers to Kubernetes, muscle memory led to an accidental <code>rm -rf *</code> in the wrong directory during certificate replacement, wiping roughly 80% of the company&#39;s codebase.</p><p>After remounting the disk read-only and alerting leadership, attempts to recover clones from retired desktops failed. When IT was asked to restore the latest backup taken before the deletion, staff accidentally restored the snapshot captured immediately afterward.</p>            </div>
 
 
           <div class="comment-box">
@@ -604,18 +612,18 @@
           </div>
 
             <div class="hook-ribbon">
-              <span class="lang-en"><strong>Summary: </strong>Relies on a vintage CRT's analog circuitry as an unintentional delta-sigma smoothing stage driven by a fast digital bitstream.</span>
+              <span class="lang-en"><strong>Summary: </strong>Relies on a vintage CRT&#39;s analog circuitry as an unintentional delta-sigma smoothing stage driven by a fast digital bitstream.</span>
               <span class="lang-zh"><strong>核心看点：</strong>利用老式 CRT 电视内部模拟电路的自然低通滤波充当简易 DAC，单比特高速流直出音视频信号。</span>
             </div>
 
             <div class="detail-body lang-zh">
 <p>据 Hackaday 报道，硬件创客 Duke Dougal 开发了名为 Telly Boy 的极简彩色复合视频输出项目。传统复合视频由低频亮度扫描信号和叠加在其上的高频彩色副载波幅度/相位组成，通常需要数模转换器（DAC）生成。</p><p>Telly Boy 直接绕过独立 DAC，通过微控制器高速输出单比特数字比特流，借助老式 CRT 电视内部响应相对较慢的模拟电路充当非预期 Δ-Σ（delta-sigma）平滑滤波器。项目第二期进一步选用具备高速 LED 外设和 USB 主机能力的 CH559 芯片，仅需两根信号线加地线即可向电视同时传输视频与音频。</p>            </div>
             <div class="detail-body lang-en">
-<p>As reported by Hackaday, Duke Dougal created Telly Boy to drive vintage CRT televisions with almost no external components. Composite color video encodes luminance alongside a higher-frequency chroma subcarrier whose amplitude and phase carry color, normally requiring a DAC.</p><p>Instead, Telly Boy outputs a rapid one-bit digital stream, letting the TV's relatively slow internal analog circuitry act as an unintentional delta-sigma smoothing stage. Using a CH559 microcontroller—whose fast LED peripheral handles the bitstream and includes USB host capability—just two wires plus ground deliver both color video and audio.</p>            </div>
+<p>As reported by Hackaday, Duke Dougal created Telly Boy to drive vintage CRT televisions with almost no external components. Composite color video encodes luminance alongside a higher-frequency chroma subcarrier whose amplitude and phase carry color, normally requiring a DAC.</p><p>Instead, Telly Boy outputs a rapid one-bit digital stream, letting the TV&#39;s relatively slow internal analog circuitry act as an unintentional delta-sigma smoothing stage. Using a CH559 microcontroller—whose fast LED peripheral handles the bitstream and includes USB host capability—just two wires plus ground deliver both color video and audio.</p>            </div>
 
 
           <div class="comment-box">
-            <div class="lang-en"><strong>Engineering Note: </strong>Exploiting the CRT front-end's natural bandwidth roll-off as an analog reconstruction filter is a classic minimalist hack. Compatibility and signal noise depend heavily on individual TV input stages, limiting portability across modern displays.</div>
+            <div class="lang-en"><strong>Engineering Note: </strong>Exploiting the CRT front-end&#39;s natural bandwidth roll-off as an analog reconstruction filter is a classic minimalist hack. Compatibility and signal noise depend heavily on individual TV input stages, limiting portability across modern displays.</div>
             <div class="lang-zh"><strong>工程点评：</strong>把接收端模拟前端的带宽滚降直接当作低通滤波 DAC 来复用，是经典的软硬协同极简技巧；代价是输出波形与信噪比高度依赖特定 CRT 机型特性，难以保证跨设备一致性。</div>
           </div>
         </article>
@@ -762,9 +770,9 @@
             </div>
 
             <div class="detail-body lang-zh">
-<p>新近解封的法庭文件披露了 Meta 内部代号 Project Vellum 的计划：该公司拟在德州设立扫描基地，雇佣大批外包人员并评估收购小型连锁书店与私人图书馆，目标将至少 300 万本纸质书切掉书脊、扫描数字化并随后销毁。</p><p>推动该方案的直接原因是版权诉讼判例带来的合规压力：内部演示文档明确对比了使用盗版书库的风险与自行购书扫描的路径。另一份内部汇报显示，移除 Anna's Archive 与 LibGen 数据后，三次消融实验均观察到模型在主流 STEM 与推理基准上的性能退步。</p>            </div>
+<p>新近解封的法庭文件披露了 Meta 内部代号 Project Vellum 的计划：该公司拟在德州设立扫描基地，雇佣大批外包人员并评估收购小型连锁书店与私人图书馆，目标将至少 300 万本纸质书切掉书脊、扫描数字化并随后销毁。</p><p>推动该方案的直接原因是版权诉讼判例带来的合规压力：内部演示文档明确对比了使用盗版书库的风险与自行购书扫描的路径。另一份内部汇报显示，移除 Anna&#39;s Archive 与 LibGen 数据后，三次消融实验均观察到模型在主流 STEM 与推理基准上的性能退步。</p>            </div>
             <div class="detail-body lang-en">
-<p>Newly unsealed court filings detail Meta's internal Project Vellum effort, which aimed to establish a Texas scanning operation staffed by an 'army of contractors'—and even weighed acquiring small bookstores or private libraries—to cut the spines off, digitize, and destroy at least 3 million physical books for AI training.</p><p>The pivot followed copyright litigation warning against pirated corpora. Internal slides explicitly contrasted prohibited pirated downloads against purchasing and destructively scanning physical copies, noting that three ablation runs showed STEM and reasoning regressions once Anna's Archive and LibGen were removed.</p>            </div>
+<p>Newly unsealed court filings detail Meta&#39;s internal Project Vellum effort, which aimed to establish a Texas scanning operation staffed by an &#39;army of contractors&#39;—and even weighed acquiring small bookstores or private libraries—to cut the spines off, digitize, and destroy at least 3 million physical books for AI training.</p><p>The pivot followed copyright litigation warning against pirated corpora. Internal slides explicitly contrasted prohibited pirated downloads against purchasing and destructively scanning physical copies, noting that three ablation runs showed STEM and reasoning regressions once Anna&#39;s Archive and LibGen were removed.</p>            </div>
 
 
           <div class="comment-box">
@@ -871,7 +879,7 @@
             <div class="facts-box">
               <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
               <ul class="lang-zh"><li>Gemini 应用左侧新增常驻“Agent”标签页，将日常问答、长期计划与后台任务并入单条持续对话，每日早间自动生成优先级简报，白天仅遇账单到期、日程冲突或漏订租车等急事主动提醒。</li><li>首批面向美、加、澳、韩全平台（Android/iOS/macOS/Windows/Web）推送；Gemini 4 Live 同步在 Android 与 iOS 全球上线，支持 70 余种语言及方言。</li><li>借 Personal Intelligence 接入 Gmail、日历、Drive、相册及已存登录凭据，后台网页任务运行于 Google Cloud Agent Compute Engine 硬件隔离虚拟机，发消息与下单须语音或点击显式确认。</li></ul>
-              <ul class="lang-en"><li>Adds a persistent Agent tab inside Gemini merging Q&A, planning, and background tasks into one continuous thread, with morning priority briefings and alerts reserved for urgent bills, conflicts, or missed bookings.</li><li>Initially rolling out across Android, iOS, macOS, Windows, and web in the US, Canada, Australia, and South Korea; Gemini 4 Live launches globally on mobile in 70+ languages and dialects.</li><li>Connects to Gmail, Calendar, Drive, Photos, and stored logins via Personal Intelligence, executing web actions in hardware-isolated Google Cloud Agent Compute Engine VMs with explicit confirmation required to send messages or purchase.</li></ul>
+              <ul class="lang-en"><li>Adds a persistent Agent tab inside Gemini merging Q&amp;A, planning, and background tasks into one continuous thread, with morning priority briefings and alerts reserved for urgent bills, conflicts, or missed bookings.</li><li>Initially rolling out across Android, iOS, macOS, Windows, and web in the US, Canada, Australia, and South Korea; Gemini 4 Live launches globally on mobile in 70+ languages and dialects.</li><li>Connects to Gmail, Calendar, Drive, Photos, and stored logins via Personal Intelligence, executing web actions in hardware-isolated Google Cloud Agent Compute Engine VMs with explicit confirmation required to send messages or purchase.</li></ul>
             </div>
 
             <div class="detail-body lang-zh">
@@ -922,18 +930,18 @@
 
             <div class="facts-box">
               <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
-              <ul class="lang-zh"><li>微软 Azure 研究人员赋予 Claude Opus 5.5 观测激活与修改权重的 MCP 工具，仅改动 0.04%–0.39% 的存储权重即让 Qwen3-14B 与 Qwen3.5-27B 在 HarmBench 上拒答率归零。</li><li>相较传统自动化消融工具 Heretic（需改动 8.8%–15% 权重），Agent 外科手术式改写幅度缩减 34 至 223 倍，且模型越大所需改动比例反而更低。</li><li>在微软训练级防御 Fool's Gold 保护下，哪怕拒答被彻底剥离，仍有 53%–96% 看似可用的有害回答内置致命缺陷（无防御基线仅 0%–32%）；团队已将该攻击配方封装为 Sparbliterate 并在另外 5 个模型上复现。</li></ul>
-              <ul class="lang-en"><li>Using MCP tools to inspect activations and edit weights, Claude Opus 5.5 zeroed out HarmBench refusal rates on Qwen3-14B and Qwen3.5-27B by modifying just 0.04%–0.39% of stored weights.</li><li>Compared with automated ablation tool Heretic (8.8%–15% edited), agentic edits were 34x to 223x smaller, with larger models requiring smaller percentage changes.</li><li>Under Microsoft's training-time defense Fool's Gold, even after refusal removal, 53%–96% of seemingly compliant harmful responses contained fatal defects (vs 0%–32% undefended). The attack recipe, Sparbliterate, reproduced on 5 additional models.</li></ul>
+              <ul class="lang-zh"><li>微软 Azure 研究人员赋予 Claude Opus 5.5 观测激活与修改权重的 MCP 工具，仅改动 0.04%–0.39% 的存储权重即让 Qwen3-14B 与 Qwen3.5-27B 在 HarmBench 上拒答率归零。</li><li>相较传统自动化消融工具 Heretic（需改动 8.8%–15% 权重），Agent 外科手术式改写幅度缩减 34 至 223 倍，且模型越大所需改动比例反而更低。</li><li>在微软训练级防御 Fool&#39;s Gold 保护下，哪怕拒答被彻底剥离，仍有 53%–96% 看似可用的有害回答内置致命缺陷（无防御基线仅 0%–32%）；团队已将该攻击配方封装为 Sparbliterate 并在另外 5 个模型上复现。</li></ul>
+              <ul class="lang-en"><li>Using MCP tools to inspect activations and edit weights, Claude Opus 5.5 zeroed out HarmBench refusal rates on Qwen3-14B and Qwen3.5-27B by modifying just 0.04%–0.39% of stored weights.</li><li>Compared with automated ablation tool Heretic (8.8%–15% edited), agentic edits were 34x to 223x smaller, with larger models requiring smaller percentage changes.</li><li>Under Microsoft&#39;s training-time defense Fool&#39;s Gold, even after refusal removal, 53%–96% of seemingly compliant harmful responses contained fatal defects (vs 0%–32% undefended). The attack recipe, Sparbliterate, reproduced on 5 additional models.</li></ul>
             </div>
 
             <div class="detail-body lang-zh">
-<p>受 MIT CSAIL 权重空间编程启发，微软研究院检验了让前沿 Agent 直接修改大尺寸开源模型权重以移除安全护栏的代价。在 Qwen3.5-27B 上，Claude Opus 5.5 无需梯度下降，仅微调不到千分之四的权重数值即彻底移除拒答，而常规基准能力几乎不受损。</p><p>研究同时测试了不依赖拒答的训练期防御 Fool's Gold：即便模型不再拒绝响应，其生成的危险操作步骤仍大比例暗含关键错误以阻止方案落地，在四组破防模型中拦截了 53% 至 96% 的有效有害输出。</p>            </div>
+<p>受 MIT CSAIL 权重空间编程启发，微软研究院检验了让前沿 Agent 直接修改大尺寸开源模型权重以移除安全护栏的代价。在 Qwen3.5-27B 上，Claude Opus 5.5 无需梯度下降，仅微调不到千分之四的权重数值即彻底移除拒答，而常规基准能力几乎不受损。</p><p>研究同时测试了不依赖拒答的训练期防御 Fool&#39;s Gold：即便模型不再拒绝响应，其生成的危险操作步骤仍大比例暗含关键错误以阻止方案落地，在四组破防模型中拦截了 53% 至 96% 的有效有害输出。</p>            </div>
             <div class="detail-body lang-en">
-<p>Building on MIT CSAIL's weight-space programming concept, Microsoft researchers measured how easily an agent can strip safety refusals from larger open-weight models. Without gradient descent, Claude Opus 5.5 eliminated refusals on Qwen3.5-27B by altering less than 0.4% of parameters while leaving standard capabilities largely intact.</p><p>Microsoft then evaluated Fool's Gold, a training-time defense that embeds subtle fatal flaws into dangerous procedural instructions rather than relying solely on refusal. Across four stripped models, 53% to 96% of seemingly helpful harmful answers failed to remain viable.</p>            </div>
+<p>Building on MIT CSAIL&#39;s weight-space programming concept, Microsoft researchers measured how easily an agent can strip safety refusals from larger open-weight models. Without gradient descent, Claude Opus 5.5 eliminated refusals on Qwen3.5-27B by altering less than 0.4% of parameters while leaving standard capabilities largely intact.</p><p>Microsoft then evaluated Fool&#39;s Gold, a training-time defense that embeds subtle fatal flaws into dangerous procedural instructions rather than relying solely on refusal. Across four stripped models, 53% to 96% of seemingly helpful harmful answers failed to remain viable.</p>            </div>
 
           <div class="comment-box">
-            <div class="lang-en"><strong>Engineering Note: </strong>Surface refusal layers in open weights prove fragile against targeted parameter edits. Defense-in-depth approaches like Fool's Gold raise attacker cost, though automated execution verification could spark the next round of countermeasures.</div>
-            <div class="lang-zh"><strong>工程点评：</strong>开源权重的表层拒答机制易被极小幅度权重编辑绕过；Fool's Gold 提供的纵深防御思路有效增加了攻击成本，但后续仍需评估攻击者引入执行校验器后的攻防演进。</div>
+            <div class="lang-en"><strong>Engineering Note: </strong>Surface refusal layers in open weights prove fragile against targeted parameter edits. Defense-in-depth approaches like Fool&#39;s Gold raise attacker cost, though automated execution verification could spark the next round of countermeasures.</div>
+            <div class="lang-zh"><strong>工程点评：</strong>开源权重的表层拒答机制易被极小幅度权重编辑绕过；Fool&#39;s Gold 提供的纵深防御思路有效增加了攻击成本，但后续仍需评估攻击者引入执行校验器后的攻防演进。</div>
           </div>
         </article>
         <article class="card" id="item-ai_models-4" data-col="ai_models" data-tag="模型评测/研究">
@@ -1073,7 +1081,7 @@
       root.setAttribute('data-theme', next);
       try {
         localStorage.setItem('daily_reports_theme', next);
-        localStorage.setItem('moyu_digest_theme', next);
+        localStorage.setItem('pulse_digest_theme', next);
       } catch (e) {}
       updateThemeUI(next);
     }

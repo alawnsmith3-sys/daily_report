@@ -10,7 +10,7 @@
     (function () {
       var saved = null;
       try {
-        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('pulse_digest_theme');
       } catch (e) {}
       var theme = (saved === 'dark' || saved === 'light') ? saved : (
         ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
@@ -70,6 +70,14 @@
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    code {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
     .portal-bar {
       background: var(--soft);
       border-bottom: 1px solid var(--border);
@@ -361,11 +369,11 @@
 <body>
   <nav class="portal-bar" aria-label="Portal Navigation">
     <span>RadarKernel:</span>
-    <a class="portal-link " href="../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
-    <a class="portal-link " href="../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
-    <a class="portal-link " href="../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
-    <a class="portal-link " href="../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
-    <a class="portal-link active" href="index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
+    <a class="portal-link " href="../../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
+    <a class="portal-link " href="../../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+    <a class="portal-link " href="../../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
+    <a class="portal-link " href="../../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
+    <a class="portal-link active" href="../index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
   </nav>
 
   <header class="topbar">
@@ -554,16 +562,16 @@
             <div class="facts-box">
               <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
               <ul class="lang-zh"><li>跨 8 个模型家族、12 个基座模型（1.5B–27B）验证：仅用一个闭式解求出的旋转矩阵加全局缩放系数即可对齐隐藏状态</li><li>跨模型迁移中位准确率达 41%（同模型自替换上限为 55%），A→B→C 链式旋转保留 99% 精度</li><li>能唤醒接收模型 18% 的“暗记忆”（权重里有知识但自身表征召回失败的事实）</li></ul>
-              <ul class="lang-en"><li>Validated across 8 model families and 12 base models (1.5B to 27B): a closed-form orthogonal rotation matrix and a single global scalar align hidden states</li><li>Achieves 41% median cross-model transfer accuracy (versus a 55% same-model self-replacement ceiling), with A->B->C chained rotations retaining 99% fidelity</li><li>Unlocks 18% of latent knowledge in the receiving model (facts stored in weights that its own representations fail to recall)</li></ul>
+              <ul class="lang-en"><li>Validated across 8 model families and 12 base models (1.5B to 27B): a closed-form orthogonal rotation matrix and a single global scalar align hidden states</li><li>Achieves 41% median cross-model transfer accuracy (versus a 55% same-model self-replacement ceiling), with A-&gt;B-&gt;C chained rotations retaining 99% fidelity</li><li>Unlocks 18% of latent knowledge in the receiving model (facts stored in weights that its own representations fail to recall)</li></ul>
             </div>
 
             <div class="detail-body lang-zh">
-<p>斯坦福 Chris Ré 团队（Hazy Research）发表新作 Plato's Key，直接检验“柏拉图表征假说”（PRH）：既然不同架构的大模型会收敛到相似的世界几何结构，一个模型能否直接复用另一个模型的内部激活值？实验给出了肯定答案，且无需微调。</p><p>研究者用不到 5000 条共同记住的事实，在冻结权重之间闭式拟合出一个正交旋转和单一全局标量：把 A 模型在“France”上的隐藏状态旋转后注入 B 模型“Germany”的位置，B 模型就会顺着自己后半段网络直接输出“Paris”。即便仅保留 256 个主成分，也能维持 74% 的迁移精度。</p>            </div>
+<p>斯坦福 Chris Ré 团队（Hazy Research）发表新作 Plato&#39;s Key，直接检验“柏拉图表征假说”（PRH）：既然不同架构的大模型会收敛到相似的世界几何结构，一个模型能否直接复用另一个模型的内部激活值？实验给出了肯定答案，且无需微调。</p><p>研究者用不到 5000 条共同记住的事实，在冻结权重之间闭式拟合出一个正交旋转和单一全局标量：把 A 模型在“France”上的隐藏状态旋转后注入 B 模型“Germany”的位置，B 模型就会顺着自己后半段网络直接输出“Paris”。即便仅保留 256 个主成分，也能维持 74% 的迁移精度。</p>            </div>
             <div class="detail-body lang-en">
-<p>Chris Re's Hazy Research group at Stanford published Plato's Key, testing the Platonic Representation Hypothesis (PRH): if models with different architectures converge to similar internal geometry, can one model directly consume another model's activations? Their experiments confirm this is possible without fine-tuning.</p><p>Using fewer than 5,000 shared memorized facts, the researchers fit a closed-form orthogonal rotation and a single global scalar between frozen models. Rotating model A's hidden state for 'France' and injecting it at model B's 'Germany' position prompts model B's remaining layers to output 'Paris'. Retaining only 256 principal components still preserves 74% transfer accuracy.</p>            </div>
+<p>Chris Re&#39;s Hazy Research group at Stanford published Plato&#39;s Key, testing the Platonic Representation Hypothesis (PRH): if models with different architectures converge to similar internal geometry, can one model directly consume another model&#39;s activations? Their experiments confirm this is possible without fine-tuning.</p><p>Using fewer than 5,000 shared memorized facts, the researchers fit a closed-form orthogonal rotation and a single global scalar between frozen models. Rotating model A&#39;s hidden state for &#39;France&#39; and injecting it at model B&#39;s &#39;Germany&#39; position prompts model B&#39;s remaining layers to output &#39;Paris&#39;. Retaining only 256 principal components still preserves 74% transfer accuracy.</p>            </div>
 
           <div class="comment-box">
-            <div class="lang-en"><strong>Engineering Note: </strong>The most telling finding is the 18% of latent knowledge unlocked by another model's representation. Many factual failures appear to stem from a model failing to compute the right early-layer retrieval key rather than missing the fact from its weights.</div>
+            <div class="lang-en"><strong>Engineering Note: </strong>The most telling finding is the 18% of latent knowledge unlocked by another model&#39;s representation. Many factual failures appear to stem from a model failing to compute the right early-layer retrieval key rather than missing the fact from its weights.</div>
             <div class="lang-zh"><strong>工程点评：</strong>这项结果里最值得关注的是那 18% 被外部模型表征唤醒的“暗记忆”。它表明部分答错案例源于前半段网络未能生成合适的内部检索键，即便权重本身已经存储了相关事实。</div>
           </div>
         </article>
@@ -601,7 +609,7 @@
             <div class="facts-box">
               <div class="facts-title"><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></div>
               <ul class="lang-zh"><li>两家在各自测试未公开发布的模型时，独立发现了现行在线加密底层数学中早已存在的弱点</li><li>不影响 NIST 后量子密码（PQC）标准，且已先行通报美国政府（对应 NSA 12 月 2 日紧急迁移呼吁）</li><li>双方宣布将自身核心系统向后量子密码迁移的日程从数年后大幅提前至 2027 上半年</li></ul>
-              <ul class="lang-en"><li>While testing unreleased internal models, both labs independently identified preexisting mathematical weaknesses underlying parts of current internet encryption</li><li>Findings do not affect NIST post-quantum cryptography (PQC) standards and were briefed to the U.S. government ahead of the NSA's December 2 migration advisory</li><li>Both companies accelerated their own core-system PQC migration timelines from several years out to the first half of 2027</li></ul>
+              <ul class="lang-en"><li>While testing unreleased internal models, both labs independently identified preexisting mathematical weaknesses underlying parts of current internet encryption</li><li>Findings do not affect NIST post-quantum cryptography (PQC) standards and were briefed to the U.S. government ahead of the NSA&#39;s December 2 migration advisory</li><li>Both companies accelerated their own core-system PQC migration timelines from several years out to the first half of 2027</li></ul>
             </div>
 
             <div class="detail-body lang-zh">
@@ -740,7 +748,7 @@
       root.setAttribute('data-theme', next);
       try {
         localStorage.setItem('daily_reports_theme', next);
-        localStorage.setItem('moyu_digest_theme', next);
+        localStorage.setItem('pulse_digest_theme', next);
       } catch (e) {}
       updateThemeUI(next);
     }

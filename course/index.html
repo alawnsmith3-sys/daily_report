@@ -26,6 +26,7 @@
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#14132e' : '#1e1b4b');
     })();
   </script>
+  <link rel="stylesheet" href="assets/katex/katex.min.css" />
   <style>
     :root {
       --bg: #fcfbf8;
@@ -255,8 +256,8 @@
         <span class="lang-en">Open Review Question (from Lecture 15)</span>
         <span class="lang-zh">上期留题（来自第 15 讲 · 下期开头解析）</span>
       </div>
-      <div class="lang-en">After moving data augmentation entirely back into the complex baseband I/Q domain (inputs normalized to unit complex power E[|z_0|^2] = 1), an engineer builds a 20-layer BN-free complex ConvNet: each layer has fan-in n_in = 100 (5x5 kernel x 4 complex channels), computes the complex inner product s_l = sum_{i=1}^{100} w_{l,i} z_{l-1,i}, applies ReLU separately to real and imaginary parts (z_l = ReLU(Re(s_l)) + j*ReLU(Im(s_l))), and initializes real and imaginary parts of each weight w_{l,i} = u_{l,i} + j*v_{l,i} independently as u_{l,i}, v_{l,i} ~ N(0, 0.01^2) (per-component standard deviation sigma = 0.01, variance sigma^2 = 10^-4). Calculate: (1) After passing through all 20 layers, what value does the final-layer mean-square complex power E[|z_20|^2] collapse to (in dB as well, and what does this mean relative to the smallest FP32 normal number 1.18e-38)? (2) To keep per-layer complex output power strictly conserved (E[|z_l|^2] = E[|z_{l-1}|^2]), what initialization variance sigma^2 should be set for each real and imaginary component?</div>
-      <div class="lang-zh">把数据增强全面迁回复基带 I/Q 域（输入归一化为单位复功率 E[|z_0|^2] = 1）后，同事手写了一套无 BN 的 20 层复数卷积网：每层扇入 n_in = 100（5x5 核 x 4 复通道），先算复内积 s_l = sum_{i=1}^{100} w_{l,i} z_{l-1,i} 再对实虚部分别过 ReLU（z_l = ReLU(Re(s_l)) + j*ReLU(Im(s_l))），并随手将复权重 w_{l,i} = u_{l,i} + j*v_{l,i} 的实虚部独立初始化为 u_{l,i}, v_{l,i} ~ N(0, 0.01^2)（单实部标准差 sigma = 0.01、方差 sigma^2 = 10^-4）。试算：① 穿过这 20 层后，末层复信号均方功率 E[|z_20|^2] 会坍缩到多少（合多少 dB，对比 FP32 最小正规数 1.18e-38 意味着什么）？② 要令每层复输出功率严格守恒（E[|z_l|^2] = E[|z_{l-1}|^2]），实部与虚部各自的初始化方差 sigma^2 应设为多少？</div>
+      <div class="lang-en">After moving data augmentation entirely back into the complex baseband I/Q domain (inputs normalized to unit complex power $E[|z_0|^2] = 1$), an engineer builds a 20-layer BN-free complex ConvNet: each layer has fan-in $n_{\mathrm{in}} = 100$ ($5\times 5$ kernel × 4 complex channels), computes the complex inner product $s_l = \sum_{i=1}^{100} w_{l,i} z_{l-1,i}$, applies ReLU separately to real and imaginary parts ($z_l = \mathrm{ReLU}(\mathrm{Re}(s_l)) + j\,\mathrm{ReLU}(\mathrm{Im}(s_l))$), and initializes real and imaginary parts of each weight $w_{l,i} = u_{l,i} + j v_{l,i}$ independently as $u_{l,i}, v_{l,i} \sim \mathcal{N}(0, 0.01^2)$ (per-component standard deviation $\sigma = 0.01$, variance $\sigma^2 = 10^{-4}$). Calculate: (1) After passing through all 20 layers, what value does the final-layer mean-square complex power $E[|z_{20}|^2]$ collapse to (in dB as well, and what does this mean relative to the smallest FP32 normal number $1.18\times 10^{-38}$)? (2) To keep per-layer complex output power strictly conserved ($E[|z_l|^2] = E[|z_{l-1}|^2]$), what initialization variance $\sigma^2$ should be set for each real and imaginary component?</div>
+      <div class="lang-zh">把数据增强全面迁回复基带 I/Q 域（输入归一化为单位复功率 $E[|z_0|^2] = 1$）后，同事手写了一套无 BN 的 20 层复数卷积网：每层扇入 $n_{\mathrm{in}} = 100$（$5\times 5$ 核 × 4 复通道），先算复内积 $s_l = \sum_{i=1}^{100} w_{l,i} z_{l-1,i}$ 再对实虚部分别过 ReLU（$z_l = \mathrm{ReLU}(\mathrm{Re}(s_l)) + j\,\mathrm{ReLU}(\mathrm{Im}(s_l))$），并随手将复权重 $w_{l,i} = u_{l,i} + j v_{l,i}$ 的实虚部独立初始化为 $u_{l,i}, v_{l,i} \sim \mathcal{N}(0, 0.01^2)$（单实部标准差 $\sigma = 0.01$、方差 $\sigma^2 = 10^{-4}$）。试算：① 穿过这 20 层后，末层复信号均方功率 $E[|z_{20}|^2]$ 会坍缩到多少（合多少 dB，对比 FP32 最小正规数 $1.18\times 10^{-38}$ 意味着什么）？② 要令每层复输出功率严格守恒（$E[|z_l|^2] = E[|z_{l-1}|^2]$），实部与虚部各自的初始化方差 $\sigma^2$ 应设为多少？</div>
     </div>
     
 
@@ -1536,6 +1537,23 @@
     window.toggleTheme = toggleTheme;
     window.toggleLang = toggleLang;
     applyLang(getLang());
+  </script>
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
   </script>
 </body>
 </html>

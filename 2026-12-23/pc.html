@@ -72,6 +72,14 @@
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    code {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
     html[data-lang="en"] .lang-zh { display: none !important; }
     html[data-lang="zh"] .lang-en { display: none !important; }
     .topbar {
@@ -448,7 +456,7 @@
           <span class="lang-zh">执行摘要与定性</span>
         </h2>
         <div class="callout callout-blue">
-          <div class="lang-en"><strong>Context: </strong>When radar or sonar systems deploy into new sea states or environments, engineers typically hold only a pretrained detector and unlabeled echo video (source-free domain adaptation). Standard self-training chases single-frame ranking (mAP) while ignoring how low-SNR self-training inflates confidence scores and floods downstream trackers that rely on fixed initiation thresholds (analogous to CFAR threshold drift overwhelming a track initiator). Caltech's Perona Lab evaluates real low-SNR imaging sonar (CFC22), low-SNR cell microscopy (Fluo-N2DL-HeLa), and moving-camera video (AnimalTrack) across YOLOv5 and Deformable DETR, diagnosing this mAP-vs-HOTA calibration gap and proposing TRACE (training) and GATER (test time) with open code and 24 pages of appendix ablations.</div>
+          <div class="lang-en"><strong>Context: </strong>When radar or sonar systems deploy into new sea states or environments, engineers typically hold only a pretrained detector and unlabeled echo video (source-free domain adaptation). Standard self-training chases single-frame ranking (mAP) while ignoring how low-SNR self-training inflates confidence scores and floods downstream trackers that rely on fixed initiation thresholds (analogous to CFAR threshold drift overwhelming a track initiator). Caltech&#39;s Perona Lab evaluates real low-SNR imaging sonar (CFC22), low-SNR cell microscopy (Fluo-N2DL-HeLa), and moving-camera video (AnimalTrack) across YOLOv5 and Deformable DETR, diagnosing this mAP-vs-HOTA calibration gap and proposing TRACE (training) and GATER (test time) with open code and 24 pages of appendix ablations.</div>
           <div class="lang-zh"><strong>选题背景：</strong>智能雷达与声呐部署到陌生海域或新环境时，手里往往只有预训练模型和大量无标注回波视频（无源域自适应）。传统做法习惯盯着单帧排序指标（mAP）做自训练，却忽略了低信噪比下自训练会剧烈抬高置信度、冲垮下游跟踪器的固定起批门限（类似于恒虚警门限漂移冲爆航迹起批器）。本文由 Caltech Perona 组在真实低信噪比成像声呐（CFC22）、低信噪比细胞显微（Fluo-N2DL-HeLa）与移动相机自然视频（AnimalTrack）三个数据集及两类检测器（YOLOv5 / Deformable DETR）上，系统拆解了“自训练涨 mAP 却掉跟踪 HOTA”的校准断层，并给出训练期 TRACE 与测试期 GATER 两套零边界框标注修复方案，附开源代码与 24 页附录消融与对比，对雷达检测-跟踪一体化兼具方法启发与反面警示价值。</div>
         </div>
         
@@ -461,7 +469,7 @@
           </div>
           <div class="takeaway-cell">
             <span class="tk-label"><span class="lang-en">Core Mechanism</span><span class="lang-zh">核心机制</span></span>
-            <div class="lang-en">TRACE trains only on persistent multi-frame tracks with window count caps; GATER smooths scores across neighboring tracklet frames and remaps output box density back to the source model's scale.</div>
+            <div class="lang-en">TRACE trains only on persistent multi-frame tracks with window count caps; GATER smooths scores across neighboring tracklet frames and remaps output box density back to the source model&#39;s scale.</div>
             <div class="lang-zh">训练期只信连续多帧成轨的持久目标并加窗口计数上限（TRACE）；推理期做前后帧均值平滑并把输出框密度拉回源模型刻度（GATER）。</div>
           </div>
           <div class="takeaway-cell">
@@ -525,7 +533,7 @@
           </div>
           <div class="figure-caption lang-en">
             <span class="sim-badge">Python Simulation</span>
-            <strong>Fig 1 | Numerical Simulation: Confidence Inflation & mAP50/HOTA Divergence Across Self-Training Epochs: </strong>30 epochs with identical optimizer and learning rate. Both low-threshold ($\ge 0.10$) and strict high-threshold ($\ge 0.30$) self-training steadily inflate clutter scores and threshold crossings, causing rising mAP50 alongside falling fixed-gate HOTA. TRACE uses persistent tracks plus count constraints to keep clutter scores below 0.17 (~0.16).
+            <strong>Fig 1 | Numerical Simulation: Confidence Inflation &amp; mAP50/HOTA Divergence Across Self-Training Epochs: </strong>30 epochs with identical optimizer and learning rate. Both low-threshold ($\ge 0.10$) and strict high-threshold ($\ge 0.30$) self-training steadily inflate clutter scores and threshold crossings, causing rising mAP50 alongside falling fixed-gate HOTA. TRACE uses persistent tracks plus count constraints to keep clutter scores below 0.17 (~0.16).
           </div>
         </div>
         
@@ -538,7 +546,7 @@
           </div>
           <div class="figure-caption lang-en">
             <span class="sim-badge">Python Simulation</span>
-            <strong>Fig 2 | Numerical Simulation: Reliability Curves, GATER Density Alignment & Two Failure Boundaries: </strong>(a) Self-training collapses below the diagonal (D-ECE=0.465), TRACE stays close (0.100), and TRACE+GATER boosts HOTA while introducing conservative underestimation after precision rises (D-ECE=0.245); (b) GATER maps adapted quantile $\hat{\tau}_h=0.52$ back to $0.30$ to match source density; (c) under persistent static clutter, trajectory-only (0.34) and raw TRACE (0.46) trail Source (0.54); under severe source under-detection, GATER drops HOTA from 0.67 to 0.32.
+            <strong>Fig 2 | Numerical Simulation: Reliability Curves, GATER Density Alignment &amp; Two Failure Boundaries: </strong>(a) Self-training collapses below the diagonal (D-ECE=0.465), TRACE stays close (0.100), and TRACE+GATER boosts HOTA while introducing conservative underestimation after precision rises (D-ECE=0.245); (b) GATER maps adapted quantile $\hat{\tau}_h=0.52$ back to $0.30$ to match source density; (c) under persistent static clutter, trajectory-only (0.34) and raw TRACE (0.46) trail Source (0.54); under severe source under-detection, GATER drops HOTA from 0.67 to 0.32.
           </div>
         </div>
         
@@ -584,7 +592,7 @@
             </div>
             
             <div class="glossary-card">
-              <div class="glossary-term">置信度失准 / 通胀（Miscalibration & D-ECE）</div>
+              <div class="glossary-term">置信度失准 / 通胀（Miscalibration &amp; D-ECE）</div>
               <div>模型喊着“我有 80% 把握”，实际十次里只有两次是真的；D-ECE 衡量预测分数和真实命中率之间的平均虚高差距，越小越靠谱。</div>
               <div class="glossary-cue">对应画面：对应下方左下角「校准可靠性曲线」中实线掉到灰色虚对角线下方越远，说明过度自信越严重</div>
             </div>
@@ -617,7 +625,7 @@
             </div>
             
             <div class="glossary-card">
-              <div class="glossary-term">Miscalibration & D-ECE</div>
+              <div class="glossary-term">Miscalibration &amp; D-ECE</div>
               <div>Saying 80% confident when only 20% are real; D-ECE measures the average gap between predicted score and true precision (lower is better).</div>
               <div class="glossary-cue">Visual cue: Reliability curve in bottom-left plot drooping below the dashed diagonal indicates overconfidence.</div>
             </div>
@@ -630,7 +638,7 @@
             
             <div class="glossary-card">
               <div class="glossary-term">Source-Density Remapping (GATER)</div>
-              <div>Leaves weights and ranking untouched, rescaling inflated scores so detections clearing $0.30$ per frame match the source model's expected rate.</div>
+              <div>Leaves weights and ranking untouched, rescaling inflated scores so detections clearing $0.30$ per frame match the source model&#39;s expected rate.</div>
               <div class="glossary-cue">Visual cue: Green curve in the bottom-right $n(\tau)$ plot pinned back onto the dashed source density $\rho_0$ at $\tau_h=0.30$.</div>
             </div>
             
@@ -760,7 +768,7 @@
             
             <div class="step-card">
               <span class="step-badge">步骤 3</span>
-              <div style="flex: 1;">第 3 步（新方法 GATER 第 1 步：双向管段均值平滑）：真目标 $A, B$ 在前后 $\pm 5$ 帧持续现身，管段均值给出 $s'_A = 0.88$、$s'_B = 0.76$；杂波 $C, D$ 为孤立单帧尖峰，保持 $s'_C = 0.62$、$s'_D = 0.46$，排序保持 $A > B > C > D$。</div>
+              <div style="flex: 1;">第 3 步（新方法 GATER 第 1 步：双向管段均值平滑）：真目标 $A, B$ 在前后 $\pm 5$ 帧持续现身，管段均值给出 $s&#39;_A = 0.88$、$s&#39;_B = 0.76$；杂波 $C, D$ 为孤立单帧尖峰，保持 $s&#39;_C = 0.62$、$s&#39;_D = 0.46$，排序保持 $A &gt; B &gt; C &gt; D$。</div>
             </div>
             
             <div class="step-card">
@@ -770,7 +778,7 @@
             
             <div class="step-card">
               <span class="step-badge">步骤 5</span>
-              <div style="flex: 1;">第 5 步（结果核对与副作用透明披露）：重映射后排序完全不变（$0.65 > 0.30 > 0.10 > 0.074$，$\mathrm{mAP}$ 零损失），过 $\tau_h = 0.30$ 的框数从 $4$ 框（$2$ 假）变为 $2$ 框（$0$ 假）。但同时注意：因为此时过门限的两个框真实精确率高达 $100\%$，重映射后门限处偏差变为 $\mathrm{OC}_{\text{after}}(0.30) = \frac{(0.65-1)+(0.30-1)}{2} = -0.525$（偏保守低估），这直观解释了为什么分段线性重映射能精准稳住跟踪门限流量，却在精度大涨或源密度偏低时容易引入保守低估偏差。</div>
+              <div style="flex: 1;">第 5 步（结果核对与副作用透明披露）：重映射后排序完全不变（$0.65 &gt; 0.30 &gt; 0.10 &gt; 0.074$，$\mathrm{mAP}$ 零损失），过 $\tau_h = 0.30$ 的框数从 $4$ 框（$2$ 假）变为 $2$ 框（$0$ 假）。但同时注意：因为此时过门限的两个框真实精确率高达 $100\%$，重映射后门限处偏差变为 $\mathrm{OC}_{\text{after}}(0.30) = \frac{(0.65-1)+(0.30-1)}{2} = -0.525$（偏保守低估），这直观解释了为什么分段线性重映射能精准稳住跟踪门限流量，却在精度大涨或源密度偏低时容易引入保守低估偏差。</div>
             </div>
             
           </div>
@@ -794,7 +802,7 @@
             
             <div class="step-card">
               <span class="step-badge">Step 3</span>
-              <div style="flex: 1;">Step 3 (GATER Step 1, tracklet smoothing): Persistent targets average over $\pm 5$ frames to $s'_A=0.88, s'_B=0.76$; single-frame spikes stay $s'_C=0.62, s'_D=0.46$.</div>
+              <div style="flex: 1;">Step 3 (GATER Step 1, tracklet smoothing): Persistent targets average over $\pm 5$ frames to $s&#39;_A=0.88, s&#39;_B=0.76$; single-frame spikes stay $s&#39;_C=0.62, s&#39;_D=0.46$.</div>
             </div>
             
             <div class="step-card">
@@ -817,7 +825,7 @@
           
           <div class="formula-card">
             <div class="formula-head">
-              <span class="formula-title">TRACE 轨迹感知检测损失（Eq. 1 & Eq. 5）</span>
+              <span class="formula-title">TRACE 轨迹感知检测损失（Eq. 1 &amp; Eq. 5）</span>
               <span class="pill">公式 1</span>
             </div>
             <div class="formula-lead"><strong>含义概述：</strong>只给连续成轨的稳态目标发正向奖励，把一闪而过的短轨和闲散背景往 0 分压，而且窗口里一旦报多了轨迹，就自动加大对背景框的打压力度。</div>
@@ -891,7 +899,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
           
           <div class="formula-card">
             <div class="formula-head">
-              <span class="formula-title">检测期望校准误差 D-ECE 与门限处高估 OC（Eq. 3 & Eq. 4）</span>
+              <span class="formula-title">检测期望校准误差 D-ECE 与门限处高估 OC（Eq. 3 &amp; Eq. 4）</span>
               <span class="pill">公式 4</span>
             </div>
             <div class="formula-lead"><strong>含义概述：</strong>D-ECE 测全分数段的平均“吹牛幅度”，而 $\mathrm{OC}(\tau_h)$ 专门盯着决定跟踪器生死的起批高门限上方，直接量化放进来的框到底有多水。</div>
@@ -908,7 +916,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
                 
                 <tr><td><span class="sym-chip">$c_b, a_b$</span></td><td>第 $b$ 箱的平均预测置信度与在 $\mathrm{IoU} \ge 0.5$ 下的真实精确率</td></tr>
                 
-                <tr><td><span class="sym-chip">$\mathcal{D}_h, s_d, y_d$</span></td><td>越过起批高门限 $\tau_h$ 的检测集合 $\{d : s_d \ge \tau_h\}$、对应置信度 $s_d$ 与真假标签 $y_d \in \{0,1\}$；$\mathrm{OC} > 0$ 表示过度自信</td></tr>
+                <tr><td><span class="sym-chip">$\mathcal{D}_h, s_d, y_d$</span></td><td>越过起批高门限 $\tau_h$ 的检测集合 $\{d : s_d \ge \tau_h\}$、对应置信度 $s_d$ 与真假标签 $y_d \in \{0,1\}$；$\mathrm{OC} &gt; 0$ 表示过度自信</td></tr>
                 
               </tbody>
             </table>
@@ -920,7 +928,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
           
           <div class="formula-card">
             <div class="formula-head">
-              <span class="formula-title">TRACE Track-Aware Detection Loss (Eq. 1 & Eq. 5)</span>
+              <span class="formula-title">TRACE Track-Aware Detection Loss (Eq. 1 &amp; Eq. 5)</span>
               <span class="pill">Eq. 1</span>
             </div>
             <div class="formula-lead"><strong>Meaning: </strong>Rewards persistent tracks, suppresses fleeting tracks and background toward zero, and intensifies background suppression whenever predicted track count exceeds $N_i$.</div>
@@ -945,10 +953,10 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
           
           <div class="formula-card">
             <div class="formula-head">
-              <span class="formula-title">Window Soft-Count Constraint & Total Objective (Eq. 2)</span>
+              <span class="formula-title">Window Soft-Count Constraint &amp; Total Objective (Eq. 2)</span>
               <span class="pill">Eq. 2</span>
             </div>
-            <div class="formula-lead"><strong>Meaning: </strong>Pulls the sum of Top-K confidences toward the window's track count $N_i$, cooling scores globally if totals run high.</div>
+            <div class="formula-lead"><strong>Meaning: </strong>Pulls the sum of Top-K confidences toward the window&#39;s track count $N_i$, cooling scores globally if totals run high.</div>
             <div class="formula-math">$$ \mathcal{L} = \lambda_{\mathrm{track}}\mathcal{L}_{\mathrm{track}} + \lambda_{\mathrm{count}}\,\mathrm{Huber}\!\left(\sum_{j \in K_t} \hat{p}_j^{(t)},\; N_i\right) $$</div>
             
             <table class="symbol-table">
@@ -994,7 +1002,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
           
           <div class="formula-card">
             <div class="formula-head">
-              <span class="formula-title">Detection ECE (D-ECE) & Overconfidence at Gate OC (Eq. 3 & Eq. 4)</span>
+              <span class="formula-title">Detection ECE (D-ECE) &amp; Overconfidence at Gate OC (Eq. 3 &amp; Eq. 4)</span>
               <span class="pill">Eq. 4</span>
             </div>
             <div class="formula-lead"><strong>Meaning: </strong>D-ECE tracks overall score-to-precision error; $\mathrm{OC}(\tau_h)$ isolates overconfidence right above the critical track-initiation gate.</div>
@@ -1011,7 +1019,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
                 
                 <tr><td><span class="sym-chip">$c_b, a_b$</span></td><td>Mean predicted confidence vs true precision at $\mathrm{IoU} \ge 0.5$ in bin $b$</td></tr>
                 
-                <tr><td><span class="sym-chip">$\mathcal{D}_h, s_d, y_d$</span></td><td>Detections clearing $\tau_h$, their scores $s_d$, and true labels $y_d \in \{0,1\}$; $\mathrm{OC}>0$ denotes overconfidence</td></tr>
+                <tr><td><span class="sym-chip">$\mathcal{D}_h, s_d, y_d$</span></td><td>Detections clearing $\tau_h$, their scores $s_d$, and true labels $y_d \in \{0,1\}$; $\mathrm{OC}&gt;0$ denotes overconfidence</td></tr>
                 
               </tbody>
             </table>
@@ -1036,7 +1044,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
           <ul style="margin: 8px 0 10px; padding-left: 20px;">
             <li>硬伤 1（雷达物理域断层与静态杂波反客为主）：方法完全基于 2D 强度图边界框，抛弃了相干脉冲雷达最关键的复数 IQ 相位积累与径向多普勒速度分离能力；时间持久性前提在雷达中存在明显盲区：近场固定地物、礁石与多径静态强杂波同样跨帧常驻且回波强于弱目标，导致 TRACE 的 Top-N_i 置信度截断反而保留静态强杂波、把弱动目标降级为负样本（原论文 Sec. 6.1 与附录 F 承认含此类杂波片段上 TRACE 落后全部移植基线）；一旦目标进出或分裂打破窗口计数守恒，Fluo-N2DL-HeLa (Def-DETR) 上 TRACE-U 的 mAP50（0.739→0.702）与 HOTA（0.497→0.470）直接跌破未适配源模型。</li><li>硬伤 2（双向滑窗不可实时落地，源密度假设遇密度跃变即崩）：GATER 第 1 步需要对视频正反双向跑跟踪器并取前后 ±5 帧管段均值，带来不可避免的未来帧因果延迟与整段回溯缓存，无法直接部署到毫秒级相干处理间隔（CPI）的脉冲雷达实时板卡；第 2 步重映射强依赖“源域每帧出框数 ≈ 目标域真实目标数”，一旦源模型保守漏检（如 AnimalTrack-YOLOv5 源出 10.4 框/帧而真值 17.3 框/帧，重映射让所有适配运行 D-ECE 全面恶化）或雷达从稀疏海况切入密集编队，强行套源密度会直接砍掉大量真目标；且 Table 16 显示在 Fluo (Def-DETR) 上 GATER 平均 D-ECE（0.176）明显输给更简单的无标签分位数映射 q-map（0.104）。</li><li>硬伤 3（训练期 TRACE 净增益偏窄，高 SNR 下全面落后强基线）：对照原论文 Table 2，CFC22-YOLOv5 上直接给未适配 Source 或普通 Self-training 挂上 GATER 就能拿到 0.462 HOTA（普通自训练重映射后 D-ECE 更低至 0.018），TRACE 训练期耗费整套轨迹筛选与计数损失，同口径下仅多挤出 +0.010 HOTA（0.472）；CFC22-Def-DETR 上无标注版 TRACE-U（0.349）反而低于源模型（0.378），而给基线补上同等计数损失后（Table 19），MIC+count 与 DDT+count 的 mAP50（均达 0.540）双双反超 TRACE（0.514）；在高 SNR 移动相机数据 AnimalTrack 上，TRACE+GATER（HOTA 0.372）也明显落后 MIC/DDT/TITAN/WSCo（0.398–0.416），暴露出持久性过滤只能删假框却无法补回源漏检的上限。</li><li>硬伤 4（单次运行无方差与 LLM 移植外部基线的复现隐患）：作者在 Sec. 6.1 与 Sec. B.2 明确说明全部实验为固定轮次的单次运行（single run），无多种子均值与标准差，面对 0.462 vs 0.472 这类 1% 级别的微弱涨幅缺乏统计显著性保障；同时 Page 9 披露实验代码及 6 个外部基线向共享 Def-DETR 的移植均由 Claude Opus 5.5 辅助完成，其中 CGSA、AT joint、CleanAdapt 多组移植直接崩盘至 mAP50≈0，外部基线的塌陷究竟源自算法本身还是移植实现与超参失配，尚待同行评审与独立复现检验。</li>
           </ul>
-          <div class="audit-sub"><strong>仿真假设说明：</strong>本期 sim.py 的核心优化、双门限 ByteTrack、HOTA 与 D-ECE 计算均为真实数值迭代且各基线共享完全一致的超参（另增补严格高门限自训练基线），无硬编码假曲线；但它做了四项显著理想化简化：(1) 用 4 维合成高斯特征与线性逻辑回归头替代真实深度检测网络及复数雷达回波/重尾非高斯海杂波（K 分布/帕累托尖峰）；(2) 适配与评测共用同一 60 帧序列且目标匀速运动、独立 5% 丢帧，未模拟强机动转弯、交叉遮挡与跨视频泛化；(3) 用近似恒定的每帧目标数（count_cap×0.92）替代真实长序列中目标频繁进出导致的“窗口唯一轨迹数 N_i 远大于单帧框数”失配；(4) 场景 B 中静态杂波源置信度高于弱目标时，Top-N_i 截断反而保杂波、弃真目标，正说明无多普勒速度筛选时纯空间持久性在雷达杂波下极易失效。</div>
+          <div class="audit-sub"><strong>仿真假设说明：</strong>本期数值仿真的优化迭代、双门限 ByteTrack、HOTA 与 D-ECE 在各基线间共享一致超参（并包含高门限自训练对照），仍包含四项理想化简化：(1) 用 4 维合成高斯特征与线性逻辑回归头替代真实深度检测网络及复数雷达回波/重尾非高斯海杂波（K 分布/帕累托尖峰）；(2) 适配与评测共用同一 60 帧序列且目标匀速运动、独立 5% 丢帧，未模拟强机动转弯、交叉遮挡与跨视频泛化；(3) 用近似恒定的每帧目标数（count_cap×0.92）替代真实长序列中目标频繁进出导致的“窗口唯一轨迹数 N_i 远大于单帧框数”失配；(4) 场景 B 中静态杂波源置信度高于弱目标时，Top-N_i 截断反而保杂波、弃真目标，正说明无多普勒速度筛选时纯空间持久性在雷达杂波下极易失效。</div>
           <div class="audit-sub"><strong>可借鉴设计与规避事项：</strong>建议优先借鉴它【用跨帧持久性净洗伪标签 + 以无标签输出密度对齐拆解校准漂移与真检测增益】的方法论（迁移到雷达可结合多普勒动目标掩码改造为在线 CFAR 恒虚警密度校准层），千万别照搬它【丢弃复数 IQ 相位与径向速度、仅靠空间驻留硬扛静态地物杂波】的视觉前提，也别在实时脉冲雷达板卡上硬套【双向 ±5 帧离线回溯重打分 + 强假设目标密度不变的源密度重映射】。</div>
         </div>
         
@@ -1047,9 +1055,9 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
           </div>
           <div><strong>Technical Limitations &amp; Simulation Assumptions:</strong></div>
           <ul style="margin: 8px 0 10px; padding-left: 20px;">
-            <li>Limitation 1 (Radar physics gap and persistent static clutter): Operates purely on 2D intensity bounding boxes, discarding coherent complex I/Q phase and radial Doppler velocity. Spatial persistence has a serious radar blind spot: near-field fixed ground clutter, reefs, and multipath returns persist across frames with stronger amplitude than weak targets, causing TRACE's Top-$N_i$ truncation to retain static clutter and demote weak movers to negatives (Sec. 6.1 and Appendix F confirm TRACE trails all ported baselines on such clips). When targets enter, exit, or divide and break window-count conservation, TRACE-U on Fluo-N2DL-HeLa (Def-DETR) falls below the unadapted source on mAP50 ($0.739 \to 0.702$) and HOTA ($0.497 \to 0.470$).</li><li>Limitation 2 (Non-causal bidirectional smoothing and brittle source-density assumption): GATER step 1 runs tracking forward and backward and averages over $\pm 5$ frames, requiring future-frame latency and full-sequence buffers unsuitable for real-time millisecond-CPI radar boards. Step 2 assumes source output density matches true target count; when the source under-detects (AnimalTrack-YOLOv5: 10.4 source boxes/frame vs 17.3 GT), remapping worsens D-ECE across all runs, and on sparse-to-dense radar transitions it cuts valid targets. Table 16 also shows GATER D-ECE ($0.176$) trails simpler label-free quantile mapping q-map ($0.104$) on Fluo (Def-DETR).</li><li>Limitation 3 (Narrow net gain from TRACE training and deficits at high SNR): In Table 2 (CFC22-YOLOv5), attaching GATER to unadapted Source or plain Self-training already achieves $0.462$ HOTA (plain Self-training reaches lower D-ECE $0.018$), so full TRACE adds just $+0.010$ HOTA ($0.472$). On CFC22-Def-DETR, unlabeled TRACE-U ($0.349$) falls below Source ($0.378$), and when baselines receive the same count loss (Table 19), MIC+count and DDT+count both reach $0.540$ mAP50 vs TRACE's $0.514$. On high-SNR AnimalTrack, TRACE+GATER ($0.372$ HOTA) lags MIC/DDT/TITAN/WSCo ($0.398\text{--}0.416$), showing persistence filtering removes false boxes but cannot recover source misses.</li><li>Limitation 4 (Single-run results and LLM-assisted baseline porting): Sec. 6.1 and B.2 note all numbers come from single runs with no seed variance, leaving $1\%$ deltas like $0.462$ vs $0.472$ statistically uncertain. Page 9 discloses experiment code and 6 external baseline ports to shared Def-DETR were assisted by Claude Opus 5.5; CGSA, AT joint, and CleanAdapt collapsed to mAP50 $\approx 0$, leaving open whether failures stem from algorithms or porting/hyperparameter mismatch pending peer review.</li>
+            <li>Limitation 1 (Radar physics gap and persistent static clutter): Operates purely on 2D intensity bounding boxes, discarding coherent complex I/Q phase and radial Doppler velocity. Spatial persistence has a serious radar blind spot: near-field fixed ground clutter, reefs, and multipath returns persist across frames with stronger amplitude than weak targets, causing TRACE&#39;s Top-$N_i$ truncation to retain static clutter and demote weak movers to negatives (Sec. 6.1 and Appendix F confirm TRACE trails all ported baselines on such clips). When targets enter, exit, or divide and break window-count conservation, TRACE-U on Fluo-N2DL-HeLa (Def-DETR) falls below the unadapted source on mAP50 ($0.739 \to 0.702$) and HOTA ($0.497 \to 0.470$).</li><li>Limitation 2 (Non-causal bidirectional smoothing and brittle source-density assumption): GATER step 1 runs tracking forward and backward and averages over $\pm 5$ frames, requiring future-frame latency and full-sequence buffers unsuitable for real-time millisecond-CPI radar boards. Step 2 assumes source output density matches true target count; when the source under-detects (AnimalTrack-YOLOv5: 10.4 source boxes/frame vs 17.3 GT), remapping worsens D-ECE across all runs, and on sparse-to-dense radar transitions it cuts valid targets. Table 16 also shows GATER D-ECE ($0.176$) trails simpler label-free quantile mapping q-map ($0.104$) on Fluo (Def-DETR).</li><li>Limitation 3 (Narrow net gain from TRACE training and deficits at high SNR): In Table 2 (CFC22-YOLOv5), attaching GATER to unadapted Source or plain Self-training already achieves $0.462$ HOTA (plain Self-training reaches lower D-ECE $0.018$), so full TRACE adds just $+0.010$ HOTA ($0.472$). On CFC22-Def-DETR, unlabeled TRACE-U ($0.349$) falls below Source ($0.378$), and when baselines receive the same count loss (Table 19), MIC+count and DDT+count both reach $0.540$ mAP50 vs TRACE&#39;s $0.514$. On high-SNR AnimalTrack, TRACE+GATER ($0.372$ HOTA) lags MIC/DDT/TITAN/WSCo ($0.398\text{--}0.416$), showing persistence filtering removes false boxes but cannot recover source misses.</li><li>Limitation 4 (Single-run results and LLM-assisted baseline porting): Sec. 6.1 and B.2 note all numbers come from single runs with no seed variance, leaving $1\%$ deltas like $0.462$ vs $0.472$ statistically uncertain. Page 9 discloses experiment code and 6 external baseline ports to shared Def-DETR were assisted by Claude Opus 5.5; CGSA, AT joint, and CleanAdapt collapsed to mAP50 $\approx 0$, leaving open whether failures stem from algorithms or porting/hyperparameter mismatch pending peer review.</li>
           </ul>
-          <div class="audit-sub"><strong>Simulation Assumptions: </strong>Core optimization, two-threshold ByteTrack, HOTA, and D-ECE in sim.py use real iterative updates with identical hyperparameters across baselines (including a strict high-threshold self-training baseline) and no hardcoded curves. Four idealizations apply: (1) 4D synthetic Gaussian features with a linear logistic head substitute for deep detectors and complex radar echoes / K-distribution heavy-tailed clutter; (2) adaptation and evaluation share the same 60-frame sequence with constant velocity and independent $5\%$ dropout, omitting maneuvers, occlusions, and cross-video generalization; (3) roughly constant per-frame count (count_cap $\times 0.92$) avoids long-sequence target entry/exit mismatch between unique tracks $N_i$ and frame count; (4) in Scenario B, static clutter outscores weak targets so Top-$N_i$ retains clutter and drops targets, illustrating why spatial persistence fails without Doppler filtering.</div>
+          <div class="audit-sub"><strong>Simulation Assumptions: </strong>Core optimization, two-threshold ByteTrack, HOTA, and D-ECE use iterative updates with identical hyperparameters across baselines (including a strict high-threshold self-training baseline) and no hardcoded curves. Four idealizations apply: (1) 4D synthetic Gaussian features with a linear logistic head substitute for deep detectors and complex radar echoes / K-distribution heavy-tailed clutter; (2) adaptation and evaluation share the same 60-frame sequence with constant velocity and independent $5\%$ dropout, omitting maneuvers, occlusions, and cross-video generalization; (3) roughly constant per-frame count (count_cap $\times 0.92$) avoids long-sequence target entry/exit mismatch between unique tracks $N_i$ and frame count; (4) in Scenario B, static clutter outscores weak targets so Top-$N_i$ retains clutter and drops targets, illustrating why spatial persistence fails without Doppler filtering.</div>
           <div class="audit-sub"><strong>Transferable Design &amp; Pitfalls: </strong>Worth adopting: cleaning pseudo-labels via multi-frame persistence and decoupling calibration drift from detection gain via label-free output-density alignment (adaptable to online CFAR output-density control with Doppler moving-target masks in radar). Skip: discarding complex I/Q phase and radial velocity to fight static clutter via spatial persistence alone, and deploying bidirectional $\pm 5$-frame offline rescoring or constant-density remapping on real-time pulse radar boards.</div>
         </div>
         
@@ -1061,7 +1069,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
           <p><strong>适用场景：</strong>与低 SNR 弱小目标检测 + 恒虚警（CFAR）门限 + 多帧时空关联/检测前跟踪（TBD）”完全同构。智能雷达检测器在无标注新海况/新地物下做在线自训练时，同样面临“验证集 ROC/AP 涨了、但实际恒虚警率（P_fa）与后端 M/N 航迹起批门限全面失控”的核心工程痛点；GATER 的无标签密度对齐本质上就是深度学习版的“恒虚警（CFAR）输出流量控制”！</p>
           <p style="margin-bottom: 4px;"><strong>模块迁移思路：</strong></p>
           <ul style="margin-top: 4px;">
-            <li>迁移点 1（把 GATER 源密度对齐改造成“雷达 CFAR 恒虚警输出密度校准层”）：在距离-多普勒（RD）谱神经网络检测头之后，不依赖标注、在线统计每个海况/杂波扇区的虚警流量曲线 n(τ)，按设计虚警率 P_fa 反解自适应重映射分位点 τ̂，直接稳住后端航迹起批器与波束调度器的固定门限。</li><li>迁移点 2（给 TRACE 的轨迹持久性补上“多普勒速度 + 静止杂波掩码”）：原论文在声呐图像里只看空间位移，因此会被近场静止强杂波骗过；迁移到相干脉冲多普勒雷达时，把多普勒径向速度 |v_r| > v_min 或 MTI 动目标能量作为持久轨迹的准入前提，就能一次性封死“持续静态地物/近场杂波被学成正样本”的失效边界。</li><li>迁移点 3（将双向 ±5 帧改为雷达实时因果滑窗积累）：原论文 GATER 的双向 ±5 帧管段重打分只适合离线回放分析；在实装脉冲雷达里应改为单向因果前向滑窗（如过去 5~8 个 CPI 的 M/N 滑窗加权平滑），兼顾低延迟与弱目标抗闪烁。</li>
+            <li>迁移点 1（把 GATER 源密度对齐改造成“雷达 CFAR 恒虚警输出密度校准层”）：在距离-多普勒（RD）谱神经网络检测头之后，不依赖标注、在线统计每个海况/杂波扇区的虚警流量曲线 n(τ)，按设计虚警率 P_fa 反解自适应重映射分位点 τ̂，直接稳住后端航迹起批器与波束调度器的固定门限。</li><li>迁移点 2（给 TRACE 的轨迹持久性补上“多普勒速度 + 静止杂波掩码”）：原论文在声呐图像里只看空间位移，因此会被近场静止强杂波骗过；迁移到相干脉冲多普勒雷达时，把多普勒径向速度 |v_r| &gt; v_min 或 MTI 动目标能量作为持久轨迹的准入前提，就能一次性封死“持续静态地物/近场杂波被学成正样本”的失效边界。</li><li>迁移点 3（将双向 ±5 帧改为雷达实时因果滑窗积累）：原论文 GATER 的双向 ±5 帧管段重打分只适合离线回放分析；在实装脉冲雷达里应改为单向因果前向滑窗（如过去 5~8 个 CPI 的 M/N 滑窗加权平滑），兼顾低延迟与弱目标抗闪烁。</li>
           </ul>
           <p><strong>对比基线与常见陷阱：</strong>若拿本文做雷达对比基线或二次改进，必须避开 4 个坑：① 原论文工作在 2D 强度图像边界框上，完全没有利用相干雷达的复数 IQ 相位与径向多普勒速度；② 静态强杂波/近场反射体在多帧同样“持久”，不加运动学/多普勒门槛就会毒化伪标签；③ GATER 依赖“源域输出框密度 ≈ 目标域真实目标密度”，一旦目标域目标数量翻倍（如从稀疏海域突然进入密集编队场景），强行套源密度会直接砍掉半数真目标；④ 双向管段重打分存在未来帧延迟，在线雷达板卡不可照搬。</p>
           <p style="margin-bottom: 0;"><strong>最小验证实验：</strong>用 Python 生成 100 帧含 4 个慢动弱目标 + 2 个零多普勒静态强地物 + K 分布海杂波的 2D 距离-多普勒（RD）切片序列，先训一个小型 CNN/ResNet 源检测器，再对比“传统阈值自训练”vs“纯空间轨迹 TRACE”vs“加零多普勒剔除的雷达版 TRACE + 因果 CFAR 密度重映射”，1 小时内即可量化验证静态杂波不再污染伪标签且固定 M/N 起批门限下的虚警率被稳稳压住。</p>
@@ -1069,10 +1077,10 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
         
         <div class="callout callout-green lang-en">
           <h3 style="margin-top: 0; font-size: 16px;">Engineering Transfer &amp; Minimal Verification</h3>
-          <p><strong>Applicable Scenarios: </strong>Directly isomorphic to low-SNR weak-target detection, CFAR thresholding, and multi-frame TBD in radar. Adapting neural detectors to new sea states without labels creates the same failure: validation ROC/AP rises while actual $P_{\mathrm{fa}}$ and $M/N$ track-initiation gates lose control. GATER's label-free density alignment functions as a neural output-rate CFAR controller.</p>
+          <p><strong>Applicable Scenarios: </strong>Directly isomorphic to low-SNR weak-target detection, CFAR thresholding, and multi-frame TBD in radar. Adapting neural detectors to new sea states without labels creates the same failure: validation ROC/AP rises while actual $P_{\mathrm{fa}}$ and $M/N$ track-initiation gates lose control. GATER&#39;s label-free density alignment functions as a neural output-rate CFAR controller.</p>
           <p style="margin-bottom: 4px;"><strong>Transfer Ideas:</strong></p>
           <ul style="margin-top: 4px;">
-            <li>Adapt GATER into a radar CFAR output-density calibration layer: online after the RD neural head, track clutter rate $n(\tau)$ per sea-state sector and solve $\hat{\tau}$ for design $P_{\mathrm{fa}}$ to stabilize downstream track initiation.</li><li>Pair TRACE persistence with Doppler velocity / static-clutter masking: require $|v_r| > v_{\min}$ or MTI energy before admitting a tracklet as a positive pseudo-label, closing the stationary-clutter blind spot.</li><li>Convert bidirectional $\pm 5$-frame smoothing into a causal forward sliding window (e.g., past 5-8 CPIs) for low-latency real-time pulse radar.</li>
+            <li>Adapt GATER into a radar CFAR output-density calibration layer: online after the RD neural head, track clutter rate $n(\tau)$ per sea-state sector and solve $\hat{\tau}$ for design $P_{\mathrm{fa}}$ to stabilize downstream track initiation.</li><li>Pair TRACE persistence with Doppler velocity / static-clutter masking: require $|v_r| &gt; v_{\min}$ or MTI energy before admitting a tracklet as a positive pseudo-label, closing the stationary-clutter blind spot.</li><li>Convert bidirectional $\pm 5$-frame smoothing into a causal forward sliding window (e.g., past 5-8 CPIs) for low-latency real-time pulse radar.</li>
           </ul>
           <p><strong>Baselines &amp; Pitfalls: </strong>Four pitfalls when benchmarking on radar: (1) operates on 2D intensity boxes with no complex I/Q phase or Doppler velocity; (2) persistent static clutter poisons pseudo-labels without kinematic/Doppler gating; (3) GATER assumes constant target density, cutting real targets if density jumps (e.g. sparse sea to dense formation); (4) bidirectional tracklet smoothing introduces future-frame latency.</p>
           <p style="margin-bottom: 0;"><strong>Minimal Verification Experiment: </strong>Generate 100 synthetic 2D RD frames with 4 slow weak targets, 2 zero-Doppler static clutter reflectors, and K-distribution sea clutter. Train a small CNN source detector, then compare naive self-training vs spatial-only TRACE vs zero-Doppler-masked radar TRACE + causal CFAR density remapping to verify static clutter stops poisoning pseudo-labels and $M/N$ false-alarm rates stay bounded.</p>
@@ -1089,7 +1097,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
           <div class="bilingual-grid lang-zh">
             <div class="lang-pane">
               <h4>English Abstract</h4>
-              <p style="margin: 0;">In imagery and video with low signal-to-noise ratios (SNR), including cell microscopy, sonar surveys, and wildlife video, self-training approaches for domain adaptation result in higher detector performance at the cost of detector miscalibration. We show how existing self-training methods boost detections' confidence scores, which boosts detector performance, but makes source-defined tracking thresholds ineffective. We demonstrate this phenomenon across three datasets and two detectors. We propose a modified self-training approach that uses temporal persistence to keep the confidence distribution closer to that of the source model. We also add a weak count label to existing unsupervised source-free adaptation methods, and show when this additional weak signal improves detection and tracking performance. Our framework allows for fair comparison across adaptation methods, and our method increases both mAP50 and HOTA target performance on low-SNR datasets.</p>
+              <p style="margin: 0;">In imagery and video with low signal-to-noise ratios (SNR), including cell microscopy, sonar surveys, and wildlife video, self-training approaches for domain adaptation result in higher detector performance at the cost of detector miscalibration. We show how existing self-training methods boost detections&#39; confidence scores, which boosts detector performance, but makes source-defined tracking thresholds ineffective. We demonstrate this phenomenon across three datasets and two detectors. We propose a modified self-training approach that uses temporal persistence to keep the confidence distribution closer to that of the source model. We also add a weak count label to existing unsupervised source-free adaptation methods, and show when this additional weak signal improves detection and tracking performance. Our framework allows for fair comparison across adaptation methods, and our method increases both mAP50 and HOTA target performance on low-SNR datasets.</p>
             </div>
             <div class="lang-pane">
               <h4>中文参考译文</h4>
@@ -1099,7 +1107,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
           <div class="lang-en" style="margin-top: 12px;">
             <div class="lang-pane">
               <h4>Original English Abstract</h4>
-              <p style="margin: 0;">In imagery and video with low signal-to-noise ratios (SNR), including cell microscopy, sonar surveys, and wildlife video, self-training approaches for domain adaptation result in higher detector performance at the cost of detector miscalibration. We show how existing self-training methods boost detections' confidence scores, which boosts detector performance, but makes source-defined tracking thresholds ineffective. We demonstrate this phenomenon across three datasets and two detectors. We propose a modified self-training approach that uses temporal persistence to keep the confidence distribution closer to that of the source model. We also add a weak count label to existing unsupervised source-free adaptation methods, and show when this additional weak signal improves detection and tracking performance. Our framework allows for fair comparison across adaptation methods, and our method increases both mAP50 and HOTA target performance on low-SNR datasets.</p>
+              <p style="margin: 0;">In imagery and video with low signal-to-noise ratios (SNR), including cell microscopy, sonar surveys, and wildlife video, self-training approaches for domain adaptation result in higher detector performance at the cost of detector miscalibration. We show how existing self-training methods boost detections&#39; confidence scores, which boosts detector performance, but makes source-defined tracking thresholds ineffective. We demonstrate this phenomenon across three datasets and two detectors. We propose a modified self-training approach that uses temporal persistence to keep the confidence distribution closer to that of the source model. We also add a weak count label to existing unsupervised source-free adaptation methods, and show when this additional weak signal improves detection and tracking performance. Our framework allows for fair comparison across adaptation methods, and our method increases both mAP50 and HOTA target performance on low-SNR datasets.</p>
             </div>
           </div>
           <div class="lang-zh">
@@ -1107,7 +1115,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
             <div style="margin-top: 16px;">
               <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 1：Introduction / 核心悖论揭示（Page 1）</div>
               <div class="bilingual-grid">
-                <div class="lang-pane">mAP, a detection metric, is threshold-free. It sweeps thresholds over every detection, so it depends only on how a detector ranks its boxes, never on the scores themselves. A 'two-stage' tracker is nothing but thresholds. For a detection to be considered by a tracker, it needs to pass a threshold. A detector can gain mAP and lose tracking performance simultaneously.</div>
+                <div class="lang-pane">mAP, a detection metric, is threshold-free. It sweeps thresholds over every detection, so it depends only on how a detector ranks its boxes, never on the scores themselves. A &#39;two-stage&#39; tracker is nothing but thresholds. For a detection to be considered by a tracker, it needs to pass a threshold. A detector can gain mAP and lose tracking performance simultaneously.</div>
                 <div class="lang-pane">检测指标 mAP 是无门限的。它会在所有检测框上扫描阈值，因此只取决于检测器如何给框排序，完全不关心绝对分数值本身。而“两阶段”跟踪器本质上就是一连串门限：一个检测框想被跟踪器采纳，必须先跨过门限。因此，一个检测器完全可能在 mAP 上涨的同时把跟踪性能越练越差。</div>
               </div>
               
@@ -1120,7 +1128,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
             <div style="margin-top: 16px;">
               <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 2：Methods / GATER 重映射局限披露（Page 4, Sec. 3.3）</div>
               <div class="bilingual-grid">
-                <div class="lang-pane">The adapted detector passes as many boxes through each threshold as the source does, so its tracking score is comparable to the source's and to every other remapped detector's. The rescaling keeps the order of the confidences, so mAP50 does not change. Noted limitation. The remap assumes the source predicts the right number of boxes. If the source misses objects, copying its density drops true detections and hurts it.</div>
+                <div class="lang-pane">The adapted detector passes as many boxes through each threshold as the source does, so its tracking score is comparable to the source&#39;s and to every other remapped detector&#39;s. The rescaling keeps the order of the confidences, so mAP50 does not change. Noted limitation. The remap assumes the source predicts the right number of boxes. If the source misses objects, copying its density drops true detections and hurts it.</div>
                 <div class="lang-pane">重映射后，适配检测器在每个门限上放行的框数都与源模型一致，因此其跟踪得分可与源模型及其他重映射检测器直接公平比较；且单调缩放不改变置信度排序，故 mAP50 保持不变。需要指出的局限在于：重映射假设源模型原本预测的框数基本正确：若源模型本身严重漏检，照搬它的输出密度反而会砍掉真实目标并伤害性能。</div>
               </div>
               
@@ -1148,7 +1156,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
             
             <div style="margin-top: 16px;">
               <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Excerpt 1: Introduction / Core Paradox (Page 1)</div>
-              <div class="lang-pane">mAP, a detection metric, is threshold-free. It sweeps thresholds over every detection, so it depends only on how a detector ranks its boxes, never on the scores themselves. A 'two-stage' tracker is nothing but thresholds. For a detection to be considered by a tracker, it needs to pass a threshold. A detector can gain mAP and lose tracking performance simultaneously.</div>
+              <div class="lang-pane">mAP, a detection metric, is threshold-free. It sweeps thresholds over every detection, so it depends only on how a detector ranks its boxes, never on the scores themselves. A &#39;two-stage&#39; tracker is nothing but thresholds. For a detection to be considered by a tracker, it needs to pass a threshold. A detector can gain mAP and lose tracking performance simultaneously.</div>
               
               <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
                 <strong>Key Terms: </strong>Threshold-free metric: ranking metrics like mAP/AUC unaffected by monotone score inflation. | Two-stage tracker: detect-then-track pipelines (e.g. ByteTrack) gated by fixed high/low confidence thresholds.
@@ -1158,7 +1166,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
             
             <div style="margin-top: 16px;">
               <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Excerpt 2: Methods / GATER Remapping Limitation (Page 4, Sec. 3.3)</div>
-              <div class="lang-pane">The adapted detector passes as many boxes through each threshold as the source does, so its tracking score is comparable to the source's and to every other remapped detector's. The rescaling keeps the order of the confidences, so mAP50 does not change. Noted limitation. The remap assumes the source predicts the right number of boxes. If the source misses objects, copying its density drops true detections and hurts it.</div>
+              <div class="lang-pane">The adapted detector passes as many boxes through each threshold as the source does, so its tracking score is comparable to the source&#39;s and to every other remapped detector&#39;s. The rescaling keeps the order of the confidences, so mAP50 does not change. Noted limitation. The remap assumes the source predicts the right number of boxes. If the source misses objects, copying its density drops true detections and hurts it.</div>
               
               <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
                 <strong>Key Terms: </strong>Matched density: solving $n(\hat{\tau})=n_0(\tau)$ so detectors pass identical per-frame counts to the tracker. | Order-preserving rescaling: monotone piecewise-linear mapping preserving ROC/PR curves and mAP exactly.
@@ -1198,7 +1206,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
             <h3 class="lang-en" style="margin: 4px 0; font-size: 16px;">LPI Radar Waveform Recognition via SNR Prediction and Recursive SNR Enhancement</h3>
             <h3 class="lang-zh" style="margin: 4px 0; font-size: 16px;">基于信噪比预测与递推信噪比增强的低截获概率（LPI）雷达波形识别（SP-RSE）</h3>
             <div class="lang-zh" style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">LPI Radar Waveform Recognition via SNR Prediction and Recursive SNR Enhancement</div>
-            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">IEEE SPL (Tier A) tackles sharp LPI radar waveform recognition drops on noisy time-frequency images (TFIs), showing conventional PSNR-oriented denoisers erase discriminative texture (none gains >0.15 dB PSNR without hurting accuracy). SP-RSE first predicts TFI SNR and then applies conditional generative enhancement recursively in fixed SNR steps. Across 13 LPI waveforms and 6 extractors, ResNeSt accuracy improves by +12.5 pp at -10 dB and +6.0 pp at -15 dB.</p>
+            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">IEEE SPL (Tier A) tackles sharp LPI radar waveform recognition drops on noisy time-frequency images (TFIs), showing conventional PSNR-oriented denoisers erase discriminative texture (none gains &gt;0.15 dB PSNR without hurting accuracy). SP-RSE first predicts TFI SNR and then applies conditional generative enhancement recursively in fixed SNR steps. Across 13 LPI waveforms and 6 extractors, ResNeSt accuracy improves by +12.5 pp at -10 dB and +6.0 pp at -15 dB.</p>
             <p class="lang-zh" style="font-size: 14px; margin: 6px 0;">IEEE SPL（Tier A）新作直击低 SNR 下时频图（TFI）严重劣化导致 LPI 雷达波形识别暴跌的难题，指出传统以 PSNR 保真为目标的去噪器几乎都会抹掉判别纹理（对比中无一传统去噪器能在不掉准确率前提下把 PSNR 提高超过 0.15 dB）。作者提出 SP-RSE，先预测当前 TFI 的 SNR，再以预测 SNR 为条件用条件生成模型每次按固定步长递推抬升 SNR 直至达标；在 13 种 LPI 波形与 6 种提取器上验证，把 SOTA ResNeSt 在 -10 dB 和 -15 dB SNR 下的准确率分别拉升 12.5 和 6.0 个百分点。</p>
             <p class="lang-en" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>Engineering Note: </strong>Highlights the trap that high-PSNR denoising does not preserve radar discriminative features; SNR-conditioned progressive enhancement transfers naturally to low-SNR RD weak-target restoration (watch closed-source status and iterative latency).</p>
             <p class="lang-zh" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>点破“高 PSNR 去噪 ≠ 保住雷达判别特征”的经典陷阱，这种按预测 SNR 条件分步渐进增强的思路可直接迁移到极低 SNR 下的 RD 谱微弱目标特征恢复（需注意闭源论文且多步迭代的实时延迟开销）。</p>
@@ -1230,7 +1238,7 @@ n(\hat{\tau}_h) &= n_0(\tau_h), \quad n(\hat{\tau}_\ell) = n_0(\tau_\ell) \\
             <h3 class="lang-en" style="margin: 4px 0; font-size: 16px;">LADS: A low-SNR Sonar Video Counting Dataset with Weak Inverse-Sampled Labels</h3>
             <h3 class="lang-zh" style="margin: 4px 0; font-size: 16px;">LADS：含逆采样弱计数标签的大规模低 SNR 实测声呐长视频数据集</h3>
             <div class="lang-zh" style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">LADS: A low-SNR Sonar Video Counting Dataset with Weak Inverse-Sampled Labels</div>
-            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">Sister paper from Caltech's Perona Lab releasing LADS: 3,622 hours and 440K distinct moving targets collected across 3 months and 5 sonar sensors (open data and code). Addressing labeling cost and partial annotations where annotators stopped after the first F targets in 1/5 of clips, the authors propose inverse-sampled weak count learning from time-to-F-th-target, outperforming baselines trained on stronger point or box labels.</p>
+            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">Sister paper from Caltech&#39;s Perona Lab releasing LADS: 3,622 hours and 440K distinct moving targets collected across 3 months and 5 sonar sensors (open data and code). Addressing labeling cost and partial annotations where annotators stopped after the first F targets in 1/5 of clips, the authors propose inverse-sampled weak count learning from time-to-F-th-target, outperforming baselines trained on stronger point or box labels.</p>
             <p class="lang-zh" style="font-size: 14px; margin: 6px 0;">与今日精讲出自同一 Caltech Perona 团队的姊妹篇，公开发布覆盖 3 个月、5 台声呐传感器、总计 3,622 小时与 44 万个独立移动目标的真实低 SNR 声呐长视频基准 LADS（已开源数据与代码）。针对海量低 SNR 视频逐帧标框成本过高、且 1/5 片段里专家只标了前 F 个目标就停手的现实，提出基于“到达第 F 个目标耗时”的逆采样弱计数学习范式，训出的计数模型反而超过用更强点标注或框标注训练的基线。</p>
             <p class="lang-en" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>Engineering Note: </strong>Rare large-scale cross-season real low-SNR imaging sonar benchmark suitable for stress-testing weak-target detection and TBD generalization under long-term background drift.</p>
             <p class="lang-zh" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>极稀缺的大规模真实跨季低 SNR 成像声呐公开基准，非常适合拿来直接压力测试弱小目标检测/TBD 算法在跨时段背景漂移下的真实泛化能力。</p>

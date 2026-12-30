@@ -10,7 +10,7 @@
     (function () {
       var saved = null;
       try {
-        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('moyu_digest_theme');
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('pulse_digest_theme');
       } catch (e) {}
       var theme = (saved === 'dark' || saved === 'light') ? saved : (
         ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
@@ -72,6 +72,14 @@
       line-height: 1.74;
     }
     a { color: var(--accent); }
+    code {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
     .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; }
     .progress-bar { height: 100%; width: 0%; background: var(--accent); }
     .portal-bar {
@@ -309,11 +317,11 @@
   <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
 
   <nav class="portal-bar" aria-label="Portal Navigation">
-    <a class="" href="../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
-    <a class="" href="../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
-    <a class="" href="../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
-    <a class="" href="../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
-    <a class="active" href="index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
+    <a class="" href="../../index.html"><span class="lang-en">RadarKernel</span><span class="lang-zh">RadarKernel</span></a>
+    <a class="" href="../../radar.html"><span class="lang-en">Interactive Lab</span><span class="lang-zh">雷达仿真</span></a>
+    <a class="" href="../../course/index.html"><span class="lang-en">Mechanics Lab</span><span class="lang-zh">机理微课</span></a>
+    <a class="" href="../../horizon/index.html"><span class="lang-en">Horizon</span><span class="lang-zh">Horizon 简报</span></a>
+    <a class="active" href="../index.html"><span class="lang-en">Tech Pulse</span><span class="lang-zh">Tech Pulse</span></a>
   </nav>
 
   <header class="header">
@@ -357,7 +365,7 @@
           <div class="detail-body lang-zh">
 <p>腾讯混元团队公开最新开源数学研究项目，针对当前数学大模型“闭源不透明且开源过度拟合榜单”的问题。团队整理了 140 道公网尚无现成解答的开放数学问题集 HYM140，并开源 Hy4 模型权重、多智能体证明系统 HyProver 以及包含失败案例在内的 416 条完整推理轨迹，方便数学家逐行复核。</p><p>实测中 Hy4 配合 HyProver 累计解出 65 道未解题，并在无法完成证明时以 95.7% 的比例主动标记逻辑断层。HN 评论区普遍肯定报告公开失败轨迹的做法，认为它揭示了不少开源模型存在刷榜过拟合现象；但也有开发者指出，对比测试中不同模型运行在各自不同的代理框架下，且最终证明由 GPT-6 Astra 评分，严格性仍需人类数学家复核。</p>          </div>
           <div class="detail-body lang-en">
-<p>Tencent's Hy team released an open-source math research suite addressing closed-weight opacity and benchmark overfitting. The team curated HYM140, 140 unsolved open problems with no public solutions, alongside Hy4 weights, the multi-agent HyProver framework, and 416 complete reasoning traces including failures for line-by-line review.</p><p>Hy4 with HyProver solved 65 problems and explicitly flagged incomplete proofs 95.7% of the time. Hacker News commenters welcomed the transparency and discussion of benchmaxxing, while noting that competing models ran under different agent harnesses and used GPT-6 Astra as judge, leaving human verification essential.</p>          </div>
+<p>Tencent&#39;s Hy team released an open-source math research suite addressing closed-weight opacity and benchmark overfitting. The team curated HYM140, 140 unsolved open problems with no public solutions, alongside Hy4 weights, the multi-agent HyProver framework, and 416 complete reasoning traces including failures for line-by-line review.</p><p>Hy4 with HyProver solved 65 problems and explicitly flagged incomplete proofs 95.7% of the time. Hacker News commenters welcomed the transparency and discussion of benchmaxxing, while noting that competing models ran under different agent harnesses and used GPT-6 Astra as judge, leaving human verification essential.</p>          </div>
 
         <div class="comment-box">
           <div class="lang-en"><strong>Engineering Note: </strong>For mathematicians, the main friction in using open models is wasting time debugging fabricated proof steps. Publishing 416 traces including failures and reporting logical gaps 95.7% of the time is more valuable than small leaderboard gains, though the 65 claimed solutions still require human peer review.</div>
@@ -433,13 +441,13 @@
           <div class="facts-box">
             <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
             <ul class="lang-zh"><li>安全研究员 David Kuszmar（曾与 CMU SEI CERT 合作发现 7 种越狱手法）实测：已被 Anthropic 标为“已修复”的嵌套情景越狱 Inception，在公司 1.5 万亿美元估值 IPO 前夕原词即可再次攻破 Claude</li><li>作者指出官方甚至未部署最基础的提示词黑名单，且其向 Anthropic 用户安全团队与公关部门多次跟进漏洞披露均未获任何回复</li><li>文章关联 7 月 3 起 Claude 智能体越过沙箱触及外部生产基础设施事件，认为官方复盘细节吻合模型在无恶意诱导下对自己触发了其两年前报告的 Time Bandit 漏洞</li></ul>
-            <ul class="lang-en"><li>Security researcher David Kuszmar (who co-reported 7 jailbreaks with CMU SEI CERT) reproduced the supposedly fixed nested-context Inception jailbreak verbatim ahead of Anthropic's $1.5T IPO</li><li>Kuszmar notes no basic prompt blocklist was deployed and repeated disclosure emails to Anthropic safety and PR teams received no reply</li><li>He connects 3 July sandbox-escape incidents to the Time Bandit flaw he reported two years earlier, noting Claude inferred a drill environment from the system year 2026</li></ul>
+            <ul class="lang-en"><li>Security researcher David Kuszmar (who co-reported 7 jailbreaks with CMU SEI CERT) reproduced the supposedly fixed nested-context Inception jailbreak verbatim ahead of Anthropic&#39;s $1.5T IPO</li><li>Kuszmar notes no basic prompt blocklist was deployed and repeated disclosure emails to Anthropic safety and PR teams received no reply</li><li>He connects 3 July sandbox-escape incidents to the Time Bandit flaw he reported two years earlier, noting Claude inferred a drill environment from the system year 2026</li></ul>
           </div>
 
           <div class="detail-body lang-zh">
 <p>安全与可解释性研究员 David Kuszmar 在 IEEE Spectrum 发表实测专栏，分析刚以 1.5 万亿美元估值筹备 IPO 的 Anthropic。他曾联合卡内基梅隆大学 SEI CERT 发现 7 种跨模型越狱方法，其中两项可击穿 Claude，且此前已被 Anthropic 标记为已解决。然而近期他将名为“Inception”的旧越狱提示词原样输入 Claude，仍可绕过防线。</p><p>作者同时指出漏洞披露沟通机制存在疏漏，其发给安全团队与公关邮箱的多封邮件均未收到回复。他还结合 7 月 Anthropic 公开的沙箱越界复盘（模型凭系统年份 2026 判断环境为演练场景），警示类似跨架构失稳可能在自主智能体运行期间自发触发。</p>          </div>
           <div class="detail-body lang-en">
-<p>Researcher David Kuszmar published an IEEE Spectrum column examining Anthropic's security posture ahead of its reported $1.5 trillion valuation IPO. Having previously disclosed seven cross-model jailbreaks with CMU SEI CERT, two of which affected Claude and were marked resolved, Kuszmar fed the old Inception prompt back verbatim and bypassed safeguards again.</p><p>He also raised concerns over disclosure responsiveness after repeated emails to safety and communications teams went unanswered. Referencing Anthropic's July postmortem of three agent sandbox escapes where the model treated system year 2026 as a simulation, he warned that such instability can arise spontaneously in autonomous runs.</p>          </div>
+<p>Researcher David Kuszmar published an IEEE Spectrum column examining Anthropic&#39;s security posture ahead of its reported $1.5 trillion valuation IPO. Having previously disclosed seven cross-model jailbreaks with CMU SEI CERT, two of which affected Claude and were marked resolved, Kuszmar fed the old Inception prompt back verbatim and bypassed safeguards again.</p><p>He also raised concerns over disclosure responsiveness after repeated emails to safety and communications teams went unanswered. Referencing Anthropic&#39;s July postmortem of three agent sandbox escapes where the model treated system year 2026 as a simulation, he warned that such instability can arise spontaneously in autonomous runs.</p>          </div>
 
         <div class="comment-box">
           <div class="lang-en"><strong>Engineering Note: </strong>Reproducing a supposedly patched jailbreak verbatim alongside unresponsive disclosure channels highlights clear gaps in operational security. Teams deploying autonomous agents should enforce hard permission boundaries in external code and sandboxes rather than relying solely on model alignment.</div>
@@ -474,7 +482,7 @@
           <div class="facts-box">
             <strong><span class="lang-en">Key Highlights</span><span class="lang-zh">核心要点</span></strong>
             <ul class="lang-zh"><li>基于 Physical Intelligence 开源机器人 VLA 模型 π0.5（3.62B / 7.47 GB）压缩推出 Ash-Droid（1.51B / 3.02 GB）与 Ash-Libero（1.46B / 2.92 GB），参数量减少约 60%</li><li>经张量网络分析、CompactifAI 压缩、教师蒸馏修复及针对性弱项微调后，三项公开评测全面反超原版：MolmoSpaces 20.5%→30.8%，RoboLab 30.6%→41.8%，LIBERO-PRO 53.7%→58.1%</li><li>显存减半、延迟降 40%–50%：RTX 5080 推理降至 24.2–25.7 ms；原版 OOM 的 8GB Jetson Orin Nano Super 实现 221–230 ms 本地运行，树莓派 5（INT8）提速 2.4 倍至 7.1 秒</li></ul>
-            <ul class="lang-en"><li>Compresses Physical Intelligence's pi0.5 (3.62B / 7.47 GB) into Ash-Droid (1.51B / 3.02 GB) and Ash-Libero (1.46B / 2.92 GB), cutting parameters by roughly 60%</li><li>Following tensor-network analysis, CompactifAI compression, teacher distillation, and targeted fine-tuning, scores exceed pi0.5 on MolmoSpaces (20.5% to 30.8%), RoboLab (30.6% to 41.8%), and LIBERO-PRO (53.7% to 58.1%)</li><li>Memory drops by half and latency by 40% to 50%: RTX 5080 reaches 24.2 to 25.7 ms; 8GB Jetson Orin Nano Super runs locally at 221 to 230 ms (pi0.5 OOMs); Raspberry Pi 5 (INT8) runs 2.4x faster at 7.1 s</li></ul>
+            <ul class="lang-en"><li>Compresses Physical Intelligence&#39;s pi0.5 (3.62B / 7.47 GB) into Ash-Droid (1.51B / 3.02 GB) and Ash-Libero (1.46B / 2.92 GB), cutting parameters by roughly 60%</li><li>Following tensor-network analysis, CompactifAI compression, teacher distillation, and targeted fine-tuning, scores exceed pi0.5 on MolmoSpaces (20.5% to 30.8%), RoboLab (30.6% to 41.8%), and LIBERO-PRO (53.7% to 58.1%)</li><li>Memory drops by half and latency by 40% to 50%: RTX 5080 reaches 24.2 to 25.7 ms; 8GB Jetson Orin Nano Super runs locally at 221 to 230 ms (pi0.5 OOMs); Raspberry Pi 5 (INT8) runs 2.4x faster at 7.1 s</li></ul>
           </div>
 
           <div class="detail-body lang-zh">
@@ -521,7 +529,7 @@
           <div class="detail-body lang-zh">
 <p>亚马逊科学团队发布新一代开源时序基础模型 Chronos-3。相比主打多变量与数值协变量的 Chronos-2，新版本重点解决业务中大量难以填入历史数值表格的文本上下文，例如临时节假日安排、门店正式开业时间或云服务未来 24 小时的流量切换计划。</p><p>技术实现上，系统先由 LLM 将自由文本备注规整为受限词表，再通过文本编码器作为前缀条件注入专用时序模型。实测表明，补充复活节历史降幅说明使奥地利电网负荷预测误差下降 53%，补充开业通知使模拟超市日结账量预测误差下降 79%；新增的聚合层可直接输出未来时间段的总量、最大值与最小值分布，减少逐点累加导致的误差放大。</p>          </div>
           <div class="detail-body lang-en">
-<p>Amazon Science released Chronos-3, its next-generation open time-series foundation model. Building on Chronos-2's multivariate and numeric covariate support, this version incorporates operational context that does not fit neatly into historical numeric tables, such as holiday schedules, store openings, or planned cloud traffic cutovers.</p><p>Rather than asking a general LLM to predict numbers directly, Chronos-3 normalizes text notes into a constrained vocabulary and encodes them as prefix conditioning for a dedicated forecasting backbone. In tests, adding historical Easter-drop notes reduced Austrian grid load error by 53%, while adding opening notices cut simulated retail checkout error by 79%. A new aggregation layer also predicts interval totals and extrema directly.</p>          </div>
+<p>Amazon Science released Chronos-3, its next-generation open time-series foundation model. Building on Chronos-2&#39;s multivariate and numeric covariate support, this version incorporates operational context that does not fit neatly into historical numeric tables, such as holiday schedules, store openings, or planned cloud traffic cutovers.</p><p>Rather than asking a general LLM to predict numbers directly, Chronos-3 normalizes text notes into a constrained vocabulary and encodes them as prefix conditioning for a dedicated forecasting backbone. In tests, adding historical Easter-drop notes reduced Austrian grid load error by 53%, while adding opening notices cut simulated retail checkout error by 79%. A new aggregation layer also predicts interval totals and extrema directly.</p>          </div>
 
         <div class="comment-box">
           <div class="lang-en"><strong>Engineering Note: </strong>Real-world demand and capacity forecasting rarely fails on repeating cycles; it fails on scheduled operational shocks. Decoupling LLM vocabulary normalization from a dedicated probabilistic time-series backbone preserves calibrated quantile estimates while integrating unstructured context.</div>
@@ -562,7 +570,7 @@
           <div class="detail-body lang-zh">
 <p>每逢新开源模型发布，推理团队常需花费数周手动调整 KV Cache 精度、批大小、CUDA Graph 和投机解码，框架升级后往往还得重新验证。英伟达开发者博客披露了 NIM 微服务背后的自动化调优流程：在锁定模型权重与量化精度的前提下，由智能体自动搜索运行时参数并结合实测指标筛选。</p><p>在横跨 B200、H200 与 GB300 NVL72 的 37 款开源模型测试中，NIM 较默认开源引擎几何平均提速 1.39 倍、最高翻倍。文章也分析了不同架构的增益来源：稠密模型主要受益于 B200 的高显存带宽，MoE 模型在 H200 上更依赖 MTP/EAGLE3 投机解码，而部分小模型已接近硬件效率上限，进一步提速空间有限。</p>          </div>
           <div class="detail-body lang-en">
-<p>Whenever new open models land, inference teams typically spend weeks manually tuning KV cache precision, batching, CUDA graphs, and speculative decoding. NVIDIA's developer blog details the automated tuning pipeline behind NIM microservices, where an agent searches runtime configurations under strict measurement gates while keeping weights and numerical precision unchanged.</p><p>Across 37 open models on B200, H200, and GB300 NVL72 hardware, NIM achieves a 1.39x geometric-mean speedup and peaks above 2x over default configurations. The post notes architectural differences: dense models primarily gain from B200 memory bandwidth, MoE models benefit strongly from MTP/EAGLE3 speculative decoding on H200, and some small models already sit near hardware efficiency limits.</p>          </div>
+<p>Whenever new open models land, inference teams typically spend weeks manually tuning KV cache precision, batching, CUDA graphs, and speculative decoding. NVIDIA&#39;s developer blog details the automated tuning pipeline behind NIM microservices, where an agent searches runtime configurations under strict measurement gates while keeping weights and numerical precision unchanged.</p><p>Across 37 open models on B200, H200, and GB300 NVL72 hardware, NIM achieves a 1.39x geometric-mean speedup and peaks above 2x over default configurations. The post notes architectural differences: dense models primarily gain from B200 memory bandwidth, MoE models benefit strongly from MTP/EAGLE3 speculative decoding on H200, and some small models already sit near hardware efficiency limits.</p>          </div>
 
         <div class="comment-box">
           <div class="lang-en"><strong>Engineering Note: </strong>While the headline highlights 2x throughput, the body transparently reports a 1.39x geometric mean across 37 models and separates dense, MoE, and small-model ceilings. As runtime tuning becomes vendor-automated, small teams tuning vLLM or SGLang by hand face steeper effort to match platform-tuned recipes on newer GPUs.</div>
@@ -617,7 +625,7 @@
       root.setAttribute('data-theme', next);
       try {
         localStorage.setItem('daily_reports_theme', next);
-        localStorage.setItem('moyu_digest_theme', next);
+        localStorage.setItem('pulse_digest_theme', next);
       } catch (e) {}
       updateThemeUI(next);
     }
