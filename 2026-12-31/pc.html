@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadarKernel | 2026-12-31 Interactive Simulation Deep Dive</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --warm: #b45309;
+      --warm-soft: #fffbeb;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #080d17;
+      --surface: #111827;
+      --surface-soft: #1a2436;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #243249;
+      --accent: #60a5fa;
+      --accent-soft: #16243f;
+      --warm: #fbbf24;
+      --warm-soft: #261e10;
+      --green: #4ade80;
+      --green-soft: #11261c;
+      --red: #f87171;
+      --red-soft: #2a1518;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.72;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { font-weight: 800; font-size: 15.5px; color: var(--text); }
+    .brand:hover { text-decoration: none; }
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .pill-gold { background: var(--warm-soft); color: var(--warm); border: 1px solid var(--warm); }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .layout {
+      max-width: 1300px;
+      margin: 24px auto;
+      padding: 0 22px 64px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+    }
+    .sidebar h4 { margin: 0 0 10px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: 5px 0; }
+    .sidebar a { color: var(--text); display: block; padding: 5px 8px; border-radius: 6px; }
+    .sidebar a:hover { background: var(--surface-soft); text-decoration: none; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+    .hero-summary { border-left: 4px solid var(--accent); }
+    .hero-summary h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.35; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0 14px; font-size: 13px; color: var(--muted); }
+    .tag {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    h2.layer-title {
+      font-size: 18px;
+      margin: 28px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .layer-num {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0 8px;
+    }
+    .takeaway-cell {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+    }
+    .tk-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .callout {
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .callout-blue { background: var(--accent-soft); border-color: rgba(29, 78, 216, 0.25); }
+    .callout-green { background: var(--green-soft); border-color: rgba(21, 128, 61, 0.25); }
+    .callout-warm { background: var(--warm-soft); border-color: rgba(180, 83, 9, 0.25); }
+    .demo-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      background: var(--surface-soft);
+      margin: 14px 0 18px;
+    }
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .demo-guide { font-size: 13.5px; margin: 8px 0 12px; }
+    .demo-guide ol { margin: 4px 0 0; padding-left: 20px; }
+    iframe.demo-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+    .figure-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+      margin: 14px 0;
+      text-align: center;
+    }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 6px; }
+    .figure-caption { font-size: 13.5px; color: var(--muted); text-align: left; margin-top: 8px; }
+    .sim-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+    }
+    .glossary-term { font-weight: 700; margin-bottom: 3px; }
+    .glossary-cue { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .vc-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 12px 0;
+      background: var(--surface);
+    }
+    .vc-title { font-weight: 700; margin-bottom: 6px; }
+    .vc-what { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+    .vc-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
+    .vc-bad { background: var(--warm-soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+    .vc-good { background: var(--green-soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+    .vc-gain { background: var(--accent-soft); border-radius: 8px; padding: 7px 12px; font-size: 14px; }
+    .mermaid-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface-soft);
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+    .step-list { display: grid; gap: 8px; margin: 10px 0; }
+    .step-card {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+    }
+    .step-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .formula-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 12px 0;
+      background: var(--surface);
+    }
+    .formula-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .formula-title { font-weight: 700; font-size: 15.5px; }
+    .formula-lead { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+    .formula-math { overflow-x: auto; padding: 6px 0; }
+    .symbol-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+    .symbol-table th, .symbol-table td { border-top: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    .sym-chip { font-weight: 600; }
+    .audit-box {
+      border: 1px solid var(--red);
+      background: var(--red-soft);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0 18px;
+    }
+    .audit-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .audit-badge {
+      background: var(--red);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .audit-sub {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    details.fold-panel {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      padding: 12px 16px;
+      margin-top: 12px;
+    }
+    details.fold-panel summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+    .bilingual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+    .lang-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .lang-pane h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+    .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .takeaway-grid, .vc-compare, .bilingual-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="../index.html">RadarKernel</a>
+      <span class="pill">2026-12-31 · <span class="lang-en">Desktop Lab</span><span class="lang-zh">电脑精读版</span></span>
+      <span style="font-size: 13px; color: var(--muted);"><span class="lang-en">~14 min read</span><span class="lang-zh">约 14 分钟</span></span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html"><span class="lang-en">Home</span><span class="lang-zh">官网首页</span></a>
+      <a class="btn" href="../radar.html"><span class="lang-en">Archive</span><span class="lang-zh">全部归档</span></a>
+      <a class="btn" href="../kb.html"><span class="lang-en">Knowledge Base</span><span class="lang-zh">知识库</span></a>
+      <a class="btn btn-primary" href="mobile.html"><span class="lang-en">Mobile</span><span class="lang-zh">手机竖屏版</span></a>
+      <button type="button" class="btn" id="langBtn" onclick="toggleLang()">中文</button>
+      <button type="button" class="btn theme-btn" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h4><span class="lang-en">Outline</span><span class="lang-zh">本期目录</span></h4>
+      <ul>
+        <li><a href="#summary"><span class="lang-en">Overview</span><span class="lang-zh">本期主线</span></a></li>
+        
+        <li><a href="#layer1-1"><span class="lang-en">01 Executive Summary</span><span class="lang-zh">01 执行摘要与定性</span></a></li>
+        <li><a href="#layer2-1"><span class="lang-en">02 Interactive Lab</span><span class="lang-zh">02 交互仿真实验台</span></a></li>
+        <li><a href="#layer3-1"><span class="lang-en">03 Mechanics &amp; Formulas</span><span class="lang-zh">03 原理解析与公式</span></a></li>
+        <li><a href="#layer4-1"><span class="lang-en">04 Limitations &amp; Transfer</span><span class="lang-zh">04 工程局限与迁移评估</span></a></li>
+        <li><a href="#layer5-1"><span class="lang-en">05 Abstract &amp; Excerpts</span><span class="lang-zh">05 原文对照与附录</span></a></li>
+        
+        <li><a href="#quick-reads"><span class="lang-en">Quick Reads (3)</span><span class="lang-zh">前沿速览（3 篇）</span></a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <section class="card hero-summary" id="summary">
+        <h1 class="lang-en">Physics-Inspired Advection-Consistent Transport (PACT): Motion Continuity for Sparse Weak Small-Object Detection and Radar Track-Before-Detect Boundaries</h1>
+        <h1 class="lang-zh">物理平流一致特征传输（PACT）：面向稀疏间断弱小目标检测的运动连续性机理与雷达检测前跟踪迁移边界</h1>
+        <div class="meta-row">
+          <span><span class="lang-en">Date: </span><span class="lang-zh">日期：</span>2026-12-31</span>
+          <span><span class="lang-en">Deep Dives: </span><span class="lang-zh">深度精讲：</span>1</span>
+          <span><span class="lang-en">Quick Reads: </span><span class="lang-zh">前沿速览：</span>3</span>
+        </div>
+      </section>
+
+      
+      
+      <article class="card" id="deep-1">
+        <div class="meta-row">
+          <span class="pill"><span class="lang-en">Deep Dive 1</span><span class="lang-zh">深度精讲 1</span></span>
+          
+          <span class="pill">ECCV 2026 Extended (17 pages, Open Code)</span>
+          <span class="pill pill-green"><span class="lang-en">Open Source</span><span class="lang-zh">含开源代码</span></span>
+          <span class="tag"><span class="lang-en">Relevance </span><span class="lang-zh">相关度 </span>5/5</span>
+          <span class="tag"><span class="lang-en">Importance </span><span class="lang-zh">重要性 </span>5/5</span>
+          <span class="tag lang-zh">平流一致传输</span><span class="tag lang-zh">微弱小目标检测</span><span class="tag lang-zh">时空连续性</span><span class="tag lang-zh">检测前跟踪迁移</span><span class="tag lang-zh">稀疏点云体素</span>
+          <span class="tag lang-en">Advection-Consistent Transport</span><span class="tag lang-en">Weak Small-Target Detection</span><span class="tag lang-en">Temporal Continuity</span><span class="tag lang-en">Track-Before-Detect Transfer</span><span class="tag lang-en">Sparse Voxel Point Clouds</span>
+        </div>
+
+        <h1 class="lang-en" style="margin: 6px 0 4px; font-size: 24px; line-height: 1.35;">Advection-Consistent Spatiotemporal Modeling for Event-Based Small Object Detection</h1>
+        <h1 class="lang-zh" style="margin: 6px 0 4px; font-size: 24px; line-height: 1.35;">PACT：面向稀疏事件流微弱小目标检测的物理平流一致时空建模与运动连续监督</h1>
+        <p class="lang-zh" style="margin: 0 0 10px; color: var(--muted); font-size: 14.5px;">Advection-Consistent Spatiotemporal Modeling for Event-Based Small Object Detection</p>
+        <div class="meta-row">
+          <span><span class="lang-en">Authors: </span><span class="lang-zh">作者：</span>Wen Guo, Fulong Cai, Wuzhou Quan, Junyu Gao<span class="lang-en"> et al.</span><span class="lang-zh"> 等</span></span>
+          <span><span class="lang-en">Published: </span><span class="lang-zh">发表时间：</span>2026-12-29</span>
+          <a href="https://arxiv.org/abs/2612.46183" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文链接</span></a>
+          <a href="https://arxiv.org/pdf/2612.46183.pdf" target="_blank" rel="noopener">PDF</a>
+        </div>
+
+        <h2 class="layer-title" id="layer1-1">
+          <span class="layer-num">01</span>
+          <span class="lang-en">Executive Summary</span>
+          <span class="lang-zh">执行摘要与定性</span>
+        </h2>
+        <div class="callout callout-blue">
+          <div class="lang-en"><strong>Context: </strong>Distant weak small targets in heavy clutter share a universal challenge: spatial support is tiny and temporal observations are intermittent, yet physical motion remains continuous. This extended ECCV 2026 manuscript (17 pages, open code) introduces PACT, formulating sparse feature evolution via a first-order advection PDE with residual-based consistency gating and energy-penalized multi-hypothesis aggregation. With only 2.9M parameters, PACT lifts EV-UAV tiny-drone IoU from 55.18% to 75.90%, boosts Pd from 77.53% to 91.84%, and halves false alarms. Its operators map closely to multi-frame radar Track-Before-Detect (TBD) while exposing clear physical limits under sharp maneuvers, coherently drifting clutter, and uncompensated I/Q Doppler phase shifts.</div>
+          <div class="lang-zh"><strong>选题背景：</strong>远距微弱小目标在强杂波背景下普遍存在「空间支撑极小、时间回波断续，但底层物理运动连续」的共性难题。这篇 ECCV 2026 扩展长文（17 页，已公开源码）提出物理启发平流一致传输框架 PACT，将特征随时间演化显式建模为一阶平流偏微分方程，通过平流残差门控与含能量惩罚的多假设聚合，在 2.9M 轻量参数下将 EV-UAV 微小无人机检测的 IoU 从 55.18% 推升至 75.90%、检测率由 77.53% 提至 91.84%，并将虚警率减半。其核心算子在数学上与雷达多帧慢时间检测前跟踪高度同构，同时清晰暴露了一阶常速假设在强机动拐角、漂移相关杂波与复数相位失配下的工程边界。</div>
+        </div>
+        
+        
+        <div class="takeaway-grid">
+          <div class="takeaway-cell">
+            <span class="tk-label"><span class="lang-en">Bottleneck</span><span class="lang-zh">现有瓶颈</span></span>
+            <div class="lang-en">Weak small targets in cluttered streams appear spatially sparse and temporally intermittent; frame collapsing smears targets while unconstrained aggregation amplifies clutter.</div>
+            <div class="lang-zh">强背景噪声下微弱小目标的观测在空间稀疏、时间间断，传统单帧压缩或无约束时序聚合极易把弱目标抹平或放大孤立杂波。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label"><span class="lang-en">Core Mechanism</span><span class="lang-zh">核心机制</span></span>
+            <div class="lang-en">Approximates sparse feature evolution via first-order advection transport, gates cross-frame fusion by normalized advection residual, and aggregates perturbed hypotheses with a magnitude penalty.</div>
+            <div class="lang-zh">将多通道稀疏特征演化近似为一阶平流传输，用离格高斯采样计算平流残差与一致性门控，并以含幅值能量惩罚的多假设加权重建连续轨迹。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label"><span class="lang-en">Downstream Use</span><span class="lang-zh">下游用途</span></span>
+            <div class="lang-en">Filters incoherent background spikes while linking fragmented target responses; offline Kalman-RTS smoothing turns discrete box labels into continuous asynchronous supervision with zero inference overhead.</div>
+            <div class="lang-zh">上游借助平流残差过滤随机脉冲杂波并跨断帧衔接弱回波，下游以离线卡尔曼 RTS 平滑把离散框标注转为异步连续监督且零推理增耗。</div>
+          </div>
+          <div class="takeaway-cell">
+            <span class="tk-label"><span class="lang-en">Gains &amp; Boundaries</span><span class="lang-zh">实测收益与边界</span></span>
+            <div class="lang-en">Reaches 75.90% IoU and 91.84% Pd on EV-UAV (2.9M params, 58 ms), yet incurs higher Fa than EV-SpSegNet on ESOD and degrades under sharp maneuvers or coherently drifting clutter.</div>
+            <div class="lang-zh">EV-UAV 上以 2.9M 参数与 58 ms 推理取得 75.90% IoU 与 91.84% 检出率；但 ESOD 虚警率高于基线，强机动转弯与漂移杂波下收益受限。</div>
+          </div>
+        </div>
+        
+
+        <h2 class="layer-title" id="layer2-1">
+          <span class="layer-num">02</span>
+          <span class="lang-en">Interactive Simulation Lab</span>
+          <span class="lang-zh">交互仿真实验台</span>
+        </h2>
+        
+        <div class="demo-card">
+          <div class="demo-head">
+            <div>
+              <span class="pill"><span class="lang-en">Two-Stage Coupled Mechanism Lab</span><span class="lang-zh">两阶段联动机理实验台</span></span>
+              <strong class="lang-en" style="font-size: 16px; margin-left: 8px;">PACT Advection-Consistent Transport & Radar TBD Failure-Boundary Lab</strong>
+              <strong class="lang-zh" style="font-size: 16px; margin-left: 8px;">PACT 平流一致传输机理与雷达检测前跟踪失效边界实验台</strong>
+            </div>
+            <a class="btn" href="demos/pact_advection_lab.html" target="_blank" rel="noopener"><span class="lang-en">Open Fullscreen ↗</span><span class="lang-zh">新窗口全屏打开</span></a>
+          </div>
+          <div class="lang-en" style="font-size: 14px; color: var(--muted);">Stage A and Stage B&#39;s three left boundary plots come from purely observation-driven, H0/H1-symmetric offline NumPy Monte Carlo simulation (with separate Pfa=1e-3 thresholds per alpha); Stage B&#39;s right panel is a controlled spike-adjacent Eq. 10 parameter explorer showing real 2D Gaussian-sampled Softmax weights with vs. without -S_k.</div>
+          <div class="lang-zh" style="font-size: 14px; color: var(--muted);">阶段 A 与阶段 B 左侧三张边界图均由完全观测驱动、H0/H1 严格对称的离线 NumPy 蒙特卡洛仿真生成（并为三档 α 分别标定 Pfa=1e-3 门限）；阶段 B 右侧为受控邻近尖峰 Eq. 10 双帧参数分析器，支持拖动尖峰与目标幅值比实时观察 -S_k 对亮尖峰假设权重的压制。</div>
+          <div class="demo-guide">
+            <strong class="lang-en">Suggested Observations:</strong>
+            <strong class="lang-zh">建议观察步骤：</strong>
+            <ol class="lang-en">
+              <li>Step 1: In Stage A, pick &#39;1. Const-Vel + 25% Drop&#39; and step from t=1 to t=5. Notice target gate g stays clearly above background median on every active frame (e.g., 0.52 vs 0.19 at t=2; 0.46 vs 0.25 at t=5), PACT recovers immediately at t=4 after the t=3 dropout while DP-TBD misses, and all three alpha settings (0.10/0.25/0.50) use separate calibrated thresholds.</li><li>Step 2: Switch to &#39;2. 85 deg Sudden Turn&#39; from t=3 to t=6: before the turn at t=3, residual is 0.25 (gate 0.58), then after the t=4 turn residual jumps to 0.79–0.82 and PACT misses t=6 while 5x5 DP-TBD keeps tracking; inspect &#39;3. Drifting Clutter&#39; as extra false alarms climb to 6–13 across t=1..7.</li><li>Step 3: Open Stage B to inspect all three Monte Carlo boundary plots (SCNR, sudden-turn lag, independent H0/H1 phase shift) and drag the Spike/Target Ratio slider (1.0x–4.5x) on the Eq. 10 explorer to watch -S_k cut spike candidate weight from 17.5%–18.3% down to 7.1%–3.3%.</li>
+            </ol>
+            <ol class="lang-zh">
+              <li>第 1 步在「阶段 A」选择「1. 恒速+25%缺失」，从 t=1 步进到 t=5：观察全部活跃帧上目标门控 g 均明显高于空背景中位数（如 t=2 为 0.52 对 0.19、t=5 为 0.46 对 0.25），且 t=3 缺失帧后 t=4 回波刚重现时 PACT 即刻检出（此时 DP-TBD 仍漏检）；同时切换 α=0.10/0.25/0.50 验证各自独立标定门限。</li><li>第 2 步切换到「2. 85° 突发机动转弯」观察 t=3 到 t=6：转弯前 t=3 平流残差仅 0.25（门控 0.58），第 4 帧急转弯后残差跃升至 0.79~0.82 并在 t=6 漏检而 5×5 DP-TBD 保持检出；再切「3. 漂移相关杂波」，观察 t=1~7 额外虚警数爬升至 6~13 个。</li><li>第 3 步切到「阶段 B」，依次查看左侧三张蒙特卡洛边界图（SCNR、突转滞后与独立 H0/H1 相移失配），并拖动右侧「尖峰/目标幅值比」滑块（1.0x~4.5x），观察 -S_k 如何将邻近尖峰候选权重由 17.5%~18.3% 压低至 7.1%~3.3%。</li>
+            </ol>
+          </div>
+          <iframe
+            class="demo-frame"
+            data-demo-id="pact_advection_lab"
+            src="demos/pact_advection_lab.html"
+            title="PACT Advection-Consistent Transport & Radar TBD Failure-Boundary Lab"
+            style="height: 660px;"
+            loading="eager"
+          ></iframe>
+        </div>
+        
+
+        
+        <div class="figure-box">
+          <img class="lang-zh" src="figures/sim_pact_detection_sparsity.png" alt="数值仿真：全观测驱动恒虚警检出率（SCNR / 缺失率压测）与平流残差分布分离" />
+          <img class="lang-en" src="figures/sim_pact_detection_sparsity.png" alt="Numerical Simulation: Observation-Driven Calibrated Pd (SCNR & Dropout Stress) and Residual Separation" />
+          <div class="figure-caption lang-zh">
+            <span class="sim-badge">Python 数值仿真</span>
+            <strong>图 1｜数值仿真：全观测驱动恒虚警检出率（SCNR / 缺失率压测）与平流残差分布分离：</strong>28×28×8 网格含每帧 3 个重尾脉冲尖峰，全部检测器在 120 条独立纯杂波序列上统一标定至 Pfa=1e-3（H0 与 H1 运行完全相同的观测驱动算法，零真值速度注入）。左图（30% 随机缺失，每点 70 试验）显示：纯观测因果 PACT 在中低信杂噪比段（+6~+8 dB）领先经典 5×5 DP-TBD（+8 dB 为 46.29% 对 37.43%），在高信杂噪比 30% 缺失段（+10~+14 dB）无前瞻单通原型落后于无条件 5×5 递推的 DP-TBD（+14 dB 为 70.57% 对 93.71%），且全图稀疏随机尖峰下含与不含 -S_k 接近（70.57% 对 70.86%）。中图（SCNR=+9 dB）中纯观测 PACT 在 0%、30%、50%、70% 全部缺失档位领先 DP-TBD（0% 缺失 93.43% 对 84.57%，平均最大断帧 0.31 对 0.77 帧）。右图活跃点归一化平流残差分布显示目标中位数在 0% 缺失为 0.62、70% 缺失为 0.80，均左移于杂波中位数 0.88。
+          </div>
+          <div class="figure-caption lang-en">
+            <span class="sim-badge">Python Simulation</span>
+            <strong>Fig 1 | Numerical Simulation: Observation-Driven Calibrated Pd (SCNR &amp; Dropout Stress) and Residual Separation: </strong>28x28x8 grid with 3 heavy-tailed impulsive spikes per frame; all detectors are calibrated to Pfa=1e-3 on 120 clutter-only sequences with identical observation-driven code under H0 and H1 (zero ground-truth velocity injection). Panel (a) (30% drop, 70 trials/point) shows observation-driven causal PACT leading classical 5x5 DP-TBD at mid-SCNR (+8 dB: 46.29% vs 37.43%) while trailing unconditional 5x5 DP-TBD at high SCNR (+14 dB: 70.57% vs 93.71%) without bidirectional lookahead, with -S_k vs w/o -S_k nearly matched under sparse random spikes (70.57% vs 70.86%). Panel (b) (SCNR=+9 dB) shows PACT leading DP-TBD across 0%–70% dropout (0% drop: 93.43% vs 84.57%, mean max gap 0.31 vs 0.77 frames). Panel (c) shows active target residual medians (0.62 at 0% drop, 0.80 at 70% drop) left-shifted below impulsive clutter (0.88).
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img class="lang-zh" src="figures/sim_pact_failure_radar.png" alt="数值仿真：三大工程边界（突发急转弯自然滞后、漂移相关杂波与独立 H0/H1 相位失配）" />
+          <img class="lang-en" src="figures/sim_pact_failure_radar.png" alt="Numerical Simulation: Three Engineering Boundaries (Maneuver Lag, Drifting Clutter, Independent H0/H1 Phase Shift)" />
+          <div class="figure-caption lang-zh">
+            <span class="sim-badge">Python 数值仿真</span>
+            <strong>图 2｜数值仿真：三大工程边界（突发急转弯自然滞后、漂移相关杂波与独立 H0/H1 相位失配）：</strong>左图（SCNR=+9.5 dB，第 4 帧突发航向转弯 0°~90°，步长 &lt;=1.72 格，零人为冻结速度）：0° 直飞时纯观测因果 PACT 与经典 5×5 DP-TBD 持平于 95.00%，但转弯角达 15°~90° 时 PACT 在拐角两帧自然跌至 84.38%~87.50%，落后于经典 DP-TBD 的 95.62%~98.12%。中图（漂移相关杂波占比 0%→100%）：PACT 实测虚警率由 1.14 飙升至 16.79（×10^-3，约 15 倍于标定门限），虽仍比 DP-TBD（39.39×10^-3）低 57%，但已明显失守恒虚警约束。右图（6000 次蒙特卡洛，单帧 10 dB 复信号，严格独立 H1 与 H0 门控偏转信噪比）：未补偿直接复数平均在 180° 跌至 -56.78 dB 彻底相消，门控未补偿复数传输由 +2.92 dB 跌至 +0.18 dB（较含 5° 误差的多普勒补偿复数平流 +2.74 dB 净损 2.56 dB），包络域平流全程稳定在 +1.98~+2.29 dB。
+          </div>
+          <div class="figure-caption lang-en">
+            <span class="sim-badge">Python Simulation</span>
+            <strong>Fig 2 | Numerical Simulation: Three Engineering Boundaries (Maneuver Lag, Drifting Clutter, Independent H0/H1 Phase Shift): </strong>Panel (a) (SCNR=+9.5 dB, sudden heading turn 0–90 deg at t=4, step &lt;=1.72 cells, zero manual velocity freeze): at 0 deg both PACT and DP-TBD score 95.00%, while across 15–90 deg turns causal PACT naturally drops to 84.38%–87.50% inside the 2-frame turn window, trailing classical 5x5 DP-TBD (95.62%–98.12%). Panel (b) (drifting clutter share 0% to 100%): realized PACT Fa jumps from 1.14 to 16.79 (x10^-3), 57% lower than DP-TBD (39.39 x10^-3) yet ~15x above calibrated Pfa. Panel (c) (6,000 MC runs, 10 dB complex SNR, strictly independent H1 vs H0 gating deflection SNR): direct uncompensated complex averaging plunges to -56.78 dB at 180 deg, gated uncompensated complex falls from +2.92 dB to +0.18 dB (losing 2.56 dB vs Doppler-compensated complex at +2.74 dB with 5 deg phase error), whereas envelope advection holds +1.98 to +2.29 dB.
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img class="lang-zh" src="figures/fig1_paper_evuav_sota.png" alt="原论文 Table 1 实测数据：EV-UAV 微弱小目标检测 IoU (%) 与基线横向对比" />
+          <img class="lang-en" src="figures/fig1_paper_evuav_sota_en.png" alt="Paper Table 1 Data: EV-UAV Tiny-Object Event Detection IoU (%) vs. Baselines" />
+          <div class="figure-caption lang-zh">
+            
+            <strong>图 3｜原论文 Table 1 实测数据：EV-UAV 微弱小目标检测 IoU (%) 与基线横向对比：</strong>数据摘自原论文 Table 1（EV-UAV 官方测试集，目标平均尺寸 6.8×5.4 像素）。相比帧级检测器（YOLOv10-S 32.55%）、事件体素/脉冲骨干（RVT 43.21%、Spike-YOLO 43.94%）与强点云基线（COSeg 51.89%、ICCV&#39;25 EV-SpSegNet 55.18%），PACT 仅用 2.9M 参数将 IoU 提升至 75.90%（+20.72 个百分点），检出率达 91.84%。
+          </div>
+          <div class="figure-caption lang-en">
+            
+            <strong>Fig 3 | Paper Table 1 Data: EV-UAV Tiny-Object Event Detection IoU (%) vs. Baselines: </strong>Taken directly from Paper Table 1 (EV-UAV test split, average target size 6.8x5.4 px). Compared with frame detectors (YOLOv10-S 32.55%), event/SNN models (RVT 43.21%, Spike-YOLO 43.94%), and point-based baselines (COSeg 51.89%, ICCV&#39;25 EV-SpSegNet 55.18%), PACT achieves 75.90% IoU (+20.72 pp) and 91.84% Pd with only 2.9M parameters.
+          </div>
+        </div>
+        
+        <div class="figure-box">
+          <img class="lang-zh" src="figures/fig2_paper_ablation_corrupt.png" alt="原论文 Table 6 实测数据：EV-UAV 前景漏标污染（0%~30%）下的鲁棒性退化曲线" />
+          <img class="lang-en" src="figures/fig2_paper_ablation_corrupt_en.png" alt="Paper Table 6 Data: EV-UAV Robustness Under Foreground Label Corruption (0%–30%)" />
+          <div class="figure-caption lang-zh">
+            
+            <strong>图 4｜原论文 Table 6 实测数据：EV-UAV 前景漏标污染（0%~30%）下的鲁棒性退化曲线：</strong>数据摘自原论文 Table 6（训练期随机将 0%、10%、20%、30% 前景事件误标为背景，测试集固定不变）。在 30% 严重前景漏标下，PACT 的 IoU 仍保持 62.89%（下降 13.01 个百分点），较 EV-SpSegNet（34.61%，下降 20.57 个百分点）高出 28.28 个百分点，说明平流连续性约束能在局部标签缺失时依靠剩余轨迹点维持关联。
+          </div>
+          <div class="figure-caption lang-en">
+            
+            <strong>Fig 4 | Paper Table 6 Data: EV-UAV Robustness Under Foreground Label Corruption (0%–30%): </strong>Taken directly from Paper Table 6 (randomly relabeling 0%–30% of training foreground events as background while keeping test labels fixed). At 30% corruption, PACT retains 62.89% IoU (-13.01 pp), outperforming EV-SpSegNet (34.61%, -20.57 pp) by 28.28 pp because advection consistency links surviving target events across missing labels.
+          </div>
+        </div>
+        
+
+        <h2 class="layer-title" id="layer3-1">
+          <span class="layer-num">03</span>
+          <span class="lang-en">Mechanics, Worked Example &amp; Formulas</span>
+          <span class="lang-zh">原理解析、算例与公式</span>
+        </h2>
+        
+        
+        <div class="callout">
+          <strong class="lang-zh">场景基础：先看懂现场：微弱小目标在强杂波里为什么总是「时隐时现」，平流传输又是怎么把断续点串成完整轨迹的？</strong>
+          <strong class="lang-en">Physical Context: Understand the Scene First: Why Do Weak Small Targets Flicker in Clutter, and How Does Advection Stitch Fragmented Echoes?</strong>
+          <p class="lang-zh" style="margin: 8px 0 0;">无论是事件相机拍摄数公里外的微小无人机（平均仅占 6.8×5.4 像素），还是预警或海面雷达在强杂波里搜索低可观测小目标，前端拿到的数据都有同一个棘手特征：单看某一瞬间，真目标只激发出寥寥几个微弱响应点，亮度甚至不如周围随机闪烁的背景噪点或海尖峰；稍微换一个时刻，目标回波还会因散射起伏或运动对比度不足彻底断档一两帧。</p><p class="lang-zh" style="margin: 8px 0 0;">传统的两种处理办法各踩一个坑。第一种是把一段时间内的稀疏响应直接拍扁成静态帧再跑通用检测器（类似雷达不做运动补偿的静态多帧叠加），结果运动目标被拖成长条抹平，静止杂波却越积越亮；第二种是靠通用循环网络或时序注意力去隐式猜关联，在极端稀疏和重杂波下，网络很容易被附近某个突然冒出来的亮尖峰带偏，把假峰当成轨迹下一跳。</p><p class="lang-zh" style="margin: 8px 0 0;">PACT 抓住了目标与杂波之间最硬的物理分界：随机杂波点东一下西一下，没有持续的物理位移规律；真目标即便偶尔漏报，只要现身就必须沿着连续的运动轨迹往前挪。PACT 把多通道稀疏特征看作随时间流动的场 $u(\mathbf{x}, t)$，在每个活跃位置预测一个局部二维速度 $\mathbf{v}$，按一阶平流方程把上一时刻的特征搬运到当前时刻并核对差值（平流残差 $R_{\text{adv}}$）。能严丝合缝对上的点说明满足运动连续性，门控 $g$ 放行并沿着 $K=5$ 组微扰速度假设做多路择优聚合，同时专门减去候选特征的幅值能量项 $S_k$ 防止邻近亮杂波尖峰劫持权重；对不上的随机闪点则残差飙升、门控关闭，从而在逐层解码中把断续弱目标串回连续轨迹。</p>
+          <p class="lang-en" style="margin: 8px 0 0;">Whether an event camera tracks a distant tiny UAV (averaging 6.8x5.4 pixels) or a radar scans for weak low-observable targets in heavy clutter, raw measurements share one stubborn flaw: in any single instant, the true target triggers only a handful of faint responses that are dimmer than random background spikes, and echoes frequently drop out for one or two frames due to scintillation or weak contrast.</p><p class="lang-en" style="margin: 8px 0 0;">Two common workarounds both struggle. Collapsing sparse triggers into static frame counts (analogous to non-motion-compensated radar stacking) smears moving targets while integrating stationary clutter. Generic recurrent or temporal-attention networks learn loose statistical correlations that nearby bright clutter flashes can easily hijack.</p><p class="lang-en" style="margin: 8px 0 0;">PACT exploits the cleanest physical separator between targets and clutter: random spikes pop up incoherently across space and time, whereas a real target follows a continuous kinematic path even when observations drop out intermittently. Treating multi-channel sparse features as an evolving field u(x, t), PACT estimates a local 2D velocity v, transports prior features forward under first-order advection, and scores the mismatch (advection residual R_adv). Motion-consistent target echoes align tightly and pass sparse active gate g into K=5 perturbed hypotheses penalized by feature energy S_k (preventing nearby bright clutter from hijacking weights), while incoherent spikes yield large residuals and get suppressed.</p>
+          
+          <div class="glossary-grid lang-zh">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">一阶平流传输与平流残差（First-Order Advection &amp; Residual $R_{\text{adv}}$）</div>
+              <div>假定极短时间内目标沿局部常速矢量 $\mathbf{v}$ 移动，将上一时刻特征顺着速度搬到当前格点后，与当前观测相减得到的误差即为平流残差；真目标残差小，随机闪点残差大。</div>
+              <div class="glossary-cue">对应画面：对应下方交互实验台「阶段 A」中右侧门控画布的亮绿目标斑块（低残差），以及顶部看板里的「目标平流残差 R_adv」实时读数。</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">稀疏激活一致性门控与速度惩罚项（Sparse Consistency Gate $g$ &amp; $\alpha$）</div>
+              <div>仅在去底噪后的活跃单元上将平流残差转为 0 到 1 的信任系数 $g$（空背景趋近于零），并对过大位移施加 $1/(1+\alpha(|v_x|+|v_y|))$ 衰减，避免靠跨大步凑虚假匹配。</div>
+              <div class="glossary-cue">对应画面：对应「阶段 A」工具栏中的「速度惩罚 α（0.10 / 0.25 / 0.50）」独立标定切换按钮及右侧门控热力图对比度。</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">多假设能量惩罚聚合（Multi-Hypothesis Aggregation with $-S_k$）</div>
+              <div>围绕估计速度生成 5 个微小偏移候选并竞争加权，计算权重时主动扣除候选通道的平均幅值能量 $S_k$，防止目标紧邻的高亮孤立杂波尖峰凭亮度抢走轨迹连接权重。</div>
+              <div class="glossary-cue">对应画面：对应「阶段 B」右侧受控邻近尖峰 Eq. 10 参数分析器的绿色（含 $-S_k$）与红色（去掉 $-S_k$）双柱对照及幅值比滑块。</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">经典动态规划检测前跟踪（Classical DP-TBD）</div>
+              <div>雷达经典多帧弱目标检测算法，每帧在 5×5 转移邻域内取上一帧最大积累值加到当前观测上，对急转弯机动适应力强，但大邻域取最大值也容易把附近杂波尖峰扩散放大。</div>
+              <div class="glossary-cue">对应画面：对应「阶段 A」视图切换中的「经典 DP-TBD」以及「阶段 B」折线图中的绿色实线。</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">帧间多普勒相移（Inter-Frame Doppler Phase Shift $\Delta\phi$）</div>
+              <div>相干雷达中运动目标在相邻两帧之间不仅位置移动，复数基带回波的相位也会旋转 $\Delta\phi = 2\pi f_d T$；若不做相位补偿直接相加，180° 反相时会把真目标自己抵消掉。</div>
+              <div class="glossary-cue">对应画面：对应「阶段 B」第 3 张边界图中横轴 0° 到 180° 上红色点线与橙色实线的急剧跌落。</div>
+            </div>
+            
+          </div>
+          <div class="glossary-grid lang-en">
+            
+            <div class="glossary-card">
+              <div class="glossary-term">First-Order Advection &amp; Residual (R_adv)</div>
+              <div>Assumes locally constant velocity over short steps, warps prior features along v to the current grid, and measures the mismatch R_adv: low on true moving targets, high on random flashes.</div>
+              <div class="glossary-cue">Visual cue: Corresponds to the bright green target lock on the right-hand gate heatmap and the live Target Residual R_adv readout in Stage A.</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Sparse Active Gate (g) &amp; Velocity Penalty (alpha)</div>
+              <div>Maps advection residual to a [0, 1] trust weight on active foreground cells (keeping empty background near zero) while discounting large displacements by 1/(1 + alpha*(|vx|+|vy|)).</div>
+              <div class="glossary-cue">Visual cue: Corresponds to the independently calibrated Velocity Penalty alpha toggles (0.10 / 0.25 / 0.50) and gate heatmap in Stage A.</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Energy-Penalized Multi-Hypothesis Aggregation (-S_k)</div>
+              <div>Evaluates K=5 perturbed velocity candidates and subtracts each candidate&#39;s channel-averaged energy S_k inside Softmax so a bright adjacent clutter spike cannot dominate trajectory fusion.</div>
+              <div class="glossary-cue">Visual cue: Corresponds to the controlled spike-adjacent Eq. 10 explorer (green with -S_k vs. red without -S_k) and Spike/Target Ratio slider in Stage B.</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Classical Dynamic-Programming TBD (DP-TBD)</div>
+              <div>Standard radar multi-frame weak-target tracker that adds the maximum prior score over a 5x5 neighborhood each frame; handles sudden turns smoothly but lets bright clutter expand across 25 cells.</div>
+              <div class="glossary-cue">Visual cue: Corresponds to the DP-TBD view in Stage A and the green curves in Stage B.</div>
+            </div>
+            
+            <div class="glossary-card">
+              <div class="glossary-term">Inter-Frame Doppler Phase Shift (Delta phi)</div>
+              <div>In coherent radar, radial motion rotates complex I/Q baseband phase by 2*pi*f_d*T between frames; direct uncompensated complex addition cancels true targets at 180 deg.</div>
+              <div class="glossary-cue">Visual cue: Corresponds to the steep drop of the red dotted and orange curves from 0 deg to 180 deg in Stage B Plot 3.</div>
+            </div>
+            
+          </div>
+          
+        </div>
+        
+
+        <p class="lang-zh">如果把微弱小目标在强杂波中的检测比作「夜空里找一只一闪一灭的萤火虫」，传统做法要么把几秒画面长曝光叠成一张静态照片（萤火虫拉成一条暗淡细线被星点盖住），要么靠通用神经网络在局部邻域硬找相关性（附近刚好闪过一颗亮流星就会把预测带偏）。PACT 的直觉非常干脆：先猜出每个亮点的局部飞行速度，然后按一阶平流规律把上一刻的画面顺着这个速度推到当前时刻，拿推过来的画面跟实拍画面做减法。</p><p class="lang-zh">只要真是连续飞行的萤火虫，顺着速度推过去就会严丝合缝重合，残差接近零，稀疏激活门控给它亮绿灯并沿着轨迹持续加固；随机乱闪的杂波点在上一刻的对应位置根本没东西，推过来对不上号，残差立刻拉满、门控关闸。为了防止速度猜偏一两格，PACT 在解码端还把速度向四周微调出 5 个候选方向同时试，并且在打分时专门扣除候选特征的幅值能量 $S_k$，防止目标紧邻的某个高亮噪点靠「嗓门大」抢走聚合权重。</p><p class="lang-zh">但这条简洁的物理定律也有两道硬边界，必须在工程迁移前看透。第一，一阶平流默认目标在短窗口内大致沿常速直线走，一旦目标突然猛打方向急转弯，顺着旧速度推过去就会滞后偏靶，拐角窗口的检出率落到不挑方向的经典 5×5 DP-TBD 之后；第二，平流一致性只认「运动连不连续」，不认「是不是真目标」，因此被海风吹着匀速飘移的雨团或海浪尖峰同样能拿到低残差和高门控。此外，事件相机信号是实值极性，而相干雷达回波带复数多普勒相位，跨帧直接平流复数 I/Q 而不补相位会在反相时丢失增益甚至自我抵消。</p>
+        <p class="lang-en">Detecting a tiny weak target in heavy clutter resembles spotting a blinking firefly in a noisy night sky. Stacking frames statically blurs the moving firefly into a faint streak while stationary noise piles up; generic temporal attention can easily latch onto a sudden bright flash nearby. PACT applies a crisp physical test: estimate each active point&#39;s local velocity, transport the previous frame along that velocity vector, and subtract it from the current observation.</p><p class="lang-en">A genuinely moving target lines up cleanly after transport, producing low advection residual so sparse active gate g reinforces its trajectory across time while empty background stays near zero. Random clutter flashes have no prior support at the backward-warped coordinate, triggering a high residual that shuts the gate. To tolerate small velocity errors in sparse regions, the decoder tests K=5 perturbed velocity candidates and subtracts each candidate&#39;s feature energy S_k inside Softmax so abnormally bright adjacent clutter spikes cannot hijack fusion weights.</p><p class="lang-en">Two hard physical limits govern engineering transfer. First, locally constant first-order velocity lags behind abrupt turns: extrapolating along the old heading misses the new corner, causing turn-window Pd to trail flexible 5x5 DP-TBD. Second, advection consistency tests motion continuity rather than target identity, so wind-blown rain cells or drifting sea-swell patches also pass the gate and inflate false alarms. Finally, coherent radar echoes carry inter-frame Doppler phase that erodes or cancels integration gain unless compensated or processed in the envelope domain.</p>
+        <ul class="lang-zh">
+          <li>一阶平流偏微分特征演化建模（Eq. 1–4）：将稀疏异步小目标特征演化表述为 $\partial u/\partial t + \mathbf{v}\cdot\nabla u \approx 0$，以离格高斯核传输算子与归一化平流残差 $R_{\text{adv}}$ 显式区分运动一致目标与随机背景触发。</li><li>轨迹一致性门控与能量惩罚多假设聚合（Eq. 6–10）：在编码端通过速度惩罚门控 $g$ 做保守特征融合，在解码端构建 $K=5$ 组微扰速度假设并用 $\text{Softmax}(\eta G_k - S_k)$ 抑制高亮异常激活劫持轨迹重建；在严格同参 2.9M 对比（Table 3）中将 IoU 从无门控 LOP 的 70.36% 提至 75.90%。</li><li>统一运动连续监督构建（Sec. 4, Eq. 17–25）：将卡尔曼滤波与 RTS 平滑生成的连续轨迹候选掩膜与初步预测掩膜取交集，实现从离散帧同步框到异步事件级监督的离线扩展，推理阶段零额外计算开销，在 ESOD 上兼顾高召回与低虚警（Table 7 &amp; 9）。</li><li>跨数据集与多维度压力测试验证：覆盖 EV-UAV（75.90% IoU，+20.72 pp 对比 ICCV&#39;25 最佳基线）与 ESOD（88.52% IoU），并通过 5 随机种子噪声实验（Table 4）、高达 30% 前景标签污染（Table 6）、70% 事件丢弃（Fig. 10）及多目标速度异质失效剖析（Sec. 5.11）验证完整边界。</li>
+        </ul>
+        <ul class="lang-en">
+          <li>First-order advection PDE formulation (Eq. 1–4): models sparse feature evolution via $\partial u/\partial t + \mathbf{v}\cdot\nabla u \approx 0$, separating coherent target traces from random background triggers through off-grid Gaussian transport and residual $R_{\text{adv}}$.</li><li>Consistency gating and energy-penalized multi-hypothesis fusion (Eq. 6–10): applies velocity-penalized gate $g$ during encoding and $K=5$ perturbed hypotheses with $\operatorname{Softmax}(\eta G_k - S_k)$ during decoding, lifting EV-UAV IoU from 70.36% (LOP) to 75.90% at an identical 2.9M parameter budget (Table 3).</li><li>Offline motion-consistent supervision construction (Sec. 4, Eq. 17–25): intersects Kalman-RTS trajectory masks with preliminary model predictions to convert discrete frame boxes into asynchronous event-level labels with zero test-time cost (Tables 7 &amp; 9).</li><li>Rigorous multi-axis stress evaluation: validated across EV-UAV (75.90% IoU, +20.72 pp over EV-SpSegNet) and ESOD (88.52% IoU), including 5-seed noise tests (Table 4), 30% foreground label corruption (Table 6), 70% event drop (Fig. 10), and explicit multi-target speed-outlier failure analysis (Sec. 5.11).</li>
+        </ul>
+
+        
+        <h3 style="font-size: 16px; margin: 18px 0 8px;"><span class="lang-en">Signal Flow &amp; Downstream Impact</span><span class="lang-zh">信号流与下游作用</span></h3>
+        <div class="lang-zh">
+          
+          <div class="vc-card">
+            <div class="vc-title">动作一：把「平流残差门控 + 幅值能量惩罚」嵌入雷达慢时间多帧检测网络，替代无约束时序注意力</div>
+            <div class="vc-what"><strong>新增输出：</strong>每个活跃空间单元在跨帧传播时都附带显式平流残差 $R_{\text{adv}}$ 与一致性门控 $g \in (0, 1)$，以及按 $\text{Softmax}(\eta G_k - S_k)$ 抑制邻近亮尖峰劫持的多假设聚合权重 $\pi_k$。</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>缺乏该模块时：</strong>只做单帧检测会因弱回波间断而频繁漏检（原论文 EV-UAV 上帧级检测器 YOLOv10-S 的 $P_d$ 仅 32.18%）；即便采用同参数规模的无约束形变对齐（UFW）或通用时序注意力（TA），在重杂波下仍会产生高虚警与断续掩膜（Table 3 中 UFW 虚警率达 $3.07\times 10^{-4}$、IoU 仅 63.70%）。</div>
+              <div class="vc-good"><strong>下游使用方式：</strong>在脉冲压缩包络图或经多普勒相位补偿后的慢时间距离-多普勒/距离-方位图序列中，用局部速度分支预测慢时间单元位移，以稀疏激活门控 $g$ 控制历史状态注入比例，并用 $-S_k$ 阻断目标紧邻强海尖峰借大能量主导轨迹关联。</div>
+            </div>
+            <div class="vc-gain"><strong>预期收益：</strong>原论文 Table 3 在完全相同的 2.9M 参数量下，将平流一致性门控加入速度监督传播（LOP→PACT）使 EV-UAV 的 IoU 从 70.36% 提升至 75.90%、$P_d$ 从 87.87% 提至 91.84%、虚警率由 $1.35$ 降至 $0.76\times 10^{-4}$；在全观测驱动数值仿真中，0% 缺失恒速场景下较 5×5 DP-TBD 提升 8.86 个百分点（93.43% 对 84.57%），在目标紧邻 2.5 倍亮尖峰的受控 Eq. 10 扫描中将尖峰候选权重由 17.5% 压至 7.1%。</div>
+          </div>
+          
+          <div class="vc-card">
+            <div class="vc-title">动作二：用「离线卡尔曼 RTS 轨迹延拓 + 初步预测交集」低成本构建细粒度稀疏点级监督</div>
+            <div class="vc-what"><strong>新增输出：</strong>一套完全在离线训练期运行的弱监督补全管线 $\tilde{M}^{\text{ref}} = \tilde{M}^{\text{ori}} \cup (\tilde{M}^{\text{traj}} \cap \tilde{M}^{\text{pred}})$，把低频离散目标框转为高时间分辨率的逐点前景标签。</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>缺乏该模块时：</strong>真实外场雷达回波或异步事件流很难按毫秒或逐脉冲手工标注每个微弱散射点；若仅靠低频帧同步框内的点做训练（$\tilde{M}^{\text{ori}}$），帧间缺失标注导致覆盖不足；若把卡尔曼插值出的所有轨迹候选框直接并入（$\tilde{M}^{\text{ori}} \cup \tilde{M}^{\text{traj}}$），轨迹漂移框会把大量背景杂波误标为正样本，使 ESOD 虚警率从 $1.53$ 飙升至 $3.91\times 10^{-2}$。</div>
+              <div class="vc-good"><strong>下游使用方式：</strong>先对相邻离散真值框运行卡尔曼滤波加 RTS 反向平滑生成连续轨迹候选掩膜 $\tilde{M}^{\text{traj}}$，再与初始模型预测 $\tilde{M}^{\text{pred}}$ 取交集，只吸收同时满足运动连续与观测响应支撑的高置信点进入第二轮训练，推理阶段零改动、零增耗。</div>
+            </div>
+            <div class="vc-gain"><strong>预期收益：</strong>原论文 Table 7 与 Table 9 在 ESOD 上证实，该策略将 IoU 从 85.43% 提至 88.52%、$P_d$ 从 90.57% 提至 94.83%，同时把纯轨迹延拓引发的 $3.91\times 10^{-2}$ 高虚警压回 $1.84\times 10^{-2}$；反事实对照显示，被筛选保留的候选区训练效果比被剔除区高出 4.13 个百分点 IoU。</div>
+          </div>
+          
+          <div class="vc-card">
+            <div class="vc-title">动作三：针对雷达物理约束做好「相位补偿 + 机动切换 + 漂移杂波过滤」三重护栏</div>
+            <div class="vc-what"><strong>新增输出：</strong>面向实际雷达工程的明确适用域划分，规避将事件视觉假设直接套用于相干射频回波时的三类失效风险。</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>缺乏该模块时：</strong>直接对复数 I/Q 做未补偿平流会在帧间多普勒相移接近 180° 时丧失积累增益（门控复数版跌至 +0.18 dB、较相位补偿版净损 2.56 dB，直接复数平均跌至 -56.78 dB）；目标突发 15°~90° 急转弯时一阶平流在拐角窗口跌至 84.38%~87.50%（落后 DP-TBD 约 8~13 个百分点）；恒速漂移雨云或海浪杂波会使 PACT 实测虚警率飙升至标定值的约 15 倍（16.79×10^-3）。</div>
+              <div class="vc-good"><strong>下游使用方式：</strong>在包络域运行平流传输，或在复数域显式乘以径向多普勒相位补偿因子 $e^{-j\Delta\hat{\phi}}$ 后再做特征传输；对高机动目标切换为多模型速度假设或保留 DP-TBD 宽转移支路；对慢速漂移气象/海面杂波联合多普勒频移与雷达散射截面（RCS）先验做二次筛除。</div>
+            </div>
+            <div class="vc-gain"><strong>预期收益：</strong>多普勒相位补偿将独立 H0/H1 两帧复数偏转信噪比增益全程稳定在 +2.74~+2.90 dB（包络域稳定在 +1.98~+2.29 dB），并明确界定何时用一阶平流压低尖峰虚警、何时回退到 5×5 DP-TBD 保住高机动航迹。</div>
+          </div>
+          
+        </div>
+        <div class="lang-en">
+          
+          <div class="vc-card">
+            <div class="vc-title">Action 1: Embed Advection-Residual Gating &amp; Energy Penalty into Multi-Frame Radar Detection Networks</div>
+            <div class="vc-what"><strong>New Output: </strong>Explicit per-cell advection residual $R_{\text{adv}}$, sparse active consistency gate $g \in (0, 1)$, and energy-penalized multi-hypothesis weights $\pi_k = \operatorname{Softmax}(\eta G_k - S_k)$ across slow-time frames.</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>Without It: </strong>Single-frame detection misses intermittent weak targets (YOLOv10-S gets 32.18% Pd on EV-UAV), while unconstrained warping (UFW) or generic temporal attention (TA) suffer high false alarms in clutter (Table 3: UFW Fa = 3.07 x 10^-4, IoU = 63.70%).</div>
+              <div class="vc-good"><strong>Downstream Use: </strong>On pulse-compressed envelope maps or Doppler-compensated slow-time RD/range-azimuth sequences, predict local inter-frame displacement, gate memory fusion by $g$, and subtract candidate energy $S_k$ to block adjacent bright sea spikes from hijacking tracks.</div>
+            </div>
+            <div class="vc-gain"><strong>Expected Gain: </strong>At matched 2.9M parameters (Table 3), adding advection gating over velocity-supervised warping (LOP to PACT) lifts EV-UAV IoU from 70.36% to 75.90%, Pd from 87.87% to 91.84%, and cuts Fa from 1.35 to 0.76 x 10^-4; in observation-driven simulation at 0% drop, PACT beats 5x5 DP-TBD by +8.86 pp (93.43% vs 84.57%), and in the spike-adjacent Eq. 10 explorer at 2.5x ratio cuts spike candidate weight from 17.5% to 7.1%.</div>
+          </div>
+          
+          <div class="vc-card">
+            <div class="vc-title">Action 2: Build Dense Sparse-Point Supervision Offline via Kalman-RTS Extension + Prediction Intersection</div>
+            <div class="vc-what"><strong>New Output: </strong>An offline training-only supervision pipeline $\tilde{M}^{\text{ref}} = \tilde{M}^{\text{ori}} \cup (\tilde{M}^{\text{traj}} \cap \tilde{M}^{\text{pred}})$ turning discrete frame boxes into dense point-level foreground labels.</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>Without It: </strong>Manual point-level labeling of field radar scans or asynchronous events is prohibitive; training only on discrete boxes ($\tilde{M}^{\text{ori}}$) under-supervises gaps, while accepting all interpolated boxes ($\tilde{M}^{\text{ori}} \cup \tilde{M}^{\text{traj}}$) injects noisy background and pushes ESOD Fa from 1.53 to 3.91 x 10^-2.</div>
+              <div class="vc-good"><strong>Downstream Use: </strong>Run Kalman filtering plus RTS smoothing over sparse ground-truth boxes to propose continuous trajectory masks, intersect them with preliminary detector predictions to reject unsupported drift boxes, and retrain with zero inference overhead.</div>
+            </div>
+            <div class="vc-gain"><strong>Expected Gain: </strong>Paper Tables 7 and 9 confirm ESOD IoU improves from 85.43% to 88.52% and Pd from 90.57% to 94.83% while pulling Fa back down from 3.91 to 1.84 x 10^-2; counterfactual training shows selected regions outperform unselected ones by +4.13 pp IoU.</div>
+          </div>
+          
+          <div class="vc-card">
+            <div class="vc-title">Action 3: Enforce Three Radar Guardrails (Doppler Phase Compensation, Maneuver Fallback, Drifting-Clutter Filtering)</div>
+            <div class="vc-what"><strong>New Output: </strong>Clear operational boundaries preventing performance collapse when porting event-vision advection priors to coherent RF radar.</div>
+            <div class="vc-compare">
+              <div class="vc-bad"><strong>Without It: </strong>Uncompensated complex I/Q advection loses nearly all 2-frame gain near 180 deg phase shift (gated complex falls to +0.18 dB, 2.56 dB behind compensated complex; direct averaging drops to -56.78 dB); 15–90 deg sudden turns drop causal first-order PACT to 84.38%–87.50% (trailing DP-TBD by ~8–13 pp); coherently drifting rain or sea-swell clutter inflates realized Fa ~15x above nominal (16.79 x 10^-3).</div>
+              <div class="vc-good"><strong>Downstream Use: </strong>Operate in the envelope domain or multiply by Doppler phase compensation $e^{-j\Delta\hat{\phi}}$ before complex transport; pair with multi-model motion or a 5x5 DP-TBD branch for high-G maneuvers; gate drifting clutter using Doppler velocity bands or RCS priors.</div>
+            </div>
+            <div class="vc-gain"><strong>Expected Gain: </strong>Doppler phase compensation keeps independent H0/H1 2-frame coherent deflection SNR gain flat at +2.74 to +2.90 dB across all shifts (envelope advection: +1.98 to +2.29 dB), while defining exactly when directional advection beats 5x5 DP-TBD and when to fall back.</div>
+          </div>
+          
+        </div>
+        
+
+        <div class="mermaid-box">
+          <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 6px;"><span class="lang-en">Architecture Diagram</span><span class="lang-zh">方法架构流图</span></div>
+          <pre class="mermaid lang-zh">flowchart LR
+  A["稀疏时空输入 X (事件体素 / 雷达慢时间图)"] --> B["T-FE 多尺度空洞稀疏编码 (D=1,2,3,4)"]
+  B --> C["ATC 局部速度预测 Δp = V_max tanh(MLP)"]
+  C --> D["离格高斯核平流传输 F_adv = T_v(F)"]
+  D --> E["平流残差 R_adv 与一致性门控 g (速度惩罚 α)"]
+  E --> F["A-FR 多假设微扰传输 (K=5, δ=0.6)"]
+  F --> G["能量惩罚加权聚合 Softmax(η G_k - S_k)"]
+  G --> H["跳连融合重建连续轨迹掩膜与目标检出"]</pre>
+          <pre class="mermaid lang-en">flowchart LR
+  A["Sparse Spatiotemporal Input X (Events / Radar Slow-Time)"] --> B["T-FE Multi-Scale Dilated Sparse Encoder (D=1,2,3,4)"]
+  B --> C["ATC Local Velocity Prediction dp = V_max tanh(MLP)"]
+  C --> D["Off-Grid Gaussian Advection F_adv = T_v(F)"]
+  D --> E["Advection Residual R_adv & Gate g (Penalty alpha)"]
+  E --> F["A-FR Perturbed Hypotheses (K=5, delta=0.6)"]
+  F --> G["Energy-Penalized Fusion Softmax(eta G_k - S_k)"]
+  G --> H["Skip-Fused Continuous Trajectory Reconstruction"]</pre>
+        </div>
+
+        
+        <div class="callout callout-warm lang-zh">
+          <h3 style="margin-top: 0; font-size: 16px;">对照小算例：一维 5 单元回波上的「真目标 vs 孤立亮尖峰」平流门控与能量惩罚手算</h3>
+          <p><strong>算例设定：</strong>设一维 5 格空间在相邻两帧的去底噪激活特征为：$F_{t-1} = [0.1, 2.0, 0.1, 0.1, 0.1]$（弱目标位于格 1，幅值 $2.0$），$F_t = [0.1, 0.1, 2.0, 0.1, 4.0]$（弱目标以速度 $v = +1$ 移至格 2，幅值 $2.0$；同时格 4 突发一颗随机亮杂波尖峰，幅值 $4.0$）。采用论文超参数 $\alpha = 0.25$、$\eta = 0.75$、$\varepsilon = 10^{-6}$，逐项对比「无门控静态叠加」与「PACT 平流门控 + 能量惩罚」。</p>
+          <div class="step-list">
+            
+            <div class="step-card">
+              <span class="step-badge">步骤 1</span>
+              <div style="flex: 1;">第 1 步（老方法：静态两帧直接相加，无运动补偿）：$S_{\text{stat}} = F_{t-1} + F_t = [0.2, 2.1, 2.1, 0.2, 4.1]$。真目标因移动被分散到格 1 和格 2（峰值仅 $2.1$），反被格 4 的单帧随机亮尖峰（$4.1$）高出近一倍压制，门限无论怎么卡都先报杂波虚警。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">步骤 2</span>
+              <div style="flex: 1;">第 2 步（PACT 平流传输到格 2 的真目标，估计速度 $v = +1$）：按 Eq. (3) 回溯采样 $F_{\text{adv}}[2] = F_{t-1}[2 - 1] = 2.0$。由 Eq. (4) 得平流残差 $R_{\text{adv}}[2] = |2.0 - 2.0| = 0$，代入 Eq. (6) 算得一致性门控 $g[2] = e^{-0 / (2.0 + 10^{-6})} \times \frac{1}{1 + 0.25 \times 1} = 1.0 \times 0.80 = 0.80$。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">步骤 3</span>
+              <div style="flex: 1;">第 3 步（PACT 检验格 4 的孤立亮尖峰，同样按 $v = +1$ 回溯）：$F_{\text{adv}}[4] = F_{t-1}[4 - 1] = 0.1$。平流残差 $R_{\text{adv}}[4] = |0.1 - 4.0| = 3.9$，归一化残差为 $3.9 / 4.0 = 0.975$，代入 Eq. (6) 得门控 $g[4] = e^{-0.975} \times 0.80 \approx 0.377 \times 0.80 = 0.302$，较真目标（$0.80$）大幅衰减。</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">步骤 4</span>
+              <div style="flex: 1;">第 4 步（多假设能量惩罚 Eq. 10 防止亮尖峰劫持）：设解码阶段两个候选速度分别对准真目标（$G_1 = 0.80$，能量 $S_1 = 0.40$）与邻近亮尖峰（假设偶然相近得 $G_2 = 0.78$，但亮尖峰能量 $S_2 = 2.00$）。若去掉 $-S_k$，两路 logit 分别为 $0.75\times 0.80 = 0.600$ 与 $0.75\times 0.78 = 0.585$，亮尖峰拿走 $\pi_2 = 49.6\%$ 的近半权重；加上 $-S_k$ 后 logit 变为 $0.200$ 与 $-1.415$，亮尖峰权重骤降至 $\pi_2 = \frac{e^{-1.415}}{e^{0.200}+e^{-1.415}} \approx 16.6\%$，真目标稳占 $83.4\%$。</div>
+            </div>
+            
+          </div>
+          <p style="margin-bottom: 0;"><strong>算例结论：</strong>静态叠加会让亮尖峰凭单帧高幅值反超移动弱目标，而平流残差门控把真目标与孤立尖峰的信任度拉开至 0.80 对 0.30，再借 $-S_k$ 把高亮异常候选的竞争权重从 49.6% 压低至 16.6%。</p>
+        </div>
+        
+        <div class="callout callout-warm lang-en">
+          <h3 style="margin-top: 0; font-size: 16px;">Worked Toy Example: 5-Cell 1D Echo — True Moving Target vs. Isolated Bright Spike</h3>
+          <p><strong>Setup: </strong>Consider two consecutive background-subtracted 1D activation frames: $F_{t-1} = [0.1, 2.0, 0.1, 0.1, 0.1]$ (weak target of amplitude $2.0$ at cell 1) and $F_t = [0.1, 0.1, 2.0, 0.1, 4.0]$ (target moves at $v=+1$ to cell 2, while an isolated clutter spike of amplitude $4.0$ flashes at cell 4). Using paper defaults $\alpha=0.25, \eta=0.75, \varepsilon=10^{-6}$, compare static stacking against PACT advection gating and energy penalty.</p>
+          <div class="step-list">
+            
+            <div class="step-card">
+              <span class="step-badge">Step 1</span>
+              <div style="flex: 1;">Step 1 (Baseline static two-frame stacking without motion compensation): $S_{\text{stat}} = F_{t-1} + F_t = [0.2, 2.1, 2.1, 0.2, 4.1]$. Moving target energy splits across cells 1 and 2 (peak $2.1$), getting overpowered nearly 2x by the isolated spike at cell 4 ($4.1$).</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 2</span>
+              <div style="flex: 1;">Step 2 (PACT advection on true target at cell 2 with $v=+1$): Eq. (3) samples $F_{\text{adv}}[2] = F_{t-1}[2-1] = 2.0$. Residual $R_{\text{adv}}[2] = |2.0 - 2.0| = 0$, giving Eq. (6) gate $g[2] = e^0 \times \frac{1}{1+0.25\times 1} = 0.80$.</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 3</span>
+              <div style="flex: 1;">Step 3 (PACT advection on isolated spike at cell 4 with $v=+1$): $F_{\text{adv}}[4] = F_{t-1}[3] = 0.1$. Residual $R_{\text{adv}}[4] = |0.1 - 4.0| = 3.9$ (normalized $0.975$), dropping Eq. (6) gate to $g[4] = e^{-0.975} \times 0.80 \approx 0.302$, sharply below the target&#39;s $0.80$.</div>
+            </div>
+            
+            <div class="step-card">
+              <span class="step-badge">Step 4</span>
+              <div style="flex: 1;">Step 4 (Multi-hypothesis energy penalty Eq. 10 blocking spike hijack): Suppose candidate 1 aligns with the true target ($G_1=0.80, S_1=0.40$) and candidate 2 points to a bright spike ($G_2=0.78, S_2=2.00$). Without $-S_k$, logits are $0.600$ vs $0.585$ so the spike grabs $\pi_2 = 49.6\%$ weight; with $-S_k$, logits become $0.200$ vs $-1.415$, cutting spike weight to $\pi_2 \approx 16.6\%$ while the true target retains $83.4\%$.</div>
+            </div>
+            
+          </div>
+          <p style="margin-bottom: 0;"><strong>Takeaway: </strong>Static stacking lets a single bright clutter flash beat a moving weak target, whereas advection gating separates target vs. spike trust (0.80 vs. 0.30) and -S_k slashes bright-spike candidate weight from 49.6% down to 16.6%.</p>
+        </div>
+        
+
+        <h3 style="font-size: 16px; margin: 20px 0 8px;"><span class="lang-en">Core Formulas &amp; Symbols</span><span class="lang-zh">核心公式与符号说明</span></h3>
+        <div class="lang-zh">
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">一阶平流近似与离散传输算子（论文 Eq. 1 &amp; Eq. 3）</span>
+              <span class="pill">公式 1</span>
+            </div>
+            <div class="formula-lead"><strong>含义概述：</strong>短时间内运动目标的特征值随轨迹近似守恒，只要沿着局部速度往回倒推一步，就能在上一时刻找到与当前相吻合的特征。</div>
+            <div class="formula-math">$$ \begin{aligned} \frac{\partial u(\mathbf{x}, t)}{\partial t} + \mathbf{v}(\mathbf{x}, t) \cdot \nabla u(\mathbf{x}, t) &\approx 0, \\ T_{\mathbf{v}}(u)(\mathbf{x}, t) &= u(\mathbf{x} - \tau \mathbf{v},\; t - \tau) \end{aligned} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$u(\mathbf{x}, t)$</span></td><td>定义在时空域上的 $C$ 通道稀疏特征场</td></tr>
+                
+                <tr><td><span class="sym-chip">$\mathbf{v}(\mathbf{x}, t)$</span></td><td>局部二维速度场，描述目标特征在短时间步长 $\tau$ 内的位移方向与速率</td></tr>
+                
+                <tr><td><span class="sym-chip">$T_{\mathbf{v}}(u)$</span></td><td>一阶离散平流传输算子，实际实现中通过 $(x, y)$ 网格上的归一化高斯核离格采样求值</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">轨迹一致性门控与保守特征融合（论文 Eq. 6 &amp; Eq. 7）</span>
+              <span class="pill">公式 2</span>
+            </div>
+            <div class="formula-lead"><strong>含义概述：</strong>把平流预测误差转成指数衰减的信任权重，并给过大位移打折扣，再按加权平均保守融合传输特征与原始观测。</div>
+            <div class="formula-math">$$ \begin{aligned} g &= \exp\!\left( -\frac{\|F_{\text{adv}} - F\|_1}{\|F\|_1 + \varepsilon} \right) \odot \frac{1}{1 + \alpha(|v_x| + |v_y|)}, \\ T_{\text{adv}} &= g \cdot F_{\text{adv}} + (1 - g) \cdot F \end{aligned} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$F,\; F_{\text{adv}}$</span></td><td>当前位置观测特征与经平流传输对齐后的预测特征</td></tr>
+                
+                <tr><td><span class="sym-chip">$g$</span></td><td>轨迹一致性门控权重（介于 0 到 1 之间），残差越小、速度越合理则越接近 1</td></tr>
+                
+                <tr><td><span class="sym-chip">$\alpha,\; \varepsilon$</span></td><td>大位移惩罚系数（默认 $\alpha = 0.25$）与防除零平滑常数（$\varepsilon = 10^{-6}$）</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">含幅值能量惩罚的多假设聚合（论文 Eq. 8 &amp; Eq. 10）</span>
+              <span class="pill">公式 3</span>
+            </div>
+            <div class="formula-lead"><strong>含义概述：</strong>在估计速度附近多试几个微调方向并择优加权汇总，同时扣除特征能量项以防亮尖峰靠高幅值篡夺轨迹权重。</div>
+            <div class="formula-math">$$ \begin{aligned} \mathbf{v}_i^k &= \mathbf{v}_i + \boldsymbol{\delta}_k,\quad k = 1,\dots,K, \\ \pi_k &= \operatorname{Softmax}(\eta G_k - S_k), \quad \bar{A} = \sum_{k=1}^{K} \pi_k A_k \end{aligned} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\boldsymbol{\delta}_k$</span></td><td>围绕估计速度 $\mathbf{v}_i$ 构造的 $K=5$ 组固定小幅扰动（幅值 $0.6$），用以容忍稀疏区速度估计误差</td></tr>
+                
+                <tr><td><span class="sym-chip">$G_k,\; \eta$</span></td><td>第 $k$ 路传输候选 $A_k$ 的平流一致性置信度与缩放系数（默认 $\eta = 0.75$）</td></tr>
+                
+                <tr><td><span class="sym-chip">$S_k$</span></td><td>第 $k$ 路候选特征 $A_k$ 的通道平均幅值能量惩罚项，防止异常高亮杂波点劫持轨迹连接</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">离线运动连续监督构建（论文 Eq. 25）</span>
+              <span class="pill">公式 4</span>
+            </div>
+            <div class="formula-lead"><strong>含义概述：</strong>保留原始离散标注框的同时，只吸收那些既落在平滑物理轨迹上、又被初步检测器观测支持的帧间事件作为最终训练监督。</div>
+            <div class="formula-math">$$ \tilde{M}_k^{\text{ref}} = \tilde{M}_k^{\text{ori}} \cup \left( \tilde{M}_k^{\text{traj}} \cap \tilde{M}_k^{\text{pred}} \right) $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">符号</th><th>物理含义与维度</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\tilde{M}_k^{\text{ori}}$</span></td><td>由原始离散帧同步目标框直接映射得到的初始事件前景掩膜</td></tr>
+                
+                <tr><td><span class="sym-chip">$\tilde{M}_k^{\text{traj}}$</span></td><td>对相邻标注框执行卡尔曼滤波加 RTS 平滑延拓出的连续轨迹候选掩膜</td></tr>
+                
+                <tr><td><span class="sym-chip">$\tilde{M}_k^{\text{pred}}$</span></td><td>由初始 PACT 模型二值化预测得到的观测响应支撑掩膜，与轨迹候选取交集过滤漂移假标签</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+        </div>
+        <div class="lang-en">
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">First-Order Advection PDE &amp; Discrete Transport Operator (Paper Eq. 1 &amp; 3)</span>
+              <span class="pill">Eq. 1</span>
+            </div>
+            <div class="formula-lead"><strong>Meaning: </strong>Assumes a moving target&#39;s feature descriptor stays nearly constant along its short-term trajectory, aligning past features by warping backward along the local velocity.</div>
+            <div class="formula-math">$$ \begin{aligned} \frac{\partial u(\mathbf{x}, t)}{\partial t} + \mathbf{v}(\mathbf{x}, t) \cdot \nabla u(\mathbf{x}, t) &\approx 0, \\ T_{\mathbf{v}}(u)(\mathbf{x}, t) &= u(\mathbf{x} - \tau \mathbf{v},\; t - \tau) \end{aligned} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">Symbol</th><th>Physical Meaning &amp; Shape</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$u(\mathbf{x}, t)$</span></td><td>C-channel sparse spatiotemporal feature field</td></tr>
+                
+                <tr><td><span class="sym-chip">$\mathbf{v}(\mathbf{x}, t)$</span></td><td>Local 2D velocity field governing short-interval feature displacement over step $\tau$</td></tr>
+                
+                <tr><td><span class="sym-chip">$T_{\mathbf{v}}(u)$</span></td><td>Discrete first-order transport operator evaluated via normalized Gaussian-kernel off-grid sampling</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">Trajectory-Consistency Gate &amp; Conservative Fusion (Paper Eq. 6 &amp; 7)</span>
+              <span class="pill">Eq. 2</span>
+            </div>
+            <div class="formula-lead"><strong>Meaning: </strong>Turns transport error into an exponentially decaying trust score discounted for large displacements, conservatively blending transported and current features.</div>
+            <div class="formula-math">$$ \begin{aligned} g &= \exp\!\left( -\frac{\|F_{\text{adv}} - F\|_1}{\|F\|_1 + \varepsilon} \right) \odot \frac{1}{1 + \alpha(|v_x| + |v_y|)}, \\ T_{\text{adv}} &= g \cdot F_{\text{adv}} + (1 - g) \cdot F \end{aligned} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">Symbol</th><th>Physical Meaning &amp; Shape</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$F,\; F_{\text{adv}}$</span></td><td>Observed feature and transported prediction at the current active voxel</td></tr>
+                
+                <tr><td><span class="sym-chip">$g$</span></td><td>Trajectory-consistency gate in (0, 1) favoring small transport residuals and moderate velocities</td></tr>
+                
+                <tr><td><span class="sym-chip">$\alpha,\; \varepsilon$</span></td><td>Velocity magnitude penalty ($\alpha = 0.25$) and numerical stability term ($\varepsilon = 10^{-6}$)</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">Energy-Penalized Multi-Hypothesis Aggregation (Paper Eq. 8 &amp; 10)</span>
+              <span class="pill">Eq. 3</span>
+            </div>
+            <div class="formula-lead"><strong>Meaning: </strong>Combines K=5 perturbed velocity candidates via consistency-weighted Softmax while penalizing high-energy clutter spikes.</div>
+            <div class="formula-math">$$ \begin{aligned} \mathbf{v}_i^k &= \mathbf{v}_i + \boldsymbol{\delta}_k,\quad k = 1,\dots,K, \\ \pi_k &= \operatorname{Softmax}(\eta G_k - S_k), \quad \bar{A} = \sum_{k=1}^{K} \pi_k A_k \end{aligned} $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">Symbol</th><th>Physical Meaning &amp; Shape</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\boldsymbol{\delta}_k$</span></td><td>K=5 fixed small velocity perturbations (magnitude 0.6) compensating for sparse-region estimation noise</td></tr>
+                
+                <tr><td><span class="sym-chip">$G_k,\; \eta$</span></td><td>Transport-consistency confidence for candidate $A_k$ and scaling factor ($\eta = 0.75$)</td></tr>
+                
+                <tr><td><span class="sym-chip">$S_k$</span></td><td>Channel-averaged activation energy penalty preventing abnormally bright spikes from dominating fusion</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+          <div class="formula-card">
+            <div class="formula-head">
+              <span class="formula-title">Offline Motion-Consistent Supervision Construction (Paper Eq. 25)</span>
+              <span class="pill">Eq. 4</span>
+            </div>
+            <div class="formula-lead"><strong>Meaning: </strong>Keeps original box labels and admits intermediate trajectory events only when jointly supported by kinematic smoothing and observed detector responses.</div>
+            <div class="formula-math">$$ \tilde{M}_k^{\text{ref}} = \tilde{M}_k^{\text{ori}} \cup \left( \tilde{M}_k^{\text{traj}} \cap \tilde{M}_k^{\text{pred}} \right) $$</div>
+            
+            <table class="symbol-table">
+              <thead><tr><th style="width: 24%;">Symbol</th><th>Physical Meaning &amp; Shape</th></tr></thead>
+              <tbody>
+                
+                <tr><td><span class="sym-chip">$\tilde{M}_k^{\text{ori}}$</span></td><td>Initial event-level foreground mask mapped directly from discrete frame-synchronous boxes</td></tr>
+                
+                <tr><td><span class="sym-chip">$\tilde{M}_k^{\text{traj}}$</span></td><td>Candidate mask extended across intermediate timestamps via Kalman filtering and RTS smoothing</td></tr>
+                
+                <tr><td><span class="sym-chip">$\tilde{M}_k^{\text{pred}}$</span></td><td>Preliminary PACT prediction mask intersected with trajectory candidates to filter drifting false labels</td></tr>
+                
+              </tbody>
+            </table>
+            
+          </div>
+          
+        </div>
+
+        <h2 class="layer-title" id="layer4-1">
+          <span class="layer-num">04</span>
+          <span class="lang-en">Technical Limitations &amp; Transfer Assessment</span>
+          <span class="lang-zh">工程局限与迁移评估</span>
+        </h2>
+        
+        
+        <div class="audit-box lang-zh">
+          <div class="audit-head">
+            <span class="audit-badge">工程定性：顶会扩展精读（含机动边界）</span>
+            <span style="font-size: 13px; color: var(--muted); font-weight: 600;">来源与成色：ECCV 2026 Extended Manuscript (17 pages) · Code Released</span>
+          </div>
+          <div><strong>技术局限与仿真假设审计：</strong></div>
+          <ul style="margin: 8px 0 10px; padding-left: 20px;">
+            <li>局限 1（一阶局部常速假设在剧烈机动与多目标速度异质场景退化）：原论文第 5.11 节与第 6 节指出，当同一时间窗内共存多个速度差异悬殊的目标（如 Scene 9）或目标发生明显加速与急转弯时，局部常速近似误差扩大，PACT 相对 EV-SpSegNet 的时间连续性优势收窄；数值仿真亦证实，第 4 帧突发 15° 至 90° 航向转弯时，完全观测驱动的因果一阶平流检出率由 95.00% 跌至 84.38%~87.50%，落于经典 5×5 动态规划检测前跟踪（95.62%~98.12%）之下。</li><li>局限 2（ESOD 帧同步监督下虚警率高于点云基线，且计算时延不满足毫秒级流式要求）：原论文 Table 1 显示，PACT 在 ESOD 上将 IoU 由 84.58% 提至 88.52%、检出率由 89.37% 提至 94.83%，但虚警率 $F_a$ 为 $1.84\times 10^{-2}$，超过 EV-SpSegNet（$0.82\times 10^{-2}$）的两倍；同时其单窗推理耗时为 58 ms（RTX 4060 Ti，处理 4 秒或 8 秒时空窗），高于 EV-SpSegNet 的 36 ms，难以直接满足毫秒级逐帧雷达前端的实时约束。</li><li>局限 3（缺乏复数相位建模与相干漂移杂波鉴别能力）：PACT 针对实值异步事件极性流设计，仅依据运动连续性压制随机闪烁背景；迁移至相干雷达时，恒速漂移的降雨或海浪斑块同样满足一阶平流方程而推高虚警（实测虚警率由 $1.14$ 飙升至 $16.79\times 10^{-3}$），且若在未做多普勒相位补偿的复数同相正交（I/Q）通道直接跨帧平流融合，帧间相移逼近 180° 时积累增益几乎归零（门控复数版由 +2.92 dB 跌至 +0.18 dB，直接复数平均跌至 -56.78 dB）。</li><li>局限 4（高度依赖多尺度运动编码前置与标注约束伪速度监督）：原论文 Table 2 表明，若缺乏 T-FE 运动编码前置支撑而单独启用 ATC 平流模块，EV-UAV 的 IoU 会跌至 55.11%，虚警率由 $0.76\times 10^{-4}$ 恶化至 $4.76\times 10^{-4}$；此外，训练期依赖同实例近邻匹配构造伪速度标签 $\mathcal{L}_{\text{vel}}$，弱标注外场数据的迁移成本仍需评估。</li>
+          </ul>
+          <div class="audit-sub"><strong>仿真假设说明：</strong>本期数值仿真在 28×28×8 合成二维包络网格与重尾脉冲杂波（每帧 3 个随机尖峰）上，对完全观测驱动、H0 与 H1 严格同构的因果单通一阶平流原型与经典 5×5 DP-TBD、静态多帧积累、单帧 2D OS-CFAR 进行对比（120 条纯杂波序列统一标定 $P_{\text{fa}}=10^{-3}$，并为 $\alpha=0.10/0.25/0.50$ 分别标定门限），未训练原论文的四级稀疏卷积网络与 4 至 8 秒双向长窗。结果显示：SCNR=+9 dB 的 0%~70% 缺失率压测中纯观测因果平流领先经典 DP-TBD（0% 缺失 93.43% 对 84.57%），但在 30% 随机缺失且高信杂噪比（10~14 dB）下无前瞻单通原型弱于无条件 5×5 递推的 DP-TBD（+14 dB 为 70.57% 对 93.71%）；全图稀疏随机尖峰下含与不含 $-S_k$ 差异极小（+14 dB 为 70.57% 对 70.86%），其抑制作用主要体现在目标紧邻强尖峰的局部邻域。在真实强非均匀海杂波、多目标交叉与复数多普勒耦合工况下，一阶平流收益可能进一步收窄。</div>
+          <div class="audit-sub"><strong>可借鉴设计与规避事项：</strong>建议优先借鉴其平流残差归一化门控、含幅值能量惩罚 $-S_k$ 的多假设速度聚合以及离线卡尔曼 RTS 监督补全设计，用于雷达包络图或多普勒相位补偿后的慢时间检测前跟踪网络；不建议在未做多普勒相位补偿的复数 I/Q 通道直接做跨帧平流累加，也不宜在高机动目标或恒速漂移气象与海浪杂波主导的场景中单独依赖一阶常速平流。</div>
+        </div>
+        
+        <div class="audit-box lang-en">
+          <div class="audit-head">
+            <span class="audit-badge">Assessment: Extended Top-Venue Study (Maneuver Limits)</span>
+            <span style="font-size: 13px; color: var(--muted); font-weight: 600;">Origin: ECCV 2026 Extended Manuscript (17 pages) · Code Released</span>
+          </div>
+          <div><strong>Technical Limitations &amp; Simulation Assumptions:</strong></div>
+          <ul style="margin: 8px 0 10px; padding-left: 20px;">
+            <li>Limitation 1 (First-order constant-velocity assumption degrades under sharp maneuvers and heterogeneous multi-target speeds): Sections 5.11 and 6 report that when co-occurring targets exhibit large speed disparities within the same window (e.g., Scene 9) or when acceleration and nonlinear turns dominate, local velocity estimation becomes less reliable and PACT&#39;s temporal continuity margin over EV-SpSegNet shrinks; in the observation-driven simulation, sudden 15-90 deg heading turns at frame 4 lower causal PACT Pd from 95.00% to 84.38%-87.50%, trailing classical 5x5 DP-TBD (95.62%-98.12%).</li><li>Limitation 2 (Higher ESOD false-alarm rate and slower per-window runtime than the strongest point baseline): In Table 1 on ESOD under frame-synchronous box supervision, PACT raises IoU from 84.58% to 88.52% and Pd from 89.37% to 94.83%, yet its false-alarm rate $F_a = 1.84 \times 10^{-2}$ is more than double EV-SpSegNet&#39;s $0.82 \times 10^{-2}$. Per-window inference takes 58 ms on an RTX 4060 Ti over 4 s or 8 s clips (versus 36 ms for EV-SpSegNet), exceeding millisecond-level streaming radar budgets.</li><li>Limitation 3 (No complex-phase modeling or rejection of coherently drifting clutter): Designed for real-valued asynchronous event polarity streams, advection consistency separates targets from incoherent background triggers by motion continuity alone. When transferred to coherent radar, uniformly drifting rain cells or sea-swell patches also obey first-order advection and inflate realized false alarms from $1.14$ to $16.79 \times 10^{-3}$, while uncompensated complex I/Q transport loses nearly all integration gain near 180 deg Doppler shift (gated complex falls from +2.92 dB to +0.18 dB; direct averaging drops to -56.78 dB).</li><li>Limitation 4 (Strong dependence on motion-aware encoding and annotation-constrained velocity supervision): Table 2 shows that applying ATC without T-FE degrades EV-UAV IoU to 55.11% and spikes $F_a$ from $0.76 \times 10^{-4}$ to $4.76 \times 10^{-4}$. Training also relies on same-instance nearest-neighbor pseudo-velocity supervision $\mathcal{L}_{\text{vel}}$, leaving transfer costs under noisy or sparse field-radar labels to be validated.</li>
+          </ul>
+          <div class="audit-sub"><strong>Simulation Assumptions: </strong>The numerical simulation runs on a 28x28x8 synthetic 2D envelope grid with 3 impulsive spikes per frame, comparing a purely observation-driven, H0/H1-symmetric causal first-order advection prototype against classical 5x5 DP-TBD, static stacking, and single-frame 2D OS-CFAR (calibrated to Pfa=1e-3 on 120 clutter-only sequences, with separate thresholds for alpha=0.10, 0.25, and 0.50), without training PACT&#39;s 4-stage sparse CNN or bidirectional 4-8 s windows. At SCNR=+9 dB across 0%-70% dropout, observation-driven causal PACT leads DP-TBD (93.43% vs 84.57% at 0% drop), whereas under 30% random dropout at high SCNR (+10-14 dB) causal single-pass PACT trails unconditional 5x5 DP-TBD (70.57% vs 93.71% at +14 dB). Under sparse random spikes across the full grid, enabling versus omitting -S_k performs nearly identically (70.57% vs 70.86% at +14 dB), with its suppression benefit concentrating in spike-adjacent neighborhoods. Gains may narrow further under heterogeneous real sea clutter, crossing maneuvering targets, and Doppler-coupled I/Q returns.</div>
+          <div class="audit-sub"><strong>Transferable Design &amp; Pitfalls: </strong>Prioritize adopting the normalized advection-residual gate, energy-penalized multi-hypothesis aggregation ($-S_k$), and offline Kalman-RTS supervision construction for envelope-domain or Doppler-compensated slow-time radar TBD pipelines. Avoid direct uncompensated complex I/Q advection, and do not rely solely on first-order constant-velocity transport under sharp maneuvers or coherently drifting weather and sea clutter.</div>
+        </div>
+        
+        
+
+        
+        <div class="callout callout-green lang-zh">
+          <h3 style="margin-top: 0; font-size: 16px;">工程迁移与最小验证方案</h3>
+          <p><strong>适用场景：</strong>PACT 所解决的「强杂波背景下弱小目标空间稀疏、时间断续、依赖跨帧运动连续性恢复轨迹」与雷达低信杂比弱小目标的多帧检测前跟踪（TBD）及慢时间积累高度同构。其平流残差门控 $g$、幅值能量惩罚 $-S_k$ 和离线卡尔曼 RTS 监督构建均为可直接迁移至雷达包络图或距离-多普勒（RD）检测网络的通用模块，同时其一阶常速假设的失效剖析也直接对应雷达高机动目标跟踪难点。</p>
+          <p style="margin-bottom: 4px;"><strong>模块迁移思路：</strong></p>
+          <ul style="margin-top: 4px;">
+            <li>思路 1（可微神经检测前跟踪层）：在多帧雷达慢时间距离-方位或 RD 包络张量上嵌入 PACT 的离格高斯核平流传输与 $K=5$ 能量惩罚聚合模块，先利用雷达自身测得的多普勒径向速度为局部速度场提供物理初值，再用平流残差门控过滤海面瞬态尖峰并串联断续弱目标。</li><li>思路 2（半监督外场弱目标标注扩展）：外场雷达实测数据往往仅在低频光学/AIS/ADS-B 同步帧给出目标框或航迹点，可直接移植第 4 节的「卡尔曼 RTS 反向平滑 + 初始检测器交集筛选」离线管线，为中间未标定的高重频雷达扫描帧生成高质量点级训练标签。</li>
+          </ul>
+          <p><strong>对比基线与常见陷阱：</strong>将 PACT 算子迁移到雷达检测系统时须规避四个工程陷阱：第一，相干雷达复数 I/Q 回波存在帧间多普勒相移，未做相位补偿直接做复数平流会在 180° 反相处几乎丧失全部多帧积累增益（门控复数版跌至 +0.18 dB、较补偿版 +2.74 dB 净损 2.56 dB，直接复数平均跌至 -56.78 dB），须在包络域执行或先乘多普勒相位补偿因子；第二，一阶常速近似在突发急转弯（15°~90°）下检出率自然落后于经典 5×5 DP-TBD（84.38%~87.50% 对 95.62%~98.12%），机动场景须改为二阶加速/交互多模型或保留宽转移支路；第三，恒速漂移的降雨或海浪斑块同样满足一阶平流方程，会把实测虚警推升至标定值的约 15 倍（16.79×10^-3），须联合多普勒速度门或杂波图过滤；第四，无未来帧前瞻的严格因果流式部署在 30%~70% 高缺失率且高信杂噪比下弱于无条件 5×5 递推与离线 4~8 秒双向长窗，低时延板卡须权衡缓冲窗口长度与检测延迟。</p>
+          <p style="margin-bottom: 0;"><strong>最小验证实验：</strong>在公开海杂波或合成慢时间 2D 距离-多普勒（RD）弱目标序列（30% 随机回波起伏 + 重尾 K 分布海尖峰）上，用 1 小时对比三种方案在 $P_{\text{fa}}=10^{-3}$ 下的检出率与最大断帧长度：(1) 经典 5×5 DP-TBD；(2) 包络域 PACT 平流门控（分别用纯观测速度估计与多普勒速度先验初始化）；(3) 去掉 $-S_k$ 的邻近尖峰消融版。随后注入 45°~90° 航向转弯与匀速漂移海浪团块，实测两种边界下的性能交叉点。</p>
+        </div>
+        
+        <div class="callout callout-green lang-en">
+          <h3 style="margin-top: 0; font-size: 16px;">Engineering Transfer &amp; Minimal Verification</h3>
+          <p><strong>Applicable Scenarios: </strong>PACT directly addresses weak, sparse, intermittent small targets embedded in heavy background activity by enforcing continuous motion transport—closely mirroring multi-frame radar Track-Before-Detect (TBD) and slow-time integration. Its residual gate g, energy penalty -S_k, and offline Kalman-RTS supervision map straight onto radar detection pipelines, while its first-order breakdown aligns with high-maneuver radar tracking limits.</p>
+          <p style="margin-bottom: 4px;"><strong>Transfer Ideas:</strong></p>
+          <ul style="margin-top: 4px;">
+            <li>Idea 1 (Differentiable neural TBD layer): insert PACT&#39;s off-grid Gaussian transport and K=5 energy-penalized fusion onto slow-time radar envelope or Doppler-compensated RD sequences, initializing the local velocity field from measured radar radial Doppler while filtering sea spikes via R_adv.</li><li>Idea 2 (Semi-supervised field-radar point labeling): when field radar datasets carry low-rate optical/AIS/ADS-B box labels, reuse Section 4&#39;s offline Kalman-RTS + preliminary prediction intersection pipeline to generate dense per-scan supervision with zero inference cost.</li>
+          </ul>
+          <p><strong>Baselines &amp; Pitfalls: </strong>Four pitfalls when adapting PACT to radar: (1) uncompensated complex I/Q transport loses nearly all 2-frame gain near 180 deg Doppler shift (gated complex drops to +0.18 dB, 2.56 dB behind compensated complex at +2.74 dB, while direct averaging hits -56.78 dB)—operate in envelope domain or apply phase compensation first; (2) sudden 15–90 deg maneuvers drop observation-driven causal PACT to 84.38%–87.50% (trailing classical 5x5 DP-TBD at 95.62%–98.12%), requiring multi-model motion or wide-transition fallback; (3) coherently drifting rain or sea-swell clutter obeys advection too, inflating realized Fa ~15x (16.79 x 10^-3) unless filtered by Doppler/RCS priors; (4) strictly causal online deployment under 30%–70% dropout at high SCNR trails unconditional 5x5 DP-TBD and offline 4–8 s bidirectional windows.</p>
+          <p style="margin-bottom: 0;"><strong>Minimal Verification Experiment: </strong>On synthetic or measured slow-time 2D RD weak-target sequences (30% echo scintillation + heavy-tailed K-distributed sea spikes), benchmark three detectors at Pfa=1e-3 over 1 hour: (1) classical 5x5 DP-TBD, (2) envelope-domain PACT gating (unsupervised vs Doppler-initialized velocity), and (3) spike-adjacent ablation without -S_k. Then inject 45–90 deg heading turns and coherently drifting clutter patches to map the exact crossover boundaries.</p>
+        </div>
+        
+
+        <h2 class="layer-title" id="layer5-1">
+          <span class="layer-num">05</span>
+          <span class="lang-en">Original Abstract &amp; Excerpts</span>
+          <span class="lang-zh">原文对照与折叠附录</span>
+        </h2>
+        <details class="fold-panel">
+          <summary><span class="lang-en">Expand: English Abstract &amp; Key Excerpts</span><span class="lang-zh">展开查看：英文摘要与关键段落中英对照</span></summary>
+          <div class="bilingual-grid lang-zh">
+            <div class="lang-pane">
+              <h4>English Abstract</h4>
+              <p style="margin: 0;">Event cameras enable high-frequency visual perception with microsecond-level temporal resolution, offering advantages for dynamic scenes. For small objects, however, limited spatial support produces sparse and weak event responses that are easily corrupted by noise and background activity. The resulting target evidence is often fragmented in space and intermittent in time, although the underlying target motion remains continuous. To address this problem, we propose a Physics-inspired Advection-Consistent Transport framework, termed PACT, which formulates event evolution as motion-driven feature transport under a local velocity field. Rather than relying solely on local spatiotemporal aggregation, PACT propagates features along estimated motion trajectories and enforces advection consistency across time. This design preserves weak yet motion-consistent target evidence while progressively suppressing background responses that lack persistent transport support. Technically, PACT integrates motion-aware feature encoding, advection-based trajectory consistency modeling, and feature reconstruction to recover temporally continuous target structures from sparse event measurements. Fine-grained event-level annotations directly support such continuous event modeling, whereas frame-synchronous bounding-box annotations provide target locations only at discrete timestamps. To extend PACT to this annotation setting, we further introduce Motion-Consistent Supervision Construction. It regards neighboring boxes as discrete observations of continuous target trajectories, extends their temporal support along the estimated trajectories, and uses preliminary PACT predictions to select trajectory-supported candidates. In this way, motion continuity establishes temporal correspondence between discrete box observations and the asynchronous event stream. Extensive experiments on EV-UAV and ESOD demonstrate that PACT achieves superior detection performance and favorable computational efficiency under both direct event-level and frame-synchronous bounding-box annotations. Further analyses verify its temporal continuity and robustness to observation noise, severe event sparsity, and controlled label corruption.</p>
+            </div>
+            <div class="lang-pane">
+              <h4>中文参考译文</h4>
+              <p style="margin: 0;">事件相机具备微秒级时间分辨率，在动态场景高频视觉感知中具有优势。但对于微小目标，有限的空间支撑会导致事件响应稀疏微弱，极易被噪声和背景活动淹没，使得目标证据在空间上支离破碎、时间上断续出现，尽管其底层物理运动始终连续。为此，本文提出物理启发平流一致传输框架（PACT），将事件演化表述为局部速度场驱动的特征传输。PACT 沿估计运动轨迹传播特征并在跨时间维施加平流一致性约束，从而保留微弱但运动一致的目标证据，并逐步抑制缺乏持续传输支撑的背景响应。在实现上，PACT 融合运动感知特征编码、基于平流的轨迹一致性建模与特征重建，从稀疏事件测量中恢复时间连续的目标结构。针对常见的离散帧同步边界框标注，本文进一步提出运动一致监督构建方法，将相邻目标框视为连续轨迹的离散观测，沿估计轨迹延拓时间支撑并借助初步 PACT 预测筛选具有轨迹支撑的候选，从而建立离散标注与异步事件流之间的时间对应。在 EV-UAV 与 ESOD 数据集上的大量实验表明，PACT 在直接事件级标注与帧同步框标注下均实现了更高的检测性能与良好的计算效率，进一步分析验证了其时间连续性以及对观测噪声、极端事件稀疏和受控标签污染的稳健性。</p>
+            </div>
+          </div>
+          <div class="lang-en" style="margin-top: 12px;">
+            <div class="lang-pane">
+              <h4>Original English Abstract</h4>
+              <p style="margin: 0;">Event cameras enable high-frequency visual perception with microsecond-level temporal resolution, offering advantages for dynamic scenes. For small objects, however, limited spatial support produces sparse and weak event responses that are easily corrupted by noise and background activity. The resulting target evidence is often fragmented in space and intermittent in time, although the underlying target motion remains continuous. To address this problem, we propose a Physics-inspired Advection-Consistent Transport framework, termed PACT, which formulates event evolution as motion-driven feature transport under a local velocity field. Rather than relying solely on local spatiotemporal aggregation, PACT propagates features along estimated motion trajectories and enforces advection consistency across time. This design preserves weak yet motion-consistent target evidence while progressively suppressing background responses that lack persistent transport support. Technically, PACT integrates motion-aware feature encoding, advection-based trajectory consistency modeling, and feature reconstruction to recover temporally continuous target structures from sparse event measurements. Fine-grained event-level annotations directly support such continuous event modeling, whereas frame-synchronous bounding-box annotations provide target locations only at discrete timestamps. To extend PACT to this annotation setting, we further introduce Motion-Consistent Supervision Construction. It regards neighboring boxes as discrete observations of continuous target trajectories, extends their temporal support along the estimated trajectories, and uses preliminary PACT predictions to select trajectory-supported candidates. In this way, motion continuity establishes temporal correspondence between discrete box observations and the asynchronous event stream. Extensive experiments on EV-UAV and ESOD demonstrate that PACT achieves superior detection performance and favorable computational efficiency under both direct event-level and frame-synchronous bounding-box annotations. Further analyses verify its temporal continuity and robustness to observation noise, severe event sparsity, and controlled label corruption.</p>
+            </div>
+          </div>
+          <div class="lang-zh">
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 1：Section 3.1 / 一阶平流近似与残差定位</div>
+              <div class="bilingual-grid">
+                <div class="lang-pane">We use advection here as a local physics-inspired approximation: over a short interval, if the target motion is locally smooth and the target-associated latent descriptor changes slowly after motion compensation, then the material derivative of u along the trajectory is small. Importantly, R_adv does not assume that the approximation holds everywhere; it measures its local violation.</div>
+                <div class="lang-pane">本文在此将平流作为局部物理启发近似：在短时间间隔内，若目标运动局部平滑且经运动补偿后的目标隐特征变化缓慢，则特征 $u$ 沿轨迹的物质导数较小。更重要的是，平流残差 $R_{\text{adv}}$ 并不假设该近似处处成立，它衡量的正是局部违背程度。</div>
+              </div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>术语说明：</strong>Material derivative（物质导数）：跟随运动质点观察到的物理量总时间变化率 $\partial u/\partial t + \mathbf{v}\cdot\nabla u$ ｜ Advection residual $R_{\text{adv}}$（平流残差）：当前观测特征与沿速度场传输预测特征之间的通道差异度量
+              </div>
+              
+            </div>
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">片段 2：Section 5.11 & 6 / 一阶常速假设的明确失效边界</div>
+              <div class="bilingual-grid">
+                <div class="lang-pane">PACT models short-term feature propagation using a locally constant first-order velocity approximation. When pronounced motion variation occurs within the same window, sparse observations provide less stable support for local velocity estimation. ... Its effectiveness may decrease when multiple targets exhibit substantially different velocities, or when acceleration and nonlinear motion become dominant.</div>
+                <div class="lang-pane">PACT 采用局部常速的一阶速度近似建模短期特征传播。当同一窗口内出现剧烈运动变化时，稀疏观测为局部速度估计提供的支撑稳定性下降。……当多个目标速度差异悬殊，或加速度与非线性运动占主导地位时，该方法的有效性可能降低。</div>
+              </div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>术语说明：</strong>Per-frame Speed Outlier（帧内速度离群度）：同一帧中高速目标相对共存目标典型速度的偏离程度 ｜ First-order velocity approximation（一阶速度近似）：忽略加速度与转向曲率的局部匀速直线传输假设
+              </div>
+              
+            </div>
+            
+          </div>
+          <div class="lang-en">
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Excerpt 1: Section 3.1 / First-Order Advection Approximation & Residual Role</div>
+              <div class="lang-pane">We use advection here as a local physics-inspired approximation: over a short interval, if the target motion is locally smooth and the target-associated latent descriptor changes slowly after motion compensation, then the material derivative of u along the trajectory is small. Importantly, R_adv does not assume that the approximation holds everywhere; it measures its local violation.</div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>Key Terms: </strong>Material derivative: total rate of change following a moving target trajectory, $\partial u/\partial t + \mathbf{v}\cdot\nabla u$. | Advection residual $R_{\text{adv}}$: channel-wise discrepancy between current observation and velocity-transported prediction.
+              </div>
+              
+            </div>
+            
+            <div style="margin-top: 16px;">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Excerpt 2: Section 5.11 & 6 / Explicit Failure Boundary of First-Order Motion</div>
+              <div class="lang-pane">PACT models short-term feature propagation using a locally constant first-order velocity approximation. When pronounced motion variation occurs within the same window, sparse observations provide less stable support for local velocity estimation. ... Its effectiveness may decrease when multiple targets exhibit substantially different velocities, or when acceleration and nonlinear motion become dominant.</div>
+              
+              <div style="font-size: 13px; color: var(--muted); padding: 4px 6px;">
+                <strong>Key Terms: </strong>Per-frame Speed Outlier: deviation of the fastest targets from typical co-occurring motion in the same time window. | First-order velocity approximation: constant-velocity transport neglecting target acceleration and turning curvature.
+              </div>
+              
+            </div>
+            
+          </div>
+        </details>
+      </article>
+      
+
+      <section class="card" id="quick-reads">
+        <h2 style="margin-top: 0; font-size: 19px;">
+          <span class="lang-en">Quick Reads (3)</span>
+          <span class="lang-zh">前沿速览（3 篇）</span>
+        </h2>
+        
+        <div class="quick-grid">
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill"><span class="lang-en">SAR Physics-Prior State-Space Segmentation</span><span class="lang-zh">SAR 物理先验状态空间分割</span></span>
+              <span class="tag">arXiv Preprint (20 pages, cs.CV)</span>
+              <span style="font-size: 12px; color: var(--muted);"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>4/5 · <span class="lang-en">Imp </span><span class="lang-zh">重要 </span>4/5</span>
+            </div>
+            <h3 class="lang-en" style="margin: 4px 0; font-size: 16px;">Mamba-oil: A Compact State-Space Network with Physical Priors for Oil Spill Segmentation in SAR Imagery</h3>
+            <h3 class="lang-zh" style="margin: 4px 0; font-size: 16px;">Mamba-oil：融合局部方差与 Haar 小波物理先验的紧凑 SAR 图像溢油状态空间分割网络</h3>
+            <div class="lang-zh" style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Mamba-oil: A Compact State-Space Network with Physical Priors for Oil Spill Segmentation in SAR Imagery</div>
+            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">Addresses long-tailed classes and severe oil-slick vs. look-alike confusion in SAR imagery by augmenting a compact Visual State-Space (VSS) encoder with three explicit priors: a local-variance input channel, a Haar low-frequency bottleneck branch, and oil-class prototype attention, paired with an asymmetric boundary-aware ConvSSM decoder. On 5-class M4D, Mamba-oil achieves 0.7251 mIoU (+2.26 pp) and 0.6123 look-alike IoU (+13.66 pp) over OSDMamba with 2.5x fewer parameters (43.3M vs 110M), ranking first on Sentinel-1 and third on PALSAR in the SOS benchmark.</p>
+            <p class="lang-zh" style="font-size: 14px; margin: 6px 0;">针对合成孔径雷达（SAR）海面溢油分割中类别长尾分布及溢油与低风速暗斑疑似物极易混淆的问题，作者在紧凑视觉状态空间（VSS）编码器中显式注入三项物理与统计先验：局部方差输入通道、Haar 小波低频瓶颈分支与溢油类原型注意力，并配以边界感知非对称 ConvSSM 解码器。在五分类 M4D 基准上，该模型仅用 43.3M 参数（较 OSDMamba 的 110M 缩减 2.5 倍）即取得 0.7251 mIoU（+2.26 pp）与 0.6123 疑似物 IoU（+13.66 pp）；在二分类 SOS 基准上 Sentinel-1 排名第一、PALSAR 排名第三。</p>
+            <p class="lang-en" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>Engineering Note: </strong>Demonstrates that pairing explicit local-variance statistics and Haar low-frequency priors with compact global state-space modeling separates true SAR anomalies from look-alike sea clutter far more efficiently than parameter scaling alone.</p>
+            <p class="lang-zh" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>SAR 乘性斑点噪声与海面暗斑疑似物的统计特性难以单靠堆大参数学出，本文证实「局部统计方差 + 小波低频先验 + 紧凑状态空间全局建模」能以不足一半参数大幅拉开真目标与疑似杂波区分度，可直接借鉴至海面雷达杂波抑制与弱目标特征前端设计。</p>
+            <a href="https://arxiv.org/abs/2612.41051" target="_blank" rel="noopener" style="font-size: 13px;"><span class="lang-en">Source</span><span class="lang-zh">查看原文</span> (2612.41051)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill"><span class="lang-en">Compute-Matched Cut-Free Small-Object Resampling</span><span class="lang-zh">等算力预算小目标重采样机理</span></span>
+              <span class="tag">arXiv Preprint (22 pages, cs.CV / eess.IV)</span>
+              <span style="font-size: 12px; color: var(--muted);"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>4/5 · <span class="lang-en">Imp </span><span class="lang-zh">重要 </span>4/5</span>
+            </div>
+            <h3 class="lang-en" style="margin: 4px 0; font-size: 16px;">Cut-Free Piecewise Resampling: Object Integrity, Not Magnification, Governs Budgeted Small-Object Detection</h3>
+            <h3 class="lang-zh" style="margin: 4px 0; font-size: 16px;">无割裂分段重采样：等算力预算下决定小目标检测成败的关键是目标完整性</h3>
+            <div class="lang-zh" style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Cut-Free Piecewise Resampling: Object Integrity, Not Magnification, Governs Budgeted Small-Object Detection</div>
+            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">Benchmarks non-uniform resampling strictly against a larger uniform input of equal compute using an unchanged YOLO26n on VisDrone, showing most learned warps fail to beat uniform scaling and tiling gains at most 0.4 AP. Root-cause analysis reveals object integrity governs recall: a small object torn across resampling seams is detected only 9% of the time even at &gt;=2x magnification, versus 56% when intact. The proposed cut-free piecewise resampling avoids cutting hinted objects and packs variable-scale pieces into one pass, gaining +1.95 AP with exact hints (matching 1.3x pixels) and +1.2 to +1.3 AP in a closed loop on still images via the detector&#39;s own previous output, while reporting zero gain on a video set where small objects are a minority.</p>
+            <p class="lang-zh" style="font-size: 14px; margin: 6px 0;">针对高分辨率图像降采样丢失小目标的问题，作者将「等总算力预算下的更大均匀输入」设为严格对比标尺，发现在 VisDrone 上使用固定 YOLO26n 时，多数非均匀扭曲重采样甚至打不过同算力均匀缩放，切片法最多仅涨 0.4 AP。深层归因显示目标完整性主导检出率：被重采样缝隙割裂的小目标即便放大两倍以上检出率也仅 9%，完整小目标则达 56%。作者据此提出无割裂分段重采样，确保切分边界不穿过提示目标并将各块按独立尺度拼入单次推理画布，同算力下用精确提示提升 +1.95 AP（等效 1.3 倍像素），在静态图像上将检测器上一轮自身输出作为免费自反馈提示仍保留 +1.2 至 +1.3 AP；文中同时报告在小目标占少数的视频集上无明显收益。</p>
+            <p class="lang-en" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>Engineering Note: </strong>Large-swath SAR tiling and wideband RD cropping face the exact same seam-tearing drop on weak point targets; both the equal-compute evaluation unit and cut-free self-feedback partitioning transfer directly to tiled radar detectors.</p>
+            <p class="lang-zh" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>大视场高分辨 SAR 切片与宽带距离-多普勒图分块送检同样面临边界割裂弱目标主瓣的问题；本文的严格等算力对照规范与「防切穿目标的自适应分块 + 检测器自反馈迭代」思路可直接用于雷达大场景分块检测管线优化。</p>
+            <a href="https://arxiv.org/abs/2612.45407" target="_blank" rel="noopener" style="font-size: 13px;"><span class="lang-en">Source</span><span class="lang-zh">查看原文</span> (2612.45407)</a>
+          </div>
+          
+          <div class="quick-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="pill"><span class="lang-en">Multi-Beam Shared-Aperture mmWave Radar Lens Antenna</span><span class="lang-zh">毫米波雷达多波束共享孔径天线</span></span>
+              <span class="tag">Reviews of Electromagnetics, Vol. 5, Article 26006 (2026)</span>
+              <span style="font-size: 12px; color: var(--muted);"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>4/5 · <span class="lang-en">Imp </span><span class="lang-zh">重要 </span>3/5</span>
+            </div>
+            <h3 class="lang-en" style="margin: 4px 0; font-size: 16px;">Multi-Beam GRIN Luneburg Lens Antenna for Millimeter-Wave Radar Sensing</h3>
+            <h3 class="lang-zh" style="margin: 4px 0; font-size: 16px;">面向毫米波雷达多扇区同步感知的非径向定制 GRIN 龙伯透镜多波束天线</h3>
+            <div class="lang-zh" style="font-size: 12.5px; color: var(--muted); margin-bottom: 8px;">Multi-Beam GRIN Luneburg Lens Antenna for Millimeter-Wave Radar Sensing</div>
+            <p class="lang-en" style="font-size: 14px; margin: 6px 0;">Designs and fabricates a passive 10-cm-diameter tailored non-radial GRIN Luneburg lens (TLL) for five commercial 58–63 GHz FMCW radar modules sharing one aperture. Using fabrication-aware non-radial volumetric phase control, the TLL avoids the central beam crowding of conventional radial Luneburg lenses and forms five sector beams at -56, -28, 0, +28, and +56 deg (~140 deg coverage) with 20–22 dB peak realized gain and -50 to -70 dB adjacent-channel isolation near 60 GHz; measurements confirm 10–13 dB received-power enhancement and sector-selective threshold detection.</p>
+            <p class="lang-zh" style="font-size: 14px; margin: 6px 0;">针对紧凑型毫米波调频连续波（FMCW）雷达嵌入式天线孔径小、增益低且多通道同步激励时易产生波束挤占与互耦的瓶颈，作者研制了一款直径 10 厘米、工作于 58–63 GHz 的无源共享孔径非径向梯度折射率（GRIN）定制龙伯透镜（TLL）。通过引入兼顾制造工艺的非径向三维相位分布，五部商用雷达模块共用同一透镜即可同步覆盖 -56°、-28°、0°、+28°、+56° 共约 140° 扇区，全波仿真实现 20–22 dB 峰值增益与 60 GHz 附近 -50 至 -70 dB 的邻道隔离极小值；外场实测验证全频段接收功率提升 10–13 dB 并实现了基于门限的扇区选择性目标检测。</p>
+            <p class="lang-en" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>Engineering Note: </strong>Delivers 10–13 dB passive received-power enhancement (translating to equivalent front-end SNR gain in thermal-noise-limited regimes) and -50 to -70 dB inter-channel isolation at the RF aperture, easing mutual-coupling clutter and downstream CFAR margins for compact multi-channel mmWave radars.</p>
+            <p class="lang-zh" style="font-size: 13.5px; color: var(--green); margin: 8px 0 10px;"><strong>工程启发：</strong>相比纯算法后处理，无源共享孔径透镜直接从射频前端换来 10–13 dB 接收功率增强（在热噪受限场景下直接转化为同量级前端信噪比增益）与 -50 至 -70 dB 通道隔离，显著缓解多通道毫米波雷达的互耦杂波与后端 CFAR 门限压力，是软硬协同提升弱目标探测距离的典型物理层范例。</p>
+            <a href="https://arxiv.org/abs/2612.41605" target="_blank" rel="noopener" style="font-size: 13px;"><span class="lang-en">Source</span><span class="lang-zh">查看原文</span> (2612.41605)</a>
+          </div>
+          
+        </div>
+        
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: visibleEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function syncDemoState(theme, lang) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            if (theme) frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+            if (lang) frame.contentWindow.postMessage({ type: 'radarkernel-lang', lang: lang }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        syncDemoState(document.documentElement.getAttribute('data-theme') || 'light', getLang());
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
+      if (btn) {
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间模式') : (isEn ? 'Dark' : '夜间模式');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
+      syncDemoState(theme, getLang());
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
+  </script>
+</body>
+</html>
