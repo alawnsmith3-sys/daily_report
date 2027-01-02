@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cell-Free OFDM-ISAC GLRT &amp; 3D Bistatic Geometry Workbench</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warm: #d97706;
+      --warm-soft: #fffbeb;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --purple: #7c3aed;
+      --grid-line: rgba(100, 116, 139, 0.22);
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #162033;
+      --soft: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #2d3c55;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --warm: #fbbf24;
+      --warm-soft: #3b2806;
+      --green: #4ade80;
+      --green-soft: #0d2b1d;
+      --danger: #f87171;
+      --danger-soft: #3a1219;
+      --purple: #a78bfa;
+      --grid-line: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .toolbar, .metrics, .narration {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .ctrl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ctrl-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .btn {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .slider-wrap { display: flex; align-items: center; gap: 8px; }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; min-width: 115px; }
+    .canvas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .panel-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .panel-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 278px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .kpi { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px; }
+    .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .kpi-val { font-size: 15px; font-weight: 800; color: var(--text); }
+    .kpi-val.good { color: var(--green); }
+    .kpi-val.warn { color: var(--warm); }
+    .kpi-val.bad { color: var(--danger); }
+    .narration { font-size: 13px; color: var(--text); border-left: 4px solid var(--accent); }
+    .hidden { display: none !important; }
+    @media (max-width: 640px) {
+      body { padding: 8px; font-size: 13px; }
+      .canvas-grid { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      canvas { height: 245px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tabs">
+    <button class="btn active" id="tabA" type="button"></button>
+    <button class="btn" id="tabB" type="button"></button>
+  </div>
+
+  <div id="stageA">
+    <div class="toolbar">
+      <div class="ctrl-row" style="margin-bottom:8px;">
+        <div class="ctrl-group">
+          <span class="ctrl-label" id="lblDeploy"></span>
+          <button class="btn active" data-dep="dist" id="btnDist" type="button"></button>
+          <button class="btn" data-dep="hybrid" id="btnHybrid" type="button"></button>
+          <button class="btn" data-dep="conc" id="btnConc" type="button"></button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label" id="lblNs"></span>
+          <button class="btn" data-ns="14" id="btnNs14" type="button">Ns = 14</button>
+          <button class="btn active" data-ns="42" id="btnNs42" type="button">Ns = 42</button>
+        </div>
+        <div class="ctrl-group">
+          <button class="btn" id="btnHoverPreset" type="button"></button>
+          <button class="btn" id="btnValleyPreset" type="button"></button>
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <div class="slider-wrap">
+          <span class="ctrl-label" id="lblSpeed"></span>
+          <input id="slSpeed" type="range" min="0" max="120" step="1" value="50" />
+          <strong id="valSpeed">50 m/s</strong>
+        </div>
+        <div class="slider-wrap">
+          <span class="ctrl-label" id="lblHap"></span>
+          <input id="slHap" type="range" min="5" max="120" step="5" value="10" />
+          <strong id="valHap">10 m</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metrics-grid">
+        <div class="kpi"><div class="kpi-label" id="k1Lbl"></div><div class="kpi-val" id="k1Val">-</div></div>
+        <div class="kpi"><div class="kpi-label" id="k2Lbl"></div><div class="kpi-val" id="k2Val">-</div></div>
+        <div class="kpi"><div class="kpi-label" id="k3Lbl"></div><div class="kpi-val" id="k3Val">-</div></div>
+        <div class="kpi"><div class="kpi-label" id="k4Lbl"></div><div class="kpi-val" id="k4Val">-</div></div>
+      </div>
+    </div>
+
+    <div class="canvas-grid">
+      <div class="panel-box">
+        <div class="panel-title"><span id="pALeftTitle"></span><span style="font-size:11px;color:var(--muted);" id="pALeftSub"></span></div>
+        <canvas id="cvGeo"></canvas>
+      </div>
+      <div class="panel-box">
+        <div class="panel-title"><span id="pARightTitle"></span><span style="font-size:11px;color:var(--muted);" id="pARightSub"></span></div>
+        <canvas id="cvSubspace"></canvas>
+      </div>
+    </div>
+
+    <div class="narration" id="narA"></div>
+  </div>
+
+  <div id="stageB" class="hidden">
+    <div class="toolbar">
+      <div class="ctrl-row" style="margin-bottom:8px;">
+        <div class="ctrl-group">
+          <span class="ctrl-label" id="lblPlot"></span>
+          <button class="btn active" data-plot="speed" id="btnPlotSpeed" type="button"></button>
+          <button class="btn" data-plot="macro" id="btnPlotMacro" type="button"></button>
+          <button class="btn" data-plot="cfo" id="btnPlotCfo" type="button"></button>
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <div class="slider-wrap">
+          <span class="ctrl-label" id="lblCalcNs"></span>
+          <input id="slCalcNs" type="range" min="10" max="64" step="2" value="42" />
+          <strong id="valCalcNs">42</strong>
+        </div>
+        <div class="slider-wrap">
+          <span class="ctrl-label" id="lblCalcStr"></span>
+          <input id="slCalcStr" type="range" min="2" max="40" step="1" value="10" />
+          <strong id="valCalcStr">10</strong>
+        </div>
+        <div class="slider-wrap">
+          <span class="ctrl-label" id="lblCalcAnt"></span>
+          <input id="slCalcAnt" type="range" min="4" max="40" step="4" value="12" />
+          <strong id="valCalcAnt">12</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-grid">
+      <div class="panel-box">
+        <div class="panel-title"><span id="pBLeftTitle"></span><span style="font-size:11px;color:var(--muted);" id="pBLeftSub"></span></div>
+        <canvas id="cvMC"></canvas>
+      </div>
+      <div class="panel-box">
+        <div class="panel-title"><span id="pBRightTitle"></span><span style="font-size:11px;color:var(--muted);" id="pBRightSub"></span></div>
+        <canvas id="cvRankCalc"></canvas>
+      </div>
+    </div>
+
+    <div class="narration" id="narB"></div>
+  </div>
+
+  <script>
+    const DEMO_ID = "cf_isac_glrt_lab";
+    const SIM_DATA = {"presets":{"dist":{"n_tx":32,"n_rx":8,"n_ant":1,"rank_X":32,"tx":[[173.7,146.1],[194.2,415.6],[303.2,53.1],[416.2,384.3],[328.0,134.4],[397.1,216.0],[458.9,229.7],[260.1,225.2],[285.9,347.4],[377.3,81.3],[334.3,51.0],[371.6,337.7],[126.8,253.0],[339.3,350.2],[171.6,113.5],[343.8,223.0],[236.8,240.2],[53.2,391.1],[376.2,462.9],[280.2,327.0],[333.2,428.7],[91.9,112.4],[301.9,115.5],[182.9,78.0],[319.7,76.2],[279.4,175.8],[118.1,96.7],[347.8,403.5],[255.3,117.4],[85.5,414.3],[438.9,252.6],[278.9,205.1]],"rx":[[292.5,397.2],[449.7,37.7],[213.4,237.9],[358.3,371.2],[203.7,429.0],[202.0,156.7],[43.3,340.8],[402.1,163.1]]},"hybrid":{"n_tx":8,"n_rx":2,"n_ant":4,"rank_X":16,"tx":[[155.5,46.7],[154.9,107.5],[100.2,340.7],[437.9,271.6],[179.5,193.4],[155.4,175.1],[271.8,252.0],[243.6,41.8]],"rx":[[370.4,208.7],[162.1,460.7]]},"conc":{"n_tx":4,"n_rx":1,"n_ant":8,"rank_X":12,"tx":[[235.7,412.8],[262.9,263.9],[368.5,309.0],[329.5,148.4]],"rx":[[60.2,430.7]]}},"exp1":{"pfa_target":0.02,"speeds_ms":[0.0,2.0,5.0,10.0,18.0,30.0,50.0,80.0,120.0],"ns14":{"n_sym":14,"rank_X":10,"retained_dof_pct":28.6,"per_sym_snr_db":-2.5,"pd_vs_speed":{"can":[42.69,44.62,40.77,43.85,47.31,57.69,75.38,83.46,91.15],"can_est":[32.69,33.46,32.31,29.62,35.38,42.31,50.38,58.46,70.38],"cau":[0.38,0.77,1.15,1.54,4.23,4.23,11.92,28.08,43.85],"cf":[100.0,100.0,100.0,100.0,100.0,99.62,100.0,100.0,100.0]},"survival_ratio_pct":[0.0,0.01,0.04,0.18,0.57,1.52,3.83,7.79,11.53],"snr_grid_db":[-16,-13,-10,-7,-4,-1,2],"pd_vs_snr":{"slow_5":{"can":[5.0,3.85,7.69,12.69,27.31,60.38,91.54],"can_est":[5.77,3.08,7.31,9.62,18.85,48.46,81.15],"cau":[0.77,1.15,0.77,1.54,1.92,2.31,1.54],"cf":[9.62,28.85,68.85,96.92,100.0,100.0,100.0]},"fast_80":{"can":[5.77,6.54,14.23,39.62,68.46,93.46,99.62],"can_est":[5.38,3.85,8.08,18.46,38.85,79.23,96.15],"cau":[1.15,1.92,2.69,6.54,16.15,43.85,71.92],"cf":[11.15,32.69,71.92,96.15,100.0,100.0,100.0]}}},"ns42":{"n_sym":42,"rank_X":10,"retained_dof_pct":76.2,"per_sym_snr_db":-2.5,"pd_vs_speed":{"can":[41.92,46.54,60.0,80.77,96.92,99.23,100.0,100.0,100.0],"can_est":[40.0,34.62,43.08,61.54,85.77,97.69,100.0,100.0,100.0],"cau":[3.08,3.85,5.77,44.62,90.0,98.46,100.0,100.0,100.0],"cf":[100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0]},"survival_ratio_pct":[0.0,0.18,1.1,4.21,11.95,24.23,34.17,40.34,48.85],"snr_grid_db":[-16,-13,-10,-7,-4,-1,2],"pd_vs_snr":{"slow_5":{"can":[2.31,6.54,11.92,19.62,35.77,79.23,96.92],"can_est":[1.54,2.31,7.69,10.38,26.54,63.08,91.92],"cau":[2.31,5.0,3.85,5.77,3.85,16.54,31.54],"cf":[56.15,88.08,99.62,99.62,100.0,100.0,100.0]},"fast_80":{"can":[16.92,45.0,81.54,98.46,100.0,100.0,100.0],"can_est":[3.46,15.0,45.0,84.62,98.85,100.0,100.0],"cau":[12.69,41.54,78.46,96.92,100.0,100.0,100.0],"cf":[60.77,95.0,99.62,100.0,100.0,100.0,100.0]}}},"rank_study":{"extra_sensing_streams":[0,2,4,6],"ns14":{"retained_dof_pct":[57.1,42.9,28.6,14.3],"can_scnr_db":[11.98,14.18,13.4,13.25],"cau_scnr_db":[10.05,11.49,9.04,7.35]},"ns42":{"retained_dof_pct":[85.7,81.0,76.2,71.4],"can_scnr_db":[20.88,23.28,22.55,22.13],"cau_scnr_db":[20.78,23.1,22.29,21.68]}}},"exp2":{"height_study":{"h_ap_m":[5,10,20,30,45,60,75,90,105,120],"zeta_x":[0.2391,0.2461,0.2598,0.2717,0.2834,0.2877,0.2852,0.2749,0.2569,0.2361],"zeta_y":[0.2312,0.2378,0.2503,0.2611,0.2727,0.2783,0.2772,0.2676,0.251,0.2318],"zeta_z":[0.225,0.203,0.1603,0.123,0.0833,0.0646,0.0693,0.1014,0.1577,0.2244]},"macro_diversity":[{"name":"S1: 40x1 (Distributed)","name_zh":"场景1: 40×1 (分布式)","n_links":256,"rank_X":32,"retained_dof_pct":23.8,"scnr_cau_med_db":7.46,"scnr_can_med_db":7.57,"awte_cau_med_db":31.54,"awte_can_med_db":31.65,"rvee_3d_med_pct":2.13,"rvee_3d_p90_pct":5.73,"rvee_z_p90_pct":3.7},{"name":"S2: 10x4 (Hybrid)","name_zh":"场景2: 10×4 (折中)","n_links":16,"rank_X":16,"retained_dof_pct":61.9,"scnr_cau_med_db":25.36,"scnr_can_med_db":25.37,"awte_cau_med_db":37.41,"awte_can_med_db":37.41,"rvee_3d_med_pct":2.82,"rvee_3d_p90_pct":6.91,"rvee_z_p90_pct":6.65},{"name":"S3: 5x8 (Concentrated)","name_zh":"场景3: 5×8 (集中式)","n_links":4,"rank_X":12,"retained_dof_pct":71.4,"scnr_cau_med_db":32.91,"scnr_can_med_db":32.91,"awte_cau_med_db":38.93,"awte_can_med_db":38.93,"rvee_3d_med_pct":6.59,"rvee_3d_p90_pct":24.05,"rvee_z_p90_pct":22.47}],"cfo_boundary":{"cfo_hz":[0,5,10,20,35,50,80,120,200],"pfa_nominal_pct":1.0,"fa_can_pct":[0.42,4.17,4.17,14.58,54.58,85.42,98.75,100.0,100.0],"fa_cau_pct":[0.83,1.25,3.33,15.0,66.25,90.83,99.58,100.0,100.0],"pd_recal_can_pct":[92.08,82.5,84.17,79.17,45.83,18.33,6.67,0.0,0.42],"pd_recal_cau_pct":[88.33,82.5,82.5,81.67,39.17,19.17,6.25,0.42,1.67],"cau_leak_db":[-0.09,0.25,0.42,1.75,4.29,6.64,10.01,13.0,16.65]}},"target_xy":[250.0,250.0],"target_z":60.0,"lambda_m":0.1,"t_sym_us":38.33};
+
+    let CURRENT_LANG = "en";
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const q = sp.get("lang");
+      const saved = localStorage.getItem("radarkernel_lang");
+      if (q === "en" || q === "zh") CURRENT_LANG = q;
+      else if (saved === "en" || saved === "zh") CURRENT_LANG = saved;
+    } catch (e) {}
+
+    const I18N = {
+      en: {
+        tabA: "Stage A · 3D Bistatic Geometry & CAU Null-Space",
+        tabB: "Stage B · Monte Carlo Boundaries & DoF Budget",
+        lblDeploy: "Deployment (40 Antennas):",
+        dist: "40x1 Distributed",
+        hybrid: "10x4 Hybrid",
+        conc: "5x8 Concentrated",
+        lblNs: "OFDM Symbols:",
+        hoverPreset: "Hovering Target (0 m/s)",
+        valleyPreset: "Height Blind Valley (h_AP=60 m)",
+        lblSpeed: "Target Speed ||v||:",
+        lblHap: "AP Height h_AP (Target z=60 m):",
+        k1: "CAU Retained DoFs",
+        k2: "CAU Surviving Energy (Proxy)",
+        k3: "Vertical Sensitivity ς_z",
+        k4: "3D Velocity 90th RVEE (Ns=42)",
+        pALeftTitle: "Multistatic Cell-Free Layout (500x500 m)",
+        pALeftSub: "Blue=tAP, Orange=rAP, Green=Target",
+        pARightTitle: "Multi-Link CAU Survival Proxy & ς_x/ς_y/ς_z",
+        pARightSub: "Exact Eq. (2) & (58) + Dirichlet-Sinc Proxy",
+        lblPlot: "Monte Carlo Curve:",
+        plotSpeed: "1. Hovering Blindness",
+        plotMacro: "2. Macro-Diversity Paradox",
+        plotCfo: "3. Inter-AP CFO Drift",
+        lblCalcNs: "Symbols Ns:",
+        lblCalcStr: "Streams N_str:",
+        lblCalcAnt: "Tx Antennas Na|M_tx|:",
+        pBLeftTitle: "Complex Baseband Monte Carlo Results",
+        pBLeftSub: "Calibrated P_FA = 0.02 / 0.01",
+        pBRightTitle: "Remark 1 Subspace Rank & Speedup Analyzer",
+        pBRightSub: "rank(X) = min(Na|M_tx|, N_str, Ns)",
+        axisSpeed: "Target Speed ||v|| (m/s)",
+        axisPd: "Detection Probability Pd (%)",
+        axisCfo: "Residual Inter-AP CFO δf (Hz)",
+        axisRate: "Pd / Realized Fa (%)",
+        legCan: "Exact CAN",
+        legCau: "CAU Proj",
+        legEst: "Sample CAN",
+        legFaCau: "CAU Fa",
+        legFaCan: "CAN Fa",
+        scnrLbl: "SCNR (dB)",
+        awteLbl: "AWTE (dB)",
+        rveeLbl: "90th RVEE (%)",
+        dofLbl: "Clutter-Free DoFs",
+        clutLbl: "Nulled Clutter Subspace",
+        collapseWarn: "RANK COLLAPSE: Ns <= rank(X) -> 0 clutter-free DoFs!",
+        survCurve: "Multi-Link CAU Survival Proxy (%)",
+        sensBars: "3D Doppler Sensitivity ς_j (Eq. 58)",
+      },
+      zh: {
+        tabA: "阶段 A · 三维双基地几何与 CAU 零空间",
+        tabB: "阶段 B · 蒙特卡洛边界与自由度预算",
+        lblDeploy: "天线布局 (固定 40 天线):",
+        dist: "40×1 分布式",
+        hybrid: "10×4 折中式",
+        conc: "5×8 集中式",
+        lblNs: "OFDM 符号数:",
+        hoverPreset: "悬停目标 (0 m/s)",
+        valleyPreset: "等高盲谷 (h_AP=60 m)",
+        lblSpeed: "目标速度 ||v||:",
+        lblHap: "AP 高度 h_AP (目标 z=60 m):",
+        k1: "CAU 剩余自由度",
+        k2: "CAU 能量保留近似",
+        k3: "垂直灵敏度 ς_z",
+        k4: "90%分位三维测速误差 (Ns=42)",
+        pALeftTitle: "无蜂窝多基地平面拓扑 (500×500 m)",
+        pALeftSub: "蓝=发射AP, 橙=接收AP, 绿=目标",
+        pARightTitle: "多链路 CAU 保留近似曲线与 ς_x/ς_y/ς_z",
+        pARightSub: "公式 (2)/(58) 与多普勒正交近似",
+        lblPlot: "蒙特卡洛实测图:",
+        plotSpeed: "1. 悬停与低速盲区",
+        plotMacro: "2. 宏分集悖论",
+        plotCfo: "3. 残留频偏边界",
+        lblCalcNs: "符号数 Ns:",
+        lblCalcStr: "独立流 N_str:",
+        lblCalcAnt: "发射天线 Na|M_tx|:",
+        pBLeftTitle: "复基带蒙特卡洛数值结果",
+        pBLeftSub: "H0 标定 P_FA = 0.02 / 0.01",
+        pBRightTitle: "Remark 1 杂波秩与算力加速分析器",
+        pBRightSub: "rank(X) = min(Na|M_tx|, N_str, Ns)",
+        axisSpeed: "目标速度 ||v|| (m/s)",
+        axisPd: "检出率 Pd (%)",
+        axisCfo: "残留 AP 间频偏 δf (Hz)",
+        axisRate: "检出率 / 实测虚警率 (%)",
+        legCan: "精确 CAN",
+        legCau: "CAU 投影",
+        legEst: "有限样本 CAN",
+        legFaCau: "CAU 虚警",
+        legFaCan: "CAN 虚警",
+        scnrLbl: "SCNR (dB)",
+        awteLbl: "AWTE (dB)",
+        rveeLbl: "90% RVEE (%)",
+        dofLbl: "剩余无杂波自由度",
+        clutLbl: "被零陷的杂波子空间",
+        collapseWarn: "自由度归零：Ns ≤ rank(X)，目标无法检测！",
+        survCurve: "多链路 CAU 能量保留近似 (%)",
+        sensBars: "三轴多普勒灵敏度 ς_j (Eq. 58)",
+      }
+    };
+
+    let state = {
+      tab: "A",
+      dep: "dist",
+      ns: 42,
+      speed: 50,
+      hap: 10,
+      plot: "speed",
+      calcNs: 42,
+      calcStr: 10,
+      calcAnt: 12,
+    };
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function setupCanvas(cv) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = cv.getBoundingClientRect();
+      const w = Math.max(260, Math.floor(rect.width));
+      const h = Math.max(220, Math.floor(rect.height));
+      cv.width = Math.floor(w * dpr);
+      cv.height = Math.floor(h * dpr);
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function computeTopologyLinks(pre, hAP) {
+      const tx = pre.tx, rx = pre.rx;
+      const pT = [SIM_DATA.target_xy[0], SIM_DATA.target_xy[1], SIM_DATA.target_z];
+      const hVec = [0.74, 0.56, 0.37];
+      const hNorm = Math.hypot(hVec[0], hVec[1], hVec[2]);
+      const dir = hVec.map(v => v / hNorm);
+      let zx = 0, zy = 0, zz = 0;
+      const fdPerMs = [];
+      for (let r = 0; r < rx.length; r++) {
+        const drx = [pT[0] - rx[r][0], pT[1] - rx[r][1], pT[2] - hAP];
+        const nr = Math.hypot(drx[0], drx[1], drx[2]);
+        const ur = drx.map(v => v / nr);
+        for (let m = 0; m < tx.length; m++) {
+          const dtx = [pT[0] - tx[m][0], pT[1] - tx[m][1], pT[2] - hAP];
+          const nm = Math.hypot(dtx[0], dtx[1], dtx[2]);
+          const ut = dtx.map(v => v / nm);
+          const mx = 0.5 * (ur[0] + ut[0]);
+          const my = 0.5 * (ur[1] + ut[1]);
+          const mz = 0.5 * (ur[2] + ut[2]);
+          zx += mx * mx; zy += my * my; zz += mz * mz;
+          // Exact Eq. (2) bistatic Doppler per 1 m/s along heading dir
+          fdPerMs.push(Math.abs(dir[0] * (ur[0] + ut[0]) + dir[1] * (ur[1] + ut[1]) + dir[2] * (ur[2] + ut[2])) / SIM_DATA.lambda_m);
+        }
+      }
+      const nb = fdPerMs.length;
+      return { zx: zx / nb, zy: zy / nb, zz: zz / nb, fdPerMs, nb };
+    }
+
+    function multiLinkSurvivalProxyPct(speedMs, fdPerMs, ns, dofFrac) {
+      if (speedMs <= 0 || dofFrac <= 0) return 0.0;
+      const tSym = SIM_DATA.t_sym_us * 1e-6;
+      let sum = 0.0;
+      for (let i = 0; i < fdPerMs.length; i++) {
+        const fd = speedMs * fdPerMs[i];
+        const x = Math.PI * fd * tSym;
+        const denom = ns * Math.sin(x);
+        const dirich = Math.abs(denom) < 1e-9 ? 1.0 : (Math.sin(ns * x) / denom);
+        sum += dofFrac * Math.max(0.0, 1.0 - dirich * dirich);
+      }
+      return 100.0 * sum / fdPerMs.length;
+    }
+
+    function computeStageAMetrics() {
+      const pre = SIM_DATA.presets[state.dep];
+      const topo = computeTopologyLinks(pre, state.hap);
+      const rk = Math.min(pre.n_tx * pre.n_ant, pre.rank_X, state.ns);
+      const dofFrac = Math.max(0, (state.ns - rk) / state.ns);
+      const survPct = multiLinkSurvivalProxyPct(state.speed, topo.fdPerMs, state.ns, dofFrac);
+      const macroIdx = state.dep === "dist" ? 0 : (state.dep === "hybrid" ? 1 : 2);
+      const macroRow = SIM_DATA.exp2.macro_diversity[macroIdx];
+      return {
+        dofPct: 100.0 * dofFrac,
+        dofFrac,
+        survPct,
+        zx: topo.zx, zy: topo.zy, zz: topo.zz,
+        fdPerMs: topo.fdPerMs,
+        rk,
+        nb: topo.nb,
+        rvee90: macroRow.rvee_3d_p90_pct,
+        scnrDb: macroRow.scnr_cau_med_db,
+        awteDb: macroRow.awte_cau_med_db,
+      };
+    }
+
+    function drawStageA() {
+      const t = I18N[CURRENT_LANG];
+      const m = computeStageAMetrics();
+      const pre = SIM_DATA.presets[state.dep];
+
+      const k1 = document.getElementById("k1Val");
+      k1.textContent = m.dofPct.toFixed(1) + "%";
+      k1.className = "kpi-val " + (m.dofPct <= 0.1 ? "bad" : (m.dofPct < 35 ? "warn" : "good"));
+
+      const k2 = document.getElementById("k2Val");
+      k2.textContent = m.survPct.toFixed(1) + "%";
+      k2.className = "kpi-val " + (m.survPct < 5 ? "bad" : (m.survPct < 30 ? "warn" : "good"));
+
+      const k3 = document.getElementById("k3Val");
+      k3.textContent = m.zz.toFixed(4);
+      k3.className = "kpi-val " + (m.zz < 0.008 ? "bad" : (m.zz < 0.025 ? "warn" : "good"));
+
+      const k4 = document.getElementById("k4Val");
+      k4.textContent = m.rvee90.toFixed(1) + "%";
+      k4.className = "kpi-val " + (m.rvee90 > 20 ? "bad" : (m.rvee90 > 10 ? "warn" : "good"));
+
+      {
+        const { ctx, w, h } = setupCanvas(document.getElementById("cvGeo"));
+        ctx.clearRect(0, 0, w, h);
+        const pad = 28;
+        const size = Math.min(w - 2 * pad, h - 2 * pad);
+        const ox = (w - size) / 2;
+        const oy = (h - size) / 2;
+        const mapX = x => ox + (x / 500.0) * size;
+        const mapY = y => oy + size - (y / 500.0) * size;
+
+        ctx.strokeStyle = cssVar("--grid-line");
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 5; g++) {
+          const gx = ox + (g / 5) * size;
+          const gy = oy + (g / 5) * size;
+          ctx.beginPath(); ctx.moveTo(gx, oy); ctx.lineTo(gx, oy + size); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ox, gy); ctx.lineTo(ox + size, gy); ctx.stroke();
+        }
+        ctx.strokeStyle = cssVar("--border");
+        ctx.strokeRect(ox, oy, size, size);
+
+        const tcx = mapX(SIM_DATA.target_xy[0]), tcy = mapY(SIM_DATA.target_xy[1]);
+        const stepTx = Math.max(1, Math.floor(pre.tx.length / 8));
+        ctx.strokeStyle = cssVar("--accent");
+        ctx.globalAlpha = 0.16;
+        ctx.lineWidth = 1;
+        for (let i = 0; i < pre.tx.length; i += stepTx) {
+          ctx.beginPath(); ctx.moveTo(mapX(pre.tx[i][0]), mapY(pre.tx[i][1])); ctx.lineTo(tcx, tcy); ctx.stroke();
+        }
+        ctx.strokeStyle = cssVar("--warm");
+        ctx.globalAlpha = 0.25;
+        for (let j = 0; j < pre.rx.length; j++) {
+          ctx.beginPath(); ctx.moveTo(mapX(pre.rx[j][0]), mapY(pre.rx[j][1])); ctx.lineTo(tcx, tcy); ctx.stroke();
+        }
+        ctx.globalAlpha = 1.0;
+
+        const rAnt = pre.n_ant === 1 ? 3.5 : (pre.n_ant === 4 ? 5.5 : 7.2);
+        ctx.fillStyle = cssVar("--accent");
+        for (const p of pre.tx) {
+          ctx.beginPath(); ctx.arc(mapX(p[0]), mapY(p[1]), rAnt, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = cssVar("--warm");
+        for (const p of pre.rx) {
+          ctx.fillRect(mapX(p[0]) - rAnt, mapY(p[1]) - rAnt, rAnt * 2, rAnt * 2);
+        }
+
+        ctx.fillStyle = cssVar("--green");
+        ctx.beginPath(); ctx.arc(tcx, tcy, 6.5, 0, Math.PI * 2); ctx.fill();
+        if (state.speed > 0) {
+          const len = 12 + (state.speed / 120.0) * 34;
+          const ex = tcx + len * 0.78;
+          const ey = tcy - len * 0.58;
+          ctx.strokeStyle = cssVar("--green");
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(tcx, tcy); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.beginPath(); ctx.arc(ex, ey, 3, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.fillStyle = cssVar("--muted");
+        ctx.font = "11.5px sans-serif";
+        ctx.fillText(pre.n_tx + " tAP / " + pre.n_rx + " rAP · Na=" + pre.n_ant + " (" + m.nb + " links)", ox + 4, oy - 8);
+        ctx.fillText("h_AP=" + state.hap + " m, h_T=60 m", ox + size - 135, oy + size + 16);
+      }
+
+      {
+        const { ctx, w, h } = setupCanvas(document.getElementById("cvSubspace"));
+        ctx.clearRect(0, 0, w, h);
+        const padL = 44, padR = 16, topH = Math.floor(h * 0.54);
+        const plotW = w - padL - padR;
+        const plotH = topH - 26;
+        const y0 = 18;
+
+        ctx.strokeStyle = cssVar("--grid-line");
+        ctx.lineWidth = 1;
+        for (let k = 0; k <= 4; k++) {
+          const yy = y0 + (k / 4) * plotH;
+          ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + plotW, yy); ctx.stroke();
+        }
+        ctx.fillStyle = cssVar("--muted");
+        ctx.font = "11px sans-serif";
+        ctx.fillText("100%", 6, y0 + 8);
+        ctx.fillText("50%", 12, y0 + plotH * 0.5 + 4);
+        ctx.fillText("0%", 18, y0 + plotH + 4);
+        ctx.fillText(t.survCurve, padL + 4, y0 - 4);
+
+        ctx.strokeStyle = cssVar("--accent");
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let sp = 0; sp <= 120; sp += 2) {
+          const surv = multiLinkSurvivalProxyPct(sp, m.fdPerMs, state.ns, m.dofFrac);
+          const px = padL + (sp / 120.0) * plotW;
+          const py = y0 + plotH - (surv / 100.0) * plotH;
+          if (sp === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const curX = padL + (state.speed / 120.0) * plotW;
+        const curY = y0 + plotH - (m.survPct / 100.0) * plotH;
+        ctx.strokeStyle = cssVar("--danger");
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(curX, y0); ctx.lineTo(curX, y0 + plotH); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = cssVar("--danger");
+        ctx.beginPath(); ctx.arc(curX, curY, 5, 0, Math.PI * 2); ctx.fill();
+
+        const bTop = topH + 22;
+        ctx.fillStyle = cssVar("--text");
+        ctx.font = "bold 11.5px sans-serif";
+        ctx.fillText(t.sensBars + " (h_AP=" + state.hap + " m)", padL, bTop - 6);
+        const bars = [
+          { lbl: "ς_x", val: m.zx, col: cssVar("--accent") },
+          { lbl: "ς_y", val: m.zy, col: "#0891b2" },
+          { lbl: "ς_z", val: m.zz, col: m.zz < 0.01 ? cssVar("--danger") : cssVar("--green") },
+        ];
+        const barH = 18, gap = 8;
+        for (let i = 0; i < bars.length; i++) {
+          const by = bTop + i * (barH + gap);
+          ctx.fillStyle = cssVar("--soft");
+          ctx.fillRect(padL, by, plotW, barH);
+          const frac = Math.min(1.0, bars[i].val / 0.5);
+          ctx.fillStyle = bars[i].col;
+          ctx.fillRect(padL, by, Math.max(3, frac * plotW), barH);
+          ctx.fillStyle = cssVar("--text");
+          ctx.font = "bold 11.5px sans-serif";
+          ctx.fillText(bars[i].lbl, 10, by + 13);
+          ctx.fillText(bars[i].val.toFixed(4), padL + Math.min(plotW - 46, frac * plotW + 6), by + 13);
+        }
+      }
+
+      const nar = document.getElementById("narA");
+      if (CURRENT_LANG === "zh") {
+        if (m.dofPct <= 0.1) {
+          nar.textContent = "【秩坍缩警告】当前布局的发射信号矩阵秩 rank(X)=" + m.rk + " 达到符号数 Ns=" + state.ns + "，CAU 杂波零空间完全归零；必须提高 Ns（如切换至 Ns=42）或改用协方差白化 CAN。";
+        } else if (state.speed === 0) {
+          nar.textContent = "【Remark 2 悬停盲区】速度 ||v||=0 m/s 时，目标多普勒频移恒为零，跨符号相位不再旋转，目标回波与静态 NLoS 杂波完全共线，CAU 投影后保留能量严格归零（0.0%），无论目标 RCS 多大都无法被 CAU 检出。";
+        } else if (Math.abs(state.hap - 60) <= 10) {
+          nar.textContent = "【垂直测速盲谷】AP 高度 h_AP=" + state.hap + " m 落入目标高度 60 m 附近，(h_T - h_AP)/d 趋近于零，垂直灵敏度 ς_z 跌至 " + m.zz.toFixed(4) + "（远低于水平 ς_x=" + m.zx.toFixed(3) + "），垂直速度 v_z 的估计误差会急剧放大。";
+        } else {
+          nar.textContent = "当前拓扑（" + pre.n_tx + " 发射 AP / " + pre.n_rx + " 接收 AP，共 " + m.nb + " 条双基地链路）在 Ns=" + state.ns + " 下 CAU 保留 " + m.dofPct.toFixed(1) + "% 自由度；在 Ns=42 蒙特卡洛基准下其中位 SCNR=" + m.scnrDb.toFixed(1) + " dB、90% 分位三维速度误差 RVEE=" + m.rvee90.toFixed(1) + "%。切换 40×1 与 5×8 可对比高 SCNR 与三维测速精度之间的剪刀差。";
+        }
+      } else {
+        if (m.dofPct <= 0.1) {
+          nar.textContent = "[Rank Collapse] Under this layout, rank(X)=" + m.rk + " saturates Ns=" + state.ns + ", leaving 0% clutter-free DoFs for CAU. Increase Ns to 42 or switch to covariance-whitening CAN.";
+        } else if (state.speed === 0) {
+          nar.textContent = "[Remark 2 Hovering Blindness] At ||v||=0 m/s, zero bistatic Doppler keeps the target echo constant across OFDM symbols, making it collinear with static NLoS clutter. CAU nulls 100% of target energy regardless of RCS.";
+        } else if (Math.abs(state.hap - 60) <= 10) {
+          nar.textContent = "[Vertical Blind Valley] With h_AP=" + state.hap + " m near target altitude 60 m, (h_T - h_AP)/d approaches zero and vertical sensitivity drops to ς_z=" + m.zz.toFixed(4) + " (far below ς_x=" + m.zx.toFixed(3) + "), degrading v_z observability.";
+        } else {
+          nar.textContent = "Active topology (" + pre.n_tx + " tAP / " + pre.n_rx + " rAP, " + m.nb + " bistatic links) at Ns=" + state.ns + " retains " + m.dofPct.toFixed(1) + "% CAU DoFs; its Ns=42 Monte Carlo benchmark yields median SCNR=" + m.scnrDb.toFixed(1) + " dB and 90th-pct 3D RVEE=" + m.rvee90.toFixed(1) + "%. Toggle between 40x1 and 5x8 to contrast SCNR against 3D velocity accuracy.";
+        }
+      }
+    }
+
+    function drawLineChart(ctx, w, h, xs, seriesList, xLabel, yMin, yMax) {
+      const padL = 44, padR = 14, padT = 28, padB = 34;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      ctx.strokeStyle = cssVar("--grid-line");
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const yy = padT + (i / 4) * ph;
+        ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
+        const v = yMax - (i / 4) * (yMax - yMin);
+        ctx.fillStyle = cssVar("--muted");
+        ctx.font = "11px sans-serif";
+        ctx.fillText(v.toFixed(0), 6, yy + 4);
+      }
+      const xMin = xs[0], xMax = xs[xs.length - 1];
+      for (let i = 0; i < xs.length; i += Math.max(1, Math.floor(xs.length / 4))) {
+        const px = padL + ((xs[i] - xMin) / Math.max(1e-9, xMax - xMin)) * pw;
+        ctx.fillStyle = cssVar("--muted");
+        ctx.fillText(String(xs[i]), px - 10, padT + ph + 16);
+      }
+      ctx.fillStyle = cssVar("--muted");
+      ctx.font = "11px sans-serif";
+      ctx.fillText(xLabel, padL + pw * 0.28, h - 4);
+
+      for (const s of seriesList) {
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.lw || 2.2;
+        if (s.dash) ctx.setLineDash(s.dash); else ctx.setLineDash([]);
+        ctx.beginPath();
+        for (let i = 0; i < xs.length; i++) {
+          const px = padL + ((xs[i] - xMin) / Math.max(1e-9, xMax - xMin)) * pw;
+          const py = padT + ph - ((s.ys[i] - yMin) / (yMax - yMin)) * ph;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = s.color;
+        for (let i = 0; i < xs.length; i++) {
+          const px = padL + ((xs[i] - xMin) / Math.max(1e-9, xMax - xMin)) * pw;
+          const py = padT + ph - ((s.ys[i] - yMin) / (yMax - yMin)) * ph;
+          ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      let lx = padL;
+      ctx.font = "10.5px sans-serif";
+      for (const s of seriesList) {
+        ctx.fillStyle = s.color;
+        ctx.fillRect(lx, 8, 10, 4);
+        ctx.fillStyle = cssVar("--text");
+        ctx.fillText(s.name, lx + 13, 14);
+        lx += ctx.measureText(s.name).width + 20;
+      }
+    }
+
+    function drawStageB() {
+      const t = I18N[CURRENT_LANG];
+      {
+        const { ctx, w, h } = setupCanvas(document.getElementById("cvMC"));
+        ctx.clearRect(0, 0, w, h);
+        if (state.plot === "speed") {
+          const e = SIM_DATA.exp1;
+          drawLineChart(ctx, w, h, e.speeds_ms, [
+            { name: t.legCan + "(14)", ys: e.ns14.pd_vs_speed.can, color: cssVar("--accent") },
+            { name: t.legCau + "(14)", ys: e.ns14.pd_vs_speed.cau, color: cssVar("--warm") },
+            { name: t.legCau + "(42)", ys: e.ns42.pd_vs_speed.cau, color: cssVar("--green"), dash: [5, 3] },
+            { name: t.legEst + "(14)", ys: e.ns14.pd_vs_speed.can_est, color: cssVar("--purple"), dash: [2, 2] },
+          ], t.axisSpeed, 0, 105);
+        } else if (state.plot === "cfo") {
+          const c = SIM_DATA.exp2.cfo_boundary;
+          drawLineChart(ctx, w, h, c.cfo_hz, [
+            { name: t.legCan + " Pd", ys: c.pd_recal_can_pct, color: cssVar("--accent") },
+            { name: t.legCau + " Pd", ys: c.pd_recal_cau_pct, color: cssVar("--green") },
+            { name: t.legFaCau, ys: c.fa_cau_pct, color: cssVar("--danger"), dash: [5, 3] },
+            { name: t.legFaCan, ys: c.fa_can_pct, color: cssVar("--warm"), dash: [3, 3] },
+          ], t.axisCfo, 0, 105);
+        } else {
+          const mr = SIM_DATA.exp2.macro_diversity;
+          const padL = 42, padR = 16, padT = 30, padB = 34;
+          const pw = w - padL - padR, ph = h - padT - padB;
+          const maxV = Math.max(...mr.map(x => Math.max(x.awte_cau_med_db, x.rvee_3d_p90_pct, 50))) * 1.18;
+          ctx.strokeStyle = cssVar("--grid-line");
+          for (let i = 0; i <= 4; i++) {
+            const yy = padT + (i / 4) * ph;
+            ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pw, yy); ctx.stroke();
+            ctx.fillStyle = cssVar("--muted"); ctx.font = "11px sans-serif";
+            ctx.fillText((maxV * (1 - i / 4)).toFixed(0), 6, yy + 4);
+          }
+          const grpW = pw / 3;
+          const bw = Math.min(24, grpW * 0.24);
+          const cols = [cssVar("--accent"), "#38bdf8", cssVar("--danger")];
+          const legNames = [t.scnrLbl, t.awteLbl, t.rveeLbl];
+          let lx = padL;
+          for (let k = 0; k < 3; k++) {
+            ctx.fillStyle = cols[k]; ctx.fillRect(lx, 8, 10, 8);
+            ctx.fillStyle = cssVar("--text"); ctx.font = "10.5px sans-serif";
+            ctx.fillText(legNames[k], lx + 14, 16);
+            lx += ctx.measureText(legNames[k]).width + 24;
+          }
+          mr.forEach((row, idx) => {
+            const cx = padL + grpW * (idx + 0.5);
+            const vals = [row.scnr_cau_med_db, row.awte_cau_med_db, row.rvee_3d_p90_pct];
+            vals.forEach((v, k) => {
+              const bh = Math.max(2, (Math.max(0, v) / maxV) * ph);
+              ctx.fillStyle = cols[k];
+              ctx.fillRect(cx + (k - 1.5) * (bw + 3), padT + ph - bh, bw, bh);
+              ctx.fillStyle = cssVar("--text"); ctx.font = "10px sans-serif";
+              ctx.fillText(v.toFixed(1), cx + (k - 1.5) * (bw + 3), padT + ph - bh - 4);
+            });
+            ctx.fillStyle = cssVar("--muted"); ctx.font = "11px sans-serif";
+            const lbl = CURRENT_LANG === "zh" ? row.name_zh.split(" (")[0] : row.name.split(" (")[0];
+            ctx.fillText(lbl, cx - 34, padT + ph + 18);
+          });
+        }
+      }
+
+      {
+        const { ctx, w, h } = setupCanvas(document.getElementById("cvRankCalc"));
+        ctx.clearRect(0, 0, w, h);
+        const Ns = state.calcNs, Nstr = state.calcStr, Nant = state.calcAnt;
+        const rk = Math.min(Nant, Nstr, Ns);
+        const free = Math.max(0, Ns - rk);
+        const freePct = 100.0 * free / Ns;
+        const clutPct = 100.0 - freePct;
+        const speedup = free > 0 ? (Ns / free) : Infinity;
+
+        const pad = 20;
+        const barW = w - 2 * pad;
+        ctx.fillStyle = cssVar("--text");
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("rank(X) = min(" + Nant + ", " + Nstr + ", " + Ns + ") = " + rk + "   |   N - N_U ∝ " + free + " / " + Ns, pad, 26);
+
+        const by = 46, bh = 38;
+        const cw = (clutPct / 100.0) * barW;
+        const fw = barW - cw;
+        ctx.fillStyle = cssVar("--warm");
+        ctx.fillRect(pad, by, cw, bh);
+        ctx.fillStyle = free > 0 ? cssVar("--green") : cssVar("--danger");
+        ctx.fillRect(pad + cw, by, fw, bh);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11.5px sans-serif";
+        if (cw > 60) ctx.fillText(clutPct.toFixed(1) + "%", pad + 8, by + 23);
+        if (fw > 55) ctx.fillText(freePct.toFixed(1) + "%", pad + cw + 8, by + 23);
+
+        ctx.fillStyle = cssVar("--muted");
+        ctx.font = "11px sans-serif";
+        ctx.fillText("■ " + t.clutLbl + " (" + rk + ")   ■ " + t.dofLbl + " (" + free + ")", pad, by + bh + 18);
+
+        const cTop = 132;
+        ctx.fillStyle = cssVar("--text");
+        ctx.font = "bold 12px sans-serif";
+        const spdTxt = free > 0 ? (speedup.toFixed(2) + "x") : "N/A";
+        ctx.fillText((CURRENT_LANG === "zh" ? "单候选计算负载对比 (CAU 相对 CAN 加速 " : "Per-Candidate Cost (CAU Speedup vs CAN: ") + spdTxt + ")", pad, cTop);
+
+        const row1Y = cTop + 16, row2Y = cTop + 50, ch = 22;
+        ctx.fillStyle = cssVar("--accent");
+        ctx.fillRect(pad, row1Y, barW * 0.85, ch);
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px sans-serif";
+        ctx.fillText("CAN (100% DoFs)", pad + 8, row1Y + 15);
+
+        ctx.fillStyle = free > 0 ? cssVar("--green") : cssVar("--danger");
+        ctx.fillRect(pad, row2Y, Math.max(8, barW * 0.85 * (free / Ns)), ch);
+        ctx.fillStyle = freePct > 30 ? "#ffffff" : cssVar("--text");
+        ctx.fillText("CAU (" + freePct.toFixed(1) + "%)", pad + (freePct > 30 ? 8 : Math.max(14, barW * 0.85 * (free / Ns) + 8)), row2Y + 15);
+
+        if (free === 0) {
+          ctx.fillStyle = cssVar("--danger");
+          ctx.font = "bold 12px sans-serif";
+          ctx.fillText(t.collapseWarn, pad, row2Y + 46);
+        } else {
+          const bottleneck = (Nant <= Nstr && Nant <= Ns) ? "Na|M_tx|" : (Nstr <= Ns ? "N_str" : "Ns");
+          ctx.fillStyle = cssVar("--muted");
+          ctx.font = "11.5px sans-serif";
+          ctx.fillText((CURRENT_LANG === "zh" ? "当前秩瓶颈项: " : "Active rank bottleneck: ") + bottleneck + "  ·  " + (CURRENT_LANG === "zh" ? "通信与感知流共享零空间预算" : "Comm + sensing streams share the null-space budget"), pad, row2Y + 42);
+        }
+      }
+
+      const narB = document.getElementById("narB");
+      const e1 = SIM_DATA.exp1, e2 = SIM_DATA.exp2;
+      if (CURRENT_LANG === "zh") {
+        if (state.plot === "speed") {
+          narB.textContent = "左图（固定物理目标 RCS、单符号 SNR=-2.5 dB、H0 标定 Pfa=0.02）：悬停（0 m/s）时 CAU 检出率仅 " + e1.ns14.pd_vs_speed.cau[0] + "%（Ns=14）与 " + e1.ns42.pd_vs_speed.cau[0] + "%（Ns=42），而精确 CAN 维持在 " + e1.ns14.pd_vs_speed.can[0] + "%（Ns=14）与 " + e1.ns42.pd_vs_speed.can[0] + "%（Ns=42）的杂波受限平台；速度达 5 m/s 时 Ns=42 的 CAN 升至 " + e1.ns42.pd_vs_speed.can[2] + "%（CAU 仅 " + e1.ns42.pd_vs_speed.cau[2] + "%），速度升至 30 m/s 及以上时 Ns=42 的 CAU 达 " + e1.ns42.pd_vs_speed.cau[5] + "%~100%，与精确 CAN 基本重合。";
+        } else if (state.plot === "macro") {
+          const s1 = e2.macro_diversity[0], s2 = e2.macro_diversity[1], s3 = e2.macro_diversity[2];
+          narB.textContent = "左图（固定 40 天线、16 W，Ns=42）：从 40×1 到 5×8，CAU 中位 SCNR 从 " + s1.scnr_cau_med_db + " dB 跃升至 " + s3.scnr_cau_med_db + " dB（+" + (s3.scnr_cau_med_db - s1.scnr_cau_med_db).toFixed(1) + " dB），但剔除链路秩归一化后总能量 AWTE 差距大幅收窄（" + s1.awte_cau_med_db + " / " + s2.awte_cau_med_db + " / " + s3.awte_cau_med_db + " dB）；三维测速 90% 分位 RVEE 在 40×1 最低（" + s1.rvee_3d_p90_pct + "%），10×4 为 " + s2.rvee_3d_p90_pct + "%，而 5×8 恶化至 " + s3.rvee_3d_p90_pct + "%。";
+        } else {
+          const cb = e2.cfo_boundary;
+          const last = cb.cfo_hz.length - 1;
+          narB.textContent = "左图（残留 AP 间频偏边界）：无频偏时 CAU 重标定检出率为 " + cb.pd_recal_cau_pct[0] + "%、虚警率 " + cb.fa_cau_pct[0] + "%；频偏增至 " + cb.cfo_hz[last] + " Hz 时，静态杂波相位漂移导致固定门限 CAU 实测虚警率飙升至 " + cb.fa_cau_pct[last] + "%，重标定后检出率跌至 " + cb.pd_recal_cau_pct[last] + "%。";
+        }
+      } else {
+        if (state.plot === "speed") {
+          narB.textContent = "Left (constant physical RCS, per-symbol SNR=-2.5 dB, Pfa=0.02): at 0 m/s hovering, CAU stays at the false-alarm floor (" + e1.ns14.pd_vs_speed.cau[0] + "% for Ns=14, " + e1.ns42.pd_vs_speed.cau[0] + "% for Ns=42) while exact CAN holds a clutter-limited plateau (" + e1.ns14.pd_vs_speed.can[0] + "% and " + e1.ns42.pd_vs_speed.can[0] + "%). At 5 m/s, Ns=42 CAN climbs to " + e1.ns42.pd_vs_speed.can[2] + "% vs " + e1.ns42.pd_vs_speed.cau[2] + "% for CAU; at >=30 m/s, Ns=42 CAU reaches " + e1.ns42.pd_vs_speed.cau[5] + "%-100%, matching exact CAN.";
+        } else if (state.plot === "macro") {
+          const s1 = e2.macro_diversity[0], s2 = e2.macro_diversity[1], s3 = e2.macro_diversity[2];
+          narB.textContent = "Left (fixed 40 antennas, 16 W, Ns=42): moving from 40x1 to 5x8 lifts median CAU SCNR from " + s1.scnr_cau_med_db + " dB to " + s3.scnr_cau_med_db + " dB (+" + (s3.scnr_cau_med_db - s1.scnr_cau_med_db).toFixed(1) + " dB), whereas unnormalized AWTE spans only " + s1.awte_cau_med_db + " / " + s2.awte_cau_med_db + " / " + s3.awte_cau_med_db + " dB. Meanwhile, 90th-pct 3D RVEE degrades from " + s1.rvee_3d_p90_pct + "% (40x1) and " + s2.rvee_3d_p90_pct + "% (10x4) to " + s3.rvee_3d_p90_pct + "% (5x8).";
+        } else {
+          const cb = e2.cfo_boundary;
+          const last = cb.cfo_hz.length - 1;
+          narB.textContent = "Left (inter-AP residual CFO boundary): at 0 Hz CFO, CAU achieves " + cb.pd_recal_cau_pct[0] + "% Pd at " + cb.fa_cau_pct[0] + "% Fa; at " + cb.cfo_hz[last] + " Hz CFO, phase-drifting NLoS clutter breaks the null-space, spiking fixed-threshold CAU Fa to " + cb.fa_cau_pct[last] + "% and cutting recalibrated Pd to " + cb.pd_recal_cau_pct[last] + "%.";
+        }
+      }
+    }
+
+    function updateTexts() {
+      const t = I18N[CURRENT_LANG];
+      document.getElementById("tabA").textContent = t.tabA;
+      document.getElementById("tabB").textContent = t.tabB;
+      document.getElementById("lblDeploy").textContent = t.lblDeploy;
+      document.getElementById("btnDist").textContent = t.dist;
+      document.getElementById("btnHybrid").textContent = t.hybrid;
+      document.getElementById("btnConc").textContent = t.conc;
+      document.getElementById("lblNs").textContent = t.lblNs;
+      document.getElementById("btnHoverPreset").textContent = t.hoverPreset;
+      document.getElementById("btnValleyPreset").textContent = t.valleyPreset;
+      document.getElementById("lblSpeed").textContent = t.lblSpeed;
+      document.getElementById("lblHap").textContent = t.lblHap;
+      document.getElementById("k1Lbl").textContent = t.k1;
+      document.getElementById("k2Lbl").textContent = t.k2;
+      document.getElementById("k3Lbl").textContent = t.k3;
+      document.getElementById("k4Lbl").textContent = t.k4;
+      document.getElementById("pALeftTitle").textContent = t.pALeftTitle;
+      document.getElementById("pALeftSub").textContent = t.pALeftSub;
+      document.getElementById("pARightTitle").textContent = t.pARightTitle;
+      document.getElementById("pARightSub").textContent = t.pARightSub;
+      document.getElementById("lblPlot").textContent = t.lblPlot;
+      document.getElementById("btnPlotSpeed").textContent = t.plotSpeed;
+      document.getElementById("btnPlotMacro").textContent = t.plotMacro;
+      document.getElementById("btnPlotCfo").textContent = t.plotCfo;
+      document.getElementById("lblCalcNs").textContent = t.lblCalcNs;
+      document.getElementById("lblCalcStr").textContent = t.lblCalcStr;
+      document.getElementById("lblCalcAnt").textContent = t.lblCalcAnt;
+      document.getElementById("pBLeftTitle").textContent = t.pBLeftTitle;
+      document.getElementById("pBLeftSub").textContent = t.pBLeftSub;
+      document.getElementById("pBRightTitle").textContent = t.pBRightTitle;
+      document.getElementById("pBRightSub").textContent = t.pBRightSub;
+    }
+
+    function drawAll() {
+      updateTexts();
+      if (state.tab === "A") drawStageA(); else drawStageB();
+      postHeight();
+    }
+
+    function applyTheme(theme) {
+      const next = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      drawAll();
+    }
+
+    function setLang(lang) {
+      CURRENT_LANG = lang === "zh" ? "zh" : "en";
+      document.documentElement.setAttribute("data-lang", CURRENT_LANG);
+      drawAll();
+    }
+
+    function postHeight() {
+      if (!window.parent || window.parent === window) return;
+      const h = Math.ceil(document.documentElement.scrollHeight);
+      window.parent.postMessage({ type: "radar-digest-height", demoId: DEMO_ID, height: h }, "*");
+    }
+
+    (function initTheme() {
+      let theme = "light";
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const q = sp.get("theme");
+        const saved = localStorage.getItem("daily_reports_theme") || localStorage.getItem("radar_digest_theme");
+        if (q === "dark" || q === "light") theme = q;
+        else if (saved === "dark" || saved === "light") theme = saved;
+        else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.setAttribute("data-lang", CURRENT_LANG);
+    })();
+
+    window.addEventListener("message", function (ev) {
+      if (!ev || !ev.data) return;
+      if (ev.data.type === "radar-digest-theme") applyTheme(ev.data.theme);
+      if (ev.data.type === "radarkernel-lang") setLang(ev.data.lang);
+    });
+
+    document.getElementById("tabA").addEventListener("click", () => {
+      state.tab = "A";
+      document.getElementById("tabA").classList.add("active");
+      document.getElementById("tabB").classList.remove("active");
+      document.getElementById("stageA").classList.remove("hidden");
+      document.getElementById("stageB").classList.add("hidden");
+      drawAll();
+    });
+    document.getElementById("tabB").addEventListener("click", () => {
+      state.tab = "B";
+      document.getElementById("tabB").classList.add("active");
+      document.getElementById("tabA").classList.remove("active");
+      document.getElementById("stageB").classList.remove("hidden");
+      document.getElementById("stageA").classList.add("hidden");
+      drawAll();
+    });
+
+    document.querySelectorAll("[data-dep]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-dep]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.dep = btn.getAttribute("data-dep");
+        drawAll();
+      });
+    });
+    document.querySelectorAll("[data-ns]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-ns]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.ns = parseInt(btn.getAttribute("data-ns"), 10);
+        drawAll();
+      });
+    });
+    document.getElementById("btnHoverPreset").addEventListener("click", () => {
+      state.speed = 0;
+      document.getElementById("slSpeed").value = "0";
+      document.getElementById("valSpeed").textContent = "0 m/s";
+      drawAll();
+    });
+    document.getElementById("btnValleyPreset").addEventListener("click", () => {
+      state.hap = 60;
+      document.getElementById("slHap").value = "60";
+      document.getElementById("valHap").textContent = "60 m";
+      drawAll();
+    });
+    document.getElementById("slSpeed").addEventListener("input", e => {
+      state.speed = parseInt(e.target.value, 10);
+      document.getElementById("valSpeed").textContent = state.speed + " m/s";
+      drawAll();
+    });
+    document.getElementById("slHap").addEventListener("input", e => {
+      state.hap = parseInt(e.target.value, 10);
+      document.getElementById("valHap").textContent = state.hap + " m";
+      drawAll();
+    });
+
+    document.querySelectorAll("[data-plot]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-plot]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.plot = btn.getAttribute("data-plot");
+        drawAll();
+      });
+    });
+    document.getElementById("slCalcNs").addEventListener("input", e => {
+      state.calcNs = parseInt(e.target.value, 10);
+      document.getElementById("valCalcNs").textContent = String(state.calcNs);
+      drawAll();
+    });
+    document.getElementById("slCalcStr").addEventListener("input", e => {
+      state.calcStr = parseInt(e.target.value, 10);
+      document.getElementById("valCalcStr").textContent = String(state.calcStr);
+      drawAll();
+    });
+    document.getElementById("slCalcAnt").addEventListener("input", e => {
+      state.calcAnt = parseInt(e.target.value, 10);
+      document.getElementById("valCalcAnt").textContent = String(state.calcAnt);
+      drawAll();
+    });
+
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(postHeight).observe(document.body);
+    }
+    window.addEventListener("load", drawAll);
+    window.addEventListener("resize", drawAll);
+  </script>
+</body>
+</html>

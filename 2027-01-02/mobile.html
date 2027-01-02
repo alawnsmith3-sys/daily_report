@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>RadarKernel | 2027-01-02 Mobile Simulation Lab</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#1d4ed8" />
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('daily_reports_theme') || localStorage.getItem('radar_digest_theme');
+      } catch (e) {}
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (
+        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-theme', theme);
+      var lang = 'en';
+      try { lang = localStorage.getItem('radarkernel_lang') || 'en'; } catch (e) {}
+      if (lang !== 'zh' && lang !== 'en') lang = 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --warm: #b45309;
+      --warm-soft: #fffbeb;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #080d17;
+      --card: #111827;
+      --soft: #1a2436;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #243249;
+      --accent: #60a5fa;
+      --accent-soft: #16243f;
+      --warm: #fbbf24;
+      --warm-soft: #261e10;
+      --green: #4ade80;
+      --green-soft: #11261c;
+      --red: #f87171;
+      --red-soft: #2a1518;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding-bottom: 72px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.72;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    code {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
+    html[data-lang="en"] .lang-zh { display: none !important; }
+    html[data-lang="zh"] .lang-en { display: none !important; }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; background: transparent; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); }
+    .header {
+      background: linear-gradient(135deg, #0b132b, #1d4ed8);
+      color: #ffffff;
+      padding: 16px 16px 18px;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; margin-bottom: 8px; }
+    .header-top a, .theme-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .header h1 { margin: 0; font-size: 19px; line-height: 1.4; }
+    .container { padding: 14px 12px; max-width: 720px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .layer-num {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--soft);
+      color: var(--accent);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge-gray { background: var(--soft); color: var(--muted); }
+    .box-blue { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 15px; }
+    .box-warm { background: var(--warm-soft); border-left: 3px solid var(--warm); border-radius: 8px; padding: 12px; font-size: 15px; }
+    .box-green { background: var(--green-soft); border-left: 3px solid var(--green); border-radius: 8px; padding: 12px; font-size: 15px; }
+    .m-takeaway-item {
+      background: var(--soft);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin: 7px 0;
+      font-size: 14.5px;
+    }
+    .m-takeaway-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+    .m-demo-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--soft); margin-bottom: 12px; }
+    .m-demo-btn { display: inline-block; margin: 10px 0 8px; padding: 7px 14px; border-radius: 8px; background: var(--accent); color: #ffffff; font-size: 13.5px; font-weight: 600; }
+    iframe.demo-frame { width: 100%; border: 1px solid var(--border); border-radius: 9px; background: #ffffff; }
+    .fig-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 12px; }
+    .fig-card img { width: 100%; height: auto; border-radius: 6px; }
+    .fig-cap { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+    .sim-badge { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 5px; }
+    .m-glossary-card { background: var(--soft); border-radius: 9px; padding: 9px 11px; margin: 7px 0; font-size: 14px; }
+    .m-glossary-cue { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .m-vc-card { border: 1px solid var(--border); border-radius: 10px; padding: 11px; margin: 10px 0; }
+    .m-vc-bad { background: var(--warm-soft); border-radius: 7px; padding: 7px 9px; margin: 5px 0; font-size: 14px; }
+    .m-vc-good { background: var(--green-soft); border-radius: 7px; padding: 7px 9px; margin: 5px 0; font-size: 14px; }
+    .m-vc-gain { background: var(--accent-soft); border-radius: 7px; padding: 7px 9px; font-size: 14px; }
+    .m-step-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: 14.5px; }
+    .m-step-tag { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 6px; }
+    .mermaid-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--soft); margin-top: 10px; }
+    .formula-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 10px 0; }
+    .formula-meaning { font-size: 14px; color: var(--muted); margin: 4px 0 8px; }
+    .math-scroll { overflow-x: auto; padding: 4px 0; }
+    .scroll-hint { display: none; font-size: 12px; color: var(--muted); text-align: center; }
+    .sym-item { display: flex; gap: 8px; border-top: 1px solid var(--border); padding: 6px 0; font-size: 13.5px; }
+    .sym-badge { font-weight: 700; min-width: 68px; }
+    .m-audit-box { border: 1px solid var(--red); background: var(--red-soft); border-radius: 12px; padding: 13px; margin-bottom: 12px; font-size: 14.5px; }
+    .m-audit-badge { display: inline-block; background: var(--red); color: #ffffff; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin-bottom: 6px; }
+    .m-audit-sub { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-top: 8px; font-size: 14px; }
+    details.fold-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    details.fold-card summary { font-weight: 700; cursor: pointer; font-size: 15px; }
+    .en-quote { background: var(--soft); border-radius: 8px; padding: 10px; font-size: 13.5px; color: var(--muted); margin: 8px 0; }
+    .check-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; padding: 10px; border-radius: 10px; background: var(--soft); font-size: 13.5px; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 50;
+      font-size: 12px;
+      text-align: center;
+    }
+    .bottom-nav a { padding: 10px 2px; color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="header">
+    <div class="header-top">
+      <span>RadarKernel · 2027-01-02 · <span class="lang-en">~14 min</span><span class="lang-zh">约 14 分钟</span></span>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <a href="../index.html"><span class="lang-en">Home</span><span class="lang-zh">官网</span></a>
+        <a href="../radar.html"><span class="lang-en">Archive</span><span class="lang-zh">归档</span></a>
+        <a href="../kb.html"><span class="lang-en">KB</span><span class="lang-zh">知识库</span></a>
+        <a href="pc.html"><span class="lang-en">Desktop</span><span class="lang-zh">电脑版</span></a>
+        <button type="button" class="theme-btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <button type="button" class="theme-btn" id="themeBtn" data-compact="1" onclick="toggleTheme()" aria-label="Toggle color theme">Dark</button>
+      </div>
+    </div>
+    <h1 class="lang-en">Joint Detection and 3D Position-Velocity Estimation in Cluttered OFDM Cell-Free Massive MIMO ISAC: DoF Rank Bounds, Hovering Blindness, and Spatial Macro-Diversity Tradeoffs Between CAN and CAU GLRTs</h1>
+    <h1 class="lang-zh">杂波环境无蜂窝大规模 MIMO OFDM 通感一体化的联合检测与三维位速估计：协方差白化 CAN 与子空间投影 CAU 双 GLRT 的自由度秩界、悬停盲区与空间宏分集权衡</h1>
+  </header>
+
+  <main class="container">
+    
+    
+    <section class="card" id="sec-focus">
+      <div class="badges">
+        <span class="badge"><span class="lang-en">Deep Dive</span><span class="lang-zh">深度精讲</span></span>
+        
+        <span class="badge">arXiv Preprint (21 pages, Submitted to IEEE OJ-COMS)</span>
+        
+        <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>5/5</span>
+        <span class="badge badge-gray"><span class="lang-en">Imp </span><span class="lang-zh">重要 </span>5/5</span>
+        <span class="badge badge-gray lang-zh">无蜂窝多基地雷达</span><span class="badge badge-gray lang-zh">广义似然比检测</span><span class="badge badge-gray lang-zh">杂波子空间投影</span><span class="badge badge-gray lang-zh">三维位置速度联合估计</span><span class="badge badge-gray lang-zh">OFDM 通感一体化</span>
+        <span class="badge badge-gray lang-en">Cell-Free Multistatic Radar</span><span class="badge badge-gray lang-en">GLRT Detection</span><span class="badge badge-gray lang-en">Clutter Subspace Projection</span><span class="badge badge-gray lang-en">Joint 3D Position-Velocity Estimation</span><span class="badge badge-gray lang-en">OFDM ISAC</span>
+      </div>
+      <h2 class="lang-en" style="font-size: 19px; line-height: 1.4; margin-bottom: 4px;">Joint Detection and 3D Position--Velocity Estimation in Cluttered OFDM-Based Cell-Free Massive MIMO ISAC</h2>
+      <h2 class="lang-zh" style="font-size: 19px; line-height: 1.4; margin-bottom: 4px;">杂波环境下基于 OFDM 的无蜂窝大规模 MIMO 通感一体化联合检测与三维位置-速度估计</h2>
+      <div class="lang-zh" style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">Joint Detection and 3D Position--Velocity Estimation in Cluttered OFDM-Based Cell-Free Massive MIMO ISAC</div>
+
+      <h2><span class="layer-num">01</span><span class="lang-en">Executive Summary</span><span class="lang-zh">执行摘要与定性</span></h2>
+      <div class="box-blue" style="margin-bottom: 10px;">
+        <div class="lang-en"><strong>Context: </strong>Monostatic Doppler radar observes only a target&#39;s radial velocity component, falling short of full 3D velocity recovery required for UAV monitoring and autonomous navigation. Distributing access points (APs) in a cell-free massive MIMO multistatic network supplies multi-perspective spatial macro-diversity, yet non-line-of-sight (NLoS) environmental clutter between transmit and receive APs masks weak echoes. This 21-page manuscript derives closed-form GLRT detectors for both known clutter covariance (CAN whitening) and zero-prior unknown clutter (CAU subspace projection), establishes the exact link between transmitted-signal rank and surviving sensing degrees of freedom, proves CAU blindness to hovering targets, and uncovers the counterintuitive antenna-concentration versus 3D velocity accuracy tradeoff via 6D PSO.</div>
+        <div class="lang-zh"><strong>选题背景：</strong>单基地雷达的多普勒观测只能拿到目标径向速度分量，难以支撑无人机监控与低空导航所需的完整三维速度向量恢复；将分布式接入点（AP）组成无蜂窝多基地感知网络虽能带来多视角空间宏分集，但发射与接收 AP 之间的非视距（NLoS）环境杂波又会直接淹没弱目标回波。这篇 21 页长文系统推导了已知杂波协方差的 CAN 白化 GLRT 与零先验的 CAU 子空间投影 GLRT，严格给出 CAU 投影后剩余观测自由度与发射信号矩阵秩的解析关系，证明了静态悬停目标在 CAU 下的不可分辨性，并借助六维粒子群优化（6D PSO）与固定天线预算对比，揭示了集中部署虽推高感知信杂噪比（SCNR）却导致三维测速精度退化的反直觉机理。</div>
+      </div>
+      
+      
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Bottleneck</span><span class="lang-zh">现有瓶颈</span></span><div class="lang-en">Multistatic OFDM ISAC networks observe 3D target velocity across distributed links, but unknown NLoS environmental clutter modulated by random communication symbols degrades both detection and Doppler estimation.</div><div class="lang-zh">分布式多基地 OFDM 通感网络可在多视角下观测目标三维速度，但发射与接收 AP 间的未知非视距环境杂波经随机通信数据符号调制后，既会压制目标检出又会破坏多普勒参数估计。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Core Mechanism</span><span class="lang-zh">核心机制</span></span><div class="lang-en">Derives covariance-whitening GLRT (CAN) and orthogonal clutter-nulling GLRT (CAU) under distinct clutter priors, then maximizes the coupled multistatic GLRT over intra-cell 3D position offset and 3D velocity via 6D PSO.</div><div class="lang-zh">按杂波先验信息分别推导协方差白化 GLRT（CAN）与正交补空间杂波投影 GLRT（CAU），再利用跨链路的共享几何耦合，通过 6D PSO 在单个距离单元内联合估计三维位置偏移与三维速度。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Downstream Use</span><span class="lang-zh">下游用途</span></span><div class="lang-en">At Ns=42 on fast targets, prior-free CAU matches CAN in detection and accuracy at roughly 2x faster runtime, while 6D joint search cuts 90th-percentile vertical velocity error from 16% to 9%.</div><div class="lang-zh">当观测符号数拉长至 42 且目标高速运动时，无需杂波统计先验的 CAU 在检测与测速上追平 CAN 且计算速度提升约两倍；6D 联合搜索把垂直速度 90% 分位相对误差由 16% 降至 9%。</div></div>
+      <div class="m-takeaway-item"><span class="m-takeaway-label"><span class="lang-en">Gains &amp; Boundaries</span><span class="lang-zh">收益与边界</span></span><div class="lang-en">Under a fixed 40-antenna, 16 W budget, distributed 40x1 yields the best 3D velocity accuracy despite lowest SCNR and only 23.8% CAU DoFs; however, CAU is blind to hovering/slow targets and highly sensitive to inter-AP CFO mismatch.</div><div class="lang-zh">固定 40 天线与 16 W 预算下，40×1 分布式部署即便 SCNR 最低且仅留 23.8% CAU 自由度，仍获最佳三维测速精度；但 CAU 对悬停及慢速目标存在固有盲区，且理想同步与单目标假设构成现实部署门槛。</div></div>
+      
+    </section>
+
+    <section class="card" id="sec-visual">
+      <h2><span class="layer-num">02</span><span class="lang-en">Interactive Simulation Lab</span><span class="lang-zh">交互仿真实验台</span></h2>
+      
+      <div class="m-demo-box">
+        <div class="badges" style="margin-bottom: 6px;"><span class="badge"><span class="lang-en">Two-Stage Mechanism & Monte Carlo Boundary Lab</span><span class="lang-zh">两阶段机理与蒙特卡洛边界实验台</span></span></div>
+        <div class="lang-en" style="font-weight: 700; font-size: 15.5px;">Cell-Free OFDM-ISAC GLRT Null-Space & 3D Bistatic Geometry Workbench</div>
+        <div class="lang-zh" style="font-weight: 700; font-size: 15.5px;">无蜂窝 OFDM-ISAC 双 GLRT 杂波零空间与三维双基地几何实验台</div>
+        <div class="lang-en" style="font-size: 14px; color: var(--muted); margin-top: 4px;">Stage A computes live multistatic geometry, CAU retained DoFs, consistent multi-link Dirichlet-sinc target survival curves, and 3D Doppler sensitivities (Eqs. 1-2 &amp; 58, plus Ns=42 Monte Carlo velocity benchmarks) across 40x1, 10x4, and 5x8 deployments; Stage B embeds constant-RCS complex-baseband Monte Carlo boundary plots (hovering blindness, macro-diversity paradox, residual inter-AP CFO drift) alongside a live Remark 1 rank and speedup calculator.</div>
+        <div class="lang-zh" style="font-size: 14px; color: var(--muted); margin-top: 4px;">阶段 A 基于论文公式 (1)-(2)、公式 (58) 与多链路多普勒正交近似，实时计算三种固定 40 天线布局（40×1、10×4、5×8）下的多基地几何、CAU 剩余自由度、一致的多链路能量保留曲线与三轴灵敏度 $\bar{\varsigma}_j$（附带 $N_s=42$ 蒙特卡洛测速参考）；阶段 B 内嵌恒定物理 RCS 复基带蒙特卡洛边界曲线（悬停盲区、宏分集悖论、残留 AP 间频偏击穿）及 Remark 1 杂波秩与算力加速计算器。</div>
+        <div style="font-size: 13.5px; margin-top: 8px;">
+          <strong class="lang-en">Suggested Observations:</strong>
+          <strong class="lang-zh">建议观察步骤：</strong>
+          <ol class="lang-en" style="margin: 4px 0 0; padding-left: 20px;">
+            <li>Step 1: In Stage A, click &#39;Hovering Target (0 m/s)&#39; to verify the red operating point sits strictly on the blue multi-link survival curve at 0.0% (Remark 2), then sweep speed to 50-100 m/s and toggle Ns=14 vs Ns=42.</li><li>Step 2: Click &#39;Height Blind Valley (h_AP=60 m)&#39; to observe vertical sensitivity ς_z collapse near target altitude, then switch across 40x1, 10x4, and 5x8 to contrast rising Ns=42 SCNR against worsening 90th-percentile 3D RVEE (5.7% to 24.1%).</li><li>Step 3: Open Stage B to inspect all three complex-baseband Monte Carlo curves (constant-RCS hovering blindness, macro-diversity paradox, 0-200 Hz CFO drift) and sweep Ns, N_str, and Na|M_tx| on the right-hand analyzer to trigger exact rank collapse at Ns &lt;= rank(X).</li>
+          </ol>
+          <ol class="lang-zh" style="margin: 4px 0 0; padding-left: 20px;">
+            <li>第 1 步在「阶段 A」点击「悬停目标 (0 m/s)」：观察红色工作点严丝合缝落在蓝色多链路保留曲线的 0.0% 零点处，印证 Remark 2 静态目标与杂波共线被完全切除；再拖动速度滑块至 50~100 m/s 并对比 Ns=14 与 Ns=42 的曲线抬升。</li><li>第 2 步在「阶段 A」点击「等高盲谷 (h_AP=60 m)」与切换「40×1 / 10×4 / 5×8」：观察 AP 高度逼近目标高度 60 m 时垂直灵敏度 ς_z 骤降至接近零；再对比 40×1 与 5×8 在 Ns=42 基准下的中位 SCNR 跃升与 90% 分位三维测速误差由 5.7% 恶化至 24.1%。</li><li>第 3 步切到「阶段 B」，依次切换三组复基带蒙特卡洛实测曲线（固定物理 RCS 悬停低速盲区、宏分集悖论、0~200 Hz 残留频偏边界），并在右侧拖动 Ns、独立流数 N_str 与发射天线数滑块，观察 Ns ≤ rank(X) 触发自由度归零坍缩的精确临界点。</li>
+          </ol>
+        </div>
+        <a class="m-demo-btn" href="demos/cf_isac_glrt_lab.html" target="_blank" rel="noopener"><span class="lang-en">Open Fullscreen ↗</span><span class="lang-zh">新窗口全屏打开</span></a>
+        <iframe
+          class="demo-frame"
+          data-demo-id="cf_isac_glrt_lab"
+          src="demos/cf_isac_glrt_lab.html"
+          title="Cell-Free OFDM-ISAC GLRT Null-Space & 3D Bistatic Geometry Workbench"
+          style="height: 820px;"
+          loading="eager"
+        ></iframe>
+      </div>
+      
+
+      
+      <div class="fig-card">
+        <img class="lang-zh" src="figures/sim_can_cau_regime.png" alt="复基带数值仿真：固定物理 RCS 悬停低速盲区、杂波子空间秩税与有限样本协方差基线对比" />
+        <img class="lang-en" src="figures/sim_can_cau_regime.png" alt="Complex-Baseband Simulation: Constant-RCS Hovering Blindness, Clutter-Subspace Rank Tax, and Finite-Snapshot CAN" />
+        <div class="fig-cap lang-zh">
+          <span class="sim-badge">数值仿真</span>
+          <strong>图 1｜复基带数值仿真：固定物理 RCS 悬停低速盲区、杂波子空间秩税与有限样本协方差基线对比：</strong>3 GHz 载频、12 均匀活跃子载波、3 tAP / 3 rAP（每 AP 4 天线，+12 dB NLoS 杂波，rank(X)=10）复基带仿真，所有检测器在 500 次纯杂波序列上按相同速度搜索统一标定至 Pfa=0.02。左图（固定物理目标 RCS，单符号输入 SNR=-2.5 dB）：悬停（0 m/s）时 CAU 能量保留严格 0.0%、检出率仅 0.38%（Ns=14）与 3.08%（Ns=42），而精确 CAN 在 Ns=14（42.69%）与 Ns=42（41.92%）稳定保持杂波受限平台；速度达 5 m/s 时 Ns=42 的 CAN 升至 60.00%（CAU 仅 5.77%），速度 &gt;=30 m/s 时 Ns=42 的 CAU 达 98.46%~100.0%，与精确 CAN（99.23%~100.0%）基本重合。中图（6 通信流叠加 0~6 条独立感知流）：Ns=14 下 CAU 剩余自由度由 57.1% 缩至 14.3%，新增至 6 条流后 CAU 中位 SCNR 较峰值跌落 4.14 dB（11.49→7.35 dB），CAN 仅降 0.93 dB（14.18→13.25 dB）。右图（Ns=42 单符号输入 SNR 扫描）：80 m/s 高速段 CAU（-10 dB 达 78.46%、-7 dB 达 96.92%）紧贴精确 CAN（81.54%、98.46%）并领先有限样本对角加载 CAN（45.00%、84.62%）达 12.30~33.46 个百分点；但 5 m/s 慢速无人机段即便 +2 dB（42 符号积累等效 +18.2 dB）下 CAU 也仅 31.54%，大幅落后精确 CAN（96.92%）与有限样本 CAN（91.92%）。
+        </div>
+        <div class="fig-cap lang-en">
+          <span class="sim-badge">Simulation</span>
+          <strong>Fig 1 | Complex-Baseband Simulation: Constant-RCS Hovering Blindness, Clutter-Subspace Rank Tax, and Finite-Snapshot CAN: </strong>3 GHz carrier, 12 active subcarriers, 3 tAP / 3 rAP (Na=4, +12 dB NLoS clutter, rank(X)=10), all detectors calibrated identically on 500 clutter-only trials to Pfa=0.02. Panel (a) (constant physical RCS, per-symbol SNR=-2.5 dB): at 0 m/s hovering, CAU target survival is strictly 0.0% with 0.38% (Ns=14) and 3.08% (Ns=42) Pd, whereas exact CAN holds a clutter-limited plateau at 42.69% (Ns=14) and 41.92% (Ns=42); at 5 m/s, Ns=42 CAN rises to 60.00% (vs 5.77% CAU), and at &gt;=30 m/s Ns=42 CAU reaches 98.46%-100.0%, matching exact CAN (99.23%-100.0%). Panel (b) (6 comm streams + 0-6 extra sensing streams): at Ns=14, CAU retained DoFs fall from 57.1% to 14.3% and CAU median SCNR drops 4.14 dB from its peak (11.49 to 7.35 dB) vs only 0.93 dB for CAN (14.18 to 13.25 dB). Panel (c) (Ns=42 per-symbol SNR sweep): at 80 m/s, CAU (78.46% at -10 dB, 96.92% at -7 dB) tracks exact CAN (81.54%, 98.46%) and beats finite-snapshot loaded CAN (45.00%, 84.62%) by +12.30 to +33.46 pp; at 5 m/s slow UAV speed, CAU reaches only 31.54% even at +2 dB (+18.2 dB integrated) versus 96.92% (exact CAN) and 91.92% (sample CAN).
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img class="lang-zh" src="figures/sim_geometry_macrodiversity.png" alt="复基带数值仿真：垂直测速盲谷、固定预算空间宏分集悖论与分布式 AP 残留频偏边界" />
+        <img class="lang-en" src="figures/sim_geometry_macrodiversity.png" alt="Complex-Baseband Simulation: Vertical Blind Valley, Macro-Diversity Paradox, and Residual Inter-AP CFO Boundary" />
+        <div class="fig-cap lang-zh">
+          <span class="sim-badge">数值仿真</span>
+          <strong>图 2｜复基带数值仿真：垂直测速盲谷、固定预算空间宏分集悖论与分布式 AP 残留频偏边界：</strong>左图（600 次随机布局，h_T ~ U[20,100] m）：按 Eq. (58)-(59) 计算的水平灵敏度 $\bar{\varsigma}_x$、$\bar{\varsigma}_y$ 维持在 0.231~0.288，垂直灵敏度 $\bar{\varsigma}_z$ 在 h_AP=60 m 跌至谷底 0.0646（仅为 5 m 处 0.2250 的 28.7%）。中图（固定 40 天线、16 W，Ns=42，直接复基带 CAU 3D PSO 估计）：从 40×1（256 链路、仅留 23.8% CAU 自由度）到 10×4（16 链路）再到 5×8（4 链路），中位 CAU SCNR 从 7.46 dB 跃升至 25.36 dB 和 32.91 dB（总差 +25.45 dB），但未归一化总能量 AWTE 仅差 +7.39 dB（31.54 / 37.41 / 38.93 dB）；三维测速 90% 分位 RVEE 反而由 5.73%（40×1，垂直轴 3.70%）恶化至 6.91%（10×4）与 24.05%（5×8，垂直轴 22.47%）。右图（+20 dB NLoS 杂波、Ns=42、标称 Pfa=1%）：仅 20 Hz 残留 AP 间频偏即令 CAU 固定门限虚警飙至 15.00%（泄漏 +1.75 dB）；35 Hz 与 50 Hz 时虚警冲至 66.25% 与 90.83%，重标定检出率由 88.33% 跌至 39.17% 与 19.17%，120 Hz 以上完全失效。
+        </div>
+        <div class="fig-cap lang-en">
+          <span class="sim-badge">Simulation</span>
+          <strong>Fig 2 | Complex-Baseband Simulation: Vertical Blind Valley, Macro-Diversity Paradox, and Residual Inter-AP CFO Boundary: </strong>Panel (a) (600 layouts, h_T ~ U[20,100] m): Eq. (58)-(59) horizontal sensitivities $\bar{\varsigma}_x$, $\bar{\varsigma}_y$ remain 0.231-0.288 while vertical $\bar{\varsigma}_z$ plunges to 0.0646 at h_AP=60 m (28.7% of its 5 m value 0.2250). Panel (b) (fixed 40 antennas, 16 W, Ns=42, direct complex-baseband CAU 3D PSO): from 40x1 (256 links, 23.8% CAU DoFs) to 10x4 (16 links) and 5x8 (4 links), median CAU SCNR rises from 7.46 to 25.36 and 32.91 dB (+25.45 dB), yet unnormalized AWTE spans only +7.39 dB (31.54 / 37.41 / 38.93 dB) while 90th-pct 3D RVEE degrades from 5.73% (40x1; z-axis 3.70%) and 6.91% (10x4) to 24.05% (5x8; z-axis 22.47%). Panel (c) (+20 dB NLoS clutter, Ns=42, nominal Pfa=1%): 20 Hz residual inter-AP CFO spikes fixed-threshold CAU Fa to 15.00% (+1.75 dB leakage); 35 Hz and 50 Hz drive Fa to 66.25% and 90.83% while recalibrated Pd falls from 88.33% to 39.17% and 19.17%, collapsing above 120 Hz.
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img class="lang-zh" src="figures/fig1_paper_case5_dof_scnr.png" alt="原论文 Case Study 5 实测数据：固定 40 天线预算下三种布局的 CAU 剩余观测自由度比例 (%)" />
+        <img class="lang-en" src="figures/fig1_paper_case5_dof_scnr_en.png" alt="Paper Case Study 5 Data: CAU Retained Observation DoFs (%) Under Fixed 40-Antenna Budget" />
+        <div class="fig-cap lang-zh">
+          
+          <strong>图 3｜原论文 Case Study 5 实测数据：固定 40 天线预算下三种布局的 CAU 剩余观测自由度比例 (%)：</strong>数据摘自原论文第 VI-E 节（固定 40 天线、16 W 总发射功率、Ns=42）。Scenario 1（40×1，32 tAP / 8 rAP）因 rank(X)=32 仅保留 23.8% 观测自由度（CAN 相对 CAU 保留约 2.20 dB 中位优势），Scenario 2（10×4，rank=16）与 Scenario 3（5×8，rank=12）分别保留 61.9% 与 71.4%；但 Fig. 13 表明仅留 23.8% 自由度的 Scenario 1 反而取得最低三维速度误差，Scenario 3 无法准确恢复三维速度。
+        </div>
+        <div class="fig-cap lang-en">
+          
+          <strong>Fig 3 | Paper Case Study 5 Data: CAU Retained Observation DoFs (%) Under Fixed 40-Antenna Budget: </strong>Taken directly from Paper Section VI-E (40 total antennas, 16 W total transmit power, Ns=42). Scenario 1 (40x1, rank=32) retains only 23.8% of observation DoFs (leaving a ~2.20 dB median CAN-over-CAU gap), compared with 61.9% for Scenario 2 (10x4, rank=16) and 71.4% for Scenario 3 (5x8, rank=12); yet Fig. 13 demonstrates that Scenario 1 attains the lowest 3D velocity error while Scenario 3 fails to recover 3D velocity.
+        </div>
+      </div>
+      
+      <div class="fig-card">
+        <img class="lang-zh" src="figures/fig2_paper_rvee_compare.png" alt="原论文 Case Studies 1 & 2 实测数据：90% 分位相对速度估计误差（RVEE, %）关键基准" />
+        <img class="lang-en" src="figures/fig2_paper_rvee_compare_en.png" alt="Paper Case Studies 1 & 2 Data: 90th-Percentile Relative Velocity Error (RVEE, %) Benchmarks" />
+        <div class="fig-cap lang-zh">
+          
+          <strong>图 4｜原论文 Case Studies 1 &amp; 2 实测数据：90% 分位相对速度估计误差（RVEE, %）关键基准：</strong>数据摘自原论文第 VI-A 与 VI-B 节（Ns=42）。Case Study 1（M=15，1 tAP / 3 rAP）中全杂波 CAN 与 CAU 的水平 x/y 轴 90% 分位 RVEE 分别低于 4% 与 8%，垂直 z 轴放宽至 13% 与 19%；Case Study 2（M=16，2 tAP / 2 rAP，CAU 体制）中 6D 位置-速度联合 PSO 将垂直 z 轴 90% 分位 RVEE 由 3D 仅测速 PSO 的 16% 降至 9%（耗时比为 1.00 对 0.65）。
+        </div>
+        <div class="fig-cap lang-en">
+          
+          <strong>Fig 4 | Paper Case Studies 1 &amp; 2 Data: 90th-Percentile Relative Velocity Error (RVEE, %) Benchmarks: </strong>Taken directly from Paper Sections VI-A and VI-B (Ns=42). In Case Study 1 (M=15, 1 tAP / 3 rAP), 90th-percentile horizontal RVEE stays below 4% (CAN) and 8% (CAU) while vertical z-axis error reaches 13% (CAN) and 19% (CAU). In Case Study 2 (M=16, 2 tAP / 2 rAP, CAU), joint 6D position-velocity PSO lowers 90th-percentile z-axis RVEE from 16% (3D velocity-only PSO) to 9% at 1.5x runtime (1.00 vs 0.65).
+        </div>
+      </div>
+      
+    </section>
+
+    <section class="card" id="sec-mechanics">
+      <h2><span class="layer-num">03</span><span class="lang-en">Mechanics, Example &amp; Formulas</span><span class="lang-zh">原理解析、算例与公式</span></h2>
+      
+      
+      <div class="lang-zh" style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">场景基础：先看懂现场：分布式通感网络里的环境杂波为什么不能直接做慢时间相减，多基地又是怎么解出完整三维速度的？</div>
+      <div class="lang-en" style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">Physical Context: Understand the Scene First: Why Does Data Modulation Break Classical MTI Clutter Removal, and How Do Multistatic Links Recover 3D Velocity?</div>
+      <p class="lang-zh" style="margin: 6px 0;">在单站单基地雷达中，雷达发射脉冲并原路接收回波，一次多普勒测量只能反映目标沿雷达视线方向的径向速度，目标横向切过波束时多普勒频移几乎为零。无蜂窝大规模 MIMO（CF-mMIMO）网络天然把几十个接入点（AP）分散部署在城市或空域四周并由中央处理器（CPU）统一协调：部分 AP 作为发射节点（tAP）同时发送下行通信与感知 OFDM 信号，其余 AP 作为接收节点（rAP）监听回波。每一对发射-接收 AP 构成一条独立双基地链路，各自观测目标三维速度向量 $\mathbf{v}$ 在不同双基地角平分线上的投影，把多条视角各异的链路联立起来就能唯一恢复完整的 $(v_x, v_y, v_z)$。</p><p class="lang-zh" style="margin: 6px 0;">然而分布式架构把环境杂波难题推到了台前。尽管发射与接收 AP 的固定直达视距（LoS）路径可以提前标定扣除，但建筑、树木和地面产生的大量非视距（NLoS）静态散射路径（即环境杂波）仍会涌入接收机。与传统脉冲雷达每次发射相同波形不同，通感一体化下行发送的是随每个 OFDM 符号 $n&#39;$ 不断变化的随机通信数据符号 $\mathbf{s}_m(n, n&#39;)$。即便环境散射体本身静止不动，接收机看到的杂波响应 $\bar{\mathbf{G}}_{r,m}(n)\mathbf{s}_m(n, n&#39;)$ 也会被通信数据逐符号随机调制，传统雷达直接对慢时间做均值相减（MTI）无法将其抵消。</p><p class="lang-zh" style="margin: 6px 0;">本文据此构建了两套严格统计检测器。第一套 CAN 把杂波视为已知二阶统计协方差矩阵 $\mathbf{\Psi}_r$ 的加性色噪声，先做协方差白化再在目标子空间投影测能；第二套 CAU 不假设任何杂波统计先验，直接利用 CPU 已知的全部下行发射信号矩阵 $\mathbf{X}(n)$ 张成杂波子空间 $\mathbf{S}(n) = \mathbf{X}^T(n) \otimes \mathbf{I}_{N_a}$，用正交补投影矩阵 $\mathbf{\Pi}_{\ddot{\mathbf{S}}}$ 把杂波彻底归零。但这把锋利的零陷手术刀自带两道硬物理约束：发射独立数据流越多，杂波子空间越宽、留给目标的剩余观测自由度就越少；同时，任何悬停不动的目标因缺乏跨符号多普勒相位旋转，会与静态杂波完全共线而被一并切除。</p>
+      <p class="lang-en" style="margin: 6px 0;">A single monostatic radar measures only the radial velocity component along its line of sight, leaving cross-range motion invisible to Doppler. Cell-free massive MIMO (CF-mMIMO) networks scatter dozens of access points (APs) coordinated by a central processing unit (CPU): transmit APs (tAPs) radiate dual-purpose OFDM waveforms while receive APs (rAPs) listen to target echoes. Each tAP-rAP pair forms a distinct bistatic geometry projecting the target&#39;s 3D velocity vector $\mathbf{v}$ onto its bistatic bisector, so combining spatially diverse links recovers all three components $(v_x, v_y, v_z)$.</p><p class="lang-en" style="margin: 6px 0;">Distributed sensing also brings intense non-line-of-sight (NLoS) environmental clutter from buildings and terrain. Even after subtracting static line-of-sight AP-AP paths, NLoS clutter $\bar{\mathbf{G}}_{r,m}(n)\mathbf{s}_m(n, n&#39;)$ is illuminated by downlink communication data symbols $\mathbf{s}_m(n, n&#39;)$ that vary randomly from one OFDM symbol $n&#39;$ to the next. Because data modulation randomizes static clutter across slow time, conventional pulse-radar mean subtraction (MTI) cannot cancel it.</p><p class="lang-en" style="margin: 6px 0;">The paper formulates two closed-form GLRT remedies. CAN treats clutter as colored Gaussian noise with known covariance $\mathbf{\Psi}_r$ and applies covariance whitening prior to target subspace projection. CAU assumes zero clutter prior and uses the CPU&#39;s known transmit signal matrix $\mathbf{X}(n)$ to build the exact clutter subspace $\mathbf{S}(n) = \mathbf{X}^T(n) \otimes \mathbf{I}_{N_a}$, nulling clutter completely via orthogonal complement projection $\mathbf{\Pi}_{\ddot{\mathbf{S}}}$. That zero-prior projector carries two hard physical constraints: adding independent transmit streams widens the nulled clutter subspace and shrinks remaining sensing degrees of freedom, while any hovering target produces zero Doppler phase evolution across symbols and gets canceled identically alongside static clutter.</p>
+      <div class="lang-zh">
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">协方差白化检测器（CAN, Clutter As Additional Noise）</div>
+          <div>假定已知环境杂波空间协方差矩阵，将杂波与热噪声合并为总干扰协方差 $\mathbf{\Psi}_r$，先白化再做广义似然比检测；保留全部观测自由度，对慢速与悬停目标仍保有有限信噪比衰减而非彻底归零，但依赖精准协方差先验且矩阵求逆开销大。</div>
+          <div class="m-glossary-cue">对应画面：对应下方交互实验台「阶段 B」图 1 中蓝色实线（精确 CAN）与紫色虚线（有限样本估计 CAN）。</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">子空间投影检测器（CAU, Clutter As Unknown）</div>
+          <div>将未知非视距杂波信道视作确定性干扰参数，依据 CPU 已知的发射信号矩阵构造正交补投影 $\mathbf{\Pi}_{\ddot{\mathbf{S}}}$ 将杂波完全置零；无需杂波统计先验且算力更低，但要求符号数大于发射信号秩，且会彻底消掉悬停目标。</div>
+          <div class="m-glossary-cue">对应画面：对应「阶段 A」顶部「CAU 剩余自由度」与「CAU 能量保留近似」实时卡片，以及「阶段 B」右侧秩与算力分析器。</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">发射信号秩与剩余自由度（$\operatorname{rank}(\mathbf{X}(n))$ &amp; $N - N_U$）</div>
+          <div>杂波子空间维数受制于每个子载波发射信号矩阵的秩（不超过总发射天线数、独立通信加感知流数与符号数三者最小值）；每增加一条独立感知流都会扩宽被零陷的杂波子空间，压缩 CAU 剩余观测自由度。</div>
+          <div class="m-glossary-cue">对应画面：对应「阶段 B」右侧拖动「符号数 Ns」「独立流 N_str」「发射天线 Na|M_tx|」滑块时橙色（杂波零陷）与绿色（剩余自由度）堆叠条。</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">归一化几何多普勒灵敏度（Normalized Doppler Sensitivity $\bar{\varsigma}_j$）</div>
+          <div>衡量所有双基地链路的多普勒频移对目标第 $j$ 轴速度分量变化的平均敏感程度；当 AP 高度接近目标高度区间中位（如 $h_{\text{AP}}=60$ m）时，垂直高度差归零导致 $\bar{\varsigma}_z$ 跌入盲谷，垂直测速误差陡增。</div>
+          <div class="m-glossary-cue">对应画面：对应「阶段 A」点击「等高盲谷 (h_AP=60 m)」按钮后右侧底部红色水平条 $\bar{\varsigma}_z$ 的急剧收缩。</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">未归一化总目标能量与秩归一化 SCNR（AWTE vs. SCNR）</div>
+          <div>文中定义的感知 SCNR 用目标子空间维数（链路总数）作了平均，导致天线集中到少数 AP（链路少）时 SCNR 虚高二十余分贝；剔除维数归一化看总目标能量 AWTE 差距大幅收窄，且集中部署因缺乏多视角宏分集而三维测速退化。</div>
+          <div class="m-glossary-cue">对应画面：对应「阶段 A」切换「40×1 分布式」「10×4 折中式」「5×8 集中式」拓扑，以及「阶段 B」图 2 的蓝柱与红柱对照。</div>
+        </div>
+        
+      </div>
+      <div class="lang-en">
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">CAN (Clutter As Additional Noise) Whitening GLRT</div>
+          <div>Assumes known clutter spatial covariance, whitens the combined clutter-plus-noise covariance $\mathbf{\Psi}_r$, and measures whitened target-subspace energy; preserves all DoFs and retains finite SNR on slow/hovering targets, at the cost of prior sensitivity and heavy matrix inversions.</div>
+          <div class="m-glossary-cue">Visual cue: Corresponds to the solid blue curve (Exact CAN) and purple dashed curve (Sample-Est CAN) in Stage B Plot 1.</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">CAU (Clutter As Unknown) Subspace Projection GLRT</div>
+          <div>Treats unknown NLoS clutter as a deterministic nuisance parameter and projects observations onto the orthogonal complement $\mathbf{\Pi}_{\ddot{\mathbf{S}}}$ of the known transmit waveform subspace; needs no clutter prior and runs faster, but requires $N_s &gt; \operatorname{rank}(\mathbf{X}(n))$ and nulls hovering targets completely.</div>
+          <div class="m-glossary-cue">Visual cue: Corresponds to the CAU Retained DoFs and Surviving Energy (Proxy) KPI cards in Stage A and the rank analyzer in Stage B.</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Transmit Signal Rank &amp; Surviving DoFs ($\operatorname{rank}(\mathbf{X}(n))$ &amp; $N - N_U$)</div>
+          <div>Clutter-subspace dimension scales with $\operatorname{rank}(\mathbf{X}(n)) \le \min(N_a|\mathcal{M}_{\text{tx}}|, N_{\text{str}}, N_s)$; every added independent sensing stream enlarges the nulled clutter subspace and consumes remaining CAU DoFs.</div>
+          <div class="m-glossary-cue">Visual cue: Corresponds to the orange (nulled clutter) vs. green (clutter-free DoFs) stacked bar in Stage B&#39;s right-hand analyzer.</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Normalized Geometric Doppler Sensitivity ($\bar{\varsigma}_j$)</div>
+          <div>Measures how strongly target velocity along axis $j$ shifts bistatic Doppler across all links; placing APs near the median target altitude ($h_{\text{AP}}=60$ m) drives $(h_T - h_{\text{AP}})/d$ toward zero and creates a vertical velocity blind valley.</div>
+          <div class="m-glossary-cue">Visual cue: Corresponds to the shrinking red $\bar{\varsigma}_z$ bar in Stage A when clicking Height Blind Valley (h_AP=60 m).</div>
+        </div>
+        
+        <div class="m-glossary-card">
+          <div style="font-weight: 700;">Unnormalized AWTE vs. Rank-Normalized SCNR</div>
+          <div>Sensing SCNR normalizes total energy by target-subspace dimension (link count), inflating concentrated 5x8 SCNR by &gt;20 dB; unnormalized AWTE narrows that gap dramatically while distributed 40x1 dominates 3D velocity accuracy via geometric diversity.</div>
+          <div class="m-glossary-cue">Visual cue: Corresponds to toggling 40x1 / 10x4 / 5x8 in Stage A and comparing blue vs. red bars in Stage B Plot 2.</div>
+        </div>
+        
+      </div>
+      
+
+      <p class="lang-zh" style="margin: 10px 0;">如果把无蜂窝多基地通感网络想象成一座装满探照灯（发射 AP）和麦克风（接收 AP）的夜间广场，单靠站在一处的一盏灯听回声，只能分辨飞过的无人机是在靠近还是远离自己，却猜不出它往左飞还是往上爬；只有把探照灯和麦克风散开布置在广场四周，从多个角度同时量出多普勒频移，才能把完整的三维速度向量解出来。</p><p class="lang-zh" style="margin: 10px 0;">麻烦在于，探照灯照向空中目标的同时，光线也会打在四周静止的大楼和树冠上，反弹回麦克风形成强烈的环境杂波。更棘手的是，这些探照灯同时还在发通信数据，每一帧光强和相位都在随机闪烁，于是静止大楼反射回来的杂波也跟着每帧变样，不能简单把前后两帧相减来消杂波。</p><p class="lang-zh" style="margin: 10px 0;">论文给出了两套对策。第一套叫 CAN：如果提前摸清了大楼杂波的统计规律（协方差矩阵），就按这个规律给接收信号做“加权白化”，把杂波强的方向压低，再去听目标回声。第二套叫 CAU：如果根本不知道大楼长什么样，但中央处理器手里握着全部探照灯刚才发出的通信密码本，就可以把“所有可能由静止大楼反射出来的波形”拼成一个杂波子空间，一刀把接收信号投影到它的正交补空间里，把静态杂波彻底清零。这把正交投影刀省算力又免先验，但有两条硬脾气：一是探照灯发的独立数据流越多，切掉的杂波子空间就越宽，留给目标的生存空间越窄；二是如果无人机悬停在空中一动不动，它的回波随时间也不旋转相位，投影刀分不清它是大楼还是无人机，会连目标一起切掉。</p><p class="lang-zh" style="margin: 10px 0;">文章最反直觉的结论出在天线怎么分。把 40 根天线全塞进 5 座大基站（5×8），波束聚焦更狠、单链路信杂噪比（SCNR）飙高二十多分贝，但因为接收视角太少，根本解不准三维速度；反过来拆成 40 座单天线小站点（40×1）或 10 座 4 天线站点（10×4），哪怕单条链路看起来弱得多、CAU 自由度也被压缩，却凭借四面八方的双基地视角把三维速度测得最准。</p>
+      <p class="lang-en" style="margin: 10px 0;">Picture a cell-free multistatic ISAC network as a dark plaza ringed by searchlights (transmit APs) and microphones (receive APs). Standing at one spot lets a radar hear only whether a drone approaches or recedes, never whether it climbs or banks sideways; scattering searchlights and microphones around the perimeter measures multiple Doppler projections simultaneously to unlock the full 3D velocity vector.</p><p class="lang-en" style="margin: 10px 0;">The catch is environmental clutter from surrounding buildings and trees. Because the searchlights carry live communication data that changes randomly every OFDM symbol, static clutter echoes also vary from symbol to symbol, defeating classical pulse-radar mean subtraction.</p><p class="lang-en" style="margin: 10px 0;">The paper contrasts two exact fixes. CAN uses known clutter statistics to whiten the interference before testing for targets. CAU needs zero clutter prior: knowing the exact downlink data codebook at the CPU, it projects the received signal onto the orthogonal complement of all waveforms that static scatterers could produce, wiping out static clutter in one linear step. That clean projection has two strict rules: more independent data and sensing streams widen the nulled clutter subspace and leave fewer surviving dimensions, and a hovering drone with zero Doppler shift stays collinear with static clutter and is canceled completely.</p><p class="lang-en" style="margin: 10px 0;">The most striking deployment insight concerns fixed antenna budgets. Packing 40 antennas onto 5 base stations (5x8) spikes per-link SCNR by over 20 dB via rank normalization and array gain, yet leaves too few distinct viewpoints to solve 3D velocity accurately; spreading antennas across 40 single-antenna APs (40x1) or 10 four-antenna APs (10x4) yields dramatically sharper 3D velocity recovery despite lower per-link SCNR.</p>
+      <ul class="lang-zh" style="padding-left: 20px; margin: 8px 0;">
+        <li style="margin: 5px 0;">双杂波体制下的闭式多基地 OFDM-ISAC GLRT 推导（Eqs. 36 &amp; 47）：分别针对已知杂波协方差（CAN 协方差白化）与未知确定性杂波信道（CAU 正交补空间投影）给出闭式检测统计量与感知 SCNR（Eqs. 37 &amp; 52），并证明 CAU 投影仅依赖发射信号矩阵，可跨所有接收 AP 共享计算。</li><li style="margin: 5px 0;">CAU 杂波零空间自由度秩界与悬停目标盲区证明（Remarks 1 &amp; 2）：利用 Kronecker 秩恒等式导出剩余观测自由度 $N - N_U = N_a \sum_n (N_s - \operatorname{rank}(\mathbf{X}(n)))$，证明独立感知流会扩大杂波子空间；同时严格证明悬停目标（$\mathbf{v}=\mathbf{0}$）无论 RCS 多大均落入杂波列空间而被 CAU 完全消除。</li><li style="margin: 5px 0;">基于共享物理状态的 6D 联合位置-速度 PSO 估计（Sec. V-C &amp; Case Study 2 &amp; 4）：直接对单元内三维位置偏移 $\Delta\mathbf{p}$ 与三维速度 $\mathbf{v}$ 联合寻优而非逐链路独立估计时延与多普勒，在 1.5 倍计算耗时下将垂直速度 90% 分位相对误差由 16% 降至 9%，且 100 MHz 带宽下相对位置误差比 5 MHz 降低一个量级。</li><li style="margin: 5px 0;">三维几何多普勒灵敏度指标与空间宏分集悖论（Case Studies 3 &amp; 5）：提出归一化灵敏度 $\bar{\varsigma}_j$ 解析揭示 $h_{\text{AP}}$ 落入目标高度区间中位（60 m）时的垂直盲谷与上下跨高度抵消效应，并在固定 40 天线、16 W 预算下用 AWTE 拆解 SCNR 归一化假象，证实多视角空间宏分集主导三维测速精度。</li>
+      </ul>
+      <ul class="lang-en" style="padding-left: 20px; margin: 8px 0;">
+        <li style="margin: 5px 0;">Closed-form multistatic OFDM-ISAC GLRTs under two clutter regimes (Eqs. 36 &amp; 47): derives CAN covariance whitening and prior-free CAU subspace projection with exact SCNR formulas (Eqs. 37 &amp; 52), showing CAU&#39;s transmit-only projector is shared across all receive APs.</li><li style="margin: 5px 0;">Analytical DoF rank bound and hovering-target blindness proof (Remarks 1 &amp; 2): establishes remaining DoFs $N - N_U = N_a \sum_n (N_s - \operatorname{rank}(\mathbf{X}(n)))$, explains why extra sensing streams can hurt CAU, and proves hovering targets ($\mathbf{v}=\mathbf{0}$) are nulled completely regardless of RCS.</li><li style="margin: 5px 0;">Coupled 6D position-velocity PSO estimation (Sec. V-C, Case Studies 2 &amp; 4): jointly estimates intra-cell 3D offset $\Delta\mathbf{p}$ and 3D velocity $\mathbf{v}$ directly from the multistatic GLRT, reducing 90th-percentile z-axis RVEE from 16% to 9% at 1.5x runtime and cutting z-axis RPEE 10x from 5 MHz to 100 MHz bandwidth.</li><li style="margin: 5px 0;">Geometric Doppler sensitivity and spatial macro-diversity paradox (Case Studies 3 &amp; 5): introduces $\bar{\varsigma}_j$ to explain vertical velocity blind valleys around $h_{\text{AP}}=60$ m and uses unnormalized AWTE to show why distributed 40x1 beats concentrated 5x8 in 3D velocity despite far lower rank-normalized SCNR.</li>
+      </ul>
+
+      
+      <div class="lang-zh">
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">动作一：依据目标速度分布与杂波先验精度，在协方差白化 CAN 与零先验投影 CAU 之间做体制切分</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>明确的两类复基带多基地 GLRT 解析统计量：已知杂波二阶统计时用 $T_{i,\text{CAN}}$ 保留全自由度，缺乏可靠杂波协方差或在线样本不足时用 $T_{i,\text{CAU}}$ 按已知发射信号直接做正交补空间零陷。</div>
+          <div class="m-vc-bad"><strong>缺乏该模块时：</strong>强非视距杂波经随机通信数据符号调制后，朴素匹配滤波或传统脉冲对消（MTI）无法对齐逐符号变化的杂波波形；若在快变场景强行用有限二级样本估计高维协方差，有限样本 CAN 在 80 m/s 高速段 -13 至 -10 dB 单符号信噪比下较 CAU 损失 26.5 至 33.5 个百分点检出率。</div>
+          <div class="m-vc-good"><strong>下游使用方式：</strong>对高速机动目标且观测窗口充足（$N_s \gg \operatorname{rank}(\mathbf{X}(n))$，如 $N_s=42$）的分布式接收网，优先部署 CAU 以省去逐接收 AP 的大矩阵求逆并获得约两倍加速；对悬停或低速无人机（$&lt;15$ m/s）任务，则保留 CAN 协方差白化支路或大幅延长相干积累时间。</div>
+          <div class="m-vc-gain"><strong>预期收益：</strong>原论文 Case Study 1 显示 $N_s=42$ 时 CAU 达到与 CAN 相同的检测与估计精度且运行速度约快 2 倍；复基带仿真进一步验证在 80 m/s、-10 dB 单符号信噪比下 CAU 检出率达 78.46%，高出有限样本对角加载 CAN（45.00%）33.46 个百分点。</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">动作二：用「发射信号矩阵秩预算 + 通信信号复用照明」替代盲目堆叠独立感知波束</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>定量设计约束 $N - N_U = N_a \sum_n (N_s - \operatorname{rank}(\mathbf{X}(n)))$，将下行通信流数 $K$、独立感知流数 $\sum |S_m|$ 与总发射天线数 $N_a |M_{\text{tx}}|$ 纳入同一杂波子空间秩预算。</div>
+          <div class="m-vc-bad"><strong>缺乏该模块时：</strong>在 CAU 体制下盲目为多个扫描区或每个发射 AP 分配各自独立的感知符号流，会直接撑大被零陷的杂波子空间，导致剩余无杂波自由度骤降（例如 $N_s=14$ 新增 6 条流时由 57.1% 缩至 14.3%），新增照明增益反被投影能量损失吞噬。</div>
+          <div class="m-vc-good"><strong>下游使用方式：</strong>优先复用现有下行多用户通信数据信号充当感知照射源，或让协作发射 AP 在同一扫描单元共享相干感知符号以压低 $\operatorname{rank}(\mathbf{X}(n))$；若必须增加独立感知流，则同步按 $N_s &gt; \operatorname{rank}(\mathbf{X}(n))$ 上调相干处理符号数。</div>
+          <div class="m-vc-gain"><strong>预期收益：</strong>原论文 Case Study 6 证明全通信发射 AP 已能提供高感知 SCNR 并保持最高下行通信速率；按秩预算控制独立流数后，可在 $N_s=14$ 短窗下避免高达 4.14 dB 的 CAU 投影信杂噪比跌落。</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">动作三：布网规划以三维几何多普勒灵敏度 $\bar{\varsigma}_j$ 与分布式频率同步精度为核心约束</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>新增输出：</strong>一套可直接指导外场基站高度分层、天线分布密度与时钟同步指标的物理量化工具（公式 58-59 与 CFO 泄漏容限）。</div>
+          <div class="m-vc-bad"><strong>缺乏该模块时：</strong>若仅按通信或单链路 SCNR 最大化把天线集中到少数高增益站点（如 5×8），或者把基站架设在目标常见飞行高度中位（60 m），三维尤其是垂直速度 $v_z$ 误差会成倍恶化；若分布式 AP 间残留频偏超过 20~35 Hz，静态杂波相位漂移将迅速击穿 CAU 恒虚警门限。</div>
+          <div class="m-vc-good"><strong>下游使用方式：</strong>在总天线数受限时优先采用 10×4 折中式或更分散的多基地布局，使 AP 高度错开目标主飞行高度层（如 $h_{\text{AP}} \sim U[5, 15]$ m 适度高度分集），并在前端部署跨站精密锁相/白兔时钟或联合频偏跟踪把 3 GHz 载频下残留 AP 间频偏压至 10 Hz 以内。</div>
+          <div class="m-vc-gain"><strong>预期收益：</strong>原论文 Case Study 2-5 显示 6D 联合估计把 $v_z$ 的 90% 分位误差从 16% 降至 9%，分散布局显著压低三维测速误差；复基带仿真验证 40×1 与 10×4 相比 5×8 把 90% 分位三维 RVEE 从 24.05% 压低至 5.73%~6.91%，并将残留频偏控制在 10 Hz 内可保住 82.5% 检出率与低杂波泄漏（+0.42 dB）。</div>
+        </div>
+        
+      </div>
+      <div class="lang-en">
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">Action 1: Partition CAN Whitening vs. CAU Subspace Projection by Target Velocity Regime and Clutter Prior Quality</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>Two closed-form complex-baseband multistatic GLRT statistics: $T_{i,\text{CAN}}$ retaining full DoFs when clutter covariance is accurately known, and prior-free $T_{i,\text{CAU}}$ projecting out modulated static clutter using known transmit symbols.</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Random downlink data modulation breaks conventional slow-time MTI clutter subtraction, while estimating high-dimensional clutter covariance from limited secondary snapshots degrades 80 m/s fast-target detection by 26.5-33.5 pp relative to CAU at -13 to -10 dB per-symbol SNR.</div>
+          <div class="m-vc-good"><strong>Downstream Use: </strong>Deploy CAU for fast moving targets with long CPIs ($N_s \gg \operatorname{rank}(\mathbf{X}(n))$, e.g., $N_s=42$) to eliminate per-rAP covariance inversion and roughly double search speed; switch to regularized CAN whitening or extended CPI for slow or hovering UAVs (&lt;15 m/s).</div>
+          <div class="m-vc-gain"><strong>Expected Gain: </strong>Paper Case Study 1 confirms CAU matches CAN accuracy at Ns=42 while running ~2x faster; complex-baseband simulation confirms CAU reaches 78.46% Pd at 80 m/s (-10 dB per-symbol SNR), outperforming finite-snapshot loaded CAN (45.00%) by +33.46 pp.</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">Action 2: Enforce a Joint Stream-Rank Budget and Reuse Communication Signals Before Adding Sensing Beams</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>Quantitative DoF accounting $N - N_U = N_a \sum_n (N_s - \operatorname{rank}(\mathbf{X}(n)))$ linking active users $K$, independent sensing streams $\sum |S_m|$, and transmit antennas $N_a |M_{\text{tx}}|$.</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Adding independent dedicated sensing streams per AP or zone expands the clutter subspace nulled by CAU (shrinking retained DoFs from 57.1% to 14.3% at Ns=14 with 6 added streams), causing projection energy loss to outweigh illumination gain.</div>
+          <div class="m-vc-good"><strong>Downstream Use: </strong>Leverage existing downlink communication signals as opportunistic illuminators or share coherent sensing symbols across cooperative tAPs to keep $\operatorname{rank}(\mathbf{X}(n))$ compact; scale $N_s$ upward whenever independent sensing streams increase.</div>
+          <div class="m-vc-gain"><strong>Expected Gain: </strong>Paper Case Study 6 shows communication-only tAPs achieve peak downlink rate alongside high sensing SCNR, while bounding stream rank prevents a 4.14 dB CAU SCNR drop in short-CPI operation (Ns=14).</div>
+        </div>
+        
+        <div class="m-vc-card">
+          <div style="font-weight: 700; margin-bottom: 4px;">Action 3: Plan AP Deployment Height, Macro-Diversity Density, and Inter-AP Sync Around 3D Observability Limits</div>
+          <div style="font-size: 13.5px; color: var(--muted);"><strong>New Output: </strong>Analytical site-planning metrics via normalized Doppler sensitivity $\bar{\varsigma}_j$ (Eqs. 58-59) paired with concrete inter-AP carrier frequency offset (CFO) tolerance bounds.</div>
+          <div class="m-vc-bad"><strong>Without It: </strong>Concentrating antennas at few APs (5x8) inflates rank-normalized SCNR while collapsing 3D velocity accuracy, placing APs at median target altitude (60 m) zeroes out vertical sensitivity, and &gt;20-35 Hz inter-AP CFO breaks CAU clutter nulling.</div>
+          <div class="m-vc-good"><strong>Downstream Use: </strong>Favor hybrid (10x4) or distributed deployments over concentrated sites under fixed antenna budgets, offset AP heights from typical target altitudes with modest vertical diversity ($h_{\text{AP}} \sim U[5, 15]$ m), and lock inter-AP residual CFO below 10 Hz at 3 GHz via precision timing or pilot tracking.</div>
+          <div class="m-vc-gain"><strong>Expected Gain: </strong>Paper Case Studies 2-5 show 6D PSO lowers z-axis 90th-pct RVEE from 16% to 9% and distributed topology dominates 3D velocity accuracy; complex-baseband simulation confirms 40x1 and 10x4 cut 90th-pct 3D RVEE from 24.05% (5x8) to 5.73%-6.91%, while keeping CFO &lt;=10 Hz holds Pd at 82.5% with only +0.42 dB clutter leakage.</div>
+        </div>
+        
+      </div>
+      
+
+      <div class="mermaid-scroll">
+        <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 6px;"><span class="lang-en">Flow Diagram</span><span class="lang-zh">纵向流程示意图</span></div>
+        <pre class="mermaid lang-zh">flowchart TD
+  A["tAP 下行 OFDM-ISAC 信号 X(n)"] --> B["目标回波 + 调制 NLoS 杂波"]
+  B --> C["rAP 扣除 LoS 并汇至 CPU"]
+  C --> D{"杂波协方差是否已知?"}
+  D -->|"已知"| E["CAN 协方差白化 Ψ_r^(-1/2)"]
+  D -->|"未知"| F["CAU 零空间投影 Π_S"]
+  E --> G["6D PSO 联合估计 (Δp, v)"]
+  F --> G
+  G --> H["GLRT 门限检测与三维位速输出"]</pre>
+        <pre class="mermaid lang-en">flowchart TD
+  A["tAP OFDM-ISAC Signal X(n)"] --> B["Target Echo + Modulated NLoS Clutter"]
+  B --> C["rAP LoS Removal & CPU Fusion"]
+  C --> D{"Clutter Prior Known?"}
+  D -->|"Yes"| E["CAN Whitening Psi_r^(-1/2)"]
+  D -->|"No"| F["CAU Subspace Projection Pi_S"]
+  E --> G["6D PSO Joint Estimation (dp, v)"]
+  F --> G
+  G --> H["GLRT Detection & 3D State Output"]</pre>
+      </div>
+
+      
+      <div class="box-warm lang-zh" style="margin-top: 14px;">
+        <div style="font-weight: 700; margin-bottom: 6px;">对照小算例：4 符号 QPSK 调制下「悬停目标 vs. 慢速无人机 vs. 高速目标」的 CAU 投影与 CAN 白化手算</div>
+        <p style="margin: 4px 0 8px;"><strong>算例设定：</strong>设单子载波、单天线（$N_a=1, |M_{\text{tx}}|=1$）共发送 $N_s=4$ 个 OFDM 符号，已知 QPSK 通信序列为 $\mathbf{x} = [1, j, -1, -j]^T$（能量 $\|\mathbf{x}\|^2 = 4$，矩阵秩 $\operatorname{rank}(\mathbf{X}) = 1$）。静态非视距杂波回波为 $g\mathbf{x}$，热噪声方差 $\sigma_z^2 = 1$，总杂波功率满足 $4\kappa^2 = 10$（10 dB 杂波）。逐项对比 CAU 正交补投影 $\mathbf{\Pi}_{\ddot{\mathbf{S}}} = \mathbf{I}_4 - \frac{1}{4}\mathbf{x}\mathbf{x}^H$ 与 CAN 协方差白化 $\mathbf{\Psi}^{-1} = (\mathbf{I}_4 + \kappa^2 \mathbf{x}\mathbf{x}^H)^{-1}$ 在三类速度下的目标能量保留。</p>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 1</span>第 1 步（常规慢时间均值相减失败与 CAU 零空间构造）：静态杂波向量 $g[1, j, -1, -j]^T$ 的四符号算术均值本身就是 $0$，直接减均值纹丝不动。CAU 利用已知序列 $\mathbf{x}$ 构造投影阵 $\mathbf{\Pi}_{\ddot{\mathbf{S}}} = \mathbf{I}_4 - \frac{1}{4}\mathbf{x}\mathbf{x}^H$，保留 $4 - 1 = 3$ 维无杂波自由度（$75\%$），将静态杂波精确归零：$\mathbf{\Pi}_{\ddot{\mathbf{S}}}(g\mathbf{x}) = g\mathbf{x} - \frac{4}{4}g\mathbf{x} = \mathbf{0}$。</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 2</span>第 2 步（悬停目标 $f_d = 0$，多普勒相移 $\boldsymbol{\omega}_0 = [1,1,1,1]^T$）：目标回波向量 $\mathbf{d}_0 = \mathbf{x} \odot \boldsymbol{\omega}_0 = \mathbf{x}$，与杂波向量完全共线。CAU 投影输出 $\mathbf{\Pi}_{\ddot{\mathbf{S}}}\mathbf{d}_0 = \mathbf{0}$，剩余能量 $0 / 4 = 0\%$（无论目标 RCS 多强都彻底失明，印证 Remark 2）。</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 3</span>第 3 步（高速目标 $f_d T_s = 0.25$，每符号相移 $90^\circ$，即 $\boldsymbol{\omega}_{\text{fast}} = [1, j, -1, -j]^T$）：目标回波向量 $\mathbf{d}_{\text{fast}} = \mathbf{x} \odot \boldsymbol{\omega}_{\text{fast}} = [1, -1, 1, -1]^T$。计算内积 $\mathbf{x}^H \mathbf{d}_{\text{fast}} = 1 + j - 1 - j = 0$，与杂波严格正交，故 $\mathbf{\Pi}_{\ddot{\mathbf{S}}}\mathbf{d}_{\text{fast}} = \mathbf{d}_{\text{fast}}$，目标能量 $4/4 = 100\%$ 完整保留。</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 4</span>第 4 步（慢速无人机 $f_d T_s = 0.05$，每符号仅旋 $18^\circ$，总跨度 $54^\circ$）：内积模长 $|\mathbf{x}^H \mathbf{d}_{\text{slow}}| = \left|\sum_{n&#39;=0}^{3} e^{j 0.1\pi n&#39;}\right| = \frac{\sin 36^\circ}{\sin 9^\circ} \approx 3.7574$，被零空间切走的能量达 $\frac{3.7574^2}{4} \approx 3.5295$，仅剩 $4 - 3.5295 = 0.4705$（占比 $11.76\%$，净损 $-9.30\text{ dB}$）。</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">步骤 5</span>第 5 步（对比 CAN 白化在悬停目标上的表现）：沿杂波方向 $\mathbf{x}$ 的协方差特征值为 $1 + 4\kappa^2 = 11$，故 CAN 对悬停目标的白化输出能量为 $\mathbf{d}_0^H \mathbf{\Psi}^{-1} \mathbf{d}_0 = \frac{4}{11} \approx 0.3636$（衰减 $-10.41\text{ dB}$ 而非归零）；只要悬停目标输入信噪比足够高（如 $+20\text{ dB}$），CAN 仍留有 $+9.59\text{ dB}$ 白化后信噪比可稳定检出。</div>
+        
+        <p style="margin: 8px 0 0;"><strong>算例结论：</strong>通信数据调制使静态杂波脱离零频直流，CAU 借助已知码本用正交投影把静态杂波完全清零，但对悬停目标造成 100% 消除、对慢速无人机仅留 11.76% 能量（-9.30 dB）；CAN 则按杂波强度施加有限白化衰减（-10.41 dB），在先验精准时保住悬停可检性。</p>
+      </div>
+      
+      <div class="box-warm lang-en" style="margin-top: 14px;">
+        <div style="font-weight: 700; margin-bottom: 6px;">Worked Toy Example: 4-Symbol QPSK Sequence Comparing Hovering, Slow UAV, and Fast Targets Under CAU vs. CAN</div>
+        <p style="margin: 4px 0 8px;"><strong>Setup: </strong>Consider one subcarrier and single-antenna APs ($N_a=1, |M_{\text{tx}}|=1$) transmitting $N_s=4$ OFDM symbols with QPSK sequence $\mathbf{x}=[1, j, -1, -j]^T$ ($\|\mathbf{x}\|^2=4$, $\operatorname{rank}(\mathbf{X})=1$). Static NLoS clutter equals $g\mathbf{x}$, noise variance is $\sigma_z^2=1$, and clutter power satisfies $4\kappa^2=10$ (10 dB). Compare CAU projection $\mathbf{\Pi}_{\ddot{\mathbf{S}}} = \mathbf{I}_4 - \frac{1}{4}\mathbf{x}\mathbf{x}^H$ against CAN whitening $\mathbf{\Psi}^{-1} = (\mathbf{I}_4 + \kappa^2 \mathbf{x}\mathbf{x}^H)^{-1}$ across three target velocities.</p>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 1</span>Step 1 (Why naive MTI fails and how CAU nulls modulated clutter): the mean of $g[1, j, -1, -j]^T$ is already $0$, so slow-time mean subtraction leaves clutter untouched. Using known $\mathbf{x}$, CAU builds $\mathbf{\Pi}_{\ddot{\mathbf{S}}} = \mathbf{I}_4 - \frac{1}{4}\mathbf{x}\mathbf{x}^H$ with $4-1=3$ clutter-free DoFs ($75\%$), yielding $\mathbf{\Pi}_{\ddot{\mathbf{S}}}(g\mathbf{x}) = \mathbf{0}$.</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 2</span>Step 2 (Hovering target, $f_d=0$, $\boldsymbol{\omega}_0=[1,1,1,1]^T$): target signature $\mathbf{d}_0 = \mathbf{x} \odot \boldsymbol{\omega}_0 = \mathbf{x}$ is collinear with clutter, giving $\mathbf{\Pi}_{\ddot{\mathbf{S}}}\mathbf{d}_0 = \mathbf{0}$ and $0\%$ energy survival regardless of RCS (Remark 2).</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 3</span>Step 3 (Fast target, $f_d T_s = 0.25$, $\boldsymbol{\omega}_{\text{fast}} = [1, j, -1, -j]^T$): target vector $\mathbf{d}_{\text{fast}} = [1, -1, 1, -1]^T$ satisfies $\mathbf{x}^H \mathbf{d}_{\text{fast}} = 1+j-1-j = 0$, so $100\%$ of target energy ($4/4$) survives CAU while clutter vanishes.</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 4</span>Step 4 (Slow UAV, $f_d T_s = 0.05$, $18^\circ$ per symbol, $54^\circ$ span): $|\mathbf{x}^H \mathbf{d}_{\text{slow}}| = \sin 36^\circ / \sin 9^\circ \approx 3.7574$, so $\frac{3.7574^2}{4} \approx 3.5295$ is nulled out, leaving only $0.4705$ ($11.76\%$, a $-9.30\text{ dB}$ loss).</div>
+        
+        <div class="m-step-card"><span class="m-step-tag">Step 5</span>Step 5 (CAN whitening on the hovering target): along $\mathbf{x}$, $\mathbf{\Psi}$ has eigenvalue $1 + 4\kappa^2 = 11$, yielding whitened energy $\mathbf{d}_0^H \mathbf{\Psi}^{-1} \mathbf{d}_0 = 4/11 \approx 0.3636$ ($-10.41\text{ dB}$ attenuation rather than total nulling); a $+20\text{ dB}$ hovering target still retains $+9.59\text{ dB}$ post-whitening SNR.</div>
+        
+        <p style="margin: 8px 0 0;"><strong>Takeaway: </strong>Data modulation prevents naive MTI clutter removal; CAU eliminates static clutter with zero prior but nulls hovering targets completely and attenuates slow targets to 11.76% (-9.30 dB), whereas CAN imposes finite whitening loss (-10.41 dB) that preserves hovering detectability when clutter covariance is known.</p>
+      </div>
+      
+
+      <div style="font-weight: 700; font-size: 15.5px; margin: 16px 0 6px;"><span class="lang-en">Core Formulas (4)</span><span class="lang-zh">核心公式说明（4 条）</span></div>
+      <div class="lang-zh">
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">三维双基地多普勒频移与垂直几何灵敏度（论文 Eq. 2 &amp; Eq. 58–59）</div>
+          <div class="formula-meaning"><strong>含义：</strong>每条双基地链路的多普勒频移是目标三维速度在收发单位向量之和上的投影；当接入点与目标同高或一上一下分布时，垂直分量趋近于零或相互抵消，导致垂直测速退化。</div>
+          <div class="math-scroll">$$ \begin{aligned} f_{d,i,r,m} &= -\frac{1}{\lambda}\mathbf{v}^T\!\left(\mathbf{u}_{i,m} + \mathbf{u}_{i,r}\right), \\ \bar{\varsigma}_j &= \frac{1}{N_b}\sum_{r\in\mathcal{M}_{p_i}^{\text{rx}}}\sum_{m\in\mathcal{M}_{\text{tx}}}\left(\frac{[\mathbf{u}_{i,m}]_j + [\mathbf{u}_{i,r}]_j}{2}\right)^2 \end{aligned} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{u}_{i,m},\; \mathbf{u}_{i,r}$</div>
+            <div class="sym-desc">分别由发射 AP $m$ 与接收 AP $r$ 指向第 $i$ 个雷达单元内目标的三维单位方向向量</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{v},\; \lambda$</div>
+            <div class="sym-desc">目标三维速度向量与载波波长（$3\text{ GHz}$ 时 $\lambda = 0.1\text{ m}$）</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\bar{\varsigma}_j,\; N_b$</div>
+            <div class="sym-desc">第 $j \in \{x, y, z\}$ 轴的归一化平均几何多普勒灵敏度（取值 $[0, 1]$）与双基地链路总数；对 $z$ 轴有 $[\mathbf{u}_{i,m}]_z = (h_T - h_m)/d_{i,m}$</div>
+          </div>
+          
+        </div>
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">CAN 协方差白化广义似然比统计量（论文 Eq. 28 &amp; Eq. 36）</div>
+          <div class="formula-meaning"><strong>含义：</strong>先用已知杂波加噪声协方差的逆平方根把接收数据白化，再把白化观测投影到候选位速对应的目标子空间并跨接收 AP 累加能量。</div>
+          <div class="math-scroll">$$ \begin{aligned} \tilde{\mathbf{Q}}_r(n) &= \sum_{m\in\mathcal{M}_{\text{tx}}} (\kappa_{r,m}^{\text{AP}})^2 \mathbf{S}_m(n)\mathbf{Q}_{r,m}(n)\mathbf{S}_m^H(n), \\ T_{i,\text{CAN}} &= \max_{\Delta\mathbf{p},\mathbf{v}} \sum_{r\in\mathcal{M}_{p_i}^{\text{rx}}} \left\|\mathbf{U}_{i,r}^H \mathbf{\Psi}_r^{-1/2} \ddot{\mathbf{y}}_{i,r}\right\|^2 \end{aligned} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{S}_m(n),\; \mathbf{Q}_{r,m}(n)$</div>
+            <div class="sym-desc">由发射信号构造的 Kronecker 矩阵 $\mathbf{X}_m^T(n) \otimes \mathbf{I}_{N_a}$ 与第 $n$ 子载波上的 NLoS 杂波空间协方差</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{\Psi}_r$</div>
+            <div class="sym-desc">跨子载波块对角总杂波加噪声协方差矩阵 $\ddot{\mathbf{Q}}_r + \sigma_z^2 \mathbf{I}_N$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{U}_{i,r}$</div>
+            <div class="sym-desc">白化后目标特征矩阵 $\mathbf{\Psi}_r^{-1/2}\ddot{\mathbf{D}}_{i,r}$ 的左奇异向量半酉基，用于投影提取目标子空间能量</div>
+          </div>
+          
+        </div>
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">CAU 杂波子空间正交投影统计量（论文 Eq. 47）</div>
+          <div class="formula-meaning"><strong>含义：</strong>不依赖任何杂波统计分布，直接借助已知下行发射波形把所有静态杂波分量从观测中正交投影切除，再在剩余无杂波子空间里最大化目标能量。</div>
+          <div class="math-scroll">$$ \begin{aligned} \mathbf{\Pi}_{\ddot{\mathbf{S}}} &= \mathbf{I}_N - \ddot{\mathbf{S}}\ddot{\mathbf{S}}^{\dagger}, \\ T_{i,\text{CAU}} &= \max_{\Delta\mathbf{p},\mathbf{v}} \sum_{r\in\mathcal{M}_{p_i}^{\text{rx}}} \left\|\mathbf{U}_{i,r}^H \mathbf{\Pi}_{\ddot{\mathbf{S}}} \ddot{\mathbf{y}}_{i,r}\right\|^2 \end{aligned} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\ddot{\mathbf{S}},\; \mathbf{\Pi}_{\ddot{\mathbf{S}}}$</div>
+            <div class="sym-desc">全子载波堆叠的已知发射信号块对角矩阵与将其列空间完全归零的正交补投影矩阵</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{U}_{i,r}$</div>
+            <div class="sym-desc">定义为 $\ddot{\mathbf{D}}_{i,r}(\mathbf{F}_{i,r}^{\dagger})^{1/2}$（其中 $\mathbf{F}_{i,r} = \ddot{\mathbf{D}}_{i,r}^H \mathbf{\Pi}_{\ddot{\mathbf{S}}} \ddot{\mathbf{D}}_{i,r}$）的投影后目标白化基</div>
+          </div>
+          
+        </div>
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">CAU 杂波秩与剩余观测自由度界（论文 Remark 1, Eq. 48–49）</div>
+          <div class="formula-meaning"><strong>含义：</strong>只要每子载波 OFDM 符号数 $N_s$ 严格大于发射矩阵秩，就会留出非零无杂波子空间；增加独立感知流会抬高秩上限，从而压缩 CAU 可用自由度并同步加速单候选投影。</div>
+          <div class="math-scroll">$$ \begin{aligned} \operatorname{rank}(\mathbf{X}(n)) &\le \min\!\left(N_a|\mathcal{M}_{\text{tx}}|,\; N_{\text{str}},\; N_s\right), \\ N - N_U &= N_a \sum_{n=0}^{N_c - 1} \left(N_s - \operatorname{rank}(\mathbf{X}(n))\right) \end{aligned} $$</div>
+          <div class="scroll-hint">左右滑动查看完整公式</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$N_{\text{str}}$</div>
+            <div class="sym-desc">全网独立下行流总数 $K + \sum_{m\in\mathcal{M}_{\text{tx}}}|\mathcal{S}_m|$（通信用户流加独立感知流）</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$N_U,\; N - N_U$</div>
+            <div class="sym-desc">被零陷的杂波子空间总维数与投影后留给目标检测估计的有效观测自由度</div>
+          </div>
+          
+        </div>
+        
+      </div>
+      <div class="lang-en">
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">3D Bistatic Doppler Shift &amp; Geometric Sensitivity (Paper Eq. 2 &amp; Eqs. 58-59)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Each bistatic link projects 3D velocity onto the sum of its transmit and receive unit vectors; matching AP and target altitudes collapses vertical sensitivity.</div>
+          <div class="math-scroll">$$ \begin{aligned} f_{d,i,r,m} &= -\frac{1}{\lambda}\mathbf{v}^T\!\left(\mathbf{u}_{i,m} + \mathbf{u}_{i,r}\right), \\ \bar{\varsigma}_j &= \frac{1}{N_b}\sum_{r\in\mathcal{M}_{p_i}^{\text{rx}}}\sum_{m\in\mathcal{M}_{\text{tx}}}\left(\frac{[\mathbf{u}_{i,m}]_j + [\mathbf{u}_{i,r}]_j}{2}\right)^2 \end{aligned} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{u}_{i,m},\; \mathbf{u}_{i,r}$</div>
+            <div class="sym-desc">3D unit vectors from transmit AP $m$ and receive AP $r$ to the target in radar cell $i$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{v},\; \lambda$</div>
+            <div class="sym-desc">3D target velocity vector and carrier wavelength ($\lambda = 0.1\text{ m}$ at $3\text{ GHz}$)</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\bar{\varsigma}_j,\; N_b$</div>
+            <div class="sym-desc">Normalized mean geometric Doppler sensitivity along axis $j \in \{x, y, z\}$ and total bistatic link count, where $[\mathbf{u}_{i,m}]_z = (h_T - h_m)/d_{i,m}$</div>
+          </div>
+          
+        </div>
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">CAN Covariance-Whitening GLRT Statistic (Paper Eq. 28 &amp; Eq. 36)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Whitens the received observations using known clutter-plus-noise covariance before projecting onto the candidate target subspace across receive APs.</div>
+          <div class="math-scroll">$$ \begin{aligned} \tilde{\mathbf{Q}}_r(n) &= \sum_{m\in\mathcal{M}_{\text{tx}}} (\kappa_{r,m}^{\text{AP}})^2 \mathbf{S}_m(n)\mathbf{Q}_{r,m}(n)\mathbf{S}_m^H(n), \\ T_{i,\text{CAN}} &= \max_{\Delta\mathbf{p},\mathbf{v}} \sum_{r\in\mathcal{M}_{p_i}^{\text{rx}}} \left\|\mathbf{U}_{i,r}^H \mathbf{\Psi}_r^{-1/2} \ddot{\mathbf{y}}_{i,r}\right\|^2 \end{aligned} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{S}_m(n),\; \mathbf{Q}_{r,m}(n)$</div>
+            <div class="sym-desc">Transmit signal Kronecker matrix $\mathbf{X}_m^T(n) \otimes \mathbf{I}_{N_a}$ and per-subcarrier NLoS clutter spatial covariance</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{\Psi}_r$</div>
+            <div class="sym-desc">Block-diagonal total clutter-plus-noise covariance $\ddot{\mathbf{Q}}_r + \sigma_z^2 \mathbf{I}_N$</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{U}_{i,r}$</div>
+            <div class="sym-desc">Semi-unitary left singular basis of the whitened target signature matrix $\mathbf{\Psi}_r^{-1/2}\ddot{\mathbf{D}}_{i,r}$</div>
+          </div>
+          
+        </div>
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">CAU Subspace-Projection GLRT Statistic (Paper Eq. 47)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Removes static NLoS clutter identically using only the known transmit waveform matrix, then measures residual target energy in the clutter-free subspace.</div>
+          <div class="math-scroll">$$ \begin{aligned} \mathbf{\Pi}_{\ddot{\mathbf{S}}} &= \mathbf{I}_N - \ddot{\mathbf{S}}\ddot{\mathbf{S}}^{\dagger}, \\ T_{i,\text{CAU}} &= \max_{\Delta\mathbf{p},\mathbf{v}} \sum_{r\in\mathcal{M}_{p_i}^{\text{rx}}} \left\|\mathbf{U}_{i,r}^H \mathbf{\Pi}_{\ddot{\mathbf{S}}} \ddot{\mathbf{y}}_{i,r}\right\|^2 \end{aligned} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\ddot{\mathbf{S}},\; \mathbf{\Pi}_{\ddot{\mathbf{S}}}$</div>
+            <div class="sym-desc">Stacked per-subcarrier transmit signal matrix and orthogonal projector onto the complement of its column space</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$\mathbf{U}_{i,r}$</div>
+            <div class="sym-desc">Projected target whitening basis $\ddot{\mathbf{D}}_{i,r}(\mathbf{F}_{i,r}^{\dagger})^{1/2}$ with $\mathbf{F}_{i,r} = \ddot{\mathbf{D}}_{i,r}^H \mathbf{\Pi}_{\ddot{\mathbf{S}}} \ddot{\mathbf{D}}_{i,r}$</div>
+          </div>
+          
+        </div>
+        
+        <div class="formula-item">
+          <div style="font-weight: 700; font-size: 15.5px;">CAU Clutter-Subspace Rank &amp; Surviving DoFs (Paper Remark 1, Eqs. 48-49)</div>
+          <div class="formula-meaning"><strong>Meaning: </strong>Guarantees nonzero clutter-free dimensions whenever $N_s &gt; \operatorname{rank}(\mathbf{X}(n))$, explaining both CAU&#39;s compute speedup and the rank tax of extra sensing streams.</div>
+          <div class="math-scroll">$$ \begin{aligned} \operatorname{rank}(\mathbf{X}(n)) &\le \min\!\left(N_a|\mathcal{M}_{\text{tx}}|,\; N_{\text{str}},\; N_s\right), \\ N - N_U &= N_a \sum_{n=0}^{N_c - 1} \left(N_s - \operatorname{rank}(\mathbf{X}(n))\right) \end{aligned} $$</div>
+          <div class="scroll-hint">Swipe horizontally to view full equation</div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$N_{\text{str}}$</div>
+            <div class="sym-desc">Total independent downlink streams $K + \sum_{m\in\mathcal{M}_{\text{tx}}}|\mathcal{S}_m|$ across UEs and sensing zones</div>
+          </div>
+          
+          <div class="sym-item">
+            <div class="sym-badge">$N_U,\; N - N_U$</div>
+            <div class="sym-desc">Nulled clutter-subspace dimension and surviving clutter-free observation DoFs across all subcarriers</div>
+          </div>
+          
+        </div>
+        
+      </div>
+    </section>
+
+    <section class="card" id="sec-audit">
+      <h2><span class="layer-num">04</span><span class="lang-en">Limitations &amp; Transfer Assessment</span><span class="lang-zh">工程局限与迁移评估</span></h2>
+      
+      
+      <div class="m-audit-box lang-zh">
+        <span class="m-audit-badge">理论推导严谨（含同步边界）</span>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">来源与成色：arXiv Preprint (21 pages, Submitted to IEEE OJ-COMS) · No code released</div>
+        <div style="font-weight: 700;">技术局限与仿真假设审计：</div>
+        <ul style="padding-left: 18px; margin: 6px 0 8px;">
+          <li style="margin: 4px 0;">局限 1（高速目标先验掩盖了 CAU 在慢速与悬停无人机场景下的严重退化）：原论文导论以低空无人机监控为核心应用，但 Table 2 仿真将目标速度三轴分量统一设为 $U[-150, 150]$ m/s（合速度可达约 260 m/s），在此高多普勒区间 CAU 在 $N_s=42$ 下迅速逼近 CAN。固定物理目标 RCS（单符号输入 SNR=-2.5 dB、$P_{\text{FA}}=0.02$）的复基带仿真证实，悬停目标（0 m/s）下 CAU 能量保留严格归零、检出率仅 0.38%（$N_s=14$）与 3.08%（$N_s=42$），而精确 CAN 维持在 42.69% 与 41.92%；在 5 m/s 慢速无人机且单符号 SNR 提至 +2 dB（42 符号积累等效 +18.2 dB）时，$N_s=42$ 下的 CAU 检出率仍仅 31.54%，大幅落后精确 CAN（96.92%）与有限样本 CAN（91.92%）。</li><li style="margin: 4px 0;">局限 2（理想跨站时间载波同步与直达视距完美对消在分布式硬件上高度脆弱）：正文假设所有地理分散的发射与接收 AP 之间时钟与载波完全同步（脚注 1 将同步误差留待后续研究），且静态直达视距（LoS）路径已精确扣除。复基带频偏压力测试显示，3 GHz 载频与 +20 dB NLoS 杂波（$N_s=42$）下，仅 20 Hz 残留 AP 间频偏（约 0.007 ppm）就会令静态杂波跨符号相位漂移击穿 CAU 杂波零空间，固定门限实测虚警率由 0.83% 升至 15.00%；频偏达 35 Hz 与 50 Hz 时虚警率冲至 66.25% 与 90.83%，重标定检出率由 88.33% 骤降至 39.17% 与 19.17%。</li><li style="margin: 4px 0;">局限 3（单目标隔离假设、未开源代码与 6D PSO 在线算力开销）：第 V 节限定整个覆盖区至多存在单个目标（$\sum_{i=1}^S b_i \le 1$）并忽略相邻雷达单元回波泄漏，无法直接应对密集多目标近远掩蔽；此外每单元 6D PSO 默认配置 50 粒子与 100 迭代（最高 5000 次非凸 GLRT 矩阵投影求值），CAN 还须对每个接收 AP 逐子载波求逆 $N_a N_s \times N_a N_s$ 块矩阵，实时毫秒级多单元扫描仍面临较高的算力与前传回传负担。</li><li style="margin: 4px 0;">局限 4（仅抽取 12 个稀疏子载波、杂波空间白化假设与高虚警率工作点）：第 VI 节仅处理 667 个子载波中的 12 个均匀子载波，并将杂波空间协方差简化为空间白化 $\mathbf{Q}_{r,m}(n)=\mathbf{I}_{N_a^2}$，同时 Fig. 5 检出率曲线采用较高的单单元虚警率 $P_{\text{FA}}=0.1$；在真实宽带空间相关重尾杂波与常规雷达低虚警率（$10^{-5}$ 至 $10^{-6}$）指标下，CAN 与 CAU 的实际差距仍需实测验证。</li>
+        </ul>
+        <div class="m-audit-sub"><strong>仿真假设说明：</strong>本期复基带数值仿真基于 3 GHz 载频、20 MHz 带宽与 30 kHz 子载波间隔，利用 Kronecker 恒等式精确实现 CAN（Eq. 36）、CAU（Eq. 47）、有限样本对角加载 CAN 与无杂波上界，跨 $N_s=14$ 与 $N_s=42$ 对比严格保持物理目标 RCS（单符号输入信噪比）恒定，并在 500 次独立纯杂波序列上按相同速度搜索统一标定至 $P_{\text{FA}}=0.02$（频偏测试标定至 $P_{\text{FA}}=0.01$）。主要简化包括：固定预算宏分集实验采用 8 个均匀子载波（按 12/8 等效标度能量）与无对数正态阴影的自由空间双基地衰减，并在 CAU 测速中假定单元中心位置已知（3D 速度 PSO），未联合优化 6D 位置偏移，也未引入通信信道估计误差与载波间干扰。在真实强阴影衰落、空间相关非高斯杂波与位置-速度联合失配工况下，三维测速精度与同步容限可能进一步收紧。</div>
+        <div class="m-audit-sub"><strong>可借鉴设计与规避事项：</strong>建议优先借鉴其 Kronecker 结构化 CAU 杂波零空间投影公式、Remark 1 的传输流秩与观测自由度预算关系，以及用归一化几何多普勒灵敏度指导分布式基站高度与宏分集布网；不建议在缺少跨站精密频偏锁定的分布式平台上直接启用 CAU 零陷，也不宜在悬停或慢速低空无人机场景中单独依赖短窗口 CAU。</div>
+      </div>
+      
+      <div class="m-audit-box lang-en">
+        <span class="m-audit-badge">Rigorous GLRT Study (Sync & Low-Speed Limits)</span>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">Origin: arXiv Preprint (21 pages, Submitted to IEEE OJ-COMS) · No code released</div>
+        <div style="font-weight: 700;">Technical Limitations &amp; Simulation Assumptions:</div>
+        <ul style="padding-left: 18px; margin: 6px 0 8px;">
+          <li style="margin: 4px 0;">Limitation 1 (High-speed target prior obscures severe CAU degradation on slow and hovering UAVs): Section I motivates low-altitude drone monitoring, yet Table 2 samples every velocity component from $U[-150, 150]$ m/s (total speed up to ~260 m/s), where large cross-symbol Doppler phase lets CAU approach CAN at $N_s=42$. Constant-RCS complex-baseband simulation (per-symbol SNR=-2.5 dB, $P_{\text{FA}}=0.02$) confirms 0.0% energy survival and 0.38% ($N_s=14$) / 3.08% ($N_s=42$) Pd for CAU on hovering targets while exact CAN holds 42.69% and 41.92%; even at 5 m/s and +2 dB per-symbol SNR (+18.2 dB integrated), $N_s=42$ CAU attains only 31.54% Pd versus 96.92% for exact CAN and 91.92% for finite-snapshot CAN.</li><li style="margin: 4px 0;">Limitation 2 (Perfect inter-AP synchronization and LoS cancellation are fragile in distributed hardware): The formulation assumes ideal time/frequency synchronization across geographically separated APs (footnote 1 defers synchronization errors to future work) and exact removal of static AP-AP LoS paths. Under +20 dB NLoS clutter at 3 GHz ($N_s=42$), just 20 Hz residual inter-AP CFO (~0.007 ppm) imparts a cross-symbol clutter phase ramp that breaks CAU nulling, raising fixed-threshold Fa from 0.83% to 15.00%; at 35 Hz and 50 Hz, Fa climbs to 66.25% and 90.83% while recalibrated CAU Pd drops from 88.33% to 39.17% and 19.17%.</li><li style="margin: 4px 0;">Limitation 3 (Single-target isolation, no released code, and heavy 6D PSO compute cost): Section V restricts the entire coverage area to at most one occupied radar cell ($\sum_{i=1}^S b_i \le 1$) and neglects inter-cell leakage, leaving multi-target near-far masking unaddressed. Default 6D PSO uses 50 particles over up to 100 iterations (5,000 non-convex GLRT evaluations per cell), while CAN requires inverting $N_c$ blocks of size $N_a N_s \times N_a N_s$ per rAP, creating substantial compute and fronthaul loads for millisecond-scale scanning.</li><li style="margin: 4px 0;">Limitation 4 (Sparse 12-tone evaluation, spatially white clutter, and relaxed Pfa): Section VI processes 12 uniformly spaced subcarriers out of 667 with spatially white clutter covariance $\mathbf{Q}_{r,m}(n)=\mathbf{I}_{N_a^2}$, and Fig. 5 evaluates $P_d$ at $P_{\text{FA}}=0.1$. Operational CAN-versus-CAU margins under full-band spatially correlated heavy-tailed clutter and strict radar false-alarm levels ($10^{-5}$ to $10^{-6}$) remain to be verified.</li>
+        </ul>
+        <div class="m-audit-sub"><strong>Simulation Assumptions: </strong>The complex-baseband simulation at 3 GHz (20 MHz bandwidth, 30 kHz spacing) uses exact Kronecker identities to benchmark CAN (Eq. 36), CAU (Eq. 47), diagonally loaded finite-snapshot CAN, and the clutter-free bound while holding physical target RCS (per-symbol SNR) constant across $N_s=14$ and $N_s=42$, calibrated identically on 500 clutter-only trials to $P_{\text{FA}}=0.02$ ($P_{\text{FA}}=0.01$ for CFO). Simplifications include 8 uniformly spread subcarriers (12/8 energy-scaled) with free-space bistatic loss without log-normal shadowing in the fixed-budget macro-diversity study, known cell center during 3D velocity PSO in place of joint 6D offset-velocity search, and ideal symbol knowledge without ICI. Under correlated shadowing, non-Gaussian clutter, and joint position-velocity mismatch, 3D velocity accuracy and CFO margins may tighten further.</div>
+        <div class="m-audit-sub"><strong>Transferable Design &amp; Pitfalls: </strong>Prioritize adopting the Kronecker-structured CAU subspace projector, Remark 1&#39;s stream-rank DoF budget, and normalized geometric Doppler sensitivity for distributed AP height and macro-diversity planning. Avoid deploying uncompensated CAU across loosely synchronized APs or relying solely on short-CPI CAU for hovering and slow-moving UAV targets.</div>
+      </div>
+      
+      
+
+      
+      <div class="box-green lang-zh">
+        <p style="margin: 4px 0 8px;"><strong>适用场景：</strong>分布式多基地雷达与 6G 通感网络在强杂波下实现低信杂比弱目标检测和三维速度解算时，面临“通信数据调制静态杂波”与“阵列增益和几何可观测性权衡”两大共性核心问题。本文给出的 Kronecker 结构化 CAN/CAU 双 GLRT、秩-自由度定量界和几何多普勒灵敏度指标，可直接作为分布式雷达检测器选型、协方差白化与零空间投影混合架构设计以及外场站址高度规划的数学基石。</p>
+        <p style="margin: 6px 0 4px;"><strong>模块迁移思路：</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          <li style="margin: 4px 0;">思路 1（多普勒频段自适应 CAN/CAU 混合检测器）：对高多普勒区域调用低复杂度的 CAU 正交补投影抑制强静态 NLoS 杂波并规避协方差失配，对低多普勒/悬停窄带区域切换为带收缩正则化的局部 CAN 白化或延长慢时间 CPI，兼顾低速可检性与高速无先验稳健性。</li><li style="margin: 4px 0;">思路 2（带残余 CFO 增广子空间的稳健 CAU 投影）：针对分布式节点残留载波频偏击穿零空间的问题，将杂波模型扩展为 Taylor 一阶相移增广子空间 $[\mathbf{S}(n),\; \mathbf{D}_{n&#39;}\mathbf{S}(n)]$（以额外扣除一倍秩的代价换取小频偏零陷），并与两步粗精搜索结合替代高开销 6D 全局 PSO。</li>
+        </ul>
+        <p style="margin: 6px 0;"><strong>对比基线与陷阱：</strong>工程移植需严防四个陷阱：第一，CAU 对悬停与慢速目标（$&lt;15$ m/s）在短窗 $N_s=14$ 或 $42$ 下掉点极重（5 m/s、单符号 +2 dB 下仅 31.54% 检出率，而精确 CAN 为 96.92%），切忌直接拿高速仿真参数外推至低空慢速无人机；第二，跨站残留频偏容限极苛刻，3 GHz 下超过 20~35 Hz 即触发严重杂波泄漏（固定门限虚警冲至 15%~66%，重标定检出率腰斩），须先做硬件或导频级跨站频偏锁定；第三，切忌孤立追求高单链路 SCNR 而把天线集中到极少接收站点，5×8 布局的 90% 分位三维测速误差达 24.05%，远差于 40×1 的 5.73% 与 10×4 的 6.91%；第四，在强多目标场景中不能照搬单目标假设，需串联逐次干扰对消（如 OMP 或 CLEAN 剥离）并控制通信与感知流总秩。</p>
+        <p style="margin: 6px 0 0;"><strong>最小验证实验：</strong>在 3 GHz、12 活跃子载波、10×4 分布式布局的复基带仿真或实测多站 OFDM 回波上，用 1 小时对照三组实验（统一 H0 标定 $P_{\text{FA}}=10^{-2}$）：(1) 对比精确 CAN、有限样本对角加载 CAN 与 CAU 在 $v \in [0, 80]$ m/s 的检出率交叉点；(2) 对比原版 CAU 与一阶频偏泰勒增广 CAU 在 $\delta f_{\text{CFO}} \in [0, 80]$ Hz 下的虚警漂移与杂波泄漏分贝数；(3) 用 2D 粗网格加 L-BFGS/Nelder-Mead 替代 50 粒子 100 迭代 6D PSO，实测速度精度与耗时折中。</p>
+      </div>
+      
+      <div class="box-green lang-en">
+        <p style="margin: 4px 0 8px;"><strong>Applicable Scenarios: </strong>Distributed multistatic radar and 6G ISAC networks tackling weak moving targets in clutter share two foundational bottlenecks: random data modulation of static clutter and the tradeoff between array gain and geometric velocity observability. The paper&#39;s Kronecker-structured CAN/CAU GLRTs, stream-rank DoF formula, and geometric sensitivity metric directly inform hybrid detector architectures and site planning.</p>
+        <p style="margin: 6px 0 4px;"><strong>Transfer Ideas:</strong></p>
+        <ul style="padding-left: 20px; margin: 4px 0 8px;">
+          <li style="margin: 4px 0;">Idea 1 (Doppler-band hybrid CAN/CAU detector): run prior-free CAU subspace projection across high-Doppler search bins to avoid covariance mismatch and halve compute, while switching to shrinkage-regularized CAN whitening or extended CPI inside low-Doppler/hovering bands.</li><li style="margin: 4px 0;">Idea 2 (CFO-augmented robust CAU subspace): mitigate inter-AP CFO clutter leakage by augmenting the nulled clutter basis with first-order phase-slope derivatives $[\mathbf{S}(n),\; \mathbf{D}_{n&#39;}\mathbf{S}(n)]$ at modest rank cost, paired with coarse-grid plus local L-BFGS/Nelder-Mead search to replace 5,000-eval 6D PSO.</li>
+        </ul>
+        <p style="margin: 6px 0;"><strong>Baselines &amp; Pitfalls: </strong>Four engineering pitfalls: (1) CAU suffers severe slow-target loss (31.54% Pd at 5 m/s even at +2 dB per-symbol SNR vs 96.92% for exact CAN), so never extrapolate high-speed simulation bounds to hovering or slow low-altitude drones; (2) inter-AP CFO tolerance is tight at 3 GHz, with 20-35 Hz breaking CAU nulling (fixed-threshold Fa 15%-66%, recalibrated Pd halving), requiring precision clock sync or pilot CFO compensation first; (3) optimizing per-link SCNR alone favors concentrated 5x8 sites that suffer 24.05% 90th-pct 3D RVEE vs 5.73%-6.91% for distributed 40x1/10x4; (4) multi-target scenes require successive cancellation rather than single-cell isolation.</p>
+        <p style="margin: 6px 0 0;"><strong>Minimal Verification Experiment: </strong>On a 3 GHz, 12-tone, 10x4 multistatic OFDM complex-baseband benchmark calibrated to $P_{\text{FA}}=10^{-2}$, spend 1 hour comparing: (1) exact CAN, finite-snapshot loaded CAN, and CAU across $v \in [0, 80]$ m/s to map the exact crossover speed; (2) standard CAU vs first-order Taylor CFO-augmented CAU across $\delta f_{\text{CFO}} \in [0, 80]$ Hz; and (3) coarse-grid plus local Nelder-Mead/L-BFGS vs 50-particle 6D PSO for speed-accuracy tradeoff.</p>
+      </div>
+      
+    </section>
+
+    <details class="fold-card">
+      <summary><span class="lang-en">05 Expand: Original Abstract &amp; Excerpts</span><span class="lang-zh">05 展开查看：英文原文与中英对照翻译</span></summary>
+      <div class="lang-zh" style="margin-top: 10px;">
+        <p style="margin: 6px 0;"><strong>中文参考译文：</strong>本文研究支持通感一体化（ISAC）的 OFDM 无蜂窝大规模 MIMO 网络中的联合目标检测与三维位置-速度估计问题。分布式接入点（AP）在用户-目标中心关联下以多基地感知模式运行。文章针对不同的杂波先验信息假设推导了两种广义似然比检验（GLRT）检测器：第一种利用已知的杂波协方差矩阵，第二种将杂波信道视为未知确定性参数并通过子空间投影消除其贡献。针对后者，文章将可用感知自由度与发射信号矩阵的秩联系起来，并证明在所考虑的杂波模型下静止目标无法与环境杂波区分。随后利用六维粒子群优化算法最大化 GLRT 统计量，实现目标三维位置与速度的联合估计。数值结果展示了检测与估计性能随观测时长、信号带宽及 AP 空间分布的变化规律，特别是表明在固定总天线数与总发射功率预算下，将天线分散部署至地理分离的 AP 可在较低感知信杂噪比下大幅提升速度估计精度。最后文章分析了功率分配与 AP 角色划分对通信与感知性能的权衡，表明在所考察场景中仅靠通信信号即可提供有效的目标照射。</p>
+        <div class="en-quote"><strong>English Abstract:</strong><br />This paper investigates joint target detection and three-dimensional (3D) position and velocity estimation in an orthogonal frequency-division multiplexing (OFDM)-based cell-free massive MIMO network supporting integrated sensing and communication (ISAC). The distributed access points (APs) operate in a multistatic sensing configuration with user-target-centric association. Two detectors based on the generalized likelihood ratio test (GLRT) are derived under different assumptions on the available clutter information. The first exploits knowledge of the clutter covariance matrix, while the second treats the clutter channel as an unknown deterministic parameter and removes its contribution through subspace projection. For the latter, we relate the available sensing degrees of freedom to the rank of the transmitted signal matrix and show that, under the considered clutter model, stationary targets cannot be distinguished from environmental clutter. The target position and velocity are jointly estimated by maximizing the GLRT statistic through a six-dimensional particle swarm optimization algorithm. Numerical results illustrate how detection and estimation performance depend on the observation interval, signal bandwidth, and spatial distribution of the APs. In particular, results show that for a fixed antenna and transmit power budget, distributing antennas across geographically separated APs can substantially improve velocity estimation accuracy despite yielding a lower sensing signal-to-clutter-plus-noise ratio. Finally, we investigate the impact of power allocation and AP role assignment on communication and sensing performance, showing that, in the considered scenarios, communication signals alone can provide effective target illumination.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 1（Section V-B, Remark 2 / 悬停与慢速目标在 CAU 投影下的可检性本质）</strong>
+          <div class="en-quote">If the target is hovering, i.e., v=0, then f_{d,i,r,m} = 0 and omega_{i,r,m}(n&#39;) = 1 for all n&#39;, so that H_{i,r,m}(n,n&#39;) is constant over the observation interval, acting exactly like the clutter. ... Therefore, the CAU projection completely removes the hovering target, regardless of its RCS. For a slowly moving target, omega_{i,r,m}(n&#39;) is the only feature that separates the target from the clutter.</div>
+          <p style="margin: 6px 0;">若目标处于悬停状态（即 $\mathbf{v}=\mathbf{0}$），则多普勒频移 $f_{d,i,r,m}=0$ 且相位因子 $\omega_{i,r,m}(n&#39;)=1$ 对所有符号恒成立，目标信道在整个观测窗口内保持恒定，表现与杂波完全相同。……因此，无论目标 RCS 多大，CAU 投影都会把悬停目标彻底清除。对于慢速移动目标，$\omega_{i,r,m}(n&#39;)$ 是区分目标与杂波的唯一特征。</p>
+          <div style="font-size: 13px; color: var(--muted);">术语：Nuisance clutter channel（干扰杂波信道）：在假设检验中需估计或投影消除的未知静态环境散射参数 $\bar{\mathbf{G}}_{r,m}(n)$ ｜ Orthogonal complement projection（正交补投影）：算子 $\mathbf{\Pi}_{\ddot{\mathbf{S}}} = \mathbf{I}_N - \ddot{\mathbf{S}}\ddot{\mathbf{S}}^{\dagger}$，将杂波列空间能量归零</div>
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>片段 2（Section VI-E / 天线集中与空间宏分集之间的反直觉剪刀差）</strong>
+          <div class="en-quote">Once the normalization is removed, the median gap between Scenarios 3 and 1 decreases from 22.1 dB to 4 dB for CAU and from 20 dB to 2 dB for CAN, and Scenario 2 collects the highest target energy under both models. ... Remarkably, Scenario 1 achieves the best velocity accuracy despite retaining the fewest observation dimensions after clutter projection, confirming that its advantage stems from the geometric diversity of the bistatic links.</div>
+          <p style="margin: 6px 0;">剔除秩归一化后，场景 3 与场景 1 的中位差距在 CAU 下由 22.1 dB 缩至 4 dB、在 CAN 下由 20 dB 缩至 2 dB，且两种模型下均为场景 2 收集到最高总目标能量。……令人关注的是，场景 1 尽管在杂波投影后保留的观测维数最少，却取得了最佳测速精度，证实其优势源于双基地链路的几何视角多样性。</p>
+          <div style="font-size: 13px; color: var(--muted);">术语：Aggregate whitened target energy, AWTE（总白化目标能量）：未除以目标子空间维数 $\sum_r \rho_{i,r}$ 的分子总能量指标 ｜ Spatial macro-diversity（空间宏分集）：通过地理分散的多组收发站提供多角度双基地多普勒投影的几何可观测性增益</div>
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://arxiv.org/abs/2612.40930" target="_blank" rel="noopener">打开原文</a>
+           · <a href="https://arxiv.org/pdf/2612.40930.pdf" target="_blank" rel="noopener">PDF</a>
+        </p>
+      </div>
+      <div class="lang-en" style="margin-top: 10px;">
+        <div class="en-quote"><strong>English Abstract:</strong><br />This paper investigates joint target detection and three-dimensional (3D) position and velocity estimation in an orthogonal frequency-division multiplexing (OFDM)-based cell-free massive MIMO network supporting integrated sensing and communication (ISAC). The distributed access points (APs) operate in a multistatic sensing configuration with user-target-centric association. Two detectors based on the generalized likelihood ratio test (GLRT) are derived under different assumptions on the available clutter information. The first exploits knowledge of the clutter covariance matrix, while the second treats the clutter channel as an unknown deterministic parameter and removes its contribution through subspace projection. For the latter, we relate the available sensing degrees of freedom to the rank of the transmitted signal matrix and show that, under the considered clutter model, stationary targets cannot be distinguished from environmental clutter. The target position and velocity are jointly estimated by maximizing the GLRT statistic through a six-dimensional particle swarm optimization algorithm. Numerical results illustrate how detection and estimation performance depend on the observation interval, signal bandwidth, and spatial distribution of the APs. In particular, results show that for a fixed antenna and transmit power budget, distributing antennas across geographically separated APs can substantially improve velocity estimation accuracy despite yielding a lower sensing signal-to-clutter-plus-noise ratio. Finally, we investigate the impact of power allocation and AP role assignment on communication and sensing performance, showing that, in the considered scenarios, communication signals alone can provide effective target illumination.</div>
+        
+        <div style="margin-top: 12px;">
+          <strong>Excerpt 1 (Section V-B, Remark 2 / Hovering & Slow-Target Detectability Under CAU)</strong>
+          <div class="en-quote">If the target is hovering, i.e., v=0, then f_{d,i,r,m} = 0 and omega_{i,r,m}(n&#39;) = 1 for all n&#39;, so that H_{i,r,m}(n,n&#39;) is constant over the observation interval, acting exactly like the clutter. ... Therefore, the CAU projection completely removes the hovering target, regardless of its RCS. For a slowly moving target, omega_{i,r,m}(n&#39;) is the only feature that separates the target from the clutter.</div>
+          <div style="font-size: 13px; color: var(--muted);">Terms: Nuisance clutter channel: unknown deterministic static scatterer matrix estimated or projected out during hypothesis testing. | Orthogonal complement projection: linear operator $\mathbf{\Pi}_{\ddot{\mathbf{S}}}$ nulling every vector in the column space of $\ddot{\mathbf{S}}$.</div>
+        </div>
+        
+        <div style="margin-top: 12px;">
+          <strong>Excerpt 2 (Section VI-E / Antenna Concentration vs. Spatial Macro-Diversity Paradox)</strong>
+          <div class="en-quote">Once the normalization is removed, the median gap between Scenarios 3 and 1 decreases from 22.1 dB to 4 dB for CAU and from 20 dB to 2 dB for CAN, and Scenario 2 collects the highest target energy under both models. ... Remarkably, Scenario 1 achieves the best velocity accuracy despite retaining the fewest observation dimensions after clutter projection, confirming that its advantage stems from the geometric diversity of the bistatic links.</div>
+          <div style="font-size: 13px; color: var(--muted);">Terms: Aggregate whitened target energy (AWTE): total target-subspace signal energy prior to dividing by link-count rank $\sum_r \rho_{i,r}$. | Spatial macro-diversity: 3D velocity observability gained from geographically separated bistatic transmit-receive viewpoints.</div>
+        </div>
+        
+        <p style="margin-top: 12px; font-size: 14px;">
+          <a href="https://arxiv.org/abs/2612.40930" target="_blank" rel="noopener">Open Source</a>
+           · <a href="https://arxiv.org/pdf/2612.40930.pdf" target="_blank" rel="noopener">PDF</a>
+        </p>
+      </div>
+    </details>
+    
+
+    <section class="card" id="sec-quick">
+      <h2><span class="lang-en">Quick Reads (3)</span><span class="lang-zh">前沿速览（3 篇）</span></h2>
+      
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge"><span class="lang-en">Adaptive CFAR in Nonhomogeneous Clutter</span><span class="lang-zh">非均匀杂波自适应恒虚警检测</span></span>
+          <span class="badge badge-gray">IEEE Transactions on Aerospace and Electronic Systems</span>
+          <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>5/5</span>
+        </div>
+        <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">A Dynamic Reference Weighting Network for Target Detection in Nonhomogeneous Clutter</div>
+        <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">DRWNet：面向非均匀杂波雷达目标检测的动态参考加权网络</div>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">Addresses the equal-weighting weakness of classical CA-CFAR across clutter edges, dense multi-target interference, and sea spikes by proposing the Dynamic Reference Weighting Network (DRWNet) in IEEE TAES. DRWNet projects multi-pulse complex echoes through a learnable pulse integrator and range feature extractor, preserves CFAR&#39;s dual-branch CUT/reference window split, and uses a hypernetwork to generate input-dependent reference weights dynamically. It also introduces a deflection-coefficient Fisher discriminant loss whose stationary solution is proven to be a monotonic transformation of the likelihood ratio under ideal assumptions, outperforming classical CFAR and recent deep detectors on IPIX and simulated non-Gaussian clutter (summarized from official publisher abstract).</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">针对传统 CA-CFAR 对参考单元施加等权平均、在杂波边缘、密集多目标遮蔽与海尖峰等非均匀背景下估计失准的问题，这篇 IEEE TAES 论文提出动态参考加权网络（DRWNet）。模型先用可学习脉冲积累器与距离特征提取器将多脉冲复数回波映射至高维隐空间，再沿用 CFAR 滑窗双支路分离待检单元与参考单元，并引入数据驱动超网络按输入参考单元动态生成自适应权重以抑制异常单元污染；同时提出基于偏移系数的 Fisher 判别损失，并证明在理想假设下其驻点解是似然比统计量的单调变换。在 IPIX 实测海杂波与仿真非高斯杂波上的实验表明该方法优于传统 CFAR 及近期深度学习检测器（闭源正式期刊，当前依据官方摘要整理）。</p>
+        <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Directly embeds input-conditioned hypernetwork reference weighting and a likelihood-ratio-aligned Fisher deflection loss into multi-pulse complex CFAR detection, offering a clean model-data hybrid alternative to OS-CFAR and CA-CFAR.</div>
+        <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>将“超网络动态参考单元加权”直接嵌入经典 CFAR 滑窗双支路并用偏移系数 Fisher 损失对齐似然比单调性，保留了多脉冲复数回波输入与明确物理结构，可直接对接海杂波与密集多目标非均匀检测场景。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://doi.org/10.1109/taes.2026.3758795" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (doi:10.1109/taes.2026.3758795)</a></div>
+      </div>
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge"><span class="lang-en">Multichannel SAR GMTI CFAR Detection</span><span class="lang-zh">多通道 SAR 动目标恒虚警检测</span></span>
+          <span class="badge badge-gray">IEEE Transactions on Geoscience and Remote Sensing</span>
+          <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>5/5</span>
+        </div>
+        <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">Pseudosignal-Aided SAR Along-Track Interferometry for Ground-Moving Target Detection</div>
+        <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">PSA-ATI：面向非均匀杂波多通道 SAR 地面动目标检测的伪信号辅助沿迹干涉方法</div>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">Generalizes dual-channel along-track interferometry (ATI) to N-channel SAR ground moving target indication (GMTI) in heterogeneous clutter by forming an interferogram between adaptively clutter-suppressed residual images from channels 1..N-1 and 2..N. Adding a controlled pseudo-signal (6 dB pseudo-SNR, above noise yet below minimum target power) stabilizes clutter-only interferogram phase near zero radians, sharpening target-background contrast for a two-stage magnitude-and-phase CFAR detector formulated under a multiplicative-texture model. Semi-physical simulations report a minimum discernible input SCNR of -8.5 dB at 2 m/s radial velocity and a minimum discernible velocity of 0.95 m/s at 0 dB SCNR (summarized from official publisher abstract).</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">面向非均匀杂波下的 $N$ 通道合成孔径雷达（SAR）地面动目标检测，这篇 IEEE TGRS 论文将传统双通道沿迹干涉（ATI）推广至多通道架构：分别用第 $1$ 至 $N-1$ 通道与第 $2$ 至 $N$ 通道自适应杂波抑制后的两幅残差复图像构造干涉图，以提高动目标径向速度相位的估计精度。为解决无目标纯噪声区干涉相位随机发散的难题，作者向两路残差同时注入功率高于噪底且低于最小可辨目标的伪信号（伪信噪比 6 dB），把背景干涉相位稳定在 0 弧度附近以拉大动目标与背景对比度，并据此在乘性纹理模型下推导了两级幅度-相位联合 CFAR 检测框架。半实物仿真与 ROC 分析显示，在 2 m/s 径向速度下最小可检输入 SCNR 达 -8.5 dB，0 dB 输入 SCNR 下最小可检速度（MDV）达 0.95 m/s（依据官方摘要整理）。</p>
+        <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Anchoring background interferometric phase near zero via controlled pseudo-signal injection before multiplicative-texture two-stage CFAR directly addresses low-SCNR (-8.5 dB) and low-MDV (0.95 m/s) coherent moving-target detection.</div>
+        <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>用可控低功率伪信号把背景干涉相位锚定在零弧度附近，再在乘性纹理非高斯模型下构造幅度与相位两级 CFAR，为弱慢速动目标（-8.5 dB / 0.95 m/s）的相干相位利用提供了低成本物理稳定手段。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://doi.org/10.1109/tgrs.2026.3765956" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (doi:10.1109/tgrs.2026.3765956)</a></div>
+      </div>
+      
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div class="badges" style="margin-bottom: 4px;">
+          <span class="badge"><span class="lang-en">Phase-Noise-Aware OFDM ISAC Detection</span><span class="lang-zh">高频 OFDM 雷达相位噪声抑制</span></span>
+          <span class="badge badge-gray">arXiv Preprint (6 pages, cs.IT / eess.SP)</span>
+          <span class="badge badge-gray"><span class="lang-en">Rel </span><span class="lang-zh">相关 </span>5/5</span>
+        </div>
+        <div class="lang-en" style="font-weight: 700; margin-bottom: 4px;">Successive Multi-Target Detection in OFDM ISAC Systems Under Phase Noise</div>
+        <div class="lang-zh" style="font-weight: 700; margin-bottom: 4px;">强相位噪声下 OFDM 通感一体化的条件 MAP-OMP 逐次多目标检测与 ICI 对消</div>
+        <p class="lang-en" style="margin: 4px 0; font-size: 14.5px;">In mmWave/THz monostatic OFDM-ISAC with a shared noisy local oscillator, phase-noise-induced inter-carrier interference (ICI) from strong targets elevates the interference floor by ~20 dB and masks distant weak echoes. The authors derive the exact cross-target correlation of differential Wiener phase noise (Lemma 1) and propose a PN-aware OMP algorithm that conditions each new target&#39;s MAP phase-noise estimate on previously detected targets via iterated small-angle approximation (ISAA), enabling accurate ICI reconstruction and cancellation at $\mathcal{O}(P^2 MN \log(MN))$ Toeplitz-CG complexity. At 28 GHz with a 300 kHz free-running oscillator (30 dB strong target at 35 m, weak target at 150 m), it attains nearly 0.9 Pd at 0 dB weak-target SNR with near-zero FDR, whereas standard 2D-FFT yields ~0 Pd (100% FDR) and PN-ignorant OMP suffers &gt;90% FDR.</p>
+        <p class="lang-zh" style="margin: 4px 0; font-size: 14.5px;">在毫米波与太赫兹单基地 OFDM-ISAC 系统中，共享本振的振荡器相位噪声（PN）会破坏子载波正交性，使强目标产生的载波间干扰（ICI）将周边干扰基底抬高约 20 dB，彻底淹没弱远目标。作者建立显式含乘性时延相关相位噪声的多目标信号模型，推导不同时延目标间差分 Wiener 相位噪声的互相关协方差（Lemma 1），据此提出相位噪声感知的正交匹配追踪（OMP）算法：逐轮利用已检目标的相位噪声估计作为条件高斯先验，通过迭代小角近似（ISAA）联合求解时延、多普勒与相位噪声并精确重构对消强目标 ICI 足迹，结合块 Toeplitz 共轭梯度把单轮复杂度控制在 $\mathcal{O}(P^2 MN \log(MN))$。28 GHz、300 kHz 本振线宽仿真（35 m 处 30 dB 强目标、150 m 处弱目标）显示，该算法在弱目标 0 dB SNR 时检出率接近 0.9 且误发现率趋近于零，而传统 2D-FFT 检出率近乎 0（100% 误发现率），常规未建模相位噪声的 OMP 误发现率亦超 90%。</p>
+        <div class="lang-en" style="font-size: 13.5px; color: var(--green);"><strong>Engineering Note: </strong>Complements today&#39;s distributed synchronization analysis by exploiting cross-target differential oscillator correlation in conditional MAP-OMP to unmask weak targets buried under 30 dB near-far ICI floors.</div>
+        <div class="lang-zh" style="font-size: 13.5px; color: var(--green);"><strong>工程启发：</strong>与今日精讲的分布式 AP 残留频偏边界形成直接呼应：利用共享本振跨目标相位噪声互相关做条件 MAP 逐次对消，可在硬件相位噪声严重且近远目标动态范围超 30 dB 时有效解救被 ICI 掩蔽的微弱回波。</div>
+        <div style="margin-top: 6px; font-size: 13px;"><a href="https://arxiv.org/abs/2612.50475" target="_blank" rel="noopener"><span class="lang-en">Source</span><span class="lang-zh">原文</span> (2612.50475)</a></div>
+      </div>
+      
+      
+
+      <label class="check-row">
+        <input type="checkbox" id="localReadCheck" onchange="saveReadLocal()" />
+        <span><span class="lang-en">Mark as read locally in this browser (never uploaded)</span><span class="lang-zh">在当前浏览器本地标记本期已读（仅保存在本机，不上传服务器）</span></span>
+      </label>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="#sec-focus"><span class="lang-en">Summary</span><span class="lang-zh">摘要</span></a>
+    <a href="#sec-visual"><span class="lang-en">Sim</span><span class="lang-zh">仿真</span></a>
+    <a href="#sec-mechanics"><span class="lang-en">Theory</span><span class="lang-zh">原理</span></a>
+    <a href="#sec-audit"><span class="lang-en">Audit</span><span class="lang-zh">评估</span></a>
+    <a href="#sec-quick"><span class="lang-en">Quick</span><span class="lang-zh">速览</span></a>
+  </nav>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+      document.querySelectorAll('.math-scroll').forEach(function (box) {
+        if (box.scrollWidth > box.clientWidth + 2) {
+          var hint = box.nextElementSibling;
+          if (hint && hint.classList.contains('scroll-hint')) {
+            hint.style.display = 'block';
+          }
+        }
+      });
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const mermaidEls = Array.from(document.querySelectorAll('.mermaid'));
+    mermaidEls.forEach(function (el) {
+      el.dataset.mermaidSrc = el.textContent;
+    });
+    async function renderMermaidForTheme(theme) {
+      const visibleEls = mermaidEls.filter(function (el) { return el.offsetParent !== null; });
+      if (!visibleEls.length) return;
+      visibleEls.forEach(function (el) {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc || '';
+      });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: theme === 'dark' ? 'dark' : 'default',
+        securityLevel: 'loose'
+      });
+      await mermaid.run({ nodes: visibleEls });
+    }
+    window.__rerenderMermaid = renderMermaidForTheme;
+    renderMermaidForTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+  <script>
+    function getLang() {
+      return document.documentElement.getAttribute('data-lang') || 'en';
+    }
+    function syncDemoState(theme, lang) {
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            if (theme) frame.contentWindow.postMessage({ type: 'radar-digest-theme', theme: theme }, '*');
+            if (lang) frame.contentWindow.postMessage({ type: 'radarkernel-lang', lang: lang }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || ev.data.type !== 'radar-digest-height') return;
+      var demoId = String(ev.data.demoId || '');
+      var rawH = Number(ev.data.height || 0);
+      if (!demoId || !rawH) return;
+      var clamped = Math.max(320, Math.min(1400, Math.ceil(rawH)));
+      document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+        if (frame.getAttribute('data-demo-id') === demoId) {
+          frame.style.height = clamped + 'px';
+        }
+      });
+    });
+    document.querySelectorAll('iframe.demo-frame').forEach(function (frame) {
+      frame.addEventListener('load', function () {
+        syncDemoState(document.documentElement.getAttribute('data-theme') || 'light', getLang());
+      });
+    });
+    function updateThemeUI(theme) {
+      var btn = document.getElementById('themeBtn');
+      var isEn = getLang() === 'en';
+      if (btn) {
+        btn.textContent = theme === 'dark' ? (isEn ? 'Light' : '日间') : (isEn ? 'Dark' : '夜间');
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b132b' : '#1d4ed8');
+      syncDemoState(theme, getLang());
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('daily_reports_theme', next);
+        localStorage.setItem('radar_digest_theme', next);
+      } catch (e) {}
+      updateThemeUI(next);
+      if (typeof window.__rerenderMermaid === 'function') window.__rerenderMermaid(next);
+    }
+    function applyLang(lang) {
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+      var btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(theme);
+      if (typeof window.__rerenderMermaid === 'function') {
+        requestAnimationFrame(function () { window.__rerenderMermaid(theme); });
+      }
+    }
+    function toggleLang() {
+      var next = getLang() === 'en' ? 'zh' : 'en';
+      applyLang(next);
+      try { localStorage.setItem('radarkernel_lang', next); } catch (e) {}
+    }
+    window.toggleTheme = toggleTheme;
+    window.toggleLang = toggleLang;
+    applyLang(getLang());
+  </script>
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+    const key = 'radar_digest_read_2027-01-02';
+    const cb = document.getElementById('localReadCheck');
+    if (localStorage.getItem(key) === '1') cb.checked = true;
+    function saveReadLocal() {
+      localStorage.setItem(key, cb.checked ? '1' : '0');
+    }
+  </script>
+</body>
+</html>
